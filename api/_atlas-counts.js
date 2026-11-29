@@ -17,9 +17,26 @@ export const isTested = (e) => {
   return !!c && (c.dri != null || (c.tier && c.tier !== "C0"));
 };
 
+// tier_distribution (the legacy key) counts every record by its tier, so a record
+// that was never tested sits under C0 beside records that were tested and did not
+// clear a tier. Its meaning stays as it is: the Atlas page, _figures.js,
+// _surface-audit.js and the front door read it. tier_distribution_tested is the
+// same count over tested records only, so its C0 means "tested, not certified".
+// Identities (scripts/test-atlas-counts.mjs):
+//   sum(tier_distribution_tested) == tested
+//   tier_distribution.C0 == tier_distribution_tested.C0 + untested
+export const TIER_DISTRIBUTION_NOTE =
+  "tier_distribution counts every recorded split, so its C0 includes splits never put through perturbation " +
+  "(C0 means not yet certified, never failed). tier_distribution_tested counts tested splits only: its C0 is " +
+  "tested and did not clear a tier.";
+
+const countTiers = (records) =>
+  records.reduce((acc, e) => { const t = tierOf(e); acc[t] = (acc[t] || 0) + 1; return acc; }, {});
+
 export function atlasCertCounts(records) {
-  const tier_distribution = records.reduce((acc, e) => { const t = tierOf(e); acc[t] = (acc[t] || 0) + 1; return acc; }, {});
-  const tested = records.filter(isTested).length;
+  const tier_distribution = countTiers(records);
+  const testedRecords = records.filter(isTested);
+  const tested = testedRecords.length;
   return {
     recorded: records.length,
     tested,
@@ -29,5 +46,7 @@ export function atlasCertCounts(records) {
     // "genuine divergence" language. Reported on its own, never rounded up.
     certified_strongest: tier_distribution.C3 || 0,
     tier_distribution,
+    tier_distribution_tested: countTiers(testedRecords),
+    tier_distribution_note: TIER_DISTRIBUTION_NOTE,
   };
 }

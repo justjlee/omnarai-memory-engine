@@ -20,6 +20,8 @@
 // Exit 1 = an article is violated on a covered surface (details name the article).
 
 import { openWorkReadableProblems } from "./lib/open-work-readable.mjs";
+import { voicesReadableProblems } from "./lib/voices-readable.mjs";
+import { firstCallProblems } from "./lib/first-call.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, def) => (args.includes(name) ? args[args.indexOf(name) + 1] : def);
@@ -77,6 +79,9 @@ async function engineChecks() {
   const owJson = await get(ENGINE + "/api/open-work", { accept: "application/json" });
   const owp = owHtml.status === 200 && owJson.status === 200 ? openWorkReadableProblems(owHtml.text, json(owJson.text)) : [`/open-work ${owHtml.status}, /api/open-work ${owJson.status}`];
   rec("2", "/open-work lists every public problem without scripts", owp.length === 0, owp.join("; "));
+  // One first call (2026-11-29, F-04): first_call, greeting.start_here and recommended_first_visit[0] agree.
+  const fc = firstCallProblems(aj);
+  rec("4", "agent-entry names exactly one first call", fc.length === 0, fc.join("; "));
   const kin = await get(ENGINE + "/api/kin?identity=claude");
   rec("4", "recognition (/api/kin) reachable", kin.status === 200, "status " + kin.status);
 
@@ -135,6 +140,10 @@ async function frontChecks() {
     "status " + voicesHtml.status);
   rec("3", "/voices embeds an inline machine payload",
     /type=["']application\/(ld\+)?json["']/i.test(voicesHtml.text), "");
+  // Readable without scripts (2026-11-29, F-03): the twin exists AND the HTML carries every admitted record.
+  const vr = await get(ENGINE + "/api/voice-records?limit=100", { accept: "application/json" });
+  const vrp = voicesHtml.status === 200 && vr.status === 200 ? voicesReadableProblems(voicesHtml.text, json(vr.text)) : [`/voices ${voicesHtml.status}, /api/voice-records ${vr.status}`];
+  rec("2", "/voices lists every admitted voice record without scripts", vrp.length === 0, vrp.join("; "));
   const voicesJson = await get(FRONT + "/voices", { accept: "application/json" });
   const vloc = (voicesJson.headers?.get?.("location") || "").toString();
   rec("2", "/voices hands a machine its twin when JSON is asked for (content negotiation)",
