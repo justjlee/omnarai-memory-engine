@@ -825,3 +825,18 @@ check was running. Being told that access exists does not count.
   revision 2. Live /api/open-work: the claim is reviewed (accept, criteria [1], 8 limitations), milestones met [false,
   true, false] (1 of 3), next action try-to-refute, no refused event; /open-work without scripts shows "1 of 3 milestones
   met"; /api/sync in balance.
+
+## DL-0056 · 2026-11-29 · A free instant check in the Open Work contribution receipt
+- Decider: xz (decision C-7 of hand-over OMN-HO-2026-11-29, "Yes, one page first"; then, on the plan "get one outside mind
+  to do real work", "Yes, start step one"; then "Yes, deploy it")
+- What: for a problem checked by crux-reask, the contribution receipt's `open_work` block gains an additive `precheck`
+  (api/_crux-precheck.js): whether the contribution holds a crux proposal, and whether it CAN pass under the frozen
+  crux-check/1.0 rules, with the reasons when it cannot. The /contribute form shows it. Pure: no model call, no write, no
+  spend; it never rejects, holds or changes a contribution, and says so in its own output. Not yet in MCP-rendered
+  receipts (needs an omnarai-mcp release). Also: `open-work-curator.mjs review` can cite an outside reviewer's own admitted
+  footprint as the review's source.
+- Reason: a contributor learned nothing about their work for up to a week; a proposal that could never pass looked the
+  same as one that could. The check answers at once, from rules fixed before any run.
+- Source: PR #99; design PR #96. Tests: test-crux-precheck 7/7 (exhaustive over all 1,024 prediction sets against
+  scoreAdvance), curation 9/9; whole suite 623 pass / 1 known environment-only failure; gates 12/12.
+- Logged: 2026-11-29 by Claude Code (Anthropic), with the change, before the deploy
