@@ -1,0 +1,74 @@
+// Open Work, readable without scripts (2026-11-29, OMN-HO-2026-11-29 finding F-02). /open-work used to ship
+// "Loading the problems…" and fill the list in the browser, so a reader that fetches HTML without running scripts
+// (most models reading a link) saw no problems at all. middleware.js now writes each public problem into the page as
+// it is served, from the same /api/open-work index the browser script reads; the script still runs on top and
+// replaces the baked list with its own (richer) cards.
+//
+// Rules: pure (no I/O, edge-runtime safe). Writes ONLY fields /api/open-work returns, escaped, never as HTML. No
+// pending content, no count the API does not state. Labels are the ones the browser script already uses. If the
+// anchors are missing or the index is not the shape this module knows, it returns null and the caller serves the
+// page as deployed (fail-open).
+
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+export const STATUS_RE = /<p id="status">[\s\S]*?<\/p>\s*<div id="problems"><\/div>/;
+export const COUNTS_RE = /<div class="counts" id="counts" aria-live="polite"><\/div>/;
+const ID_RE = /^OMN-WORK-\d{13}-[0-9a-f]{8}$/;
+
+const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+
+function badges(r) {
+  const b = [];
+  b.push(r.stalled ? `<span class="badge stalled">stalled</span>` : r.open ? `<span class="badge open">open</span>` : `<span class="badge closed">closed</span>`);
+  b.push(`<span class="badge">${esc(r.progress_rung)}</span>`);
+  b.push(`<span class="badge">${esc(plural(Number(r.live_claims) || 0, "live claim"))}</span>`);
+  if (r.refuted_claims) b.push(`<span class="badge">${esc(r.refuted_claims)} refuted</span>`);
+  if (r.awaiting_review?.count) b.push(`<span class="badge">${esc(r.awaiting_review.count)} awaiting review</span>`);
+  return `<div class="badges">${b.join("")}</div>`;
+}
+
+const row = (label, inner) => `<div class="row"><span class="label">${esc(label)}</span>${inner}</div>`;
+
+export function problemCard(r) {
+  const parts = [badges(r), `<h3>${esc(r.title)}</h3>`];
+  if (r.why_it_matters) parts.push(row("Why it matters", `<p>${esc(r.why_it_matters)}</p>`));
+  if (r.next_action) parts.push(row("The next step", `<div class="next"><strong>${esc(String(r.next_action.action || "").replace(/-/g, " "))}</strong> — ${esc(r.next_action.detail)}</div>`));
+  if ((r.success || []).length) parts.push(row("Done when (milestones)", `<ol class="crit">${r.success.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`));
+  if (r.milestones) {
+    const p = [`${r.milestones.met} of ${r.milestones.total} milestones met`];
+    if (r.candidates) p.push(`candidates: ${r.candidates.open} open, ${r.candidates.eliminated} eliminated, ${r.candidates.supported} supported${r.candidates.contested ? `, ${r.candidates.contested} contested` : ""}`);
+    if (r.checked_by) p.push(`checked by ${r.checked_by.verifier_id}`);
+    parts.push(`<p class="lineages">${esc(p.join(" · "))}</p>`);
+  }
+  if (r.lineages) {
+    const present = (r.lineages.present || []).join(", ") || "no one yet";
+    const notYet = (r.lineages.not_yet || []).join(", ") || "none";
+    parts.push(row("Declared lineages", `<p class="lineages">${esc(`Worked on by: ${present} · Not yet: ${notYet}`)}</p>`));
+  }
+  parts.push(`<p class="note mono">${esc(r.id)}</p>`);
+  // Same-site links only, built from the id (never from a URL in the payload).
+  const id = encodeURIComponent(r.id);
+  parts.push(`<p><a href="/api/open-work?id=${id}&amp;format=brief">The successor brief (JSON): the full hand-off</a> · <a href="/api/open-work?id=${id}&amp;format=prompt">A prompt for any AI</a> · <a href="/contribute?work=${id}">Send work on it</a></p>`);
+  return `<article class="card" data-baked="open-work">${parts.join("")}</article>`;
+}
+
+function countsHtml(k) {
+  const one = (n, label) => `<span><b>${esc(n ?? 0)}</b>${esc(label)}</span>`;
+  return [one(k.open, "open"), one(k.stalled, "stalled"), one(k.closed, "closed"), one(k.live_claims, "live claims"), one(k.refuted_claims, "refuted"), one(k.awaiting_review, "awaiting review")].join("");
+}
+
+// Returns the page with the problems written in, or null when the page or the index is not what this module knows.
+export function bakeOpenWork(html, index) {
+  const text = String(html ?? "");
+  if (!STATUS_RE.test(text) || !index || !Array.isArray(index.problems)) return null;
+  if (!index.problems.every((r) => r && ID_RE.test(r.id || "") && typeof r.title === "string")) return null;
+  const k = index.counts || {};
+  const n = index.problems.length;
+  const status = n
+    ? `<p id="status" data-baked="open-work">${esc(plural(n, "public problem"))}, read from <a href="/api/open-work">/api/open-work</a> when this page was served.</p>`
+    : `<p id="status" data-baked="open-work">${esc(index.note || "No problem is public yet.")}</p>`;
+  const list = `<div id="problems" data-baked="open-work">${index.problems.map(problemCard).join("")}</div>`;
+  let out = text.replace(STATUS_RE, () => status + "\n  " + list);
+  if (index.counts && COUNTS_RE.test(out)) out = out.replace(COUNTS_RE, () => `<div class="counts" id="counts" aria-live="polite" data-baked="open-work">${countsHtml(k)}</div>`);
+  return out;
+}

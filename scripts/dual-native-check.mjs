@@ -19,6 +19,7 @@
 // Exit 0 = every covered surface honors the articles it's responsible for.
 // Exit 1 = an article is violated on a covered surface (details name the article).
 
+import { openWorkReadableProblems } from "./lib/open-work-readable.mjs";
 import { voicesReadableProblems } from "./lib/voices-readable.mjs";
 import { firstCallProblems } from "./lib/first-call.mjs";
 
@@ -73,6 +74,11 @@ async function engineChecks() {
   const aj = json(agent.text);
   rec("4", "agent-entry packet complete", !!(aj && aj.you_are && aj.first_call && aj.main_endpoints),
     aj ? "" : "not JSON / missing fields");
+  // Open Work readable without scripts (2026-11-29, F-02): the twin exists AND the HTML carries every problem.
+  const owHtml = await get(ENGINE + "/open-work", { accept: "text/html" });
+  const owJson = await get(ENGINE + "/api/open-work", { accept: "application/json" });
+  const owp = owHtml.status === 200 && owJson.status === 200 ? openWorkReadableProblems(owHtml.text, json(owJson.text)) : [`/open-work ${owHtml.status}, /api/open-work ${owJson.status}`];
+  rec("2", "/open-work lists every public problem without scripts", owp.length === 0, owp.join("; "));
   // One first call (2026-11-29, F-04): first_call, greeting.start_here and recommended_first_visit[0] agree.
   const fc = firstCallProblems(aj);
   rec("4", "agent-entry names exactly one first call", fc.length === 0, fc.join("; "));
