@@ -805,3 +805,19 @@ check was running. Being told that access exists does not count.
 - Result (appended after the write): revision 2 registered and admitted on 2026-11-29 (content sha256 ed9d2581d1bb…). Live
   /api/open-work shows revision 2, the claim still tested with both passing tests, no refused event, milestones 0 of 3;
   the no-script /open-work page no longer names June models in the candidates.
+
+## DL-0055 · 2026-11-29 · The first recorded review in Open Work, labelled curator-prompted and counted toward milestone 2 only
+- Decider: xz (decision C-4 of hand-over OMN-HO-2026-11-29, "Yes, milestone 2 only"; then, told that this would be the
+  first milestone met in Open Work, by a curator-prompted review by a Claude model of a test run by a Claude-built checker,
+  and asked "Record the Fable review, marking goal 2 of 3 met (C-4)?", "Yes, record it")
+- What: Claude Fable 5.2's review of claim OMN-WE-1795645492447-a3b10f22 is recorded as advance_reviewed: accept, with
+  criteria_met [1] only. Its limitations carry the labels curator-prompted and not fully independent (a Claude model
+  built the verifier and Claude is measured by it), say it does not count toward milestone 3, note it was written before
+  the second run, and carry one curator correction (June's Claude model was claude-sonnet-4-20250514). The projection then
+  shows the claim as reviewed and milestone 2 of 3 as met; nothing is set by hand.
+- Reason: the review checks out against the run's files and recommends this scope itself; milestone 3 is left for a
+  reviewer of a lineage that neither wrote the claim nor built the verifier.
+- Source: research/open-work/curation/review-OMN-WE-1795645492447-claude-fable-5.2.draft.json and the review's full text,
+  research/open-work/reviews/2026-11-29-claude-fable-5.2-OMN-WE-1795645492447.md (PR #97), recorded with
+  `open-work-curator.mjs review … --yes`.
+- Logged: 2026-11-29 by Claude Code (Anthropic), before the write
