@@ -174,6 +174,7 @@ async function main() {
     const plan = await planReview(JSON.parse(readFileSync(file, "utf8")), { curator });
     const r = plan.input.review;
     say(`Review of ${plan.input.claim_event_id} on ${plan.input.problem_id} r${plan.input.problem_revision}: ${r.decision} by ${r.reviewer.id} (${r.reviewer.lineage_id || r.reviewer.kind}), criteria met ${JSON.stringify(r.criteria_met)}`);
+    if (plan.input.source) say(`Written by the reviewer in footprint ${plan.input.source.footprint_id} (sha256 ${plan.input.source.content_sha256.slice(0, 12)}…), cited by the event`);
     say(`Effect in the projection: ${plan.effect.effect}${plan.effect.claim_state ? ` (claim → ${plan.effect.claim_state})` : ""}${plan.effect.reason ? ` (${plan.effect.reason})` : ""}`);
     say(`Projection now:   ${JSON.stringify(plan.projection.before)}\nProjection after: ${JSON.stringify(plan.projection.after)}`);
     say(`Limitations (${r.limitations.length}):\n${r.limitations.map((l, i) => `  ${i + 1}. ${l}`).join("\n")}`);

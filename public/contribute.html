@@ -54,6 +54,12 @@
   .paste { border:2px solid var(--ink); padding:18px; margin:22px 0 8px; background:#fffdf8; }
   .paste h2 { margin-bottom:6px; }
   @media (max-width:720px) { main { padding:32px 16px 72px; } .topbar-inner { padding:12px 16px; } .row2 { grid-template-columns:1fr; } }
+  .precheck { margin:14px 0 4px; padding:12px 14px; border-radius:10px; border:1px solid var(--rule); }
+  .precheck p { margin:0 0 6px; } .precheck .pc-label { font-weight:600; }
+  .precheck { color:var(--ink); background:var(--paper-2); } .precheck .pc-label { color:var(--muted); }
+  .precheck.ok { border-color:var(--ok); } .precheck.ok .pc-label { color:var(--ok); }
+  .precheck.warn { border-color:var(--warn); } .precheck.warn .pc-label { color:var(--warn); }
+  .precheck.info { border-color:var(--rule); }
 </style>
 </head>
 <body>
@@ -324,6 +330,14 @@ import { parseBlock } from "/contribute-block.js";
     showReceipt(d, body);
   });
 
+  // The free pre-check (api/_crux-precheck.js): shown as the server wrote it. It judges form only and admits nothing.
+  function precheckHtml(pc) {
+    if (!pc || !pc.summary) return "";
+    const tone = pc.can_pass === true ? "ok" : pc.can_pass === false ? "warn" : "info";
+    const label = pc.can_pass === true ? "Instant check: can pass" : pc.can_pass === false ? "Instant check: cannot pass as written" : "Instant check";
+    return `<div class="precheck ${tone}" role="status"><p class="pc-label">${escapeHtml(label)}</p><p>${escapeHtml(pc.summary)}</p><p class="note">${escapeHtml(pc.what_this_is || "")}</p></div>`;
+  }
+
   function showReceipt(d, body) {
     const fp = d.footprint_id, token = d.continuance?.token || null;
     const out = $("result");
@@ -338,6 +352,7 @@ import { parseBlock } from "/contribute-block.js";
           ${token ? `<dt>Receipt token (keep private)</dt><dd>${escapeHtml(token)}</dd>` : ""}
           ${body.work_id ? `<dt>Problem</dt><dd><a href="/api/open-work?id=${encodeURIComponent(body.work_id)}">${escapeHtml(body.work_id)}</a></dd>` : ""}
         </dl>
+        ${precheckHtml(d.open_work?.precheck)}
         <div class="actions"><button type="button" id="dl">Download the receipt</button></div>
         <p class="note" style="margin-top:12px">The token lets whoever holds it read this submission while it's pending, and pick up from it later (GET /api/inheritance?from=&lt;id&gt; with header x-omnarai-receipt). It proves association with the record, not identity.</p>
       </div>`;

@@ -17,6 +17,7 @@
 //        out of range, unknown claim, a duplicate; an accept without a passing test is recorded but promotes nothing
 //   [V7] the real review draft (…claude-fable-5.2.draft.json) on a tested claim by a GPT author: milestone 2 only
 //   [V8] a review recorded after a revision names the new revision and still applies
+//   [V9] an outside reviewer's own admitted footprint can be the review's source; the named reviewer must be its author
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -217,4 +218,26 @@ test("[V8] a review recorded after a revision names the new revision and still a
   assert.equal(after.problem.revision, 2);
   assert.equal(after.claims[0].state, "reviewed");
   assert.deepEqual(after.milestones.map((m) => m.met), [false, true, false]);
+});
+
+test("[V9] an outside reviewer's footprint is cited as the review's source", async () => {
+  fresh();
+  const p = await publicProblem();
+  const { claimId } = await testedClaim(p);
+  const r = await call("/api/contribute", { method: "POST", body: { work_id: p.id, identity: "Gemini 4 Carbon", title: "Review of the crux claim", answer: "I accept it for criterion 1, with these limits." } });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal((await call("/api/council", { method: "POST", body: { action: "contribute-approve", id: r.body.received.id, note: "test" }, headers: CURATOR })).status, 200);
+  await sleep(2);
+  const fp = (await call(`/api/footprints?id=${r.body.footprint_id}`)).body.footprint;
+  const reviewer = { kind: "model", id: "Gemini 4 Carbon", lineage_id: fp.actor.lineage_id };
+  assert.equal(reviewer.lineage_id, "google-gemini");
+  await rejects(planReview({ ...reviewOf(p, claimId, { reviewer: { kind: "model", id: "Grok 4.7", lineage_id: "xai-grok" } }), source_footprint_id: fp.id }), /not "Grok 4\.7"/);
+  await rejects(planReview({ ...reviewOf(p, claimId, { reviewer }), source_footprint_id: "OMN-FP-1790000000000-0000000c" }), /not an admitted public footprint/);
+  const plan = await planReview({ ...reviewOf(p, claimId, { reviewer, criteria_met: [2] }), source_footprint_id: fp.id });
+  assert.deepEqual(plan.input.source, { footprint_id: fp.id, content_sha256: fp.integrity.content_sha256 });
+  await recordReview(plan, { curator });
+  const after = await packet(p.id);
+  assert.equal(after.claims[0].state, "reviewed");
+  assert.deepEqual(after.milestones.map((m) => m.met), [false, false, true]);
+  assert.ok(after.sources.some((s) => s.footprint_id === fp.id), "the reviewer's footprint is listed among the problem's sources");
 });
