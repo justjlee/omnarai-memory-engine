@@ -15,7 +15,7 @@ import { figuresFrom, bakeFigures } from "./api/_figures.js";
 import { bakeOpenWork } from "./api/_open-work-bake.js";
 
 export const config = {
-  matcher: ["/divergences", "/divergences.html", "/for-researchers", "/for-researchers.html", "/release-manifest.md", "/open-work", "/open-work.html"],
+  matcher: ["/", "/index.html", "/divergences", "/divergences.html", "/for-researchers", "/for-researchers.html", "/release-manifest.md", "/open-work", "/open-work.html"],
 };
 
 export const BYPASS = "x-omnarai-bake"; // marks our own subrequest for the as-deployed page (prevents recursion)
