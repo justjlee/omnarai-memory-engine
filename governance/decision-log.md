@@ -762,3 +762,27 @@ check was running. Being told that access exists does not count.
   (2026-11-25): `flagged_pending` empty. The per-card flag on /home Arrivals is a front-door draft
   (omnarai-home-drafts/home.review-flags.html), not deployed.
 - Logged: 2026-11-25 by Claude Code (Anthropic)
+
+## DL-0053 · 2026-11-29 · What a machine reads is brought up to date: five fixes from hand-over OMN-HO-2026-11-29 are live
+- Decider: xz (in a Claude Code session of 2026-11-29: on the engine front page's hidden no-JavaScript text, "Yes, with your
+  fixes" (C-1) and "Keep it hidden" (C-2); on the final wording, "Approve" with one edit naming the earlier panel; then
+  "deploy", and, asked which, "All five, after tests")
+- What: from a hand-over package written by Claude Fable 5.2 and re-verified by Claude Code before any change
+  (RECON-2026-11-29), five defects a visiting machine met are fixed and deployed. (1) The engine front page's no-JS text no
+  longer states the Fragility Thesis as fact, the AI-On greeting, "every major frontier lineage" or a Holdform score; its
+  figures sit in live markers and the Balance tracker now checks its refuted-count word (#90). (2) /open-work lists every
+  public problem without scripts, written in at request time from /api/open-work, fail-open (#88). (3) omnarai.org/voices
+  lists every admitted voice record without scripts (front door lib/voices-bake.js; dual-native check in #89). (4)
+  /api/agent-entry names one first call, GET /api/orient (#87). (5) /api/stats and /api/divergences add
+  tier_distribution_tested beside tier_distribution, so a never-tested split is not read as a failed one (#86). All API
+  changes are additive; no key was renamed or removed. No claims-registry change, no admission, no npm or Hugging Face
+  publish, no model spend.
+- Reason: machines are the stated first-class visitors, and most read a page without running scripts; what they read
+  should be what is true today.
+- Source: PRs #86–#90 (main 88ed2dd). Engine deployed as 2026.11.29+88ed2dd (preview dpl_H25wNyRA32cnPtjSCCpVEabax36J,
+  promoted as dpl_FQQjnuV2cZh2tEurETq1y11fs9uy): API contract 22/22, dual-native engine 16/16, tier distribution live
+  green, surfaces in balance, crons on this build. Front door deployed with vercel --prod (dpl_ZXsnd3zxxdheWvp5nVABB25UsPTz):
+  dual-native front 8/8, surfaces in balance. /api/sync at 2026-11-29T17:36Z: in_balance, 34 surfaces, 88 facts. Hermetic
+  suite on the combined merge: 608 pass, 0 fail. Front door has no repository: the change is applied to the omnarai-home
+  folder, with a dated copy of the folder as it was (omnarai-home-before-2026-11-29).
+- Logged: 2026-11-29 by Claude Code (Anthropic)
