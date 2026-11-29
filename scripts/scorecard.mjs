@@ -30,7 +30,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import {
-  summarizeFrontDoor, summarizeEngine, visitorsInWindow, isSearchReferrer, refererHost, tally, sum,
+  summarizeFrontDoor, summarizeEngine, visitorsInWindow, isSearchReferrer, refererHost, tally, sum, machineLadder,
 } from "./lib/scorecard-core.mjs";
 
 const args = process.argv.slice(2);
@@ -212,6 +212,10 @@ if (flag("--carry-forward")) {
 
 // ── assemble ────────────────────────────────────────────────────────────────
 const real_7d = realOf(last7), real_prior_7d = realOf(prior7);
+// Machines counted by what they did (2026-11-29): found → looked → used; footprints are the step above.
+const dayStart = (d) => d + "T00:00:00Z";
+const ladder7 = machineLadder(engEvents, frontEvents, dayStart(last7[0]), "9999");
+const ladderPrior = machineLadder(engEvents, frontEvents, dayStart(prior7[0]), dayStart(last7[0]));
 const scorecard = {
   schema: "scorecard/1",
   generated: new Date().toISOString(),
@@ -236,6 +240,12 @@ const scorecard = {
     tool_calls_crawlers_7d: sum(en.perDay.filter((d) => last7.includes(d.day)), (d) => d.tool_calls_crawlers),
     browser_visitors_7d: sum(en.perDay.filter((d) => last7.includes(d.day)), (d) => d.browser_visitors),
     named_crawlers: en.crawlerNames,
+  },
+  machines: {
+    note: "Each machine counted once a week, on the highest step it reached. Found = directories, indexes and search crawlers (per service). Looked = connected or read, then stopped. Used = asked something (tool call, Council or search question, or a request under its own name). Uptime checkers, our own relay, sources sending 500+ requests a day, clockwork pollers and requests with no address are never counted.",
+    last_7d: ladder7,
+    prior_7d: { found_services: ladderPrior.found_services, looked: ladderPrior.looked, used: ladderPrior.used, assistants_for_a_person: ladderPrior.assistants_for_a_person },
+    left_something: { outside_footprints_all_time: goal.footprints_unlabelled, pending_review: goal.footprints_pending },
   },
   endorsements: { github, huggingface: hf },
   downloads: { npm },
@@ -271,6 +281,10 @@ L(`     top countries ${scorecard.front_door.top_countries_7d.map(([c, n]) => c 
 L(`     top pages ${scorecard.front_door.top_pages_7d.map(([p, n]) => p + " " + n).join(", ")}`);
 L(`\n  3. AGENTS (engine tool calls, last 7 days)`);
 L(`     from clients that don't identify as crawlers: ${scorecard.engine.tool_calls_unidentified_7d}   ·   from crawlers/auditors: ${scorecard.engine.tool_calls_crawlers_7d}`);
+L(`\n  3b. MACHINE LADDER (last 7 days; prior 7 in brackets)`);
+L(`     found us ${ladder7.found_services} services (${ladderPrior.found_services}) · looked ${ladder7.looked} (${ladderPrior.looked}) · used ${ladder7.used} (${ladderPrior.used}) · left something ${goal.footprints_unlabelled ?? "?"} all time`);
+L(`     AI assistants reading for a person: ${ladder7.assistants_for_a_person}   ·   used by: ${ladder7.used_kinds.map(([k, n]) => k + " " + n).join(", ") || "nobody"}`);
+L(`     not counted: ${ladder7.not_counted.uptime_checker_requests} uptime-checker requests, ${ladder7.not_counted.heavy_sources} heavy source(s) (${ladder7.not_counted.heavy_source_requests} requests), ${ladder7.not_counted.own_relay_requests} own-relay, ${ladder7.not_counted.no_address_requests} no-address, ${ladder7.not_counted.clock_pollers} clockwork poller(s)`);
 L(`\n  4. ENDORSEMENTS (human signals)`);
 L(`     GitHub ${github.repos.map((r) => `${r.name} ★${r.stars} ⑂${r.forks}`).join("  ")}`);
 L(`     Hugging Face likes ${hf.datasets.map((d) => `${d.name} ${d.likes}`).join("  ")}`);
