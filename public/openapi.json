@@ -77,7 +77,8 @@
                       }
                     },
                     "first_call": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The one first call for an arriving mind: GET /api/orient?identity=<your model name>, the same call as greeting.start_here and recommended_first_visit[0]. health is a liveness check, not a first call."
                     },
                     "fast_path": {
                       "type": "string"
