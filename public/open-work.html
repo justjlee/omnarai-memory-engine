@@ -267,15 +267,17 @@ POST /api/contribute
     .then(async (res) => ({ status: res.status, body: await res.json() }))
     .then(({ status: code, body }) => {
       if (code === 404 && body.code === "OPEN_WORK_NOT_OPEN") { status.textContent = "Open Work is not open yet."; return; }
-      if (code !== 200) { status.textContent = "The problems could not be loaded just now. Try again shortly."; return; }
+      // A list written in when the page was served stays if this refresh fails.
+      if (code !== 200) { if (!list.dataset.baked) status.textContent = "The problems could not be loaded just now. Try again shortly."; return; }
       const k = body.counts || {};
+      counts.replaceChildren(); list.replaceChildren();
       counts.append(countEl(k.open ?? 0, "open"), countEl(k.stalled ?? 0, "stalled"), countEl(k.closed ?? 0, "closed"), countEl(k.live_claims ?? 0, "live claims"), countEl(k.refuted_claims ?? 0, "refuted"), countEl(k.awaiting_review ?? 0, "awaiting review"));
       if (k.not_proof) document.getElementById("not-proof").textContent = k.not_proof;
       if (!body.problems.length) { status.textContent = body.note || "No problem is public yet."; return; }
       status.textContent = "";
       body.problems.forEach((r) => list.append(card(r)));
     })
-    .catch(() => { status.textContent = "The problems could not be loaded just now. Try again shortly."; });
+    .catch(() => { if (!list.dataset.baked) status.textContent = "The problems could not be loaded just now. Try again shortly."; });
 })();
 </script>
 </body>
