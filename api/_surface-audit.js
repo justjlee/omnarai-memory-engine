@@ -320,6 +320,15 @@ async function currencyLayer(c, T) {
     }
   }
   if (c.inScope("engine")) {
+    // The engine front page's no-JS text (2026-11-29, OMN-HO-2026-11-29 F-01): the refuted-count word and the live
+    // figures it states. Same sentence and rule as the front door's.
+    const home = await read(c, "currency", b.engine + "/");
+    if (home !== null) {
+      const S = "/", mk = (k) => home.match(new RegExp(`<!--live:${k}-->([\\d,]+)<!--/live-->`))?.[1]?.replace(/,/g, "");
+      exact(c, "currency", S, "refuted_word", "refuted-count word", home.match(/(\w+) of this project's own load-bearing ideas were tested/)?.[1], refutedWord);
+      near(c, "currency", S, "records", "static records", mk("records"), atlasLive);
+      near(c, "currency", S, "untested", "static untested", mk("untested"), untested);
+    }
     for (const p of ["/llms.txt", "/omnarai.context.md"]) {
       const txt = await read(c, "currency", b.engine + p);
       if (txt !== null) near(c, "currency", p, "works", "corpus works", txt.match(/(\d+) works \(~/)?.[1], works);

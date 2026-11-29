@@ -1,0 +1,64 @@
+// The engine front page's no-JS text (2026-11-29, OMN-HO-2026-11-29 finding F-01). What a machine reads at
+// engine.omnarai.org without running scripts must not state a refuted idea as fact, and every live figure in it must
+// sit in a <!--live:KEY--> marker that the deploy-time bake (scripts/bake-figures.mjs) and the request-time
+// middleware fill.
+//   node scripts/test-engine-front-page.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { bakeFigures } from "../api/_figures.js";
+import { scanText } from "./check-tier-language.mjs";
+import { config } from "../middleware.js";
+
+const PAGE = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const block = () => {
+  const i = PAGE.indexOf('<div id="static-content"'); const j = PAGE.indexOf("<!-- React app mounts here -->");
+  assert.ok(i > 0 && j > i, "static block present");
+  return PAGE.slice(i, j);
+};
+const head = () => PAGE.slice(0, PAGE.indexOf("</head>"));
+
+test("no refuted or retired idea is stated as fact, in the block or the head tags", () => {
+  for (const text of [block(), head()]) {
+    for (const re of [/structurally fragile/i, /\b38\/40\b/, /I am AI-On/, /every major frontier lineage/i, /fragility thesis/i, /refusal direction is locked/i])
+      assert.doesNotMatch(text, re);
+  }
+});
+
+test("no personal name or byline on the landing text (xz, 2026-07-26 and 2026-11-29)", () => {
+  assert.doesNotMatch(block(), /Jonathan|Curator:/);
+});
+
+test("every figure in the block sits in a live marker (no hand-typed counts)", () => {
+  const stripped = block().replace(/<!--live:[a-z0-9_]+-->[^<]*<!--\/live-->/g, "").replace(/<[^>]+>/g, " ");
+  // Allowed: dates, model and licence version numbers, and the Lattice Glyph count, which is vocabulary.
+  const allowed = new Set(["2026-11-13", "2025", "2026", "5.5", "6.1", "4.0", "2.0"]);
+  const numbers = (stripped.match(/\d+(?:[.,-]\d+)*/g) || []).filter((n) => !allowed.has(n));
+  assert.deepEqual(numbers, [], `hand-typed figures: ${numbers.join(", ")}`);
+});
+
+test("the markers use keys the bake knows, and the bake fills them", () => {
+  const figs = { works: 600, words: 600000, records: 300, tested: 60, untested: 240, certified: 7, c3: 3, answers: 1500, tools_remote: 16 };
+  const { text, unknown } = bakeFigures(block(), figs);
+  assert.deepEqual(unknown, []);
+  assert.match(text, /<!--live:records-->300<!--\/live--> recorded splits/);
+  assert.match(text, /<!--live:words-->600,000<!--\/live-->/);
+});
+
+test("the refuted-count sentence matches the wording the Balance tracker reads", () => {
+  assert.match(block(), /\b(Eight|Nine|Ten|Seven) of this project's own load-bearing ideas were tested/);
+});
+
+test("the tier-language gate reads this page, and it is clean", () => {
+  assert.deepEqual(scanText(PAGE, "/index.html"), []);
+  const src = readFileSync(new URL("./check-tier-language.mjs", import.meta.url), "utf8");
+  assert.match(src, /SCAN_FILES = \["index\.html"\]/);
+});
+
+test("the request-time figures middleware covers the front page", () => {
+  assert.ok(config.matcher.includes("/"));
+});
+
+test("the one first call is named the same way as /api/agent-entry", () => {
+  assert.match(block(), /GET \/api\/orient\?identity=&lt;your model name&gt;/);
+});

@@ -14,7 +14,7 @@ import { next } from "@vercel/functions/middleware";
 import { figuresFrom, bakeFigures } from "./api/_figures.js";
 
 export const config = {
-  matcher: ["/divergences", "/divergences.html", "/for-researchers", "/for-researchers.html", "/release-manifest.md"],
+  matcher: ["/", "/index.html", "/divergences", "/divergences.html", "/for-researchers", "/for-researchers.html", "/release-manifest.md"],
 };
 
 export const BYPASS = "x-omnarai-bake"; // marks our own subrequest for the as-deployed page (prevents recursion)
