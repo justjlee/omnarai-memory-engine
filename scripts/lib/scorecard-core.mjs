@@ -296,3 +296,33 @@ export function machineLadder(engineEvents, frontEvents, fromIso, toIso) {
     not_counted: notCounted,
   };
 }
+
+// ── Incomplete reads (2026-11-29) ─────────────────────────────────────────────
+// Both telemetry readers list a day's events (cheap, exact `total`) and then open each event file. An
+// event file that fails to open is DROPPED SILENTLY: the response still says 200, just with a smaller
+// `count`. On 2026-11-29 the storage service throttled reads for ~2 minutes and a scheduled run published
+// numbers built from 1,856 of one source's 2,516 requests without noticing. A day is "short" when it
+// returned fewer events than it should have: min(total, the reader's cap). A shortfall of up to 1% is
+// tolerated and reported (a single unreadable file shouldn't block the scorecard forever); more than
+// that, or a day that could not be read at all, makes the run retry and then refuse to publish.
+export const READ_SHORTFALL_TOLERANCE = 0.01;
+export const FRONT_DOOR_BODY_CAP = 2000;   // omnarai-home/api/telemetry.js readDay → fetchBodies(…, 2000)
+export const ENGINE_BODY_CAP = 5000;       // scorecard.mjs asks the engine for &limit=5000
+
+/** How complete one day's read was. `res` = the reader's JSON (null = unreadable). */
+export function readCompleteness(res, cap, day = res?.day) {
+  if (!res || !Array.isArray(res.events)) return { day, unreadable: true, ok: false, expected: null, got: 0, missing: null };
+  const total = Number.isFinite(res.total) ? res.total : res.events.length;
+  const expected = Math.min(total, cap);
+  const got = res.events.length;
+  const missing = Math.max(0, expected - got);
+  return { day, unreadable: false, ok: missing <= Math.floor(expected * READ_SHORTFALL_TOLERANCE), expected, got, missing };
+}
+
+/** One line a person can read on /home when a run refuses to publish. */
+export function describeShort(source, rows) {
+  const bad = rows.filter((r) => !r.ok);
+  if (!bad.length) return null;
+  const parts = bad.map((r) => (r.unreadable ? `${r.day} unreadable` : `${r.day} got ${r.got} of ${r.expected}`));
+  return `${source} telemetry incomplete after retries (${parts.join("; ")}) — storage reads failed, so the numbers would be undercounts`;
+}
