@@ -821,3 +821,7 @@ check was running. Being told that access exists does not count.
   research/open-work/reviews/2026-11-29-claude-fable-5.2-OMN-WE-1795645492447.md (PR #97), recorded with
   `open-work-curator.mjs review … --yes`.
 - Logged: 2026-11-29 by Claude Code (Anthropic), before the write
+- Result (appended after the write): event OMN-WE-1795993000313-2f7fe8c3 recorded and admitted on 2026-11-29, naming
+  revision 2. Live /api/open-work: the claim is reviewed (accept, criteria [1], 8 limitations), milestones met [false,
+  true, false] (1 of 3), next action try-to-refute, no refused event; /open-work without scripts shows "1 of 3 milestones
+  met"; /api/sync in balance.
