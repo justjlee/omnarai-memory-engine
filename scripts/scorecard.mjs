@@ -31,6 +31,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import {
   summarizeFrontDoor, summarizeEngine, visitorsInWindow, isSearchReferrer, refererHost, tally, sum, machineLadder,
+  readCompleteness, describeShort, FRONT_DOOR_BODY_CAP, ENGINE_BODY_CAP,
 } from "./lib/scorecard-core.mjs";
 
 const args = process.argv.slice(2);
@@ -47,7 +48,7 @@ const envVal = (k) => clean(process.env[k] || envText.match(new RegExp("^" + k +
 const INGEST = envVal("INGEST_SECRET");
 const TELE = envVal("TELEMETRY_READ_SECRET");
 const ENGINE = process.env.OMNARAI_BASE || "https://engine.omnarai.org";
-const FRONT = "https://omnarai.org";
+const FRONT = process.env.OMNARAI_FRONT_BASE || "https://omnarai.org";
 const SOURCE = process.env.GITHUB_ACTIONS ? "github-actions" : "local";
 const RUN_URL = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_SERVER_URL || "https://github.com"}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}` : null;
 
@@ -97,16 +98,40 @@ const todayStr = days[days.length - 1];
 
 // ── telemetry (raw event files) ─────────────────────────────────────────────
 console.error(`Reading ${DAYS} days of raw event files (front door + engine)…`);
-const frontRes = await pool(days, 4, (d) => getJson(`${FRONT}/api/telemetry?day=${d}`, { Authorization: `Bearer ${TELE}` }));
-const engRes = await pool(days, 3, (d) => getJson(`${ENGINE}/api/info?_view=traffic&day=${d}&limit=5000`, { Authorization: `Bearer ${INGEST}`, "x-omnarai-self": "1" }));
+const frontUrl = (d) => `${FRONT}/api/telemetry?day=${d}`;
+const engUrl = (d) => `${ENGINE}/api/info?_view=traffic&day=${d}&limit=${ENGINE_BODY_CAP}`;
+const frontHeaders = { Authorization: `Bearer ${TELE}` };
+const engHeaders = { Authorization: `Bearer ${INGEST}`, "x-omnarai-self": "1" };
+const frontRes = await pool(days, 4, (d) => getJson(frontUrl(d), frontHeaders));
+const engRes = await pool(days, 3, (d) => getJson(engUrl(d), engHeaders));
+
+// Honest or nothing (2026-11-29): a day whose event files did not all open is an UNDERCOUNT, not a quiet
+// day. Re-read short days one at a time after a pause (storage throttling clears in a minute or two);
+// if any day is still short, publish nothing and say why on /home.
+const RETRY_WAITS_MS = (process.env.SCORECARD_RETRY_WAITS || "45000,90000").split(",").map(Number).filter((n) => n >= 0);
+const check = (res, cap) => days.map((d, i) => readCompleteness(res[i], cap, d));
+let frontRows = check(frontRes, FRONT_DOOR_BODY_CAP), engRows = check(engRes, ENGINE_BODY_CAP);
+const retried = { rounds: 0, days_reread: 0 };
+for (const wait of RETRY_WAITS_MS) {
+  const shortF = days.filter((_, i) => !frontRows[i].ok), shortE = days.filter((_, i) => !engRows[i].ok);
+  if (!shortF.length && !shortE.length) break;
+  console.error(`Incomplete reads (front door: ${shortF.join(",") || "none"}; engine: ${shortE.join(",") || "none"}) — waiting ${Math.round(wait / 1000)}s, then re-reading those days…`);
+  await sleep(wait);
+  retried.rounds++;
+  for (const d of shortF) { const i = days.indexOf(d); const r = await getJson(frontUrl(d), frontHeaders); retried.days_reread++; if (r && readCompleteness(r, FRONT_DOOR_BODY_CAP, d).got >= (frontRows[i].got || 0)) frontRes[i] = r; }
+  for (const d of shortE) { const i = days.indexOf(d); const r = await getJson(engUrl(d), engHeaders); retried.days_reread++; if (r && readCompleteness(r, ENGINE_BODY_CAP, d).got >= (engRows[i].got || 0)) engRes[i] = r; }
+  frontRows = check(frontRes, FRONT_DOOR_BODY_CAP); engRows = check(engRes, ENGINE_BODY_CAP);
+}
+if (frontRows.every((r) => r.unreadable)) await fail(`front-door telemetry unreadable for all ${days.length} days (omnarai.org/api/telemetry; check TELEMETRY_READ_SECRET)`);
+if (engRows.every((r) => r.unreadable)) await fail(`engine telemetry unreadable for all ${days.length} days (engine /api/info?_view=traffic; check INGEST_SECRET)`);
+const shortReason = [describeShort("front-door", frontRows), describeShort("engine", engRows)].filter(Boolean).join(" · ");
+if (shortReason) await fail(shortReason);
+
 const missing = (res) => days.filter((_, i) => !res[i]);
 const frontEvents = frontRes.flatMap((r) => r?.events || []);
 const engEvents = engRes.flatMap((r) => r?.events || []);
 const truncated = [...frontRes, ...engRes].some((r) => r && r.truncated);
-
-// Honest or nothing: if a whole source could not be read, these are not the real numbers.
-if (missing(frontRes).length === days.length) await fail(`front-door telemetry unreadable for all ${days.length} days (omnarai.org/api/telemetry; check TELEMETRY_READ_SECRET)`);
-if (missing(engRes).length === days.length) await fail(`engine telemetry unreadable for all ${days.length} days (engine /api/info?_view=traffic; check INGEST_SECRET)`);
+const tolerated = [...frontRows.map((r) => ({ source: "front-door", ...r })), ...engRows.map((r) => ({ source: "engine", ...r }))].filter((r) => r.missing > 0);
 
 const fd = summarizeFrontDoor(frontEvents, days);
 const en = summarizeEngine(engEvents, days);
@@ -264,6 +289,10 @@ const scorecard = {
     front_door_days_missing: missing(frontRes),
     engine_days_missing: missing(engRes),
     truncated,
+    // Every day's event files opened (within 1%), checked after up to two re-reads (2026-11-29).
+    reads_complete: true,
+    read_retries: retried,
+    tolerated_shortfalls: tolerated.map((r) => ({ source: r.source, day: r.day, got: r.got, expected: r.expected })),
     note: "engine telemetry is read from the loss-proof per-event files; the engine's aggregate rollup is NOT used (it was reset 2026-09-22 and undercounts)",
   },
 };

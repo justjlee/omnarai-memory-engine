@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import {
   findSweepers, summarizeFrontDoor, summarizeEngine, visitorsInWindow, isSearchReferrer, isCrawlerUA, refererHost,
-  machineLadder, isUseEvent, serviceName,
+  machineLadder, isUseEvent, serviceName, readCompleteness, describeShort,
 } from "./lib/scorecard-core.mjs";
 
 let pass = 0;
@@ -147,6 +147,34 @@ t("use: questions and named requests count; reads, probes and 'test' do not", ()
 t("service names come from the user-agent", () => {
   assert.equal(serviceName("HostedMCPBot/1.0 (+https://hostedmcp.org)"), "HostedMCPBot");
   assert.equal(serviceName("Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)"), "ExaSearchBot");
+});
+
+// ── Incomplete reads (2026-11-29) ─────────────────────────────────────────────
+const dayRes = (total, got) => ({ day: "2026-11-26", total, count: got, events: Array.from({ length: got }, () => ({})) });
+t("reads: a full day is complete", () => {
+  assert.equal(readCompleteness(dayRes(54, 54), 2000).ok, true);
+});
+t("reads: the 11/29 throttle (0 of 1,786 opened) is caught", () => {
+  const r = readCompleteness(dayRes(1786, 0), 5000);
+  assert.deepEqual([r.ok, r.expected, r.got, r.missing], [false, 1786, 0, 1786]);
+});
+t("reads: a day bigger than the reader's cap is judged against the cap, not the total", () => {
+  assert.equal(readCompleteness(dayRes(7000, 5000), 5000).ok, true);
+  assert.equal(readCompleteness(dayRes(7000, 4000), 5000).ok, false);
+});
+t("reads: up to 1% missing is tolerated (one bad file can't block the scorecard forever); more is not", () => {
+  assert.equal(readCompleteness(dayRes(2000, 1980), 5000).ok, true);
+  assert.equal(readCompleteness(dayRes(2000, 1979), 5000).ok, false);
+  assert.equal(readCompleteness(dayRes(54, 53), 2000).ok, false); // small days: strict
+});
+t("reads: an unreadable day is never complete", () => {
+  const r = readCompleteness(null, 2000, "2026-11-20");
+  assert.deepEqual([r.ok, r.unreadable, r.day], [false, true, "2026-11-20"]);
+});
+t("reads: the failure reason names each short day in plain words", () => {
+  const msg = describeShort("engine", [readCompleteness(dayRes(1786, 0), 5000), readCompleteness(null, 5000, "2026-11-20"), readCompleteness(dayRes(5, 5), 5000)]);
+  assert.match(msg, /engine telemetry incomplete after retries \(2026-11-26 got 0 of 1786; 2026-11-20 unreadable\)/);
+  assert.equal(describeShort("engine", [readCompleteness(dayRes(5, 5), 5000)]), null);
 });
 
 console.log(`\n${pass} passed${process.exitCode ? " — WITH FAILURES" : ""}`);
