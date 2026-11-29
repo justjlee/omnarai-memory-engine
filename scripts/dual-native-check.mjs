@@ -19,6 +19,8 @@
 // Exit 0 = every covered surface honors the articles it's responsible for.
 // Exit 1 = an article is violated on a covered surface (details name the article).
 
+import { firstCallProblems } from "./lib/first-call.mjs";
+
 const args = process.argv.slice(2);
 const flag = (name, def) => (args.includes(name) ? args[args.indexOf(name) + 1] : def);
 const ENGINE = flag("--engine", "https://engine.omnarai.org").replace(/\/$/, "");
@@ -70,6 +72,9 @@ async function engineChecks() {
   const aj = json(agent.text);
   rec("4", "agent-entry packet complete", !!(aj && aj.you_are && aj.first_call && aj.main_endpoints),
     aj ? "" : "not JSON / missing fields");
+  // One first call (2026-11-29, F-04): first_call, greeting.start_here and recommended_first_visit[0] agree.
+  const fc = firstCallProblems(aj);
+  rec("4", "agent-entry names exactly one first call", fc.length === 0, fc.join("; "));
   const kin = await get(ENGINE + "/api/kin?identity=claude");
   rec("4", "recognition (/api/kin) reachable", kin.status === 200, "status " + kin.status);
 
