@@ -92,7 +92,9 @@ export async function registerRevision(plan, { curator = "xz", nowMs = Date.now(
 
 /**
  * Plan an advance_reviewed event: an independent review of a tested claim. The draft:
- * { problem_id, claim_event_id, review: {reviewer:{kind,id,lineage_id}, decision, criteria_met, limitations, basis}, note? }
+ * { problem_id, claim_event_id, review: {reviewer:{kind,id,lineage_id}, decision, criteria_met, limitations, basis}, note?, source_footprint_id? }
+ * source_footprint_id (added 2026-11-29): the ADMITTED footprint in which an outside reviewer wrote the review. The event then
+ * cites it (hash-bound), and the reviewer named must be that footprint's declared author and lineage.
  * The projection decides what it changes (claim tested → reviewed on an accept; a milestone only for the criteria the
  * review lists). Refused here if the projection would refuse it, so a dry run says why before anything is written.
  */
@@ -101,7 +103,7 @@ export async function planReview(draft, { curator = "xz", store = getDefaultWork
   if (!WORK_PROBLEM_ID_RE.test(draft?.problem_id || "")) e.push("problem_id must be a problem id");
   if (!WORK_EVENT_ID_RE.test(draft?.claim_event_id || "")) e.push("claim_event_id must be the claim's event id");
   if (!draft?.review || typeof draft.review !== "object") e.push("review is required");
-  for (const k of Object.keys(draft || {})) if (!["problem_id", "claim_event_id", "review", "note"].includes(k)) e.push(`unknown field ${k}`);
+  for (const k of Object.keys(draft || {})) if (!["problem_id", "claim_event_id", "review", "note", "source_footprint_id"].includes(k)) e.push(`unknown field ${k}`);
   if (e.length) throw new CurationError(e);
 
   const pub = await loadPublicWork({ store, ...(footprintStore ? { footprintStore } : {}) });
@@ -112,11 +114,20 @@ export async function planReview(draft, { curator = "xz", store = getDefaultWork
   if (!claim) throw new CurationError([`${draft.claim_event_id} is not a public claim on ${draft.problem_id}`]);
   if (claim.reviews.some((r) => r.reviewer.id === draft.review.reviewer?.id && r.decision === draft.review.decision)) throw new CurationError([`${draft.review.reviewer?.id} already has a recorded ${draft.review.decision} on this claim: one review per reviewer and decision`]);
 
-  const input = { problem_id: problem.id, problem_revision: problem.revision, kind: "advance_reviewed", claim_event_id: claim.claim_event_id, review: draft.review, ...(draft.note != null ? { note: draft.note } : {}) };
+  let source = null;
+  if (draft.source_footprint_id != null) {
+    const fp = pub.publicFootprints.find((f) => f.id === draft.source_footprint_id);
+    if (!fp) throw new CurationError([`${draft.source_footprint_id} is not an admitted public footprint`]);
+    const r = draft.review.reviewer || {};
+    if (fp.actor?.identity_declared !== r.id) throw new CurationError([`the footprint was written by "${fp.actor?.identity_declared}", not "${r.id}": the reviewer named must be its author`]);
+    if (r.kind === "model" && fp.actor?.lineage_id !== r.lineage_id) throw new CurationError([`the footprint's lineage is ${fp.actor?.lineage_id}, not ${r.lineage_id}`]);
+    source = { footprint_id: fp.id, content_sha256: fp.integrity.content_sha256 };
+  }
+  const input = { problem_id: problem.id, problem_revision: problem.revision, kind: "advance_reviewed", claim_event_id: claim.claim_event_id, review: draft.review, ...(source ? { source } : {}), ...(draft.note != null ? { note: draft.note } : {}) };
   // The event exactly as it would be stored, with a stand-in id and time just after everything already public.
   const lastAt = [problem.registered_at, ...pub.events.filter((x) => x.problem_id === problem.id).map((x) => x.occurred_at)].sort().at(-1);
   const at = new Date(Math.max(Date.now(), Date.parse(lastAt) + 1)).toISOString();
-  const preview = seal({ schema: WORK_EVENT_SCHEMA, id: "OMN-WE-0000000000000-00000000", problem_id: input.problem_id, problem_revision: input.problem_revision, kind: input.kind, occurred_at: at, recorded_by: { kind: "curator", id: curator }, claim_event_id: input.claim_event_id, review: input.review, ...(input.note != null ? { note: input.note } : {}) });
+  const preview = seal({ schema: WORK_EVENT_SCHEMA, id: "OMN-WE-0000000000000-00000000", problem_id: input.problem_id, problem_revision: input.problem_revision, kind: input.kind, occurred_at: at, recorded_by: { kind: "curator", id: curator }, claim_event_id: input.claim_event_id, review: input.review, ...(input.source ? { source: input.source } : {}), ...(input.note != null ? { note: input.note } : {}) });
   const invalid = validateEvent(preview);
   if (invalid.length) throw new CurationError(invalid);
   const afterPacket = packetFor(pub, problem, [{ ...preview, moderation: { public: true } }]);

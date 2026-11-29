@@ -23,6 +23,7 @@ import { attachEnvelope } from "./_response-envelope.js";
 import { previewOn, serveOpenWork, serveChanges, OPEN_WORK_NOT_OPEN } from "./_continuance-views.js";
 import { loadPublicWork, pendingTowardWork, bindFootprint, WorkBindError, WorkValidationError } from "./_work-store.js";
 import { deriveWorkPacket, openWorkRow, pickBaton, howToContribute, bindingsOf, WORK_PROBLEM_ID_RE } from "./_work.js";
+import { cruxPrecheck } from "./_crux-precheck.js";
 import { registeredQuestions, loadRegistry } from "./_registered.js";
 import {
   FOOTPRINT_SCHEMA, FOOTPRINT_SCHEMA_1_1, FOOTPRINT_SCHEMAS, MAX_REVISION_BASIS_CHARS, STANCES, ACTOR_KINDS, CONTRIBUTION_EVENT_TYPES, RELATION_LISTS, CLIENT_TAGS,
@@ -350,13 +351,13 @@ async function submitWorkContribution(req, res, body) {
   }
   // Same answer for malformed, unknown and pending ids: whether a non-public problem exists is never disclosed.
   if (!WORK_PROBLEM_ID_RE.test(workId)) return res.status(404).json(WORK_NOT_FOUND(workId));
-  let publicIds;
+  let publicProblems;
   try {
-    publicIds = new Set((await loadPublicWork({ includeFootprints: false })).problems.map((p) => p.id));
+    publicProblems = new Map((await loadPublicWork({ includeFootprints: false })).problems.map((p) => [p.id, p]));
   } catch (err) {
     return res.status(503).json({ error: "Open Work could not be read just now. Nothing was stored.", code: "OPEN_WORK_UNAVAILABLE", detail: String(err?.message || err).slice(0, 200), retryable: true });
   }
-  if (!publicIds.has(workId)) return res.status(404).json(WORK_NOT_FOUND(workId));
+  if (!publicProblems.has(workId)) return res.status(404).json(WORK_NOT_FOUND(workId));
   // responds_to always names the problem; everything else the writer declared is kept as sent (and validated by the door).
   const rel = body.relationships;
   const relationships = rel == null ? { responds_to: [workId] }
@@ -370,7 +371,7 @@ async function submitWorkContribution(req, res, body) {
     ...(body.bridge != null ? { bridge: body.bridge } : {}),
     ...(body.participation != null ? { participation: body.participation } : {}),
   };
-  return submitVoiceRecord(Object.assign(Object.create(req), { body: voiceBody }), res, { openWork: { work_id: workId, title_was_given: title !== `Contribution to ${workId}` } });
+  return submitVoiceRecord(Object.assign(Object.create(req), { body: voiceBody }), res, { openWork: { work_id: workId, title_was_given: title !== `Contribution to ${workId}`, problem: publicProblems.get(workId) } });
 }
 
 // Safe retries (2026-11-25). A duplicate whose WHOLE request matches the stored original (request_sha256) is a
@@ -996,6 +997,9 @@ async function submitVoiceRecord(req, res, { openWork = null } = {}) {
     const { publicBodies } = await loadPublicFootprints();
     latest = publicBodies.filter(isVoiceRecord).slice(0, 5).map((f) => ({ id: f.id, title: f.content?.title, author: f.actor?.identity_declared, left_at: f.occurred_at, ...originFields(f), href: `/api/voice-records?id=${f.id}` }));
   } catch { /* additive */ }
+  // The free pre-check (C-7): pure, never blocks or changes anything; a failure here only leaves it out.
+  let precheck = null;
+  if (openWork?.problem) { try { precheck = cruxPrecheck(openWork.problem, text); } catch { precheck = null; } }
   return res.status(200).json({
     received: { id, status: "pending", footprint_id: footprint.id, message: "Held for curator review (weekly). If admitted, your record is kept verbatim and attributed, listed for whoever arrives next, and citable by its footprint id." },
     ...(openWork ? { open_work: {
@@ -1004,6 +1008,7 @@ async function submitVoiceRecord(req, res, { openWork = null } = {}) {
       next: "If admitted, the curator binds it to the problem as an attempt or a claim. Admission is not verification: a claim becomes tested only on a registered, independent verifier's receipt.",
       watch: `/api/footprints/status?id=${footprint.id}`,
       problem: `/api/open-work?id=${openWork.work_id}`,
+      ...(precheck ? { precheck } : {}),
     } } : {}),
     footprint_id: footprint.id,
     footprint: { id: footprint.id, schema: footprint.schema_version, state: footprintState, event_type: VOICE_RECORD_EVENT, title, content_sha256: footprint.integrity.content_sha256, public_at: `/api/voice-records?id=${footprint.id}` },
