@@ -141,6 +141,11 @@ echo
 echo ">> Open Work at scale (digests · tried list · prompt and MCP budgets at 50 claims + 50 attempts)"
 node scripts/check-open-work-scale.mjs
 echo
+# HARD gate: untested is not C0-failed (2026-11-29, OMN-HO-2026-11-29 F-05). A payload that reports tier_distribution must
+# also report tier_distribution_tested and the note, and the two must agree (scripts/check-tier-distribution.mjs).
+echo ">> Tier distribution (tested-only split beside the legacy key · identities hold)"
+node scripts/check-tier-distribution.mjs
+echo
 
 if [[ "${1:-}" == "--promote" ]]; then
   # IMPORTANT: promotion is a real PRODUCTION deployment, not a preview alias.
@@ -237,6 +242,12 @@ if [[ "${1:-}" == "--promote" ]]; then
   echo ">> Compatibility evidence (every footprint the matrix cites is publicly readable on $DOMAIN)"
   if ! node scripts/check-compatibility.mjs --live --engine "https://$DOMAIN"; then
     echo ">> 🔴 COMPATIBILITY GATE FAILED — the matrix cites evidence nobody can check."
+    exit 1
+  fi
+  echo
+  echo ">> Tier distribution on $DOMAIN (/api/stats and /api/divergences carry the tested-only split)"
+  if ! node scripts/check-tier-distribution.mjs --live --engine "https://$DOMAIN"; then
+    echo ">> 🔴 TIER-DISTRIBUTION GATE FAILED — $DOMAIN reports tiers without the tested-only split, or they disagree."
     exit 1
   fi
   echo

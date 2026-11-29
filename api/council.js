@@ -2312,7 +2312,7 @@ async function serveDivergences(req, res) {
     // rather than looking "broken" — a 0-result ?cert=C2 once misled a reviewer into
     // concluding the whole certification instrument was dead.
     // Shared definition (api/_atlas-counts.js) — /api/stats reads the same one.
-    const { tier_distribution: tierDistribution, certified: certifiedCount, tested: testedCount } = atlasCertCounts(records);
+    const { tier_distribution: tierDistribution, tier_distribution_tested: tierDistributionTested, tier_distribution_note: tierDistributionNote, certified: certifiedCount, tested: testedCount } = atlasCertCounts(records);
     let filterNote = null;
     if (certQ && listed.length === 0) {
       filterNote = `No records at tier ${certQ}. Tiers present — ${Object.entries(tierDistribution).map(([k, v]) => `${k}:${v}`).join(", ")} (certified C1–C3: ${certifiedCount}). Drop ?cert= for all records, or use ?cert=certified.`;
@@ -2384,6 +2384,8 @@ async function serveDivergences(req, res) {
       certified_count: certifiedCount,
       tested_count: testedCount,
       tier_distribution: tierDistribution,
+      tier_distribution_tested: tierDistributionTested,
+      tier_distribution_note: tierDistributionNote,
       annotated_count: annotatedIds.size,
       annotation_legend: "Records with annotated:true carry an append-only annotation layer (lifecycle status, synthesis/corpus links, glyphs applied, and question/respondent position context per OMN-P-045) on the ?id= read — provenance-marked descriptors, never rankings; primaries untouched.",
       ...(searchTokens.length ? { search: { terms: searchTokens, matched: listed.length } } : {}),

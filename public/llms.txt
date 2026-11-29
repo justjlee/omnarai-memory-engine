@@ -391,7 +391,7 @@ for doc in context["records"]:
 
 ## Additional Endpoints
 
-**Health &amp; capabilities — the safe first call** (no auth):
+**Health &amp; capabilities — a liveness check** (no auth; an arriving mind starts with `GET /api/orient?identity=<your model name>`):
 ```
 GET /api/health
 ```
