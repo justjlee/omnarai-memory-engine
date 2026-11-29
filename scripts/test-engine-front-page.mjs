@@ -35,8 +35,8 @@ test("every figure in the block sits in a live marker (no hand-typed counts)", (
   const SNAPSHOTS = ["on 22 of 24 questions", "19 questions better, 5 worse"];
   for (const s of SNAPSHOTS) assert.ok(block().includes(s), `snapshot phrase present: ${s}`);
   const stripped = SNAPSHOTS.reduce((t, s) => t.replace(s, ""), block()).replace(/<!--live:[a-z0-9_]+-->[^<]*<!--\/live-->/g, "").replace(/<[^>]+>/g, " ");
-  // Allowed: dates, model and licence version numbers, and the Lattice Glyph count, which is vocabulary.
-  const allowed = new Set(["2026-11-13", "2025", "2026", "5.5", "6.1", "4.0", "2.0"]);
+  // Allowed: dates, model names' version numbers (GPT-4o, Sonnet 4 and 4.6, Gemini 2.5, Grok 4.3, Opus 5.5, GPT-6.1), licence versions, and the Lattice Glyph count, which is vocabulary.
+  const allowed = new Set(["2026-11-13", "2025", "2026", "5.5", "6.1", "4", "4.6", "2.5", "4.3", "4.0", "2.0"]);
   const numbers = (stripped.match(/\d+(?:[.,-]\d+)*/g) || []).filter((n) => !allowed.has(n));
   assert.deepEqual(numbers, [], `hand-typed figures: ${numbers.join(", ")}`);
 });
