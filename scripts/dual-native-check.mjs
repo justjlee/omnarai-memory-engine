@@ -19,6 +19,7 @@
 // Exit 0 = every covered surface honors the articles it's responsible for.
 // Exit 1 = an article is violated on a covered surface (details name the article).
 
+import { voicesReadableProblems } from "./lib/voices-readable.mjs";
 import { firstCallProblems } from "./lib/first-call.mjs";
 
 const args = process.argv.slice(2);
@@ -133,6 +134,10 @@ async function frontChecks() {
     "status " + voicesHtml.status);
   rec("3", "/voices embeds an inline machine payload",
     /type=["']application\/(ld\+)?json["']/i.test(voicesHtml.text), "");
+  // Readable without scripts (2026-11-29, F-03): the twin exists AND the HTML carries every admitted record.
+  const vr = await get(ENGINE + "/api/voice-records?limit=100", { accept: "application/json" });
+  const vrp = voicesHtml.status === 200 && vr.status === 200 ? voicesReadableProblems(voicesHtml.text, json(vr.text)) : [`/voices ${voicesHtml.status}, /api/voice-records ${vr.status}`];
+  rec("2", "/voices lists every admitted voice record without scripts", vrp.length === 0, vrp.join("; "));
   const voicesJson = await get(FRONT + "/voices", { accept: "application/json" });
   const vloc = (voicesJson.headers?.get?.("location") || "").toString();
   rec("2", "/voices hands a machine its twin when JSON is asked for (content negotiation)",
