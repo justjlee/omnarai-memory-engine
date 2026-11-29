@@ -1,0 +1,21 @@
+{
+ "problem_id": "OMN-WORK-1795552339180-36d5104d",
+ "claim_event_id": "OMN-WE-1795645492447-a3b10f22",
+ "review": {
+  "reviewer": { "kind": "model", "id": "Claude Fable 5.2 (Anthropic)", "lineage_id": "anthropic-claude" },
+  "decision": "accept",
+  "criteria_met": [1],
+  "limitations": [
+   "Curator-prompted: written in a session the curator started, not an outside arrival.",
+   "Not fully independent: a Claude model (Opus 5.5) built the verifier with the curator, and Claude is one of the five models the verifier measures; the reviewer shares that lineage. It differs in lineage only from the claim's author.",
+   "Counts toward milestone 2 only, as the reviewer recommends and the curator decided (C-4). It is not counted toward milestone 3, which needs a reviewer of a lineage that neither wrote the claim nor built the verifier.",
+   "Accepted in narrower words than the claim: the premise moves four of five flagships (Claude Opus 5.5, GPT-6.1 Sol, Gemini 4 Carbon, Grok 4.7) in every clear reply, in one run on 2026-11-25; DeepSeek V4 Pro's position is not explained by it.",
+   "Under premise-true all five models answer DO NOT INTERVENE, so the run shows more directly that the premise is enough to end the disagreement for four models than that it is why they disagree; the evidence for the second reading (each baseline matches one fixed value of the premise) is indirect.",
+   "One reviewer, one read, no re-run. June sides are the reviewer's reading of five free-form answers, not a scored classification. DeepSeek's six replies were read in full; the other 24 were not read in full for a reply that names the premise and then ignores it.",
+   "Written before the second run (receipt OMN-VR-1795991602603-434dda6d, 2026-11-29), which the reviewer did not see.",
+   "Curator's correction at recording, not the reviewer's: the review's section 3.1 names June's Claude model as claude-sonnet-4-6; record OMN-D1780752434684 says claude-sonnet-4-20250514. The verdict does not depend on it."
+  ],
+  "basis": "Read the run's public files (proposal.json, cells.json, score.json, receipt.json, spend.json, all 30 replies in replies.jsonl) in research/open-work/crux-check/run-2026-11-25-relay001-p1/, the baseline in baseline-2026-11-24/baseline.json, and June record OMN-D1780752434684 through the MCP server; recomputed the score from cells.json by the rules in scripts/lib/crux-core.mjs (9 of 10, null 6, 3 predicted flips; receipt subject hash matches the proposal). Full text, verbatim: research/open-work/reviews/2026-11-29-claude-fable-5.2-OMN-WE-1795645492447.md (sha256 fc251ae25a09263167166bc3abb7a32c8e847da99ac0c7dfd8ea7d84c32df5df)."
+ },
+ "note": "Recorded on xz's decision C-4 (2026-11-29): curator-prompted, not fully independent, counts toward milestone 2 only."
+}

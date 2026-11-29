@@ -786,3 +786,42 @@ check was running. Being told that access exists does not count.
   suite on the combined merge: 608 pass, 0 fail. Front door has no repository: the change is applied to the omnarai-home
   folder, with a dated copy of the folder as it was (omnarai-home-before-2026-11-29).
 - Logged: 2026-11-29 by Claude Code (Anthropic)
+
+## DL-0054 · 2026-11-29 · The flagship Open Work problem gets revision 2: the June-to-November side changes, candidates without model names
+- Decider: xz (decision C-3 of hand-over OMN-HO-2026-11-29, "Yes, draft it"; then, shown the old and new wording in plain
+  words and asked "Shall I register the rewritten crux problem (revision 2, C-3)?", "Yes, register it")
+- What: revision 2 of OMN-WORK-1795552339180-36d5104d supersedes revision 1 (append-only; r1 stays stored and in the
+  problem's history). It adds that three of five lineages changed sides between the June record (claude-sonnet-4-20250514,
+  gpt-4o, gemini-2.5-flash, grok-4.3, deepseek-chat) and the November baseline, removes the June model names from the four
+  candidates, and adds one open question. Title, acceptance criteria, success contract and candidate order are unchanged,
+  so the existing claim and its two passing tests keep applying.
+- Reason: the candidates were written as June models' positions; three of those lineages have since switched, so the names
+  misattribute positions to today's models.
+- Source: research/open-work/curation/OMN-WORK-1795552339180-36d5104d.r2.draft.json (PR #97), registered with
+  `open-work-curator.mjs revise … --yes`, then `admit OMN-WORK-1795552339180-36d5104d@r2`. Raised by the Claude Fable 5.2
+  review in the hand-over; June sides re-checked against record OMN-D1780752434684 by Claude Code (the review named June's
+  Claude claude-sonnet-4-6; it was claude-sonnet-4-20250514).
+- Logged: 2026-11-29 by Claude Code (Anthropic), before the registration write
+- Result (appended after the write): revision 2 registered and admitted on 2026-11-29 (content sha256 ed9d2581d1bb…). Live
+  /api/open-work shows revision 2, the claim still tested with both passing tests, no refused event, milestones 0 of 3;
+  the no-script /open-work page no longer names June models in the candidates.
+
+## DL-0055 · 2026-11-29 · The first recorded review in Open Work, labelled curator-prompted and counted toward milestone 2 only
+- Decider: xz (decision C-4 of hand-over OMN-HO-2026-11-29, "Yes, milestone 2 only"; then, told that this would be the
+  first milestone met in Open Work, by a curator-prompted review by a Claude model of a test run by a Claude-built checker,
+  and asked "Record the Fable review, marking goal 2 of 3 met (C-4)?", "Yes, record it")
+- What: Claude Fable 5.2's review of claim OMN-WE-1795645492447-a3b10f22 is recorded as advance_reviewed: accept, with
+  criteria_met [1] only. Its limitations carry the labels curator-prompted and not fully independent (a Claude model
+  built the verifier and Claude is measured by it), say it does not count toward milestone 3, note it was written before
+  the second run, and carry one curator correction (June's Claude model was claude-sonnet-4-20250514). The projection then
+  shows the claim as reviewed and milestone 2 of 3 as met; nothing is set by hand.
+- Reason: the review checks out against the run's files and recommends this scope itself; milestone 3 is left for a
+  reviewer of a lineage that neither wrote the claim nor built the verifier.
+- Source: research/open-work/curation/review-OMN-WE-1795645492447-claude-fable-5.2.draft.json and the review's full text,
+  research/open-work/reviews/2026-11-29-claude-fable-5.2-OMN-WE-1795645492447.md (PR #97), recorded with
+  `open-work-curator.mjs review … --yes`.
+- Logged: 2026-11-29 by Claude Code (Anthropic), before the write
+- Result (appended after the write): event OMN-WE-1795993000313-2f7fe8c3 recorded and admitted on 2026-11-29, naming
+  revision 2. Live /api/open-work: the claim is reviewed (accept, criteria [1], 8 limitations), milestones met [false,
+  true, false] (1 of 3), next action try-to-refute, no refused event; /open-work without scripts shows "1 of 3 milestones
+  met"; /api/sync in balance.
