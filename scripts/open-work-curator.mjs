@@ -16,6 +16,14 @@
 //   node scripts/open-work-curator.mjs record-receipt <OMN-WORK-…> <OMN-WE-claim> <receipt.json>
 //                                         a sealed verifier receipt → advance_tested (pass/inconclusive/error) or
 //                                         advance_refuted (fail); the projection decides what it changes
+//   node scripts/open-work-curator.mjs revise <revision-draft.json> [--criteria-change]
+//                                         a NEW revision of a public problem (append-only: supersedes the current one,
+//                                         edits nothing). The draft names the revision it replaces and its hash; the dry
+//                                         run lists every changed field, old and new, and what the projection would show.
+//                                         Written PRIVATE: it goes public only on `admit <OMN-WORK-…>@r<n>`.
+//   node scripts/open-work-curator.mjs review <review-draft.json>
+//                                         an independent review of a tested claim → advance_reviewed (admitted). Refused
+//                                         if the projection would refuse it; the projection decides what it changes.
 //   add --yes to write, --env-file <path> to load the production Blob tokens, --curator <name> (default xz).
 //
 // Registration is a curator decision with a decision-log entry (DL) first. Binding records where a contribution
@@ -27,6 +35,7 @@ import { createHash } from "node:crypto";
 import { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord, loadPublicWork, pendingTowardWork, planBinding, bindFootprint, publishResults } from "../api/_work-store.js";
 import { WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, validateProblem, validateReceipt, isIntact, seal, WORK_PROBLEM_SCHEMA, deriveWorkPacket, openWorkRow } from "../api/_work.js";
 import { CRUX_VERIFIER, resultsSummaryInput } from "./lib/crux-core.mjs";
+import { planRevision, registerRevision, planReview, recordReview } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
@@ -146,7 +155,34 @@ async function main() {
     say(`recorded ${receipt.result} receipt on ${claimEventId} as ${input.kind} (event ${ev.id}, admitted)`);
     return;
   }
-  say(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 22).join("\n"));
+  if (cmd === "revise") {
+    const [file] = args;
+    if (!file) throw new Error("usage: revise <revision-draft.json> [--criteria-change]");
+    const plan = await planRevision(JSON.parse(readFileSync(file, "utf8")), { curator, allowCriteriaChange: flag("--criteria-change") });
+    say(`Revision ${plan.next_revision} of ${plan.base.id} (replaces r${plan.base.revision}, sha256 ${plan.base.content_sha256.slice(0, 12)}…)`);
+    say(`Why: ${plan.rationale}`);
+    for (const c of plan.changes) say(`\n── ${c.field}\n   BEFORE: ${JSON.stringify(c.before)}\n   AFTER:  ${JSON.stringify(c.after)}`);
+    say(`\nProjection now:          ${JSON.stringify(plan.projection.before)}\nProjection under r${plan.next_revision}: ${JSON.stringify(plan.projection.after)}`);
+    if (!write) return say(`\nDRY RUN (add --yes to write r${plan.next_revision}, private until admitted). A decision-log entry comes first.`);
+    const p = await registerRevision(plan, { curator });
+    say(`registered ${p.id} r${p.revision} (PRIVATE, supersedes r${p.supersedes_revision}). Publish it with: admit ${p.id}@r${p.revision}`);
+    return;
+  }
+  if (cmd === "review") {
+    const [file] = args;
+    if (!file) throw new Error("usage: review <review-draft.json>");
+    const plan = await planReview(JSON.parse(readFileSync(file, "utf8")), { curator });
+    const r = plan.input.review;
+    say(`Review of ${plan.input.claim_event_id} on ${plan.input.problem_id} r${plan.input.problem_revision}: ${r.decision} by ${r.reviewer.id} (${r.reviewer.lineage_id || r.reviewer.kind}), criteria met ${JSON.stringify(r.criteria_met)}`);
+    say(`Effect in the projection: ${plan.effect.effect}${plan.effect.claim_state ? ` (claim → ${plan.effect.claim_state})` : ""}${plan.effect.reason ? ` (${plan.effect.reason})` : ""}`);
+    say(`Projection now:   ${JSON.stringify(plan.projection.before)}\nProjection after: ${JSON.stringify(plan.projection.after)}`);
+    say(`Limitations (${r.limitations.length}):\n${r.limitations.map((l, i) => `  ${i + 1}. ${l}`).join("\n")}`);
+    if (!write) return say("\nDRY RUN (add --yes to record it and admit it).");
+    const ev = await recordReview(plan, { curator, admitNote: opt("--note") });
+    say(`recorded ${r.decision} review on ${plan.input.claim_event_id} as advance_reviewed (event ${ev.id}, admitted)`);
+    return;
+  }
+  say(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 30).join("\n"));
   process.exitCode = cmd ? 2 : 0;
 }
 
