@@ -66,7 +66,7 @@ OUT_DIR = ROOT / "atlas"
 # later evaluation can test whether a model saw these datasets in training. Detection only.
 CANARY = json.loads((ROOT / "canary.json").read_text())["string"]
 DATA_DIR = OUT_DIR / "data"
-DATASET_VERSION = "1.2.0"
+DATASET_VERSION = "1.3.0"
 MAX_SNAPSHOT_AGE_MIN = 120
 
 # Attribution identities allowed in curator-authored fields; personal-name

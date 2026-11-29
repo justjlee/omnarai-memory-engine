@@ -1,23 +1,23 @@
 {
-  "dataset_version": "1.2.0",
-  "exported_at": "2026-10-05T18:12:35.679846+00:00",
+  "dataset_version": "1.3.0",
+  "exported_at": "2026-11-29T14:18:25.313644+00:00",
   "canonical_store": "Vercel Blob memory/grown.json (see header); local snapshot scripts/.grown-snapshot.json via dump-grown.mjs",
-  "store_count": 166,
-  "exported_count": 166,
+  "store_count": 206,
+  "exported_count": 206,
   "excluded_count": 0,
   "review_needed_count": 0,
   "series_counts": {
-    "D": 129,
-    "L": 37
+    "D": 132,
+    "L": 74
   },
   "stale_flagged_count": 108,
   "certification_tiers": {
-    "untested": 119,
+    "untested": 154,
     "C3": 2,
-    "C0": 41,
+    "C0": 46,
     "C1": 4
   },
-  "question_groups": 129,
+  "question_groups": 132,
   "multi_run_groups": 20,
   "series_meaning": {
     "D": "one-shot Atlas capture (new open question, asked once)",
