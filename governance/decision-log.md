@@ -802,3 +802,6 @@ check was running. Being told that access exists does not count.
   review in the hand-over; June sides re-checked against record OMN-D1780752434684 by Claude Code (the review named June's
   Claude claude-sonnet-4-6; it was claude-sonnet-4-20250514).
 - Logged: 2026-11-29 by Claude Code (Anthropic), before the registration write
+- Result (appended after the write): revision 2 registered and admitted on 2026-11-29 (content sha256 ed9d2581d1bb…). Live
+  /api/open-work shows revision 2, the claim still tested with both passing tests, no refused event, milestones 0 of 3;
+  the no-script /open-work page no longer names June models in the candidates.
