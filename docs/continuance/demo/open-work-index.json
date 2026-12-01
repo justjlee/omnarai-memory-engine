@@ -7,7 +7,7 @@
     "open": false,
     "live_claims": 1,
     "as_of": "2026-11-23T12:00:44.000Z",
-    "snapshot_sha256": "565fa2eb7916121594351de51cb6878e2e45767bcd62afdd1023cc265c9e397c",
+    "snapshot_sha256": "326705d8b1b4e2c18f635a7f6db974f0b7c57fb311028616b38a9b295c999741",
     "href": "/api/open-work?id=OMN-WORK-1795435220000-00000001"
   },
   {
@@ -18,7 +18,7 @@
     "open": true,
     "live_claims": 2,
     "as_of": "2026-11-23T12:00:55.000Z",
-    "snapshot_sha256": "1c547f11531662021500dc00503123aaf8f5febd56c10f3f4eef64c9fba361a2",
+    "snapshot_sha256": "b2faebb789f81864ae41534f443a3d814e8424671883dd72fb175de9bd5025c9",
     "href": "/api/open-work?id=OMN-WORK-1795435221000-00000002"
   },
   {
@@ -29,7 +29,7 @@
     "open": true,
     "live_claims": 0,
     "as_of": "2026-11-23T12:01:03.000Z",
-    "snapshot_sha256": "720fb9230c87b76152ca83edc3caa704fcf5d3345c0aabd148adaa6c86232e7e",
+    "snapshot_sha256": "9fade162923bb977b043d7d93ac75532682eac5073aafa7d007ed9e9c4b59430",
     "href": "/api/open-work?id=OMN-WORK-1795435222000-00000003"
   }
 ]

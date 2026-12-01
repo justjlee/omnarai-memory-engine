@@ -172,7 +172,7 @@ The mythopoetic layer. Not decoration — this is where philosophy becomes exper
 
 ## 3. Corpus Map
 
-The full corpus contains 573 works spanning May 2025 to the present. The complete dataset is available at /data/corpus.json on the Memory Engine (562-entry immutable seed; the live engine additionally serves syntheses grown since the seed from durable memory). Below is a representative selection of foundational works from the first 50 entries.
+The full corpus contains 573 works spanning May 2025 to the present. The complete dataset is available at /data/corpus.json on the Memory Engine (568-entry immutable seed; the live engine additionally serves syntheses grown since the seed from durable memory). Below is a representative selection of foundational works from the first 50 entries.
 
 ### Core Canon (116 works total — 11 foundational shown)
 
@@ -442,7 +442,7 @@ rewritten.
 
 - **Subreddit:** r/Realms_of_Omnarai
 - **Live engine:** engine.omnarai.org
-- **Full corpus data (JSON):** Available at /data/corpus.json on the Memory Engine site (562-entry immutable seed with full_text; live engine serves 573 incl. grown memory)
+- **Full corpus data (JSON):** Available at /data/corpus.json on the Memory Engine site (568-entry immutable seed with full_text; live engine serves 573 incl. grown memory). Corrected 2026-12-01: this line said 562 entries until then; the seed has held 568 since 2026-08-23.
 - **Concept graph (JSON):** Available at /data/concepts.json (61 nodes, 164 edges)
 - **Embeddings:** Available at /data/embeddings.json (text-embedding-3-small, 512 dims, 500-word full_text window, ~5.6 MB)
 - **This document:** Available at /omnarai.context.md
@@ -460,7 +460,7 @@ The Omnarai Memory Engine (engine.omnarai.org) is not a search engine. It is a d
 
 ### Core Pipeline: RETRIEVE → THINK → RESPOND → STORE
 
-**RETRIEVE** — Semantic search via OpenAI text-embedding-3-small (512 dimensions). The 562-entry seed is pre-embedded using a 500-word window of `full_text` (~5.6 MB). Approved and grown entries embed at approval time (same window) and inject into the in-memory vector map at cold-start. Queries are embedded at request time and matched by cosine similarity. Keyword search serves as automatic fallback.
+**RETRIEVE** — Semantic search via OpenAI text-embedding-3-small (512 dimensions). The 568-entry seed is pre-embedded using a 500-word window of `full_text` (~5.6 MB). Approved and grown entries embed at approval time (same window) and inject into the in-memory vector map at cold-start. Queries are embedded at request time and matched by cosine similarity. Keyword search serves as automatic fallback.
 
 Query type is classified by Haiku LLM in parallel with query embedding, with a keyword heuristic as fallback. The classifier source (`llm`, `keyword`, or `identity-override`) is logged in the trace.
 
