@@ -107,3 +107,5 @@ Bounds:
 3. The front door's Explore page still has no Open Work link. A patch is staged at `staging/front-explore-open-work.patch`.
 4. A staged fresh-context read, from the homepage and from a native client (02_BUILD.md shipping step 4).
 5. The compatibility row (writer / carrier / initiator per observed write) is untouched.
+6. `/api/orient`'s Open Work baton (council.js `pickBaton`) still shows the packet's own first action. It does not load
+   result bundles. It points to the brief, which carries the comparison. Making it match is a small follow-up.
