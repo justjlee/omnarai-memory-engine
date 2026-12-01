@@ -4,7 +4,8 @@
 // record that supersedes the previous one (nothing is edited), and a review is a new advance_reviewed event.
 // Both are planned first (no write) and show what the projection would do with them, so the curator sees the effect
 // before saying yes. Neither sets a milestone or a claim state: the projection derives those (api/_work.js).
-import { loadPublicWork, registerProblem, recordWorkEvent, moderateWorkRecord, getDefaultWorkStore, PROBLEMS_PREFIX } from "../../api/_work-store.js";
+import { loadPublicWork, registerProblem, recordWorkEvent, moderateWorkRecord, getDefaultWorkStore, PROBLEMS_PREFIX, listComparisonVersions, recordComparison, loadComparisonBundles } from "../../api/_work-store.js";
+import { COMPARISON_SCHEMA, validateComparison, comparisonInputKey, deriveComparisons } from "../../api/_work-compare.js";
 import { seal, validateProblem, validateEvent, deriveWorkPacket, WORK_PROBLEM_SCHEMA, WORK_EVENT_SCHEMA, WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE } from "../../api/_work.js";
 
 export class CurationError extends Error {
@@ -141,4 +142,54 @@ export async function recordReview(plan, { curator = "xz", nowMs = Date.now(), s
   const ev = await recordWorkEvent(plan.input, { curator, nowMs, store });
   await moderateWorkRecord({ record: ev.id, action: "admit", curator, note: admitNote, nowMs: nowMs + 1 }, { store });
   return ev;
+}
+
+// ── Comparisons (2026-12-01, field handoff) ─────────────────────────────────────────────────────────────────
+// A sourced comparison of a claim's registered forecast with a rival (api/_work-compare.js). Planned first with no
+// write: the plan resolves every hash from the PUBLIC record (the claim's content hash, each receipt's hash), validates
+// the record, and computes exactly what readers would see once it is admitted, from the sealed result bundles. Recording
+// writes it PRIVATE (work/comparisons/…); it shows nowhere until `admit <OMN-WC-…>`, a separate curator decision.
+// Draft: { problem_id, claim_event_id, series, basis, rules_version, runs: [receipt ids], original: {label},
+//          rival: {label, statement, predictions, stated_in, introduced_by}, arms, reviews: [{event_id, read_runs, scope}], note }
+const DRAFT_KEYS = ["problem_id", "claim_event_id", "series", "basis", "rules_version", "runs", "original", "rival", "arms", "reviews", "note", "_comment"];
+export async function planComparison(draft, { curator = "xz", nowMs = Date.now(), store = getDefaultWorkStore(), footprintStore } = {}) {
+  const e = [];
+  for (const k of Object.keys(draft || {})) if (!DRAFT_KEYS.includes(k)) e.push(`unknown field ${k}`);
+  if (!WORK_PROBLEM_ID_RE.test(draft?.problem_id || "")) e.push("problem_id must be a problem id");
+  if (!WORK_EVENT_ID_RE.test(draft?.claim_event_id || "")) e.push("claim_event_id must be the claim's OMN-WE id");
+  if (!Array.isArray(draft?.runs) || !draft.runs.length) e.push("runs: the receipt ids the comparison is scored on");
+  if (e.length) throw new CurationError(e);
+  const pub = await loadPublicWork({ store, ...(footprintStore ? { footprintStore } : {}) });
+  const problem = pub.problems.find((p) => p.id === draft.problem_id);
+  if (!problem) throw new CurationError([`${draft.problem_id} is not a public problem`]);
+  const packet = packetFor(pub, problem);
+  const claim = packet.claims.find((c) => c.claim_event_id === draft.claim_event_id);
+  if (!claim) throw new CurationError([`${draft.claim_event_id} is not a public claim on ${problem.id}`]);
+  const runs = draft.runs.map((id) => {
+    const t = claim.tests.find((x) => x.receipt_id === id);
+    if (!t) e.push(`${id} is not a public test of ${claim.claim_event_id}`);
+    return { receipt_id: id, receipt_sha256: t?.receipt_sha256 || "" };
+  });
+  for (const id of draft.rival?.stated_in || []) if (!claim.reviews.some((r) => r.event_id === id)) e.push(`rival.stated_in: ${id} is not a public review of this claim (the rival must be sourced to an ADMITTED review)`);
+  if (e.length) throw new CurationError(e);
+  const input = {
+    problem_id: problem.id, problem_revision: problem.revision, claim_event_id: claim.claim_event_id, subject_sha256: claim.content_sha256,
+    series: draft.series, basis: draft.basis, rules_version: draft.rules_version, runs, original: draft.original, rival: draft.rival,
+    arms: draft.arms ?? null, reviews: draft.reviews ?? [], note: draft.note ?? null,
+  };
+  const prior = await listComparisonVersions(problem.id, draft.series || "", { store }).catch(() => []);
+  // What would be stored, sealed and validated, with a stand-in id; then what readers would see once it is admitted.
+  const preview = seal({ schema: COMPARISON_SCHEMA, id: "OMN-WC-0000000000000-00000000", ...input, version: prior.length ? prior.at(-1).version + 1 : 1, supersedes: prior.length ? prior.at(-1).id : null, recorded_by: { kind: "curator", id: curator }, recorded_at: new Date(nowMs).toISOString() });
+  const errors = validateComparison(preview);
+  if (errors.length) throw new CurationError(errors);
+  const same = prior.find((p) => comparisonInputKey(p) === comparisonInputKey(preview)) || null;
+  const asAdmitted = [...(pub.comparisons || []).filter((c) => c.problem_id === problem.id && c.series !== preview.series), { ...preview, moderation: { public: true } }];
+  const bundles = await loadComparisonBundles(pub, asAdmitted, { store });
+  const view = deriveComparisons({ packet, records: asAdmitted, bundles, publicFootprints: pub.publicFootprints });
+  return { input, preview, prior: prior.map((p) => ({ id: p.id, version: p.version, recorded_at: p.recorded_at, public: (pub.comparisons || []).some((c) => c.id === p.id) })), already_recorded: same ? same.id : null, view: view.items.find((v) => v.series === preview.series) || null, refused: view.refused, packet_sha256: packet.snapshot_sha256 };
+}
+
+export async function recordPlannedComparison(plan, { curator = "xz", nowMs = Date.now(), store = getDefaultWorkStore() } = {}) {
+  if (plan.already_recorded) throw new CurationError([`already recorded as ${plan.already_recorded}; nothing written`]);
+  return recordComparison(plan.input, { curator, nowMs, store });
 }

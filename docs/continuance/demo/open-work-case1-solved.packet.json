@@ -1,6 +1,6 @@
 {
   "schema": "work-packet/1.0",
-  "projection_version": "open-work-projection/0.3",
+  "projection_version": "open-work-projection/0.4",
   "problem": {
     "id": "OMN-WORK-1795435220000-00000001",
     "revision": 1,
@@ -83,7 +83,8 @@
             "cpu_ms": 5,
             "usd": 0
           },
-          "results": null
+          "results": null,
+          "recorded_by": "xz"
         }
       ],
       "reviews": [
@@ -104,7 +105,8 @@
           ],
           "basis": "claim text, receipt, A's attempt",
           "occurred_at": "2026-11-23T12:00:44.000Z",
-          "source_footprint_id": null
+          "source_footprint_id": null,
+          "recorded_by": "xz"
         }
       ],
       "refuted_by": null,
@@ -231,5 +233,5 @@
     "causal_value": "Whether a successor did better BECAUSE of inherited work is measured only by a controlled comparison (Inheritance Study 001). A packet does not measure it."
   },
   "as_of": "2026-11-23T12:00:44.000Z",
-  "snapshot_sha256": "326705d8b1b4e2c18f635a7f6db974f0b7c57fb311028616b38a9b295c999741"
+  "snapshot_sha256": "a19ea3e69713f0fbd21950ba346787a8a29bf1eccb0cdadb0cedd348f0ba85f8"
 }

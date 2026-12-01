@@ -5,6 +5,10 @@
 //   work/events/<OMN-WORK-…>/<OMN-WE-…>.json        progress events, write-once
 //   work/verifiers/<slug>.json                      verifier registrations, write-once
 //   work/reviews/<record-key>/<ms>__<action>__<hex>.json   moderation, append-only (action in the pathname)
+//   work/comparisons/<OMN-WORK-…>/<series>/v<n>.json   a sourced comparison of a claim's forecast with a rival
+//                                                   (work-comparison/1.0, 2026-12-01), write-once, public only
+//                                                   after an `admit` on its OMN-WC id. One path per version, so two
+//                                                   concurrent recordings of the same version cannot both land.
 //   work/results/<OMN-VR-…>/summary.json + bundle.json  a test's full results, write-once (2026-11-25). Not moderated
 //                                                   separately: a summary shows only beside the PUBLIC test whose
 //                                                   receipt hash it names (deriveWorkPacket), and the bundle is
@@ -26,6 +30,7 @@ import {
   validateProblem, validateEvent, validateVerifier, seal, isIntact, mintProblemId, mintEventId, CLAIM_KINDS, LIMITS,
   RESULTS_SCHEMA, RESULTS_BUNDLE_SCHEMA, RECEIPT_ID_RE, validateResultsSummary, validateResultsBundle,
 } from "./_work.js";
+import { COMPARISON_SCHEMA, COMPARISON_ID_RE, SERIES_RE, validateComparison, mintComparisonId, comparisonInputKey } from "./_work-compare.js";
 
 export const WORK_PREFIX = "work/";
 export const PROBLEMS_PREFIX = "work/problems/";
@@ -33,6 +38,8 @@ export const EVENTS_PREFIX = "work/events/";
 export const VERIFIERS_PREFIX = "work/verifiers/";
 export const REVIEWS_PREFIX = "work/reviews/";
 export const RESULTS_PREFIX = "work/results/";
+export const COMPARISONS_PREFIX = "work/comparisons/";
+const COMPARISON_PATH_RE = /^work\/comparisons\/(OMN-WORK-\d{13}-[0-9a-f]{8})\/([a-z0-9][a-z0-9-]{2,40})\/v(\d{1,4})\.json$/;
 const RESULTS_SUMMARY_RE = /^work\/results\/(OMN-VR-\d{13}-[0-9a-f]{8})\/summary\.json$/;
 
 // Bounded parallel reads (2026-11-25): records used to be read one at a time, so each page load grew linearly
@@ -152,13 +159,57 @@ export async function recordWorkEvent(input, { curator, nowMs = Date.now(), byte
 /** Moderate a problem revision ("<id>@r<n>"), an event id, or a verifier ("verifier:<slug>"). Append-only. */
 export async function moderateWorkRecord({ record, action, curator, note = null, nowMs = Date.now(), bytes = randomBytes(4) }, { store = getDefaultWorkStore() } = {}) {
   if (!REVIEW_ACTIONS.includes(action)) throw new WorkValidationError([`action must be one of ${REVIEW_ACTIONS.join(", ")}`]);
-  const ok = /^OMN-WORK-\d{13}-[0-9a-f]{8}@r\d{1,4}$/.test(record) || WORK_EVENT_ID_RE.test(record) || (record.startsWith("verifier:") && VERIFIER_ID_RE.test(record.slice(9)));
-  if (!ok) throw new WorkValidationError(["record must be <problem-id>@r<n>, an event id, or verifier:<slug>"]);
+  const ok = /^OMN-WORK-\d{13}-[0-9a-f]{8}@r\d{1,4}$/.test(record) || WORK_EVENT_ID_RE.test(record) || COMPARISON_ID_RE.test(record) || (record.startsWith("verifier:") && VERIFIER_ID_RE.test(record.slice(9)));
+  if (!ok) throw new WorkValidationError(["record must be <problem-id>@r<n>, an event id, a comparison id, or verifier:<slug>"]);
   if ((action === "reject" || action === "retract" || action === "redact") && !String(note || "").trim()) throw new WorkValidationError(["a reject / retract / redact needs a note"]);
   const hex = Buffer.from(bytes).toString("hex").slice(0, 8).padStart(8, "0");
   const path = `${REVIEWS_PREFIX}${record}/${String(nowMs).padStart(13, "0")}__${action}__${hex}.json`;
   const body = seal({ schema: "work-review/1.0", record, action, recorded_at: new Date(nowMs).toISOString(), reviewer: { kind: "curator", id: curator }, note: note ? String(note).slice(0, 500) : null });
   return store.putOnce(path, body);
+}
+
+// ── Comparisons (2026-12-01) ─────────────────────────────────────────────────────────────────────────────
+export const comparisonPath = (problemId, series, version) => `${COMPARISONS_PREFIX}${problemId}/${series}/v${version}.json`;
+export class ComparisonExistsError extends Error {
+  constructor(code, existing) { super(code === "ALREADY_RECORDED" ? `the same comparison is already recorded as ${existing.id}; nothing was written` : `version ${existing.version} of this series already exists (${existing.id}) with different content: record a correction as the next version`); this.code = code; this.status = 409; this.existing = existing; }
+}
+/** Every recorded version of one series, admitted or not (curator-side planning only; never served). */
+export async function listComparisonVersions(problemId, series, { store = getDefaultWorkStore() } = {}) {
+  const out = [];
+  for (const b of await store.listAll(`${COMPARISONS_PREFIX}${problemId}/${series}/`)) {
+    const m = COMPARISON_PATH_RE.exec(b.pathname);
+    if (!m) continue;
+    const body = await readIntact(store, b);
+    if (body && body.version === Number(m[3])) out.push(body);
+  }
+  return out.sort((a, b) => a.version - b.version);
+}
+/**
+ * Record one comparison version (PRIVATE until `admit <OMN-WC-…>`). Idempotent: the same inputs as an existing version
+ * write nothing (ALREADY_RECORDED). A correction is the next version and names the one it supersedes; the earlier one
+ * stays stored and addressable. The path is per version, so a concurrent second write of the same version fails closed.
+ */
+export async function recordComparison(input, { curator, nowMs = Date.now(), bytes = randomBytes(4), store = getDefaultWorkStore() }) {
+  if (!WORK_PROBLEM_ID_RE.test(input?.problem_id || "") || !SERIES_RE.test(input?.series || "")) throw new WorkValidationError(["problem_id and series are required"]);
+  const prior = await listComparisonVersions(input.problem_id, input.series, { store });
+  const rec = seal({
+    schema: COMPARISON_SCHEMA,
+    id: mintComparisonId(nowMs, bytes),
+    problem_id: input.problem_id, problem_revision: input.problem_revision, claim_event_id: input.claim_event_id, subject_sha256: input.subject_sha256,
+    series: input.series, version: prior.length ? prior.at(-1).version + 1 : 1, supersedes: prior.length ? prior.at(-1).id : null,
+    basis: input.basis, rules_version: input.rules_version, runs: input.runs, original: input.original, rival: input.rival,
+    arms: input.arms ?? null, reviews: input.reviews ?? [],
+    recorded_by: { kind: "curator", id: curator }, recorded_at: new Date(nowMs).toISOString(), note: input.note ?? null,
+  });
+  const same = prior.find((p) => comparisonInputKey(p) === comparisonInputKey(rec));
+  if (same) throw new ComparisonExistsError("ALREADY_RECORDED", same);
+  const errors = validateComparison(rec);
+  if (errors.length) throw new WorkValidationError(errors);
+  try { return await store.putOnce(comparisonPath(rec.problem_id, rec.series, rec.version), rec); }
+  catch (e) {
+    if (e instanceof WorkConflictError) { const now = await listComparisonVersions(rec.problem_id, rec.series, { store }); throw new ComparisonExistsError(now.some((p) => comparisonInputKey(p) === comparisonInputKey(rec)) ? "ALREADY_RECORDED" : "VERSION_TAKEN", now.find((p) => p.version === rec.version) || rec); }
+    throw e;
+  }
 }
 
 // ── Binding (decision D-003) ──────────────────────────────────────────────────────────────────────────
@@ -282,7 +333,7 @@ async function readIntact(store, blob) {
  */
 export async function loadPublicWork({ store = getDefaultWorkStore(), footprintStore = getFootprintStore(), includeFootprints = true } = {}) {
   const mod = await moderationIndex(store);
-  const [problemBlobs, eventBlobs, verifierBlobs, resultBlobs] = await Promise.all([store.listAll(PROBLEMS_PREFIX), store.listAll(EVENTS_PREFIX), store.listAll(VERIFIERS_PREFIX), store.listAll(RESULTS_PREFIX)]);
+  const [problemBlobs, eventBlobs, verifierBlobs, resultBlobs, comparisonBlobs] = await Promise.all([store.listAll(PROBLEMS_PREFIX), store.listAll(EVENTS_PREFIX), store.listAll(VERIFIERS_PREFIX), store.listAll(RESULTS_PREFIX), store.listAll(COMPARISONS_PREFIX)]);
   const problems = new Map();
   const problemReads = problemBlobs.map((b) => {
     const m = /^work\/problems\/(OMN-WORK-\d{13}-[0-9a-f]{8})\/r(\d{1,4})\.json$/.exec(b.pathname);
@@ -309,7 +360,10 @@ export async function loadPublicWork({ store = getDefaultWorkStore(), footprintS
     return moderation.public ? { b, m, moderation } : null;
   }).filter(Boolean);
   const resultReads = resultBlobs.map((b) => { const m = RESULTS_SUMMARY_RE.exec(b.pathname); return m ? { b, m } : null; }).filter(Boolean);
-  const [eventBodies, verifierBodies, resultBodies] = await Promise.all([eventReads, verifierReads, resultReads].map((xs) => mapLimit(xs, READ_CONCURRENCY, (x) => readIntact(store, x.b))));
+  // Comparisons: the moderation key is the record's id, which is only known after reading, so every comparison body is
+  // read and only an admitted one is kept. Nothing from a non-admitted body leaves this function.
+  const comparisonReads = comparisonBlobs.map((b) => { const m = COMPARISON_PATH_RE.exec(b.pathname); return m && problems.has(m[1]) ? { b, m } : null; }).filter(Boolean);
+  const [eventBodies, verifierBodies, resultBodies, comparisonBodies] = await Promise.all([eventReads, verifierReads, resultReads, comparisonReads].map((xs) => mapLimit(xs, READ_CONCURRENCY, (x) => readIntact(store, x.b))));
   const events = [];
   eventBodies.forEach((body, i) => { const { m, moderation } = eventReads[i]; if (body && body.id === m[2] && body.problem_id === m[1]) events.push({ ...body, moderation }); });
   const verifiers = [];
@@ -317,8 +371,15 @@ export async function loadPublicWork({ store = getDefaultWorkStore(), footprintS
   // Results summaries: intact and well-formed only. Visibility is decided in the projection, against public tests.
   const results = [];
   resultBodies.forEach((body, i) => { if (body && body.receipt_id === resultReads[i].m[1] && !validateResultsSummary(body).length) results.push(body); });
+  const comparisons = [];
+  comparisonBodies.forEach((body, i) => {
+    const { m } = comparisonReads[i];
+    if (!body || body.problem_id !== m[1] || body.series !== m[2] || body.version !== Number(m[3]) || !COMPARISON_ID_RE.test(body.id || "")) return;
+    const moderation = mod.fold(body.id);
+    if (moderation.public && !validateComparison(body).length) comparisons.push({ ...body, moderation });
+  });
   const publicFootprints = includeFootprints ? (await loadPublicFootprints(footprintStore)).publicBodies : [];
-  return { problems: [...problems.values()], events, verifiers, results, publicFootprints, moderation: mod };
+  return { problems: [...problems.values()], events, verifiers, results, comparisons, publicFootprints, moderation: mod };
 }
 
 // ── Awaiting review (the Open Work door, 2026-11-24) ─────────────────────────────────────────────────
@@ -369,6 +430,32 @@ export async function publishResults({ summaryInput, receipt, files }, { curator
   await store.putOnce(`${RESULTS_PREFIX}${receipt.id}/summary.json`, summary);
   return { summary, bundle };
 }
+
+/**
+ * The result bundles a set of public comparisons needs, keyed by receipt id: { bundle } or { error }. Bundles are
+ * write-once and checked against their summary file by file, so a loaded bundle is memoised by (receipt, summary hash):
+ * an unrelated packet change never re-reads it, and a changed summary is a different key.
+ */
+const bundleMemo = new Map();
+const BUNDLE_MEMO_MAX = 64;
+export async function loadComparisonBundles(pub, comparisons = pub.comparisons || [], { store = getDefaultWorkStore() } = {}) {
+  const ids = [...new Set(comparisons.flatMap((c) => (c.runs || []).map((r) => r.receipt_id)))];
+  const out = new Map();
+  await mapLimit(ids, 4, async (rid) => {
+    const summary = (pub.results || []).find((r) => r.receipt_id === rid);
+    if (!summary) return; // the projection reports results-not-published
+    const key = `${rid}@${summary.integrity.content_sha256}`;
+    if (bundleMemo.has(key)) { out.set(rid, { bundle: bundleMemo.get(key) }); return; }
+    let bundle = null;
+    try { bundle = await loadResultsBundle(rid, summary, { store }); } catch { /* reported below */ }
+    if (!bundle) { out.set(rid, { error: { code: "bundle-unreadable", detail: "the run's results bundle could not be read or did not match its published hashes" } }); return; }
+    if (bundleMemo.size >= BUNDLE_MEMO_MAX) bundleMemo.delete(bundleMemo.keys().next().value);
+    bundleMemo.set(key, bundle);
+    out.set(rid, { bundle });
+  });
+  return out;
+}
+export const __clearBundleMemo = () => bundleMemo.clear();
 
 /** The bundle for one receipt, checked against its summary. null when absent, altered or mismatched. */
 export async function loadResultsBundle(receiptId, summary, { store = getDefaultWorkStore() } = {}) {

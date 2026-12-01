@@ -87,6 +87,8 @@
           "verifier_id": "brute-force-count",
           "kind": "deterministic-test",
           "result": "pass",
+          "executed_at": "2026-11-23T12:00:43.000Z",
+          "recorded_by": "xz",
           "scope_note": "Checks the 20 stated values only; says nothing about any proof in the prose.",
           "limitations": [
             "n ≤ 20 only",
@@ -98,12 +100,20 @@
       ],
       "reviews": [
         {
+          "event_id": "OMN-WE-1795435244000-00000005",
           "decision": "accept",
           "reviewer": {
             "kind": "model",
             "id": "gemini-reader",
             "lineage_id": "google-gemini"
           },
+          "criteria_met": [
+            0,
+            1
+          ],
+          "occurred_at": "2026-11-23T12:00:44.000Z",
+          "written_in": null,
+          "recorded_by": "xz",
           "limitations": [
             "did not re-run the verifier; read its receipt and the claim"
           ]
@@ -153,5 +163,5 @@
     "edges": "A citation or relationship edge records that one record points at another. It is not evidence that anything improved.",
     "causal_value": "Whether a successor did better BECAUSE of inherited work is measured only by a controlled comparison (Inheritance Study 001). A packet does not measure it."
   },
-  "packet_sha256": "326705d8b1b4e2c18f635a7f6db974f0b7c57fb311028616b38a9b295c999741"
+  "packet_sha256": "a19ea3e69713f0fbd21950ba346787a8a29bf1eccb0cdadb0cedd348f0ba85f8"
 }

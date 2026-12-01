@@ -8,7 +8,8 @@
 //
 // Neither view writes anything or calls a model. Neither is covered by the omnarai.response/1.0 envelope yet
 // (ENVELOPE_NOT_COVERED says so); each Open Work response carries its own trust boundary and epistemic labels.
-import { loadPublicWork, pendingTowardWork, loadResultsBundle } from "./_work-store.js";
+import { loadPublicWork, pendingTowardWork, loadResultsBundle, loadComparisonBundles } from "./_work-store.js";
+import { deriveComparisons, compactComparison } from "./_work-compare.js";
 import { deriveWorkPacket, successorBrief, WORK_PROBLEM_ID_RE, RECEIPT_ID_RE, OPEN_WORK_CONTRACT, openWorkRow, citedClaims, howToContribute, lineagesOf, firstNextAction, isStalled, EPISTEMIC_LABELS } from "./_work.js";
 import { footprintSignals, claimSignals, workSignals, buildSignals, pageSignals, CursorError, NOT_COVERED, KINDS, MAX_LIMIT, DEFAULT_LIMIT } from "./_signals.js";
 import { loadFootprintIndex, hydrate, getDefaultStore } from "./_footprints.js";
@@ -82,6 +83,17 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
   try { registry = loadClaimsRegistry(); } catch { unavailable.push("cited_claims"); }
 
   const packetFor = (problem) => deriveWorkPacket({ problem, events: pub.events.filter((e) => e.problem_id === problem.id), publicFootprints: pub.publicFootprints, verifiers: pub.verifiers, results: pub.results });
+  // Comparisons (2026-12-01): beside the packet, never inside its hash. Their result bundles are read only for problems
+  // that have an admitted comparison; a read failure shows as an explicit unavailable reason, never as a score.
+  // Rollback switch: OMNARAI_OPEN_WORK_COMPARISONS=0 turns off only this projection and its renderers; every other field,
+  // route and hash is unchanged (each renderer writes nothing when there is no comparison).
+  const comparisonsOn = (globalThis.process?.env?.OMNARAI_OPEN_WORK_COMPARISONS || "").trim() !== "0";
+  let bundles = new Map();
+  const wanted = comparisonsOn ? (pub.comparisons || []).filter((c) => !id || c.problem_id === id) : [];
+  if (wanted.length) { try { bundles = await loadComparisonBundles(pub, wanted); } catch { unavailable.push("comparisons"); } }
+  const comparisonsFor = (packet) => (comparisonsOn ? deriveComparisons({ packet, records: (pub.comparisons || []).filter((c) => c.problem_id === packet.problem.id), bundles, publicFootprints: pub.publicFootprints }) : { items: [], total: 0, refused: [] });
+  // The first next action: a comparison's design step when one is scored and the claim is live, else the packet's own.
+  const nextFor = (packet, cmp) => cmp.items[0]?.next || firstNextAction(packet);
   cache(res);
   const common = { contract: OPEN_WORK_CONTRACT, trust_boundary: POLICY_CARD.trust_boundary, rules: RULES, ...(unavailable.length ? { unavailable } : {}) };
 
@@ -89,8 +101,11 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
     const problem = pub.problems.find((p) => p.id === id);
     if (!problem) return notFound();
     const packet = packetFor(problem);
+    const cmp = comparisonsFor(packet);
     const beside = {
-      next_action: firstNextAction(packet),
+      next_action: nextFor(packet, cmp),
+      // Every current comparison, lead first (api/_work-compare.js documents the order). Empty when there is none.
+      comparisons: cmp.items,
       stalled: isStalled(packet, nowMs),
       lineages: lineagesOf(packet),
       awaiting_review: awaiting.get(id) || { count: 0, oldest_since: null, basis: "contributions awaiting curator review that respond to this problem: a count only, never their content" },
@@ -100,13 +115,18 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
     // The relay prompt: plain text any assistant can work from, with no tools (api/_handoff.js).
     if (format === "prompt") {
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
-      return res.status(200).send(relayPrompt(packet, inheritedWork(packet, pub.publicFootprints)));
+      return res.status(200).send(relayPrompt(packet, inheritedWork(packet, pub.publicFootprints), { comparisons: cmp.items }));
     }
     if (format === "brief") return res.status(200).json({ ...successorBrief(packet, { trustBoundary: POLICY_CARD.trust_boundary }), ...beside, ...common });
     return res.status(200).json({ ...packet, ...beside, ...common });
   }
 
-  const rows = pub.problems.map(packetFor).map((p) => openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs }));
+  const rows = pub.problems.map(packetFor).map((p) => {
+    const cmp = comparisonsFor(p);
+    const row = openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs });
+    // The index carries a compact statement and one deep link, only when a comparison exists (older rows are unchanged).
+    return cmp.items.length ? { ...row, next_action: nextFor(p, cmp), comparison: compactComparison(cmp.items[0], cmp.total) } : row;
+  });
   const counts = {
     problems: rows.length,
     open: rows.filter((r) => r.open && !r.stalled).length,

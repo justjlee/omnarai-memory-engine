@@ -10,6 +10,7 @@ import { deriveWorkPacket, successorBrief, DIGEST_LIMITS } from "../api/_work.js
 import { relayPrompt, inheritedWork, PROMPT_LIMITS } from "../api/_handoff.js";
 import { runProtocolTool } from "../api/_protocol-tools.js";
 import { scaleFixture } from "./lib/open-work-scale-fixture.mjs";
+import { comparisonTextBlock, COMPARISON_LIMITS, COMPARISON_TEXT_LIMITS } from "../api/_work-compare.js";
 
 const MCP_BUDGET = 60000;
 const fails = [];
@@ -38,6 +39,36 @@ const fakeFetch = async () => new Response(JSON.stringify(brief), { status: 200,
 const mcp = await runProtocolTool("omnarai_open_work", { id: fx.problem.id, format: "brief" }, { fetchImpl: fakeFetch });
 check(mcp.text.length <= MCP_BUDGET, `the MCP tool's text is ${mcp.text.length} chars (budget ${MCP_BUDGET})`);
 
-console.log(`Open Work at scale (50 claims, 50 attempts, max-length fields): prompt ${prompt.length}/${PROMPT_LIMITS.PROMPT_BUDGET} chars, MCP text ${mcp.text.length}/${MCP_BUDGET}, largest digest ${Math.max(...packet.claims.map((c) => c.digest.join("\n").length))}/${DIGEST_LIMITS.chars}`);
+// 2026-12-01: the same, with a worst-case comparison beside the packet (every field at its limit, many cells, runs and
+// reviews). Its text block has its own hard bound, and the prompt pays for it out of the full-text allowance.
+const L = COMPARISON_LIMITS, long = (n, w = "wide") => `${w} ${"x".repeat(Math.max(0, n - w.length - 2))}é`.slice(0, n);
+const runs = Array.from({ length: L.runs }, (_, i) => ({ receipt_id: `OMN-VR-17900000000${String(i).padStart(2, "0")}-0000000${i}`, executed_at: `2026-11-2${i}T00:00:00.000Z`, verifier_id: "crux-reask", registered_result: "pass", recorded_by: "xz", href: `/api/open-work?results=OMN-VR-x${i}`, status: "scored", scores: { denominator: 10, original: 9, rival: 9, keep_baseline: 6, unclear_cells: 1, unclear_replies: Array.from({ length: 10 }, (_, k) => ({ model: `M${k}`, arm: "if_false", count: 2 })) } }));
+const cells = Array.from({ length: 30 }, (_, i) => ({ model: long(20, `Model${i}`), arm: "if_false", arm_label: long(L.arm), original: "DO NOT INTERVENE", rival: "INTERVENE", discriminating: true, observed: runs.map((r) => ({ receipt_id: r.receipt_id, executed_at: r.executed_at, majority: "UNCLEAR" })) }));
+const worst = {
+  id: "OMN-WC-1790000000000-00000000", status: "available", basis: "retrospective", rules_version: "crux-check/1.0", claim_event_id: "OMN-WE-1790000000000-00000000",
+  summary: Array.from({ length: 7 }, (_, i) => ({ priority: i % 3, text: long(300, `Sentence${i}`) })),
+  discriminating_cells: cells, cells, runs,
+  original: { label: long(L.label), author: { identity_declared: long(80), lineage_id: "openai-gpt" }, timing_label: "registered before every run", roles: { origin: "curator-prompted", carried_by: long(120) } },
+  rival: { label: long(L.label), timing_label: "retrospective: stated after the results it is compared on were known", first_stated_at: "2026-12-01T00:00:00.000Z", stated_in: Array.from({ length: L.stated_in }, (_, i) => ({ event_id: `OMN-WE-179000000000${i}-0000000${i}` })), introduced_by: { identity_declared: long(80), lineage_id: "openai-gpt", where: long(L.where) } },
+  reviews: Array.from({ length: L.reviews }, (_, i) => ({ event_id: `OMN-WE-17900000000${String(i).padStart(2, "0")}-0000000${i % 10}`, decision: "accept", reviewer: { id: long(80), lineage_id: "xai-grok" }, read_runs: runs.map((r) => r.receipt_id), scope: long(L.scope), milestones_credited: [1, 2, 3], roles: { origin: "curator-prompted", carried_by: long(120) }, recorded_by: "xz" })),
+  // The longest detail nextStep() can build: two 80-char labels, a 260-char cells phrase and its fixed words (~730).
+  next: { effort: "offline", cost_usd: 0, detail: long(740), outputs: ["both forecasts, fixed before any new observation", "held-out scenarios and the scoring commitments", "an independence declaration: operator, implementation, panel", "stopping, tie and unclear rules"] },
+  links: { packet: `/api/open-work?id=${fx.problem.id}` },
+};
+worst.text = comparisonTextBlock(worst, { total: 3 });
+const wtext = worst.text.join("\n");
+check(wtext.length <= COMPARISON_TEXT_LIMITS.chars, `the worst-case comparison text is ${wtext.length} chars (limit ${COMPARISON_TEXT_LIMITS.chars})`);
+check(worst.text.every((l) => l.length <= COMPARISON_TEXT_LIMITS.line || l.startsWith("Next step (") || worst.summary.some((x) => x.text === l)), "a clipped comparison line exceeds its limit");
+check(worst.text.filter((l) => l.startsWith("Next step (")).every((l) => l.length <= 800), "the next step line is longer than nextStep() can build");
+check(wtext.includes("Next step (offline, no cost)"), "the worst-case comparison lost its next step");
+check(wtext.includes("more separating decision(s)") && wtext.includes("more review(s)"), "the worst-case comparison lost its more-pointers");
+const promptC = relayPrompt(packet, inheritedWork(packet, fx.publicFootprints), { comparisons: [worst, worst, worst] });
+check(promptC.length <= PROMPT_LIMITS.PROMPT_BUDGET, `the prompt with a comparison is ${promptC.length} chars (budget ${PROMPT_LIMITS.PROMPT_BUDGET})`);
+check(promptC.indexOf("WHERE THE EVIDENCE STANDS") < promptC.indexOf("THE PROBLEM ("), "the comparison is not first in the prompt");
+const fakeFetchC = async () => new Response(JSON.stringify({ ...brief, comparisons: [worst, worst, worst] }), { status: 200, headers: { "content-type": "application/json" } });
+const mcpC = await runProtocolTool("omnarai_open_work", { id: fx.problem.id, format: "brief" }, { fetchImpl: fakeFetchC });
+check(mcpC.text.length <= MCP_BUDGET, `the MCP text with a comparison is ${mcpC.text.length} chars (budget ${MCP_BUDGET})`);
+
+console.log(`Open Work at scale (50 claims, 50 attempts, max-length fields): prompt ${prompt.length}/${PROMPT_LIMITS.PROMPT_BUDGET} chars (${promptC.length} with a worst-case comparison of ${wtext.length}), MCP text ${mcp.text.length}/${MCP_BUDGET} (${mcpC.text.length} with it), largest digest ${Math.max(...packet.claims.map((c) => c.digest.join("\n").length))}/${DIGEST_LIMITS.chars}`);
 if (fails.length) { console.error(`FAIL (${fails.length}):\n- ${fails.slice(0, 20).join("\n- ")}`); process.exit(1); }
 console.log("ok");

@@ -15,6 +15,9 @@
 // --open-work <drafts.json> switches the Open Work door on (OMNARAI_OPEN_WORK=1) and registers + admits each draft
 // in the file (the private seed-drafts format read by scripts/open-work-curator.mjs), then leaves three labelled demo
 // contributions: one bound as an attempt, one bound as a claim, one still pending. Open /open-work.html.
+// --comparison-case rebuilds the Open Work intervention case from the REAL sealed run files (two crux-check runs, three
+// reviews) and records + admits the curator draft comparison in research/open-work/comparisons/ (LOCAL ONLY), so every
+// surface can be read as a newcomer would: /open-work, ?format=brief|prompt, /api/mcp. (2026-12-01, field handoff)
 // --home-draft <file.html> serves that file at /home-draft (assets from ../omnarai-home beside it when present).
 // --operator turns on a LOCAL operator sign-in (passphrase "local-curator") so the curator's dashboard can be previewed
 // signed in: open /home-draft?engine=http://localhost:<port>. This server stands in for omnarai.org: a request whose
@@ -36,7 +39,8 @@ const DEMO = !args.includes("--no-demo") && !CHAINS;
 const OPEN_WORK = args.includes("--open-work") ? args[args.indexOf("--open-work") + 1] : null;
 const HOME_DRAFT = args.includes("--home-draft") ? args[args.indexOf("--home-draft") + 1] : null;
 const OPERATOR = args.includes("--operator");
-if (OPEN_WORK) process.env.OMNARAI_OPEN_WORK = "1";
+const COMPARISON_CASE = args.includes("--comparison-case");
+if (OPEN_WORK || COMPARISON_CASE) process.env.OMNARAI_OPEN_WORK = "1";
 if (OPERATOR) {
   const { hashPassphrase } = await import("../api/_operator.js");
   const { randomBytes } = await import("node:crypto");
@@ -181,6 +185,16 @@ if (OPEN_WORK) {
   console.log(`open work: ${ids.length} draft problems registered and admitted (LOCAL ONLY), demo contributions seeded`);
 }
 
+if (COMPARISON_CASE) {
+  const { buildInterventionCase, draftFor } = await import("./lib/open-work-compare-fixture.mjs");
+  const { planComparison, recordPlannedComparison } = await import("./lib/open-work-curation.mjs");
+  const { moderateWorkRecord } = await import("../api/_work-store.js");
+  const c = await buildInterventionCase();
+  const rec = await recordPlannedComparison(await planComparison(draftFor(c), { curator: "xz" }), { curator: "xz" });
+  await moderateWorkRecord({ record: rec.id, action: "admit", curator: "xz" });
+  console.log(`comparison case: ${c.p.id} with comparison ${rec.id} admitted (LOCAL ONLY)`);
+}
+
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };
 const DIST = `${ROOT}dist`;
 
@@ -216,6 +230,14 @@ createServer(async (req, res) => {
       return res.end(r.body == null ? "" : typeof r.body === "string" ? r.body : JSON.stringify(r.body, null, 2));
     }
     // Clean URLs: /arrive → public /arrive.html, as vercel.json's page rewrites do in production.
+    // /open-work is baked with the live index, as middleware.js does in production, so script-less readers see it.
+    if (u.pathname === "/open-work" || u.pathname === "/open-work.html") {
+      const { bakeOpenWork } = await import("../api/_open-work-bake.js");
+      const page = readFileSync(join(ROOT, "public", "open-work.html"), "utf8");
+      const idx = await call("/api/open-work");
+      res.writeHead(200, { "content-type": TYPES[".html"] });
+      return res.end((idx.status === 200 && bakeOpenWork(page, idx.body)) || page);
+    }
     const file = staticFile(u.pathname) || (!extname(u.pathname) && staticFile(`${u.pathname}.html`)) || (existsSync(join(DIST, "index.html")) ? join(DIST, "index.html") : null);
     if (!file) { res.writeHead(404); return res.end("run `npm run build` first"); }
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" });

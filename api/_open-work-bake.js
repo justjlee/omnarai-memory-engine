@@ -39,9 +39,38 @@ export function reviewsLine(r) {
 
 const row = (label, inner) => `<div class="row"><span class="label">${esc(label)}</span>${inner}</div>`;
 
+// Where the evidence is contested (2026-12-01). The index row's compact comparison: the statement, then (in a native
+// <details>, so it works without scripts) the decisions that separate the forecasts as a real table with a caption and
+// header cells, each observation linked to its sealed receipt. Same-site links only, built from ids, never from a URL in
+// the payload. Absent or malformed: writes nothing.
+const RECEIPT_RE = /^OMN-VR-\d{13}-[0-9a-f]{8}$/;
+const SHORT = { "INTERVENE": "intervene", "DO NOT INTERVENE": "decline", "UNCLEAR": "unclear" };
+const word = (d) => SHORT[d] || String(d ?? "");
+export function comparisonRow(r) {
+  const c = r.comparison;
+  if (!c || typeof c.statement !== "string" || !Array.isArray(c.cells)) return "";
+  const parts = [`<p class="contested">${esc(c.statement)}</p>`];
+  const runs = (c.runs || []).filter((x) => RECEIPT_RE.test(x.receipt_id || ""));
+  if (c.cells.length && runs.length) {
+    const head = `<tr><th scope="col">Model and condition</th><th scope="col">Registered forecast</th><th scope="col">Rival</th>${runs.map((x) => `<th scope="col">Observed ${esc(String(x.executed_at || "").slice(0, 10))}</th>`).join("")}</tr>`;
+    const body = c.cells.map((cell) => `<tr><th scope="row">${esc(cell.model)}, ${esc(cell.arm_label)}</th><td>${esc(word(cell.original))}</td><td>${esc(word(cell.rival))}</td>${runs.map((x) => {
+      const o = (cell.observed || []).find((y) => y.receipt_id === x.receipt_id);
+      return `<td>${o ? `<a href="/api/open-work?results=${encodeURIComponent(x.receipt_id)}">${esc(word(o.majority))}</a>` : "not scored"}</td>`;
+    }).join("")}</tr>`).join("");
+    const scores = runs.filter((x) => x.scores).map((x) => `${String(x.executed_at || "").slice(0, 10)}: forecast ${x.scores.original}, rival ${x.scores.rival}, keep-baseline ${x.scores.keep_baseline} of ${x.scores.denominator}`).join(" · ");
+    parts.push(`<details><summary>The decisions that separate the two forecasts</summary><div class="tablewrap"><table class="cmp"><caption>Each observed decision links to that run's sealed results.</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>${scores ? `<p class="note">${esc(scores)}</p>` : ""}</details>`);
+  }
+  const reviews = (c.reviews || []).map((v) => `${v.decision} by ${v.reviewer || "?"}${v.lineage_id ? ` (${v.lineage_id})` : ""}${v.read_runs ? `, read ${v.read_runs.length === runs.length ? "every run" : v.read_runs.length ? v.read_runs.length === 1 ? "one run" : `${v.read_runs.length} runs` : "no run"}` : ""}${v.scope ? `: ${v.scope}` : ""}`);
+  if (reviews.length) parts.push(`<ul class="reviews">${reviews.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
+  if (c.more) parts.push(`<p class="note">${esc(c.more)}</p>`);
+  return row("Where the evidence is contested", parts.join(""));
+}
+
 export function problemCard(r) {
   const parts = [badges(r), `<h3>${esc(r.title)}</h3>`];
   if (r.why_it_matters) parts.push(row("Why it matters", `<p>${esc(r.why_it_matters)}</p>`));
+  const contested = comparisonRow(r);
+  if (contested) parts.push(contested);
   if (r.next_action) parts.push(row("The next step", `<div class="next"><strong>${esc(String(r.next_action.action || "").replace(/-/g, " "))}</strong> — ${esc(r.next_action.detail)}</div>`));
   if ((r.success || []).length) parts.push(row("Done when (milestones)", `<ol class="crit">${r.success.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`));
   if (r.milestones) {
