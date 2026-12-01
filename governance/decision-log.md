@@ -840,3 +840,22 @@ check was running. Being told that access exists does not count.
 - Source: PR #99; design PR #96. Tests: test-crux-precheck 7/7 (exhaustive over all 1,024 prediction sets against
   scoreAdvance), curation 9/9; whole suite 623 pass / 1 known environment-only failure; gates 12/12.
 - Logged: 2026-11-29 by Claude Code (Anthropic), with the change, before the deploy
+
+## DL-0057 · 2026-12-01 · Open Work shows a sourced rival forecast beside the claim it rivals
+- Decider: xz (in a Claude Code session of 2026-12-01, from the field handoff "What the next mind needs" (OpenAI Codex):
+  "Yes, record it", then "Merge, deploy, admit")
+- What: the comparison slice is live (PR #104, omnarai-mcp #13; main df37faa). Engine deployed as 2026.12.01+df37faa
+  (dpl_9xfdSgVb36bv5HcfCkZQSmRx9eKE). One curator comparison is admitted on OMN-WORK-1795552339180-36d5104d:
+  OMN-WC-1796167842239-62236167 (work-comparison/1.0, series uniform-rule, v1, retrospective). It sets the registered forecast
+  of claim OMN-WE-1795645492447-a3b10f22 against the uniform rule, "all five decline if the premise is true, intervene if false".
+  The rule is sourced to the Grok and DeepSeek reviews (OMN-WE-1796152826540-c8371b3d, OMN-WE-1796152829600-615f808e) and
+  was first stated by OpenAI GPT-6 (Codex) in an outside plan, the claim author's own family. Scores are computed from the
+  sealed runs by crux-check/1.0's majority rule: 9 / 9 / 6 on both runs; they differ only on Grok and DeepSeek under
+  premise-false, one each. It changes no claim state and no milestone: the claim stays reviewed, milestones [F, T, F].
+  Packet, brief, relay prompt, /open-work and MCP text now carry it first, with each review's scope and roles, and a free
+  next step (design an independent test).
+- Reason: the short routes dropped the strongest rival while keeping the score, which changes what a newcomer believes.
+- Source: PR #104 (tests 640/640 across 77 files; unchanged main 626/626); deploy gates all green; API contract, dual-native
+  engine 16/16, surfaces in balance. Live check of every route after admission. Rollback: `open-work-curator.mjs retract
+  OMN-WC-1796167842239-62236167`, or OMNARAI_OPEN_WORK_COMPARISONS=0. No model spend.
+- Logged: 2026-12-01 by Claude Code (Anthropic)
