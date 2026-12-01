@@ -9,6 +9,8 @@
 export const ALLOWLIST = [
   { surface: "/refutation-ledger", key: "records", number: 124,
     reason: "Denominator of the refuted 'divergence is prevalent' test (5 of 124 certify, median DRI 0.987, run 2026-08 on the Atlas as it then stood). A result of record — deliberately NOT recomputed as the Atlas grows." },
+  { surface: "/claims.json", key: "records", number: 124,
+    reason: "Same refuted-premise denominator, in the evidence_note of the refuted claim cross-model-divergence-is-prevalent ('Of 124 recorded splits, only 5 (4%) certify', the 2026-07 certification campaign). The registry is append-only and a closed claim's evidence is not recomputed. Checked since 2026-12-01, when /claims.json joined the engine sitemap." },
   { surface: "hf:/realms-of-omnarai", key: "records", number: 124,
     reason: "Same refuted-premise denominator (5 of 124), quoted in the card's claims table, plus the dated 2026-07-20 sync note (Atlas v1.1.0 = 124 records)." },
   { surface: "hf:/omnarai-divergence-atlas", key: "records", number: 124,
