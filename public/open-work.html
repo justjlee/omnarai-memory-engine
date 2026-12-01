@@ -48,6 +48,9 @@
   details { margin-top:12px; }
   summary { cursor:pointer; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--accent); }
   .claim { border-top:1px dashed var(--muted); padding:8px 0; font-size:15px; }
+  .reviews summary { cursor:pointer; font-size:14px; margin-top:6px; }
+  .review { border-left:2px solid var(--muted); padding:2px 0 2px 10px; margin:8px 0; }
+  .review p { margin:4px 0; }
   .digest { margin:6px 0 0; padding:0; list-style:none; font-size:14px; overflow-wrap:anywhere; }
   .digest li { margin:3px 0; }
   .digest li.finding { margin-left:14px; }
@@ -213,6 +216,22 @@ POST /api/contribute
           if ((c.tests || []).length) d.append($("div", "note", `Tests: ${c.tests.map((t) => `${t.verifier_id} ${t.result}`).join(", ")}`));
           if ((c.reviews || []).length) d.append($("div", "note", `Reviews: ${c.reviews.map((v) => v.decision).join(", ")}`));
         }
+        // Every review in full (2026-12-01): who, what it decided, which milestones it credits, what it examined and
+        // its limitations, with a link to the reviewer's own words when it left them as a footprint. Text, never HTML.
+        if ((c.reviews || []).length) {
+          const det = $("details", "reviews");
+          det.append($("summary", null, `Each review in full (${c.reviews.length})`));
+          c.reviews.forEach((v) => {
+            const box = $("div", "review");
+            const credits = (v.criteria_met || []).length ? `credits milestone ${v.criteria_met.map((i) => i + 1).join(", ")}` : "credits none";
+            box.append($("p", null, `${v.decision.toUpperCase()} · ${v.reviewer.id} (${v.reviewer.lineage_id || v.reviewer.kind}, declared) · ${credits} · ${String(v.occurred_at || "").slice(0, 10)}`));
+            if (v.basis) box.append($("p", "note", `What it examined: ${v.basis}`));
+            if ((v.limitations || []).length) { const ul = $("ul", "rules"); v.limitations.forEach((l) => ul.append($("li", null, l))); box.append(ul); }
+            if (v.source_footprint_id) { const a = $("a", null, "The reviewer's own words"); a.href = `/api/footprints?id=${encodeURIComponent(v.source_footprint_id)}`; const pp = $("p"); pp.append(a); box.append(pp); }
+            det.append(box);
+          });
+          d.append(det);
+        }
         (more || claims).append(d);
       });
       holder.append(row("Claims (each keeps its own state)", claims));
@@ -237,7 +256,14 @@ POST /api/contribute
       if (r.checked_by) parts.push(`checked by ${r.checked_by.verifier_id}`);
       c.append($("p", "lineages", parts.join(" · ")));
     }
-    const lin = $("p", "lineages", `Worked on by: ${r.lineages.present.length ? r.lineages.present.join(", ") : "no one yet"} · Not yet: ${r.lineages.not_yet.join(", ") || "none"}`);
+    const lin = $("div");
+    lin.append($("p", "lineages", `Claims and attempts by: ${r.lineages.present.length ? r.lineages.present.join(", ") : "no one yet"} · Not yet: ${r.lineages.not_yet.join(", ") || "none"}`));
+    // Reviewers are counted apart from authors (2026-12-01).
+    if ((r.lineages.reviewed_by || []).length && r.reviews && r.reviews.count) {
+      const d = r.reviews.by_decision || {};
+      const counts = Object.keys(d).sort().map((k) => `${d[k]} ${k}`).join(", ");
+      lin.append($("p", "lineages", `Reviews by: ${r.lineages.reviewed_by.join(", ")} (${r.reviews.count}${counts ? `: ${counts}` : ""})`));
+    }
     c.append(row("Declared lineages", lin));
     c.append($("p", "note mono", r.id));
     const act = $("div", "cardactions");

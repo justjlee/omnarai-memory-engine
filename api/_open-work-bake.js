@@ -27,6 +27,16 @@ function badges(r) {
   return `<div class="badges">${b.join("")}</div>`;
 }
 
+// Reviewers are counted apart from authors (2026-12-01): a review is not an attempt, and a reviewer's family is shown
+// beside the authors', never merged into them. Fields as /api/open-work returns them; absent fields write nothing.
+export function reviewsLine(r) {
+  const by = r.lineages?.reviewed_by;
+  if (!Array.isArray(by) || !r.reviews?.count) return "";
+  const d = r.reviews.by_decision || {};
+  const counts = Object.keys(d).sort().map((k) => `${d[k]} ${k}`).join(", ");
+  return `<p class="lineages">${esc(`Reviews by: ${by.join(", ")} (${r.reviews.count}${counts ? `: ${counts}` : ""})`)}</p>`;
+}
+
 const row = (label, inner) => `<div class="row"><span class="label">${esc(label)}</span>${inner}</div>`;
 
 export function problemCard(r) {
@@ -43,7 +53,7 @@ export function problemCard(r) {
   if (r.lineages) {
     const present = (r.lineages.present || []).join(", ") || "no one yet";
     const notYet = (r.lineages.not_yet || []).join(", ") || "none";
-    parts.push(row("Declared lineages", `<p class="lineages">${esc(`Worked on by: ${present} · Not yet: ${notYet}`)}</p>`));
+    parts.push(row("Declared lineages", `<p class="lineages">${esc(`Claims and attempts by: ${present} · Not yet: ${notYet}`)}</p>${reviewsLine(r)}`));
   }
   parts.push(`<p class="note mono">${esc(r.id)}</p>`);
   // Same-site links only, built from the id (never from a URL in the payload).

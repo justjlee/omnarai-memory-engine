@@ -17,7 +17,8 @@ import * as mem from "./lib/mem-blob.mjs";
 import { call } from "./lib/invoke.mjs";
 import { GROWN } from "./lib/fixtures.mjs";
 import { registerProblem, moderateWorkRecord } from "../api/_work-store.js";
-import { bakeOpenWork } from "../api/_open-work-bake.js";
+import { bakeOpenWork, reviewsLine } from "../api/_open-work-bake.js";
+import { claimDigest } from "../api/_work.js";
 import { openWorkReadableProblems } from "./lib/open-work-readable.mjs";
 import middleware, { BYPASS } from "../middleware.js";
 
@@ -63,7 +64,9 @@ test("[R1] the bake writes every public problem and the counts", async () => {
   assert.match(html, /The next step/);
   assert.match(html, /Done when \(milestones\)/);
   assert.match(html, /\d+ of \d+ milestones met/);
-  assert.match(html, /Worked on by: no one yet · Not yet: /);
+  assert.match(html, /Claims and attempts by: no one yet · Not yet: /);
+  const bakedList = html.slice(html.indexOf('<div id="problems"'), html.indexOf("<script"));
+  assert.doesNotMatch(bakedList, /Reviews by:/, "no reviews line when nothing was reviewed");
   assert.match(html, /<div class="counts" id="counts" aria-live="polite" data-baked="open-work"><span><b>2<\/b>open<\/span>/);
   assert.deepEqual(openWorkReadableProblems(html, index), []);
 });
@@ -158,4 +161,27 @@ test("[R6] the dual-native check passes the baked page and catches the deployed 
 test("[R7] the browser script replaces the baked list and keeps it if its refresh fails", () => {
   assert.match(PAGE, /counts\.replaceChildren\(\); list\.replaceChildren\(\);/);
   assert.equal((PAGE.match(/if \(!list\.dataset\.baked\) status\.textContent = "The problems could not be loaded/g) || []).length, 2);
+});
+
+test("[R5] reviewers are shown apart from authors, with counts by decision, escaped (2026-12-01)", () => {
+  const row = { lineages: { present: ["openai-gpt"], not_yet: [], reviewed_by: ["anthropic-claude", "deepseek", "xai-grok"] }, reviews: { count: 3, by_decision: { accept: 2, refute: 1 } } };
+  assert.equal(reviewsLine(row), '<p class="lineages">Reviews by: anthropic-claude, deepseek, xai-grok (3: 2 accept, 1 refute)</p>');
+  assert.equal(reviewsLine({ lineages: { present: [], not_yet: [] } }), "", "an index without the new fields writes nothing");
+  assert.equal(reviewsLine({ lineages: { reviewed_by: [] }, reviews: { count: 0, by_decision: {} } }), "");
+  assert.match(reviewsLine({ lineages: { reviewed_by: ["<b>x</b>"] }, reviews: { count: 1, by_decision: { accept: 1 } } }), /&lt;b&gt;x&lt;\/b&gt;/);
+});
+
+test("[R6] the digest names every test receipt and what each review credits (2026-12-01)", () => {
+  const test1 = { verifier_id: "crux-reask", result: "pass", executed_at: "2026-11-25T22:25:45Z", receipt_id: "OMN-VR-1111111111111-aaaaaaaa", limitations: ["l1"], scope_note: "s", results: { href: "/api/open-work?results=OMN-VR-1111111111111-aaaaaaaa", headline: "9 of 10" } };
+  const test2 = { ...test1, executed_at: "2026-11-29T22:33:22Z", receipt_id: "OMN-VR-2222222222222-bbbbbbbb", results: { href: "/api/open-work?results=OMN-VR-2222222222222-bbbbbbbb", headline: "9 of 10 again" } };
+  const c = { state: "reviewed", claim_kind: "advance", candidate: null, footprint_id: "OMN-FP-1795644692426-6b9baa9f", author: { identity_declared: "A", lineage_id: "openai-gpt" },
+    tests: [test1, test2],
+    reviews: [{ decision: "accept", reviewer: { id: "R1", lineage_id: "xai-grok" }, criteria_met: [1] }, { decision: "refute", reviewer: { id: "R2", lineage_id: "deepseek" }, criteria_met: [] }] };
+  const d = claimDigest(c, null).join("\n");
+  assert.match(d, /All 2 tests on this claim, newest first: 2026-11-29 pass \(OMN-VR-2222222222222-bbbbbbbb\); 2026-11-25 pass \(OMN-VR-1111111111111-aaaaaaaa\)/);
+  assert.match(d, /Reviews \(2\): accept by R1 \(xai-grok\), credits milestone 2; refute by R2 \(deepseek\), credits none\./);
+  assert.match(d, /results=OMN-VR-2222222222222-bbbbbbbb/, "the newest run keeps its direct link");
+  const one = claimDigest({ ...c, tests: [test1], reviews: [] , state: "tested" }, null).join("\n");
+  assert.doesNotMatch(one, /All \d+ tests/, "a single test needs no list");
+  assert.match(one, /Reviews: none yet/);
 });

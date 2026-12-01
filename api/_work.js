@@ -36,7 +36,7 @@ export const WORK_EVENT_SCHEMA = "work-event/1.0";
 export const VERIFIER_SCHEMA = "work-verifier/1.0";
 export const VERIFIER_RECEIPT_SCHEMA = "verifier-receipt/1.0";
 export const WORK_PACKET_SCHEMA = "work-packet/1.0";
-export const WORK_PROJECTION_VERSION = "open-work-projection/0.2"; // 0.2 (2026-11-25): tests carry results; claims carry a digest; packets carry `tried`
+export const WORK_PROJECTION_VERSION = "open-work-projection/0.3"; // 0.2 (2026-11-25): tests carry results; claims carry a digest; packets carry `tried`. 0.3 (2026-12-01): reviews carry source_footprint_id; the digest lists every test receipt and what each review credits; lineages carry reviewed_by
 export const RESULTS_SCHEMA = "verifier-results/1.0";
 export const RESULTS_BUNDLE_SCHEMA = "verifier-results-bundle/1.0";
 // Absolute, because digests are text that travels (pasted into chats, read by fetchers) and must work anywhere.
@@ -324,9 +324,18 @@ export function claimDigest(c, fp) {
     body.push(`Result: ${t.verifier_id} → ${t.result} on ${t.executed_at.slice(0, 10)}. ${R?.headline || t.scope_note}`);
     for (const f of R?.findings || []) body.push(`· ${f}`);
     body.push(`Limits: ${t.limitations.join(" ")}`);
-    if (c.tests.length > 1) body.push(`Earlier tests on this claim: ${c.tests.length - 1}, in the full record.`);
+    if (c.tests.length > 1) {
+      // Every receipt by id, newest first, so a successor can reach each run (full results: ?results=<id>).
+      const all = c.tests.slice().reverse();
+      const shown = all.slice(0, 4).map((x) => `${String(x.executed_at || "").slice(0, 10)} ${x.result} (${x.receipt_id})`);
+      body.push(`All ${c.tests.length} tests on this claim, newest first: ${shown.join("; ")}${all.length > 4 ? `; ${all.length - 4} more in the full record` : ""}. Each run's full results: /api/open-work?results=<receipt id>.`);
+    }
   }
-  if (c.reviews.length) body.push(`Reviews: ${c.reviews.map((r) => `${r.decision} by ${r.reviewer.id}${r.reviewer.lineage_id ? ` (${r.reviewer.lineage_id})` : ""}`).join("; ")}.`);
+  if (c.reviews.length) {
+    // Milestones are numbered from 1 here, as people read them; criteria_met in the JSON stays 0-based.
+    const credits = (r) => r.criteria_met.length ? `credits milestone ${r.criteria_met.map((i) => i + 1).join(", ")}` : "credits none";
+    body.push(`Reviews (${c.reviews.length}): ${c.reviews.map((r) => `${r.decision} by ${r.reviewer.id}${r.reviewer.lineage_id ? ` (${r.reviewer.lineage_id})` : ""}, ${credits(r)}`).join("; ")}. Each review's limitations, including what it read, are in the full record.`);
+  }
   else if (c.state === "tested") body.push("Reviews: none yet. An independent reviewer of another lineage is the next step.");
   if (c.refuted_by) body.push(`Refuted by event ${c.refuted_by}; it stays listed.`);
   if (c.superseded_by) body.push(`Superseded by claim ${c.superseded_by}.`);
@@ -463,7 +472,7 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
       if (!independentOf(claim, r.reviewer, r.reviewer.kind === "model")) { refuse(ev, "reviewer-not-independent-of-author"); continue; }
       if (r.criteria_met.some((i) => i >= problem.acceptance_criteria.length)) { refuse(ev, "criteria-index-out-of-range"); continue; }
       const passed = claim.tests.some((t) => t.result === "pass");
-      claim.reviews.push({ event_id: ev.id, reviewer: r.reviewer, decision: r.decision, criteria_met: r.criteria_met, limitations: r.limitations, basis: r.basis, occurred_at: ev.occurred_at });
+      claim.reviews.push({ event_id: ev.id, reviewer: r.reviewer, decision: r.decision, criteria_met: r.criteria_met, limitations: r.limitations, basis: r.basis, occurred_at: ev.occurred_at, source_footprint_id: ev.source?.footprint_id ?? null });
       if (r.decision === "accept" && !passed) { history.push({ event_id: ev.id, kind: ev.kind, occurred_at: ev.occurred_at, problem_revision: ev.problem_revision, effect: "recorded", reason: "accept-without-passing-test-does-not-promote" }); continue; }
       if (r.decision === "accept" && claim.state === "tested") { claim.state = "reviewed"; apply(ev, { claim_state: "reviewed" }); continue; }
       recordOnly(ev, { decision: r.decision });
@@ -481,7 +490,7 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
         if (r.decision !== "refute") { refuse(ev, "refutation-review-must-decide-refute"); continue; }
         if (r.reviewer.id === ev.recorded_by.id) { refuse(ev, "recorder-cannot-be-reviewer"); continue; }
         if (!independentOf(claim, r.reviewer, r.reviewer.kind === "model")) { refuse(ev, "reviewer-not-independent-of-author"); continue; }
-        claim.reviews.push({ event_id: ev.id, reviewer: r.reviewer, decision: "refute", criteria_met: r.criteria_met, limitations: r.limitations, basis: r.basis, occurred_at: ev.occurred_at });
+        claim.reviews.push({ event_id: ev.id, reviewer: r.reviewer, decision: "refute", criteria_met: r.criteria_met, limitations: r.limitations, basis: r.basis, occurred_at: ev.occurred_at, source_footprint_id: ev.source?.footprint_id ?? null });
       }
       const was = claim.state;
       claim.state = "refuted";
@@ -608,7 +617,8 @@ const liveClaim = (c) => c.state !== "refuted" && c.state !== "superseded";
  */
 export function lineagesOf(packet, knownLineages = KNOWN_LINEAGE_IDS) {
   const present = [...new Set([...packet.claims, ...packet.attempts].map((x) => x.author?.lineage_id).filter(Boolean))].sort();
-  return { present, not_yet: knownLineages.filter((l) => !present.includes(l)), basis: "declared lineages of public attempts and claims; reported, never used to hide or rank anyone's work" };
+  const reviewed_by = [...new Set(packet.claims.flatMap((c) => c.reviews || []).map((r) => r.reviewer?.lineage_id).filter(Boolean))].sort();
+  return { present, not_yet: knownLineages.filter((l) => !present.includes(l)), basis: "declared lineages of public attempts and claims; reported, never used to hide or rank anyone's work", reviewed_by, reviewed_by_basis: "declared lineages of recorded reviews of this problem's claims, counted apart from authors (2026-12-01)" };
 }
 
 /** The one next action shown first. Derived by rule, like next_actions; never generated prose. */
@@ -658,6 +668,7 @@ export function openWorkRow(packet, { awaiting = null, nowMs = Date.now() } = {}
     candidates: packet.candidates.length ? { open: packet.candidates.filter((c) => c.state === "open").length, eliminated: packet.candidates.filter((c) => c.state === "eliminated").length, supported: packet.candidates.filter((c) => c.state === "supported").length, contested: packet.candidates.filter((c) => c.state === "contested").length, total: packet.candidates.length } : null,
     checked_by: packet.problem.success_contract?.checked_by || null,
     lineages: lineagesOf(packet),
+    reviews: (() => { const all = packet.claims.flatMap((c) => c.reviews || []); const by = {}; for (const r of all) by[r.decision] = (by[r.decision] || 0) + 1; return { count: all.length, by_decision: by }; })(),
     awaiting_review: awaiting, // {count, oldest_since, basis} | null: a count, never content
     as_of: packet.as_of,
     snapshot_sha256: packet.snapshot_sha256,

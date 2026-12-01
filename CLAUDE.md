@@ -50,9 +50,9 @@ Pipeline: **RETRIEVE → THINK → RESPOND → STORE**
 - `api/eval.js` — Deliberation-quality eval harness. 20-query gold set, 4-dimension rubric, regression tracking via Vercel Blob. Auth: `EVAL_SECRET`.
 
 ### Data (public/data/)
-- `corpus.json` — **562-entry immutable seed**, each with: id, title, ring, type, contributors, lineage, excerpt, full_text, date, wordCount, permalink, score, image. Live engine serves 565 — seed + grown entries from the Vercel Blob (`memory/grown.json`, see `api/_grown.js`). corpus.json is now a SEED with degrade-to-seed fallback; growth no longer requires a redeploy.
+- `corpus.json` — **568-entry immutable seed** (562 until 2026-08-23), each with: id, title, ring, type, contributors, lineage, excerpt, full_text, date, wordCount, permalink, score, image. Live engine serves 573 (2026-12-01) — seed + grown entries from the Vercel Blob (`memory/grown.json`, see `api/_grown.js`). corpus.json is now a SEED with degrade-to-seed fallback; growth no longer requires a redeploy.
 - `concepts.json` — 61 nodes, 164 edges (knowledge graph)
-- `embeddings.json` — Pre-computed OpenAI text-embedding-3-small vectors (512 dims) keyed by entry ID. **562-entry seed. ~5.6 MB. 500-word full_text window.** (Chunked full-doc re-embed prepared in `scripts/generate-embeddings.js` but NOT yet run — see retrieval-frontier memory.)
+- `embeddings.json` — Pre-computed OpenAI text-embedding-3-small vectors (512 dims) keyed by entry ID. **568-entry seed. ~5.6 MB. 500-word full_text window.** (Chunked full-doc re-embed prepared in `scripts/generate-embeddings.js` but NOT yet run — see retrieval-frontier memory.)
 - `images.json` — Image metadata for corpus entries
 - `meta.json` — Dataset metadata
 
