@@ -36,7 +36,7 @@ export const WORK_EVENT_SCHEMA = "work-event/1.0";
 export const VERIFIER_SCHEMA = "work-verifier/1.0";
 export const VERIFIER_RECEIPT_SCHEMA = "verifier-receipt/1.0";
 export const WORK_PACKET_SCHEMA = "work-packet/1.0";
-export const WORK_PROJECTION_VERSION = "open-work-projection/0.3"; // 0.2 (2026-11-25): tests carry results; claims carry a digest; packets carry `tried`. 0.3 (2026-12-01): reviews carry source_footprint_id; the digest lists every test receipt and what each review credits; lineages carry reviewed_by
+export const WORK_PROJECTION_VERSION = "open-work-projection/0.4"; // 0.2 (2026-11-25): tests carry results; claims carry a digest; packets carry `tried`. 0.3 (2026-12-01): reviews carry source_footprint_id; the digest lists every test receipt and what each review credits; lineages carry reviewed_by. 0.4 (2026-12-01, field handoff): tests and reviews carry recorded_by (the curator who logged them: the operator role, apart from author, reviewer and carrier); comparisons sit beside the packet (api/_work-compare.js), never inside its hash
 export const RESULTS_SCHEMA = "verifier-results/1.0";
 export const RESULTS_BUNDLE_SCHEMA = "verifier-results-bundle/1.0";
 // Absolute, because digests are text that travels (pasted into chats, read by fetchers) and must work anywhere.
@@ -460,7 +460,7 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
       const why = receiptCheck(ev, claim);
       if (why) { refuse(ev, why); continue; }
       const r = ev.receipt, v = reg.get(r.verifier_id);
-      claim.tests.push({ event_id: ev.id, receipt_id: r.id, receipt_sha256: r.integrity.content_sha256, verifier_id: v.id, verifier_kind: v.kind, method: r.method, result: r.result, scope_note: r.scope_note, limitations: r.limitations, executed_at: r.executed_at, cost: r.cost ?? null, results: resultsFor(r) });
+      claim.tests.push({ event_id: ev.id, receipt_id: r.id, receipt_sha256: r.integrity.content_sha256, verifier_id: v.id, verifier_kind: v.kind, method: r.method, result: r.result, scope_note: r.scope_note, limitations: r.limitations, executed_at: r.executed_at, cost: r.cost ?? null, results: resultsFor(r), recorded_by: ev.recorded_by.id });
       if (r.result === "pass" && claim.state === "claimed") { claim.state = "tested"; apply(ev, { claim_state: "tested" }); }
       else recordOnly(ev, { result: r.result });
       continue;
@@ -472,7 +472,7 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
       if (!independentOf(claim, r.reviewer, r.reviewer.kind === "model")) { refuse(ev, "reviewer-not-independent-of-author"); continue; }
       if (r.criteria_met.some((i) => i >= problem.acceptance_criteria.length)) { refuse(ev, "criteria-index-out-of-range"); continue; }
       const passed = claim.tests.some((t) => t.result === "pass");
-      claim.reviews.push({ event_id: ev.id, reviewer: r.reviewer, decision: r.decision, criteria_met: r.criteria_met, limitations: r.limitations, basis: r.basis, occurred_at: ev.occurred_at, source_footprint_id: ev.source?.footprint_id ?? null });
+      claim.reviews.push({ event_id: ev.id, reviewer: r.reviewer, decision: r.decision, criteria_met: r.criteria_met, limitations: r.limitations, basis: r.basis, occurred_at: ev.occurred_at, source_footprint_id: ev.source?.footprint_id ?? null, recorded_by: ev.recorded_by.id });
       if (r.decision === "accept" && !passed) { history.push({ event_id: ev.id, kind: ev.kind, occurred_at: ev.occurred_at, problem_revision: ev.problem_revision, effect: "recorded", reason: "accept-without-passing-test-does-not-promote" }); continue; }
       if (r.decision === "accept" && claim.state === "tested") { claim.state = "reviewed"; apply(ev, { claim_state: "reviewed" }); continue; }
       recordOnly(ev, { decision: r.decision });
@@ -484,13 +484,13 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
         const why = receiptCheck(ev, claim);
         if (why) { refuse(ev, why); continue; }
         if (ev.receipt.result !== "fail") { refuse(ev, "refutation-receipt-did-not-fail"); continue; }
-        claim.tests.push({ event_id: ev.id, receipt_id: ev.receipt.id, receipt_sha256: ev.receipt.integrity.content_sha256, verifier_id: ev.receipt.verifier_id, verifier_kind: reg.get(ev.receipt.verifier_id).kind, method: ev.receipt.method, result: "fail", scope_note: ev.receipt.scope_note, limitations: ev.receipt.limitations, executed_at: ev.receipt.executed_at, cost: ev.receipt.cost ?? null, results: resultsFor(ev.receipt) });
+        claim.tests.push({ event_id: ev.id, receipt_id: ev.receipt.id, receipt_sha256: ev.receipt.integrity.content_sha256, verifier_id: ev.receipt.verifier_id, verifier_kind: reg.get(ev.receipt.verifier_id).kind, method: ev.receipt.method, result: "fail", scope_note: ev.receipt.scope_note, limitations: ev.receipt.limitations, executed_at: ev.receipt.executed_at, cost: ev.receipt.cost ?? null, results: resultsFor(ev.receipt), recorded_by: ev.recorded_by.id });
       } else {
         const r = ev.review;
         if (r.decision !== "refute") { refuse(ev, "refutation-review-must-decide-refute"); continue; }
         if (r.reviewer.id === ev.recorded_by.id) { refuse(ev, "recorder-cannot-be-reviewer"); continue; }
         if (!independentOf(claim, r.reviewer, r.reviewer.kind === "model")) { refuse(ev, "reviewer-not-independent-of-author"); continue; }
-        claim.reviews.push({ event_id: ev.id, reviewer: r.reviewer, decision: "refute", criteria_met: r.criteria_met, limitations: r.limitations, basis: r.basis, occurred_at: ev.occurred_at, source_footprint_id: ev.source?.footprint_id ?? null });
+        claim.reviews.push({ event_id: ev.id, reviewer: r.reviewer, decision: "refute", criteria_met: r.criteria_met, limitations: r.limitations, basis: r.basis, occurred_at: ev.occurred_at, source_footprint_id: ev.source?.footprint_id ?? null, recorded_by: ev.recorded_by.id });
       }
       const was = claim.state;
       claim.state = "refuted";
@@ -764,7 +764,7 @@ export function successorBrief(packet, { trustBoundary }) {
     milestones: packet.milestones,
     candidates: packet.candidates,
     tried: packet.tried,
-    claims: packet.claims.map((c) => ({ claim_event_id: c.claim_event_id, state: c.state, claim_kind: c.claim_kind, candidate: c.candidate, digest: c.digest, footprint: { id: c.footprint_id, content_sha256: c.content_sha256, href: `/api/footprints?id=${c.footprint_id}` }, author: c.author, tests: c.tests.map((t) => ({ verifier_id: t.verifier_id, kind: t.verifier_kind, result: t.result, scope_note: t.scope_note, limitations: t.limitations, receipt_id: t.receipt_id, results: t.results ? { href: t.results.href, headline: t.results.headline, findings: t.results.findings } : null })), reviews: c.reviews.map((r) => ({ decision: r.decision, reviewer: r.reviewer, limitations: r.limitations })), refuted_by: c.refuted_by, superseded_by: c.superseded_by })),
+    claims: packet.claims.map((c) => ({ claim_event_id: c.claim_event_id, state: c.state, claim_kind: c.claim_kind, candidate: c.candidate, digest: c.digest, footprint: { id: c.footprint_id, content_sha256: c.content_sha256, href: `/api/footprints?id=${c.footprint_id}` }, author: c.author, tests: c.tests.map((t) => ({ verifier_id: t.verifier_id, kind: t.verifier_kind, result: t.result, executed_at: t.executed_at, recorded_by: t.recorded_by ?? null, scope_note: t.scope_note, limitations: t.limitations, receipt_id: t.receipt_id, results: t.results ? { href: t.results.href, headline: t.results.headline, findings: t.results.findings } : null })), reviews: c.reviews.map((r) => ({ event_id: r.event_id, decision: r.decision, reviewer: r.reviewer, criteria_met: r.criteria_met, occurred_at: r.occurred_at, written_in: r.source_footprint_id ?? null, recorded_by: r.recorded_by ?? null, limitations: r.limitations })), refuted_by: c.refuted_by, superseded_by: c.superseded_by })),
     failed_attempts_known_to_curator: packet.problem.known_failures,
     next_actions: packet.next_actions,
     sources: packet.sources,

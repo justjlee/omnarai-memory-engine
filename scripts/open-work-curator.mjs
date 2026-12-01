@@ -4,7 +4,9 @@
 //
 //   node scripts/open-work-curator.mjs list                               public problems + pending counts (read-only)
 //   node scripts/open-work-curator.mjs register <drafts.json> <draft_key>  write a problem (private until admitted)
-//   node scripts/open-work-curator.mjs admit <OMN-WORK-…@r1 | OMN-WE-… | verifier:<slug>> [--note "…"]
+//   node scripts/open-work-curator.mjs admit <OMN-WORK-…@r1 | OMN-WE-… | OMN-WC-… | verifier:<slug>> [--note "…"]
+//   node scripts/open-work-curator.mjs retract <same record forms> --note "why"   hides a public record at once (append-only;
+//                                         the record stays stored). The rollback for one comparison.
 //   node scripts/open-work-curator.mjs bind <OMN-WORK-…> <OMN-FP-…> attempt|claim [--kind advance|elimination] [--candidate <n>]
 //                                         binds an ADMITTED footprint to a problem (records the event and admits it);
 //                                         a claim may say which success-contract candidate it supports or eliminates
@@ -24,6 +26,12 @@
 //   node scripts/open-work-curator.mjs review <review-draft.json>
 //                                         an independent review of a tested claim → advance_reviewed (admitted). Refused
 //                                         if the projection would refuse it; the projection decides what it changes.
+//   node scripts/open-work-curator.mjs compare <comparison-draft.json>
+//                                         a sourced comparison of a claim's registered forecast with a rival (2026-12-01,
+//                                         api/_work-compare.js). The dry run resolves every hash from the public record and
+//                                         prints exactly what readers would see, computed from the sealed results. --yes
+//                                         writes it PRIVATE; it shows only after `admit <OMN-WC-…>`. Idempotent; a
+//                                         correction is recorded as the next version and supersedes the previous one.
 //   add --yes to write, --env-file <path> to load the production Blob tokens, --curator <name> (default xz).
 //
 // Registration is a curator decision with a decision-log entry (DL) first. Binding records where a contribution
@@ -35,7 +43,7 @@ import { createHash } from "node:crypto";
 import { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord, loadPublicWork, pendingTowardWork, planBinding, bindFootprint, publishResults } from "../api/_work-store.js";
 import { WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, validateProblem, validateReceipt, isIntact, seal, WORK_PROBLEM_SCHEMA, deriveWorkPacket, openWorkRow } from "../api/_work.js";
 import { CRUX_VERIFIER, resultsSummaryInput } from "./lib/crux-core.mjs";
-import { planRevision, registerRevision, planReview, recordReview } from "./lib/open-work-curation.mjs";
+import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
@@ -89,6 +97,14 @@ async function main() {
     if (!write) return dry(`admit ${record} (makes it public)`, { record, action: "admit", curator, note: opt("--note") });
     await moderateWorkRecord({ record, action: "admit", curator, note: opt("--note") });
     say(`admitted ${record}`);
+    return;
+  }
+  if (cmd === "retract") {
+    const [record] = args;
+    if (!record || !opt("--note")) throw new Error("usage: retract <record> --note \"why\"");
+    if (!write) return dry(`retract ${record} (hides it from every public route; the record stays stored)`, { record, action: "retract", curator, note: opt("--note") });
+    await moderateWorkRecord({ record, action: "retract", curator, note: opt("--note") });
+    say(`retracted ${record}`);
     return;
   }
   if (cmd === "bind") {
@@ -183,7 +199,23 @@ async function main() {
     say(`recorded ${r.decision} review on ${plan.input.claim_event_id} as advance_reviewed (event ${ev.id}, admitted)`);
     return;
   }
-  say(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 30).join("\n"));
+  if (cmd === "compare") {
+    const [file] = args;
+    if (!file) throw new Error("usage: compare <comparison-draft.json>");
+    const plan = await planComparison(JSON.parse(readFileSync(file, "utf8")), { curator });
+    const v = plan.view;
+    say(`Comparison "${plan.input.series}" on ${plan.input.claim_event_id} (${plan.input.problem_id} r${plan.input.problem_revision}), version ${plan.preview.version}${plan.preview.supersedes ? `, supersedes ${plan.preview.supersedes}` : ""}`);
+    say(`Pinned: claim content ${plan.input.subject_sha256.slice(0, 12)}…, ${plan.input.runs.map((r) => `${r.receipt_id} ${r.receipt_sha256.slice(0, 12)}…`).join(", ")}; computed against packet ${plan.packet_sha256.slice(0, 12)}…`);
+    if (plan.prior.length) say(`Earlier versions: ${plan.prior.map((p) => `v${p.version} ${p.id}${p.public ? " (public)" : " (private)"}`).join(", ")}`);
+    say(`\nWhat readers would see once admitted (status ${v?.status ?? "none"}):\n${(v?.text || []).join("\n")}`);
+    if (v?.unavailable) say(`\nUNAVAILABLE: ${v.unavailable.map((u) => `${u.code}: ${u.detail}`).join("; ")}`);
+    if (plan.already_recorded) return say(`\nAlready recorded as ${plan.already_recorded}; nothing to write. Admit it with: admit ${plan.already_recorded}`);
+    if (!write) return say("\nDRY RUN (add --yes to record it PRIVATE; it shows only after a separate `admit <OMN-WC-…>`).");
+    const rec = await recordPlannedComparison(plan, { curator });
+    say(`recorded ${rec.id} (v${rec.version}, PRIVATE). Publish it with: admit ${rec.id}`);
+    return;
+  }
+  say(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 36).join("\n"));
   process.exitCode = cmd ? 2 : 0;
 }
 

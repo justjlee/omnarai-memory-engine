@@ -69,6 +69,13 @@
   .btnlink { background:transparent; color:var(--ink); }
   .copymsg { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ok); }
   #status { font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--muted); }
+  /* Where the evidence is contested (2026-12-01): same markup baked (api/_open-work-bake.js) and built here. */
+  .contested { background:var(--paper-2); border-left:3px solid var(--warn); padding:10px 14px; margin:0 0 8px; max-width:46em; }
+  .tablewrap { overflow-x:auto; max-width:100%; }
+  table.cmp { border-collapse:collapse; font-size:13px; margin:8px 0; }
+  table.cmp caption { text-align:left; color:var(--muted); font-size:12px; padding-bottom:4px; }
+  table.cmp th, table.cmp td { border:1px solid var(--muted); padding:4px 8px; text-align:left; vertical-align:top; }
+  ul.reviews { margin:6px 0; padding-left:20px; font-size:14px; max-width:46em; }
 </style>
 </head>
 <body>
@@ -243,10 +250,49 @@ POST /api/contribute
     }
   }
 
+  // The compact comparison on an index row: statement, the separating decisions (each linked to its sealed run) and
+  // each review's scope. Mirrors comparisonRow() in api/_open-work-bake.js, which writes it for script-less readers.
+  const WORD = { "INTERVENE": "intervene", "DO NOT INTERVENE": "decline", "UNCLEAR": "unclear" };
+  const word = (x) => WORD[x] || String(x ?? "");
+  function contestedRow(cmp) {
+    const box = $("div");
+    box.append($("p", "contested", cmp.statement || ""));
+    const runs = (cmp.runs || []).filter((x) => /^OMN-VR-\d{13}-[0-9a-f]{8}$/.test(x.receipt_id || ""));
+    if ((cmp.cells || []).length && runs.length) {
+      const det = $("details"); det.append($("summary", null, "The decisions that separate the two forecasts"));
+      const wrap = $("div", "tablewrap"); const t = $("table", "cmp");
+      t.append($("caption", null, "Each observed decision links to that run's sealed results."));
+      const hr = $("tr"); ["Model and condition", "Registered forecast", "Rival", ...runs.map((x) => `Observed ${String(x.executed_at || "").slice(0, 10)}`)].forEach((h) => { const th = $("th", null, h); th.scope = "col"; hr.append(th); });
+      const th = $("thead"); th.append(hr); t.append(th);
+      const tb = $("tbody");
+      for (const cell of cmp.cells) {
+        const tr = $("tr"); const rh = $("th", null, `${cell.model}, ${cell.arm_label}`); rh.scope = "row"; tr.append(rh, $("td", null, word(cell.original)), $("td", null, word(cell.rival)));
+        for (const x of runs) {
+          const o = (cell.observed || []).find((y) => y.receipt_id === x.receipt_id); const td = $("td");
+          if (o) { const a = $("a", null, word(o.majority)); a.href = `/api/open-work?results=${encodeURIComponent(x.receipt_id)}`; td.append(a); } else td.textContent = "not scored";
+          tr.append(td);
+        }
+        tb.append(tr);
+      }
+      t.append(tb); wrap.append(t); det.append(wrap);
+      const sc = runs.filter((x) => x.scores).map((x) => `${String(x.executed_at || "").slice(0, 10)}: forecast ${x.scores.original}, rival ${x.scores.rival}, keep-baseline ${x.scores.keep_baseline} of ${x.scores.denominator}`).join(" · ");
+      if (sc) det.append($("p", "note", sc));
+      box.append(det);
+    }
+    if ((cmp.reviews || []).length) {
+      const ul = $("ul", "reviews");
+      cmp.reviews.forEach((v) => ul.append($("li", null, `${v.decision} by ${v.reviewer || "?"}${v.lineage_id ? ` (${v.lineage_id})` : ""}${v.read_runs ? `, read ${v.read_runs.length === runs.length ? "every run" : v.read_runs.length ? (v.read_runs.length === 1 ? "one run" : `${v.read_runs.length} runs`) : "no run"}` : ""}${v.scope ? `: ${v.scope}` : ""}`)));
+      box.append(ul);
+    }
+    if (cmp.more) box.append($("p", "note", cmp.more));
+    return row("Where the evidence is contested", box);
+  }
+
   function card(r) {
     const c = $("article", "card");
     c.append(badges(r), $("h3", null, r.title));
     if (r.why_it_matters) c.append(row("Why it matters", $("p", null, r.why_it_matters)));
+    if (r.comparison) c.append(contestedRow(r.comparison));
     const next = $("div", "next"); next.append($("strong", null, r.next_action.action.replace(/-/g, " ")), document.createTextNode(` — ${r.next_action.detail}`));
     c.append(row("The next step", next));
     const ol = $("ol", "crit"); (r.success || []).forEach((s) => ol.append($("li", null, s))); c.append(row("Done when (milestones)", ol));
