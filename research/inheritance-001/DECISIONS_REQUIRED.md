@@ -60,3 +60,15 @@ write that only xz makes. `.claude/commands/pilot-002.md` asks for it explicitly
 | D20 | **Redesign before any further paid run** (updated 2026-11-24 with the refusal diagnostic: options 1–3 in `REFUSAL-DIAGNOSTIC-001.md`) (`REVIEW-PILOT-002-INSTRUMENT.md` §4): explicit refusal handling in the preregistration, an arm D that poisons what can transfer, a real A+ compute match, and harder families (about 40–50% cold). | Do it as a written Pilot 003 or confirmatory design, priced, for xz's approval. No run until D19 answers the refusal question. | Pilot 002's instrument is unchanged. |
 | D21 | **Release Pilot 002's sealed material** (preregistration `release_policy`). | Hold until D19 and D20 are settled, since a re-analysis may need it. | Sealed set stays on the curator's Mac (mode 600). |
 | D22 | **Provider-side monthly limits** at Anthropic and OpenAI (Google offers alerts only). | Set them before the next paid run; they are the floor that our own code cannot bypass. | Not confirmed. |
+
+## Open after the field handoff (added 2026-12-01, Claude Code (Opus 5.5) | xz; nothing decided)
+
+See `RECONCILIATION-2026-12-01.md` and `HANDOFF-FORMAT-001.draft.md`.
+
+| # | Decision | Recommendation | Safe default now |
+|---|---|---|---|
+| D23 | **Run a handoff-format test on this harness?** It compares the current Open Work brief (A), the comparison-first brief (B) and the raw packet (C) on held-out cases, graded blind. | Yes, as its own study key (`handoff-format-001`), never pooled with IS1 hypotheses. | Design only; no instrument code. |
+| D24 | **Who writes the held-out cases?** Claude Code (Opus 5.5) built arm B and must not write or see them. | An outside participant (best), or a fresh session of a family that built nothing here, disclosed. It writes 12; xz draws 8 with `draw-sealed`. | None written. |
+| D25 | **Grading and the worthwhile difference.** | Primary grader `gemini-4-carbon` (not a consumer). Second grader on a 25% sample, preferably a person. Worthwhile difference +0.20 in primary success. With 8 cases the result is descriptive. | Not set. |
+| D26 | **Budget and timing for D23.** Stage 0 (calibration case) about $1.6 worst; main about $15.8 worst; proposed cap $20, 360 calls. | Build the instrument now ($0). Run stage 0 when the ledger has room (about 2026-12-24) or by a knowing ceiling raise. | No reservation. |
+| D27 | **Amend the Pilot 003 draft** (RECONCILIATION-2026-12-01 a–c): an all-assigned table; an R-bad check in stage 0 (about $0.9 worst); a smallest effect of interest (0.10 proposed). | Adopt all three before registration. | Draft unchanged. |
