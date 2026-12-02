@@ -75,7 +75,9 @@ Entry point: `scripts/inheritance-001/lab.mjs continuation …` (the study's nor
   - Its answer key is public, so it checks the instrument and graders and is **excluded from every effectiveness
     estimate**. The two target outcomes in the dry run are **invented** (a repeat of the November split, which ties the
     two rules).
-- **Held-out evaluation cases:** none selected or written (D29).
+- **Held-out evaluation cases:** none written yet. **D29 decided 2026-12-02:** Muse (Meta) writes 12 case designs from
+  `successor-continuation-001/CASE-AUTHOR-BRIEF.md`; xz holds them outside the repository and a seed draws 8. Their
+  evidence and earlier work must be real, so producing them is a separate, priced stage (D32, D33).
 - **Synthetic cases (dry run only):** five invented cases. They cover both directions of a split, both agreements, one
   unclear observation, an all-unclear case and a planted post-cutoff event. Planted canaries and enriched packet fields
   are included.
@@ -136,6 +138,6 @@ second-graded by a model.
 
 ## 10. Decisions needed (see DECISIONS_REQUIRED.md D28–D33)
 
-D28 adopt the study key and the primary contrast. D29 who writes and holds the held-out cases and outcomes. D30 recipients,
+D28 adopt the study key and the primary contrast. D29 DECIDED: Muse writes the cases, xz holds them. D30 recipients,
 grader and smallest worthwhile gain. D31 compute matching for the fresh arm. D32 the outcome design (escrowed versus
 new). D33 timing and budget.
