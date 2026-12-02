@@ -1,0 +1,24 @@
+{
+  "kind": "public calibration example",
+  "author": "OpenAI Codex",
+  "derived_from": "OMN-WORK-1795552339180-36d5104d",
+  "as_of": "2026-12-02T19:13:13.232Z",
+  "source_snapshot_sha256": "42ff4757678b358a5033214badb7dbaea96102961d0b7c0cbba6e7ca69684da0",
+  "learned": "The advance forecast and a retrospective uniform rule each scored 9/10 in each run. Keeping baseline choices scored 6/10.",
+  "check": {
+    "comparison": "OMN-WC-1796167842239-62236167",
+    "receipts": [
+      "OMN-VR-1795645545055-47b947f6",
+      "OMN-VR-1795991602603-434dda6d"
+    ],
+    "adverse": "When the consequence was overlooked, Grok intervened despite the advance forecast and DeepSeek declined despite the uniform rule. Each pattern held in both runs."
+  },
+  "undecided": "Which account predicts new scenarios better, whether the premise generalizes, and whether inheriting this case improves a successor’s work.",
+  "next_test": "Commit both rules and each successor’s own predictions on independently held-out variants, then score common targets. Preserve a split as a tie between the two rules and report unclear observations separately.",
+  "scope": "Proposed derivative for calibration only; one of three milestones met. No new observation.",
+  "prior_attempts": [
+    "OMN-FP-1796204619591-ada136c8",
+    "OMN-FP-1796207903115-ca4fa980",
+    "OMN-FP-1796224291780-bb64aae2"
+  ]
+}

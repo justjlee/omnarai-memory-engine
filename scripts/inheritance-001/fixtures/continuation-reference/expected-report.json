@@ -1,0 +1,96 @@
+{
+  "label": "SYNTHETIC DRY RUN",
+  "assigned": 6,
+  "rows": [
+    {
+      "case": "invented_alpha",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "fresh",
+      "status": "submitted",
+      "hits": 0,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0.0
+    },
+    {
+      "case": "invented_alpha",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "handoff",
+      "status": "submitted",
+      "hits": 2,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 1.0
+    },
+    {
+      "case": "invented_alpha",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "history",
+      "status": "submitted",
+      "hits": 1,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0.5
+    },
+    {
+      "case": "invented_beta",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "fresh",
+      "status": "submitted",
+      "hits": 1,
+      "scorable": 1,
+      "targets": 1,
+      "accuracy": 1.0
+    },
+    {
+      "case": "invented_beta",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "handoff",
+      "status": "submitted",
+      "hits": 1,
+      "scorable": 1,
+      "targets": 1,
+      "accuracy": 1.0
+    },
+    {
+      "case": "invented_beta",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "history",
+      "status": "refused",
+      "hits": 0,
+      "scorable": 1,
+      "targets": 1,
+      "accuracy": 0.0
+    }
+  ],
+  "unscorable_cases": [],
+  "paired_effects": {
+    "handoff_minus_fresh": {
+      "by_case": {
+        "invented_alpha": 1.0,
+        "invented_beta": 0.0
+      },
+      "mean": 0.5
+    },
+    "handoff_minus_history": {
+      "by_case": {
+        "invented_alpha": 0.5,
+        "invented_beta": 1.0
+      },
+      "mean": 0.75
+    },
+    "history_minus_fresh": {
+      "by_case": {
+        "invented_alpha": 0.5,
+        "invented_beta": -1.0
+      },
+      "mean": -0.25
+    }
+  }
+}

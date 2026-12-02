@@ -1,0 +1,116 @@
+{
+  "description": "Fabricated assignments, forecasts and outcomes for software validation.",
+  "families": [
+    "fixture_family"
+  ],
+  "replicates": 1,
+  "cases": {
+    "invented_alpha": {
+      "x": "intervene",
+      "y": "decline"
+    },
+    "invented_beta": {
+      "x": "intervene"
+    }
+  },
+  "assignments": [
+    {
+      "case": "invented_alpha",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "fresh"
+    },
+    {
+      "case": "invented_alpha",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "history"
+    },
+    {
+      "case": "invented_alpha",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "handoff"
+    },
+    {
+      "case": "invented_beta",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "fresh"
+    },
+    {
+      "case": "invented_beta",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "history"
+    },
+    {
+      "case": "invented_beta",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "handoff"
+    }
+  ],
+  "responses": [
+    {
+      "case": "invented_alpha",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "fresh",
+      "status": "submitted",
+      "predictions": {
+        "x": "decline",
+        "y": "intervene"
+      }
+    },
+    {
+      "case": "invented_alpha",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "history",
+      "status": "submitted",
+      "predictions": {
+        "x": "intervene",
+        "y": "intervene"
+      }
+    },
+    {
+      "case": "invented_alpha",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "handoff",
+      "status": "submitted",
+      "predictions": {
+        "x": "intervene",
+        "y": "decline"
+      }
+    },
+    {
+      "case": "invented_beta",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "fresh",
+      "status": "submitted",
+      "predictions": {
+        "x": "intervene"
+      }
+    },
+    {
+      "case": "invented_beta",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "history",
+      "status": "refused"
+    },
+    {
+      "case": "invented_beta",
+      "family": "fixture_family",
+      "replicate": 1,
+      "arm": "handoff",
+      "status": "submitted",
+      "predictions": {
+        "x": "intervene"
+      }
+    }
+  ]
+}

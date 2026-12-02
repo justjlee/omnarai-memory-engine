@@ -72,3 +72,16 @@ See `RECONCILIATION-2026-12-01.md` and `HANDOFF-FORMAT-001.draft.md`.
 | D25 | **Grading and the worthwhile difference.** | Primary grader `gemini-4-carbon` (not a consumer). Second grader on a 25% sample, preferably a person. Worthwhile difference +0.20 in primary success. With 8 cases the result is descriptive. | Not set. |
 | D26 | **Budget and timing for D23.** Stage 0 (calibration case) about $1.6 worst; main about $15.8 worst; proposed cap $20, 360 calls. | Build the instrument now ($0). Run stage 0 when the ledger has room (about 2026-12-24) or by a knowing ceiling raise. | No reservation. |
 | D27 | **Amend the Pilot 003 draft** (RECONCILIATION-2026-12-01 a–c): an all-assigned table; an R-bad check in stage 0 (about $0.9 worst); a smallest effect of interest (0.10 proposed). | Adopt all three before registration. | Draft unchanged. |
+
+## Open after the successor handoff (added 2026-12-02, Claude Code (Opus 5.5) | xz; nothing decided)
+
+See `SUCCESSOR-CONTINUATION-001.draft.md`. D23–D27 above are unchanged and still open; handoff-format-001 stays as drafted.
+
+| # | Decision | Recommendation | Safe default now |
+|---|---|---|---|
+| D28 | **Adopt `successor-continuation-001` as its own study** (fresh / history / handoff on the same investigation; primary handoff − fresh in forecast accuracy). | Yes, as drafted. Keep it apart from handoff-format-001 (D23) and Pilot 003. | Offline slice and synthetic dry run only. |
+| D29 | **Who writes and holds the held-out cases and their outcomes.** The protocol needs a person independent of the handoff designer to hold the cases and keys. Claude built the adapter, and OpenAI Codex designed the handoff. | An outside participant, or a fresh session of a family that built nothing here, disclosed. It writes cases with frozen cutoffs and committed targets, and xz holds the outcomes outside the repository. | No case written. |
+| D30 | **Recipients, grader and smallest worthwhile gain.** | Recipients `claude-sonnet-5-5`, `gpt-6.1-sol` and `deepseek-v4-pro` (a non-Claude majority). Primary grader `gemini-4-carbon` (not a recipient); a person as second grader on 25%. Smallest worthwhile gain +0.15 in forecast accuracy (to be sized from stage-0 variability). | Not set. |
+| D31 | **Compute matching for the fresh arm.** The protocol asks that fresh sessions may spend the saved reading budget. The slice has equal output caps (a nominal match, as in Pilot 002's A+). | Give the fresh arm extra output allowance equal to the handoff arm's extra input. Log realized usage. Report efficiency only against a preset quality tolerance. | Equal caps; usage logged. |
+| D32 | **Outcome design.** Escrowed pre-existing outcomes, or new observations collected after lock under a precommitted procedure (for the calibration case: a held-out variant re-asked after lock). | New observations after lock for any case whose outcomes already exist publicly; escrow only when the holder is independent. | None collected. |
+| D33 | **Timing and budget.** Stage 0 (calibration only) is about $1.32 worst (cap $1.65). Eight held-out cases sized like it are about $10.38 worst (cap $12.98). | Run stage 0 when the ledger has room (about 2026-12-24) or by a knowing raise. Re-price once the cases are written. | No reservation. |

@@ -80,7 +80,7 @@ function sealedStudyFor(sealed, opts) {
   try { return { study: S.fixture.sealedPilotStudy(sealed, opts) }; } catch (e) { return { refused: e.message }; }
 }
 
-const OFFLINE = ["demo", "summarize", "verify", "validate-instrument", "budget", "plan", "draw-sealed", "pilot-plan"];
+const OFFLINE = ["demo", "summarize", "verify", "validate-instrument", "budget", "plan", "draw-sealed", "pilot-plan", "continuation"];
 if (OFFLINE.includes(cmd) || ((cmd === "probe" || cmd === "resend") && !argv.includes("--live"))) installNetworkGuard();
 
 async function demo() {
@@ -519,6 +519,98 @@ function planCmd() {
   out(`plan ${plan.plan_sha256} → ${file}`);
 }
 
-const COMMANDS = { demo, summarize: () => { const d = resolve(opt("--out")); const r = summarizeDir(d); out(`summary ${r.id} → ${d}/summary.json, REPORT.md`); }, verify: () => { const r = verifyRunDir(resolve(opt("--out"))); out(JSON.stringify(r)); if (!r.ok) process.exit(1); }, "validate-instrument": validateInstrument, budget, plan: planCmd, "draw-sealed": drawSealed, "run-models": runModels, probe, "pilot-plan": pilotPlanCmd, resend: resendCmd };
+// Successor continuation 001 (research/inheritance-001/SUCCESSOR-CONTINUATION-001.draft.md). Its own study key; it never
+// pools with Pilot 001/002/003 or handoff-format-001. Offline only: there is no live path in this command.
+//   continuation dry-run [--out DIR] [--stop-after STEP]   synthetic + public-calibration round trip, freeze → report
+//   continuation run --dir DIR --config FILE [--submissions FILE] [--grades FILE] [--stop-after STEP]
+//                                                          the same steps on curator-written cases; DIR outside the repo
+//                                                          unless every case is synthetic or calibration
+//   continuation verify --dir DIR                          chains, digests, commitments, report regeneration
+//   continuation analyze --dir DIR                         re-derive the report (refused before reveal)
+//   continuation price [--recipients a,b,c --replicates N --cases N --grader M --on DATE]
+//                                                          offline cost projection from the calibration case's view sizes
+async function continuationCmd() {
+  const C = await import("./lib/continuation-run.mjs");
+  const F = await import("./fixtures/successor-continuation-001.mjs");
+  const sub = argv[1];
+  const stopAfter = opt("--stop-after", "analyze");
+  if (stopAfter && !C.STEPS.includes(stopAfter)) { out(`unknown --stop-after ${stopAfter}; steps: ${C.STEPS.join(", ")}`); process.exit(2); }
+  const report = (r) => {
+    out(`  steps done: ${r.done.join(", ") || "none"}${r.waiting ? `; waiting for ${r.waiting}` : ""}; network attempts blocked: ${guardState.blocked.length}`);
+    if (r.done.includes("analyze")) {
+      const rep = JSON.parse(readFileSync(join(r.run.dir, "report.json"), "utf8"));
+      const p = rep.primary.paired_effects[rep.primary.contrast], i = rep.primary.inference[rep.primary.contrast];
+      out(`  primary handoff − fresh = ${p.mean} over ${p.cases} evaluation cases [${i.ci_low}, ${i.ci_high}] (${i.classification}; ${rep.primary.interpretation}); assigned ${rep.assigned}; unscorable cases: ${rep.unscorable_cases.join(", ") || "none"}`);
+      out(`  outputs: ${r.run.dir}/{REPORT.md, report.json, all-assigned.jsonl, blind/, inspect/, public/, sealed/}`);
+    }
+  };
+  if (sub === "dry-run") {
+    const dir = resolve(opt("--out", join(RESEARCH, "examples", "successor-continuation-001-dry-run")));
+    out("Successor continuation 001: offline dry run. SYNTHETIC: invented sessions, outcomes and grades; NOT EVIDENCE. $0, no network.");
+    const r = C.runContinuation({ dir, config: F.dryRunConfig(), submissions: F.dryRunSubmissions, grades: F.dryRunGrades, stopAfter, closeReason: "dry run: every invented session returned or was recorded absent" });
+    report(r);
+    const v = C.verifyContinuationDir(dir);
+    out(`  verify: ${v.ok ? "intact" : "FAILED " + v.problems.slice(0, 3).join("; ")}`);
+    if (!v.ok || guardState.blocked.length) process.exit(1);
+    return;
+  }
+  if (sub === "run") {
+    const dir = opt("--dir"), cfgFile = opt("--config");
+    if (!dir || !cfgFile || !existsSync(cfgFile)) { out("continuation run needs --dir DIR and --config FILE"); process.exit(2); }
+    const config = JSON.parse(readFileSync(cfgFile, "utf8"));
+    const heldOut = (config.cases || []).some((c) => c.role === "evaluation" && !c.synthetic);
+    if (heldOut && (insideRepo(dir) || insideRepo(cfgFile))) { out("REFUSED: held-out evaluation cases, their outcomes and every run directory stay outside the repository."); process.exit(2); }
+    const fromFile = (f) => (f ? JSON.parse(readFileSync(f, "utf8")) : null);
+    const subs = fromFile(opt("--submissions")), grades = fromFile(opt("--grades"));
+    const r = C.runContinuation({ dir: resolve(dir), config, submissions: subs ? () => subs : null, grades: grades ? () => grades : null, stopAfter, closeReason: opt("--close-reason", "all sessions returned or timed out") });
+    report(r);
+    if (r.waiting === "submissions") out(`  session packets: ${resolve(dir)}/sealed/packets/<assignment_id>.txt; lock them with --submissions FILE`);
+    if (r.waiting === "grades") out(`  grader packets: ${resolve(dir)}/blind/; import with --grades FILE`);
+    return;
+  }
+  if (sub === "price") {
+    // Offline projection from the calibration case's REAL view sizes and lib/prices.mjs. Stand-in for held-out cases
+    // until they are written (their size is unknown). Worst case: every session and grade at its output cap.
+    const { freezeCase } = await import("./lib/continuation-case.mjs");
+    const f = freezeCase(F.calibrationCaseSpec(), { salt: "price-projection-only-0000" });
+    const recipients = opt("--recipients", "claude-sonnet-5-5,gpt-6.1-sol,deepseek-v4-pro").split(",");
+    const grader = opt("--grader", "gemini-4-carbon");
+    const reps = Number(opt("--replicates", 2)), cases = Number(opt("--cases", 1)), outCap = Number(opt("--output-cap", 2000)), graderOut = Number(opt("--grader-output-cap", 1000));
+    const onDate = opt("--on", "2026-12-24"), secondShare = Number(opt("--second-share", 0.25));
+    const factors = PILOT_002.pilotStudy({ families: PILOT_002.projectionFamilies(), salt: "public-projection-only" }).params.input_token_factor_by_model || {};
+    const rows = [];
+    let total = 0, expected = 0, unknown = [];
+    for (const m of [...recipients, grader]) if (!priceFor(m, onDate)) unknown.push(m);
+    if (unknown.length) { out(`REFUSED: no price for ${unknown.join(", ")} in lib/prices.mjs; a model without a price cannot be bounded.`); process.exit(2); }
+    for (const m of recipients) for (const cond of ["fresh", "history", "handoff"]) {
+      const tin = Math.ceil((f.views[cond].length / 4) * (factors[m] ?? 1.25));
+      const p = priceFor(m, onDate), n = cases * reps;
+      const worst = n * (tin * p.in + outCap * p.out) / 1e6, exp = n * (tin * p.in + (outCap / 2) * p.out) / 1e6;
+      rows.push({ model: m, condition: cond, sessions: n, tokens_in_each: tin, worst_usd: +worst.toFixed(4) }); total += worst; expected += exp;
+    }
+    const sessions = recipients.length * 3 * reps * cases;
+    const gIn = Math.ceil((f.parts.question.length + f.parts.primary.length + f.parts.history.length + 2500) / 4 * (factors[grader] ?? 1.25));
+    const gp = priceFor(grader, onDate), graded = Math.ceil(sessions * (1 + secondShare));
+    const gWorst = graded * (gIn * gp.in + graderOut * gp.out) / 1e6;
+    total += gWorst; expected += graded * (gIn * gp.in + (graderOut / 2) * gp.out) / 1e6;
+    out(`Successor continuation 001: cost PROJECTION (nothing spent). Prices: ${PRICES_AS_OF}; priced for ${onDate}.`);
+    out(`  ${cases} case(s) sized like the calibration case × ${recipients.length} recipients × ${reps} replicates × 3 conditions = ${sessions} sessions (output cap ${outCap}); ${graded} grades by ${grader} (${Math.round(secondShare * 100)}% second-graded; if the second grader is a person, subtract those calls).`);
+    for (const r of rows) out(`  ${r.model} ${r.condition}: ${r.sessions} × ~${r.tokens_in_each} tokens in → worst $${r.worst_usd}`);
+    out(`  grading: ${graded} × ~${gIn} tokens in → worst $${gWorst.toFixed(4)}`);
+    out(`  total: expected ≈ $${expected.toFixed(2)} (outputs at half the cap), worst $${total.toFixed(2)}; proposed cap (worst + 25%) $${Math.ceil(total * 1.25 * 100) / 100}, ${sessions + graded} calls (${2 * (sessions + graded)} with one retry each).`);
+    return;
+  }
+  if (sub === "verify") { const v = C.verifyContinuationDir(resolve(opt("--dir"))); out(JSON.stringify(v)); if (!v.ok) process.exit(1); return; }
+  if (sub === "analyze") {
+    const dir = resolve(opt("--dir"));
+    const cfg = JSON.parse(readFileSync(join(dir, "sealed", "config.json"), "utf8"));
+    try { const rep = C.analyzeRun(C.openRun(dir), { labels: cfg.labels || [] }); out(JSON.stringify({ run_id: rep.run_id, primary: rep.primary.paired_effects[rep.primary.contrast] })); }
+    catch (e) { out(`REFUSED: ${e.message}`); process.exit(3); }
+    return;
+  }
+  out("usage: lab.mjs continuation <dry-run|run|verify|analyze> [options]"); process.exit(2);
+}
+
+const COMMANDS = { continuation: continuationCmd, demo, summarize: () => { const d = resolve(opt("--out")); const r = summarizeDir(d); out(`summary ${r.id} → ${d}/summary.json, REPORT.md`); }, verify: () => { const r = verifyRunDir(resolve(opt("--out"))); out(JSON.stringify(r)); if (!r.ok) process.exit(1); }, "validate-instrument": validateInstrument, budget, plan: planCmd, "draw-sealed": drawSealed, "run-models": runModels, probe, "pilot-plan": pilotPlanCmd, resend: resendCmd };
 if (!COMMANDS[cmd]) { out(`usage: lab.mjs <${Object.keys(COMMANDS).join("|")}> [options]`); process.exit(2); }
 await COMMANDS[cmd]();
