@@ -1,0 +1,29 @@
+{
+ "reviewer": {
+  "model_id": "gemini-4-carbon",
+  "lab": "Google",
+  "resolved": "gemini-4-carbon"
+ },
+ "sent_at": "2026-12-02T19:38:53.748Z",
+ "received_at": "2026-12-02T19:41:50.827Z",
+ "request_sha256": "d2a3c2f145163c69ea74e5769b0f2916f95b65f58186207a2250645b716f3851",
+ "request_settings": {
+  "generationConfig": {
+   "maxOutputTokens": 10000,
+   "thinkingConfig": {
+    "thinkingLevel": "MEDIUM"
+   }
+  }
+ },
+ "http_status": 200,
+ "error": null,
+ "truncated": true,
+ "refusal": false,
+ "usage": {
+  "in": 4358,
+  "out": 10000,
+  "reasoning": 9997
+ },
+ "cost_usd": 0.217432,
+ "text": ""
+}

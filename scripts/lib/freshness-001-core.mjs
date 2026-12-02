@@ -16,32 +16,41 @@ export const CEILING_USD = 30;                             // hard: no call star
 export const N_QUESTIONS = v2.N_QUESTIONS;                 // 24 per sub-study, v2's frozen lists, no new draw
 export const ALPHA = v2.ALPHA;
 export const AGREEMENT_GATE = v2.AGREEMENT_GATE;
-export const RULED_OUT_FRACTION = 0.5;                     // freshness ruled out if new−old margin ≤ ½ of old−placebo margin
+export const DELTA = 0.10;                                 // a meaningful re-elicitation advantage, instance-score scale (§4):
+                                                           // half of Utility v2 B-flagship's instance effect, (72−48)/120 = 0.20
+export const BOUND_LEVEL = 0.95;                           // one-sided upper bound for the "no meaningful advantage" verdict
+export const PROBE_GO_USD = 25;                            // the probe says GO only if the projected total is ≤ $25, so a
+                                                           // halt (and an incomplete, non-confirmatory run) stays unlikely
 export const STUDY_DAY = "2026-12-13";                     // earliest day the run may start (UTC); the old answers are 2026-11-13
 export const OLD_ANSWERS_DATE = "2026-11-13";
 
 // Unchanged from Utility v2 (re-exported so the harness has one import and the tests can pin the identity).
 export const { CONSUMERS, JUDGE_ORDER, B_PEERS, LOW, CAPS, ANSWER_SYS, REVISE_SYS, JUDGE_SYS, MEMBER_SYSTEM,
   placeboUser, treatmentUser, judgeUser, buildRequest, parseReply, reasoningAllowance, judgesFor, peersForA, peersForB,
-  parseVerdict, instanceVerdict, pairwiseAgreement, signTestUpper, binomTwoSided, holm, HaltError, seededUnit } = v2;
+  parseVerdict, instanceVerdict, pairwiseAgreement, signTestUpper, binomTwoSided, holm, HaltError, seededUnit, seededShuffle } = v2;
 
 // ── sub-studies, arms, comparisons (registration §2) ─────────────────────────────
-// F (when): v2's 24 PhilPapers questions. `old` = the 13 Nov elicited answers, byte-for-byte; `new` = the same five
-//           flagships asked the same way on the study day.
-// G (who / which questions): v2's 24 Atlas questions. `stored` = the stored standing-voice answers (v2 sub-study A);
-//           `current` = today's five flagships asked the Atlas questions on the study day.
+// F (archive vs re-elicitation): v2's 24 PhilPapers questions. `old` = the 13 Nov elicited answers, byte-for-byte;
+//           `new` = the same five NOMINAL model ids asked the same way on the study day. The estimand is answer-set
+//           replacement under nominally matched conditions: resampling, silent provider updates and time are not
+//           separated (design review, GPT-6.1 Sol, 2026-12-02, required change 1).
+// G (stored vs current package): v2's 24 Atlas questions. `stored` = the stored standing-voice answers (v2 sub-study A);
+//           `current` = today's five flagships asked the Atlas questions with MEMBER_SYSTEM on the study day.
 export const SUBSTUDIES = {
   F: { questions: "B", treatments: ["old", "new"] },
   G: { questions: "A", treatments: ["stored", "current"] },
 };
 // Each comparison: [first arm, second arm]. The one-sided test asks whether the FIRST arm's revisions win.
+// All four are confirmatory and share ONE Holm family across the eight (comparison, tier) cells (required change 7).
+// G:current_vs_stored replaces the draft's stored-vs-placebo replication: the direct, blinded package comparison
+// (required change 4); stored-vs-placebo was already measured on 2026-11-13.
 export const COMPARISONS = [
-  { id: "F:new_vs_old",        substudy: "F", first: "new",     second: "old",     role: "primary" },
-  { id: "F:old_vs_placebo",    substudy: "F", first: "old",     second: "placebo", role: "replication" },
-  { id: "G:current_vs_placebo", substudy: "G", first: "current", second: "placebo", role: "primary" },
-  { id: "G:stored_vs_placebo",  substudy: "G", first: "stored",  second: "placebo", role: "replication" },
+  { id: "F:old_vs_placebo",     substudy: "F", first: "old",     second: "placebo" },
+  { id: "F:new_vs_old",         substudy: "F", first: "new",     second: "old" },
+  { id: "G:current_vs_placebo", substudy: "G", first: "current", second: "placebo" },
+  { id: "G:current_vs_stored",  substudy: "G", first: "current", second: "stored" },
 ];
-export const PRIMARY_CELLS = ["F:new_vs_old|flagship", "F:new_vs_old|small", "G:current_vs_placebo|flagship", "G:current_vs_placebo|small"];
+export const FAMILY = COMPARISONS.flatMap((c) => ["flagship", "small"].map((t) => `${c.id}|${t}`));
 
 // X/Y order per judged instance: v2's rule with this study's seed and the comparison id in place of the sub-study.
 export const firstIsX = (comparisonId, qid, modelId) => seededUnit(SEED, "xy", comparisonId, qid, modelId) < 0.5;
@@ -100,8 +109,9 @@ export function checkFrozen(frozen) {
 export const peersOld = (frozenForQ, consumerLab) => peersForB(frozenForQ || {}, consumerLab);
 
 // ── model identity (registration §2, "Model identity check") ─────────────────────
-// expected: { model_id: resolved id recorded on 13 Nov }. A peer that resolves differently does not stop the run; it
-// changes how F's verdict is worded ("time and model version together").
+// expected: { model_id: resolved id recorded on 13 Nov }. Recorded and reported. It does not change F's estimand, which
+// is answer-set replacement under the same NOMINAL ids either way (required change 1): a same id is not evidence of
+// unchanged weights or serving.
 export function identityCheck(preflightRows, expected) {
   const peers = B_PEERS.map((p) => {
     const row = preflightRows.find((r) => r.model_id === p.model_id && r.role.startsWith("peer"));
@@ -109,12 +119,22 @@ export function identityCheck(preflightRows, expected) {
     const was = expected[p.model_id] ?? null;
     return { model_id: p.model_id, resolved_then: was, resolved_now: resolved, same: Boolean(resolved && was && resolved === was) };
   });
-  return { peers, all_same: peers.every((p) => p.same), consequence: peers.every((p) => p.same) ? null : "F is reported as time and model version together; milestone 1's 'model generation fixed' is not claimed." };
+  return { peers, all_same: peers.every((p) => p.same), consequence: peers.every((p) => p.same) ? null : "At least one peer id resolves differently from 13 Nov: reported beside F's results." };
 }
 
 // ── analysis (registration §3–§4) ─────────────────────────────────────────────
-// instances: [{comparison, qid, model_id, tier, status, verdict:"first"|"second"|"tie", overalls:[...], votes:[...]}]
-// Verdicts from parseVerdict come back as "treatment"/"placebo"; the run maps them to first/second before this.
+// Rules inherited from Utility v2 and reproduced in the registration §3 (required change 6):
+// - instance verdict: the majority of the parsed judges' `overall` votes; first and second level at the top → tie;
+//   an instance needs ≥ 2 parsed judges or it is failed (failed instances are counted, never replaced);
+// - question outcome within a tier: (consumers where first won) − (consumers where second won); >0 first, <0 second, 0 tied;
+// - agreement: mean over judged instances of the pairwise agreement among parsed judges on `overall`.
+// New here: the instance score (+1 first wins, −1 second wins, 0 tie), averaged within each question, then across
+// questions; and its one-sided upper bound (t on the per-question means, df = questions − 1).
+export function tQuantile95(df) {
+  // Cornish–Fisher expansion for the one-sided 0.95 quantile; within 0.002 of the exact value for df ≥ 5.
+  const z = 1.6448536269514722;
+  return z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df * df) + (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * df ** 3);
+}
 export function cellStats(instances, comparison, tier) {
   const inCell = instances.filter((x) => x.comparison === comparison && x.tier === tier);
   const ok = inCell.filter((x) => x.status === "ok");
@@ -122,59 +142,67 @@ export function cellStats(instances, comparison, tier) {
   for (const x of ok) { const q = (byQ[x.qid] ||= { a: 0, b: 0, t: 0 }); if (x.verdict === "first") q.a++; else if (x.verdict === "second") q.b++; else q.t++; }
   let firstQs = 0, secondQs = 0, tiedQs = 0;
   for (const q of Object.values(byQ)) { const d = q.a - q.b; if (d > 0) firstQs++; else if (d < 0) secondQs++; else tiedQs++; }
+  const qScores = Object.values(byQ).map((q) => (q.a - q.b) / (q.a + q.b + q.t));
+  const n = qScores.length;
+  const score = n ? qScores.reduce((s, x) => s + x, 0) / n : null;
+  const sd = n > 1 ? Math.sqrt(qScores.reduce((s, x) => s + (x - score) ** 2, 0) / (n - 1)) : null;
+  const upper = n > 1 ? score + tQuantile95(n - 1) * sd / Math.sqrt(n) : null;
   const agr = ok.map((x) => pairwiseAgreement(x.overalls || [])).filter((a) => a != null);
   const tally = (k) => ok.reduce((m, x) => { for (const v of x.votes || []) if (v[k]) m[v[k]] = (m[v[k]] || 0) + 1; return m; }, {});
   return {
     cell: `${comparison}|${tier}`, comparison, tier, instances: inCell.length, failed: inCell.length - ok.length,
-    questions_with_data: Object.keys(byQ).length, firstQs, secondQs, tiedQs,
-    margin: (firstQs - secondQs) / N_QUESTIONS,
+    questions_with_data: n, firstQs, secondQs, tiedQs,
+    instance_verdicts: { first: ok.filter((x) => x.verdict === "first").length, second: ok.filter((x) => x.verdict === "second").length, tie: ok.filter((x) => x.verdict === "tie").length },
+    score, score_upper_95: upper,
     p_one_sided: signTestUpper(firstQs, firstQs + secondQs),
     agreement: agr.length ? agr.reduce((s, a) => s + a, 0) / agr.length : null,
     judge_votes: { overall: tally("overall"), surfaces_new: tally("surfaces_new"), calibration: tally("calibration") },
   };
 }
-// v2's cell rule (Indeterminate / Supported / Refuted / Inconclusive) on a given p.
+// v2's cell rule on the Holm-adjusted p.
 export function v2Verdict({ firstQs, secondQs, p, agreement }) {
   if (agreement == null || agreement < AGREEMENT_GATE) return "Indeterminate";
   if (p < ALPHA) return "Supported";
   if (firstQs <= secondQs) return "Refuted";
   return "Inconclusive";
 }
-// F per tier, in the registered order.
-export function freshnessVerdict(primary, replication) {
-  if ([primary.agreement, replication.agreement].some((a) => a == null || a < AGREEMENT_GATE)) return "Indeterminate";
-  if (replication.verdict !== "Supported") return "Not testable";
-  if (primary.p_holm < ALPHA) return "Freshness supported";
-  if (primary.margin <= RULED_OUT_FRACTION * replication.margin) return "Freshness ruled out";
+// F:new_vs_old gets its own wording and a bounded "no meaningful advantage" verdict (required change 2). It is reported
+// whatever the replication shows (required change 3).
+export function reElicitationVerdict(c) {
+  if (c.agreement == null || c.agreement < AGREEMENT_GATE) return "Indeterminate";
+  if (c.p_holm < ALPHA) return "Re-elicited answers better";
+  if (c.score_upper_95 != null && c.score_upper_95 < DELTA) return "No meaningful re-elicitation advantage";
   return "Inconclusive";
 }
-// The problem-level reading (registration §4 table), on the flagship tier.
-export function reading(F, G) {
-  if (F === "Freshness supported") return "Time of writing matters: relays over stored records.";
-  if (F === "Freshness ruled out" && G === "Supported") return "Who answered (today's flagships, asked today's way), not when.";
-  if (F === "Freshness ruled out" && G === "Refuted") return "The question set: peer answers do not help on these Atlas questions, whoever writes them.";
-  if (F === "Freshness ruled out") return "Not separated; no claim.";
-  return "No reading on freshness.";
+// The registered statements (required change 5): each says only what its own comparison can show.
+export function statements(cells, tier) {
+  const g = (id) => cells.find((c) => c.cell === `${id}|${tier}`);
+  const out = [];
+  const oldP = g("F:old_vs_placebo"), nvo = g("F:new_vs_old"), curP = g("G:current_vs_placebo"), cvs = g("G:current_vs_stored");
+  if (oldP.verdict === "Supported") out.push("Archived answers, 30 days old, still improved revisions over re-examination alone: same-day elicitation was not needed for the benefit (PhilPapers questions, these consumers).");
+  else if (oldP.verdict === "Refuted") out.push("Archived answers, 30 days old, did not improve revisions over re-examination alone on this run.");
+  else out.push(`Whether the archived answers still help is not settled by this run (${oldP.verdict}).`);
+  if (nvo.verdict === "Re-elicited answers better") out.push("Answers re-elicited from the same nominal models improved revisions more than the archived set. Resampling, silent provider updates and elapsed time are not separated.");
+  else if (nvo.verdict === "No meaningful re-elicitation advantage") out.push(`Re-eliciting gave no meaningful advantage over the archived answers (one-sided 95% upper bound ${nvo.score_upper_95.toFixed(3)} < ${DELTA} on the instance-score scale).`);
+  else out.push(`Re-eliciting versus the archived answers: ${nvo.verdict}; no claim either way.`);
+  if (curP.verdict === "Supported") out.push("On the Atlas questions, today's flagships' answers improved revisions over re-examination alone: the Atlas question set does not by itself prevent peer answers from helping.");
+  else if (curP.verdict === "Refuted") out.push("On the Atlas questions, today's flagships' answers did not improve revisions over re-examination alone on this run. This is consistent with, but does not establish, a question-set explanation.");
+  else out.push(`Today's answers on the Atlas questions versus re-examination alone: ${curP.verdict}.`);
+  if (cvs.verdict === "Supported") out.push("On the Atlas questions, replacing the stored answers with today's flagships' answers improved revisions. Model generation, elicitation prompt and age are not separated.");
+  else if (cvs.verdict === "Refuted") out.push("On the Atlas questions, today's flagships' answers did not beat the stored answers.");
+  else out.push(`Today's answers versus the stored answers on the Atlas questions: ${cvs.verdict}.`);
+  return out;
 }
 
-export function analyse(instances, { identity = null } = {}) {
+export function analyse(instances, { identity = null, complete = true } = {}) {
   const cells = [];
   for (const c of COMPARISONS) for (const tier of ["flagship", "small"]) cells.push(cellStats(instances, c.id, tier));
-  const get = (k) => cells.find((c) => c.cell === k);
-  // Holm across the four primary cells only; replications are outside the family and use their unadjusted p.
-  const prim = PRIMARY_CELLS.map(get);
-  const adj = holm(prim.map((c) => c.p_one_sided));
-  prim.forEach((c, i) => { c.p_holm = adj[i]; c.family = "primary"; });
-  for (const c of cells) if (!c.family) { c.family = "replication"; c.p_holm = null; c.verdict = v2Verdict({ firstQs: c.firstQs, secondQs: c.secondQs, p: c.p_one_sided, agreement: c.agreement }); }
-  for (const c of prim) if (c.comparison.startsWith("G:")) c.verdict = v2Verdict({ firstQs: c.firstQs, secondQs: c.secondQs, p: c.p_holm, agreement: c.agreement });
-  const tiers = {};
-  for (const tier of ["flagship", "small"]) {
-    const p = get(`F:new_vs_old|${tier}`), r = get(`F:old_vs_placebo|${tier}`);
-    p.verdict = freshnessVerdict(p, r);
-    p.ruled_out_threshold = RULED_OUT_FRACTION * r.margin;
-    tiers[tier] = { F: p.verdict, G: get(`G:current_vs_placebo|${tier}`).verdict };
-  }
-  const instrumentSuspect = get("F:old_vs_placebo|small").verdict !== "Supported";
+  const adj = holm(cells.map((c) => c.p_one_sided));
+  cells.forEach((c, i) => { c.p_holm = adj[i]; c.verdict = c.comparison === "F:new_vs_old" ? reElicitationVerdict(c) : v2Verdict({ firstQs: c.firstQs, secondQs: c.secondQs, p: c.p_holm, agreement: c.agreement }); });
+  const tiers = Object.fromEntries(["flagship", "small"].map((t) => [t, Object.fromEntries(COMPARISONS.map((c) => [c.id, cells.find((x) => x.cell === `${c.id}|${t}`).verdict]))]));
+  // Budget exhaustion (required change 7): an incomplete run gets no confirmatory verdict; everything is reported descriptively.
+  if (!complete) for (const c of cells) { c.verdict_if_complete = c.verdict; c.verdict = "Not confirmatory (incomplete run)"; }
+  const instrumentSuspect = cells.find((c) => c.cell === "F:old_vs_placebo|small").verdict !== "Supported";
   const perConsumer = [];
   for (const c of COMPARISONS) for (const m of CONSUMERS) {
     const xs = instances.filter((x) => x.comparison === c.id && x.model_id === m.model_id);
@@ -183,10 +211,10 @@ export function analyse(instances, { identity = null } = {}) {
     perConsumer.push({ comparison: c.id, model_id: m.model_id, tier: m.tier, instances: xs.length, failed: xs.length - ok.length, first: a, second: b, tie: ok.length - a - b, p_two_sided_uncorrected: binomTwoSided(Math.max(a, b), a + b) });
   }
   return {
-    cells, tiers,
-    reading: { flagship: reading(tiers.flagship.F, tiers.flagship.G), small: reading(tiers.small.F, tiers.small.G), stated_on: "flagship" },
-    identity, wording: identity && !identity.all_same ? "time and model version together" : "time of writing",
-    instrument_check: { positive_control: "F:old_vs_placebo|small", verdict: get("F:old_vs_placebo|small").verdict, suspect: instrumentSuspect, consequence: instrumentSuspect ? "No refutation is entered from this run until a blind out-of-panel rating of a 30-instance subset agrees with the panel." : null },
+    cells, tiers, complete,
+    statements: complete ? { flagship: statements(cells, "flagship"), small: statements(cells, "small") } : null,
+    identity, f_wording: "answer-set replacement under nominally matched conditions (same model ids; resampling, silent updates and time not separated)",
+    instrument_check: { positive_control: "F:old_vs_placebo|small", verdict: cells.find((c) => c.cell === "F:old_vs_placebo|small").verdict, suspect: instrumentSuspect, consequence: instrumentSuspect ? "Every estimate is still reported, but no registry claim is changed from this run." : null },
     per_consumer_exploratory: perConsumer,
     claude_harm_check: perConsumer.filter((r) => r.model_id === "claude-opus-5-5"),
   };

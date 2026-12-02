@@ -8,7 +8,7 @@ import {
   CONSUMERS, JUDGE_ORDER, B_PEERS, LOW, CAPS, CEILING_USD, N_QUESTIONS, COMPARISONS, SUBSTUDIES,
   ANSWER_SYS, REVISE_SYS, JUDGE_SYS, MEMBER_SYSTEM, placeboUser, treatmentUser, judgeUser,
   buildRequest, parseReply, worstCaseUsd, SpendGuard, HaltError, judgesFor, peersForA, peersForB, peersOld,
-  firstIsX, parseVerdict, instanceVerdict, analyse, identityCheck, STUDY_DAY,
+  firstIsX, parseVerdict, instanceVerdict, analyse, identityCheck, STUDY_DAY, SEED, seededShuffle, PROBE_GO_USD,
 } from "./freshness-001-core.mjs";
 import { httpsTransport, loadQuestions } from "./utility-v2-run.mjs";
 
@@ -80,7 +80,8 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
   async function elicit(questions, file) {
     const done = new Set(readJsonl(file).map((r) => `${r.qid}|${r.model_id}`));
     const tasks = [];
-    for (const q of questions) for (const p of B_PEERS) {
+    // Execution order is seeded and shuffled, so service drift or an outage cannot line up with a question or a model.
+    for (const [q, p] of seededShuffle(questions.flatMap((q) => B_PEERS.map((p) => [q, p])), SEED, `order|elicit|${path.basename(file)}`)) {
       if (done.has(`${q.id}|${p.model_id}`)) continue;
       tasks.push(async () => { const row = await elicitOne(q, p); fs.appendFileSync(file, JSON.stringify(row) + "\n"); log(`elicit ${path.basename(file)} ${q.id} ${p.model_id}${row.absent ? " ABSENT" : row.truncated ? " (truncated)" : ""}`); });
     }
@@ -114,7 +115,8 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
   async function consumers(substudy, questions, peersFor, file) {
     const done = new Set(readJsonl(file).map((r) => `${r.qid}|${r.model_id}`));
     const tasks = [];
-    for (const q of questions) for (const c of CONSUMERS) {
+    // Seeded, shuffled order (registration §2 "Execution"). The arms of one instance start together from one cold answer.
+    for (const [q, c] of seededShuffle(questions.flatMap((q) => CONSUMERS.map((c) => [q, c])), SEED, `order|consumers|${substudy}`)) {
       if (done.has(`${q.id}|${c.model_id}`)) continue;
       tasks.push(async () => { const row = await consumerInstance(substudy, q, c, peersFor); fs.appendFileSync(file, JSON.stringify(row) + "\n"); log(`${substudy} ${q.id} ${c.model_id} ${row.status}${row.failed_arm ? ` (${row.failed_arm})` : ""}`); });
     }
@@ -150,7 +152,8 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
     const comparison = COMPARISONS.find((c) => c.id === comparisonId);
     if (!comparison) throw new Error(`unknown comparison ${comparisonId}`);
     const done = new Set(readJsonl(file).map((r) => `${r.qid}|${r.model_id}`));
-    const tasks = instances.filter((x) => x.status === "ok" && !done.has(`${x.qid}|${x.model_id}`)).map((inst) => async () => {
+    const order = seededShuffle(instances.filter((x) => x.status === "ok"), SEED, `order|judges|${comparisonId}`);
+    const tasks = order.filter((x) => !done.has(`${x.qid}|${x.model_id}`)).map((inst) => async () => {
       const row = await judgeInstance(comparison, inst, questionText(inst.qid)); fs.appendFileSync(file, JSON.stringify(row) + "\n");
       log(`judge ${comparison.id} ${inst.qid} ${inst.model_id} → ${row.verdict || row.status}`);
     });
@@ -217,8 +220,8 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
       date: now().toISOString(), question: probeQ.id,
       method: "remaining = Σ_consumers (probe instance: 4 consumer calls + 2 judged comparisons) × 48 + probe elicitation × 48 (24 `new` + 24 `current`). G's `stored` answers are shorter than fresh ones, so this errs high.",
       elicitation_usd: +elicitCost.toFixed(5), per_consumer: perConsumer, incomplete: missing,
-      spent_so_far_usd: +guard.spentUsd.toFixed(5), projected_remaining_usd: +remaining.toFixed(4), projected_total_usd: +projected.toFixed(4), ceiling_usd: CEILING_USD,
-      decision: missing.length ? "STOP: the probe did not complete for every consumer, so the projection is not measured" : projected > CEILING_USD ? "STOP: projection exceeds the ceiling" : "GO",
+      spent_so_far_usd: +guard.spentUsd.toFixed(5), projected_remaining_usd: +remaining.toFixed(4), projected_total_usd: +projected.toFixed(4), go_if_at_most_usd: PROBE_GO_USD, ceiling_usd: CEILING_USD,
+      decision: missing.length ? "STOP: the probe did not complete for every consumer, so the projection is not measured" : projected > PROBE_GO_USD ? `STOP: projection exceeds $${PROBE_GO_USD} (the ceiling is $${CEILING_USD}; the margin keeps a halt unlikely)` : "GO",
     };
     writeJson(F("probe.json"), out);
     return out;
@@ -244,10 +247,28 @@ export function assembleInstances(runDir) {
   }
   return out;
 }
-export function analyseRun(runDir) {
+// Complete = every (consumer, question) instance was attempted in both sub-studies, every usable one was judged in each
+// of its comparisons, and the ceiling did not halt the run. Failed instances count as attempted (and are reported).
+export function runCompleteness(runDir, nQuestions = N_QUESTIONS) {
+  const spendF = path.join(runDir, "spend.json");
+  const halted = fs.existsSync(spendF) ? Boolean(JSON.parse(fs.readFileSync(spendF, "utf8")).halted) : false;
+  const missing = [];
+  for (const S of Object.keys(SUBSTUDIES)) {
+    const cons = readJsonl(path.join(runDir, `consumers-${S}.jsonl`));
+    if (cons.length < nQuestions * CONSUMERS.length) missing.push(`consumers-${S}: ${cons.length}/${nQuestions * CONSUMERS.length}`);
+    for (const c of COMPARISONS.filter((x) => x.substudy === S)) {
+      const judged = new Set(readJsonl(path.join(runDir, judgesFile(c.id))).map((r) => `${r.qid}|${r.model_id}`));
+      const unjudged = cons.filter((x) => x.status === "ok" && !judged.has(`${x.qid}|${x.model_id}`)).length;
+      if (unjudged) missing.push(`${c.id}: ${unjudged} unjudged`);
+    }
+  }
+  return { complete: !halted && !missing.length, halted, missing };
+}
+export function analyseRun(runDir, { nQuestions = N_QUESTIONS } = {}) {
   const instances = assembleInstances(runDir);
   const pf = path.join(runDir, "preflight.json");
   const identity = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, "utf8")).identity ?? null : null;
-  return { ...analyse(instances, { identity }), instances_total: instances.length };
+  const completeness = runCompleteness(runDir, nQuestions);
+  return { ...analyse(instances, { identity, complete: completeness.complete }), completeness, instances_total: instances.length };
 }
 export const judgesFile = (comparisonId) => `judges-${comparisonId.replace(":", "-")}.jsonl`;

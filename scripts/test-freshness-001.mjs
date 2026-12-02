@@ -30,13 +30,13 @@ test("panel, judges, request settings, prompts and parsing are Utility v2's own 
   }
   assert.equal(core.N_QUESTIONS, 24); assert.equal(core.CEILING_USD, 30); assert.equal(core.AGREEMENT_GATE, 0.6);
 });
-test("comparisons and the primary family are the registered ones", () => {
-  assert.deepEqual(core.COMPARISONS.map((c) => `${c.id}:${c.first}>${c.second}:${c.role}`), [
-    "F:new_vs_old:new>old:primary", "F:old_vs_placebo:old>placebo:replication",
-    "G:current_vs_placebo:current>placebo:primary", "G:stored_vs_placebo:stored>placebo:replication",
+test("comparisons and the single Holm family are the registered ones (after the design review)", () => {
+  assert.deepEqual(core.COMPARISONS.map((c) => `${c.id}:${c.first}>${c.second}`), [
+    "F:old_vs_placebo:old>placebo", "F:new_vs_old:new>old", "G:current_vs_placebo:current>placebo", "G:current_vs_stored:current>stored",
   ]);
-  assert.deepEqual(core.PRIMARY_CELLS, ["F:new_vs_old|flagship", "F:new_vs_old|small", "G:current_vs_placebo|flagship", "G:current_vs_placebo|small"]);
-  assert.equal(core.RULED_OUT_FRACTION, 0.5);
+  assert.equal(core.FAMILY.length, 8);
+  assert.equal(core.DELTA, 0.1); assert.equal(core.PROBE_GO_USD, 25);
+  assert.ok(Math.abs(core.tQuantile95(23) - 1.7139) < 0.002 && Math.abs(core.tQuantile95(10) - 1.8125) < 0.002);
 });
 test("prices: Gemini 4 at its December price on the study day; others as v2", () => {
   assert.deepEqual(core.priceOf("gemini-4-carbon"), [4, 20]);
@@ -87,7 +87,7 @@ test("X/Y order is seeded, reproducible, differs from v2's, and is roughly balan
   assert.ok(sameAsV2 / n < 0.6 && sameAsV2 / n > 0.4, "the seed is new, not v2's");
 });
 
-// ── verdict rules (registration §4) ──────────────────────────────────────────────
+// ── verdict rules (registration §4, revised after the design review) ─────────────────
 // Build instances so that, for each (comparison, tier), `firstQs` questions are won by the first arm, `secondQs` by
 // the second, and the rest tied; judges agree fully unless `agree` is false.
 function synth(spec) {
@@ -109,51 +109,63 @@ function synth(spec) {
   return out;
 }
 const full = (over = {}) => ({
-  "F:new_vs_old|flagship": { firstQs: 8, secondQs: 8 }, "F:new_vs_old|small": { firstQs: 8, secondQs: 8 },
   "F:old_vs_placebo|flagship": { firstQs: 19, secondQs: 5 }, "F:old_vs_placebo|small": { firstQs: 22, secondQs: 0 },
+  "F:new_vs_old|flagship": { firstQs: 8, secondQs: 8 }, "F:new_vs_old|small": { firstQs: 8, secondQs: 8 },
   "G:current_vs_placebo|flagship": { firstQs: 18, secondQs: 3 }, "G:current_vs_placebo|small": { firstQs: 18, secondQs: 2 },
-  "G:stored_vs_placebo|flagship": { firstQs: 2, secondQs: 22 }, "G:stored_vs_placebo|small": { firstQs: 4, secondQs: 11 }, ...over,
+  "G:current_vs_stored|flagship": { firstQs: 20, secondQs: 2 }, "G:current_vs_stored|small": { firstQs: 19, secondQs: 3 }, ...over,
 });
-test("freshness ruled out + current helps → 'who answered, not when'", () => {
+const cell = (r, k) => r.cells.find((x) => x.cell === k);
+test("one Holm family of eight; every cell carries a Holm p", () => {
   const r = core.analyse(synth(full()));
-  assert.equal(r.tiers.flagship.F, "Freshness ruled out");
-  assert.equal(r.tiers.flagship.G, "Supported");
-  assert.match(r.reading.flagship, /^Who answered/);
-  const c = r.cells.find((x) => x.cell === "F:new_vs_old|flagship");
-  assert.equal(c.margin, 0); assert.equal(c.ruled_out_threshold, 0.5 * 14 / 24);
-  assert.equal(r.cells.find((x) => x.cell === "G:stored_vs_placebo|flagship").verdict, "Refuted");
-  assert.equal(r.instrument_check.suspect, false);
+  assert.equal(r.cells.length, 8);
+  for (const c of r.cells) assert.ok(c.p_holm >= c.p_one_sided && c.p_holm <= 1);
 });
-test("new clearly beats old → freshness supported (Holm across the four primaries)", () => {
-  const r = core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 20, secondQs: 2 } })));
-  assert.equal(r.tiers.flagship.F, "Freshness supported");
-  assert.match(r.reading.flagship, /^Time of writing matters/);
-  assert.ok(r.cells.find((x) => x.cell === "F:new_vs_old|flagship").p_holm < 0.05);
+test("archive still helps → the narrow 'not needed' statement; a tie between new and old is NOT a no-advantage verdict", () => {
+  const r = core.analyse(synth(full()));
+  assert.equal(cell(r, "F:old_vs_placebo|flagship").verdict, "Supported");
+  assert.match(r.statements.flagship[0], /same-day elicitation was not needed/);
+  // 8 vs 8 with 8 tied: score 0, but the upper bound is far above DELTA → Inconclusive, never "no advantage".
+  const nvo = cell(r, "F:new_vs_old|flagship");
+  assert.equal(nvo.score, 0); assert.ok(nvo.score_upper_95 > core.DELTA);
+  assert.equal(nvo.verdict, "Inconclusive");
+  assert.match(r.statements.flagship[1], /no claim either way/);
 });
-test("a gain above half the replication's margin but not significant → Inconclusive, never 'ruled out'", () => {
-  // threshold = ½ × 14/24 = 7/24; new−old margin 8/24 is above it, and 12 vs 4 is not significant after Holm.
-  const r = core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 12, secondQs: 4 } })));
-  assert.equal(r.tiers.flagship.F, "Inconclusive");
-  assert.match(r.reading.flagship, /^No reading/);
+test("a tight bound below DELTA gives 'No meaningful re-elicitation advantage'", () => {
+  // Every question an exact tie between consumers (score 0 everywhere, zero spread) → upper bound 0 < DELTA.
+  const r = core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 0, secondQs: 0 } })));
+  const nvo = cell(r, "F:new_vs_old|flagship");
+  assert.equal(nvo.score_upper_95, 0);
+  assert.equal(nvo.verdict, "No meaningful re-elicitation advantage");
 });
-test("the November effect does not come back → Not testable, and the small tier flags the instrument", () => {
-  const r = core.analyse(synth(full({ "F:old_vs_placebo|flagship": { firstQs: 10, secondQs: 10 }, "F:old_vs_placebo|small": { firstQs: 6, secondQs: 6 } })));
-  assert.equal(r.tiers.flagship.F, "Not testable");
+test("new clearly beats old → 'Re-elicited answers better', worded without attributing it to time", () => {
+  const r = core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 21, secondQs: 1 } })));
+  assert.equal(cell(r, "F:new_vs_old|flagship").verdict, "Re-elicited answers better");
+  assert.match(r.statements.flagship[1], /Resampling, silent provider updates and elapsed time are not separated/);
+});
+test("the primary F contrast is reported even when the archive no longer helps (no 'not testable')", () => {
+  const r = core.analyse(synth(full({ "F:old_vs_placebo|flagship": { firstQs: 10, secondQs: 10 }, "F:old_vs_placebo|small": { firstQs: 6, secondQs: 6 }, "F:new_vs_old|flagship": { firstQs: 21, secondQs: 1 } })));
+  assert.equal(cell(r, "F:new_vs_old|flagship").verdict, "Re-elicited answers better");
+  assert.match(r.statements.flagship[0], /did not improve revisions over re-examination alone on this run/);
+  const r3 = core.analyse(synth(full({ "F:old_vs_placebo|flagship": { firstQs: 12, secondQs: 8 } })));
+  assert.equal(cell(r3, "F:old_vs_placebo|flagship").verdict, "Inconclusive");
+  assert.match(r3.statements.flagship[0], /not settled by this run/);
   assert.equal(r.instrument_check.suspect, true);
+});
+test("G statements say only what each comparison shows", () => {
+  const r = core.analyse(synth(full()));
+  assert.match(r.statements.flagship[2], /does not by itself prevent/);
+  assert.match(r.statements.flagship[3], /Model generation, elicitation prompt and age are not separated/);
+  const r2 = core.analyse(synth(full({ "G:current_vs_placebo|flagship": { firstQs: 3, secondQs: 18 } })));
+  assert.match(r2.statements.flagship[2], /consistent with, but does not establish/);
 });
 test("judges below the agreement gate → Indeterminate", () => {
   const r = core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 8, secondQs: 8, agree: false } })));
-  assert.equal(r.tiers.flagship.F, "Indeterminate");
+  assert.equal(cell(r, "F:new_vs_old|flagship").verdict, "Indeterminate");
 });
-test("ruled out + current does not help on Atlas questions → 'the question set'", () => {
-  const r = core.analyse(synth(full({ "G:current_vs_placebo|flagship": { firstQs: 5, secondQs: 15 } })));
-  assert.equal(r.tiers.flagship.G, "Refuted");
-  assert.match(r.reading.flagship, /^The question set/);
-});
-test("replications are outside the Holm family; the primaries carry Holm p", () => {
-  const r = core.analyse(synth(full()));
-  for (const c of r.cells) assert.equal(c.family === "primary", core.PRIMARY_CELLS.includes(c.cell));
-  for (const c of r.cells.filter((x) => x.family === "replication")) assert.equal(c.p_holm, null);
+test("an incomplete run gets no confirmatory verdict, and keeps every estimate", () => {
+  const r = core.analyse(synth(full()), { complete: false });
+  assert.equal(r.statements, null);
+  for (const c of r.cells) { assert.equal(c.verdict, "Not confirmatory (incomplete run)"); assert.ok(c.verdict_if_complete); assert.ok(c.score != null); }
 });
 
 // ── identity check ──────────────────────────────────────────────────────────────
@@ -163,7 +175,7 @@ test("a peer resolving differently from 13 Nov changes F's wording, and is repor
   const id = core.identityCheck(rows, expected);
   assert.equal(id.all_same, false);
   assert.equal(id.peers.find((p) => p.model_id === "gpt-6.1-sol").same, false);
-  assert.equal(core.analyse(synth(full()), { identity: id }).wording, "time and model version together");
+  assert.match(core.analyse(synth(full()), { identity: id }).f_wording, /nominally matched/);
   assert.equal(core.identityCheck(rows.map((r) => ({ ...r, resolved: r.model_id })), expected).all_same, true);
 });
 
@@ -232,9 +244,11 @@ test("each arm shows the right peers, and judging maps first/second correctly in
 test("a finished (fake) run analyses end to end and resumes without new calls", async () => {
   const dir = tmp(); const t = fakeTransport();
   await runSmall(dir, t);
-  const res = analyseRun(dir);
+  const res = analyseRun(dir, { nQuestions: 2 });
   assert.equal(res.cells.length, 8);
   assert.equal(res.instances_total, 4 * 2 * 9);
+  assert.equal(res.complete, true, JSON.stringify(res.completeness));
+  assert.equal(analyseRun(dir).complete, false, "against the registered 24 questions, 2 are incomplete");
   const before = t.count();
   await runSmall(dir, t);
   assert.equal(t.count(), before, "every stage resumes: nothing is asked twice");

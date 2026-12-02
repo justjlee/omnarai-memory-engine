@@ -1,4 +1,4 @@
-// FRESHNESS 001 — when, who, or which questions? Registration: docs/freshness-001-preregistration.md.
+// FRESHNESS 001 — archive vs re-elicitation, stored vs current package. Registration: docs/freshness-001-preregistration.md.
 // Open Work problem OMN-WORK-1795552344199-f00030cc. Built on Utility v2 (scripts/utility-v2.mjs), whose instrument
 // it reuses unchanged; what is new is listed in the registration §2.
 //
@@ -9,7 +9,7 @@
 //   node scripts/freshness-001.mjs --stage elicit --substudy F|G --yes --env-file <f>     `new` (F) / `current` (G): 24 × 5
 //   node scripts/freshness-001.mjs --stage consumers --substudy F|G --yes --env-file <f>
 //   node scripts/freshness-001.mjs --stage judges --comparison <id> --yes --env-file <f>
-//            ids: F:new_vs_old  F:old_vs_placebo  G:current_vs_placebo  G:stored_vs_placebo
+//            ids: F:old_vs_placebo  F:new_vs_old  G:current_vs_placebo  G:current_vs_stored
 //   node scripts/freshness-001.mjs --stage similarity --yes --env-file <f>  old vs new text similarity (embeddings, cents)
 //   node scripts/freshness-001.mjs --analyse                              registration §3–§4, writes results.{json,md}
 //
@@ -87,8 +87,9 @@ function plan() {
 function reserveLedgerOnce(keys) {
   const f = path.join(RUN_DIR, "ledger.json");
   if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, "utf8"));
-  if (!keys.BLOB_READ_WRITE_TOKEN) { console.error("no BLOB_READ_WRITE_TOKEN in --env-file: cannot reserve on the shared ledger, so nothing is spent."); process.exit(1); }
-  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", `freshness-001 study (hard ceiling $${CEILING_USD})`], { stdio: "inherit", env: { ...process.env, BLOB_READ_WRITE_TOKEN: keys.BLOB_READ_WRITE_TOKEN }, cwd: ROOT });
+  // The ledger is private storage since DL-0043 (2026-11-23): both tokens are needed.
+  if (!keys.BLOB_READ_WRITE_TOKEN || !keys.PRIVATE_BLOB_READ_WRITE_TOKEN) { console.error("--env-file needs BLOB_READ_WRITE_TOKEN and PRIVATE_BLOB_READ_WRITE_TOKEN to reserve on the shared ledger, so nothing is spent."); process.exit(1); }
+  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", `freshness-001 study (hard ceiling $${CEILING_USD})`], { stdio: "inherit", env: { ...process.env, BLOB_READ_WRITE_TOKEN: keys.BLOB_READ_WRITE_TOKEN, PRIVATE_BLOB_READ_WRITE_TOKEN: keys.PRIVATE_BLOB_READ_WRITE_TOKEN }, cwd: ROOT });
   if (r.status !== 0) { console.error("shared ledger refused the reservation: nothing spent."); process.exit(1); }
   const rec = { reserved_usd: CEILING_USD, at: new Date().toISOString(), label: "freshness-001 study" };
   fs.mkdirSync(RUN_DIR, { recursive: true });
@@ -98,11 +99,14 @@ function reserveLedgerOnce(keys) {
 
 function resultsMarkdown(res, spend) {
   const L = [];
+  const f3 = (x) => (x == null ? "n/a" : x.toFixed(3));
   L.push("# Freshness 001: results", "", `Generated ${new Date().toISOString()} by \`node scripts/freshness-001.mjs --analyse\`. Rules: docs/freshness-001-preregistration.md §3–§4.`, "");
-  L.push("## Reading (registered table, flagship tier)", "", `- Flagship: F **${res.tiers.flagship.F}**, G **${res.tiers.flagship.G}** → ${res.reading.flagship}`, `- Small: F **${res.tiers.small.F}**, G **${res.tiers.small.G}** → ${res.reading.small}`, `- F is worded as: ${res.wording}${res.identity && !res.identity.all_same ? ` (${res.identity.consequence})` : ""}`, "");
-  L.push("## Cells", "", "| Cell | Family | Instances (failed) | First Qs | Second Qs | Tied Qs | Margin | one-sided p | Holm p | Agreement | Verdict |", "|---|---|---|---|---|---|---|---|---|---|---|");
-  for (const c of res.cells) L.push(`| ${c.cell} | ${c.family} | ${c.instances} (${c.failed}) | ${c.firstQs} | ${c.secondQs} | ${c.tiedQs} | ${c.margin.toFixed(3)}${c.ruled_out_threshold != null ? ` (≤ ${c.ruled_out_threshold.toFixed(3)} rules out)` : ""} | ${c.p_one_sided.toFixed(4)} | ${c.p_holm == null ? "—" : c.p_holm.toFixed(4)} | ${c.agreement == null ? "n/a" : c.agreement.toFixed(3)} | **${c.verdict}** |`);
-  L.push("", `Instrument check (${res.instrument_check.positive_control}): ${res.instrument_check.verdict}${res.instrument_check.suspect ? ". SUSPECT: " + res.instrument_check.consequence : " (passes)."}`, "");
+  if (!res.complete) L.push(`**Incomplete run: no confirmatory verdict** (registration §4). ${res.completeness.halted ? "The spend ceiling halted the run. " : ""}Missing: ${res.completeness.missing.join("; ") || "none"}. Every estimate below is descriptive.`, "");
+  if (res.statements) for (const t of ["flagship", "small"]) { L.push(`## What this run shows: ${t} tier (registered statements)`, ""); for (const x of res.statements[t]) L.push(`- ${x}`); L.push(""); }
+  L.push(`F's estimand: ${res.f_wording}.${res.identity ? ` Peer ids on the day: ${res.identity.all_same ? "all resolve as on 13 Nov" : res.identity.consequence}` : ""}`, "");
+  L.push("## Cells (one Holm family of eight)", "", "| Cell | Instances (failed) | First Qs | Second Qs | Tied Qs | Score (95% upper) | one-sided p | Holm p | Agreement | Verdict |", "|---|---|---|---|---|---|---|---|---|---|");
+  for (const c of res.cells) L.push(`| ${c.cell} | ${c.instances} (${c.failed}) | ${c.firstQs} | ${c.secondQs} | ${c.tiedQs} | ${f3(c.score)} (${f3(c.score_upper_95)}) | ${c.p_one_sided.toFixed(4)} | ${c.p_holm.toFixed(4)} | ${f3(c.agreement)} | **${c.verdict}** |`);
+  L.push("", `Instrument check (${res.instrument_check.positive_control}): ${res.instrument_check.verdict}${res.instrument_check.suspect ? ". " + res.instrument_check.consequence : " (passes)."}`, "");
   L.push("## Claude harm check (claude-opus-5-5, two-sided, descriptive)", "");
   for (const h of res.claude_harm_check) L.push(`- ${h.comparison}: first ${h.first}, second ${h.second}, tie ${h.tie}, p = ${h.p_two_sided_uncorrected.toFixed(4)}`);
   L.push("", "## Per consumer (exploratory, uncorrected)", "", "| Comparison | Model | Tier | First | Second | Tie | two-sided p |", "|---|---|---|---|---|---|---|");
@@ -123,8 +127,8 @@ if (has("--analyse")) {
   const spend = fs.existsSync(spendF) ? JSON.parse(fs.readFileSync(spendF, "utf8")) : null;
   fs.writeFileSync(path.join(RUN_DIR, "results.json"), JSON.stringify({ generated: new Date().toISOString(), ...res, spend }, null, 1) + "\n");
   fs.writeFileSync(path.join(RUN_DIR, "results.md"), resultsMarkdown(res, spend));
-  for (const c of res.cells) console.log(`${c.cell.padEnd(30)} first ${c.firstQs} / second ${c.secondQs} / tied ${c.tiedQs}  margin ${c.margin.toFixed(3)}  p=${c.p_one_sided.toFixed(4)}  → ${c.verdict}`);
-  console.log(`flagship: ${res.reading.flagship}`);
+  for (const c of res.cells) console.log(`${c.cell.padEnd(30)} first ${c.firstQs} / second ${c.secondQs} / tied ${c.tiedQs}  score ${c.score?.toFixed(3)} (≤ ${c.score_upper_95?.toFixed(3)})  holm=${c.p_holm.toFixed(4)}  → ${c.verdict}`);
+  console.log(res.complete ? res.statements.flagship.join("\n") : `INCOMPLETE: ${res.completeness.missing.join("; ")}`);
   process.exit(0);
 }
 if (!has("--yes")) { console.error(`Paid modes need --yes (consent to spend; the study ceiling is $${CEILING_USD}).`); process.exit(2); }
@@ -133,7 +137,7 @@ if (!envFile) { console.error("Paid modes need --env-file <path> (provider keys)
 const KEYS = {};
 for (const line of fs.readFileSync(envFile, "utf8").split("\n")) {
   const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
-  if (m && ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "XAI_API_KEY", "DEEPSEEK_API_KEY", "BLOB_READ_WRITE_TOKEN"].includes(m[1])) KEYS[m[1]] = envValue(m[2]);
+  if (m && ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "XAI_API_KEY", "DEEPSEEK_API_KEY", "BLOB_READ_WRITE_TOKEN", "PRIVATE_BLOB_READ_WRITE_TOKEN"].includes(m[1])) KEYS[m[1]] = envValue(m[2]);
 }
 const Q = loadQuestions(ROOT);
 const qText = Object.fromEntries([...Q.A, ...Q.B].map((q) => [q.id, q.question]));
