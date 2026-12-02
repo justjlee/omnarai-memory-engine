@@ -345,6 +345,11 @@ test("[V6] deterministic replay: byte-identical outputs, resume from the first u
   dryRun(c);
   for (const f of filesA) if (f.includes(".")) assert.equal(readFileSync(join(c, f), "utf8"), readFileSync(join(a, f), "utf8"), `resumed ${f}`);
   assert.deepEqual(verifyContinuationDir(a).ok, true);
+  // The revealed seed rebuilds exactly the roster that ran; a reveal naming another seed is caught.
+  const revealFile = join(c, "public", "records", "sc_reveal", listRunFiles(join(c, "public", "records", "sc_reveal"))[0]);
+  const rv = JSON.parse(readFileSync(revealFile, "utf8"));
+  writeFileSync(revealFile, JSON.stringify(seal({ ...rv, seed: "a-different-seed-000000" }), null, 2) + "\n");
+  assert.ok(verifyContinuationDir(c).ok === false);
   // A changed configuration on an existing run directory is refused.
   const cfg = dryRunConfig(); cfg.study.seed = "another-seed-0000000000";
   assert.throws(() => runContinuation({ dir: a, config: cfg }), /CONFIG_CHANGED/);

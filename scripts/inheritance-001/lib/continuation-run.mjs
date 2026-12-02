@@ -297,6 +297,14 @@ export function verifyContinuationDir(dir) {
   }
   const reveal = only(run.pub, "sc_reveal");
   if (reveal) for (const m of manifests(run)) { const c = reveal.cases[m.case_id]; if (!c || outcomeCommitment(m.case_id, c.outcomes, c.salt) !== m.outcome_commitment_sha256) problems.push(`${m.case_id}: revealed outcomes do not match the commitment`); }
+  // The revealed seed must match its public commitment and rebuild exactly the roster that ran (ids, order, conditions).
+  if (reveal && roster) {
+    if (seedCommitment(reveal.seed) !== roster.seed_commitment_sha256) problems.push("revealed seed does not match the roster's seed commitment");
+    else {
+      const rebuilt = buildRoster({ caseIds: roster.case_ids, recipients: roster.recipients, replicates: roster.replicates, seed: reveal.seed });
+      if (canonicalJSON(publicRoster(rebuilt)) !== canonicalJSON(roster.assignments) || canonicalJSON(conditionMap(rebuilt)) !== canonicalJSON(reveal.conditions)) problems.push("the roster does not rebuild from the revealed seed");
+    }
+  }
   const rep = only(run.pub, "sc_report");
   if (rep) {
     // eslint-disable-next-line no-unused-vars
