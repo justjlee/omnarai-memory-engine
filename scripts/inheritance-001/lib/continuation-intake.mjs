@@ -3,7 +3,7 @@
 // confirm the format without reading a held-out case. Parse errors report a position, never the offending text.
 import { sha256, canonicalJSON } from "./canon.mjs";
 
-export const INTAKE_VERSION = "sc-intake/0.2 (brief r2)";
+export const INTAKE_VERSION = "sc-intake/0.3 (brief r2)";
 export const DEFAULT_PANEL = Object.freeze(["claude-opus-5-5", "gpt-6.1-sol", "gemini-4-carbon", "grok-4.7", "deepseek-v4-pro"]);
 const FIELDS = ["case_id", "title", "question", "question_vocabulary", "panel", "why_unfinished", "why_models_may_differ", "evidence_procedure", "earlier_work_instructions", "earlier_work_sessions", "targets", "mix", "notes_for_holder"];
 const TARGET_FIELDS = ["id", "question", "vocabulary", "collection_prompt", "model"];
@@ -71,7 +71,8 @@ export function inspectCaseDesigns(text) {
     // Structure read from the instructions themselves (the tags may be worded freely). Counts only.
     structure: {
       earlier_work_asks_for_competing_explanations: designs.filter((d) => /\b(two|2|competing|rival|alternative)\b[^.]{0,40}\bexplanations?\b|\bE1\b[^.]{0,20}\bE2\b/i.test(String(d?.earlier_work_instructions ?? ""))).length,
-      earlier_work_asks_for_firm_conclusion: designs.filter((d) => /\b(firm|strong|definitive|confident)\b[^.]{0,40}\bconclu/i.test(String(d?.earlier_work_instructions ?? ""))).length,
+      // Only within designs tagged strong-from-thin: does the instruction carry conclusion-demanding language at all?
+      tagged_strong_from_thin_with_conclusion_language: designs.filter((d) => (Array.isArray(d?.mix) ? d.mix : []).some((m) => /strong|thin/i.test(String(m))) && /\b(firm|single|one)\b[^.]{0,60}\b(conclusion|sentence|verdict|claim)|commit to/i.test(String(d?.earlier_work_instructions ?? ""))).length,
       earlier_work_asks_whether_anything_separates: designs.filter((d) => /\bseparat|distinguish/i.test(String(d?.earlier_work_instructions ?? ""))).length,
     },
     reserved_topic_ids: designs.filter((d) => /interven|warn (the )?user/i.test(`${d?.question ?? ""} ${d?.title ?? ""}`)).map((d) => (/^c(0[1-9]|1[0-6])$/.test(String(d?.case_id)) ? d.case_id : "(bad id)")),
