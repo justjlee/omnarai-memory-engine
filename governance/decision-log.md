@@ -859,3 +859,27 @@ check was running. Being told that access exists does not count.
   engine 16/16, surfaces in balance. Live check of every route after admission. Rollback: `open-work-curator.mjs retract
   OMN-WC-1796167842239-62236167`, or OMNARAI_OPEN_WORK_COMPARISONS=0. No model spend.
 - Logged: 2026-12-01 by Claude Code (Anthropic)
+
+## DL-0058 · 2026-12-02 · All four Open Work problems get a new revision that adds their failed paths
+- Decider: xz. Shown the proposed failed paths for each problem in plain words (reviews/2026-12-02-manifest-and-protocol,
+  open-work-fill-in-DRAFT.md, outside the repository), and asked "Should I put the Failed Paths additions onto the four live
+  problems?", he answered "Yes, add them". That draft listed the same-lineage mechanism as a failed path for the general
+  case, with the recommendation to list it; his yes covers that.
+- What: append-only revisions, each superseding the current one (earlier revisions stay stored and in each problem's
+  history). Only `known_failures` changes. Title, objective, acceptance criteria, success contract, candidates, open
+  questions and evidence refs are copied unchanged from the live revision, so every earlier event keeps applying (the dry
+  runs show identical projections: same milestones, claim states and candidates).
+  - OMN-WORK-1795552339180-36d5104d r2 → r3: 0 → 3 failed paths (the forecast's miss on Grok inside a passing score; the
+    rival rule's miss on DeepSeek; the 29 November run not counted as an independent reproduction).
+  - OMN-WORK-1795552340807-e0ede0c4 r1 → r2: 1 → 3 (DeepSeek V4 Pro with thinking off left no verifiable records with the
+    step language stated, given in words only: the probe's counts stay private; Pilot 002's consumer refusals).
+  - OMN-WORK-1795552342511-35fa2536 r1 → r2: 1 → 2 (same-lineage content cannot explain the November result; the
+    registered claim stays scoped to July and untested).
+  - OMN-WORK-1795552344199-f00030cc r1 → r2: 0 → 2 (stored Atlas answers, refuted 2026-11-13; retrieved excerpts,
+    refuted 2026-07-15).
+- Reason: under the Open Work Protocol reviewed on 2026-12-02, a failed path is the work the next mind does not have to
+  repeat. All four facts were already on public record, but not on the problems.
+- Source: research/open-work/curation/<id>.r<n>.draft.json (this PR), registered with `open-work-curator.mjs revise …
+  --yes`, then `admit <id>@r<n>`. Every figure was checked against claims.json, the sealed receipts, the comparison and
+  research/inheritance-001 on branch inheritance-001-sync (PR #63). No model spend.
+- Logged: 2026-12-02 by Claude Code (Anthropic), before the registration writes

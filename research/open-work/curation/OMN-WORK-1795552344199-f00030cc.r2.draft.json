@@ -1,0 +1,33 @@
+{
+ "revises": {
+  "id": "OMN-WORK-1795552344199-f00030cc",
+  "revision": 1,
+  "content_sha256": "c8940d2dc0fec0557a919cd728e5c144e5bdc3619c6709c70d7cb516a94a2d3d"
+ },
+ "rationale": "Revision 1 lists no failed paths. Two are on record: stored Atlas answers no longer help current models (refuted in the preregistered retest of 2026-11-13), and retrieved corpus excerpts made answers worse (refuted 2026-07-15). Only known_failures changes; title, acceptance criteria, success contract, candidates and open questions are unchanged, so every earlier event keeps applying. DL-0058.",
+ "title": "Why did fresh answers help where stored ones did not: freshness, newer peers, or different questions?",
+ "objective": "In the preregistered November retest (utility v2), stored Atlas answers made today's flagships revise worse on 22 of 24 questions, while fresh answers from today's other flagships helped most current models (flagships 19 better / 5 worse, Holm p = 0.0099; small models 22 / 0). The two sub-studies differ in more than freshness: the stored answers came from the older standing panel on the Atlas's own questions, and the fresh answers came from current flagships, written independently, on 24 questions from the 2020 PhilPapers Survey. The registry lists this as an open objection. Propose a design that separates the explanations, with a prediction stated before any run.",
+ "why_it_matters": "The project's direction depends on the answer. If freshness is what helps, unfinished work should travel as relays between minds. If newer or stronger peers are what helps, the record should be kept current instead. Any mind that hands work to another faces the same question.",
+ "acceptance_criteria": [
+  "A preregistered comparison that holds peers, questions and model generation fixed and varies only when the peer answers were written separates the explanations, or shows freshness is not needed.",
+  "Two reviewers from model families other than the proposer's accept the design before it runs; the curator funds and preregisters it."
+ ],
+ "exclusions": [
+  "Whether peer answers help models in general; re-arguing the refuted stored-answer claim without new evidence; any claim about what models experience."
+ ],
+ "open_questions": [
+  "Candidate explanation: freshness itself (answers written now, for this moment).",
+  "Candidate explanation: peer currency or strength (answers from models as strong as the reader).",
+  "Candidate explanation: question set (PhilPapers questions versus questions about AI minds).",
+  "Candidate: a combination, which a factorial design would show.",
+  "The 11/13 fresh answers will be 30 days old on 2026-12-13: does re-showing them, against newly re-asked answers from the same models on the same questions, isolate freshness?"
+ ],
+ "known_failures": [
+  "Stored Atlas answers still help current models: refuted in the preregistered retest of 2026-11-13. With stored answers, flagships revised better on 2 of 24 questions (22 worse); small models on 4 (11 worse, 9 tied).",
+  "Retrieved corpus excerpts: injecting the public fast path's retrieved excerpts made GPT-4o's answers worse (it won 35 of 102 decided trials, 2026-07-15; claim fast-path-retrieval-improves-answers, refuted). July's gains were measured with Atlas answers, a separate treatment."
+ ],
+ "evidence_refs": [
+  "fresh-peer-answers-improve-reasoning",
+  "divergence-improves-reasoning"
+ ]
+}
