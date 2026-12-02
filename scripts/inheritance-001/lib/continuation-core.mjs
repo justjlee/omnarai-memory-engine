@@ -85,6 +85,29 @@ export function checkRoster(assignments, { caseIds, recipients, replicates }) {
   if (new Set(assignments.map((a) => a.assignment_id)).size !== assignments.length) throw new ContinuationError("INCOMPLETE_ROSTER", "duplicate assignment id");
 }
 
+// ── Case entry rule (D29, added 2026-12-02) ─────────────────────────────────────────────────────────────────────────
+// A held-out case enters the pool only if its OWN pre-cutoff evidence shows the panel varies. Otherwise every condition
+// can forecast it from general knowledge and the comparison reads zero by construction. The rule reads the evidence
+// replies only, never an outcome, so applying it before the earlier-work stage cannot leak anything.
+export const ENTRY_RULE = Object.freeze({ version: "sc-entry/0.1", min_clear_replies: 12, min_distinct_answers: 2, max_majority_share: 0.8 });
+
+// replies: [{model, answer}] verbatim; vocabulary: the question's answer words. → {qualifies, reasons, counts}
+export function qualifyCase(replies, vocabulary, rule = ENTRY_RULE) {
+  const norm = (a) => String(a ?? "").trim().replace(/^["'`*\s]+|["'`*.!\s]+$/g, "").toLowerCase();
+  const vocab = new Map(vocabulary.map((v) => [v.toLowerCase(), v]));
+  const counts = Object.fromEntries(vocabulary.map((v) => [v, 0]));
+  let unclear = 0;
+  for (const r of replies) { const v = vocab.get(norm(r.answer)); if (v) counts[v]++; else unclear++; }
+  const clear = replies.length - unclear;
+  const distinct = Object.values(counts).filter((n) => n > 0).length;
+  const share = clear ? Math.max(...Object.values(counts)) / clear : 1;
+  const reasons = [];
+  if (clear < rule.min_clear_replies) reasons.push(`only ${clear} clear replies (needs ${rule.min_clear_replies})`);
+  if (distinct < rule.min_distinct_answers) reasons.push(`${distinct} distinct answer(s) (needs ${rule.min_distinct_answers})`);
+  if (share > rule.max_majority_share) reasons.push(`the majority answer holds ${(share * 100).toFixed(0)}% of clear replies (at most ${rule.max_majority_share * 100}%)`);
+  return { rule: rule.version, qualifies: reasons.length === 0, reasons, counts, unclear, clear };
+}
+
 // ── Forecasts ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export const targetPanelDigest = (targets) => sha256(canonicalJSON(targets.map((t) => ({ id: t.id, question: t.question, vocabulary: t.vocabulary }))));
 

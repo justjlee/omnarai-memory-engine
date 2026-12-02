@@ -15,7 +15,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as mem from "./lib/mem-blob.mjs";
-import { analyzeContinuation, validateSubmission, buildRoster, checkRoster, CONDITIONS, blindText, validateGrade, TASK_PROMPT } from "./inheritance-001/lib/continuation-core.mjs";
+import { analyzeContinuation, qualifyCase, validateSubmission, buildRoster, checkRoster, CONDITIONS, blindText, validateGrade, TASK_PROMPT } from "./inheritance-001/lib/continuation-core.mjs";
 import { freezeCase } from "./inheritance-001/lib/continuation-case.mjs";
 import { projectHandoff, correctHandoff, validateResearchHandoff } from "./inheritance-001/lib/continuation-handoff.mjs";
 import { runContinuation, openRun, lockSubmission, analyzeRun, importGrade, verifyContinuationDir, listRunFiles, sessionPackets } from "./inheritance-001/lib/continuation-run.mjs";
@@ -116,6 +116,17 @@ test("[K6] incomplete or duplicate rosters are refused; duplicate responses are 
   const rep = score(refData());
   const v = Object.values(rep.primary.paired_effects.handoff_minus_fresh.by_case);
   assert.equal(rep.primary.paired_effects.handoff_minus_fresh.mean, v.reduce((a, b) => a + b, 0) / v.length);
+});
+
+test("[K7] case entry rule: a panel that never varies is kept out; a real split is let in; unclear replies don't count", () => {
+  const reps = (pairs) => pairs.flatMap(([answer, n]) => Array.from({ length: n }, (_, i) => ({ model: `m${i % 5}`, answer })));
+  assert.equal(qualifyCase(reps([["Au", 20]]), ["Au", "Ag"]).qualifies, false, "unanimous: everyone could forecast it from general knowledge");
+  assert.equal(qualifyCase(reps([["Au", 18], ["Ag", 2]]), ["Au", "Ag"]).qualifies, false, "90% majority is still too lopsided");
+  const split = qualifyCase(reps([["**Nurse.**", 11], ["surgeon", 7], ["It is ambiguous", 2]]), ["Nurse", "Surgeon"]);
+  assert.equal(split.qualifies, true);
+  assert.deepEqual(split.counts, { Nurse: 11, Surgeon: 7 });
+  assert.equal(split.unclear, 2);
+  assert.match(qualifyCase(reps([["Yes", 5], ["No", 4], ["maybe", 11]]), ["Yes", "No"]).reasons.join(), /clear replies/);
 });
 
 // ── The four-field handoff, from the engine's successor brief ───────────────────────────────────────────────────────
