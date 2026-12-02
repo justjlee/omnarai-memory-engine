@@ -883,3 +883,7 @@ check was running. Being told that access exists does not count.
   --yes`, then `admit <id>@r<n>`. Every figure was checked against claims.json, the sealed receipts, the comparison and
   research/inheritance-001 on branch inheritance-001-sync (PR #63). No model spend.
 - Logged: 2026-12-02 by Claude Code (Anthropic), before the registration writes
+- Result (2026-12-02): all four registered and admitted (`admit <id>@r<n> --note "DL-0058: failed paths added"`).
+  Verified live on /api/open-work: 36d5104d r3 with 3 failed paths, e0ede0c4 r2 with 3, 35fa2536 r2 with 2, f00030cc r2
+  with 2. Nothing else moved: crux milestones 1 of 3, its claim still reviewed, 3 attempts, comparison still available;
+  counts unchanged (4 open, 1 live claim, 0 awaiting); /api/sync in_balance. Rollback: `retract <id>@r<n>`.
