@@ -146,6 +146,53 @@ test("[K8] intake check is content-blind: counts and hashes only, split replies 
   assert.ok(!JSON.stringify(broken).includes(SECRET) && !JSON.stringify(broken).includes("oops"));
 });
 
+test("[K9] evidence stage: the plan holds hashes not prompts; Grok and Opus run only under exceptions the approval repeats; replies stay private", async () => {
+  const E = await import("./inheritance-001/lib/continuation-evidence.mjs");
+  const { createSpendGuard } = await import("./inheritance-001/lib/adapters.mjs");
+  const SECRET = "ZZ-SECRET-PROMPT";
+  const PANEL = ["claude-opus-5-5", "gpt-6.1-sol", "gemini-4-carbon", "grok-4.7", "deepseek-v4-pro"];
+  const designs = ["c01", "c02"].map((id) => ({ case_id: id, question: `${SECRET} ${id}? Answer Alpha or Beta.`, question_vocabulary: ["Alpha", "Beta"], panel: PANEL }));
+  const callList = designs.map((d) => ({ case_id: d.case_id, evidence_calls: PANEL.map((model) => ({ model, prompt: d.question, replies: 4, counts_for_entry_rule: true })) }));
+  const opts = { designs, callList, priceDate: "2026-12-03", exceptions: { unbounded: [{ model_id: "grok-4.7", assumed_max_output_tokens: 20000 }], uncapped: [{ model_id: "claude-opus-5-5", controls: null, reread: "docs" }] } };
+  const { plan, prompts, problems } = E.buildEvidencePlan(opts);
+  assert.deepEqual(problems, []);
+  assert.equal(plan.calls.length, 40);
+  assert.ok(!JSON.stringify(plan).includes(SECRET), "no prompt text in the public plan");
+  assert.equal(E.buildEvidencePlan(opts).plan.plan_sha256, plan.plan_sha256, "deterministic");
+  const bad = E.buildEvidencePlan({ ...opts, callList: [{ case_id: "c01", evidence_calls: [{ model: "gpt-6.1-sol", prompt: "a reworded question", replies: 4, counts_for_entry_rule: true }] }] });
+  assert.ok(bad.problems.some((p) => /verbatim/.test(p)) && bad.problems.some((p) => /c02: no call list/.test(p)) && bad.problems.some((p) => /fewer than 4/.test(p)));
+  // The gate.
+  const argv = ["--live", "--yes", "--experiment", plan.study_id, "--max-usd", "5", "--max-calls", "80"];
+  const env = { OMNARAI_LAB_LIVE: "1" };
+  const approval = { study_id: plan.study_id, plan_sha256: plan.plan_sha256, plan_commit_sha: "abc1234", approved_by: "xz", approved_at: "t", approval_words: "yes", max_calls: 80, max_usd: 5, models: PANEL, exceptions: plan.exceptions };
+  assert.deepEqual(E.evidenceAuthorization({ approval, plan, argv, env }), []);
+  assert.ok(E.evidenceAuthorization({ approval: { ...approval, exceptions: { unbounded: [], uncapped: plan.exceptions.uncapped } }, plan, argv, env }).some((m) => /grok-4.7: output cap is not provider-enforced|unbounded-model exception/.test(m)));
+  assert.ok(E.evidenceAuthorization({ approval: { ...approval, plan_commit_sha: undefined }, plan, argv, env }).some((m) => /plan_commit_sha/.test(m)));
+  assert.ok(E.evidenceAuthorization({ approval: null, plan, argv, env }).length > 0);
+  const noExc = E.buildEvidencePlan({ ...opts, exceptions: { unbounded: [], uncapped: [] } }).plan;
+  assert.ok(E.evidenceAuthorization({ approval: { ...approval, plan_sha256: noExc.plan_sha256, exceptions: noExc.exceptions }, plan: noExc, argv: argv.map((a) => (a === plan.study_id ? noExc.study_id : a)), env }).some((m) => /claude-opus-5-5/.test(m)));
+  // A mock run: c01 splits, c02 is unanimous; one Grok call times out and is charged its assumed worst case.
+  let n = 0;
+  const adapter = { async call(req) {
+    n++;
+    if (req.model_id === "grok-4.7" && n === 13) return { error: { code: "TIMEOUT", retryable: false }, usage: null, provider_returned_model_id: null };
+    const c01 = req.input.user.includes("c01");
+    return { output: c01 ? (["gpt-6.1-sol", "grok-4.7"].includes(req.model_id) ? "**Beta.**" : "Alpha") : "Alpha", usage: { in: 30, out: 5 }, provider_returned_model_id: req.model_id, error: null };
+  } };
+  const guard = createSpendGuard({ maxCalls: 80, maxUsd: 5, onDate: "2026-12-03" });
+  const run = await E.runEvidence({ plan, prompts, adapter, guard });
+  assert.equal(run.records.length, 40);
+  assert.ok(!JSON.stringify(run.records).includes(SECRET) && !JSON.stringify(run.records).includes("Alpha"), "records carry no text");
+  const t = run.records.find((r) => r.status === "timeout");
+  assert.ok(t && t.cost_assumed && t.cost_usd >= (20000 * 6) / 1e6, "an unbounded model's timeout is charged its assumed worst output");
+  const entry = E.entryResults({ plan, designs, outputs: run.outputs });
+  assert.equal(entry.public.by_case.c01.qualifies, true);
+  assert.equal(entry.public.by_case.c02.qualifies, false);
+  assert.ok(!JSON.stringify(entry.public).includes("Alpha") && !JSON.stringify(entry.public).includes("Beta"), "the public entry result names no answer word");
+  assert.equal(E.decodeAnswer("I'd say Alpha, not beta", ["Alpha", "Beta"]), "unclear");
+  assert.equal(E.decodeAnswer("My answer: Beta", ["Alpha", "Beta"]), "Beta");
+});
+
 // ── The four-field handoff, from the engine's successor brief ───────────────────────────────────────────────────────
 test("[H1] the calibration handoff carries all four fields, credits the three attempts and names the adverse cells", () => {
   const { brief, snapshot } = loadCalibrationInputs();

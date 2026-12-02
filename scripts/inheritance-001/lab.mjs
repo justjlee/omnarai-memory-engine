@@ -81,7 +81,9 @@ function sealedStudyFor(sealed, opts) {
 }
 
 const OFFLINE = ["demo", "summarize", "verify", "validate-instrument", "budget", "plan", "draw-sealed", "pilot-plan", "continuation"];
-if (OFFLINE.includes(cmd) || ((cmd === "probe" || cmd === "resend") && !argv.includes("--live"))) installNetworkGuard();
+// `continuation evidence --live` is the only continuation path that may reach a provider; every other one stays offline.
+const continuationLive = cmd === "continuation" && argv[1] === "evidence" && argv.includes("--live");
+if ((OFFLINE.includes(cmd) && !continuationLive) || ((cmd === "probe" || cmd === "resend") && !argv.includes("--live"))) installNetworkGuard();
 
 async function demo() {
   const world = opt("--world", "positive-shared");
@@ -598,6 +600,62 @@ async function continuationCmd() {
     for (const r of rows) out(`  ${r.model} ${r.condition}: ${r.sessions} × ~${r.tokens_in_each} tokens in → worst $${r.worst_usd}`);
     out(`  grading: ${graded} × ~${gIn} tokens in → worst $${gWorst.toFixed(4)}`);
     out(`  total: expected ≈ $${expected.toFixed(2)} (outputs at half the cap), worst $${total.toFixed(2)}; proposed cap (worst + 25%) $${Math.ceil(total * 1.25 * 100) / 100}, ${sessions + graded} calls (${2 * (sessions + graded)} with one retry each).`);
+    return;
+  }
+  if (sub === "evidence") {
+    // The evidence stage for a case set (lib/continuation-evidence.mjs). Offline by default: builds the plan (prompt
+    // HASHES only, safe to push) and its projection. --live runs it under the harness gate plus the plan's exceptions.
+    const E = await import("./lib/continuation-evidence.mjs");
+    const { inspectCaseDesigns } = await import("./lib/continuation-intake.mjs");
+    const designsFile = opt("--designs"), callsFile = opt("--calls");
+    if (!designsFile || !callsFile || !existsSync(designsFile) || !existsSync(callsFile)) { out("evidence needs --designs FILE and --calls FILE (both outside the repository)"); process.exit(2); }
+    if (insideRepo(realpathSync(designsFile)) || insideRepo(realpathSync(callsFile))) { out("REFUSED: case designs and call lists stay outside the repository."); process.exit(2); }
+    const dText = readFileSync(designsFile, "utf8");
+    if (!inspectCaseDesigns(dText).format_ok) { out("REFUSED: the designs file fails check-cases; run that first."); process.exit(2); }
+    const designs = JSON.parse(dText.slice(dText.indexOf("["), dText.lastIndexOf("]") + 1));
+    let callList;
+    try { callList = E.parseCallList(readFileSync(callsFile, "utf8")); } catch (e) { out(`REFUSED: ${e.code} ${e.message.split(" ").slice(1).join(" ")}`); process.exit(2); }
+    const unb = argv.filter((a, i) => argv[i - 1] === "--allow-unbounded").map((s) => { const [model_id, n] = s.split(":"); return { model_id, assumed_max_output_tokens: Number(n) }; });
+    const unc = argv.filter((a, i) => argv[i - 1] === "--allow-uncapped").map((model_id) => ({ model_id, controls: null, reread: "https://platform.claude.com/docs/en/build-with-claude/thinking (max_tokens includes all thinking; re-read on the day of approval)" }));
+    for (const u of unb) if (!(u.assumed_max_output_tokens > 0)) { out("--allow-unbounded needs MODEL:TOKENS"); process.exit(2); }
+    const { plan, prompts, problems } = E.buildEvidencePlan({ designs, callList, maxOutputTokens: Number(opt("--max-output", 2000)), timeoutMs: Number(opt("--timeout-ms", 120000)), priceDate: opt("--on", "2026-12-03"), exceptions: { unbounded: unb, uncapped: unc } });
+    const P = plan.projection;
+    out(`Successor continuation 001: evidence stage plan (offline; nothing called). plan_sha256 ${plan.plan_sha256}`);
+    out(`  ${P.calls} calls (≤ ${P.calls_with_retries} with one retry each) across ${designs.length} designs; expected ≈ $${P.usd_expected}, worst $${P.usd_worst}; proposed cap $${P.proposed_cap_usd}`);
+    for (const m of P.by_model) { const pm = plan.models.find((x) => x.model_id === m.model_id); out(`  ${m.model_id}: ${m.calls} calls, worst $${m.usd_worst}${pm.exception ? ` [${pm.exception} exception: worst output ${pm.worst_output_tokens} tokens]` : ""}`); }
+    if (problems.length) { out(`  PROBLEMS in the call list (${problems.length}):`); for (const p of problems) out(`   - ${p}`); }
+    const planOut = opt("--plan-out");
+    if (planOut) { writeFileSync(resolve(planOut), JSON.stringify(plan, null, 2) + "\n"); out(`  wrote ${resolve(planOut)} (hashes only; safe to push)`); }
+    if (!argv.includes("--live")) { if (problems.length) process.exit(3); return; }
+    if (problems.length) { out("REFUSED: fix the call list first. Nothing was called."); process.exit(3); }
+    const outDir = opt("--out"), approvalFile = opt("--approval"), envFile = opt("--env-file");
+    const refuse = [];
+    if (!outDir || insideRepo(outDir)) refuse.push("--out DIR outside the repository is required (replies are private)");
+    else if (existsSync(join(resolve(outDir), "evidence-plan.json"))) refuse.push("--out already holds an evidence run; use a new directory");
+    if (!envFile || !existsSync(envFile)) refuse.push("--env-file FILE with the provider keys is required");
+    const approval = approvalFile && existsSync(approvalFile) ? JSON.parse(readFileSync(approvalFile, "utf8")) : null;
+    const authorization = { approval, plan, argv: process.argv, env: process.env };
+    const missing = [...refuse, ...E.evidenceAuthorization(authorization)];
+    if (missing.length) { out("REFUSED: no model was called and nothing was spent. Missing:"); for (const m of missing) out(`  - ${m}`); process.exit(3); }
+    const need = [...new Set(plan.models.map((m) => KEY_ENV[m.provider]))];
+    const keys = {};
+    for (const line of readFileSync(envFile, "utf8").split("\n")) { const m = /^\s*([A-Z_]+)\s*=\s*(.*)$/.exec(line); if (m && [...need, "BLOB_READ_WRITE_TOKEN", "PRIVATE_BLOB_READ_WRITE_TOKEN"].includes(m[1])) keys[m[1]] = envValue(m[2]); }
+    for (const k of [...need, "BLOB_READ_WRITE_TOKEN", "PRIVATE_BLOB_READ_WRITE_TOKEN"]) if (!keys[k]) { out(`REFUSED: ${k} not found in the env file. Nothing was called.`); process.exit(3); }
+    const reserve = spawnSync(process.execPath, [join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(approval.max_usd), "--label", `successor-continuation-001 ${plan.study_id}`], { env: { ...process.env, BLOB_READ_WRITE_TOKEN: keys.BLOB_READ_WRITE_TOKEN, PRIVATE_BLOB_READ_WRITE_TOKEN: keys.PRIVATE_BLOB_READ_WRITE_TOKEN }, stdio: "inherit" });
+    if (reserve.status !== 0) { out("REFUSED: the shared budget ledger did not accept the reservation. Nothing was called."); process.exit(3); }
+    const dir = resolve(outDir);
+    mkdirSync(join(dir, "private"), { recursive: true });
+    writeFileSync(join(dir, "evidence-plan.json"), JSON.stringify(plan, null, 2) + "\n");
+    const killFile = join(RESEARCH, "KILL");
+    const guard = createSpendGuard({ maxCalls: approval.max_calls, maxUsd: approval.max_usd, onDate: plan.price_date, killSwitch: () => existsSync(killFile) });
+    const adapter = E.createEvidenceAdapter({ authorization, keys: Object.fromEntries(need.map((k) => [k, keys[k]])) });
+    const run = await E.runEvidence({ plan, prompts, adapter, guard, onCall: (r) => { appendFileSync(join(dir, "records.jsonl"), JSON.stringify(r) + "\n"); out(`  ${r.call_id} ${r.model_id} -> ${r.status} out=${r.usage?.out ?? "?"} $${r.cost_usd.toFixed(4)}${r.cost_assumed ? " (assumed)" : ""} (guard $${guard.state.usd.toFixed(4)})`); } });
+    writeFileSync(join(dir, "private", "outputs.jsonl"), run.outputs.map((o) => JSON.stringify(o)).join("\n") + "\n");
+    const entry = E.entryResults({ plan, designs, outputs: run.outputs });
+    writeFileSync(join(dir, "private", "entry-rule.json"), JSON.stringify(entry.private, null, 2) + "\n");
+    writeFileSync(join(dir, "entry-rule.public.json"), JSON.stringify(entry.public, null, 2) + "\n");
+    writeFileSync(join(dir, "guard-state.json"), JSON.stringify({ ...guard.state, stopped: run.stopped }, null, 2) + "\n");
+    out(`Evidence stage ${run.stopped ? `STOPPED (${run.stopped.code})` : "finished"}: ${run.records.length} of ${plan.calls.length} calls, recorded $${guard.state.usd.toFixed(4)} (assumed $${guard.state.assumedUsd.toFixed(4)}). Entry rule: ${entry.public.qualifying} of ${entry.public.of} designs qualify. Private results: ${dir}`);
     return;
   }
   if (sub === "check-cases") {
