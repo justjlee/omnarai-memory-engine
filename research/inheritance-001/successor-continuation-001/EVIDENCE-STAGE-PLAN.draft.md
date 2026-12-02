@@ -1,4 +1,4 @@
-# Evidence stage for the held-out case pool (DRAFT plan; nothing run)
+# Evidence stage for the held-out case pool (plan pushed; NOT approved, nothing run)
 
 **What this is:** the first paid step of successor-continuation-001. It collects real panel answers for each of Mistral's
 16 case designs (case set sha256 `ac2decd3f1d4bb19162aa0cc7c4f2e4315f006714c6b11ce9212d8930197757a`). It then applies the
@@ -66,6 +66,38 @@ finish if real outputs stay near the expectation. If it stops, every recorded an
 
 **Budget:** this shares the $113 ledger with the site and with Freshness 001 (whose 13 December run needs about $28
 worst). It runs only when the ledger accepts the reservation, or under a knowing raise.
+
+## The plan as pushed (2026-12-02)
+
+- **Plan** `evidence-plan.json`, plan_sha256 `888435139f87e6566a034144f3d0284cc7b4cc9e43b4309515235fee2ce78968`, pushed
+  alone in commit `f6fb8f5` before any call.
+- **Built from:**
+  - designs file `cases-r2-mistral-revised.txt` (case set `ac2decd3…`);
+  - Mistral's call list `evidence-calls-mistral.txt`, file sha256
+    `85a01d9111af3ad41679694d5189d5769d0bb8a14936770bf70b18f56f176808`.
+  - Both are private, in xz's folder.
+- **400 calls:** 25 per design (5 per panel model). **All 400 ask the design's question verbatim and count for the
+  entry rule.**
+  - Correction: commit f6fb8f5's message says "320 entry-rule, 80 other". That is wrong; the plan file itself is
+    correct.
+- **Projection:** expected about **$2.56**, worst **$13.59** (worst + 25% = $17), with a 2,000-token output cap per call.
+  That cap keeps reasoning models from being cut off before they answer. The worst case is set mostly by Grok's
+  assumed 10,000 tokens and Opus/Gemini at the cap.
+- **Recommended approval: $6 and 800 calls.** That is about 2.3× the expected spend. The guard stops before crossing
+  $6 and keeps what was collected, and the ledger reserves $6, not $17.
+- **Opus 5.5 re-read done (2026-12-02):**
+  - https://platform.claude.com/docs/en/build-with-claude/thinking: "`max_tokens`, which includes all thinking Claude
+    generates in the current turn, is enforced as a strict limit". The page names `claude-opus-5-5`, with no model
+    excepted.
+  - https://platform.claude.com/docs/en/build-with-claude/effort: Opus 5.5's default effort is `medium`, and adaptive
+    thinking is always on.
+  - The uncapped exception's condition is therefore met. No `caps.mjs` entry is added, so the pushed plan stays
+    unchanged.
+- **Keys:** `~/.omnarai/sc-evidence.env` (mode 600) holds all five provider keys plus both Blob tokens, combined from
+  `~/.omnarai/is1.env` and the engine's `.env.local`.
+- **Ledger:** `budget-preflight.mjs` has no read-only mode, so headroom is known only when the run tries to reserve. If
+  the ledger refuses, nothing is called. The choices are then to wait (older reservations age out from about 3 and 13
+  December) or to make a knowing raise.
 
 ## What remains open
 
