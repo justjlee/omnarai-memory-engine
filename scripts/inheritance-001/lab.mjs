@@ -600,6 +600,15 @@ async function continuationCmd() {
     out(`  total: expected ≈ $${expected.toFixed(2)} (outputs at half the cap), worst $${total.toFixed(2)}; proposed cap (worst + 25%) $${Math.ceil(total * 1.25 * 100) / 100}, ${sessions + graded} calls (${2 * (sessions + graded)} with one retry each).`);
     return;
   }
+  if (sub === "check-cases") {
+    // Content-blind intake check of a case author's reply: counts and hashes only, never text from the file.
+    const file = opt("--file");
+    if (!file || !existsSync(file)) { out("check-cases needs --file FILE"); process.exit(2); }
+    if (insideRepo(realpathSync(file))) { out("REFUSED: a case author's reply stays outside the repository."); process.exit(2); }
+    const { inspectCaseDesigns } = await import("./lib/continuation-intake.mjs");
+    out(JSON.stringify(inspectCaseDesigns(readFileSync(file, "utf8")), null, 2));
+    return;
+  }
   if (sub === "verify") { const v = C.verifyContinuationDir(resolve(opt("--dir"))); out(JSON.stringify(v)); if (!v.ok) process.exit(1); return; }
   if (sub === "analyze") {
     const dir = resolve(opt("--dir"));

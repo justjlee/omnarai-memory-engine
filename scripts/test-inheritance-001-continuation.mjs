@@ -129,6 +129,23 @@ test("[K7] case entry rule: a panel that never varies is kept out; a real split 
   assert.match(qualifyCase(reps([["Yes", 5], ["No", 4], ["maybe", 11]]), ["Yes", "No"]).reasons.join(), /clear replies/);
 });
 
+test("[K8] intake check is content-blind: counts and hashes only, split replies joined, parse errors without text", async () => {
+  const { inspectCaseDesigns } = await import("./inheritance-001/lib/continuation-intake.mjs");
+  const SECRET = "ZZ-SECRET-QUESTION-TEXT";
+  const design = (n) => ({ case_id: `c${String(n).padStart(2, "0")}`, title: `${SECRET} title ${n}`, question: `${SECRET} ${n}? Answer Alpha or Beta.`, question_vocabulary: ["Alpha", "Beta"], panel: ["claude-opus-5-5", "gpt-6.1-sol", "gemini-4-carbon", "grok-4.7", "deepseek-v4-pro"], why_unfinished: SECRET, why_models_may_differ: SECRET, evidence_procedure: SECRET, earlier_work_instructions: SECRET, earlier_work_sessions: 1, targets: [1, 2].map((i) => ({ id: `T${i}`, question: SECRET, vocabulary: ["Alpha", "Beta"], collection_prompt: SECRET, model: "grok-4.7" })), mix: ["re-ask close", "new variant", "competing explanations", "strong conclusion from thin evidence", "no separating evidence"], notes_for_holder: SECRET });
+  const all = Array.from({ length: 16 }, (_, i) => design(i + 1));
+  const text = `I have never worked with them.\n\`\`\`json\n${JSON.stringify(all.slice(0, 9), null, 2)}\n\`\`\`\n(continued)\n${JSON.stringify(all.slice(9))}`;
+  const s = inspectCaseDesigns(text);
+  assert.equal(s.designs, 16);
+  assert.equal(s.format_ok, true);
+  assert.equal(s.parse.arrays_parsed, 2);
+  assert.ok(Object.values(s.mix_minimums_met).every(Boolean));
+  assert.ok(!JSON.stringify(s).includes(SECRET), "no text from the file leaves the check");
+  const broken = inspectCaseDesigns(`[{"case_id": "c01", "question": "${SECRET}" oops}]`);
+  assert.equal(broken.format_ok, false);
+  assert.ok(!JSON.stringify(broken).includes(SECRET) && !JSON.stringify(broken).includes("oops"));
+});
+
 // ── The four-field handoff, from the engine's successor brief ───────────────────────────────────────────────────────
 test("[H1] the calibration handoff carries all four fields, credits the three attempts and names the adverse cells", () => {
   const { brief, snapshot } = loadCalibrationInputs();
