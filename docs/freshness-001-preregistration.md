@@ -1,6 +1,6 @@
 # Preregistration DRAFT: Archive or re-elicitation? Stored or current package? (Freshness 001)
 
-**Status: DRAFT r2, 2 December 2026. Not registered.** Revised after the first outside design review (§10). The harness
+**Status: DRAFT r3, 3 December 2026. Not registered.** Revised after review round 2 (§10). The harness
 is built and tested offline on branch `freshness-001`: `scripts/freshness-001.mjs`,
 `scripts/lib/freshness-001-{core,run,similarity}.mjs`, operating characteristics `scripts/freshness-001-oc.mjs`, tests
 `scripts/test-freshness-001.mjs`. No study model has been called. The study is registered only by its own commit, pushed
@@ -43,7 +43,11 @@ the clause "or shows freshness is not needed" in milestone 1.
 this, so nothing is copied that could drift:
 - prompts: `ANSWER_SYS`, `REVISE_SYS`, the placebo prompt, the treatment prompt (peers only) and `JUDGE_SYS`, verbatim;
 - reasoning settings, output caps (consumer 3,000, judge 1,500), retry and failure rules (v2 §3);
-- the nine consumers;
+- the nine consumers. Flagship tier: `claude-opus-5-5`, `gpt-6.1-sol`, `gemini-4-carbon`, `grok-4.7`, `deepseek-v4-pro`.
+  Small tier: `claude-haiku-5-5`, `gpt-6-luna`, `gemini-3.5-flash-lite`, `deepseek-flash`. Every consumer is from one of
+  the five peer labs;
+- the five peers (FRONTIER_COUNCIL settings, as in v2 sub-study B): Claude `claude-opus-5-5`, GPT `gpt-6.1-sol`,
+  Gemini `gemini-4-carbon`, Grok `grok-4.7`, DeepSeek `deepseek-v4-pro`;
 - the judge order [`claude-sonnet-5-5`, `gpt-6.1-terra`, `gemini-3.8-flash`, `grok-4.3`]. Each instance takes the
   first three judges not from the consumer's lab. A Claude consumer is judged by GPT, Gemini and Grok; an OpenAI
   consumer by Claude, Gemini and Grok; and so on.
@@ -60,15 +64,22 @@ this, so nothing is copied that could drift:
 
 Each consumer sees the four peers from labs other than its own, in v2's order and labelled by lab name only.
 
-**Execution.**
-- The three revisions of an instance start together from the same cold answer. Each is a separate API call with no
-  conversation state, so nothing passes between arms.
-- The order of every stage (elicitation, consumer instances, judging) is shuffled by the seed. Service drift, outages
-  and time of day therefore cannot line up with a question, a model or an arm.
-- Every comparison is within one sub-study, and both of its arms are generated together.
+**Execution: blocked by stage, interleaved within each stage** (r3).
+- Three stages run in sequence, because each needs the previous one's output: (1) elicitation, (2) consumer
+  instances, (3) judging.
+- Within each stage, one seeded order covers both sub-studies, and in stage 3 all four comparisons:
+  - stage 1 shuffles every (question, peer) pair of F's `new` and G's `current` together;
+  - stage 2 shuffles every (question, consumer) instance of F and G together;
+  - stage 3 shuffles every (comparison, question, consumer) judgment of the four comparisons together.
+- Within an instance, the cold answer comes first. Then its three revisions (placebo and both treatments) start
+  together. Each is a separate API call with no conversation state, so nothing passes between arms.
+- The arms compared in a judgment were generated together, and both are judged in the same call.
+- What randomization does and does not do: it makes it unlikely that service drift, outages or time of day line up
+  systematically with a sub-study, comparison, question, model or arm. It does not guarantee that they cannot.
 - Neither consumers nor judges ever see an arm name, a date or a provenance.
 
-**Judged comparisons: all confirmatory, one Holm family of eight cells** (4 comparisons × 2 tiers).
+**Judged comparisons: all confirmatory.** Four comparisons × two tiers give eight cells. With the two bounded-advantage
+tests (§3), the family has **ten hypotheses under one Holm adjustment**.
 
 | Comparison | What it asks |
 |---|---|
@@ -98,18 +109,45 @@ These rules are inherited from v2 and reproduced here so they can be audited:
 - **Judge verdict.** A judge reply is read as JSON. `overall` must be X, Y or tie, otherwise the reply is unparsed. An
   unparsed reply is retried once.
 - **Instance verdict.** The majority of the parsed judges' `overall` votes. If first and second are level at the top,
-  the instance is a tie. An instance with fewer than two parsed judges is *failed*. Failed instances are counted and
-  reported, never replaced.
+  the instance is a tie. An instance with fewer than two parsed judges is *failed*. So is an instance whose cold answer
+  or any arm's revision is unusable after its retries.
+- **Failed instances (r3).** As observed, a failed instance adds nothing to question outcomes, question scores
+  (averaged over that question's other instances) or agreement. A question whose instances all failed has no data in
+  that cell, and the degrees of freedom use only questions with data. Failed instances are counted and reported, never
+  replaced. Every verdict is then recomputed twice: once with *every* failed instance counted as a win for the first
+  arm, once as a win for the second arm. Imputed instances add no agreement data. A verdict is confirmatory only if it
+  is the same in all three analyses. Otherwise the cell reads "Not confirmatory (failed instances could change it)",
+  and all three verdicts are reported. So dropping failed instances can never decide a result.
 - **Question outcome** within a tier: (consumers where first won) − (consumers where second won). A positive outcome is
   a first question, a negative one a second question, zero a tied question.
-- **Agreement:** the mean, over judged instances, of the pairwise agreement among parsed judges on `overall`.
+- **Agreement:** the mean, over non-failed instances, of the pairwise agreement among that instance's parsed judges
+  on `overall`. An instance with two parsed judges contributes its one pair; one with three, the mean of its three.
 - **Test per cell:** a one-sided exact sign test of first questions against second questions, tied questions excluded.
-- **Multiplicity:** Holm across all eight cells, family α = 0.05. The replication cells are in the family because they
-  bear on registry claims.
-- **Instance score (new):** +1 if first wins, −1 if second wins, 0 if tied. It is averaged within each question, then
-  across questions. Its one-sided 95% upper bound uses t on the per-question means (df = questions − 1).
+- **Instance score, or net judged-win score (new):** +1 if first wins, −1 if second wins, 0 if tied. It is averaged
+  within each question, then across questions. Its one-sided 95% t upper bound (df = questions − 1) is reported for
+  every cell, as a description.
+- **Bounded-advantage test (F `new` vs `old` only, each tier; r3).**
+  - H0: score ≥ Δ, against H1: score < Δ.
+  - One-sided t on the per-question scores: t = (mean − Δ) / (sd / √n).
+  - If every question has the same score, sd is floored at the smallest non-zero spread possible in the tier,
+    1 / (k √n), with k consumers in the tier. A single discrete value can then not give p = 0.
+  - **Calibration.** The t p-value is approximate for these discrete scores. So it is multiplied by **κ = 2.5**:
+    p_cal = min(1, 2.5 × p_t).
+  - κ is the smallest value on a fixed grid (1, 1.25, 1.5, 2, 2.5, 3) for which P(p_cal ≤ a) ≤ a holds at the boundary
+    (score = Δ) for every Holm threshold a = 0.05/10 … 0.05.
+  - Grid tested: 24 simulated configurations (both tiers; question heterogeneity τ = 0, 0.5, 1.0, 1.5; tie rates 0.02,
+    0.10, 0.25), 40,000 runs each. The check uses the simulated rate's upper 95% Monte Carlo limit, not the rate
+    itself (`node scripts/freshness-001-oc.mjs --calibrate`).
+  - With κ = 2.5 the worst case is 0.91 of the threshold. κ = 2 fails (1.07).
+  - This calibration holds under the simulation model (§4, §7), not universally.
+- **Multiplicity:** one Holm family of **ten** p-values at family α = 0.05: the eight cells' sign tests and the two
+  calibrated bounded-advantage p-values. The replication cells are in it because they bear on registry claims. Every
+  confirmatory claim this study can make is in this family.
 
 ## 4. Verdicts and what each will be called (fixed before the run)
+
+Each table is read top to bottom; the first row that matches gives the verdict. A verdict is then confirmatory only
+if failed instances cannot change it (§3) and the run is complete (below).
 
 **F `old` vs `placebo`, G `current` vs `placebo`, G `current` vs `stored`:** v2's rules on the Holm p.
 
@@ -126,29 +164,36 @@ These rules are inherited from v2 and reproduced here so they can be audited:
 |---|---|
 | Indeterminate | agreement < 0.60 |
 | Re-elicited answers better | Holm p < 0.05 |
-| No meaningful re-elicitation advantage | the one-sided 95% upper bound of the instance score < **Δ = 0.10** |
+| No meaningful re-elicitation advantage | the bounded-advantage test's Holm-adjusted calibrated p < 0.05 (§3), i.e. the net judged-win score is below **Δ = 0.10** |
 | Inconclusive | anything else |
 
 Why Δ = 0.10: it is half of Utility v2 B-flagship's instance-level effect, (72 − 48) / 120 = 0.20. It is a constant
-fixed now, not taken from this run's own replication.
+fixed now, not taken from this run's own replication. Δ is on the net judged-win score scale (wins minus losses per
+judged instance). It is not a ten-percentage-point bound on every possible measure of benefit.
 
-**Operating characteristics** (`node scripts/freshness-001-oc.mjs`, 20,000 simulated runs per row; instance tie rate
-0.02; question heterogeneity τ on the log-odds; Holm taken at ×8, so "better" rates are lower bounds). Flagship tier:
+**Operating characteristics of the complete F `new` vs `old` decision** (`node scripts/freshness-001-oc.mjs`, 20,000
+simulated runs per row; instance tie rate 0.02; question heterogeneity τ on the log-odds; κ = 2.5). Both of the cell's
+p-values are taken at Holm's most conservative, ×10. So both declaration rates are lower bounds, and the error rates
+upper bounds. Flagship tier:
 
 | true score | τ = 0: better / no-meaningful / inconclusive | τ = 0.5 | τ = 1.0 |
 |---|---|---|---|
-| 0.00 | 0.004 / 0.282 / 0.714 | 0.004 / 0.252 / 0.744 | 0.004 / 0.198 / 0.798 |
-| 0.10 (= Δ) | 0.039 / 0.046 / 0.915 | 0.030 / 0.055 / 0.915 | 0.018 / 0.062 / 0.920 |
-| 0.20 | 0.203 / 0.003 / 0.794 | 0.136 / 0.005 / 0.860 | 0.072 / 0.013 / 0.916 |
-| 0.40 | 0.842 / 0.000 / 0.158 | 0.705 / 0.000 / 0.295 | 0.419 / 0.000 / 0.581 |
+| 0.00 | 0.002 / 0.030 / 0.968 | 0.002 / 0.023 / 0.974 | 0.002 / 0.018 / 0.980 |
+| 0.05 | 0.007 / 0.008 / 0.984 | 0.007 / 0.007 / 0.986 | 0.006 / 0.008 / 0.987 |
+| 0.10 (= Δ) | 0.028 / 0.002 / 0.970 | 0.021 / 0.002 / 0.976 | 0.012 / 0.002 / 0.986 |
+| 0.20 | 0.159 / 0.000 / 0.841 | 0.105 / 0.000 / 0.895 | 0.053 / 0.000 / 0.947 |
+| 0.40 | 0.792 / 0.000 / 0.208 | 0.645 / 0.000 / 0.355 | 0.363 / 0.000 / 0.637 |
 
 The small tier is similar (the script prints both).
 
 **Read this plainly:**
-- With 24 questions, F `new` vs `old` will most likely be **Inconclusive**.
-- It declares "no meaningful advantage" wrongly about 5–6% of the time when the true advantage is exactly Δ.
-- It declares "no meaningful advantage" only 20–28% of the time when re-elicitation truly does nothing.
-- The study's clean result is F `old` vs `placebo`.
+- With 24 questions and proper error control, F `new` vs `old` will almost certainly be **Inconclusive**.
+- It declares "no meaningful advantage" wrongly at most about 0.2–0.3% of the time when the true advantage is
+  exactly Δ.
+- But it declares "no meaningful advantage" only about 2–3% of the time even when re-elicitation truly does nothing.
+- So F `new` vs `old` is, in practice, a well-controlled estimate with little chance of a verdict.
+- The study's clean result is F `old` vs `placebo`. Ruling out a re-elicitation advantage needs many more questions
+  than this study has.
 
 **Registered statements.** The results file writes these from the verdicts. Each says only what its comparison shows:
 
@@ -156,7 +201,8 @@ The small tier is similar (the script prints both).
   alone: same-day elicitation was not needed for the benefit (PhilPapers questions, these consumers)."
 - F `new` vs `old` **better** → "…improved revisions more than the archived set. Resampling, silent provider updates and
   elapsed time are not separated."
-  - **No meaningful advantage** → "Re-eliciting gave no meaningful advantage over the archived answers (bound < 0.10)."
+  - **No meaningful advantage** → "Re-eliciting gave no meaningful advantage over the archived answers: the net
+    judged-win score is below 0.10. This bounds that score only, not every possible measure of benefit."
 - G `current` vs `placebo` **Supported** → "…the Atlas question set does not by itself prevent peer answers from helping."
   - **Refuted** → "…consistent with, but does not establish, a question-set explanation."
 - G `current` vs `stored` **Supported** → "…replacing the stored answers with today's flagships' answers improved
@@ -164,17 +210,21 @@ The small tier is similar (the script prints both).
 
 The registered statements make no claim about which explanation is *the* cause.
 
-**For the project's direction, read together:**
-- If the archive still helps (F) and the current package beats the stored one (G), that is evidence for keeping the
-  record current rather than relaying live. It is evidence, not identification.
+**What this study does not decide (r3).** It compares answer sets under fixed conditions. It does not compare
+operating policies: no live-relay policy, update schedule or operational trade-off is evaluated. So its results can
+inform, but cannot decide, whether the project should relay work live between minds or keep a stored record current.
+No registered statement makes that recommendation.
 
 **Instrument check.** If F `old` vs `placebo` is not Supported on the small tier (November's positive control),
 every estimate is still reported, but no registry claim changes from this run.
 
-**Incomplete run.** If the ceiling halts the run, or any instance is unattempted or unjudged, the run is *incomplete*.
+**Incomplete run.** If the ceiling halts the run (including a halt because a call was billed above its reservation,
+§9), or any instance is unattempted or unjudged, the run is *incomplete*. An instance attempted to its retry limit
+that then failed is not missing: it is a failed instance (§3).
 No verdict is confirmatory; every cell's estimate and would-be verdict is reported, labelled descriptive.
-- Execution order is shuffled, so a halt leaves the missing instances spread across questions, models and arms rather
-  than concentrated.
+- Execution order is shuffled within each stage, so a halt mid-stage is likely to leave the missing instances spread
+  across sub-studies, questions and models rather than concentrated. A halt between stages leaves a whole later stage
+  missing.
 - No question is dropped and nothing is selectively completed.
 - A resumed run continues the same shuffled order in the same run directory, with the ceiling unchanged.
 
@@ -201,32 +251,53 @@ No verdict is confirmatory; every cell's estimate and would-be verdict is report
 3. **G cannot separate today's models from today's prompt or the answers' age.** The standing panel cannot be fully
    rebuilt: Google's page, read 2026-11-13, said `gemini-2.5-flash` would route to a newer model from 2026-12-01.
 4. **One gap (30 days) and one draw per peer per question.**
-5. **24 questions per sub-study.** F `new` vs `old` is underpowered for small differences (§4).
+5. **24 questions per sub-study.** F `new` vs `old` is underpowered, and its "no meaningful advantage" verdict is
+   very unlikely to be reached at all (§4).
+6. **The calibration and the error rates come from a simulation model** (§3, §4): question effects normal on the
+   log-odds, independent instances, judge noise folded into the instance probabilities. Real data could differ.
 
 ## 8. Harness and order of operations
 
 `node scripts/freshness-001.mjs`, in this order:
 1. `--preflight`
 2. `--probe`
-3. `--stage elicit --substudy F`, then `--stage elicit --substudy G`
-4. `--stage consumers --substudy F`, then `--stage consumers --substudy G`
-5. `--stage judges --comparison <id>` for each of `F:old_vs_placebo`, `F:new_vs_old`, `G:current_vs_placebo`,
-   `G:current_vs_stored`
+3. `--stage elicit`: F's `new` and G's `current`, one shuffled order
+4. `--stage consumers`: F and G, one shuffled order
+5. `--stage judges`: all four comparisons, one shuffled order
 6. `--stage similarity`
 7. `--analyse`
 
-- Each stage resumes where it stopped.
+- Each stage resumes where it stopped, in the same seeded order. (The judging order is fixed from a sorted list, so it
+  does not depend on the order in which consumer instances finished.)
+- **Immutable references.** The registration commit fixes every file named here: the harness, its libraries, the
+  operating-characteristics script and the tests. That commit's message lists the sha256 of each.
 - Transcripts go to `analysis/freshness-001/run/` and are pushed after each stage.
 - `--freeze` and `--plan` make no calls.
 
 ## 9. Spend
 
-- **Hard ceiling $30 for everything:** preflight, probe, elicitation, consumers, judges and embeddings.
-  - Every HTTP attempt first reserves its worst case: input at 3 characters per token, plus its whole output cap, plus a
-    reasoning allowance where the provider does not count reasoning in the cap.
-  - Retries and concurrent calls each reserve their own.
-  - No attempt starts whose reservation would take spent + in-flight past $30. Total spend cannot exceed $30.
-  - The risk is not overspend but an incomplete run (§4).
+- **Ceiling $30 for everything:** preflight, probe, elicitation, consumers, judges and embeddings.
+- **Reservations (r3).** Every HTTP attempt first reserves its worst case:
+  - **Input:** the UTF-8 byte length of the whole JSON request body, plus 512 tokens. Every tokenizer these providers
+    use spends at least one byte of text per token, and the body holds every byte of the prompt. So this bounds the
+    prompt, and the 512 covers role and template tokens. (r2 used 3 characters per token, which is not a bound.)
+  - **Output:** the request's own cap. Anthropic, OpenAI and Google document that the cap includes reasoning. For xAI,
+    and for DeepSeek with thinking on, it is not documented, so a fixed reasoning allowance is added (4,000 or 8,000
+    tokens).
+  - **Other charges:** none. No tools, search, images, files or caching are requested.
+  - Retries and concurrent calls each reserve their own. No attempt starts whose reservation would take spent +
+    in-flight past $30. A call with an unknown outcome (timeout, dropped connection) is charged its full reservation.
+- **What is guaranteed, and what is not.**
+  - The ceiling is hard for Anthropic, OpenAI and Google calls, because their caps are enforced limits that include
+    reasoning.
+  - For xAI and DeepSeek, the reasoning allowance is an estimate, not a provider-enforced limit. In Utility v2, no call
+    from either provider (786 calls) was billed above its own cap, but that is evidence, not a guarantee.
+  - Every call's billed usage is checked against its reservation. **A call billed above its reservation halts the run
+    at once,** before any further call starts, and is reported. The run is then incomplete (§4).
+  - So total spend can exceed $30 only through a single in-flight xAI or DeepSeek call exceeding its allowance (or,
+    with concurrency, at most the calls already in flight). That excess is reported.
+  - The shared 30-day ledger keeps a margin above the $30 reservation.
+- The practical risk is not overspend but an incomplete run (§4).
 - **Expected cost: $19.24** (F $9.86, G $9.38). This is projected from v2's recorded per-call costs, repriced at the
   study day's prices (`--plan`). It is an expectation, not a bound.
 - **Probe gate:** a ≈$0.50 probe runs first. The run proceeds only if the probe projects a total ≤ **$25**, which leaves
@@ -237,29 +308,45 @@ No verdict is confirmatory; every cell's estimate and would-be verdict is report
 ## 10. Design review history
 
 The Open Work problem requires two reviewers from families other than the proposer's (Claude) to accept the design
-before it runs. Each review below is recorded verbatim in `docs/freshness-001/reviews/`, with the exact request
-(`REQUEST.md`).
+before it runs. Every request and reply is recorded verbatim in `docs/freshness-001/reviews/`.
 
-**Review 1: OpenAI `gpt-6.1-sol`, 2026-12-02, on draft r1. Verdict: ACCEPT WITH REQUIRED CHANGES.** Every required
-change was adopted in r2:
+**How reviewers are named.** Each review was requested through the provider's API under a model id, and the provider
+returned the id that answered. Both ids are recorded in each `.json` file. Each reply also names itself in its verdict
+block, and those self-descriptions do not match the API ids. Both are kept, and neither is corrected:
 
-| Required change | r2 |
+| Review | Requested and returned by the API | The reply's own verdict block says |
+|---|---|---|
+| OpenAI, round 1 and round 2 | `gpt-6.1-sol` | "ChatGPT (OpenAI; exact model/version identifier not exposed in this interface)" |
+| Google, round 2 | `gemini-4-carbon` | "gemini-3.1-pro-preview (Google)" |
+
+Below, reviewers are named by the API id, which is what the request was sent to.
+
+**Review 1: OpenAI `gpt-6.1-sol`, 2026-12-02, on draft r1. Verdict: ACCEPT WITH REQUIRED CHANGES (7).** Draft r2 responded
+to each. Review 1's own re-check of r2 (2026-12-03, `RECHECK-r2.md` → `gpt-6.1-sol.r2.md`) found three **met** (1, 3, 4) and
+four **partly met** (2, 5, 6, 7). It returned ACCEPT WITH REQUIRED CHANGES (6), which r3 responds to:
+
+| Re-check's required change (2026-12-03) | r3 |
 |---|---|
-| Restrict F to a nominal-id answer-replacement estimand; do not claim same-id checks fix the model generation | §1, §2 identity check, §7.1 |
-| Replace "Freshness ruled out" with an uncertainty-based bound, or remove it | §4: one-sided 95% bound against a fixed Δ = 0.10; error rates computed by `freshness-001-oc.mjs` |
-| Report the primary F contrast whatever the replication shows | §4: "Not testable" removed |
-| Add a direct blinded `current` vs `stored` comparison for G | §2: it replaces the draft's `stored` vs `placebo`, which v2 already measured; the cost is unchanged |
-| Rewrite the interpretation table so it does not attribute results to one cause | §4 registered statements |
-| Specify execution randomization, the shared baseline, separate calls, aggregation and tie rules, judge assignment, the out-of-panel check | §2 Execution, §2 judge order, §3, §4 instrument check (no out-of-panel rating in this study) |
-| Error control for replication claims; budget-exhaustion and missing-data rules | §3: one Holm family of 8; §4 incomplete run; §9 probe gate |
+| Error control covering both superiority and bounded-advantage claims, both tiers; calibrate or replace the approximate bound | §3: the bounded-advantage claim is a test of H0 score ≥ Δ, calibrated by simulation (κ = 2.5), in one Holm family of ten with the eight sign tests; §4 operating characteristics of the complete decision |
+| Remove or narrow the recommendation for current records over live relaying | §4 "What this study does not decide": removed; no registered statement recommends a policy |
+| Reconcile §2 and §8 with an explicit randomized schedule across arms, sub-studies and comparisons; qualify the guarantees about drift | §2 Execution: blocked by stage (by necessity), interleaved within each stage across sub-studies and all four comparisons; "cannot" replaced by "makes it unlikely"; harness `--stage elicit|consumers|judges` now run both sub-studies / all comparisons in one seeded order |
+| Specify how failed instances affect scores, means, agreement and completeness, including fewer than two parsed judges; no implicit outcome-dependent exclusion | §3 failed instances: excluded as observed, then imputed both ways; a verdict is confirmatory only if all three agree; §3 agreement; §4 incomplete run |
+| A defensible upper bound instead of 3 characters per token; enforced output and reasoning limits and all charges before claiming a hard $30 | §9: input bounded by bytes; the claim narrowed to what is enforced (hard for Anthropic, OpenAI, Google; an estimate for xAI and DeepSeek reasoning); any call billed above its reservation halts the run |
+| Correct Review 1's attribution; do not claim every change was adopted | this section |
 
-Also adopted from its suggestions: §7.2 (the archived cohort's selection), and the distinction between "archived answers
-still help" and "no meaningful advantage of re-elicitation" (§1, §4).
+Also adopted from its suggestions: Δ described as a bound on the net judged-win score only (§4), and immutable
+references to the code (§8).
 
-**Review 2: Google `gemini-4-carbon`. Attempt 1 (2026-12-02, on r1) returned no text:** it used its whole 10,000-token
-output allowance on thinking. That is recorded as `gemini-4-carbon.attempt1.json`. Review 2 will be requested on r2.
+**Review 2: Google `gemini-4-carbon`.**
+- Attempt 1 (2026-12-02, on r1) returned no text: it used its whole 10,000-token output allowance on thinking. That is
+  recorded as `gemini-4-carbon.attempt1.json`.
+- Round 2 (2026-12-03, `REQUEST-r2.md`, on r2): **ACCEPT**, no required changes. Its two suggestions are adopted in r3:
+  the model ids listed in §2, and the verdict tables read top to bottom, with failed instances specified (§3, §4). Its
+  other observations, on ties, all-tied questions and the lab matching of consumers and peers, are answered by §3's
+  zero-spread floor, the failed-instance rule and §2's lists.
 
-**Before registration:** Review 2 on r2, and a check by Review 1's model that its required changes are met.
+**Before registration:** a re-check of r3 by both reviewers. Review 2 accepted r2, and r3 changes the design it accepted
+(the family of ten, interleaving, failed-instance and spend rules). So both are asked whether r3 is acceptable.
 
 ## Deviations
 

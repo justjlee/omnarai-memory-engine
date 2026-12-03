@@ -5,7 +5,9 @@
 // What we pin: the instrument IS Utility v2's (same objects, not copies); the old arm is v2's 13 Nov answers
 // byte-for-byte; each arm shows the peers it should; the judges' X/Y order is seeded and the first/second mapping
 // is right in BOTH orders; the registered verdict rules (registration §4), including "ruled out" and "not
-// testable"; the reading table; the identity check; the study-day gate; and THE $30 HALT.
+// testable"; the reading table; the identity check; the study-day gate; and THE $30 HALT. r3 adds: the Holm family of
+// ten with the calibrated bounded-advantage test; failed instances imputed both ways; interleaved stages; the byte
+// bound on input and the halt on any call billed above its reservation.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -34,8 +36,9 @@ test("comparisons and the single Holm family are the registered ones (after the 
   assert.deepEqual(core.COMPARISONS.map((c) => `${c.id}:${c.first}>${c.second}`), [
     "F:old_vs_placebo:old>placebo", "F:new_vs_old:new>old", "G:current_vs_placebo:current>placebo", "G:current_vs_stored:current>stored",
   ]);
-  assert.equal(core.FAMILY.length, 8);
-  assert.equal(core.DELTA, 0.1); assert.equal(core.PROBE_GO_USD, 25);
+  assert.equal(core.FAMILY.length, 8); assert.equal(core.FAMILY_SIZE, 10);
+  assert.equal(core.DELTA, 0.1); assert.equal(core.PROBE_GO_USD, 25); assert.equal(core.KAPPA, 2.5);
+  assert.ok(Math.abs(core.tCdf(1.7139, 23) - 0.95) < 1e-4 && Math.abs(core.tCdf(-2.0687, 23) - 0.025) < 1e-4 && core.tCdf(0, 7) === 0.5);
   assert.ok(Math.abs(core.tQuantile95(23) - 1.7139) < 0.002 && Math.abs(core.tQuantile95(10) - 1.8125) < 0.002);
 });
 test("prices: Gemini 4 at its December price on the study day; others as v2", () => {
@@ -115,10 +118,19 @@ const full = (over = {}) => ({
   "G:current_vs_stored|flagship": { firstQs: 20, secondQs: 2 }, "G:current_vs_stored|small": { firstQs: 19, secondQs: 3 }, ...over,
 });
 const cell = (r, k) => r.cells.find((x) => x.cell === k);
-test("one Holm family of eight; every cell carries a Holm p", () => {
+test("one Holm family of ten: eight sign tests plus the two bounded-advantage tests", () => {
   const r = core.analyse(synth(full()));
   assert.equal(r.cells.length, 8);
   for (const c of r.cells) assert.ok(c.p_holm >= c.p_one_sided && c.p_holm <= 1);
+  for (const c of r.cells) {
+    if (c.comparison === "F:new_vs_old") assert.ok(c.p_bound_holm >= c.p_bound && c.p_bound >= Math.min(1, core.KAPPA * c.p_bound_raw) - 1e-12);
+    else assert.equal(c.p_bound_holm, null);
+  }
+  // The family really is ten: with every p equal, Holm multiplies the smallest by 10.
+  const cells = core.verdictCells(synth(full({ "F:new_vs_old|flagship": { firstQs: 8, secondQs: 8 } })));
+  const all = [...cells.map((c) => c.p_one_sided), ...cells.filter((c) => c.comparison === "F:new_vs_old").map((c) => c.p_bound)];
+  assert.equal(all.length, 10);
+  assert.deepEqual([...cells.map((c) => c.p_holm), ...cells.filter((c) => c.comparison === "F:new_vs_old").map((c) => c.p_bound_holm)], core.holm(all));
 });
 test("archive still helps → the narrow 'not needed' statement; a tie between new and old is NOT a no-advantage verdict", () => {
   const r = core.analyse(synth(full()));
@@ -135,7 +147,29 @@ test("a tight bound below DELTA gives 'No meaningful re-elicitation advantage'",
   const r = core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 0, secondQs: 0 } })));
   const nvo = cell(r, "F:new_vs_old|flagship");
   assert.equal(nvo.score_upper_95, 0);
+  assert.ok(nvo.p_bound_holm < 0.05, "a zero spread is floored, but this still clears the bound");
   assert.equal(nvo.verdict, "No meaningful re-elicitation advantage");
+  assert.match(core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 0, secondQs: 0 } }))).statements.flagship[1], /net judged-win score.*not every possible measure/);
+  // With the spread floored, a single discrete value cannot give p = 0.
+  assert.ok(core.boundTest(new Array(24).fill(0), 5).p_raw > 0);
+});
+test("failed instances can never decide a verdict: imputed both ways, it must not change", () => {
+  // G current vs placebo, flagship: 18 questions to 3. Fail every instance of 12 questions the first arm won.
+  const base = synth(full());
+  const failedQs = new Set(Array.from({ length: 12 }, (_, i) => `Q${i}`));
+  const inst = base.map((x) => (x.comparison === "G:current_vs_placebo" && x.tier === "flagship" && failedQs.has(x.qid) ? { comparison: x.comparison, qid: x.qid, model_id: x.model_id, tier: x.tier, status: "failed", failed_arm: "judging" } : x));
+  const r = core.analyse(inst);
+  const c = cell(r, "G:current_vs_placebo|flagship");
+  assert.equal(c.failed, 60);
+  assert.equal(c.verdict_if_failed_first, "Supported");
+  assert.notEqual(c.verdict_if_failed_second, "Supported");
+  assert.equal(c.verdict, "Not confirmatory (failed instances could change it)");
+  assert.ok(c.verdict_observed);
+  assert.match(r.statements.flagship[2], /Not confirmatory/);
+  // One failed instance that cannot matter leaves every verdict as it was.
+  const one = base.map((x, i) => (i === 0 ? { ...x, status: "failed", failed_arm: "judging" } : x));
+  const r1 = core.analyse(one), r0 = core.analyse(base);
+  assert.deepEqual(r1.cells.map((c) => c.verdict), r0.cells.map((c) => c.verdict));
 });
 test("new clearly beats old → 'Re-elicited answers better', worded without attributing it to time", () => {
   const r = core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 21, secondQs: 1 } })));
@@ -212,11 +246,15 @@ async function runSmall(dir, transport, nQ = 2) {
   const Q = loadQuestions(ROOT);
   const runner = createRunner({ runDir: dir, keys: KEYS, transport, backoffMs: 0, now: STUDY_NOW });
   const B = Q.B.slice(0, nQ), A = Q.A.slice(0, nQ), OLD = oldMap(Q);
-  const em = { F: runner.elicitedMap(await runner.elicit(B, runner.F("elicitation-F-new.jsonl"))), G: runner.elicitedMap(await runner.elicit(A, runner.F("elicitation-G-current.jsonl"))) };
-  await runner.consumers("F", B, { old: (q, lab) => core.peersOld(OLD[q.id], lab), new: (q, lab) => core.peersForB(em.F[q.id], lab) }, runner.F("consumers-F.jsonl"));
-  await runner.consumers("G", A, { stored: (q, lab) => core.peersForA(q, lab), current: (q, lab) => core.peersForB(em.G[q.id], lab) }, runner.F("consumers-G.jsonl"));
+  // The registered run's own path (registration §8, r3): each stage interleaves both sub-studies / all comparisons.
+  const [eF, eG] = await runner.elicitAll([{ questions: B, file: runner.F("elicitation-F-new.jsonl") }, { questions: A, file: runner.F("elicitation-G-current.jsonl") }]);
+  const em = { F: runner.elicitedMap(eF), G: runner.elicitedMap(eG) };
+  await runner.consumersAll([
+    { substudy: "F", questions: B, peersFor: { old: (q, lab) => core.peersOld(OLD[q.id], lab), new: (q, lab) => core.peersForB(em.F[q.id], lab) }, file: runner.F("consumers-F.jsonl") },
+    { substudy: "G", questions: A, peersFor: { stored: (q, lab) => core.peersForA(q, lab), current: (q, lab) => core.peersForB(em.G[q.id], lab) }, file: runner.F("consumers-G.jsonl") },
+  ]);
   const qText = Object.fromEntries([...Q.A, ...Q.B].map((q) => [q.id, q.question]));
-  for (const c of core.COMPARISONS) await runner.judges(c.id, readJsonl(runner.F(`consumers-${c.substudy}.jsonl`)), (qid) => qText[qid], runner.F(judgesFile(c.id)));
+  await runner.judgesAll(core.COMPARISONS.map((c) => ({ comparisonId: c.id, instances: readJsonl(runner.F(`consumers-${c.substudy}.jsonl`)), questionText: (qid) => qText[qid], file: runner.F(judgesFile(c.id)) })));
   return runner;
 }
 test("each arm shows the right peers, and judging maps first/second correctly in BOTH X/Y orders", async () => {
@@ -252,6 +290,39 @@ test("a finished (fake) run analyses end to end and resumes without new calls", 
   const before = t.count();
   await runSmall(dir, t);
   assert.equal(t.count(), before, "every stage resumes: nothing is asked twice");
+});
+test("within each stage the sub-studies and comparisons are interleaved, not run one after the other", async () => {
+  const seq = [];
+  const Q = loadQuestions(ROOT);
+  const B = new Set(Q.B.map((q) => q.question)), A = new Set(Q.A.map((q) => q.question));
+  const t = fakeTransport({ onCall: ({ body }) => {
+    const system = body.system ?? body.messages?.[0]?.content ?? body.systemInstruction?.parts?.[0]?.text ?? "";
+    const user = body.messages?.at(-1)?.content ?? body.contents?.[0]?.parts?.[0]?.text ?? "";
+    if (system === core.MEMBER_SYSTEM) seq.push({ stage: "elicit", set: B.has(user) ? "F" : A.has(user) ? "G" : "?" });
+    if (system === core.ANSWER_SYS) seq.push({ stage: "consumer", set: [...B].some((q) => user.includes(q)) ? "F" : "G" });
+  } });
+  await runSmall(tmp(), t, 3);
+  for (const stage of ["elicit", "consumer"]) {
+    const sets = seq.filter((x) => x.stage === stage).map((x) => x.set);
+    assert.ok(!sets.includes("?"));
+    const switches = sets.slice(1).filter((s, i) => s !== sets[i]).length;
+    assert.ok(switches >= 3, `${stage}: the order switches between F and G ${switches} times`);
+  }
+});
+test("spend: input bounded by bytes, and a call billed above its reservation halts the run", async () => {
+  const body = { messages: [{ role: "user", content: "é漢😀".repeat(100) }] };
+  assert.ok(core.inputTokenBound(body) >= Buffer.byteLength(body.messages[0].content, "utf8"));
+  assert.ok(core.inputTokenBound(body) > Math.ceil(JSON.stringify(body).length / 3), "the byte bound is stricter than v2's 3 characters per token");
+  const dir = tmp();
+  const runner = createRunner({ runDir: dir, keys: KEYS, transport: fakeTransport({ usageOut: 50000 }), backoffMs: 0, now: STUDY_NOW });
+  await runner.callModel(core.CONSUMERS[0], { system: "s", user: "u", cap: 100 });
+  assert.equal(runner.guard.halted, true);
+  assert.equal(runner.guard.overruns.length, 1);
+  await assert.rejects(runner.callModel(core.CONSUMERS[0], { system: "s", user: "u", cap: 100 }), core.HaltError);
+  runner.saveSpend();
+  const again = createRunner({ runDir: dir, keys: KEYS, transport: fakeTransport(), backoffMs: 0, now: STUDY_NOW });
+  assert.equal(again.guard.overruns.length, 1, "the overrun is kept in spend.json");
+  await assert.rejects(again.callModel(core.CONSUMERS[0], { system: "s", user: "u", cap: 100 }), core.HaltError);
 });
 test("no paid call starts before the study day", async () => {
   const runner = createRunner({ runDir: tmp(), keys: KEYS, transport: fakeTransport(), backoffMs: 0, now: () => new Date("2026-12-12T23:59:00Z") });

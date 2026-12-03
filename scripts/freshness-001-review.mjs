@@ -6,7 +6,8 @@
 //
 // Round r1 (sent 2026-12-02): REQUEST-r1.md to both reviewers (GPT answered; Gemini spent its whole cap thinking).
 // Round r2: REQUEST-r2.md (the full review, on draft r2) to Gemini, with lower thinking and a larger cap; RECHECK-r2.md
-// (did r2 meet the required changes?) to GPT. Each request is sent verbatim, once; each reply is written verbatim to
+// (did r2 meet the required changes?) to GPT. Round r3 (draft r3): GPT re-checks its six re-check changes
+// (RECHECK-r3-gpt.md); Gemini, which accepted r2, is asked whether r3 is still acceptable (RECHECK-r3-gemini.md). Each request is sent verbatim, once; each reply is written verbatim to
 // docs/freshness-001/reviews/<model>.<round>.{json,md}. No retry: a truncated or failed reply is recorded as such. Output caps
 // bound reasoning too for both providers (OpenAI counts reasoning in max_completion_tokens; Gemini counts thoughts in
 // maxOutputTokens), so the worst case is fixed: reserved on the shared 30-day ledger before any call.
@@ -30,14 +31,15 @@ const gemBody = (cap, level) => (text) => ({ contents: [{ role: "user", parts: [
 export const ROUNDS = {
   r1: [{ ...GPT, cap: 10000, file: "REQUEST-r1.md", body: gptBody(10000) }, { ...GEM, cap: 10000, file: "REQUEST-r1.md", body: gemBody(10000, "MEDIUM") }],
   r2: [{ ...GEM, cap: 16000, file: "REQUEST-r2.md", body: gemBody(16000, "LOW") }, { ...GPT, cap: 10000, file: "RECHECK-r2.md", body: gptBody(10000) }],
+  r3: [{ ...GEM, cap: 16000, file: "RECHECK-r3-gemini.md", body: gemBody(16000, "LOW") }, { ...GPT, cap: 10000, file: "RECHECK-r3-gpt.md", body: gptBody(10000) }],
 };
 const round = val("--round") || "r2";
 const REVIEWERS = ROUNDS[round];
 if (!REVIEWERS) { console.error(`--round must be one of ${Object.keys(ROUNDS).join(", ")}`); process.exit(2); }
 for (const rv of REVIEWERS) rv.text = fs.readFileSync(path.join(DIR, rv.file), "utf8");
 for (const rv of REVIEWERS) if (fs.existsSync(path.join(DIR, `${rv.model_id}.${round}.json`))) { console.error(`${rv.model_id}.${round}.json exists: a round is sent once.`); process.exit(1); }
-const worst = REVIEWERS.reduce((s, r) => s + costUsd(r.model_id, Math.ceil(r.text.length / 3), r.cap), 0);
-if (!argv.includes("--yes") || !val("--env-file")) { console.log(`worst case $${worst.toFixed(4)} (input at 3 chars/token, every output token used). Needs --yes --env-file <f>.`); process.exit(0); }
+const worst = REVIEWERS.reduce((s, r) => s + costUsd(r.model_id, Buffer.byteLength(r.text, "utf8") + 512, r.cap), 0);
+if (!argv.includes("--yes") || !val("--env-file")) { console.log(`worst case $${worst.toFixed(4)} (input bounded by bytes, every output token used). Needs --yes --env-file <f>.`); process.exit(0); }
 const K = {};
 for (const line of fs.readFileSync(val("--env-file"), "utf8").split("\n")) { const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/); if (m) K[m[1]] = envValue(m[2]); }
 const reserve = +(Math.ceil(worst * 100) / 100).toFixed(2);

@@ -28,7 +28,7 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
   const isoDate = () => now().toISOString().slice(0, 10);
   const spendFile = F("spend.json");
   const prior = fs.existsSync(spendFile) ? JSON.parse(fs.readFileSync(spendFile, "utf8")) : null;
-  const guard = new SpendGuard({ spentUsd: prior?.spent_usd || 0, byModel: prior?.by_model || {}, calls: prior?.calls || 0, noUsage: prior?.no_usage || 0, isoDate: isoDate() });
+  const guard = new SpendGuard({ spentUsd: prior?.spent_usd || 0, byModel: prior?.by_model || {}, calls: prior?.calls || 0, noUsage: prior?.no_usage || 0, overruns: prior?.overruns || [], isoDate: isoDate() });
   if (prior?.halted) guard.halted = true;
   const limiters = {};
   const limiterFor = (p) => (limiters[p] ||= makeLimiter(perProviderConcurrency));
@@ -80,13 +80,27 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
   async function elicit(questions, file) {
     const done = new Set(readJsonl(file).map((r) => `${r.qid}|${r.model_id}`));
     const tasks = [];
-    // Execution order is seeded and shuffled, so service drift or an outage cannot line up with a question or a model.
+    // Execution order is seeded and shuffled, which makes it unlikely that service drift or an outage lines up with a
+    // question or a model (used by the probe; the registered run uses elicitAll).
     for (const [q, p] of seededShuffle(questions.flatMap((q) => B_PEERS.map((p) => [q, p])), SEED, `order|elicit|${path.basename(file)}`)) {
       if (done.has(`${q.id}|${p.model_id}`)) continue;
       tasks.push(async () => { const row = await elicitOne(q, p); fs.appendFileSync(file, JSON.stringify(row) + "\n"); log(`elicit ${path.basename(file)} ${q.id} ${p.model_id}${row.absent ? " ABSENT" : row.truncated ? " (truncated)" : ""}`); });
     }
     await runAll(tasks);
     return readJsonl(file);
+  }
+  // r3: the registered run interleaves the sub-studies within each stage (registration §2 "Execution"): one seeded
+  // order over every (set, question, peer). sets: [{ questions, file }].
+  async function elicitAll(sets) {
+    const done = new Map(sets.map((s) => [s.file, new Set(readJsonl(s.file).map((r) => `${r.qid}|${r.model_id}`))]));
+    const all = sets.flatMap((s) => s.questions.flatMap((q) => B_PEERS.map((p) => ({ s, q, p }))));
+    const tasks = [];
+    for (const { s, q, p } of seededShuffle(all, SEED, "order|elicit|all")) {
+      if (done.get(s.file).has(`${q.id}|${p.model_id}`)) continue;
+      tasks.push(async () => { const row = await elicitOne(q, p); fs.appendFileSync(s.file, JSON.stringify(row) + "\n"); log(`elicit ${path.basename(s.file)} ${q.id} ${p.model_id}${row.absent ? " ABSENT" : row.truncated ? " (truncated)" : ""}`); });
+    }
+    await runAll(tasks);
+    return sets.map((s) => readJsonl(s.file));
   }
   const elicitedMap = (rows) => rows.reduce((m, r) => (((m[r.qid] ||= {})[r.model_id] = r), m), {});
 
@@ -124,6 +138,19 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
     return readJsonl(file);
   }
 
+  // r3: both sub-studies' instances in one seeded order. jobs: [{ substudy, questions, peersFor, file }].
+  async function consumersAll(jobs) {
+    const done = new Map(jobs.map((j) => [j.file, new Set(readJsonl(j.file).map((r) => `${r.qid}|${r.model_id}`))]));
+    const all = jobs.flatMap((j) => j.questions.flatMap((q) => CONSUMERS.map((c) => ({ j, q, c }))));
+    const tasks = [];
+    for (const { j, q, c } of seededShuffle(all, SEED, "order|consumers|all")) {
+      if (done.get(j.file).has(`${q.id}|${c.model_id}`)) continue;
+      tasks.push(async () => { const row = await consumerInstance(j.substudy, q, c, j.peersFor); fs.appendFileSync(j.file, JSON.stringify(row) + "\n"); log(`${j.substudy} ${q.id} ${c.model_id} ${row.status}${row.failed_arm ? ` (${row.failed_arm})` : ""}`); });
+    }
+    await runAll(tasks);
+    return jobs.map((j) => readJsonl(j.file));
+  }
+
   // ── judging, per registered comparison ─────────────────────────────────────────
   async function judgeInstance(comparison, inst, question) {
     const isX = firstIsX(comparison.id, inst.qid, inst.model_id);
@@ -152,13 +179,29 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
     const comparison = COMPARISONS.find((c) => c.id === comparisonId);
     if (!comparison) throw new Error(`unknown comparison ${comparisonId}`);
     const done = new Set(readJsonl(file).map((r) => `${r.qid}|${r.model_id}`));
-    const order = seededShuffle(instances.filter((x) => x.status === "ok"), SEED, `order|judges|${comparisonId}`);
+    const byKey = (x, y) => (`${x.qid}|${x.model_id}` < `${y.qid}|${y.model_id}` ? -1 : 1);
+    const order = seededShuffle(instances.filter((x) => x.status === "ok").sort(byKey), SEED, `order|judges|${comparisonId}`);
     const tasks = order.filter((x) => !done.has(`${x.qid}|${x.model_id}`)).map((inst) => async () => {
       const row = await judgeInstance(comparison, inst, questionText(inst.qid)); fs.appendFileSync(file, JSON.stringify(row) + "\n");
       log(`judge ${comparison.id} ${inst.qid} ${inst.model_id} → ${row.verdict || row.status}`);
     });
     await runAll(tasks);
     return readJsonl(file);
+  }
+
+  // r3: all four comparisons' judging in one seeded order. jobs: [{ comparisonId, instances, questionText, file }].
+  async function judgesAll(jobs) {
+    const done = new Map(jobs.map((j) => [j.file, new Set(readJsonl(j.file).map((r) => `${r.qid}|${r.model_id}`))]));
+    const all = jobs.flatMap((j) => { const comparison = COMPARISONS.find((c) => c.id === j.comparisonId); if (!comparison) throw new Error(`unknown comparison ${j.comparisonId}`); return j.instances.filter((x) => x.status === "ok").map((inst) => ({ j, comparison, inst, key: `${comparison.id}|${inst.qid}|${inst.model_id}` })); });
+    // The consumers file is in completion order, which varies; sort first so the seeded order is the same on every resume.
+    all.sort((x, y) => (x.key < y.key ? -1 : x.key > y.key ? 1 : 0));
+    const tasks = [];
+    for (const { j, comparison, inst } of seededShuffle(all, SEED, "order|judges|all")) {
+      if (done.get(j.file).has(`${inst.qid}|${inst.model_id}`)) continue;
+      tasks.push(async () => { const row = await judgeInstance(comparison, inst, j.questionText(inst.qid)); fs.appendFileSync(j.file, JSON.stringify(row) + "\n"); log(`judge ${comparison.id} ${inst.qid} ${inst.model_id} → ${row.verdict || row.status}`); });
+    }
+    await runAll(tasks);
+    return jobs.map((j) => readJsonl(j.file));
   }
 
   // ── preflight: model lists + one tiny call per call shape + the identity check ──────────
@@ -227,7 +270,7 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
     return out;
   }
 
-  return { guard, callModel, elicit, elicitedMap, consumers, judges, preflight, probe, saveSpend, F, readJsonl };
+  return { guard, callModel, elicit, elicitAll, elicitedMap, consumers, consumersAll, judges, judgesAll, preflight, probe, saveSpend, F, readJsonl };
 }
 
 // ── analysis over the run's transcripts ─────────────────────────────────────────

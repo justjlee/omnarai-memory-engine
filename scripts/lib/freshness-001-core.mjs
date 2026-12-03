@@ -18,7 +18,14 @@ export const ALPHA = v2.ALPHA;
 export const AGREEMENT_GATE = v2.AGREEMENT_GATE;
 export const DELTA = 0.10;                                 // a meaningful re-elicitation advantage, instance-score scale (§4):
                                                            // half of Utility v2 B-flagship's instance effect, (72−48)/120 = 0.20
-export const BOUND_LEVEL = 0.95;                           // one-sided upper bound for the "no meaningful advantage" verdict
+export const BOUND_LEVEL = 0.95;                           // the reported (descriptive) one-sided upper bound on the score
+// r3 (re-check, GPT-6.1 Sol, 2026-12-03): the "no meaningful advantage" claim is a test of H0: score ≥ DELTA whose
+// p-value joins the superiority p-values in ONE Holm family of ten, and the t p-value is calibrated by simulation:
+// p_cal = min(1, KAPPA × p_t), with KAPPA the smallest value on a fixed grid that keeps P(p_cal ≤ a) ≤ a at the
+// boundary (score = DELTA) for every Holm threshold a = 0.05/10 … 0.05, over every simulated configuration, with the
+// simulated rate's upper 95% Monte Carlo limit (scripts/freshness-001-oc.mjs --calibrate). Fixed here before registration; a test pins it.
+export const KAPPA = 2.5;
+export const FAMILY_SIZE = 10;                             // 8 superiority cells + 2 bounded-advantage cells (F:new_vs_old × tier)
 export const PROBE_GO_USD = 25;                            // the probe says GO only if the projected total is ≤ $25, so a
                                                            // halt (and an incomplete, non-confirmatory run) stays unlikely
 export const STUDY_DAY = "2026-12-13";                     // earliest day the run may start (UTC); the old answers are 2026-11-13
@@ -41,7 +48,8 @@ export const SUBSTUDIES = {
   G: { questions: "A", treatments: ["stored", "current"] },
 };
 // Each comparison: [first arm, second arm]. The one-sided test asks whether the FIRST arm's revisions win.
-// All four are confirmatory and share ONE Holm family across the eight (comparison, tier) cells (required change 7).
+// All four are confirmatory. The eight (comparison, tier) cells share ONE Holm family (required change 7), which r3
+// widens to ten with the two bounded-advantage tests on F:new_vs_old (FAMILY_SIZE).
 // G:current_vs_stored replaces the draft's stored-vs-placebo replication: the direct, blinded package comparison
 // (required change 4); stored-vs-placebo was already measured on 2026-11-13.
 export const COMPARISONS = [
@@ -66,15 +74,27 @@ export const costUsd = (modelId, inTok, outTok, isoDate) => {
   const [pi, po] = priceOf(modelId, isoDate);
   return ((Number(inTok) || 0) * pi + (Number(outTok) || 0) * po) / 1e6;
 };
+// Worst case for one HTTP attempt (r3, replacing v2's 3-characters-per-token estimate):
+// - input: the UTF-8 BYTE length of the whole JSON request body, plus INPUT_OVERHEAD_TOKENS. Every tokenizer these
+//   providers use (byte-level BPE; SentencePiece with byte fallback) spends at least one byte of text per token, and
+//   the JSON body contains every byte of the prompt text (escaping only adds bytes), so this bounds the prompt;
+//   the overhead covers role and template tokens;
+// - output: the request's own cap, plus v2's reasoning allowance where a provider does not document that reasoning is
+//   counted inside the cap (xAI; DeepSeek with thinking on). For Anthropic, OpenAI and Google the cap is documented to
+//   include reasoning. For xAI and DeepSeek the allowance is an ESTIMATE, not a provider-enforced limit (registration §9);
+//   in Utility v2 none of their 786 calls was billed above its own cap.
+// No tools, search, images, files or caching are requested, so token charges are the only charges.
+export const INPUT_OVERHEAD_TOKENS = 512;
+export const inputTokenBound = (body) => Buffer.byteLength(JSON.stringify(body), "utf8") + INPUT_OVERHEAD_TOKENS;
 export function worstCaseUsd(member, request, isoDate) {
-  const chars = JSON.stringify(request.body).length;
   const b = request.body;
   const cap = b.max_tokens ?? b.max_completion_tokens ?? b.generationConfig?.maxOutputTokens ?? 4096;
-  return costUsd(member.model_id, Math.ceil(chars / 3), cap + reasoningAllowance(member.provider, b), isoDate);
+  return costUsd(member.model_id, inputTokenBound(b), cap + reasoningAllowance(member.provider, b), isoDate);
 }
-// v2's SpendGuard, billing at this study's prices.
+// v2's SpendGuard, billing at this study's prices. r3: a call billed above its own reservation halts the run at once
+// (no further call starts) and is recorded in `overruns`, so the ceiling's one assumption is checked on every call.
 export class SpendGuard extends v2.SpendGuard {
-  constructor(opts = {}) { super({ ceilingUsd: CEILING_USD, ...opts }); }
+  constructor(opts = {}) { super({ ceilingUsd: CEILING_USD, ...opts }); this.overruns = structuredClone(opts.overruns || []); }
   settle(reserved, modelId, usage, { outcome = "ok" } = {}) {
     this.reservedUsd = Math.max(0, this.reservedUsd - reserved);
     let usd;
@@ -85,8 +105,10 @@ export class SpendGuard extends v2.SpendGuard {
     m.calls++; m.in += usage?.in || 0; m.out += usage?.out || 0; m.usd += usd;
     this.calls++;
     this.spentUsd += usd;
+    if (usd > reserved + 1e-12) { this.overruns.push({ model_id: modelId, reserved_usd: +reserved.toFixed(6), billed_usd: +usd.toFixed(6), usage }); this.halted = true; }
     return usd;
   }
+  snapshot() { return { ...super.snapshot(), overruns: this.overruns }; }
 }
 
 // ── the old answers (13 Nov), frozen with a hash per answer ───────────────────────
@@ -135,6 +157,49 @@ export function tQuantile95(df) {
   const z = 1.6448536269514722;
   return z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df * df) + (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * df ** 3);
 }
+// Student t CDF (regularized incomplete beta, Lentz continued fraction), for the bounded-advantage test.
+function lgamma(x) {
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5;
+  for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+function betacf(a, b, x) {
+  const TINY = 1e-300; let c = 1, d = 1 - (a + b) * x / (a + 1); if (Math.abs(d) < TINY) d = TINY; d = 1 / d; let h = d;
+  for (let m = 1; m <= 300; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY; c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));
+    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY; c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY; d = 1 / d;
+    const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-14) break;
+  }
+  return h;
+}
+function ibeta(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+}
+export function tCdf(t, df) {
+  if (t === -Infinity) return 0; if (t === Infinity) return 1;
+  const tail = 0.5 * ibeta(df / (df + t * t), df / 2, 0.5);
+  return t > 0 ? 1 - tail : tail;
+}
+// The bounded-advantage test (r3): H0 score ≥ DELTA against H1 score < DELTA, one-sided t on the per-question scores.
+// A zero spread (every question scoring the same) would give p = 0 from a single discrete value; the spread is then
+// floored at the smallest non-zero spread possible in the tier (one question differing by one instance of k).
+export const sdFloor = (n, k) => 1 / (k * Math.sqrt(n));
+export function boundTest(qScores, k) {
+  const n = qScores.length;
+  if (n < 2) return { p_raw: 1, p_cal: 1 };
+  const mean = qScores.reduce((s, x) => s + x, 0) / n;
+  const sd = Math.sqrt(qScores.reduce((s, x) => s + (x - mean) ** 2, 0) / (n - 1));
+  const t = (mean - DELTA) / (Math.max(sd, sdFloor(n, k)) / Math.sqrt(n));
+  const p = tCdf(t, n - 1);
+  return { p_raw: p, p_cal: Math.min(1, KAPPA * p) };
+}
 export function cellStats(instances, comparison, tier) {
   const inCell = instances.filter((x) => x.comparison === comparison && x.tier === tier);
   const ok = inCell.filter((x) => x.status === "ok");
@@ -147,6 +212,7 @@ export function cellStats(instances, comparison, tier) {
   const score = n ? qScores.reduce((s, x) => s + x, 0) / n : null;
   const sd = n > 1 ? Math.sqrt(qScores.reduce((s, x) => s + (x - score) ** 2, 0) / (n - 1)) : null;
   const upper = n > 1 ? score + tQuantile95(n - 1) * sd / Math.sqrt(n) : null;
+  const bound = boundTest(qScores, CONSUMERS.filter((c) => c.tier === tier).length);
   const agr = ok.map((x) => pairwiseAgreement(x.overalls || [])).filter((a) => a != null);
   const tally = (k) => ok.reduce((m, x) => { for (const v of x.votes || []) if (v[k]) m[v[k]] = (m[v[k]] || 0) + 1; return m; }, {});
   return {
@@ -155,6 +221,7 @@ export function cellStats(instances, comparison, tier) {
     instance_verdicts: { first: ok.filter((x) => x.verdict === "first").length, second: ok.filter((x) => x.verdict === "second").length, tie: ok.filter((x) => x.verdict === "tie").length },
     score, score_upper_95: upper,
     p_one_sided: signTestUpper(firstQs, firstQs + secondQs),
+    p_bound_raw: bound.p_raw, p_bound: bound.p_cal,
     agreement: agr.length ? agr.reduce((s, a) => s + a, 0) / agr.length : null,
     judge_votes: { overall: tally("overall"), surfaces_new: tally("surfaces_new"), calibration: tally("calibration") },
   };
@@ -168,10 +235,11 @@ export function v2Verdict({ firstQs, secondQs, p, agreement }) {
 }
 // F:new_vs_old gets its own wording and a bounded "no meaningful advantage" verdict (required change 2). It is reported
 // whatever the replication shows (required change 3).
+// Rows are read top to bottom; the first that matches wins (r3, Gemini's suggestion).
 export function reElicitationVerdict(c) {
   if (c.agreement == null || c.agreement < AGREEMENT_GATE) return "Indeterminate";
   if (c.p_holm < ALPHA) return "Re-elicited answers better";
-  if (c.score_upper_95 != null && c.score_upper_95 < DELTA) return "No meaningful re-elicitation advantage";
+  if (c.p_bound_holm != null && c.p_bound_holm < ALPHA) return "No meaningful re-elicitation advantage";
   return "Inconclusive";
 }
 // The registered statements (required change 5): each says only what its own comparison can show.
@@ -183,7 +251,7 @@ export function statements(cells, tier) {
   else if (oldP.verdict === "Refuted") out.push("Archived answers, 30 days old, did not improve revisions over re-examination alone on this run.");
   else out.push(`Whether the archived answers still help is not settled by this run (${oldP.verdict}).`);
   if (nvo.verdict === "Re-elicited answers better") out.push("Answers re-elicited from the same nominal models improved revisions more than the archived set. Resampling, silent provider updates and elapsed time are not separated.");
-  else if (nvo.verdict === "No meaningful re-elicitation advantage") out.push(`Re-eliciting gave no meaningful advantage over the archived answers (one-sided 95% upper bound ${nvo.score_upper_95.toFixed(3)} < ${DELTA} on the instance-score scale).`);
+  else if (nvo.verdict === "No meaningful re-elicitation advantage") out.push(`Re-eliciting gave no meaningful advantage over the archived answers: the net judged-win score (wins minus losses per instance) is below ${DELTA} (Holm-adjusted calibrated p ${nvo.p_bound_holm.toFixed(4)}; one-sided 95% upper bound ${nvo.score_upper_95.toFixed(3)}). This bounds that score only, not every possible measure of benefit.`);
   else out.push(`Re-eliciting versus the archived answers: ${nvo.verdict}; no claim either way.`);
   if (curP.verdict === "Supported") out.push("On the Atlas questions, today's flagships' answers improved revisions over re-examination alone: the Atlas question set does not by itself prevent peer answers from helping.");
   else if (curP.verdict === "Refuted") out.push("On the Atlas questions, today's flagships' answers did not improve revisions over re-examination alone on this run. This is consistent with, but does not establish, a question-set explanation.");
@@ -194,11 +262,31 @@ export function statements(cells, tier) {
   return out;
 }
 
-export function analyse(instances, { identity = null, complete = true } = {}) {
+// One pass of the registered rules over a set of instances: ten p-values (eight sign tests, two bounded-advantage
+// tests), one Holm family, then each cell's verdict.
+export function verdictCells(instances) {
   const cells = [];
   for (const c of COMPARISONS) for (const tier of ["flagship", "small"]) cells.push(cellStats(instances, c.id, tier));
-  const adj = holm(cells.map((c) => c.p_one_sided));
-  cells.forEach((c, i) => { c.p_holm = adj[i]; c.verdict = c.comparison === "F:new_vs_old" ? reElicitationVerdict(c) : v2Verdict({ firstQs: c.firstQs, secondQs: c.secondQs, p: c.p_holm, agreement: c.agreement }); });
+  const boundIdx = cells.map((c, i) => (c.comparison === "F:new_vs_old" ? i : -1)).filter((i) => i >= 0);
+  const adj = holm([...cells.map((c) => c.p_one_sided), ...boundIdx.map((i) => cells[i].p_bound)]);
+  cells.forEach((c, i) => { c.p_holm = adj[i]; c.p_bound_holm = null; });
+  boundIdx.forEach((i, j) => { cells[i].p_bound_holm = adj[cells.length + j]; });
+  for (const c of cells) c.verdict = c.comparison === "F:new_vs_old" ? reElicitationVerdict(c) : v2Verdict({ firstQs: c.firstQs, secondQs: c.secondQs, p: c.p_holm, agreement: c.agreement });
+  return cells;
+}
+// Failed instances (r3): an instance with fewer than two parsed judges, or whose consumer arm failed after its
+// retries, contributes nothing to question outcomes, scores or agreement as observed. So that dropping them can never
+// decide a result, every verdict is recomputed twice more with ALL failed instances imputed as wins for the first arm,
+// then all as wins for the second (imputed instances add no agreement data). A verdict is confirmatory only if it is
+// the same in all three; otherwise the cell reads "Not confirmatory (failed instances could change it)".
+export const imputeFailed = (instances, side) => instances.map((x) => (x.status === "ok" ? x : { ...x, status: "ok", verdict: side, overalls: [], votes: [], imputed: true }));
+export function analyse(instances, { identity = null, complete = true } = {}) {
+  const cells = verdictCells(instances);
+  const asFirst = verdictCells(imputeFailed(instances, "first")), asSecond = verdictCells(imputeFailed(instances, "second"));
+  cells.forEach((c, i) => {
+    c.verdict_if_failed_first = asFirst[i].verdict; c.verdict_if_failed_second = asSecond[i].verdict;
+    if (asFirst[i].verdict !== c.verdict || asSecond[i].verdict !== c.verdict) { c.verdict_observed = c.verdict; c.verdict = "Not confirmatory (failed instances could change it)"; }
+  });
   const tiers = Object.fromEntries(["flagship", "small"].map((t) => [t, Object.fromEntries(COMPARISONS.map((c) => [c.id, cells.find((x) => x.cell === `${c.id}|${t}`).verdict]))]));
   // Budget exhaustion (required change 7): an incomplete run gets no confirmatory verdict; everything is reported descriptively.
   if (!complete) for (const c of cells) { c.verdict_if_complete = c.verdict; c.verdict = "Not confirmatory (incomplete run)"; }

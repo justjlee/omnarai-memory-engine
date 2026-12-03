@@ -6,16 +6,18 @@
 //   node scripts/freshness-001.mjs --plan                                 no calls: projected cost from v2's recorded calls
 //   node scripts/freshness-001.mjs --preflight --yes --env-file <f>       model lists, one tiny call per shape, identity check
 //   node scripts/freshness-001.mjs --probe --yes --env-file <f>           F's whole pipeline once on v2's throwaway question
-//   node scripts/freshness-001.mjs --stage elicit --substudy F|G --yes --env-file <f>     `new` (F) / `current` (G): 24 × 5
-//   node scripts/freshness-001.mjs --stage consumers --substudy F|G --yes --env-file <f>
-//   node scripts/freshness-001.mjs --stage judges --comparison <id> --yes --env-file <f>
-//            ids: F:old_vs_placebo  F:new_vs_old  G:current_vs_placebo  G:current_vs_stored
+//   node scripts/freshness-001.mjs --stage elicit --yes --env-file <f>      `new` (F) and `current` (G), one shuffled order
+//   node scripts/freshness-001.mjs --stage consumers --yes --env-file <f>   both sub-studies, one shuffled order
+//   node scripts/freshness-001.mjs --stage judges --yes --env-file <f>      all four comparisons, one shuffled order
+//            (stages run in this order because each needs the last one's output; within a stage, the sub-studies
+//            and comparisons are interleaved: registration §2 "Execution", r3)
 //   node scripts/freshness-001.mjs --stage similarity --yes --env-file <f>  old vs new text similarity (embeddings, cents)
 //   node scripts/freshness-001.mjs --analyse                              registration §3–§4, writes results.{json,md}
 //
 // Transcripts go to analysis/freshness-001/run/ (override with --run-dir). Every stage resumes where it stopped.
 // No paid call starts before 2026-12-13 UTC (the design's 30-day gap). Spend: every call reserves its worst case
-// first; no call starts that could take the study past $30 (exit 3, HALTED, permanent for the run directory). The
+// first (input bounded by bytes); no call starts that could take the study past $30, and a call billed above its own
+// reservation halts the run (exit 3, HALTED, permanent for the run directory). The
 // first paid step reserves $30 on the engine's shared 30-day ledger (scripts/budget-preflight.mjs), once.
 import fs from "node:fs";
 import path from "node:path";
@@ -29,7 +31,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const has = (f) => argv.includes(f);
 const val = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
-if (has("--help") || !argv.length) { console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(0, 22).join("\n")); process.exit(0); }
+if (has("--help") || !argv.length) { const src = fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n"); console.log(src.slice(0, src.findIndex((l) => l.startsWith("import "))).join("\n")); process.exit(0); }
 
 const RUN_DIR = path.resolve(val("--run-dir") || path.join(ROOT, "analysis/freshness-001/run"));
 const V2_RUN = path.join(ROOT, "analysis/utility-v2/run");
@@ -80,7 +82,7 @@ function plan() {
   console.log(`projection from Utility v2's recorded calls, repriced at ${STUDY_DAY} prices (no calls made):`);
   console.log(`  F (when)                $${F.toFixed(2)}`);
   console.log(`  G (who / which)         $${G.toFixed(2)}`);
-  console.log(`  expected total          $${(F + G).toFixed(2)}   ×1.5 = $${((F + G) * 1.5).toFixed(2)}   hard ceiling $${CEILING_USD}`);
+  console.log(`  expected total          $${(F + G).toFixed(2)}   ×1.5 = $${((F + G) * 1.5).toFixed(2)}   ceiling $${CEILING_USD}`);
   console.log(`  calls ≈ ${pairs * 2 * 4 + 2 * N_QUESTIONS * B_PEERS.length + pairs * 4 * 3} (+ retries): consumers ${pairs * 2 * 4}, elicitation ${2 * N_QUESTIONS * B_PEERS.length}, judges ${pairs * 4 * 3}`);
 }
 
@@ -89,7 +91,7 @@ function reserveLedgerOnce(keys) {
   if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, "utf8"));
   // The ledger is private storage since DL-0043 (2026-11-23): both tokens are needed.
   if (!keys.BLOB_READ_WRITE_TOKEN || !keys.PRIVATE_BLOB_READ_WRITE_TOKEN) { console.error("--env-file needs BLOB_READ_WRITE_TOKEN and PRIVATE_BLOB_READ_WRITE_TOKEN to reserve on the shared ledger, so nothing is spent."); process.exit(1); }
-  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", `freshness-001 study (hard ceiling $${CEILING_USD})`], { stdio: "inherit", env: { ...process.env, BLOB_READ_WRITE_TOKEN: keys.BLOB_READ_WRITE_TOKEN, PRIVATE_BLOB_READ_WRITE_TOKEN: keys.PRIVATE_BLOB_READ_WRITE_TOKEN }, cwd: ROOT });
+  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", `freshness-001 study (ceiling $${CEILING_USD})`], { stdio: "inherit", env: { ...process.env, BLOB_READ_WRITE_TOKEN: keys.BLOB_READ_WRITE_TOKEN, PRIVATE_BLOB_READ_WRITE_TOKEN: keys.PRIVATE_BLOB_READ_WRITE_TOKEN }, cwd: ROOT });
   if (r.status !== 0) { console.error("shared ledger refused the reservation: nothing spent."); process.exit(1); }
   const rec = { reserved_usd: CEILING_USD, at: new Date().toISOString(), label: "freshness-001 study" };
   fs.mkdirSync(RUN_DIR, { recursive: true });
@@ -104,15 +106,15 @@ function resultsMarkdown(res, spend) {
   if (!res.complete) L.push(`**Incomplete run: no confirmatory verdict** (registration §4). ${res.completeness.halted ? "The spend ceiling halted the run. " : ""}Missing: ${res.completeness.missing.join("; ") || "none"}. Every estimate below is descriptive.`, "");
   if (res.statements) for (const t of ["flagship", "small"]) { L.push(`## What this run shows: ${t} tier (registered statements)`, ""); for (const x of res.statements[t]) L.push(`- ${x}`); L.push(""); }
   L.push(`F's estimand: ${res.f_wording}.${res.identity ? ` Peer ids on the day: ${res.identity.all_same ? "all resolve as on 13 Nov" : res.identity.consequence}` : ""}`, "");
-  L.push("## Cells (one Holm family of eight)", "", "| Cell | Instances (failed) | First Qs | Second Qs | Tied Qs | Score (95% upper) | one-sided p | Holm p | Agreement | Verdict |", "|---|---|---|---|---|---|---|---|---|---|");
-  for (const c of res.cells) L.push(`| ${c.cell} | ${c.instances} (${c.failed}) | ${c.firstQs} | ${c.secondQs} | ${c.tiedQs} | ${f3(c.score)} (${f3(c.score_upper_95)}) | ${c.p_one_sided.toFixed(4)} | ${c.p_holm.toFixed(4)} | ${f3(c.agreement)} | **${c.verdict}** |`);
+  L.push("## Cells (one Holm family of ten: eight sign tests + two bounded-advantage tests on F:new_vs_old)", "", "| Cell | Instances (failed) | First Qs | Second Qs | Tied Qs | Score (95% upper) | one-sided p | Holm p | Bound p (Holm) | Agreement | Verdict | If failed → first / second |", "|---|---|---|---|---|---|---|---|---|---|---|---|");
+  for (const c of res.cells) L.push(`| ${c.cell} | ${c.instances} (${c.failed}) | ${c.firstQs} | ${c.secondQs} | ${c.tiedQs} | ${f3(c.score)} (${f3(c.score_upper_95)}) | ${c.p_one_sided.toFixed(4)} | ${c.p_holm.toFixed(4)} | ${c.p_bound_holm == null ? "n/a" : `${c.p_bound.toFixed(4)} (${c.p_bound_holm.toFixed(4)})`} | ${f3(c.agreement)} | **${c.verdict}** | ${c.verdict_if_failed_first} / ${c.verdict_if_failed_second} |`);
   L.push("", `Instrument check (${res.instrument_check.positive_control}): ${res.instrument_check.verdict}${res.instrument_check.suspect ? ". " + res.instrument_check.consequence : " (passes)."}`, "");
   L.push("## Claude harm check (claude-opus-5-5, two-sided, descriptive)", "");
   for (const h of res.claude_harm_check) L.push(`- ${h.comparison}: first ${h.first}, second ${h.second}, tie ${h.tie}, p = ${h.p_two_sided_uncorrected.toFixed(4)}`);
   L.push("", "## Per consumer (exploratory, uncorrected)", "", "| Comparison | Model | Tier | First | Second | Tie | two-sided p |", "|---|---|---|---|---|---|---|");
   for (const r of res.per_consumer_exploratory) L.push(`| ${r.comparison} | ${r.model_id} | ${r.tier} | ${r.first} | ${r.second} | ${r.tie} | ${r.p_two_sided_uncorrected.toFixed(4)} |`);
   if (res.similarity) L.push("", "## Old vs new answer similarity (descriptive)", "", `Mean cosine ${res.similarity.mean.toFixed(3)} over ${res.similarity.n} pairs (min ${res.similarity.min.toFixed(3)}).`);
-  if (spend) { L.push("", "## Spend", "", `Total $${spend.spent_usd.toFixed(4)} of the $${spend.ceiling_usd} ceiling over ${spend.calls} HTTP calls.`, "", "| Model | Calls | USD |", "|---|---|---|"); for (const [id, m] of Object.entries(spend.by_model).sort((a, b) => b[1].usd - a[1].usd)) L.push(`| ${id} | ${m.calls} | ${m.usd.toFixed(4)} |`); }
+  if (spend) { L.push("", "## Spend", "", `Total $${spend.spent_usd.toFixed(4)} of the $${spend.ceiling_usd} ceiling over ${spend.calls} HTTP calls. Calls billed above their reservation: ${(spend.overruns || []).length}${(spend.overruns || []).length ? ` (${spend.overruns.map((o) => `${o.model_id} $${o.billed_usd} > $${o.reserved_usd}`).join("; ")})` : ""}.`, "", "| Model | Calls | USD |", "|---|---|---|"); for (const [id, m] of Object.entries(spend.by_model).sort((a, b) => b[1].usd - a[1].usd)) L.push(`| ${id} | ${m.calls} | ${m.usd.toFixed(4)} |`); }
   return L.join("\n") + "\n";
 }
 
@@ -157,27 +159,35 @@ try {
   need("preflight.json", (p) => p.all_pass, "Run --preflight first (it must pass).");
   if (has("--probe")) { const p = await runner.probe(Q.probe, OLD.probe[Q.probe.id]); console.log(JSON.stringify(p, null, 1)); process.exit(p.decision === "GO" ? 0 : 1); }
   need("probe.json", (p) => p.decision === "GO", "The cost probe must have run and said GO.");
-  const stage = val("--stage"), S = val("--substudy");
+  const stage = val("--stage");
   const elicFile = (s) => runner.F(s === "F" ? "elicitation-F-new.jsonl" : "elicitation-G-current.jsonl");
-  if (stage === "elicit" && (S === "F" || S === "G")) {
-    const rows = await runner.elicit(QS[S], elicFile(S));
-    console.log(`${S} elicitation ${rows.length}/${N_QUESTIONS * B_PEERS.length}; absent ${rows.filter((r) => r.absent).length}; truncated ${rows.filter((r) => r.truncated).length}; spent $${runner.guard.spentUsd.toFixed(4)}`);
-  } else if (stage === "consumers" && (S === "F" || S === "G")) {
-    const rows = readJsonl(elicFile(S));
-    if (rows.length < N_QUESTIONS * B_PEERS.length) { console.error(`${S} elicitation is not complete.`); process.exit(1); }
-    const em = runner.elicitedMap(rows);
-    const peersFor = S === "F"
-      ? { old: (q, lab) => peersOld(OLD.answers[q.id], lab), new: (q, lab) => peersForB(em[q.id], lab) }
-      : { stored: (q, lab) => peersForA(q, lab), current: (q, lab) => peersForB(em[q.id], lab) };
-    const out = await runner.consumers(S, QS[S], peersFor, runner.F(`consumers-${S}.jsonl`));
-    console.log(`${S}: ${out.length}/${N_QUESTIONS * CONSUMERS.length} instances, failed ${out.filter((r) => r.status !== "ok").length}; spent $${runner.guard.spentUsd.toFixed(4)}`);
+  if (stage === "elicit") {
+    const out = await runner.elicitAll(["F", "G"].map((S) => ({ questions: QS[S], file: elicFile(S) })));
+    ["F", "G"].forEach((S, i) => console.log(`${S} elicitation ${out[i].length}/${N_QUESTIONS * B_PEERS.length}; absent ${out[i].filter((r) => r.absent).length}; truncated ${out[i].filter((r) => r.truncated).length}`));
+    console.log(`spent $${runner.guard.spentUsd.toFixed(4)}`);
+  } else if (stage === "consumers") {
+    const em = {};
+    for (const S of ["F", "G"]) {
+      const rows = readJsonl(elicFile(S));
+      if (rows.length < N_QUESTIONS * B_PEERS.length) { console.error(`${S} elicitation is not complete.`); process.exit(1); }
+      em[S] = runner.elicitedMap(rows);
+    }
+    const peersFor = {
+      F: { old: (q, lab) => peersOld(OLD.answers[q.id], lab), new: (q, lab) => peersForB(em.F[q.id], lab) },
+      G: { stored: (q, lab) => peersForA(q, lab), current: (q, lab) => peersForB(em.G[q.id], lab) },
+    };
+    const out = await runner.consumersAll(["F", "G"].map((S) => ({ substudy: S, questions: QS[S], peersFor: peersFor[S], file: runner.F(`consumers-${S}.jsonl`) })));
+    ["F", "G"].forEach((S, i) => console.log(`${S}: ${out[i].length}/${N_QUESTIONS * CONSUMERS.length} instances, failed ${out[i].filter((r) => r.status !== "ok").length}`));
+    console.log(`spent $${runner.guard.spentUsd.toFixed(4)}`);
   } else if (stage === "judges") {
-    const cid = val("--comparison"); const c = COMPARISONS.find((x) => x.id === cid);
-    if (!c) { console.error(`--comparison must be one of ${COMPARISONS.map((x) => x.id).join(", ")}`); process.exit(2); }
-    const inst = readJsonl(runner.F(`consumers-${c.substudy}.jsonl`));
-    if (inst.length < N_QUESTIONS * CONSUMERS.length) { console.error(`consumers-${c.substudy} is not complete.`); process.exit(1); }
-    const out = await runner.judges(c.id, inst, (qid) => qText[qid], runner.F(judgesFile(c.id)));
-    console.log(`${c.id}: judged ${out.length}; failed ${out.filter((r) => r.status !== "ok").length}; spent $${runner.guard.spentUsd.toFixed(4)}`);
+    const inst = {};
+    for (const S of ["F", "G"]) {
+      inst[S] = readJsonl(runner.F(`consumers-${S}.jsonl`));
+      if (inst[S].length < N_QUESTIONS * CONSUMERS.length) { console.error(`consumers-${S} is not complete.`); process.exit(1); }
+    }
+    const out = await runner.judgesAll(COMPARISONS.map((c) => ({ comparisonId: c.id, instances: inst[c.substudy], questionText: (qid) => qText[qid], file: runner.F(judgesFile(c.id)) })));
+    COMPARISONS.forEach((c, i) => console.log(`${c.id}: judged ${out[i].length}; failed ${out[i].filter((r) => r.status !== "ok").length}`));
+    console.log(`spent $${runner.guard.spentUsd.toFixed(4)}`);
   } else if (stage === "similarity") {
     const em = runner.elicitedMap(readJsonl(elicFile("F")));
     const pairs = [];
