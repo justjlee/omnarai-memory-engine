@@ -12,20 +12,18 @@ import * as v2 from "./utility-v2-core.mjs";
 
 export const STUDY = "freshness-001";
 export const SEED = "omnarai-freshness-001/2026-12-13";   // drives every X/Y order
-export const CEILING_USD = 30;                             // hard: no call starts that could take the study past this
+export const CEILING_USD = 30;                             // no call starts whose worst-case reservation could take the study past this
 export const N_QUESTIONS = v2.N_QUESTIONS;                 // 24 per sub-study, v2's frozen lists, no new draw
 export const ALPHA = v2.ALPHA;
 export const AGREEMENT_GATE = v2.AGREEMENT_GATE;
-export const DELTA = 0.10;                                 // a meaningful re-elicitation advantage, instance-score scale (§4):
-                                                           // half of Utility v2 B-flagship's instance effect, (72−48)/120 = 0.20
+export const DELTA = 0.10;                                 // a DESCRIPTIVE reference only (r4): half of Utility v2 B-flagship's
+                                                           // instance effect, (72−48)/120 = 0.20. No verdict uses it.
 export const BOUND_LEVEL = 0.95;                           // the reported (descriptive) one-sided upper bound on the score
-// r3 (re-check, GPT-6.1 Sol, 2026-12-03): the "no meaningful advantage" claim is a test of H0: score ≥ DELTA whose
-// p-value joins the superiority p-values in ONE Holm family of ten, and the t p-value is calibrated by simulation:
-// p_cal = min(1, KAPPA × p_t), with KAPPA the smallest value on a fixed grid that keeps P(p_cal ≤ a) ≤ a at the
-// boundary (score = DELTA) for every Holm threshold a = 0.05/10 … 0.05, over every simulated configuration, with the
-// simulated rate's upper 95% Monte Carlo limit (scripts/freshness-001-oc.mjs --calibrate). Fixed here before registration; a test pins it.
-export const KAPPA = 2.5;
-export const FAMILY_SIZE = 10;                             // 8 superiority cells + 2 bounded-advantage cells (F:new_vs_old × tier)
+// r4 (round-3 re-check, GPT-6.1 Sol, 2026-12-03): r3's confirmatory "no meaningful re-elicitation advantage" claim is
+// WITHDRAWN. Its error control rested on calibration over a finite simulation grid, which does not establish a valid
+// p-value over the whole composite null; a provably valid test (e.g. Hoeffding) cannot reach a verdict with 24
+// questions. Every confirmatory claim is now an exact sign test, in one Holm family of eight.
+export const FAMILY_SIZE = 8;
 export const PROBE_GO_USD = 25;                            // the probe says GO only if the projected total is ≤ $25, so a
                                                            // halt (and an incomplete, non-confirmatory run) stays unlikely
 export const STUDY_DAY = "2026-12-13";                     // earliest day the run may start (UTC); the old answers are 2026-11-13
@@ -157,49 +155,6 @@ export function tQuantile95(df) {
   const z = 1.6448536269514722;
   return z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df * df) + (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * df ** 3);
 }
-// Student t CDF (regularized incomplete beta, Lentz continued fraction), for the bounded-advantage test.
-function lgamma(x) {
-  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
-  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
-  x -= 1; let a = c[0]; const t = x + 7.5;
-  for (let i = 1; i < 9; i++) a += c[i] / (x + i);
-  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
-}
-function betacf(a, b, x) {
-  const TINY = 1e-300; let c = 1, d = 1 - (a + b) * x / (a + 1); if (Math.abs(d) < TINY) d = TINY; d = 1 / d; let h = d;
-  for (let m = 1; m <= 300; m++) {
-    const m2 = 2 * m;
-    let aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2));
-    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY; c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY; d = 1 / d; h *= d * c;
-    aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));
-    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY; c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY; d = 1 / d;
-    const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-14) break;
-  }
-  return h;
-}
-function ibeta(x, a, b) {
-  if (x <= 0) return 0; if (x >= 1) return 1;
-  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
-  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
-}
-export function tCdf(t, df) {
-  if (t === -Infinity) return 0; if (t === Infinity) return 1;
-  const tail = 0.5 * ibeta(df / (df + t * t), df / 2, 0.5);
-  return t > 0 ? 1 - tail : tail;
-}
-// The bounded-advantage test (r3): H0 score ≥ DELTA against H1 score < DELTA, one-sided t on the per-question scores.
-// A zero spread (every question scoring the same) would give p = 0 from a single discrete value; the spread is then
-// floored at the smallest non-zero spread possible in the tier (one question differing by one instance of k).
-export const sdFloor = (n, k) => 1 / (k * Math.sqrt(n));
-export function boundTest(qScores, k) {
-  const n = qScores.length;
-  if (n < 2) return { p_raw: 1, p_cal: 1 };
-  const mean = qScores.reduce((s, x) => s + x, 0) / n;
-  const sd = Math.sqrt(qScores.reduce((s, x) => s + (x - mean) ** 2, 0) / (n - 1));
-  const t = (mean - DELTA) / (Math.max(sd, sdFloor(n, k)) / Math.sqrt(n));
-  const p = tCdf(t, n - 1);
-  return { p_raw: p, p_cal: Math.min(1, KAPPA * p) };
-}
 export function cellStats(instances, comparison, tier) {
   const inCell = instances.filter((x) => x.comparison === comparison && x.tier === tier);
   const ok = inCell.filter((x) => x.status === "ok");
@@ -211,8 +166,8 @@ export function cellStats(instances, comparison, tier) {
   const n = qScores.length;
   const score = n ? qScores.reduce((s, x) => s + x, 0) / n : null;
   const sd = n > 1 ? Math.sqrt(qScores.reduce((s, x) => s + (x - score) ** 2, 0) / (n - 1)) : null;
+  // Descriptive only. One question with data: no bound (null). Zero spread: the bound equals the score.
   const upper = n > 1 ? score + tQuantile95(n - 1) * sd / Math.sqrt(n) : null;
-  const bound = boundTest(qScores, CONSUMERS.filter((c) => c.tier === tier).length);
   const agr = ok.map((x) => pairwiseAgreement(x.overalls || [])).filter((a) => a != null);
   const tally = (k) => ok.reduce((m, x) => { for (const v of x.votes || []) if (v[k]) m[v[k]] = (m[v[k]] || 0) + 1; return m; }, {});
   return {
@@ -221,25 +176,25 @@ export function cellStats(instances, comparison, tier) {
     instance_verdicts: { first: ok.filter((x) => x.verdict === "first").length, second: ok.filter((x) => x.verdict === "second").length, tie: ok.filter((x) => x.verdict === "tie").length },
     score, score_upper_95: upper,
     p_one_sided: signTestUpper(firstQs, firstQs + secondQs),
-    p_bound_raw: bound.p_raw, p_bound: bound.p_cal,
     agreement: agr.length ? agr.reduce((s, a) => s + a, 0) / agr.length : null,
     judge_votes: { overall: tally("overall"), surfaces_new: tally("surfaces_new"), calibration: tally("calibration") },
   };
 }
 // v2's cell rule on the Holm-adjusted p.
+// r4: Refuted needs at least one untied question (with none, 0 ≤ 0 would otherwise read Refuted). A cell with no
+// non-failed instance has no agreement value and reads Indeterminate.
 export function v2Verdict({ firstQs, secondQs, p, agreement }) {
   if (agreement == null || agreement < AGREEMENT_GATE) return "Indeterminate";
   if (p < ALPHA) return "Supported";
-  if (firstQs <= secondQs) return "Refuted";
+  if (firstQs <= secondQs && firstQs + secondQs > 0) return "Refuted";
   return "Inconclusive";
 }
 // F:new_vs_old gets its own wording and a bounded "no meaningful advantage" verdict (required change 2). It is reported
 // whatever the replication shows (required change 3).
-// Rows are read top to bottom; the first that matches wins (r3, Gemini's suggestion).
+// Rows are read top to bottom; the first that matches wins (r3, Gemini's suggestion). r4: only a superiority claim.
 export function reElicitationVerdict(c) {
   if (c.agreement == null || c.agreement < AGREEMENT_GATE) return "Indeterminate";
   if (c.p_holm < ALPHA) return "Re-elicited answers better";
-  if (c.p_bound_holm != null && c.p_bound_holm < ALPHA) return "No meaningful re-elicitation advantage";
   return "Inconclusive";
 }
 // The registered statements (required change 5): each says only what its own comparison can show.
@@ -251,8 +206,7 @@ export function statements(cells, tier) {
   else if (oldP.verdict === "Refuted") out.push("Archived answers, 30 days old, did not improve revisions over re-examination alone on this run.");
   else out.push(`Whether the archived answers still help is not settled by this run (${oldP.verdict}).`);
   if (nvo.verdict === "Re-elicited answers better") out.push("Answers re-elicited from the same nominal models improved revisions more than the archived set. Resampling, silent provider updates and elapsed time are not separated.");
-  else if (nvo.verdict === "No meaningful re-elicitation advantage") out.push(`Re-eliciting gave no meaningful advantage over the archived answers: the net judged-win score (wins minus losses per instance) is below ${DELTA} (Holm-adjusted calibrated p ${nvo.p_bound_holm.toFixed(4)}; one-sided 95% upper bound ${nvo.score_upper_95.toFixed(3)}). This bounds that score only, not every possible measure of benefit.`);
-  else out.push(`Re-eliciting versus the archived answers: ${nvo.verdict}; no claim either way.`);
+  else out.push(`Re-eliciting versus the archived answers: ${nvo.verdict}; no claim either way. Net judged-win score ${nvo.score == null ? "n/a" : nvo.score.toFixed(3)} (one-sided 95% upper bound ${nvo.score_upper_95 == null ? "n/a" : nvo.score_upper_95.toFixed(3)}; descriptive only, not a test).`);
   if (curP.verdict === "Supported") out.push("On the Atlas questions, today's flagships' answers improved revisions over re-examination alone: the Atlas question set does not by itself prevent peer answers from helping.");
   else if (curP.verdict === "Refuted") out.push("On the Atlas questions, today's flagships' answers did not improve revisions over re-examination alone on this run. This is consistent with, but does not establish, a question-set explanation.");
   else out.push(`Today's answers on the Atlas questions versus re-examination alone: ${curP.verdict}.`);
@@ -262,23 +216,27 @@ export function statements(cells, tier) {
   return out;
 }
 
-// One pass of the registered rules over a set of instances: ten p-values (eight sign tests, two bounded-advantage
-// tests), one Holm family, then each cell's verdict.
+// One pass of the registered rules over a set of instances: eight exact sign tests, one Holm family, then each
+// cell's verdict.
 export function verdictCells(instances) {
   const cells = [];
   for (const c of COMPARISONS) for (const tier of ["flagship", "small"]) cells.push(cellStats(instances, c.id, tier));
-  const boundIdx = cells.map((c, i) => (c.comparison === "F:new_vs_old" ? i : -1)).filter((i) => i >= 0);
-  const adj = holm([...cells.map((c) => c.p_one_sided), ...boundIdx.map((i) => cells[i].p_bound)]);
-  cells.forEach((c, i) => { c.p_holm = adj[i]; c.p_bound_holm = null; });
-  boundIdx.forEach((i, j) => { cells[i].p_bound_holm = adj[cells.length + j]; });
+  const adj = holm(cells.map((c) => c.p_one_sided));
+  cells.forEach((c, i) => { c.p_holm = adj[i]; });
   for (const c of cells) c.verdict = c.comparison === "F:new_vs_old" ? reElicitationVerdict(c) : v2Verdict({ firstQs: c.firstQs, secondQs: c.secondQs, p: c.p_holm, agreement: c.agreement });
   return cells;
 }
-// Failed instances (r3): an instance with fewer than two parsed judges, or whose consumer arm failed after its
-// retries, contributes nothing to question outcomes, scores or agreement as observed. So that dropping them can never
-// decide a result, every verdict is recomputed twice more with ALL failed instances imputed as wins for the first arm,
-// then all as wins for the second (imputed instances add no agreement data). A verdict is confirmatory only if it is
-// the same in all three; otherwise the cell reads "Not confirmatory (failed instances could change it)".
+// Failed instances (r3, proof r4): an instance with fewer than two parsed judges, or whose consumer arm failed after
+// its retries, contributes nothing to question outcomes, scores or agreement as observed. Every verdict is recomputed
+// with ALL failed instances imputed as wins for the first arm, then all as wins for the second (imputed instances add
+// no agreement data). A verdict is confirmatory only if it is the same in both; otherwise the cell reads
+// "Not confirmatory (failed instances could change it)".
+// Why two extremes cover EVERY assignment (registration §3): a question's outcome is the sign of (first wins − second
+// wins), monotone in each failed instance's value (second < tie < first); excluding an instance equals imputing a tie.
+// The one-sided exact sign-test p falls as any question moves second → tied → first; Holm-adjusted p-values are
+// non-decreasing in every raw p; agreement uses observed judges only. So under any assignment, each cell's Holm p and
+// (first − second) lie between their values at the two extremes, and each verdict rule is a threshold on them.
+// scripts/test-freshness-001.mjs checks this against random mixed assignments.
 export const imputeFailed = (instances, side) => instances.map((x) => (x.status === "ok" ? x : { ...x, status: "ok", verdict: side, overalls: [], votes: [], imputed: true }));
 export function analyse(instances, { identity = null, complete = true } = {}) {
   const cells = verdictCells(instances);

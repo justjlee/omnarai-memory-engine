@@ -36,9 +36,9 @@ test("comparisons and the single Holm family are the registered ones (after the 
   assert.deepEqual(core.COMPARISONS.map((c) => `${c.id}:${c.first}>${c.second}`), [
     "F:old_vs_placebo:old>placebo", "F:new_vs_old:new>old", "G:current_vs_placebo:current>placebo", "G:current_vs_stored:current>stored",
   ]);
-  assert.equal(core.FAMILY.length, 8); assert.equal(core.FAMILY_SIZE, 10);
-  assert.equal(core.DELTA, 0.1); assert.equal(core.PROBE_GO_USD, 25); assert.equal(core.KAPPA, 2.5);
-  assert.ok(Math.abs(core.tCdf(1.7139, 23) - 0.95) < 1e-4 && Math.abs(core.tCdf(-2.0687, 23) - 0.025) < 1e-4 && core.tCdf(0, 7) === 0.5);
+  assert.equal(core.FAMILY.length, 8); assert.equal(core.FAMILY_SIZE, 8);
+  assert.equal(core.DELTA, 0.1); assert.equal(core.PROBE_GO_USD, 25);
+  assert.equal(core.KAPPA, undefined, "r4: the calibrated bounded-advantage test is withdrawn");
   assert.ok(Math.abs(core.tQuantile95(23) - 1.7139) < 0.002 && Math.abs(core.tQuantile95(10) - 1.8125) < 0.002);
 });
 test("prices: Gemini 4 at its December price on the study day; others as v2", () => {
@@ -118,19 +118,11 @@ const full = (over = {}) => ({
   "G:current_vs_stored|flagship": { firstQs: 20, secondQs: 2 }, "G:current_vs_stored|small": { firstQs: 19, secondQs: 3 }, ...over,
 });
 const cell = (r, k) => r.cells.find((x) => x.cell === k);
-test("one Holm family of ten: eight sign tests plus the two bounded-advantage tests", () => {
+test("one Holm family of eight exact sign tests; every cell carries a Holm p", () => {
   const r = core.analyse(synth(full()));
   assert.equal(r.cells.length, 8);
   for (const c of r.cells) assert.ok(c.p_holm >= c.p_one_sided && c.p_holm <= 1);
-  for (const c of r.cells) {
-    if (c.comparison === "F:new_vs_old") assert.ok(c.p_bound_holm >= c.p_bound && c.p_bound >= Math.min(1, core.KAPPA * c.p_bound_raw) - 1e-12);
-    else assert.equal(c.p_bound_holm, null);
-  }
-  // The family really is ten: with every p equal, Holm multiplies the smallest by 10.
-  const cells = core.verdictCells(synth(full({ "F:new_vs_old|flagship": { firstQs: 8, secondQs: 8 } })));
-  const all = [...cells.map((c) => c.p_one_sided), ...cells.filter((c) => c.comparison === "F:new_vs_old").map((c) => c.p_bound)];
-  assert.equal(all.length, 10);
-  assert.deepEqual([...cells.map((c) => c.p_holm), ...cells.filter((c) => c.comparison === "F:new_vs_old").map((c) => c.p_bound_holm)], core.holm(all));
+  assert.deepEqual(r.cells.map((c) => c.p_holm), core.holm(r.cells.map((c) => c.p_one_sided)));
 });
 test("archive still helps → the narrow 'not needed' statement; a tie between new and old is NOT a no-advantage verdict", () => {
   const r = core.analyse(synth(full()));
@@ -142,16 +134,47 @@ test("archive still helps → the narrow 'not needed' statement; a tie between n
   assert.equal(nvo.verdict, "Inconclusive");
   assert.match(r.statements.flagship[1], /no claim either way/);
 });
-test("a tight bound below DELTA gives 'No meaningful re-elicitation advantage'", () => {
-  // Every question an exact tie between consumers (score 0 everywhere, zero spread) → upper bound 0 < DELTA.
+test("r4: even a tight bound gives no 'no advantage' verdict; it is reported as a description", () => {
+  // Every question an exact tie between consumers (score 0 everywhere, zero spread): the bound equals the score.
   const r = core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 0, secondQs: 0 } })));
   const nvo = cell(r, "F:new_vs_old|flagship");
   assert.equal(nvo.score_upper_95, 0);
-  assert.ok(nvo.p_bound_holm < 0.05, "a zero spread is floored, but this still clears the bound");
-  assert.equal(nvo.verdict, "No meaningful re-elicitation advantage");
-  assert.match(core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 0, secondQs: 0 } }))).statements.flagship[1], /net judged-win score.*not every possible measure/);
-  // With the spread floored, a single discrete value cannot give p = 0.
-  assert.ok(core.boundTest(new Array(24).fill(0), 5).p_raw > 0);
+  assert.equal(nvo.verdict, "Inconclusive");
+  assert.match(r.statements.flagship[1], /no claim either way.*descriptive only, not a test/);
+});
+test("degenerate cells: all questions tied → Inconclusive (not Refuted); no usable instance → Indeterminate", () => {
+  const r = core.analyse(synth(full({ "G:current_vs_stored|small": { firstQs: 0, secondQs: 0 } })));
+  const c = cell(r, "G:current_vs_stored|small");
+  assert.equal(c.firstQs + c.secondQs, 0); assert.equal(c.verdict, "Inconclusive");
+  const none = synth(full()).filter((x) => !(x.comparison === "G:current_vs_stored" && x.tier === "small"));
+  const c2 = cell(core.analyse(none), "G:current_vs_stored|small");
+  assert.equal(c2.questions_with_data, 0); assert.equal(c2.agreement, null); assert.equal(c2.score_upper_95, null); assert.equal(c2.verdict, "Indeterminate");
+  const oneQ = synth(full()).filter((x) => !(x.comparison === "G:current_vs_stored" && x.tier === "small" && x.qid !== "Q0"));
+  assert.equal(cell(core.analyse(oneQ), "G:current_vs_stored|small").score_upper_95, null, "one question: no bound");
+});
+test("the two extreme imputations cover EVERY assignment of failed instances (random mixed assignments)", () => {
+  let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  let checked = 0, confirmed = 0;
+  for (let trial = 0; trial < 60; trial++) {
+    // Random cells near the decision boundaries, then fail a random 2–25% of instances.
+    const spec = {};
+    for (const k of core.FAMILY) { const f = Math.floor(rnd() * 20), sec = Math.floor(rnd() * (24 - f)); spec[k] = { firstQs: f, secondQs: Math.min(sec, 24 - f) }; }
+    const base = synth(spec);
+    const rate = 0.02 + rnd() * 0.23;
+    const inst = base.map((x) => (rnd() < rate ? { comparison: x.comparison, qid: x.qid, model_id: x.model_id, tier: x.tier, status: "failed", failed_arm: "judging" } : x));
+    const r = core.analyse(inst);
+    for (let a = 0; a < 15; a++) {
+      const assigned = inst.map((x) => (x.status === "ok" ? x : { ...x, status: "ok", verdict: ["first", "second", "tie"][Math.floor(rnd() * 3)], overalls: [], votes: [] }));
+      const cells = core.verdictCells(assigned);
+      r.cells.forEach((c, i) => {
+        checked++;
+        if (c.verdict.startsWith("Not confirmatory")) return;
+        confirmed++;
+        assert.equal(cells[i].verdict, c.verdict, `trial ${trial}: ${c.cell} would read ${cells[i].verdict} under a mixed assignment`);
+      });
+    }
+  }
+  assert.ok(confirmed > 1000, `${confirmed} of ${checked} confirmatory verdicts checked`);
 });
 test("failed instances can never decide a verdict: imputed both ways, it must not change", () => {
   // G current vs placebo, flagship: 18 questions to 3. Fail every instance of 12 questions the first arm won.
