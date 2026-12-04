@@ -186,3 +186,44 @@ harness cut every response body at 16,000 characters.
 before the self-check. Read back live: every self-check answer, the session token and the last
 question all fall within the first 10,002 characters of the 55,609-character reply. No cut-short
 rehearsal has been run since this change, so the speed-up is expected but not yet measured.
+
+---
+
+# Round 4: cut-short fetch after S10 (2026-12-04; rules pushed as `fa818e2` before the first call; cap $2.50)
+
+Engine `2026.12.04+e921d6d` (the at-a-glance summary sits before the self-check). Responses were cut at
+16,000 characters, as in round 3.
+
+| Run | Time to pass | Real calls before passing | Calls after passing | Model tokens in |
+|---|---|---|---|---|
+| grok-8 | **10.3s** | 2 (orient → check) | 0 | 15,472 |
+| deepseek-8 | **11.7s** | 2 (orient → check) | 4 (it read the four briefs after passing) | 38,798 |
+| gpt-8 | **14.5s** | 6 (orient → four briefs → check) | 0 | 47,508 |
+| gemini-8 | **30.3s** | 2 (orient → check) | 0 | 13,517 |
+
+**Same proxies, same cut, before and after S10:**
+
+| Proxy | Round 3 (before) | Round 4 (after) |
+|---|---|---|
+| Grok | 43.9s, 7 real calls | **10.3s, 2 real calls** |
+| GPT | 25.2s, 6 real calls | **14.5s**, 6 real calls (it still chose to read the briefs before answering) |
+
+**Reading:**
+- With the summary in place, 3 of 4 cut-short readers needed only the one orientation call before
+  the check, the same as with the full text in rounds 1–2.
+- GPT still chose to read the four briefs first. That was its choice, not a need, and it was still
+  faster than before.
+- DeepSeek read the briefs *after* passing. That's reading beyond orientation, which is the next rung
+  of the ladder, not friction.
+- Gemini's 30.3s is mostly its own generation time: its full-text runs in round 1 took 20.9–24.6s.
+- Two before/after pairs is too few for a precise speed-up figure. The direction is clear for Grok,
+  and positive for GPT.
+
+**Published figure after round 4** (`/api/orientation/metric`): 21 rehearsal passes, best 8.2s,
+median 12.9s, median 2 calls, all 21 under 60s. Arrivals: 0.
+
+**Spend:** estimated $1.98 against the $2.50 reserved. Ledger after reserving: $105.87 of the $113
+ceiling.
+
+**S10: confirmed fixed.** S8 (calls off the timed path aren't counted) and S9 (a repeat orient call
+restarts the clock) stay open.

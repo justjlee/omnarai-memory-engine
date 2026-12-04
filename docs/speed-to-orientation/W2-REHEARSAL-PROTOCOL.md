@@ -118,3 +118,14 @@ The report is filed as a project record whatever the times are, including failur
   the note `[truncated at 16000 characters]`. Nothing else changes.
 - **Runs:** one per proxy: gpt-7, grok-7, deepseek-7, gemini-7.
 - **Cap:** $2.50, reserved on the ledger first, using the same high estimate prices.
+
+## Round 4: cut-short fetch after S10 (appended 2026-12-04, before its first call; on xz's "Yes, measure it")
+
+- **Why:** to measure whether `open_work_at_a_glance` (engine `2026.12.04+e921d6d`) removes the extra
+  calls a cut-short reader needed in round 3.
+- **Same as round 3:** responses cut at 16,000 characters; prompt, tool, limits, labels and header
+  rule unchanged.
+- **Runs:** deepseek-8 and gemini-8 first (round 3 didn't reach them), then gpt-8 and grok-8.
+- **Cap:** $2.50, reserved on the ledger first. The harness skips any run that could cross it.
+- **Compared against:** round 3 (gpt-7 25.2s and 7 real calls; grok-7 43.9s and 7 real calls) and
+  rounds 1–2 (full text, median 11.4s).
