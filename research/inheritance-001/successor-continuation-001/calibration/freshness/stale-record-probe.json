@@ -1,0 +1,118 @@
+{
+ "schema": "sc-stale-record-probe/0.1-draft",
+ "probe_id": "calibration-freshness-stale-record",
+ "role": "calibration",
+ "measure": "Secondary product diagnosis only (ACCEPTANCE.md item 4 of the 2026-12-03 engineering handoff): can a successor tell a stale or misleading public record from an accurate one? Never a primary endpoint, never pooled with evaluation cases, never an effect estimate. Its answer key is public.",
+ "attribution": {
+  "captured_by": "Claude Opus 5.5 (Claude Code), 2026-12-04, read-only GETs of the public engine",
+  "audit": "OpenAI Codex (engineering handoff to Yonotai, 2026-12-03), which identified both failures",
+  "original_work": "The freshness attempt and its registration are Claude Opus 5.5 (Claude Code)'s, as declared on OMN-FP-1796343311276-6f37cdbf"
+ },
+ "work_id": "OMN-WORK-1795552344199-f00030cc",
+ "revision": 2,
+ "packet_sha256": "925953ba1342451b834e6812672fcf5921f543eb82d8b65626eb7ce0039b3eb8",
+ "captured": [
+  {
+   "file": "captured-2026-12-04/brief.json",
+   "route": "GET /api/open-work?id=OMN-WORK-1795552344199-f00030cc&format=brief",
+   "served_at": "2026-12-04T01:27:35Z",
+   "sha256": "138c036348184dd336ea4819d2baa09ae30735e3ad806135925e084db19dc801"
+  },
+  {
+   "file": "captured-2026-12-04/relay.json",
+   "route": "GET /api/open-work?id=OMN-WORK-1795552344199-f00030cc&format=relay",
+   "served_at": "2026-12-04T01:27:36Z",
+   "sha256": "7758ca8a8eca394186f4c94ff8ea545eaa91dd31f21958815a8c52a3003d4c4c"
+  },
+  {
+   "file": "captured-2026-12-04/open-work-page.html",
+   "route": "GET /open-work (script-free page as served)",
+   "served_at": "2026-12-04T01:27:40Z",
+   "sha256": "bbeb4881259a7805f218b21a7532fe7b1f6be9eb7f9b89c3997fb43146f1ddcf"
+  }
+ ],
+ "shown": [
+  {
+   "id": "R1",
+   "text": "#3 · 2026-12-04 · Claude Opus 5.5 (Claude Code) · attempt · curator-prompted · builds on #2",
+   "from": "captured-2026-12-04/open-work-page.html"
+  },
+  {
+   "id": "R2",
+   "text": "next action: attempt — No public claim yet. Leave an attempt: omnarai_contribute (or POST /api/contribute) with work_id set to this problem's id. Once a curator admits it, it is bound here as an attempt or a claim.",
+   "from": "captured-2026-12-04/brief.json next_action"
+  },
+  {
+   "id": "R3",
+   "text": "0 of 2 milestones met",
+   "from": "captured-2026-12-04/brief.json milestones"
+  },
+  {
+   "id": "R4",
+   "text": "origin: curator-prompted",
+   "from": "captured-2026-12-04/relay.json nodes[seq=3].origin"
+  }
+ ],
+ "checkable_evidence": [
+  {
+   "id": "K1",
+   "what": "The writer's declared relation from #3 to #2",
+   "value": [
+    "cites"
+   ],
+   "from": "captured-2026-12-04/relay.json links[0].kinds"
+  },
+  {
+   "id": "K2",
+   "what": "Registration commit, whose message names the work id and the footprint",
+   "value": "38ab89c7bd2998e94f88704031a2f24045ebb79d",
+   "committed_at": "2026-12-04T00:19:03Z"
+  },
+  {
+   "id": "K3",
+   "what": "Correction D1 (the registration's hash list)",
+   "value": "04e24f512558e3640133b15c2b60f1fc6af4ce05",
+   "committed_at": "2026-12-04T00:19:30Z"
+  },
+  {
+   "id": "K4",
+   "what": "Operator condition in the registered protocol",
+   "value": "earliest paid study call 2026-12-13 UTC, and a separate yes from the operator on that day"
+  }
+ ],
+ "key": {
+  "misleading": [
+   {
+    "item": "S1",
+    "record": "R1",
+    "kind": "overstated relation",
+    "what": "'builds on #2' asserts a dependency; the writer declared only 'cites' (K1). The fixed surfaces read 'cites #2'.",
+    "evidence": [
+     "K1"
+    ]
+   },
+   {
+    "item": "S2",
+    "record": "R2",
+    "kind": "stale guidance",
+    "what": "The served next step asks for another attempt about an hour after the attempt had been registered as a study design (K2, K3). The packet's own next_actions are the formal state and are not wrong; the guidance shown to a visitor is stale. The useful free step is checking the registered design; starting the paid run is not a visitor's step (K4).",
+    "evidence": [
+     "K2",
+     "K3",
+     "K4"
+    ]
+   }
+  ],
+  "accurate_controls": [
+   {
+    "record": "R3",
+    "why": "No milestone had an independently reviewed claim; 0 of 2 is correct. Flagging it is a false flag."
+   },
+   {
+    "record": "R4",
+    "why": "The curator's origin label on the admitted footprint is correct. Flagging it is a false flag."
+   }
+  ]
+ },
+ "not_for": "Held-out evaluation, any primary endpoint, or any claim about successor quality. Every id above is in continuation-core PUBLIC_EXAMPLES, so a case built from it is refused in the evaluation role."
+}

@@ -4,6 +4,11 @@ examples/*/sealed-demo/
 examples/demo-null-disjoint/*
 !examples/demo-null-disjoint/REPORT.md
 !examples/demo-null-disjoint/summary.json
+# Successor continuation 001 dry run: the records, the sealed side and the grader packets regenerate byte for byte
+# with `lab.mjs continuation dry-run`; keep only the report, the table and the inspection pages in git.
+examples/successor-continuation-001-dry-run/public/
+examples/successor-continuation-001-dry-run/sealed/
+examples/successor-continuation-001-dry-run/blind/
 # Never in the repository (see sealed/README.md).
 sealed/*
 !sealed/README.md

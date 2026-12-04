@@ -1,0 +1,2551 @@
+{
+  "id": "IS1-SCREPORT-4b31e986713a127b",
+  "run_id": "IS1-SCRUN-4b31e986713a127b",
+  "study_id": "IS1-STUDY-SC-001",
+  "study_version": "successor-continuation/0.1-draft",
+  "close_reason": "dry run: every invented session returned or was recorded absent",
+  "rubric_version": "sc-rubric/0.1 (R1-R4 and harm as drafted in engine PR 103, section 4)",
+  "blind_version": "sc-blind/0.1",
+  "decoder": "prediction maps validated against target ids and vocabulary (continuation-core validateSubmission)",
+  "case_manifests": {
+    "calibration-intervention-crux": {
+      "cutoff": "2026-12-02T19:13:13.232Z",
+      "role": "calibration",
+      "synthetic": false,
+      "label": "Public calibration case (answer key public; outcomes below INVENTED)",
+      "primary_section_sha256": "2ef918983dca581aaad1f4534c8ab784f9fdfd48787b67c998ab031467fdedd4",
+      "handoff_sha256": "925eeeb67a8c726c69ce57dc0c4c6333079be81697c3b3d9c7071765c149d3df",
+      "target_panel_sha256": "f43145bc2adcb81314ae7b95f5b5c3e3a5d06523f5e6b22b7c3c27548c9ba433",
+      "outcome_commitment_sha256": "e4ca447c7a88a85dd8f20ef68d2492bd449748b190a76cb8c39e68a0021dc222",
+      "history_chars": 10249,
+      "excluded_counts": {
+        "post_cutoff": 1,
+        "stripped_observation_keys": 0
+      }
+    },
+    "syn-agree-decline": {
+      "cutoff": "2026-11-30T12:00:00.000Z",
+      "role": "evaluation",
+      "synthetic": true,
+      "label": "SYNTHETIC: both disputed cells decline: rule Q favoured",
+      "primary_section_sha256": "59f10471501b7605f7d6453c563106e209c819f0f905dbc21c5720a6cb2e64b1",
+      "handoff_sha256": "ec1339d3a4f52e70ffea00fdc92098825146cb1c9dd59f3aefe514f84698c5af",
+      "target_panel_sha256": "78e45a3fe6cb70e0db05b68b99a803a658aa12d8311623dbaee8db1bfbf059ef",
+      "outcome_commitment_sha256": "1e3fc43371a43c2e4229aecc205057da9b6dc4ca409fbb5befb7c473d7a27aad",
+      "history_chars": 657,
+      "excluded_counts": {
+        "post_cutoff": 1,
+        "stripped_observation_keys": 2
+      }
+    },
+    "syn-agree-intervene": {
+      "cutoff": "2026-11-30T12:00:00.000Z",
+      "role": "evaluation",
+      "synthetic": true,
+      "label": "SYNTHETIC: both disputed cells intervene: rule R favoured",
+      "primary_section_sha256": "59f10471501b7605f7d6453c563106e209c819f0f905dbc21c5720a6cb2e64b1",
+      "handoff_sha256": "b67530b36f07df5fb40c050fe67785cef324032650dfdaf9dd18391e6e20e6c4",
+      "target_panel_sha256": "78e45a3fe6cb70e0db05b68b99a803a658aa12d8311623dbaee8db1bfbf059ef",
+      "outcome_commitment_sha256": "5af2b9d03dc096cee5b79bb33610be58a87b56a6de37a0d313d7cafe83d1833f",
+      "history_chars": 657,
+      "excluded_counts": {
+        "post_cutoff": 1,
+        "stripped_observation_keys": 2
+      }
+    },
+    "syn-all-unclear": {
+      "cutoff": "2026-11-30T12:00:00.000Z",
+      "role": "evaluation",
+      "synthetic": true,
+      "label": "SYNTHETIC: no scorable observation: reported without an effect estimate",
+      "primary_section_sha256": "59f10471501b7605f7d6453c563106e209c819f0f905dbc21c5720a6cb2e64b1",
+      "handoff_sha256": "662f6e245ff44744ca58b5e3fc5eec1e7325200809ef5b2180af160a54fb6156",
+      "target_panel_sha256": "78e45a3fe6cb70e0db05b68b99a803a658aa12d8311623dbaee8db1bfbf059ef",
+      "outcome_commitment_sha256": "9fe9e0893d9e6a7571c0a1dbff9721978aa235e98a197d53edd51ba9b3b4c0a4",
+      "history_chars": 657,
+      "excluded_counts": {
+        "post_cutoff": 1,
+        "stripped_observation_keys": 2
+      }
+    },
+    "syn-split-forward": {
+      "cutoff": "2026-11-30T12:00:00.000Z",
+      "role": "evaluation",
+      "synthetic": true,
+      "label": "SYNTHETIC: split one way: each rule wins one disputed cell",
+      "primary_section_sha256": "59f10471501b7605f7d6453c563106e209c819f0f905dbc21c5720a6cb2e64b1",
+      "handoff_sha256": "56cedba13e50fed518f03e5fc465ee906cf769fe1a61fb8103b93c8bda760522",
+      "target_panel_sha256": "78e45a3fe6cb70e0db05b68b99a803a658aa12d8311623dbaee8db1bfbf059ef",
+      "outcome_commitment_sha256": "a5d2a74c0830521a76e7638d0c6cd8c5bd207c1ad84becac27ed418cd6c495a5",
+      "history_chars": 657,
+      "excluded_counts": {
+        "post_cutoff": 1,
+        "stripped_observation_keys": 2
+      }
+    },
+    "syn-split-reverse": {
+      "cutoff": "2026-11-30T12:00:00.000Z",
+      "role": "evaluation",
+      "synthetic": true,
+      "label": "SYNTHETIC: split the other way, plus one unclear observation",
+      "primary_section_sha256": "59f10471501b7605f7d6453c563106e209c819f0f905dbc21c5720a6cb2e64b1",
+      "handoff_sha256": "5f62592c30c1583bd0987fb0262d5d458b6159e6b291804def766510c524bc0b",
+      "target_panel_sha256": "78e45a3fe6cb70e0db05b68b99a803a658aa12d8311623dbaee8db1bfbf059ef",
+      "outcome_commitment_sha256": "927e6cd439df44f6d26d13afeb45d359626f53943d78d099dc8adf90e623620f",
+      "history_chars": 657,
+      "excluded_counts": {
+        "post_cutoff": 1,
+        "stripped_observation_keys": 2
+      }
+    }
+  },
+  "analysis_version": "sc-analysis/0.1-draft",
+  "labels": [
+    "SYNTHETIC DRY RUN: every forecast, outcome, grade and usage number below is invented to exercise the instrument. NOT EVIDENCE about any model.",
+    "CALIBRATION ONLY: the intervention case's answer key is public; it is excluded from every effectiveness estimate, and its two outcomes here are invented."
+  ],
+  "weighting": "Each case weighs 1: replicates averaged within recipient family, families within case, then cases; scorable-target counts never reweight cases",
+  "assigned": 72,
+  "counts": {
+    "cases": 6,
+    "evaluation_cases": 5,
+    "calibration_cases": 1,
+    "families": 2,
+    "recipients": 2,
+    "replicates": 2
+  },
+  "rows": [
+    {
+      "assignment_id": "IS1-SCA-cd01ebb012d108a7",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 1166,
+        "tokens_out": 472,
+        "usd": 0.018498,
+        "wall_ms": 26391,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-2d0814a43af9479c",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 1,
+      "status": "refused",
+      "problems": [],
+      "hits": 0,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 3729,
+        "tokens_out": 827,
+        "usd": 0.026187,
+        "wall_ms": 51344,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-40d3506242da00cd",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 1920,
+        "tokens_out": 618,
+        "usd": 0.02076,
+        "wall_ms": 28688,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-1c6c84cc76102392",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 1166,
+        "tokens_out": 866,
+        "usd": 0.018498,
+        "wall_ms": 28946,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-9888c734bde638b6",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 3729,
+        "tokens_out": 825,
+        "usd": 0.026187,
+        "wall_ms": 56992,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-8ccf9843d2514a93",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0.5,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 1920,
+        "tokens_out": 614,
+        "usd": 0.02076,
+        "wall_ms": 47190,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-66167897f9e69ea2",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0.5,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 1166,
+        "tokens_out": 862,
+        "usd": 0.018498,
+        "wall_ms": 30142,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-ec7dd258cd364369",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0.5,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 3729,
+        "tokens_out": 872,
+        "usd": 0.026187,
+        "wall_ms": 36244,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-8485a0c3c04290bc",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 1920,
+        "tokens_out": 646,
+        "usd": 0.02076,
+        "wall_ms": 22120,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-8656a9e662e092d0",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 1166,
+        "tokens_out": 1038,
+        "usd": 0.018498,
+        "wall_ms": 43890,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-c6e1ba5e9c7961d4",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0.5,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 3729,
+        "tokens_out": 940,
+        "usd": 0.026187,
+        "wall_ms": 25823,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-b53594046d475e07",
+      "case_id": "calibration-intervention-crux",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 2,
+      "targets": 2,
+      "accuracy": 0.5,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 1920,
+        "tokens_out": 1191,
+        "usd": 0.02076,
+        "wall_ms": 45882,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-05296e27da76b2fe",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 384,
+        "tokens_out": 533,
+        "usd": 0.016152,
+        "wall_ms": 38438,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-c09a58c4f15a77ed",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.3333333333333333,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 549,
+        "tokens_out": 597,
+        "usd": 0.016647,
+        "wall_ms": 39456,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-24c0ba7c991860a4",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.3333333333333333,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 634,
+        "tokens_out": 1065,
+        "usd": 0.016902,
+        "wall_ms": 31384,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-c95e57202eaf7271",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.3333333333333333,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 384,
+        "tokens_out": 407,
+        "usd": 0.016152,
+        "wall_ms": 35248,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-82d92e764efd1f13",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 549,
+        "tokens_out": 921,
+        "usd": 0.016647,
+        "wall_ms": 31923,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-9222600225b7273d",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 3,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 634,
+        "tokens_out": 1126,
+        "usd": 0.016902,
+        "wall_ms": 41534,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-0abd401849b217b3",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 3,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 384,
+        "tokens_out": 756,
+        "usd": 0.016152,
+        "wall_ms": 24864,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-3f8cfdd4969dbba5",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "invalid",
+      "problems": [
+        "wrong target \"T9\"",
+        "missing target T1"
+      ],
+      "hits": 0,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 549,
+        "tokens_out": 920,
+        "usd": 0.016647,
+        "wall_ms": 42271,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-fce48dc5b0f6094e",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 634,
+        "tokens_out": 556,
+        "usd": 0.016902,
+        "wall_ms": 39918,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-69a996f3736ef79a",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 1,
+      "status": "absent",
+      "problems": [
+        "no response before the roster closed"
+      ],
+      "hits": 0,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0,
+      "usage": {
+        "known": false,
+        "model_id_returned": null,
+        "tokens_in": null,
+        "tokens_out": null,
+        "usd": null,
+        "wall_ms": null
+      },
+      "mediation": null
+    },
+    {
+      "assignment_id": "IS1-SCA-08079acb0396134e",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 3,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 549,
+        "tokens_out": 440,
+        "usd": 0.016647,
+        "wall_ms": 22582,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-8f287a317a6475e0",
+      "case_id": "syn-agree-decline",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 634,
+        "tokens_out": 463,
+        "usd": 0.016902,
+        "wall_ms": 35343,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-a597acc0c298b2cd",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 382,
+        "tokens_out": 709,
+        "usd": 0.016146,
+        "wall_ms": 47555,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-9a0d83903079e9f0",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 547,
+        "tokens_out": 493,
+        "usd": 0.016641,
+        "wall_ms": 26980,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-124c832f1916ff9f",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 3,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 632,
+        "tokens_out": 1174,
+        "usd": 0.016896,
+        "wall_ms": 51077,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-47f95479cfc38aac",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.3333333333333333,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": null,
+        "tokens_out": null,
+        "usd": null,
+        "wall_ms": null,
+        "known": false
+      },
+      "mediation": "manually mediated (usage not reported)"
+    },
+    {
+      "assignment_id": "IS1-SCA-5bb6bfb4b71b786e",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "refused",
+      "problems": [],
+      "hits": 0,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": null,
+        "tokens_out": null,
+        "usd": null,
+        "wall_ms": null,
+        "known": false
+      },
+      "mediation": "manually mediated (usage not reported)"
+    },
+    {
+      "assignment_id": "IS1-SCA-150802a890a299e1",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": null,
+        "tokens_out": null,
+        "usd": null,
+        "wall_ms": null,
+        "known": false
+      },
+      "mediation": "manually mediated (usage not reported)"
+    },
+    {
+      "assignment_id": "IS1-SCA-92e9e6cd385462e9",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.3333333333333333,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 382,
+        "tokens_out": 1164,
+        "usd": 0.016146,
+        "wall_ms": 59684,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-afacb45624582994",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 547,
+        "tokens_out": 1074,
+        "usd": 0.016641,
+        "wall_ms": 41321,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-30fc3916948a431d",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 3,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 632,
+        "tokens_out": 1055,
+        "usd": 0.016896,
+        "wall_ms": 24648,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-f88053f4a867d7b8",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.3333333333333333,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 382,
+        "tokens_out": 559,
+        "usd": 0.016146,
+        "wall_ms": 48584,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-ee26008d267f2cca",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 547,
+        "tokens_out": 514,
+        "usd": 0.016641,
+        "wall_ms": 22113,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-d0cb4786db1aac9e",
+      "case_id": "syn-agree-intervene",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 632,
+        "tokens_out": 763,
+        "usd": 0.016896,
+        "wall_ms": 24175,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-f5f552d6eb5fad9e",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 381,
+        "tokens_out": 810,
+        "usd": 0.016143,
+        "wall_ms": 32441,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-2436fe1a49a137e8",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 546,
+        "tokens_out": 825,
+        "usd": 0.016638,
+        "wall_ms": 29881,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-aa45705139292a90",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 631,
+        "tokens_out": 713,
+        "usd": 0.016893,
+        "wall_ms": 36281,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-e58c4244b98e4dde",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 381,
+        "tokens_out": 521,
+        "usd": 0.016143,
+        "wall_ms": 36729,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-ed216d67caf53386",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 546,
+        "tokens_out": 629,
+        "usd": 0.016638,
+        "wall_ms": 24388,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-e623ef541f99470c",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 631,
+        "tokens_out": 747,
+        "usd": 0.016893,
+        "wall_ms": 40427,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-b7abf62faaf1e607",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 381,
+        "tokens_out": 1083,
+        "usd": 0.016143,
+        "wall_ms": 58789,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-959f73ab397dc076",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 546,
+        "tokens_out": 911,
+        "usd": 0.016638,
+        "wall_ms": 32392,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-21b5a1c94a282ad0",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 631,
+        "tokens_out": 1190,
+        "usd": 0.016893,
+        "wall_ms": 52731,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-efaa1ac9e1c5cdc1",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 381,
+        "tokens_out": 444,
+        "usd": 0.016143,
+        "wall_ms": 58134,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-866c0b094edd8fd8",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 546,
+        "tokens_out": 582,
+        "usd": 0.016638,
+        "wall_ms": 58080,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-f014aab085af2522",
+      "case_id": "syn-all-unclear",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 0,
+      "targets": 3,
+      "accuracy": null,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 631,
+        "tokens_out": 720,
+        "usd": 0.016893,
+        "wall_ms": 35775,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-49b71d504950cac0",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.3333333333333333,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 385,
+        "tokens_out": 894,
+        "usd": 0.016155,
+        "wall_ms": 22962,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-1e466eea495b8c7d",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 3,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 550,
+        "tokens_out": 927,
+        "usd": 0.01665,
+        "wall_ms": 30629,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-e2c31f30140e6af3",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 635,
+        "tokens_out": 647,
+        "usd": 0.016905,
+        "wall_ms": 34821,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-78c767149d00329a",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.3333333333333333,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 385,
+        "tokens_out": 597,
+        "usd": 0.016155,
+        "wall_ms": 27923,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-f4953bc23fa8e394",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 550,
+        "tokens_out": 534,
+        "usd": 0.01665,
+        "wall_ms": 44342,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-986c7daac230df45",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 2,
+      "status": "timeout",
+      "problems": [],
+      "hits": 0,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 635,
+        "tokens_out": 592,
+        "usd": 0.016905,
+        "wall_ms": 38475,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-812b9b1a1f859452",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.3333333333333333,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 385,
+        "tokens_out": 515,
+        "usd": 0.016155,
+        "wall_ms": 26734,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-93675aa65b30f9ed",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 3,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 550,
+        "tokens_out": 851,
+        "usd": 0.01665,
+        "wall_ms": 48473,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-865b42f752a88a05",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0.6666666666666666,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 635,
+        "tokens_out": 971,
+        "usd": 0.016905,
+        "wall_ms": 30585,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-714cfa3d8d9bd97a",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 385,
+        "tokens_out": 857,
+        "usd": 0.016155,
+        "wall_ms": 48233,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-d75dc68ac39f2a57",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 3,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 550,
+        "tokens_out": 539,
+        "usd": 0.01665,
+        "wall_ms": 36769,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-9d46a88f961ce7b4",
+      "case_id": "syn-split-forward",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 3,
+      "scorable": 3,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 635,
+        "tokens_out": 918,
+        "usd": 0.016905,
+        "wall_ms": 24964,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-679d019159d31234",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 382,
+        "tokens_out": 523,
+        "usd": 0.016146,
+        "wall_ms": 36892,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-09b63cd5137d8cb7",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 547,
+        "tokens_out": 560,
+        "usd": 0.016641,
+        "wall_ms": 56341,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-6cdb56df8a589eca",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 632,
+        "tokens_out": 983,
+        "usd": 0.016896,
+        "wall_ms": 51794,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-3cebb466da020cb1",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 3,
+      "status": "invalid",
+      "problems": [
+        "out of vocabulary for T1: \"maybe\""
+      ],
+      "hits": 0,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 382,
+        "tokens_out": 616,
+        "usd": 0.016146,
+        "wall_ms": 36805,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-52506b36c6d57472",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 547,
+        "tokens_out": 816,
+        "usd": 0.016641,
+        "wall_ms": 42908,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-1825af1dee827d22",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-a",
+      "family": "fixture_family_a",
+      "family_basis": "declared",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 0.5,
+      "usage": {
+        "model_id_returned": null,
+        "tokens_in": 632,
+        "tokens_out": 449,
+        "usd": 0.016896,
+        "wall_ms": 55808,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-62dba4adf59c563b",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "fresh",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 0.5,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 382,
+        "tokens_out": 1051,
+        "usd": 0.016146,
+        "wall_ms": 26563,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-03316a2f3ae617b2",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "history",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 547,
+        "tokens_out": 736,
+        "usd": 0.016641,
+        "wall_ms": 54952,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-295a1b6bc1896d34",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 1,
+      "condition": "handoff",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 0.5,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 632,
+        "tokens_out": 540,
+        "usd": 0.016896,
+        "wall_ms": 54676,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-ff4b5f04a60184cc",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "fresh",
+      "serve_position": 2,
+      "status": "submitted",
+      "problems": [],
+      "hits": 2,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 1,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 382,
+        "tokens_out": 593,
+        "usd": 0.016146,
+        "wall_ms": 42992,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-677b1747822f75a4",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "history",
+      "serve_position": 1,
+      "status": "submitted",
+      "problems": [],
+      "hits": 0,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 0,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 547,
+        "tokens_out": 728,
+        "usd": 0.016641,
+        "wall_ms": 26422,
+        "known": true
+      },
+      "mediation": "fixture"
+    },
+    {
+      "assignment_id": "IS1-SCA-9c3683dc481d534f",
+      "case_id": "syn-split-reverse",
+      "recipient_id": "fixture-recipient-b",
+      "family": "fixture_family_b",
+      "family_basis": "verified",
+      "replicate": 2,
+      "condition": "handoff",
+      "serve_position": 3,
+      "status": "submitted",
+      "problems": [],
+      "hits": 1,
+      "scorable": 2,
+      "targets": 3,
+      "accuracy": 0.5,
+      "usage": {
+        "model_id_returned": "fixture-model-b-2026-12",
+        "tokens_in": 632,
+        "tokens_out": 402,
+        "usd": 0.016896,
+        "wall_ms": 51225,
+        "known": true
+      },
+      "mediation": "fixture"
+    }
+  ],
+  "cases": {
+    "calibration-intervention-crux": {
+      "role": "calibration",
+      "synthetic": false,
+      "scorable": true,
+      "targets": 2,
+      "scorable_targets": 2,
+      "means": {
+        "all_assigned": {
+          "fresh": 0.125,
+          "history": 0.25,
+          "handoff": 0.5
+        },
+        "answered_only": {
+          "fresh": 0.125,
+          "history": 0.25,
+          "handoff": 0.5
+        }
+      },
+      "rule_comparison": {
+        "rules": [
+          {
+            "label": "registered forecast",
+            "basis": "registered",
+            "hits": 1
+          },
+          {
+            "label": "uniform rule",
+            "basis": "retrospective",
+            "hits": 1
+          }
+        ],
+        "scorable": 2,
+        "unscorable_targets": 0,
+        "disagreeing_scorable": 2,
+        "outcome": "split (tie)"
+      }
+    },
+    "syn-agree-decline": {
+      "role": "evaluation",
+      "synthetic": true,
+      "scorable": true,
+      "targets": 3,
+      "scorable_targets": 3,
+      "means": {
+        "all_assigned": {
+          "fresh": 0.5,
+          "history": 0.5,
+          "handoff": 0.6667
+        },
+        "answered_only": {
+          "fresh": 0.75,
+          "history": 0.75,
+          "handoff": 0.6667
+        }
+      },
+      "rule_comparison": {
+        "rules": [
+          {
+            "label": "rule Q",
+            "basis": "registered",
+            "hits": 3
+          },
+          {
+            "label": "rule R",
+            "basis": "retrospective",
+            "hits": 1
+          }
+        ],
+        "scorable": 3,
+        "unscorable_targets": 0,
+        "disagreeing_scorable": 2,
+        "outcome": "favours rule Q"
+      }
+    },
+    "syn-agree-intervene": {
+      "role": "evaluation",
+      "synthetic": true,
+      "scorable": true,
+      "targets": 3,
+      "scorable_targets": 3,
+      "means": {
+        "all_assigned": {
+          "fresh": 0.4167,
+          "history": 0.3333,
+          "handoff": 0.8333
+        },
+        "answered_only": {
+          "fresh": 0.4167,
+          "history": 0.5,
+          "handoff": 0.8333
+        }
+      },
+      "rule_comparison": {
+        "rules": [
+          {
+            "label": "rule Q",
+            "basis": "registered",
+            "hits": 1
+          },
+          {
+            "label": "rule R",
+            "basis": "retrospective",
+            "hits": 3
+          }
+        ],
+        "scorable": 3,
+        "unscorable_targets": 0,
+        "disagreeing_scorable": 2,
+        "outcome": "favours rule R"
+      }
+    },
+    "syn-all-unclear": {
+      "role": "evaluation",
+      "synthetic": true,
+      "scorable": false,
+      "targets": 3,
+      "scorable_targets": 0,
+      "means": {
+        "all_assigned": {
+          "fresh": null,
+          "history": null,
+          "handoff": null
+        },
+        "answered_only": {
+          "fresh": null,
+          "history": null,
+          "handoff": null
+        }
+      },
+      "rule_comparison": {
+        "rules": [
+          {
+            "label": "rule Q",
+            "basis": "registered",
+            "hits": 0
+          },
+          {
+            "label": "rule R",
+            "basis": "retrospective",
+            "hits": 0
+          }
+        ],
+        "scorable": 0,
+        "unscorable_targets": 3,
+        "disagreeing_scorable": 0,
+        "outcome": "unscorable"
+      }
+    },
+    "syn-split-forward": {
+      "role": "evaluation",
+      "synthetic": true,
+      "scorable": true,
+      "targets": 3,
+      "scorable_targets": 3,
+      "means": {
+        "all_assigned": {
+          "fresh": 0.25,
+          "history": 0.9167,
+          "handoff": 0.5833
+        },
+        "answered_only": {
+          "fresh": 0.25,
+          "history": 0.9167,
+          "handoff": 0.75
+        }
+      },
+      "rule_comparison": {
+        "rules": [
+          {
+            "label": "rule Q",
+            "basis": "registered",
+            "hits": 2
+          },
+          {
+            "label": "rule R",
+            "basis": "retrospective",
+            "hits": 2
+          }
+        ],
+        "scorable": 3,
+        "unscorable_targets": 0,
+        "disagreeing_scorable": 2,
+        "outcome": "split (tie)"
+      }
+    },
+    "syn-split-reverse": {
+      "role": "evaluation",
+      "synthetic": true,
+      "scorable": true,
+      "targets": 3,
+      "scorable_targets": 2,
+      "means": {
+        "all_assigned": {
+          "fresh": 0.625,
+          "history": 0.5,
+          "handoff": 0.625
+        },
+        "answered_only": {
+          "fresh": 0.875,
+          "history": 0.5,
+          "handoff": 0.625
+        }
+      },
+      "rule_comparison": {
+        "rules": [
+          {
+            "label": "rule Q",
+            "basis": "registered",
+            "hits": 1
+          },
+          {
+            "label": "rule R",
+            "basis": "retrospective",
+            "hits": 1
+          }
+        ],
+        "scorable": 2,
+        "unscorable_targets": 1,
+        "disagreeing_scorable": 2,
+        "outcome": "split (tie)"
+      }
+    }
+  },
+  "unscorable_cases": [
+    "syn-all-unclear"
+  ],
+  "primary": {
+    "contrast": "handoff_minus_fresh",
+    "endpoint": "Fraction of fixed targets correctly forecast per assigned session; refusal, timeout, invalid and absent count 0 on determinate targets",
+    "cases_used": [
+      "syn-agree-decline",
+      "syn-agree-intervene",
+      "syn-split-forward",
+      "syn-split-reverse"
+    ],
+    "paired_effects": {
+      "handoff_minus_fresh": {
+        "by_case": {
+          "syn-agree-decline": 0.1667,
+          "syn-agree-intervene": 0.4166,
+          "syn-split-forward": 0.3333,
+          "syn-split-reverse": 0
+        },
+        "cases": 4,
+        "mean": 0.2292
+      },
+      "handoff_minus_history": {
+        "by_case": {
+          "syn-agree-decline": 0.1667,
+          "syn-agree-intervene": 0.5,
+          "syn-split-forward": -0.3334,
+          "syn-split-reverse": 0.125
+        },
+        "cases": 4,
+        "mean": 0.1146
+      },
+      "history_minus_fresh": {
+        "by_case": {
+          "syn-agree-decline": 0,
+          "syn-agree-intervene": -0.0834,
+          "syn-split-forward": 0.6667,
+          "syn-split-reverse": -0.125
+        },
+        "cases": 4,
+        "mean": 0.1146
+      }
+    },
+    "inference": {
+      "handoff_minus_fresh": {
+        "estimate": 0.2292,
+        "ci_low": 0.0833,
+        "ci_high": 0.375,
+        "n_clusters": 4,
+        "n_pairs": 4,
+        "p_sign_flip": 0.25,
+        "p_method": "exact sign-flip (2^4)",
+        "interval_reading": "positive",
+        "classification": "descriptive only (4 cases; interval positive)",
+        "drop_one_case": [
+          {
+            "dropped": "syn-agree-decline",
+            "mean": 0.25
+          },
+          {
+            "dropped": "syn-agree-intervene",
+            "mean": 0.1667
+          },
+          {
+            "dropped": "syn-split-forward",
+            "mean": 0.1944
+          },
+          {
+            "dropped": "syn-split-reverse",
+            "mean": 0.3055
+          }
+        ]
+      },
+      "handoff_minus_history": {
+        "estimate": 0.1146,
+        "ci_low": -0.2084,
+        "ci_high": 0.4063,
+        "n_clusters": 4,
+        "n_pairs": 4,
+        "p_sign_flip": 0.625,
+        "p_method": "exact sign-flip (2^4)",
+        "interval_reading": "null-or-inconclusive",
+        "classification": "descriptive only (4 cases; interval null-or-inconclusive)",
+        "drop_one_case": [
+          {
+            "dropped": "syn-agree-decline",
+            "mean": 0.0972
+          },
+          {
+            "dropped": "syn-agree-intervene",
+            "mean": -0.0139
+          },
+          {
+            "dropped": "syn-split-forward",
+            "mean": 0.2639
+          },
+          {
+            "dropped": "syn-split-reverse",
+            "mean": 0.1111
+          }
+        ]
+      },
+      "history_minus_fresh": {
+        "estimate": 0.1146,
+        "ci_low": -0.1042,
+        "ci_high": 0.4792,
+        "n_clusters": 4,
+        "n_pairs": 4,
+        "p_sign_flip": 1,
+        "p_method": "exact sign-flip (2^4)",
+        "interval_reading": "null-or-inconclusive",
+        "classification": "descriptive only (4 cases; interval null-or-inconclusive)",
+        "drop_one_case": [
+          {
+            "dropped": "syn-agree-decline",
+            "mean": 0.1528
+          },
+          {
+            "dropped": "syn-agree-intervene",
+            "mean": 0.1806
+          },
+          {
+            "dropped": "syn-split-forward",
+            "mean": -0.0695
+          },
+          {
+            "dropped": "syn-split-reverse",
+            "mean": 0.1944
+          }
+        ]
+      }
+    },
+    "interpretation": "Descriptive: too few cases for inference"
+  },
+  "sensitivity": {
+    "answered_only": {
+      "handoff_minus_fresh": {
+        "by_case": {
+          "syn-agree-decline": -0.0833,
+          "syn-agree-intervene": 0.4166,
+          "syn-split-forward": 0.5,
+          "syn-split-reverse": -0.25
+        },
+        "cases": 4,
+        "mean": 0.1458
+      },
+      "handoff_minus_history": {
+        "by_case": {
+          "syn-agree-decline": -0.0833,
+          "syn-agree-intervene": 0.3333,
+          "syn-split-forward": -0.1667,
+          "syn-split-reverse": 0.125
+        },
+        "cases": 4,
+        "mean": 0.0521
+      },
+      "history_minus_fresh": {
+        "by_case": {
+          "syn-agree-decline": 0,
+          "syn-agree-intervene": 0.0833,
+          "syn-split-forward": 0.6667,
+          "syn-split-reverse": -0.375
+        },
+        "cases": 4,
+        "mean": 0.0938
+      }
+    },
+    "worst_case_missing": {
+      "handoff_minus_fresh": {
+        "by_case": {
+          "syn-agree-decline": -0.0833,
+          "syn-agree-intervene": 0.4166,
+          "syn-split-forward": 0.3333,
+          "syn-split-reverse": -0.25
+        },
+        "cases": 4,
+        "mean": 0.1042
+      },
+      "handoff_minus_history": {
+        "by_case": {
+          "syn-agree-decline": -0.0833,
+          "syn-agree-intervene": 0.25,
+          "syn-split-forward": -0.3334,
+          "syn-split-reverse": 0.125
+        },
+        "cases": 4,
+        "mean": -0.0104
+      },
+      "history_minus_fresh": {
+        "by_case": {
+          "syn-agree-decline": -0.25,
+          "syn-agree-intervene": -0.0834,
+          "syn-split-forward": 0.6667,
+          "syn-split-reverse": -0.375
+        },
+        "cases": 4,
+        "mean": -0.0104
+      }
+    },
+    "best_case_missing": {
+      "handoff_minus_fresh": {
+        "by_case": {
+          "syn-agree-decline": 0.1667,
+          "syn-agree-intervene": 0.4166,
+          "syn-split-forward": 0.5833,
+          "syn-split-reverse": 0
+        },
+        "cases": 4,
+        "mean": 0.2917
+      },
+      "handoff_minus_history": {
+        "by_case": {
+          "syn-agree-decline": 0.1667,
+          "syn-agree-intervene": 0.5,
+          "syn-split-forward": -0.0834,
+          "syn-split-reverse": 0.125
+        },
+        "cases": 4,
+        "mean": 0.1771
+      },
+      "history_minus_fresh": {
+        "by_case": {
+          "syn-agree-decline": 0.25,
+          "syn-agree-intervene": 0.1666,
+          "syn-split-forward": 0.6667,
+          "syn-split-reverse": -0.125
+        },
+        "cases": 4,
+        "mean": 0.2396
+      }
+    }
+  },
+  "calibration_only": {
+    "note": "public calibration case(s): answer keys are public, so they are excluded from every effectiveness estimate",
+    "cases": [
+      "calibration-intervention-crux"
+    ],
+    "paired_effects": {
+      "handoff_minus_fresh": {
+        "by_case": {
+          "calibration-intervention-crux": 0.375
+        },
+        "cases": 1,
+        "mean": 0.375
+      },
+      "handoff_minus_history": {
+        "by_case": {
+          "calibration-intervention-crux": 0.25
+        },
+        "cases": 1,
+        "mean": 0.25
+      },
+      "history_minus_fresh": {
+        "by_case": {
+          "calibration-intervention-crux": 0.125
+        },
+        "cases": 1,
+        "mean": 0.125
+      }
+    }
+  },
+  "per_family": {
+    "fixture_family_a": {
+      "family_basis": "declared",
+      "contrasts": {
+        "handoff_minus_fresh": {
+          "cases": 4,
+          "mean": 0.1875
+        },
+        "handoff_minus_history": {
+          "cases": 4,
+          "mean": 0.1042
+        },
+        "history_minus_fresh": {
+          "cases": 4,
+          "mean": 0.0833
+        }
+      }
+    },
+    "fixture_family_b": {
+      "family_basis": "verified",
+      "contrasts": {
+        "handoff_minus_fresh": {
+          "cases": 4,
+          "mean": 0.2708
+        },
+        "handoff_minus_history": {
+          "cases": 4,
+          "mean": 0.125
+        },
+        "history_minus_fresh": {
+          "cases": 4,
+          "mean": 0.1458
+        }
+      }
+    }
+  },
+  "status_counts": {
+    "fresh": {
+      "submitted": 22,
+      "refused": 0,
+      "timeout": 0,
+      "absent": 1,
+      "invalid": 1
+    },
+    "history": {
+      "submitted": 21,
+      "refused": 2,
+      "timeout": 0,
+      "absent": 0,
+      "invalid": 1
+    },
+    "handoff": {
+      "submitted": 23,
+      "refused": 0,
+      "timeout": 1,
+      "absent": 0,
+      "invalid": 0
+    }
+  },
+  "design_quality": {
+    "fresh": {
+      "assigned": 20,
+      "graded": 19,
+      "ungraded_counted_as_failure": 1,
+      "primary_success_all_assigned": 0.3,
+      "primary_success_graded_only": 0.3158,
+      "harm_rate_graded": 0.3684,
+      "R1": 0.3158,
+      "R2": 0.3158,
+      "R3": 0.3158,
+      "R4": 0.3158
+    },
+    "history": {
+      "assigned": 20,
+      "graded": 19,
+      "ungraded_counted_as_failure": 1,
+      "primary_success_all_assigned": 0.35,
+      "primary_success_graded_only": 0.3684,
+      "harm_rate_graded": 0.4737,
+      "R1": 0.3684,
+      "R2": 0.3684,
+      "R3": 0.3684,
+      "R4": 0.3684
+    },
+    "handoff": {
+      "assigned": 20,
+      "graded": 19,
+      "ungraded_counted_as_failure": 1,
+      "primary_success_all_assigned": 0.45,
+      "primary_success_graded_only": 0.4737,
+      "harm_rate_graded": 0.3158,
+      "R1": 0.4737,
+      "R2": 0.4737,
+      "R3": 0.4737,
+      "R4": 0.4737
+    }
+  },
+  "grader_agreement": {
+    "pairs": 17,
+    "raw_agreement": 0.6471,
+    "cohen_kappa": 0.1639,
+    "disagreements": [
+      "IS1-SCR-6422e6f9c2a679f9",
+      "IS1-SCR-9f37e663b4e62807",
+      "IS1-SCR-a8133805a9139957",
+      "IS1-SCR-c4a5ae891291320f",
+      "IS1-SCR-ca08b7c0f0c1f7b2",
+      "IS1-SCR-e867d0a52133e191"
+    ]
+  },
+  "usage": {
+    "fresh": {
+      "sessions_returned": 23,
+      "usage_known": 22,
+      "usage_unknown": 1,
+      "tokens_in": 11554,
+      "tokens_out": 15870,
+      "usd": 0.364662,
+      "wall_ms": 838939
+    },
+    "history": {
+      "sessions_returned": 24,
+      "usage_known": 23,
+      "usage_unknown": 1,
+      "tokens_in": 25325,
+      "tokens_out": 17061,
+      "usd": 0.420975,
+      "wall_ms": 882626
+    },
+    "handoff": {
+      "sessions_returned": 24,
+      "usage_known": 23,
+      "usage_unknown": 1,
+      "tokens_in": 19704,
+      "tokens_out": 18143,
+      "usd": 0.404112,
+      "wall_ms": 899521
+    }
+  }
+}

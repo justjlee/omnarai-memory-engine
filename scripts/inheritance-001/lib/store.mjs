@@ -47,18 +47,20 @@ export function verifyChain(events, records = null) {
   return problems;
 }
 
-function check(kind, record) {
-  if (!RECORD_KINDS.includes(kind)) throw new Error(`UNKNOWN_RECORD_KIND ${kind}`);
+function check(kind, record, kinds = RECORD_KINDS) {
+  if (!kinds.includes(kind)) throw new Error(`UNKNOWN_RECORD_KIND ${kind}`);
   if (!ID_RE.test(record?.id || "")) throw new Error(`INVALID_RECORD_ID ${record?.id}`);
   if (!isSealedIntact(record)) throw new IntegrityError("RECORD_INTEGRITY", `${kind}/${record.id}`);
 }
 
-export function createMemoryLabStore() {
+// `kinds` lets a study with its own record kinds (successor-continuation-001: lib/continuation-run.mjs) reuse the same
+// write-once, hash-chained store. The default is the original list, so every existing caller is unchanged.
+export function createMemoryLabStore({ kinds = RECORD_KINDS } = {}) {
   const records = new Map();
   const events = [];
   return {
     put(kind, record) {
-      check(kind, record);
+      check(kind, record, kinds);
       const key = `${kind}/${record.id}`;
       const cur = records.get(key);
       if (cur) { if (cur.sha256 === record.sha256) return record; throw new RecordConflictError(kind, record.id); }

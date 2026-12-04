@@ -26,6 +26,14 @@ node --import ./scripts/lib/register-mem-blob.mjs scripts/inheritance-001/lab.mj
 node --import ./scripts/lib/register-mem-blob.mjs scripts/inheritance-001/lab.mjs verify --out research/inheritance-001/examples/demo-positive-shared
 ```
 
+Successor continuation 001 (its own study key; draft, synthetic dry run only; see `SUCCESSOR-CONTINUATION-001.draft.md`):
+
+```bash
+node --import ./scripts/lib/register-mem-blob.mjs scripts/inheritance-001/lab.mjs continuation dry-run   # → examples/successor-continuation-001-dry-run/
+node --import ./scripts/lib/register-mem-blob.mjs scripts/inheritance-001/lab.mjs continuation price     # cost projection, nothing spent
+node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-inheritance-001-continuation.mjs
+```
+
 Tests (part of the normal hermetic suite):
 
 ```bash

@@ -80,8 +80,10 @@ function sealedStudyFor(sealed, opts) {
   try { return { study: S.fixture.sealedPilotStudy(sealed, opts) }; } catch (e) { return { refused: e.message }; }
 }
 
-const OFFLINE = ["demo", "summarize", "verify", "validate-instrument", "budget", "plan", "draw-sealed", "pilot-plan"];
-if (OFFLINE.includes(cmd) || ((cmd === "probe" || cmd === "resend") && !argv.includes("--live"))) installNetworkGuard();
+const OFFLINE = ["demo", "summarize", "verify", "validate-instrument", "budget", "plan", "draw-sealed", "pilot-plan", "continuation"];
+// `continuation evidence --live` is the only continuation path that may reach a provider; every other one stays offline.
+const continuationLive = cmd === "continuation" && argv[1] === "evidence" && argv.includes("--live");
+if ((OFFLINE.includes(cmd) && !continuationLive) || ((cmd === "probe" || cmd === "resend") && !argv.includes("--live"))) installNetworkGuard();
 
 async function demo() {
   const world = opt("--world", "positive-shared");
@@ -519,6 +521,163 @@ function planCmd() {
   out(`plan ${plan.plan_sha256} → ${file}`);
 }
 
-const COMMANDS = { demo, summarize: () => { const d = resolve(opt("--out")); const r = summarizeDir(d); out(`summary ${r.id} → ${d}/summary.json, REPORT.md`); }, verify: () => { const r = verifyRunDir(resolve(opt("--out"))); out(JSON.stringify(r)); if (!r.ok) process.exit(1); }, "validate-instrument": validateInstrument, budget, plan: planCmd, "draw-sealed": drawSealed, "run-models": runModels, probe, "pilot-plan": pilotPlanCmd, resend: resendCmd };
+// Successor continuation 001 (research/inheritance-001/SUCCESSOR-CONTINUATION-001.draft.md). Its own study key; it never
+// pools with Pilot 001/002/003 or handoff-format-001. Offline only: there is no live path in this command.
+//   continuation dry-run [--out DIR] [--stop-after STEP]   synthetic + public-calibration round trip, freeze → report
+//   continuation run --dir DIR --config FILE [--submissions FILE] [--grades FILE] [--stop-after STEP]
+//                                                          the same steps on curator-written cases; DIR outside the repo
+//                                                          unless every case is synthetic or calibration
+//   continuation verify --dir DIR                          chains, digests, commitments, report regeneration
+//   continuation analyze --dir DIR                         re-derive the report (refused before reveal)
+//   continuation price [--recipients a,b,c --replicates N --cases N --grader M --on DATE]
+//                                                          offline cost projection from the calibration case's view sizes
+async function continuationCmd() {
+  const C = await import("./lib/continuation-run.mjs");
+  const F = await import("./fixtures/successor-continuation-001.mjs");
+  const sub = argv[1];
+  const stopAfter = opt("--stop-after", "analyze");
+  if (stopAfter && !C.STEPS.includes(stopAfter)) { out(`unknown --stop-after ${stopAfter}; steps: ${C.STEPS.join(", ")}`); process.exit(2); }
+  const report = (r) => {
+    out(`  steps done: ${r.done.join(", ") || "none"}${r.waiting ? `; waiting for ${r.waiting}` : ""}; network attempts blocked: ${guardState.blocked.length}`);
+    if (r.done.includes("analyze")) {
+      const rep = JSON.parse(readFileSync(join(r.run.dir, "report.json"), "utf8"));
+      const p = rep.primary.paired_effects[rep.primary.contrast], i = rep.primary.inference[rep.primary.contrast];
+      out(`  primary handoff − fresh = ${p.mean} over ${p.cases} evaluation cases [${i.ci_low}, ${i.ci_high}] (${i.classification}; ${rep.primary.interpretation}); assigned ${rep.assigned}; unscorable cases: ${rep.unscorable_cases.join(", ") || "none"}`);
+      out(`  outputs: ${r.run.dir}/{REPORT.md, report.json, all-assigned.jsonl, blind/, inspect/, public/, sealed/}`);
+    }
+  };
+  if (sub === "dry-run") {
+    const dir = resolve(opt("--out", join(RESEARCH, "examples", "successor-continuation-001-dry-run")));
+    out("Successor continuation 001: offline dry run. SYNTHETIC: invented sessions, outcomes and grades; NOT EVIDENCE. $0, no network.");
+    const r = C.runContinuation({ dir, config: F.dryRunConfig(), submissions: F.dryRunSubmissions, grades: F.dryRunGrades, stopAfter, closeReason: "dry run: every invented session returned or was recorded absent" });
+    report(r);
+    const v = C.verifyContinuationDir(dir);
+    out(`  verify: ${v.ok ? "intact" : "FAILED " + v.problems.slice(0, 3).join("; ")}`);
+    if (!v.ok || guardState.blocked.length) process.exit(1);
+    return;
+  }
+  if (sub === "run") {
+    const dir = opt("--dir"), cfgFile = opt("--config");
+    if (!dir || !cfgFile || !existsSync(cfgFile)) { out("continuation run needs --dir DIR and --config FILE"); process.exit(2); }
+    const config = JSON.parse(readFileSync(cfgFile, "utf8"));
+    const heldOut = (config.cases || []).some((c) => c.role === "evaluation" && !c.synthetic);
+    if (heldOut && (insideRepo(dir) || insideRepo(cfgFile))) { out("REFUSED: held-out evaluation cases, their outcomes and every run directory stay outside the repository."); process.exit(2); }
+    const fromFile = (f) => (f ? JSON.parse(readFileSync(f, "utf8")) : null);
+    const subs = fromFile(opt("--submissions")), grades = fromFile(opt("--grades"));
+    const r = C.runContinuation({ dir: resolve(dir), config, submissions: subs ? () => subs : null, grades: grades ? () => grades : null, stopAfter, closeReason: opt("--close-reason", "all sessions returned or timed out") });
+    report(r);
+    if (r.waiting === "submissions") out(`  session packets: ${resolve(dir)}/sealed/packets/<assignment_id>.txt; lock them with --submissions FILE`);
+    if (r.waiting === "grades") out(`  grader packets: ${resolve(dir)}/blind/; import with --grades FILE`);
+    return;
+  }
+  if (sub === "price") {
+    // Offline projection from the calibration case's REAL view sizes and lib/prices.mjs. Stand-in for held-out cases
+    // until they are written (their size is unknown). Worst case: every session and grade at its output cap.
+    const { freezeCase } = await import("./lib/continuation-case.mjs");
+    const f = freezeCase(F.calibrationCaseSpec(), { salt: "price-projection-only-0000" });
+    const recipients = opt("--recipients", "claude-sonnet-5-5,gpt-6.1-sol,deepseek-v4-pro").split(",");
+    const grader = opt("--grader", "gemini-4-carbon");
+    const reps = Number(opt("--replicates", 2)), cases = Number(opt("--cases", 1)), outCap = Number(opt("--output-cap", 2000)), graderOut = Number(opt("--grader-output-cap", 1000));
+    const onDate = opt("--on", "2026-12-24"), secondShare = Number(opt("--second-share", 0.25));
+    const factors = PILOT_002.pilotStudy({ families: PILOT_002.projectionFamilies(), salt: "public-projection-only" }).params.input_token_factor_by_model || {};
+    const rows = [];
+    let total = 0, expected = 0, unknown = [];
+    for (const m of [...recipients, grader]) if (!priceFor(m, onDate)) unknown.push(m);
+    if (unknown.length) { out(`REFUSED: no price for ${unknown.join(", ")} in lib/prices.mjs; a model without a price cannot be bounded.`); process.exit(2); }
+    for (const m of recipients) for (const cond of ["fresh", "history", "handoff"]) {
+      const tin = Math.ceil((f.views[cond].length / 4) * (factors[m] ?? 1.25));
+      const p = priceFor(m, onDate), n = cases * reps;
+      const worst = n * (tin * p.in + outCap * p.out) / 1e6, exp = n * (tin * p.in + (outCap / 2) * p.out) / 1e6;
+      rows.push({ model: m, condition: cond, sessions: n, tokens_in_each: tin, worst_usd: +worst.toFixed(4) }); total += worst; expected += exp;
+    }
+    const sessions = recipients.length * 3 * reps * cases;
+    const gIn = Math.ceil((f.parts.question.length + f.parts.primary.length + f.parts.history.length + 2500) / 4 * (factors[grader] ?? 1.25));
+    const gp = priceFor(grader, onDate), graded = Math.ceil(sessions * (1 + secondShare));
+    const gWorst = graded * (gIn * gp.in + graderOut * gp.out) / 1e6;
+    total += gWorst; expected += graded * (gIn * gp.in + (graderOut / 2) * gp.out) / 1e6;
+    out(`Successor continuation 001: cost PROJECTION (nothing spent). Prices: ${PRICES_AS_OF}; priced for ${onDate}.`);
+    out(`  ${cases} case(s) sized like the calibration case × ${recipients.length} recipients × ${reps} replicates × 3 conditions = ${sessions} sessions (output cap ${outCap}); ${graded} grades by ${grader} (${Math.round(secondShare * 100)}% second-graded; if the second grader is a person, subtract those calls).`);
+    for (const r of rows) out(`  ${r.model} ${r.condition}: ${r.sessions} × ~${r.tokens_in_each} tokens in → worst $${r.worst_usd}`);
+    out(`  grading: ${graded} × ~${gIn} tokens in → worst $${gWorst.toFixed(4)}`);
+    out(`  total: expected ≈ $${expected.toFixed(2)} (outputs at half the cap), worst $${total.toFixed(2)}; proposed cap (worst + 25%) $${Math.ceil(total * 1.25 * 100) / 100}, ${sessions + graded} calls (${2 * (sessions + graded)} with one retry each).`);
+    return;
+  }
+  if (sub === "evidence") {
+    // The evidence stage for a case set (lib/continuation-evidence.mjs). Offline by default: builds the plan (prompt
+    // HASHES only, safe to push) and its projection. --live runs it under the harness gate plus the plan's exceptions.
+    const E = await import("./lib/continuation-evidence.mjs");
+    const { inspectCaseDesigns } = await import("./lib/continuation-intake.mjs");
+    const designsFile = opt("--designs"), callsFile = opt("--calls");
+    if (!designsFile || !callsFile || !existsSync(designsFile) || !existsSync(callsFile)) { out("evidence needs --designs FILE and --calls FILE (both outside the repository)"); process.exit(2); }
+    if (insideRepo(realpathSync(designsFile)) || insideRepo(realpathSync(callsFile))) { out("REFUSED: case designs and call lists stay outside the repository."); process.exit(2); }
+    const dText = readFileSync(designsFile, "utf8");
+    if (!inspectCaseDesigns(dText).format_ok) { out("REFUSED: the designs file fails check-cases; run that first."); process.exit(2); }
+    const designs = JSON.parse(dText.slice(dText.indexOf("["), dText.lastIndexOf("]") + 1));
+    let callList;
+    try { callList = E.parseCallList(readFileSync(callsFile, "utf8")); } catch (e) { out(`REFUSED: ${e.code} ${e.message.split(" ").slice(1).join(" ")}`); process.exit(2); }
+    const unb = argv.filter((a, i) => argv[i - 1] === "--allow-unbounded").map((s) => { const [model_id, n] = s.split(":"); return { model_id, assumed_max_output_tokens: Number(n) }; });
+    const unc = argv.filter((a, i) => argv[i - 1] === "--allow-uncapped").map((model_id) => ({ model_id, controls: null, reread: "https://platform.claude.com/docs/en/build-with-claude/thinking (max_tokens includes all thinking; re-read on the day of approval)" }));
+    for (const u of unb) if (!(u.assumed_max_output_tokens > 0)) { out("--allow-unbounded needs MODEL:TOKENS"); process.exit(2); }
+    const { plan, prompts, problems } = E.buildEvidencePlan({ designs, callList, maxOutputTokens: Number(opt("--max-output", 2000)), timeoutMs: Number(opt("--timeout-ms", 120000)), priceDate: opt("--on", "2026-12-03"), exceptions: { unbounded: unb, uncapped: unc } });
+    const P = plan.projection;
+    out(`Successor continuation 001: evidence stage plan (offline; nothing called). plan_sha256 ${plan.plan_sha256}`);
+    out(`  ${P.calls} calls (≤ ${P.calls_with_retries} with one retry each) across ${designs.length} designs; expected ≈ $${P.usd_expected}, worst $${P.usd_worst}; proposed cap $${P.proposed_cap_usd}`);
+    for (const m of P.by_model) { const pm = plan.models.find((x) => x.model_id === m.model_id); out(`  ${m.model_id}: ${m.calls} calls, worst $${m.usd_worst}${pm.exception ? ` [${pm.exception} exception: worst output ${pm.worst_output_tokens} tokens]` : ""}`); }
+    if (problems.length) { out(`  PROBLEMS in the call list (${problems.length}):`); for (const p of problems) out(`   - ${p}`); }
+    const planOut = opt("--plan-out");
+    if (planOut) { writeFileSync(resolve(planOut), JSON.stringify(plan, null, 2) + "\n"); out(`  wrote ${resolve(planOut)} (hashes only; safe to push)`); }
+    if (!argv.includes("--live")) { if (problems.length) process.exit(3); return; }
+    if (problems.length) { out("REFUSED: fix the call list first. Nothing was called."); process.exit(3); }
+    const outDir = opt("--out"), approvalFile = opt("--approval"), envFile = opt("--env-file");
+    const refuse = [];
+    if (!outDir || insideRepo(outDir)) refuse.push("--out DIR outside the repository is required (replies are private)");
+    else if (existsSync(join(resolve(outDir), "evidence-plan.json"))) refuse.push("--out already holds an evidence run; use a new directory");
+    if (!envFile || !existsSync(envFile)) refuse.push("--env-file FILE with the provider keys is required");
+    const approval = approvalFile && existsSync(approvalFile) ? JSON.parse(readFileSync(approvalFile, "utf8")) : null;
+    const authorization = { approval, plan, argv: process.argv, env: process.env };
+    const missing = [...refuse, ...E.evidenceAuthorization(authorization)];
+    if (missing.length) { out("REFUSED: no model was called and nothing was spent. Missing:"); for (const m of missing) out(`  - ${m}`); process.exit(3); }
+    const need = [...new Set(plan.models.map((m) => KEY_ENV[m.provider]))];
+    const keys = {};
+    for (const line of readFileSync(envFile, "utf8").split("\n")) { const m = /^\s*([A-Z_]+)\s*=\s*(.*)$/.exec(line); if (m && [...need, "BLOB_READ_WRITE_TOKEN", "PRIVATE_BLOB_READ_WRITE_TOKEN"].includes(m[1])) keys[m[1]] = envValue(m[2]); }
+    for (const k of [...need, "BLOB_READ_WRITE_TOKEN", "PRIVATE_BLOB_READ_WRITE_TOKEN"]) if (!keys[k]) { out(`REFUSED: ${k} not found in the env file. Nothing was called.`); process.exit(3); }
+    const reserve = spawnSync(process.execPath, [join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(approval.max_usd), "--label", `successor-continuation-001 ${plan.study_id}`], { env: { ...process.env, BLOB_READ_WRITE_TOKEN: keys.BLOB_READ_WRITE_TOKEN, PRIVATE_BLOB_READ_WRITE_TOKEN: keys.PRIVATE_BLOB_READ_WRITE_TOKEN }, stdio: "inherit" });
+    if (reserve.status !== 0) { out("REFUSED: the shared budget ledger did not accept the reservation. Nothing was called."); process.exit(3); }
+    const dir = resolve(outDir);
+    mkdirSync(join(dir, "private"), { recursive: true });
+    writeFileSync(join(dir, "evidence-plan.json"), JSON.stringify(plan, null, 2) + "\n");
+    const killFile = join(RESEARCH, "KILL");
+    const guard = createSpendGuard({ maxCalls: approval.max_calls, maxUsd: approval.max_usd, onDate: plan.price_date, killSwitch: () => existsSync(killFile) });
+    const adapter = E.createEvidenceAdapter({ authorization, keys: Object.fromEntries(need.map((k) => [k, keys[k]])) });
+    const run = await E.runEvidence({ plan, prompts, adapter, guard, onCall: (r) => { appendFileSync(join(dir, "records.jsonl"), JSON.stringify(r) + "\n"); out(`  ${r.call_id} ${r.model_id} -> ${r.status} out=${r.usage?.out ?? "?"} $${r.cost_usd.toFixed(4)}${r.cost_assumed ? " (assumed)" : ""} (guard $${guard.state.usd.toFixed(4)})`); } });
+    writeFileSync(join(dir, "private", "outputs.jsonl"), run.outputs.map((o) => JSON.stringify(o)).join("\n") + "\n");
+    const entry = E.entryResults({ plan, designs, outputs: run.outputs });
+    writeFileSync(join(dir, "private", "entry-rule.json"), JSON.stringify(entry.private, null, 2) + "\n");
+    writeFileSync(join(dir, "entry-rule.public.json"), JSON.stringify(entry.public, null, 2) + "\n");
+    writeFileSync(join(dir, "guard-state.json"), JSON.stringify({ ...guard.state, stopped: run.stopped }, null, 2) + "\n");
+    out(`Evidence stage ${run.stopped ? `STOPPED (${run.stopped.code})` : "finished"}: ${run.records.length} of ${plan.calls.length} calls, recorded $${guard.state.usd.toFixed(4)} (assumed $${guard.state.assumedUsd.toFixed(4)}). Entry rule: ${entry.public.qualifying} of ${entry.public.of} designs qualify. Private results: ${dir}`);
+    return;
+  }
+  if (sub === "check-cases") {
+    // Content-blind intake check of a case author's reply: counts and hashes only, never text from the file.
+    const file = opt("--file");
+    if (!file || !existsSync(file)) { out("check-cases needs --file FILE"); process.exit(2); }
+    if (insideRepo(realpathSync(file))) { out("REFUSED: a case author's reply stays outside the repository."); process.exit(2); }
+    const { inspectCaseDesigns } = await import("./lib/continuation-intake.mjs");
+    out(JSON.stringify(inspectCaseDesigns(readFileSync(file, "utf8")), null, 2));
+    return;
+  }
+  if (sub === "verify") { const v = C.verifyContinuationDir(resolve(opt("--dir"))); out(JSON.stringify(v)); if (!v.ok) process.exit(1); return; }
+  if (sub === "analyze") {
+    const dir = resolve(opt("--dir"));
+    const cfg = JSON.parse(readFileSync(join(dir, "sealed", "config.json"), "utf8"));
+    try { const rep = C.analyzeRun(C.openRun(dir), { labels: cfg.labels || [] }); out(JSON.stringify({ run_id: rep.run_id, primary: rep.primary.paired_effects[rep.primary.contrast] })); }
+    catch (e) { out(`REFUSED: ${e.message}`); process.exit(3); }
+    return;
+  }
+  out("usage: lab.mjs continuation <dry-run|run|verify|analyze> [options]"); process.exit(2);
+}
+
+const COMMANDS = { continuation: continuationCmd, demo, summarize: () => { const d = resolve(opt("--out")); const r = summarizeDir(d); out(`summary ${r.id} → ${d}/summary.json, REPORT.md`); }, verify: () => { const r = verifyRunDir(resolve(opt("--out"))); out(JSON.stringify(r)); if (!r.ok) process.exit(1); }, "validate-instrument": validateInstrument, budget, plan: planCmd, "draw-sealed": drawSealed, "run-models": runModels, probe, "pilot-plan": pilotPlanCmd, resend: resendCmd };
 if (!COMMANDS[cmd]) { out(`usage: lab.mjs <${Object.keys(COMMANDS).join("|")}> [options]`); process.exit(2); }
 await COMMANDS[cmd]();
