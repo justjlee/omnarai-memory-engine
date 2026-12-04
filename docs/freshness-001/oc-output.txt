@@ -1,8 +1,8 @@
-F:new_vs_old: P("Re-elicited answers better"), 20000 simulated runs per row, p × 8 (a lower bound on the Holm rate), instance tie rate 0.02 (Utility v2: 1 tie in 359 B-flagship votes).
-tier      tau | s=0.00  s=0.10  s=0.20  s=0.40
-flagship  0.0 |  0.004   0.039   0.200   0.844
-flagship  0.5 |  0.003   0.031   0.136   0.699
-flagship  1.0 |  0.003   0.020   0.067   0.404
-small     0.0 |  0.003   0.026   0.151   0.794
-small     0.5 |  0.003   0.021   0.113   0.664
-small     1.0 |  0.003   0.017   0.061   0.405
+F:new_vs_old: estimated P(sign-test p × 8 < 0.05), 20000 simulated runs per row (± 95% Monte Carlo half-width), instance tie rate 0.02 (Utility v2: 1 tie in 359 B-flagship votes). Under this model each figure is a lower bound on the cell's Holm rejection probability; it is not a bound on the full verdict.
+tier      tau | s=0.00          s=0.10          s=0.20          s=0.40
+flagship  0.0 | 0.004 ±0.001    0.039 ±0.003    0.200 ±0.005    0.844 ±0.005  
+flagship  0.5 | 0.003 ±0.001    0.031 ±0.002    0.136 ±0.005    0.699 ±0.006  
+flagship  1.0 | 0.003 ±0.001    0.020 ±0.002    0.067 ±0.004    0.404 ±0.007  
+small     0.0 | 0.003 ±0.001    0.026 ±0.002    0.151 ±0.005    0.794 ±0.006  
+small     0.5 | 0.003 ±0.001    0.021 ±0.002    0.113 ±0.004    0.664 ±0.006  
+small     1.0 | 0.003 ±0.001    0.017 ±0.002    0.061 ±0.003    0.405 ±0.007  

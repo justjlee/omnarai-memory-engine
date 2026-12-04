@@ -39,7 +39,9 @@ test("comparisons and the single Holm family are the registered ones (after the 
   assert.equal(core.FAMILY.length, 8); assert.equal(core.FAMILY_SIZE, 8);
   assert.equal(core.DELTA, 0.1); assert.equal(core.PROBE_GO_USD, 25);
   assert.equal(core.KAPPA, undefined, "r4: the calibrated bounded-advantage test is withdrawn");
-  assert.ok(Math.abs(core.tQuantile95(23) - 1.7139) < 0.002 && Math.abs(core.tQuantile95(10) - 1.8125) < 0.002);
+  // Exact t quantiles (r5), including small df where r2–r4's expansion was poor: t(0.95; 1) = tan(0.45π).
+  assert.ok(Math.abs(core.tQuantile95(1) - Math.tan(0.45 * Math.PI)) < 1e-8);
+  assert.ok(Math.abs(core.tQuantile95(2) - 2.919985580) < 1e-8 && Math.abs(core.tQuantile95(23) - 1.713871528) < 1e-8 && Math.abs(core.tQuantile95(10) - 1.812461123) < 1e-8);
 });
 test("prices: Gemini 4 at its December price on the study day; others as v2", () => {
   assert.deepEqual(core.priceOf("gemini-4-carbon"), [4, 20]);
@@ -127,7 +129,7 @@ test("one Holm family of eight exact sign tests; every cell carries a Holm p", (
 test("archive still helps → the narrow 'not needed' statement; a tie between new and old is NOT a no-advantage verdict", () => {
   const r = core.analyse(synth(full()));
   assert.equal(cell(r, "F:old_vs_placebo|flagship").verdict, "Supported");
-  assert.match(r.statements.flagship[0], /same-day elicitation was not needed/);
+  assert.match(r.statements.flagship[0], /Same-day elicitation was not needed/);
   // 8 vs 8 with 8 tied: score 0, but the upper bound is far above DELTA → Inconclusive, never "no advantage".
   const nvo = cell(r, "F:new_vs_old|flagship");
   assert.equal(nvo.score, 0); assert.ok(nvo.score_upper_95 > core.DELTA);
@@ -142,7 +144,7 @@ test("r4: even a tight bound gives no 'no advantage' verdict; it is reported as 
   assert.equal(nvo.verdict, "Inconclusive");
   assert.match(r.statements.flagship[1], /no claim either way.*descriptive only, not a test/);
 });
-test("degenerate cells: all questions tied → Inconclusive (not Refuted); no usable instance → Indeterminate", () => {
+test("degenerate cells: all questions tied → Inconclusive (not 'Not supported'); no usable instance → Indeterminate", () => {
   const r = core.analyse(synth(full({ "G:current_vs_stored|small": { firstQs: 0, secondQs: 0 } })));
   const c = cell(r, "G:current_vs_stored|small");
   assert.equal(c.firstQs + c.secondQs, 0); assert.equal(c.verdict, "Inconclusive");
@@ -202,7 +204,8 @@ test("new clearly beats old → 'Re-elicited answers better', worded without att
 test("the primary F contrast is reported even when the archive no longer helps (no 'not testable')", () => {
   const r = core.analyse(synth(full({ "F:old_vs_placebo|flagship": { firstQs: 10, secondQs: 10 }, "F:old_vs_placebo|small": { firstQs: 6, secondQs: 6 }, "F:new_vs_old|flagship": { firstQs: 21, secondQs: 1 } })));
   assert.equal(cell(r, "F:new_vs_old|flagship").verdict, "Re-elicited answers better");
-  assert.match(r.statements.flagship[0], /did not improve revisions over re-examination alone on this run/);
+  assert.match(r.statements.flagship[0], /did not win more questions than re-examination alone on this run\. This is a description, not a finding/);
+  assert.equal(cell(r, "F:old_vs_placebo|flagship").verdict, core.NOT_SUPPORTED);
   const r3 = core.analyse(synth(full({ "F:old_vs_placebo|flagship": { firstQs: 12, secondQs: 8 } })));
   assert.equal(cell(r3, "F:old_vs_placebo|flagship").verdict, "Inconclusive");
   assert.match(r3.statements.flagship[0], /not settled by this run/);
@@ -213,7 +216,7 @@ test("G statements say only what each comparison shows", () => {
   assert.match(r.statements.flagship[2], /does not by itself prevent/);
   assert.match(r.statements.flagship[3], /Model generation, elicitation prompt and age are not separated/);
   const r2 = core.analyse(synth(full({ "G:current_vs_placebo|flagship": { firstQs: 3, secondQs: 18 } })));
-  assert.match(r2.statements.flagship[2], /consistent with, but does not establish/);
+  assert.match(r2.statements.flagship[2], /a description, not a finding that they do not help, and it does not establish a question-set explanation/);
 });
 test("judges below the agreement gate → Indeterminate", () => {
   const r = core.analyse(synth(full({ "F:new_vs_old|flagship": { firstQs: 8, secondQs: 8, agree: false } })));

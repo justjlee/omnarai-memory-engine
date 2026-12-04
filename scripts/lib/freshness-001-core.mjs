@@ -46,8 +46,8 @@ export const SUBSTUDIES = {
   G: { questions: "A", treatments: ["stored", "current"] },
 };
 // Each comparison: [first arm, second arm]. The one-sided test asks whether the FIRST arm's revisions win.
-// All four are confirmatory. The eight (comparison, tier) cells share ONE Holm family (required change 7), which r3
-// widens to ten with the two bounded-advantage tests on F:new_vs_old (FAMILY_SIZE).
+// All four are confirmatory. The eight (comparison, tier) cells share ONE Holm family of eight exact sign tests
+// (required change 7; r3's two extra bounded-advantage tests were withdrawn in r4).
 // G:current_vs_stored replaces the draft's stored-vs-placebo replication: the direct, blinded package comparison
 // (required change 4); stored-vs-placebo was already measured on 2026-11-13.
 export const COMPARISONS = [
@@ -150,10 +150,40 @@ export function identityCheck(preflightRows, expected) {
 // - agreement: mean over judged instances of the pairwise agreement among parsed judges on `overall`.
 // New here: the instance score (+1 first wins, −1 second wins, 0 tie), averaged within each question, then across
 // questions; and its one-sided upper bound (t on the per-question means, df = questions − 1).
+// Student t CDF (regularized incomplete beta, Lentz continued fraction) and its 0.95 quantile by bisection (r5: exact
+// to 1e-10 for every df ≥ 1, replacing r2–r4's Cornish–Fisher expansion, which was poor below df = 5).
+function lgamma(x) {
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lgamma(1 - x);
+  x -= 1; let a = c[0]; const t = x + 7.5;
+  for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+function betacf(a, b, x) {
+  const TINY = 1e-300; let c = 1, d = 1 - (a + b) * x / (a + 1); if (Math.abs(d) < TINY) d = TINY; d = 1 / d; let h = d;
+  for (let m = 1; m <= 300; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((a + m2 - 1) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY; c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY; d = 1 / d; h *= d * c;
+    aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + m2 + 1));
+    d = 1 + aa * d; if (Math.abs(d) < TINY) d = TINY; c = 1 + aa / c; if (Math.abs(c) < TINY) c = TINY; d = 1 / d;
+    const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-14) break;
+  }
+  return h;
+}
+function ibeta(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+}
+export function tCdf(t, df) {
+  const tail = 0.5 * ibeta(df / (df + t * t), df / 2, 0.5);
+  return t > 0 ? 1 - tail : tail;
+}
 export function tQuantile95(df) {
-  // Cornish–Fisher expansion for the one-sided 0.95 quantile; within 0.002 of the exact value for df ≥ 5.
-  const z = 1.6448536269514722;
-  return z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df * df) + (3 * z ** 7 + 19 * z ** 5 + 17 * z ** 3 - 15 * z) / (384 * df ** 3);
+  let lo = 0, hi = 1000;
+  for (let i = 0; i < 200 && hi - lo > 1e-12; i++) { const mid = (lo + hi) / 2; if (tCdf(mid, df) < 0.95) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
 }
 export function cellStats(instances, comparison, tier) {
   const inCell = instances.filter((x) => x.comparison === comparison && x.tier === tier);
@@ -181,12 +211,16 @@ export function cellStats(instances, comparison, tier) {
   };
 }
 // v2's cell rule on the Holm-adjusted p.
-// r4: Refuted needs at least one untied question (with none, 0 ≤ 0 would otherwise read Refuted). A cell with no
-// non-failed instance has no agreement value and reads Indeterminate.
+// r5 (round-4 re-check): v2's "Refuted" (first questions ≤ second questions) has no test behind it, so it is renamed
+// NOT_SUPPORTED and is DESCRIPTIVE: it records that the first arm did not win more questions on this run, and implies
+// no absence of benefit. Only "Supported" (and F's "Re-elicited answers better") is a confirmatory claim.
+// r4: it needs at least one untied question (with none, 0 ≤ 0 would otherwise match). A cell with no non-failed
+// instance has no agreement value and reads Indeterminate.
+export const NOT_SUPPORTED = "Not supported (descriptive)";
 export function v2Verdict({ firstQs, secondQs, p, agreement }) {
   if (agreement == null || agreement < AGREEMENT_GATE) return "Indeterminate";
   if (p < ALPHA) return "Supported";
-  if (firstQs <= secondQs && firstQs + secondQs > 0) return "Refuted";
+  if (firstQs <= secondQs && firstQs + secondQs > 0) return NOT_SUPPORTED;
   return "Inconclusive";
 }
 // F:new_vs_old gets its own wording and a bounded "no meaningful advantage" verdict (required change 2). It is reported
@@ -202,16 +236,18 @@ export function statements(cells, tier) {
   const g = (id) => cells.find((c) => c.cell === `${id}|${tier}`);
   const out = [];
   const oldP = g("F:old_vs_placebo"), nvo = g("F:new_vs_old"), curP = g("G:current_vs_placebo"), cvs = g("G:current_vs_stored");
-  if (oldP.verdict === "Supported") out.push("Archived answers, 30 days old, still improved revisions over re-examination alone: same-day elicitation was not needed for the benefit (PhilPapers questions, these consumers).");
-  else if (oldP.verdict === "Refuted") out.push("Archived answers, 30 days old, did not improve revisions over re-examination alone on this run.");
+  // r5: "Supported" means the exact sign test (Holm) found revisions with the first arm judged better on more questions
+  // than chance allows: a claim about which arm wins a question, not about the mean net judged-win score.
+  if (oldP.verdict === "Supported") out.push("Archived answers, 30 days old, still improved revisions over re-examination alone: revisions after reading them were judged better on significantly more questions (exact sign test, Holm). Same-day elicitation was not needed for the benefit (PhilPapers questions, these consumers).");
+  else if (oldP.verdict === NOT_SUPPORTED) out.push("Archived answers, 30 days old, did not win more questions than re-examination alone on this run. This is a description, not a finding that they do not help.");
   else out.push(`Whether the archived answers still help is not settled by this run (${oldP.verdict}).`);
-  if (nvo.verdict === "Re-elicited answers better") out.push("Answers re-elicited from the same nominal models improved revisions more than the archived set. Resampling, silent provider updates and elapsed time are not separated.");
+  if (nvo.verdict === "Re-elicited answers better") out.push("Answers re-elicited from the same nominal models improved revisions more than the archived set: revisions after reading them were judged better on significantly more questions (exact sign test, Holm). Resampling, silent provider updates and elapsed time are not separated.");
   else out.push(`Re-eliciting versus the archived answers: ${nvo.verdict}; no claim either way. Net judged-win score ${nvo.score == null ? "n/a" : nvo.score.toFixed(3)} (one-sided 95% upper bound ${nvo.score_upper_95 == null ? "n/a" : nvo.score_upper_95.toFixed(3)}; descriptive only, not a test).`);
-  if (curP.verdict === "Supported") out.push("On the Atlas questions, today's flagships' answers improved revisions over re-examination alone: the Atlas question set does not by itself prevent peer answers from helping.");
-  else if (curP.verdict === "Refuted") out.push("On the Atlas questions, today's flagships' answers did not improve revisions over re-examination alone on this run. This is consistent with, but does not establish, a question-set explanation.");
+  if (curP.verdict === "Supported") out.push("On the Atlas questions, today's flagships' answers improved revisions over re-examination alone (judged better on significantly more questions; exact sign test, Holm): the Atlas question set does not by itself prevent peer answers from helping.");
+  else if (curP.verdict === NOT_SUPPORTED) out.push("On the Atlas questions, today's flagships' answers did not win more questions than re-examination alone on this run. This is a description, not a finding that they do not help, and it does not establish a question-set explanation.");
   else out.push(`Today's answers on the Atlas questions versus re-examination alone: ${curP.verdict}.`);
-  if (cvs.verdict === "Supported") out.push("On the Atlas questions, replacing the stored answers with today's flagships' answers improved revisions. Model generation, elicitation prompt and age are not separated.");
-  else if (cvs.verdict === "Refuted") out.push("On the Atlas questions, today's flagships' answers did not beat the stored answers.");
+  if (cvs.verdict === "Supported") out.push("On the Atlas questions, replacing the stored answers with today's flagships' answers improved revisions (judged better on significantly more questions; exact sign test, Holm). Model generation, elicitation prompt and age are not separated.");
+  else if (cvs.verdict === NOT_SUPPORTED) out.push("On the Atlas questions, today's flagships' answers did not win more questions than the stored answers on this run. This is a description, not a finding that they are no better.");
   else out.push(`Today's answers versus the stored answers on the Atlas questions: ${cvs.verdict}.`);
   return out;
 }

@@ -1,6 +1,6 @@
 # Preregistration DRAFT: Archive or re-elicitation? Stored or current package? (Freshness 001)
 
-**Status: DRAFT r4, 3 December 2026. Not registered.** Revised after review round 3 (§10). The harness
+**Status: DRAFT r5, 3 December 2026. Not registered.** Revised after review round 4 (§10). The harness
 is built and tested offline on branch `freshness-001`: `scripts/freshness-001.mjs`,
 `scripts/lib/freshness-001-{core,run,similarity}.mjs`, operating characteristics `scripts/freshness-001-oc.mjs`, tests
 `scripts/test-freshness-001.mjs`. No study model has been called. The study is registered only by its own commit, pushed
@@ -131,20 +131,33 @@ These rules are inherited from v2 and reproduced here so they can be audited:
     - `scripts/test-freshness-001.mjs` checks this against random mixed assignments: 60 random designs × 15 random
       assignments each.
   - **Degenerate cells.** A cell with no non-failed instance has no agreement value and reads Indeterminate. A cell
-    whose questions are all tied (no first or second question) reads Inconclusive, not Refuted.
+    whose questions are all tied (no first or second question) reads Inconclusive, not "Not supported".
 - **Question outcome** within a tier: (consumers where first won) − (consumers where second won). A positive outcome is
   a first question, a negative one a second question, zero a tied question.
 - **Agreement:** the mean, over non-failed instances, of the pairwise agreement among that instance's parsed judges
   on `overall`. An instance with two parsed judges contributes its one pair; one with three, the mean of its three.
 - **Test per cell:** a one-sided exact sign test of first questions against second questions, tied questions excluded.
+- **What the sign test tests, and when it is valid (r5).**
+  - Within a cell, write θ_q for the probability that question q's outcome is *first*, given that it is not tied.
+  - The null hypothesis is H0: θ_q ≤ ½ for every question q, against H1: the first arm tends to win untied questions.
+  - The test is exact under H0 if, given which questions are tied, the untied questions' outcomes are independent.
+    The p-value is then P(Binomial(n, ½) ≥ first questions), with n the number of untied questions. When some θ_q < ½
+    it is conservative.
+  - The design supports independence: each question's instances are separate calls, judged separately, and the
+    order is shuffled. But independence is an assumption, not something the design guarantees.
+  - The test is about **which arm wins a question**. It is not a test that the mean net judged-win score is positive:
+    the two can differ, for example when the first arm wins many questions narrowly and loses a few widely.
 - **Instance score, or net judged-win score (new; descriptive only):** +1 if first wins, −1 if second wins, 0 if tied.
   It is averaged within each question, then across questions. Its one-sided 95% t upper bound (df = questions − 1) is
   reported for every cell, as a description, never as a test. With one question with data there is no bound; with zero
   spread the bound equals the score.
 - **Multiplicity:** one Holm family of **eight** exact sign tests at family α = 0.05. The replication cells are in it
-  because they bear on registry claims. Every confirmatory claim this study can make is in this family. The exact sign
-  test and Holm need no simulation: familywise error is at most 0.05, given independent questions within a cell, and
-  whatever the dependence between cells.
+  because they bear on registry claims. Every confirmatory claim this study can make is in this family. Holm needs no
+  simulation, and no assumption about how the cells depend on one another. Under the conditions above it holds the
+  chance of any false "Supported" or "better" among the eight to at most 0.05.
+- **Which verdicts are confirmatory (r5).** Only **Supported** and **Re-elicited answers better**, the outcomes of a
+  test that rejected, are confirmatory claims. "Not supported", "Inconclusive" and "Indeterminate" are descriptions.
+  None of them implies that an arm does not help, and no claim in the registry is marked refuted from this run.
 - **Withdrawn in r4: the bounded-advantage test** (r3's "no meaningful re-elicitation advantage"). Its error control
   rested on calibration over a finite set of simulated distributions, which does not establish a valid p-value across
   its whole null (score ≥ Δ). A test that is provably valid for scores bounded in [−1, 1], such as Hoeffding's, would
@@ -162,7 +175,7 @@ if failed instances cannot change it (§3) and the run is complete (below).
 |---|---|
 | Indeterminate | agreement < 0.60 |
 | Supported | Holm p < 0.05 |
-| Refuted | first questions ≤ second questions, with at least one untied question |
+| Not supported (descriptive) | first questions ≤ second questions, with at least one untied question. Utility v2 called this "Refuted"; here it is a description with no test behind it, not a finding of no benefit (§3) |
 | Inconclusive | anything else |
 
 **F `new` vs `old`:** reported whatever the `old` vs `placebo` result is.
@@ -177,12 +190,16 @@ There is no "no advantage" verdict (§3). Beside the verdict, the net judged-win
 are reported as a description. For reference only, they are set against Δ = 0.10, half of Utility v2 B-flagship's
 instance-level effect, (72 − 48) / 120 = 0.20.
 
-**How often F `new` vs `old` would say "better"** (`node scripts/freshness-001-oc.mjs`, output in
+**How often the F `new` vs `old` test would reject** (`node scripts/freshness-001-oc.mjs`, output in
 `docs/freshness-001/oc-output.txt`; 20,000 simulated runs per row; instance tie rate 0.02; question heterogeneity τ on
-the log-odds). This is a description of power, not of error control, which needs no simulation (§3).
-- The cell's p is multiplied by 8. Holm is never stricter than that, so every rate below is a **lower bound** on the
-  registered procedure's rate.
-- At a true score of 0, the rates are false declarations. Theory caps them at the Holm level, whatever this table says.
+the log-odds). This describes power only. Error control needs no simulation (§3).
+- **What is estimated:** the probability that the cell's sign test rejects at p × 8 < 0.05 (Bonferroni).
+- **How it relates to the registered procedure:** Holm is never stricter than Bonferroni. So, under the same model,
+  each figure is a lower bound on the cell's *Holm rejection* probability.
+- **What it does not bound:** the full "Re-elicited answers better" verdict, which also needs the agreement gate, the
+  failed-instance check and a complete run.
+- **Precision:** every figure is a Monte Carlo estimate, with a 95% simulation half-width of at most ±0.007 (the
+  output prints each one).
 
 | true score | flagship τ = 0 | τ = 0.5 | τ = 1.0 | small τ = 0 | τ = 0.5 | τ = 1.0 |
 |---|---|---|---|---|---|---|
@@ -199,16 +216,28 @@ the log-odds). This is a description of power, not of error control, which needs
 
 **Registered statements.** The results file writes these from the verdicts. Each says only what its comparison shows:
 
-- F `old` vs `placebo` **Supported** → "Archived answers, 30 days old, still improved revisions over re-examination
-  alone: same-day elicitation was not needed for the benefit (PhilPapers questions, these consumers)."
-- F `new` vs `old` **better** → "…improved revisions more than the archived set. Resampling, silent provider updates and
-  elapsed time are not separated."
+Each "Supported" or "better" statement says what the sign test showed: revisions were judged better on significantly
+more questions (§3).
+- F `old` vs `placebo`:
+  - **Supported** → "Archived answers, 30 days old, still improved revisions over re-examination alone: revisions
+    after reading them were judged better on significantly more questions (exact sign test, Holm). Same-day
+    elicitation was not needed for the benefit (PhilPapers questions, these consumers)."
+  - **Not supported** → "…did not win more questions than re-examination alone on this run. This is a description,
+    not a finding that they do not help."
+- F `new` vs `old`:
+  - **better** → "…improved revisions more than the archived set… Resampling, silent provider updates and elapsed time
+    are not separated."
   - **Inconclusive** → "Re-eliciting versus the archived answers: Inconclusive; no claim either way," followed by the
     descriptive score and bound.
-- G `current` vs `placebo` **Supported** → "…the Atlas question set does not by itself prevent peer answers from helping."
-  - **Refuted** → "…consistent with, but does not establish, a question-set explanation."
-- G `current` vs `stored` **Supported** → "…replacing the stored answers with today's flagships' answers improved
-  revisions. Model generation, elicitation prompt and age are not separated."
+- G `current` vs `placebo`:
+  - **Supported** → "…the Atlas question set does not by itself prevent peer answers from helping."
+  - **Not supported** → "…did not win more questions than re-examination alone on this run. This is a description,
+    not a finding that they do not help, and it does not establish a question-set explanation."
+- G `current` vs `stored`:
+  - **Supported** → "…replacing the stored answers with today's flagships' answers improved revisions… Model
+    generation, elicitation prompt and age are not separated."
+  - **Not supported** → "…did not win more questions than the stored answers on this run. This is a description, not
+    a finding that they are no better."
 
 The registered statements make no claim about which explanation is *the* cause.
 
@@ -305,8 +334,9 @@ No verdict is confirmatory; every cell's estimate and would-be verdict is report
     DeepSeek reasoning. In Utility v2, none of those two providers' 786 calls was billed above its own cap.
   - Each call's bill is checked against its reservation once it returns. A call billed above its reservation halts the
     run before any further call starts. That limits an overspend to the calls already in flight; it cannot prevent one.
-    At 4 concurrent calls per provider, at most about $2.10 is reserved in flight. That figure is computed with a
-    16,000-byte prompt, larger than any prompt in November.
+    In-flight amount, a scenario estimate and not an enforced limit: at 4 concurrent calls per provider, about $2.10
+    is reserved in flight. The estimate assumes 16,000-byte prompts, larger than any prompt in November. The harness
+    does not cap prompt size, so a longer prompt would reserve more.
   - So $30 is not a hard guarantee. It is a reservation limit with every assumption stated and checked on every call.
     Any excess is reported.
   - The shared 30-day ledger reserves $30 before the first call and keeps a margin above it.
@@ -376,7 +406,26 @@ references to the code (§8).
 Its suggestion, immutable code references and reproducible simulation output, is met by §8: pushed commits on the public
 branch, and `oc-output.txt`.
 
-**Before registration:** a re-check of r4 by both reviewers.
+**Round 4 (2026-12-03, on draft r4, with the analysis code at commit `84f3d7a`).** Both reviewers were asked to
+re-check r4 (`RECHECK-r4-gpt.md`, `RECHECK-r4-gemini.md`).
+- **Review 2 (`gemini-4-carbon`): ACCEPT**, no required changes.
+  - Its reply first works through a possible counterexample to the failed-instance argument, then retracts it. Its
+    final assessment calls the argument sound.
+  - It noted stale comments in the code, which are fixed in r5.
+- **Review 1 (`gpt-6.1-sol`): ACCEPT WITH REQUIRED CHANGES (3).** It found changes 1, 3 and 4 met, and 2 partly met.
+  r5 responds:
+
+| Round-4 required change | r5 |
+|---|---|
+| State the sign-test nulls and validity assumptions; distinguish sign-probability superiority from a positive mean score | §3 "What the sign test tests": H0 θ_q ≤ ½ for every question, exact given conditional independence of untied outcomes, not a test of the mean score; the registered statements now say "judged better on significantly more questions" |
+| Remove confirmatory status and absence-of-benefit implications from untested "Refuted" outcomes | §3 "Which verdicts are confirmatory", §4: renamed "Not supported (descriptive)", worded as a description, and no registry claim is marked refuted from this run |
+| Evaluate the complete procedure, or relabel the simulation as Bonferroni rejection probabilities, a lower bound on Holm rejection only, with Monte Carlo uncertainty | §4 and `freshness-001-oc.mjs`: relabelled exactly so; each figure printed with its 95% half-width |
+
+Its suggestions are adopted too:
+- the descriptive bound now uses exact t quantiles (bisection on the t distribution), tested at df = 1, 2, 10 and 23;
+- the in-flight figure in §9 is called a scenario estimate.
+
+**Before registration:** a re-check of r5 by both reviewers.
 
 ## Deviations
 
