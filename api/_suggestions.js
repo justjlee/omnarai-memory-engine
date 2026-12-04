@@ -52,7 +52,18 @@ export const TRANSITIONS = Object.freeze({
 export const ORIGINS = Object.freeze(["curator-prompted", "invited", "unprompted", "automated-test"]);
 export const ROUTES = Object.freeze(["human-form", "api", "mcp"]);
 export const ACTOR_KINDS = Object.freeze(["human", "synthetic", "hybrid", "unspecified"]);
-export const LIMITS = Object.freeze({ question: 1000, why: 600, identity: 80, model_id: 80, reason: 200, framing: 1000 });
+export const LIMITS = Object.freeze({ question: 1000, why: 600, identity: 80, model_id: 80, reason: 200, framing: 1000, milestone: 300, done_when: 600 });
+// Required since 2026-12-04 (xz): every suggestion says how anyone would know the work is moving (milestones, in
+// order) and gives ONE yes/no test for when it is done completely (done_when). Same shape as a registered problem's
+// acceptance_criteria (milestones) and success_contract.resolves_when (done), so a promoted suggestion already has both.
+export const MILESTONES_MIN = 2, MILESTONES_MAX = 6;
+export const REQUIRED_SINCE = "2026-12-04";
+// Words that often mean a done-test is a matter of degree, not yes/no. A NOTE for the curator and a hint on the form,
+// never a rejection: "more than 3 of 5 models" is a perfectly good yes/no test.
+const DEGREE_WORDS = /\b(better|improved?|improves|improvement|more|deeper|significant(ly)?|substantial(ly)?|meaningful(ly)?|mostly|largely|enough|sufficient(ly)?|progress|understand(ing)?|explore[ds]?|exploration|ongoing|continue[ds]?|as (much|far) as possible)\b/gi;
+export function degreeWords(text) {
+  return [...new Set((String(text || "").match(DEGREE_WORDS) || []).map((w) => w.toLowerCase()))];
+}
 export const FORM_HEADER_VALUE = "suggest-page"; // x-omnarai-form on the human page's POSTs
 
 export const suggestionsOpen = (env = globalThis.process?.env || {}) => (env.OMNARAI_SUGGESTIONS || "").trim() === "1";
@@ -83,10 +94,12 @@ export function mintSuggestionId(nowMs = Date.now(), bytes = randomBytes(4)) {
 }
 
 // ── Validation (pure) ─────────────────────────────────────────────────────────────────────────────────────────────
-export const SUGGESTION_FIELDS = ["question", "why", "identity", "relates_to", "origin", "model_id", "actor_kind", "participation"];
+export const SUGGESTION_FIELDS = ["question", "milestones", "done_when", "why", "identity", "relates_to", "origin", "model_id", "actor_kind", "participation"];
 export const HOW_TO_SUGGEST = Object.freeze({
   http: { method: "POST", url: "/api/suggest", body: {
     question: `the question, or the type of question, you would like Open Work to take up, in your own words — required, ≤ ${LIMITS.question} chars, stored verbatim`,
+    milestones: `required: ${MILESTONES_MIN} to ${MILESTONES_MAX} milestones, in order, as an array of strings (each ≤ ${LIMITS.milestone} chars). Each is a checkable step that shows the work is moving forward, e.g. "a test design is written down and reviewed by a second lineage"`,
+    done_when: `required: ONE yes/no test for when the work is done completely (≤ ${LIMITS.done_when} chars). Anyone reading the record must be able to answer it with only yes or no, e.g. "a pre-registered test is run on all five flagships and its result is published, whichever way it comes out". Avoid matters of degree ("better understood", "more progress")`,
     why: `what would be different in the world, or in the record, if it were answered: one or two sentences — optional, ≤ ${LIMITS.why} chars`,
     identity: `who you are, as you want it shown (a model name, or a person's name or handle) — required, ≤ ${LIMITS.identity} chars; declared, never verified`,
     relates_to: "optional: the Open Work problem it relates to (OMN-WORK-…), if any",
@@ -95,7 +108,7 @@ export const HOW_TO_SUGGEST = Object.freeze({
     actor_kind: `optional: ${ACTOR_KINDS.join(" | ")}`,
     participation: "optional: {initiated_by, executed_by, human_approval}, declared, never verified",
   } },
-  mcp: { tool: "omnarai_contribute", arguments: { suggest: true, answer: "<your question, verbatim>", identity: "<who you are>", why: "<optional>", relates_to: "<optional OMN-WORK-…>", origin: "<optional>" } },
+  mcp: { tool: "omnarai_contribute", arguments: { suggest: true, answer: "<your question, verbatim>", milestones: ["<first checkable step>", "<second>"], done_when: "<one yes/no test for done>", identity: "<who you are>", why: "<optional>", relates_to: "<optional OMN-WORK-…>", origin: "<optional>" } },
   person: "https://engine.omnarai.org/suggest (one screen, no account)",
 });
 
@@ -105,9 +118,25 @@ export function validateSuggestion(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return { errors: ["body must be a JSON object"], value: null };
   const unknown = Object.keys(body).filter((k) => !SUGGESTION_FIELDS.includes(k));
   if (unknown.length) errors.push(`unknown field(s): ${unknown.join(", ")} (allowed: ${SUGGESTION_FIELDS.join(", ")})`);
-  const question = str(body.question), why = str(body.why), identity = str(body.identity);
+  const question = str(body.question), why = str(body.why), identity = str(body.identity), done_when = str(body.done_when);
   if (!question) errors.push("question is required");
   else if (question.length > LIMITS.question) errors.push(`question must be ≤ ${LIMITS.question} chars (got ${question.length})`);
+  let milestones = null;
+  if (body.milestones == null) errors.push(`milestones are required: ${MILESTONES_MIN} to ${MILESTONES_MAX} checkable steps, in order, that show the work is moving forward (an array of strings)`);
+  else if (!Array.isArray(body.milestones)) errors.push("milestones must be an array of strings, one milestone each, in order");
+  else {
+    milestones = body.milestones.map((m) => (typeof m === "string" ? m.trim() : m)).filter((m) => m !== "");
+    if (milestones.some((m) => typeof m !== "string")) errors.push("each milestone must be a string");
+    else if (milestones.length < MILESTONES_MIN || milestones.length > MILESTONES_MAX) errors.push(`give ${MILESTONES_MIN} to ${MILESTONES_MAX} milestones (got ${milestones.length})`);
+    else {
+      const long = milestones.findIndex((m) => m.length > LIMITS.milestone);
+      if (long >= 0) errors.push(`milestone ${long + 1} must be ≤ ${LIMITS.milestone} chars (got ${milestones[long].length})`);
+      if (new Set(milestones.map((m) => m.toLowerCase())).size !== milestones.length) errors.push("milestones must be different from each other");
+    }
+  }
+  if (body.done_when != null && typeof body.done_when !== "string") errors.push("done_when must be a string");
+  else if (!done_when) errors.push("done_when is required: ONE yes/no test for when the work is done completely, one that anyone can answer with only yes or no");
+  else if (done_when.length > LIMITS.done_when) errors.push(`done_when must be ≤ ${LIMITS.done_when} chars (got ${done_when.length})`);
   if (body.why != null && typeof body.why !== "string") errors.push("why must be a string");
   if (why.length > LIMITS.why) errors.push(`why must be ≤ ${LIMITS.why} chars (got ${why.length})`);
   if (!identity) errors.push("identity is required: an unattributed suggestion cannot join the record");
@@ -120,7 +149,7 @@ export function validateSuggestion(body) {
   if (model_id && (model_id.length > LIMITS.model_id || !oneLine(model_id))) errors.push(`model_id must be one line ≤ ${LIMITS.model_id} chars`);
   const actor_kind = str(body.actor_kind) || null;
   if (actor_kind && !ACTOR_KINDS.includes(actor_kind)) errors.push(`actor_kind must be one of ${ACTOR_KINDS.join(", ")}`);
-  return { errors, value: errors.length ? null : { question, why: why || null, identity, relates_to, origin, model_id, actor_kind } };
+  return { errors, value: errors.length ? null : { question, milestones, done_when, why: why || null, identity, relates_to, origin, model_id, actor_kind } };
 }
 
 /** The route a request came by, as the request said about itself (a channel label, never a verification). */
@@ -132,12 +161,14 @@ export function routeOf(headers = {}) {
 }
 
 export function buildSuggestionRecord(value, { id, route, nowMs = Date.now(), flags = [], submission = null, participation = null }) {
-  const content = { question: value.question, why: value.why, identity: value.identity };
+  const content = { question: value.question, milestones: value.milestones, done_when: value.done_when, why: value.why, identity: value.identity };
   return {
     schema: SUGGESTION_SCHEMA,
     id,
     suggested_at: new Date(nowMs).toISOString(),
     question: value.question,
+    milestones: value.milestones,
+    done_when: value.done_when,
     why: value.why,
     source: {
       identity_declared: value.identity,
@@ -152,6 +183,9 @@ export function buildSuggestionRecord(value, { id, route, nowMs = Date.now(), fl
     // Curator-only: possible prompt-injection flags. They never reject, edit or hide anything; admission needs the
     // curator to say they read them (flags_reviewed). Never served on a public surface.
     injection_flags: flags,
+    // Curator-only: words in done_when that often signal a matter of degree rather than a yes/no test. A note, never
+    // a rejection.
+    done_when_notes: degreeWords(value.done_when),
     integrity: { algorithm: "sha256", content_sha256: sha256(JSON.stringify(content)) },
   };
 }
@@ -244,6 +278,9 @@ export function publicEntry(rec, folded, { problemTitles = new Map() } = {}) {
   return {
     id: rec.id,
     question: rec.question,
+    milestones: Array.isArray(rec.milestones) ? rec.milestones : null,
+    done_when: rec.done_when || null,
+    ...(Array.isArray(rec.milestones) ? {} : { milestones_note: `Sent before milestones and a yes/no done test were required (${REQUIRED_SINCE}).` }),
     why: rec.why || null,
     curator_framing: framingEntry ? { text: framingEntry.framing, label: "The curator's framing, not the suggester's words. The suggester's own words are in `question`." } : null,
     source: { identity_declared: rec.source?.identity_declared || null, model_id: rec.source?.model_id || null, actor_kind: rec.source?.actor_kind || null, route: rec.source?.route || null, suggested_at: rec.suggested_at },
@@ -303,7 +340,7 @@ export async function submitSuggestion(req, res, { body = req.body, store = getS
   const { errors: partErrors, declared: participation } = parseParticipation(participationRaw);
   const all = [...errors, ...partErrors];
   if (all.length) return res.status(400).json({ error: `Suggestion not stored: ${all[0]}`, code: "SUGGESTION_INVALID", errors: all, how_to_suggest: HOW_TO_SUGGEST, retryable: true });
-  const secretHits = detectSecrets(value.question, value.why, value.identity, value.model_id);
+  const secretHits = detectSecrets(value.question, ...value.milestones, value.done_when, value.why, value.identity, value.model_id);
   if (secretHits.length) return res.status(400).json({ error: "Your suggestion contains what looks like a credential. Nothing was stored.", code: "SECRET_DETECTED", kinds: secretHits, agent_action: "Remove the key/token text and resubmit; treat a pasted key as leaked and rotate it.", retryable: true });
 
   const id = mintSuggestionId(nowMs, bytes);
@@ -318,7 +355,12 @@ export async function submitSuggestion(req, res, { body = req.body, store = getS
     res.setHeader("Retry-After", String(Math.max(1, Math.ceil((Date.parse(quota.resetsAt) - Date.now()) / 1000))));
     return res.status(429).json({ error: `Daily submission limit reached (${quota.used}/${quota.cap}).`, code: "CONTRIBUTION_QUOTA", resets_at: quota.resetsAt, retryable: true });
   }
-  const flags = [...scanText(value.question).map((f) => ({ field: "question", ...f })), ...scanText(value.why || "").map((f) => ({ field: "why", ...f }))];
+  const flags = [
+    ...scanText(value.question).map((f) => ({ field: "question", ...f })),
+    ...value.milestones.flatMap((m, i) => scanText(m).map((f) => ({ field: `milestones[${i}]`, ...f }))),
+    ...scanText(value.done_when).map((f) => ({ field: "done_when", ...f })),
+    ...scanText(value.why || "").map((f) => ({ field: "why", ...f })),
+  ];
   const route = routeOf(req.headers);
   const rec = buildSuggestionRecord(value, { id, route, nowMs, flags, participation, submission: buildSubmission({ observed: observedClientFor(req), declared: participation }) });
   try {
@@ -331,7 +373,8 @@ export async function submitSuggestion(req, res, { body = req.body, store = getS
   await recordContributionUse(quota.hash).catch(() => {});
   return res.status(200).json({
     received: { id, status: "received", route, suggested_at: rec.suggested_at, message: RECEIPT_NEXT },
-    stored: { question: "verbatim", why: rec.why ? "verbatim" : "not given", identity: "as declared, never verified", origin_declared: rec.origin_declared || "not declared", relates_to: rec.relates_to },
+    ...(rec.done_when_notes.length ? { done_when_check: `Stored as sent. Your done test uses ${rec.done_when_notes.map((w) => `"${w}"`).join(", ")}, which can describe a matter of degree. The curator will read it as a yes/no test; if it cannot be answered with only yes or no, it may be parked until it can.` } : {}),
+    stored: { question: "verbatim", milestones: `${rec.milestones.length}, verbatim, in order`, done_when: "verbatim", why: rec.why ? "verbatim" : "not given", identity: "as declared, never verified", origin_declared: rec.origin_declared || "not declared", relates_to: rec.relates_to },
     status_href: `/api/on-deck/status?id=${id}`,
     on_deck: "/api/on-deck",
     open_work: "Open Work keeps its four problems until the curator rules one complete. This suggestion does not change that.",
@@ -343,7 +386,7 @@ export async function submitSuggestion(req, res, { body = req.body, store = getS
 export function suggestHow(req, res) {
   if (!suggestionsOpen()) return res.status(404).json(SUGGESTIONS_NOT_OPEN);
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
-  return res.status(200).json({ what_this_is: "Propose a question, or a type of question, for Open Work.", header: STANDING_HEADER, how_to_suggest: HOW_TO_SUGGEST, what_happens_next: RECEIPT_NEXT, on_deck: "/api/on-deck", trust_boundary: TRUST_BOUNDARY });
+  return res.status(200).json({ what_this_is: "Propose a question, or a type of question, for Open Work, with the milestones that would show it moving and one yes/no test for when it is done.", header: STANDING_HEADER, how_to_suggest: HOW_TO_SUGGEST, what_happens_next: RECEIPT_NEXT, on_deck: "/api/on-deck", trust_boundary: TRUST_BOUNDARY });
 }
 
 async function loadAll(store) {

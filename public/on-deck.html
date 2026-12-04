@@ -66,6 +66,10 @@
   .entry { border-top:1px solid var(--rule); padding:22px 0; }
   .entry .q { font-size:20px; font-weight:500; white-space:pre-wrap; }
   .entry .why { margin-top:8px; white-space:pre-wrap; }
+  .entry .plan { margin-top:10px; font-size:15px; }
+  .entry .plan ol { margin:4px 0 0 22px; }
+  .entry .plan .done { margin-top:6px; }
+  .entry .plan .lbl { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   .meta { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); margin-top:10px; }
   .status { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; border:1px solid var(--ink); padding:2px 8px; display:inline-block; }
   .framing { border-left:3px solid var(--muted); padding:6px 12px; margin-top:10px; font-size:15px; }
@@ -109,6 +113,14 @@
       card.appendChild(el("span", "status", x.status));
       card.appendChild(el("p", "q", x.question));
       if (x.why) card.appendChild(el("p", "why", x.why));
+      const plan = el("div", "plan");
+      if (Array.isArray(x.milestones) && x.milestones.length) {
+        plan.appendChild(el("div", "lbl", "Milestones (the suggester's words)"));
+        const ms = el("ol"); for (const m of x.milestones) ms.appendChild(el("li", null, m)); plan.appendChild(ms);
+      }
+      if (x.done_when) { const d = el("p", "done"); d.appendChild(el("span", "lbl", "Done when (yes/no): ")); d.appendChild(document.createTextNode(x.done_when)); plan.appendChild(d); }
+      if (x.milestones_note) plan.appendChild(el("p", "note", x.milestones_note));
+      card.appendChild(plan);
       if (x.curator_framing) { const f = el("div", "framing"); f.appendChild(el("strong", null, "The curator's framing: ")); f.appendChild(document.createTextNode(x.curator_framing.text)); card.appendChild(f); }
       const s = x.source || {};
       const origin = [x.origin?.declared_by_suggester && `declared origin: ${x.origin.declared_by_suggester}`, x.origin?.curator_label && `curator's label: ${x.origin.curator_label}`].filter(Boolean).join(" · ");
