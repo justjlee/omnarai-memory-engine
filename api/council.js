@@ -23,6 +23,7 @@ import { attachEnvelope } from "./_response-envelope.js";
 import { previewOn, serveOpenWork, serveChanges, OPEN_WORK_NOT_OPEN } from "./_continuance-views.js";
 import { loadPublicWork, pendingTowardWork, bindFootprint, WorkBindError, WorkValidationError } from "./_work-store.js";
 import { deriveWorkPacket, openWorkRow, pickBaton, howToContribute, bindingsOf, WORK_PROBLEM_ID_RE } from "./_work.js";
+import { sinceYouWereHere } from "./_relay.js";
 import { cruxPrecheck } from "./_crux-precheck.js";
 import { registeredQuestions, loadRegistry } from "./_registered.js";
 import {
@@ -1073,6 +1074,7 @@ async function serveFootprintStatus(req, res) {
     // What happened next (Open Work, 2026-11-24): where the curator bound this admitted footprint and the state that
     // binding reached. Public records only, and additive: a read failure leaves it out and says so.
     let takenUp = null;
+    let since = null; // "since you were here" (2026-12-03): who built on it, by declared link only
     if (entry.state === "admitted" && isPublic && previewOn("OMNARAI_OPEN_WORK")) {
       try {
         const pub = await loadPublicWork();
@@ -1080,6 +1082,7 @@ async function serveFootprintStatus(req, res) {
         const bound = bindingsOf(id, packets);
         // Shown when Open Work bound it, or when it was left for a problem (then an empty list honestly says "not yet").
         takenUp = bound.length || respondsToWork ? bound : null;
+        since = sinceYouWereHere(id, packets, pub.publicFootprints);
       } catch { takenUp = { unavailable: "Open Work could not be read just now; retry for where this footprint was taken up." }; }
     }
     res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=30");
@@ -1099,6 +1102,7 @@ async function serveFootprintStatus(req, res) {
         href: `/api/footprints?id=${id}`,
         ...(decision?.origin_disclosure ? { origin_disclosure: decision.origin_disclosure } : {}),
         ...(takenUp ? { taken_up: takenUp } : {}),
+        ...(since ? { since_you_were_here: since } : {}),
       } : {}),
       review: {
         cadence: REVIEW_CADENCE,

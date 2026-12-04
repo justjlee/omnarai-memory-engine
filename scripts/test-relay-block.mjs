@@ -124,3 +124,16 @@ test("[R4] round trip: a reply in the prompt's format becomes a stored contribut
   assert.deepEqual(fp.relationships.cites, [inheritedFp], "the relay edge to the earlier mind's work");
   assert.ok(fp.relationships.responds_to.includes(p.id));
 });
+
+test("2026-12-03: every way to send work asks which earlier work was used (relay links are declared, never inferred)", async () => {
+  const { relayPrompt, BUILDS_ON_WHY } = await import("../api/_handoff.js");
+  const { howToContribute } = await import("../api/_work.js");
+  const packet = { problem: { id: "OMN-WORK-1795552340807-e0ede0c4", title: "T", objective: "O" }, tried: [], claims: [], attempts: [] };
+  const text = relayPrompt(packet, []);
+  assert.ok(text.includes('"relationships": {"cites"'), "the direct-POST example carries relationships");
+  assert.ok(text.includes(BUILDS_ON_WHY));
+  const h = howToContribute(packet.problem.id);
+  assert.ok(h.http.body.relationships, "the HTTP example body carries relationships");
+  assert.match(h.builds_on, /never infers/);
+  assert.ok(h.cannot_send.block.includes("builds_on:"));
+});

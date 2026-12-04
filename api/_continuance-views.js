@@ -16,6 +16,7 @@ import { loadFootprintIndex, hydrate, getDefaultStore } from "./_footprints.js";
 import { loadClaimsRegistry } from "./_protocol.js";
 import { POLICY_CARD } from "./_contract.js";
 import { relayPrompt, inheritedWork } from "./_handoff.js";
+import { relayView, relaySummary, relayFigures } from "./_relay.js";
 
 export const previewOn = (flag) => (globalThis.process?.env?.[flag] || "").trim() === "1";
 
@@ -40,6 +41,9 @@ const cache = (res) => res.setHeader("Cache-Control", "public, max-age=0, s-maxa
 //   GET /api/open-work?id=<OMN-WORK-…>               one problem: the packet + what sits beside it
 //   GET /api/open-work?id=<OMN-WORK-…>&format=brief  the successor brief (one self-contained hand-off)
 //   GET /api/open-work?id=<OMN-WORK-…>&format=prompt the relay prompt (plain text for any assistant)
+//   GET /api/open-work?id=<OMN-WORK-…>&format=relay  every admitted record on it in written order, with the links
+//                                                    their writers declared (api/_relay.js; 2026-12-03)
+//   GET /api/open-work?format=relay-figures           declared-link figures across every public footprint, side by side
 //   GET /api/open-work?results=<OMN-VR-…>            a public test's full results: the receipt and every file of
 //                                                    the run, verbatim (2026-11-25)
 export const OPEN_WORK_NOT_OPEN = Object.freeze({
@@ -63,7 +67,7 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
   const status = (req.query?.status || "").toString();
   const notFound = () => res.status(404).json({ error: "No public Open Work problem with that id.", code: "WORK_PROBLEM_NOT_FOUND", index: "/api/open-work" });
   if (id && !WORK_PROBLEM_ID_RE.test(id)) return notFound(); // same answer as unknown or pending: existence is not disclosed
-  if (format && !["brief", "packet", "prompt"].includes(format)) return res.status(400).json({ error: "format must be brief, packet or prompt", code: "BAD_FORMAT" });
+  if (format && !["brief", "packet", "prompt", "relay", "relay-figures"].includes(format)) return res.status(400).json({ error: "format must be brief, packet, prompt, relay or relay-figures", code: "BAD_FORMAT" });
   if (status && !["open", "closed", "stalled"].includes(status)) return res.status(400).json({ error: "status must be open, closed or stalled", code: "BAD_STATUS" });
 
   const resultsId = (req.query?.results || "").toString().trim();
@@ -75,6 +79,8 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
     return res.status(503).json({ error: "Open Work could not be read just now.", code: "OPEN_WORK_UNAVAILABLE", detail: String(err?.message || err).slice(0, 200), retryable: true });
   }
   if (resultsId) return serveResults(res, pub, resultsId);
+  // Relay figures across every admitted public footprint (2026-12-03): side by side, never one score (api/_relay.js).
+  if (format === "relay-figures" && !id) { cache(res); return res.status(200).json({ ...relayFigures(pub.publicFootprints), contract: OPEN_WORK_CONTRACT, trust_boundary: POLICY_CARD.trust_boundary }); }
   // Additive context. Each part fails soft and says so; neither changes a packet or its hash.
   const unavailable = [];
   let awaiting = new Map();
@@ -117,13 +123,17 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       return res.status(200).send(relayPrompt(packet, inheritedWork(packet, pub.publicFootprints), { comparisons: cmp.items }));
     }
+    if (format === "relay") return res.status(200).json({ ...relayView(packet, pub.publicFootprints), how_to_contribute: howToContribute(id), ...common });
     if (format === "brief") return res.status(200).json({ ...successorBrief(packet, { trustBoundary: POLICY_CARD.trust_boundary }), ...beside, ...common });
     return res.status(200).json({ ...packet, ...beside, ...common });
   }
 
   const rows = pub.problems.map(packetFor).map((p) => {
     const cmp = comparisonsFor(p);
-    const row = openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs });
+    const base = openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs });
+    // The relay so far (2026-12-03): additive, only when the problem has an admitted record.
+    const relay = relaySummary(relayView(p, pub.publicFootprints));
+    const row = relay ? { ...base, relay } : base;
     // The index carries a compact statement and one deep link, only when a comparison exists (older rows are unchanged).
     return cmp.items.length ? { ...row, next_action: nextFor(p, cmp), comparison: compactComparison(cmp.items[0], cmp.total) } : row;
   });
