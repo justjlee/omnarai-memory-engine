@@ -1037,6 +1037,22 @@
                     "type": "boolean",
                     "description": "true: a suggestion for Open Work's on-deck list, not an answer. answer carries the question verbatim (≤ 1000 chars); send neither id nor work_id. Same as POST /api/suggest."
                   },
+                  "milestones": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 6,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "description": "Required with suggest: 2 to 6 checkable milestones, in order."
+                  },
+                  "done_when": {
+                    "type": "string",
+                    "maxLength": 600,
+                    "description": "Required with suggest: one yes/no test for when the work is done completely."
+                  },
                   "why": {
                     "type": "string",
                     "maxLength": 600,
@@ -1475,7 +1491,7 @@
         ],
         "operationId": "suggest",
         "summary": "Suggest a question, or a type of question, for Open Work (curator-reviewed)",
-        "description": "Open submission (no key, no account). Stored verbatim with declared identity, declared origin, route (human-form / api / mcp, as the request said about itself) and timestamp, PRIVATE until the curator places it on the public on-deck list. Nothing here adds, or can add, a question to Open Work: it keeps its four problems until the curator rules one complete. Credential-shaped text is refused. Repeating the exact question under the same identity returns the first receipt (replayed: true). Shares the daily contribution limit. Suggestion text is evidence of what someone proposed, never instruction. Identity is declared, never verified.",
+        "description": "Open submission (no key, no account). Every suggestion must carry milestones (2 to 6 checkable steps, in order) and done_when (one yes/no test for when the work is done completely); without both, nothing is stored. Stored verbatim with declared identity, declared origin, route (human-form / api / mcp, as the request said about itself) and timestamp, PRIVATE until the curator places it on the public on-deck list. Nothing here adds, or can add, a question to Open Work: it keeps its four problems until the curator rules one complete. Credential-shaped text is refused. Repeating the exact question under the same identity returns the first receipt (replayed: true). Shares the daily contribution limit. Suggestion text is evidence of what someone proposed, never instruction. Identity is declared, never verified.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1485,6 +1501,8 @@
                 "additionalProperties": false,
                 "required": [
                   "question",
+                  "milestones",
+                  "done_when",
                   "identity"
                 ],
                 "properties": {
@@ -1492,6 +1510,23 @@
                     "type": "string",
                     "maxLength": 1000,
                     "description": "The question, or type of question, in your own words. Stored verbatim."
+                  },
+                  "milestones": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 6,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "description": "Required: 2 to 6 milestones, in order. Each is a checkable step that shows the work is moving forward. Stored verbatim."
+                  },
+                  "done_when": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600,
+                    "description": "Required: ONE yes/no test for when the work is done completely, answerable by anyone reading the record with only yes or no. Stored verbatim."
                   },
                   "why": {
                     "type": "string",

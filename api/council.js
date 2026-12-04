@@ -420,7 +420,7 @@ async function submitContribution(req, res) {
     if (body.suggest !== true) return res.status(400).json({ error: "suggest must be true (or left out).", code: "SUGGEST_INVALID", retryable: true });
     const { suggest, answer, ...rest } = body;
     const notUsed = Object.keys(rest).filter((k) => !SUGGESTION_FIELDS.includes(k) || k === "question");
-    if (notUsed.length) return res.status(400).json({ error: `Not used with suggest: ${notUsed.join(", ")}. Send answer (your question, verbatim), identity, and optionally why, relates_to, origin, model_id, actor_kind, participation. Nothing was stored.`, code: "SUGGEST_FIELDS", retryable: true });
+    if (notUsed.length) return res.status(400).json({ error: `Not used with suggest: ${notUsed.join(", ")}. Send answer (your question, verbatim), milestones (2–6 checkable steps, in order), done_when (one yes/no test for done), identity, and optionally why, relates_to, origin, model_id, actor_kind, participation. Nothing was stored.`, code: "SUGGEST_FIELDS", retryable: true });
     return submitSuggestion(req, res, { body: { ...rest, question: answer } });
   }
   // Open Work (2026-11-24): {work_id, …} is a contribution to a registered problem, not an answer to a question.
