@@ -17,6 +17,9 @@ const PAGES = [
   ["/arrive", "public/arrive.html", "monthly", "0.8"],
   ["/open-work", "public/open-work.html", "daily", "0.9"],
   ["/contribute", "public/contribute.html", "monthly", "0.8"],
+  // W3 (2026-12-04): the suggestion area and the on-deck list. A pipeline only; Open Work stays at four.
+  ["/suggest", "public/suggest.html", "monthly", "0.6"],
+  ["/on-deck", "public/on-deck.html", "weekly", "0.6"],
   ["/try", "public/try.html", "weekly", "0.8"],
   ["/llms.txt", "public/llms.txt", "weekly", "0.9"],
   ["/omnarai.context.md", "public/omnarai.context.md", "weekly", "0.9"],
