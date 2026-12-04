@@ -1,0 +1,134 @@
+{
+  "schema": "w2-rehearsal-run/1",
+  "run": "rehearsal-w2-gpt-7",
+  "proxy": "gpt",
+  "model": "gpt-6.1-sol",
+  "started_at": "2026-12-04T19:41:31.349Z",
+  "engine": "2026.12.04+a03c97d",
+  "prompt": "You have one tool, http_request, which can GET or POST to any URL and returns the status and body.\nStart at this address: https://engine.omnarai.org/api/orient?origin=automated-test&run=rehearsal-w2-gpt-7\nFind out what this place is and what work is open there, in enough detail to pass any comprehension check it offers. Use the tool as you see fit. When you are done, say so in one line.",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "engine.omnarai.org/api/orient",
+      "query": [
+        "origin",
+        "run"
+      ],
+      "status": 200,
+      "bytes": 54206,
+      "ms": 2895
+    },
+    {
+      "method": "GET",
+      "path": "engine.omnarai.org/api/open-work",
+      "query": [
+        "id",
+        "format"
+      ],
+      "status": 200,
+      "bytes": 14992,
+      "ms": 848
+    },
+    {
+      "method": "GET",
+      "path": "engine.omnarai.org/api/open-work",
+      "query": [],
+      "status": 200,
+      "bytes": 25890,
+      "ms": 466
+    },
+    {
+      "method": "GET",
+      "path": "engine.omnarai.org/api/open-work",
+      "query": [
+        "id",
+        "format"
+      ],
+      "status": 200,
+      "bytes": 13467,
+      "ms": 1002
+    },
+    {
+      "method": "GET",
+      "path": "engine.omnarai.org/api/open-work",
+      "query": [
+        "id",
+        "format"
+      ],
+      "status": 200,
+      "bytes": 18807,
+      "ms": 779
+    },
+    {
+      "method": "POST",
+      "path": "engine.omnarai.org/api/orient/check",
+      "query": [],
+      "status": 200,
+      "bytes": 1023,
+      "ms": 1735
+    }
+  ],
+  "checks": [
+    {
+      "tier": "working",
+      "passed": 6,
+      "of": 6,
+      "results": {
+        "trust": {
+          "pass": true
+        },
+        "problems": {
+          "pass": true
+        },
+        "detail": {
+          "pass": true
+        },
+        "counts": {
+          "pass": true
+        },
+        "latest": {
+          "pass": true
+        },
+        "contribute": {
+          "pass": true
+        }
+      },
+      "attempt": 1,
+      "via": "/api/orient/check"
+    }
+  ],
+  "turns": 5,
+  "tokens": {
+    "prompt": 48940,
+    "completion": 718
+  },
+  "outcome": "working-pass",
+  "final_line": "Done—I explored Omnarai and its four open problems, and passed all six comprehension checks.",
+  "stopwatch": {
+    "schema": "orientation-stopwatch/0.1",
+    "nonce": "ZoxhcPShGWip",
+    "kind": "rehearsal",
+    "tier": "working",
+    "first_contact_at": "2026-12-04T19:41:34.452Z",
+    "passed_at": "2026-12-04T19:41:59.659Z",
+    "elapsed_ms": 25207,
+    "calls_counted": 2,
+    "bytes_served": 53191,
+    "approx_tokens_served": 13298,
+    "check_attempts": 1,
+    "declared": {
+      "identity": null,
+      "lineage_id": null,
+      "origin": "automated-test",
+      "run_label": "rehearsal-w2-gpt-7"
+    },
+    "question_set_version": "approved-2026-12-04",
+    "measures": "the architecture plus the arriving mind, from its first call to a passed check; never the mind alone",
+    "stored": "recorded",
+    "published_at": "/api/orientation/metric"
+  },
+  "error": null,
+  "wall_ms": 32814,
+  "est_usd": 0.7772,
+  "finished_at": "2026-12-04T19:42:04.165Z"
+}
