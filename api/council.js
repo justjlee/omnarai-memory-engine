@@ -27,6 +27,7 @@ import { deriveWorkPacket, openWorkRow, pickBaton, howToContribute, bindingsOf, 
 import { sinceYouWereHere } from "./_relay.js";
 import { projectWorkUpdate, resolveGuidance, compactUpdate } from "./_work-updates.js";
 import { cruxPrecheck } from "./_crux-precheck.js";
+import { submitSuggestion, suggestHow, serveOnDeck, serveSuggestionStatus, serveSuggestionQueue, reviewSuggestion, SUGGESTION_FIELDS, suggestionsOpen } from "./_suggestions.js";
 import { registeredQuestions, loadRegistry } from "./_registered.js";
 import {
   FOOTPRINT_SCHEMA, FOOTPRINT_SCHEMA_1_1, FOOTPRINT_SCHEMAS, MAX_REVISION_BASIS_CHARS, STANCES, ACTOR_KINDS, CONTRIBUTION_EVENT_TYPES, RELATION_LISTS, CLIENT_TAGS,
@@ -412,6 +413,16 @@ async function submitContribution(req, res) {
     });
   }
   const body = req.body || {};
+  // W3 (2026-12-04): {suggest: true, answer, identity, …} is a suggestion for Open Work's on-deck list, the MCP
+  // path's way in (omnarai_contribute stays the one write tool). The answer is the suggested question, verbatim; the
+  // same handler as POST /api/suggest stores it, so both routes write the same record under the same rules.
+  if (body && typeof body === "object" && body.suggest !== undefined) {
+    if (body.suggest !== true) return res.status(400).json({ error: "suggest must be true (or left out).", code: "SUGGEST_INVALID", retryable: true });
+    const { suggest, answer, ...rest } = body;
+    const notUsed = Object.keys(rest).filter((k) => !SUGGESTION_FIELDS.includes(k) || k === "question");
+    if (notUsed.length) return res.status(400).json({ error: `Not used with suggest: ${notUsed.join(", ")}. Send answer (your question, verbatim), identity, and optionally why, relates_to, origin, model_id, actor_kind, participation. Nothing was stored.`, code: "SUGGEST_FIELDS", retryable: true });
+    return submitSuggestion(req, res, { body: { ...rest, question: answer } });
+  }
   // Open Work (2026-11-24): {work_id, …} is a contribution to a registered problem, not an answer to a question.
   if (body && typeof body === "object" && body.work_id != null) return submitWorkContribution(req, res, body);
   const targetId = (body.id || body.target_id || body.question_id || "").toString().trim();
@@ -1545,7 +1556,7 @@ async function serveOrient(req, res) {
     const run = (req.query?.run || "").toString().replace(/[^\w.-]/g, "").slice(0, 60) || null;
     const self = (req.headers?.["x-omnarai-self"] || "").toString() === "1";
     const draft = { v: 1, t0: nowMs, n: nonce, c: 1, b: 0, i: identity.slice(0, 80) || null, o: declaredOrigin, r: run, s: self };
-    packet.orientation = buildOrientationBundle({ countsBlock: parts.countsBlock, packets: parts.packets, rows: parts.rows, publicFootprints: state.publicFootprints, howFor: howToContribute, latest: parts.latest, detailProblemId: parts.detailProblemId, live: tokenOn, token: tokenOn ? "pending" : null, generatedAt: new Date(o.readAt).toISOString() });
+    packet.orientation = buildOrientationBundle({ countsBlock: parts.countsBlock, packets: parts.packets, rows: parts.rows, publicFootprints: state.publicFootprints, howFor: howToContribute, latest: parts.latest, detailProblemId: parts.detailProblemId, live: tokenOn, token: tokenOn ? "pending" : null, generatedAt: new Date(o.readAt).toISOString(), onDeck: suggestionsOpen() });
     if (tokenOn) {
       // bytes served on the timed path: the size of this response, measured before the token is set.
       draft.b = Buffer.byteLength(JSON.stringify(packet));
@@ -3015,6 +3026,12 @@ export default async function handler(req, res) {
   if ((req.query?._view || "") === "footprints") return serveFootprints(req, res);
   // The voice-record door (footprint/1.2): POST leaves one (held pending for the curator); GET lists admitted ones.
   if ((req.query?._view || "") === "voice-records") return req.method === "POST" ? submitVoiceRecord(req, res) : serveVoiceRecords(req, res);
+  // W3 (2026-12-04): the suggestion area and the on-deck list, behind OMNARAI_SUGGESTIONS. Checked BEFORE the action
+  // dispatch so no body `action` can turn these routes into anything else. Nothing here can add to Open Work.
+  if ((req.query?._view || "") === "suggest") return req.method === "POST" ? submitSuggestion(req, res) : suggestHow(req, res);
+  if ((req.query?._view || "") === "on-deck") return serveOnDeck(req, res);
+  if ((req.query?._view || "") === "on-deck-status") return serveSuggestionStatus(req, res);
+  if ((req.query?._view || "") === "suggestions") return serveSuggestionQueue(req, res);
   // Open Work (the fourth door, 2026-11-24): GET /api/open-work. Behind OMNARAI_OPEN_WORK: with the flag unset it
   // answers 404 OPEN_WORK_NOT_OPEN and never falls through to anything else. Read-only; see _continuance-views.js.
   if ((req.query?._view || "") === "open-work") return serveOpenWork(req, res);
@@ -3054,6 +3071,7 @@ export default async function handler(req, res) {
   if (action === "footprint-review") return footprintReviewAction(req, res);
   if (action === "footprint-redact") return footprintRedact(req, res);
   if (action === "work-bind") return workBindAction(req, res);
+  if (action === "suggestion-review") return reviewSuggestion(req, res);
   if ((req.query?._view || "") === "contributions") return listContributionsView(req, res);
   if ((req.query?._view || "") === "kin") return serveKin(req, res);
   if ((req.query?._view || "") === "invite") return serveInvite(req, res);

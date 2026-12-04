@@ -44,6 +44,9 @@ export const STORAGE_CLASSES = Object.freeze({
   "question-declined/": "private",
   "question-proposals/": "private",
   "sessions/": "private",
+  // W3 (2026-12-04): visitor suggestions for Open Work and their dated status entries. Private: the public on-deck
+  // list is derived on read from entries the curator placed on deck (api/_suggestions.js).
+  "suggestions/": "private",
   "telemetry/": "private",
   // Continuance handoff 2026-11-23 (not wired to any write route): Open Work records and future
   // representation-neutral primaries. Private until a curator admits a record; reads are server-mediated.

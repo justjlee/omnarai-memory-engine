@@ -24,6 +24,14 @@ export const STOPWATCH_SCHEMA = "orientation-stopwatch/0.1";
 export const QUESTION_SET_VERSION = "approved-2026-12-04";
 export const ORIGINS = ["curator-prompted", "invited", "unprompted", "automated-test", "experiment"];
 export const STOPWATCH_PREFIX = "orientation/passes/";
+// The on-deck list, as the bundle's site map names it (spec SUGGESTIONS-AND-ON-DECK §4): where it is, what it is
+// not, and how to suggest. A reference, never the list: reading it is optional and outside the self-check.
+export const ON_DECK_REFERENCE = Object.freeze({
+  what: "Candidate questions people and minds have suggested for Open Work, each with a dated status. It is a pipeline, not part of Open Work, and being listed is not a promise: the four problems stay the four until the curator rules one complete.",
+  where: "/api/on-deck",
+  suggest: "MCP omnarai_contribute with suggest: true (answer = your question), or POST /api/suggest. Reviewed before anything is shown.",
+  optional: "Not needed to work here, and nothing in the self-check asks about it.",
+});
 
 export const checkLive = (env = globalThis.process?.env || {}) => (env.OMNARAI_ORIENT_CHECK || "").trim() === "1";
 
@@ -293,7 +301,7 @@ export function stopwatchMetric(records) {
 }
 
 // ── The bundle ───────────────────────────────────────────────────────────────────────────────────────────
-export function buildOrientationBundle({ countsBlock, packets, rows, publicFootprints, howFor, latest, detailProblemId, live, token = null, generatedAt }) {
+export function buildOrientationBundle({ countsBlock, packets, rows, publicFootprints, howFor, latest, detailProblemId, live, token = null, generatedAt, onDeck = false }) {
   const rowsById = new Map(rows.map((r) => [r.id, r]));
   const problems = packets.map((p) => problemDetail(p, rowsById.get(p.problem.id), { publicFootprints, how: howFor(p.problem.id) }));
   const open = rows.filter((r) => r.open);
@@ -327,6 +335,8 @@ export function buildOrientationBundle({ countsBlock, packets, rows, publicFootp
       active_set: `${rows.length} problems; ${open.length} open. No new problem is added until the curator rules one complete.`,
       problems,
       list: "/api/open-work",
+      // W3 (2026-12-04): the pipeline is named here by reference only; its contents are never in the timed path.
+      ...(onDeck ? { on_deck: ON_DECK_REFERENCE } : {}),
     },
     latest_contributions: latest,
     how_to_contribute: {

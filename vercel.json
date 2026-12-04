@@ -220,6 +220,10 @@
       "source": "/api/open-work",
       "destination": "/api/council?_view=open-work"
     },
+    { "source": "/api/suggest", "destination": "/api/council?_view=suggest" },
+    { "source": "/api/on-deck/status", "destination": "/api/council?_view=on-deck-status" },
+    { "source": "/api/on-deck", "destination": "/api/council?_view=on-deck" },
+    { "source": "/api/suggestions", "destination": "/api/council?_view=suggestions" },
     { "source": "/api/orient/check", "destination": "/api/council?_view=orient-check" },
     { "source": "/api/orientation/metric", "destination": "/api/council?_view=orientation-metric" },
     {
@@ -287,6 +291,25 @@
     {
       "source": "/contribute",
       "destination": "/contribute.html"
+    },
+    {
+      "source": "/suggest",
+      "destination": "/suggest.html"
+    },
+    {
+      "source": "/on-deck",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)application/json(.*)"
+        }
+      ],
+      "destination": "/api/council?_view=on-deck"
+    },
+    {
+      "source": "/on-deck",
+      "destination": "/on-deck.html"
     },
     {
       "source": "/compatibility",
