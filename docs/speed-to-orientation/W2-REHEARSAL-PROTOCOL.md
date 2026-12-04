@@ -99,3 +99,12 @@ The report is filed as a project record whatever the times are, including failur
 - **Round-1 spend:** estimated $6.28 against the $6.00 cap, because the cap was checked only before
   each run started. The $0.28 overshoot is recorded on the ledger. From round 2, the harness skips a
   run whose own estimate would cross the cap.
+
+## Round 2 (appended 2026-12-04, before its first call; approved by xz: "Yes, run round 2")
+
+- **Cap: $4.00**, reserved on the ledger first, using the same high estimate prices.
+- **Order:** GPT runs 4–6 first (via `/v1/responses`), then Grok runs 4–6. At round-1 prices,
+  that's 6 runs, about $3.60. The harness skips any run that could cross the cap.
+- **DeepSeek:** no runs this round. It needs 3 more runs to test stability, which the cap does not
+  cover. That's left for a later round if xz wants it, and is not silently dropped.
+- Prompt, tool, limits, labels and header rule are unchanged.
