@@ -52,6 +52,66 @@ export const OPEN_WORK_NOT_OPEN = Object.freeze({
   code: "OPEN_WORK_NOT_OPEN",
   agent_action: "Start at GET /api/orient for what is open now.",
 });
+// The per-problem projections every Open Work surface shares (moved here 2026-12-04 so the orientation bundle reads
+// the SAME rows, next actions and counts as /api/open-work: one canonical number per fact, Invariant 10).
+async function workHelpers(pub, { id = "", nowMs = Date.now(), unavailable = [] } = {}) {
+  const packetFor = (problem) => deriveWorkPacket({ problem, events: pub.events.filter((e) => e.problem_id === problem.id), publicFootprints: pub.publicFootprints, verifiers: pub.verifiers, results: pub.results });
+  // Comparisons (2026-12-01): beside the packet, never inside its hash. Their result bundles are read only for problems
+  // that have an admitted comparison; a read failure shows as an explicit unavailable reason, never as a score.
+  // Rollback switch: OMNARAI_OPEN_WORK_COMPARISONS=0 turns off only this projection and its renderers; every other field,
+  // route and hash is unchanged (each renderer writes nothing when there is no comparison).
+  const comparisonsOn = (globalThis.process?.env?.OMNARAI_OPEN_WORK_COMPARISONS || "").trim() !== "0";
+  let bundles = new Map();
+  const wanted = comparisonsOn ? (pub.comparisons || []).filter((c) => !id || c.problem_id === id) : [];
+  if (wanted.length) { try { bundles = await loadComparisonBundles(pub, wanted); } catch { unavailable.push("comparisons"); } }
+  const comparisonsFor = (packet) => (comparisonsOn ? deriveComparisons({ packet, records: (pub.comparisons || []).filter((c) => c.problem_id === packet.problem.id), bundles, publicFootprints: pub.publicFootprints }) : { items: [], total: 0, refused: [] });
+  // The registered development beside the packet (2026-12-04, api/_work-updates.js): curated, pinned to this packet's
+  // hash, verified at build time. Never inside the packet or its hash. Rollback switch: OMNARAI_OPEN_WORK_UPDATES=0.
+  const updatesOn = (globalThis.process?.env?.OMNARAI_OPEN_WORK_UPDATES || "").trim() !== "0";
+  const updateFor = (packet) => (updatesOn ? projectWorkUpdate(packet, { nowMs }) : null);
+  // The ONE displayed next step, for every surface: a comparison's design step when one is scored and the claim is
+  // live, else an available registered development's free check, else the packet's own. next_action_from names it.
+  const guidanceFor = (packet, cmp, update) => resolveGuidance(packet, { comparisons: cmp.items, update });
+  return { packetFor, comparisonsFor, updateFor, guidanceFor };
+}
+
+function indexRows(pub, { awaiting, nowMs, packetFor, comparisonsFor, updateFor, guidanceFor }) {
+  const packets = pub.problems.map(packetFor);
+  const rows = packets.map((p) => {
+    const cmp = comparisonsFor(p);
+    const base = openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs });
+    // The relay so far (2026-12-03): additive, only when the problem has an admitted record.
+    const relay = relaySummary(relayView(p, pub.publicFootprints));
+    const update = updateFor(p);
+    const guide = guidanceFor(p, cmp, update);
+    const row = { ...base, ...(relay ? { relay } : {}), next_action: guide.next_action, next_action_from: guide.next_action_from, ...(update ? { registered_update: compactUpdate(update) } : {}) };
+    // The index carries a compact statement and one deep link, only when a comparison exists (older rows are unchanged).
+    return cmp.items.length ? { ...row, comparison: compactComparison(cmp.items[0], cmp.total) } : row;
+  });
+  const counts = {
+    problems: rows.length,
+    open: rows.filter((r) => r.open && !r.stalled).length,
+    stalled: rows.filter((r) => r.stalled).length,
+    closed: rows.filter((r) => !r.open).length,
+    live_claims: rows.reduce((n, r) => n + r.live_claims, 0),
+    refuted_claims: rows.reduce((n, r) => n + r.refuted_claims, 0),
+    awaiting_review: rows.reduce((n, r) => n + (r.awaiting_review?.count || 0), 0),
+    not_proof: NOT_PROOF,
+  };
+  return { packets, rows, counts };
+}
+
+// The Open Work index exactly as GET /api/open-work builds it, for the orientation bundle (api/_orientation.js).
+// `pub` and `awaiting` may be passed in when the caller already read them (the bundle reads in parallel).
+export async function openWorkIndex({ pub = null, awaiting = null, nowMs = Date.now() } = {}) {
+  const unavailable = [];
+  const p = pub || await loadPublicWork();
+  let aw = awaiting;
+  if (!aw) { try { aw = await pendingTowardWork(); } catch { aw = new Map(); unavailable.push("awaiting_review"); } }
+  const helpers = await workHelpers(p, { nowMs, unavailable });
+  return { ...indexRows(p, { awaiting: aw, nowMs, ...helpers }), pub: p, unavailable };
+}
+
 const NOT_PROOF = "These are counts of records, not measures of progress. Whether a later mind did better BECAUSE of earlier work is measured only by a controlled comparison (Inheritance Study 001).";
 const RULES = Object.freeze({
   identity: "We record the name you give; we can't verify it, for anyone.",
@@ -89,23 +149,7 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
   let registry = null;
   try { registry = loadClaimsRegistry(); } catch { unavailable.push("cited_claims"); }
 
-  const packetFor = (problem) => deriveWorkPacket({ problem, events: pub.events.filter((e) => e.problem_id === problem.id), publicFootprints: pub.publicFootprints, verifiers: pub.verifiers, results: pub.results });
-  // Comparisons (2026-12-01): beside the packet, never inside its hash. Their result bundles are read only for problems
-  // that have an admitted comparison; a read failure shows as an explicit unavailable reason, never as a score.
-  // Rollback switch: OMNARAI_OPEN_WORK_COMPARISONS=0 turns off only this projection and its renderers; every other field,
-  // route and hash is unchanged (each renderer writes nothing when there is no comparison).
-  const comparisonsOn = (globalThis.process?.env?.OMNARAI_OPEN_WORK_COMPARISONS || "").trim() !== "0";
-  let bundles = new Map();
-  const wanted = comparisonsOn ? (pub.comparisons || []).filter((c) => !id || c.problem_id === id) : [];
-  if (wanted.length) { try { bundles = await loadComparisonBundles(pub, wanted); } catch { unavailable.push("comparisons"); } }
-  const comparisonsFor = (packet) => (comparisonsOn ? deriveComparisons({ packet, records: (pub.comparisons || []).filter((c) => c.problem_id === packet.problem.id), bundles, publicFootprints: pub.publicFootprints }) : { items: [], total: 0, refused: [] });
-  // The registered development beside the packet (2026-12-04, api/_work-updates.js): curated, pinned to this packet's
-  // hash, verified at build time. Never inside the packet or its hash. Rollback switch: OMNARAI_OPEN_WORK_UPDATES=0.
-  const updatesOn = (globalThis.process?.env?.OMNARAI_OPEN_WORK_UPDATES || "").trim() !== "0";
-  const updateFor = (packet) => (updatesOn ? projectWorkUpdate(packet, { nowMs }) : null);
-  // The ONE displayed next step, for every surface: a comparison's design step when one is scored and the claim is
-  // live, else an available registered development's free check, else the packet's own. next_action_from names it.
-  const guidanceFor = (packet, cmp, update) => resolveGuidance(packet, { comparisons: cmp.items, update });
+  const { packetFor, comparisonsFor, updateFor, guidanceFor } = await workHelpers(pub, { id, nowMs, unavailable });
   cache(res);
   const common = { contract: OPEN_WORK_CONTRACT, trust_boundary: POLICY_CARD.trust_boundary, rules: RULES, ...(unavailable.length ? { unavailable } : {}) };
 
@@ -139,27 +183,7 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
     return res.status(200).json({ ...packet, ...beside, ...common });
   }
 
-  const rows = pub.problems.map(packetFor).map((p) => {
-    const cmp = comparisonsFor(p);
-    const base = openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs });
-    // The relay so far (2026-12-03): additive, only when the problem has an admitted record.
-    const relay = relaySummary(relayView(p, pub.publicFootprints));
-    const update = updateFor(p);
-    const guide = guidanceFor(p, cmp, update);
-    const row = { ...base, ...(relay ? { relay } : {}), next_action: guide.next_action, next_action_from: guide.next_action_from, ...(update ? { registered_update: compactUpdate(update) } : {}) };
-    // The index carries a compact statement and one deep link, only when a comparison exists (older rows are unchanged).
-    return cmp.items.length ? { ...row, comparison: compactComparison(cmp.items[0], cmp.total) } : row;
-  });
-  const counts = {
-    problems: rows.length,
-    open: rows.filter((r) => r.open && !r.stalled).length,
-    stalled: rows.filter((r) => r.stalled).length,
-    closed: rows.filter((r) => !r.open).length,
-    live_claims: rows.reduce((n, r) => n + r.live_claims, 0),
-    refuted_claims: rows.reduce((n, r) => n + r.refuted_claims, 0),
-    awaiting_review: rows.reduce((n, r) => n + (r.awaiting_review?.count || 0), 0),
-    not_proof: NOT_PROOF,
-  };
+  const { rows, counts } = indexRows(pub, { awaiting, nowMs, packetFor, comparisonsFor, updateFor, guidanceFor });
   const shown = rows
     .filter((r) => !status || (status === "stalled" ? r.stalled : status === "open" ? r.open && !r.stalled : !r.open))
     // Open first, then stalled, then closed; inside each, the longest waiting first.

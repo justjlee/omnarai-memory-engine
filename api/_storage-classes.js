@@ -38,6 +38,7 @@ export const STORAGE_CLASSES = Object.freeze({
   "jobs/": "private",
   "memory/contributions.json": "private",
   "operator-auth/": "private",
+  "orientation/": "private",
   "plays/": "private",
   "positions/reviews/": "private",
   "question-declined/": "private",
