@@ -40,6 +40,11 @@ export function toText(raw, { html = false } = {}) {
   if (html) {
     // Keep JSON-LD (a no-JS reader's main source of figures); drop executable script + style.
     t = t.replace(/<script(?![^>]*ld\+json)[^>]*>[\s\S]*?<\/script>/gi, " ").replace(/<style[^>]*>[\s\S]*?<\/style>/gi, " ");
+    // A voice record (<article class="vr"> on the front door's /voices) is a contributor's verbatim text,
+    // kept exactly as written. Its numbers are the contributor's, not Omnarai's figures: on 2026-12-03 an
+    // admitted record's "The B consumer log has 216 records" (a line count of a study log) read as a stale
+    // Atlas count. Quoted words are never rewritten to satisfy the audit, so they are left out of it.
+    t = t.replace(/<article\b[^>]*\bclass="(?:[^"]*\s)?vr(?:\s[^"]*)?"[^>]*>[\s\S]*?<\/article>/gi, " ");
     t = t.replace(/<[^>]+>/g, " ");
   }
   // Generated markers are the sync's job; keep their number, drop the comment syntax.

@@ -75,6 +75,19 @@ test("toText keeps JSON-LD (a no-JS reader's main source), drops executable scri
   assert.deepEqual(hits, ["175 records", "573 works", "902 answers"]);
 });
 
+test("a voice record's verbatim text is left out; the page's own figures around it are still read", () => {
+  const html = `<p>Live: 175 records</p>
+    <article class="vr" id="OMN-FP-1" data-baked="voices"><div class="meta">Dot</div>
+      <div class="text"><p>The B consumer log has 216 records.</p><div>nested 999 works</div></div></article>
+    <article class="note"><p>212 records</p></article>`;
+  const hits = extract(toText(html, { html: true })).map((h) => `${h.number} ${h.key}`).sort();
+  assert.deepEqual(hits, ["175 records", "212 records"]);
+  // Only the vr class: a class that merely contains the letters is not a voice record.
+  assert.deepEqual(extract(toText(`<article class="vrx"><p>216 records</p></article>`, { html: true })).map((h) => h.number), [216]);
+  // Plain text (llms.txt, markdown) is untouched.
+  assert.deepEqual(extract(toText(`<article class="vr">216 records</article>`)).map((h) => h.number), [216]);
+});
+
 test("truthFrom pins release answers and accepts ring + seed sub-counts as works", () => {
   assert.deepEqual(truth.answers.sort(), [858, 902]);
   for (const n of [573, 568, 116, 187, 17, 253]) assert.ok(truth.works.includes(n), String(n));

@@ -414,6 +414,7 @@ function finish(c, extra) {
 // ── the public shape (GET /api/sync) ──────────────────────────────────────────────────────────────────────
 export const NOT_COVERED = [
   "Prose claims beyond the refuted-count word and the figures counted here (the claim-pin gate watches claim wording in the repo, not on every page).",
+  "Contributors' verbatim text (the voice records on /voices): their numbers are theirs, quoted exactly, not Omnarai's figures.",
   "Images, audio, video and PDF contents.",
   "Third-party caches and mirrors (search-engine snippets, link previews) — we can only fix what we serve.",
   "The MCP registry's published version (a slow third party; checked weekly, not on every request).",
