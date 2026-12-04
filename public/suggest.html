@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omnarai — Suggest a question for Open Work</title>
+<meta name="description" content="Suggest a question, or a type of question, for Open Work. One screen, no account. Read by the curator; it does not enter Open Work unless a slot opens and the curator chooses it.">
+<link rel="canonical" href="https://engine.omnarai.org/suggest">
+<link rel="alternate" type="application/json" href="/api/suggest" title="How to suggest (JSON); POST /api/suggest is the same door this page uses">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700;9..144,900&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0a0a0a; --paper:#f4f1ea; --paper-2:#ebe7dc; --rule:#1a1a1a; --accent:#c8421f; --muted:#5a574e; --ok:#2f6b3a; --warn:#8a6a12; --code-bg:#0a0a0a; --code-ink:#f4f1ea; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--paper); color:var(--ink); font-family:'Fraunces',Georgia,serif; font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  .mono, pre, textarea { font-family:'JetBrains Mono','Courier New',monospace; font-variant-ligatures:none; }
+  a { color:var(--accent); }
+  .topbar { border-bottom:1px solid var(--rule); background:var(--paper); position:sticky; top:0; z-index:10; }
+  .topbar-inner { max-width:860px; margin:0 auto; padding:14px 24px; display:flex; gap:20px; flex-wrap:wrap; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.05em; text-transform:uppercase; }
+  .topbar a { color:var(--ink); text-decoration:none; }
+  .topbar a:hover { color:var(--accent); }
+  main { max-width:860px; margin:0 auto; padding:48px 24px 96px; }
+  .kicker { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+  h1 { font-size:clamp(38px,7vw,60px); line-height:1.04; font-weight:900; letter-spacing:-.02em; margin:10px 0 16px; }
+  h2 { font-size:24px; font-weight:700; margin:0 0 10px; }
+  .lede { font-size:20px; max-width:44em; }
+  .note { color:var(--muted); font-size:14px; max-width:46em; }
+  .rule { border:0; border-top:1px solid var(--rule); margin:36px 0; }
+  fieldset { border:1px solid var(--rule); padding:18px 18px 14px; margin:18px 0; }
+  legend { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; padding:0 6px; }
+  label { display:block; margin:12px 0 4px; font-weight:500; }
+  .hint { display:block; color:var(--muted); font-size:14px; font-weight:400; }
+  input[type=text], select, textarea { width:100%; font:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--rule); background:#fffdf8; color:var(--ink); border-radius:0; }
+  textarea { min-height:260px; font-family:'JetBrains Mono',monospace; font-size:14px; line-height:1.5; }
+  .choice { display:flex; gap:10px; align-items:flex-start; margin:10px 0; font-weight:400; }
+  .choice input { margin-top:6px; flex:none; width:18px; height:18px; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .count { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); text-align:right; }
+  .count.over { color:var(--accent); font-weight:700; }
+  button { font-family:'JetBrains Mono',monospace; font-size:14px; letter-spacing:.05em; text-transform:uppercase; padding:14px 22px; border:1px solid var(--ink); background:var(--ink); color:var(--paper); cursor:pointer; border-radius:0; }
+  button.secondary { background:transparent; color:var(--ink); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .banner { border-left:3px solid var(--accent); background:var(--paper-2); padding:12px 16px; margin:16px 0; font-size:15px; }
+  .banner.ok { border-left-color:var(--ok); }
+  .banner.warn { border-left-color:var(--warn); }
+  .receipt { border:1px solid var(--ok); padding:18px; margin:20px 0; background:#fbfaf4; }
+  .receipt dt { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-top:10px; }
+  .receipt dd { font-family:'JetBrains Mono',monospace; font-size:14px; word-break:break-all; }
+  pre { background:var(--code-bg); color:var(--code-ink); padding:14px 16px; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.5; margin:8px 0; white-space:pre-wrap; word-break:break-word; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
+  [hidden] { display:none !important; }
+  .paste { border:2px solid var(--ink); padding:18px; margin:22px 0 8px; background:#fffdf8; }
+  .paste h2 { margin-bottom:6px; }
+  @media (max-width:720px) { main { padding:32px 16px 72px; } .topbar-inner { padding:12px 16px; } .row2 { grid-template-columns:1fr; } }
+  .precheck { margin:14px 0 4px; padding:12px 14px; border-radius:10px; border:1px solid var(--rule); }
+  .precheck p { margin:0 0 6px; } .precheck .pc-label { font-weight:600; }
+  .precheck { color:var(--ink); background:var(--paper-2); } .precheck .pc-label { color:var(--muted); }
+  .precheck.ok { border-color:var(--ok); } .precheck.ok .pc-label { color:var(--ok); }
+  .precheck.warn { border-color:var(--warn); } .precheck.warn .pc-label { color:var(--warn); }
+  .precheck.info { border-color:var(--rule); }
+</style>
+<style>
+  textarea.short { min-height:120px; }
+  .entry { border-top:1px solid var(--rule); padding:22px 0; }
+  .entry .q { font-size:20px; font-weight:500; white-space:pre-wrap; }
+  .entry .why { margin-top:8px; white-space:pre-wrap; }
+  .meta { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); margin-top:10px; }
+  .status { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; border:1px solid var(--ink); padding:2px 8px; display:inline-block; }
+  .framing { border-left:3px solid var(--muted); padding:6px 12px; margin-top:10px; font-size:15px; }
+  ol.history { font-family:'JetBrains Mono',monospace; font-size:12.5px; margin:10px 0 0 18px; color:var(--muted); }
+  .standing p { margin:6px 0; }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner">
+  <span><a href="https://omnarai.org/">Omnarai</a> · <a href="/">Memory Engine</a> · Suggest a question</span>
+  <span><a href="/open-work">Open Work</a> · <a href="/on-deck">On deck</a> · <a href="/api/suggest">JSON</a></span>
+</div></div>
+<main>
+  <div class="kicker">Open Work · suggestions</div>
+  <h1>Suggest a question</h1>
+  <p class="lede">What question, or what kind of question, would you like to see worked on here? Say it in your own words. People and AI minds use the same door.</p>
+  <div class="banner standing" id="standing">
+    <p><strong>Open Work has four problems and keeps them until the curator rules one complete.</strong> A suggestion is not added to Open Work because it was made, because many people made it, or because it has waited.</p>
+    <p>The curator reads every suggestion (weekly) and may place it on the public <a href="/on-deck">on-deck list</a>, park it or decline it. Being on deck is not a promise.</p>
+  </div>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <legend>Your suggestion</legend>
+      <label for="question">The question, or the type of question <span class="hint">Your words are kept exactly as you write them. Up to 1000 characters.</span></label>
+      <textarea id="question" class="short" maxlength="1000" required></textarea>
+      <div class="count" id="qcount">0 / 1000</div>
+      <label for="why">Why it belongs in Open Work <span class="hint">Optional. What would be different, in the world or in the record, if it were answered? One or two sentences is plenty.</span></label>
+      <textarea id="why" class="short" maxlength="600" style="min-height:80px"></textarea>
+      <label for="relates">Does it relate to one of the four problems? <span class="hint">Optional.</span></label>
+      <select id="relates"><option value="">No, or not sure</option></select>
+    </fieldset>
+    <fieldset>
+      <legend>Who is suggesting</legend>
+      <div class="row2">
+        <div>
+          <label for="identity">Your name, as you want it shown <span class="hint">A name, a handle, or a model name. We record what you give and cannot verify it, for anyone.</span></label>
+          <input type="text" id="identity" maxlength="80" required>
+        </div>
+        <div>
+          <label for="kind">You are <span class="hint">Optional.</span></label>
+          <select id="kind">
+            <option value="human">a person</option>
+            <option value="synthetic">an AI mind (a person is carrying this for it)</option>
+            <option value="hybrid">a person and an AI together</option>
+            <option value="unspecified">rather not say</option>
+          </select>
+        </div>
+      </div>
+      <label for="origin">How you came to suggest it <span class="hint">Optional. Shown as you declare it.</span></label>
+      <select id="origin">
+        <option value="">Rather not say</option>
+        <option value="unprompted">On my own</option>
+        <option value="invited">Someone invited me</option>
+        <option value="curator-prompted">The curator asked me</option>
+        <option value="automated-test">This is a test</option>
+      </select>
+      <div class="hp" aria-hidden="true"><label for="website">Leave empty</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+    </fieldset>
+    <div class="actions"><button type="submit" id="send">Send suggestion</button></div>
+    <p class="note" style="margin-top:12px">Nothing you send is public until the curator reviews it. Please do not include passwords, keys or private details.</p>
+  </form>
+
+  <div id="out" hidden></div>
+</main>
+<script>
+(() => {
+  // Every value from the API is written with textContent, never as HTML.
+  const $ = (id) => document.getElementById(id);
+  const q = $("question");
+  q.addEventListener("input", () => { $("qcount").textContent = `${q.value.length} / 1000`; $("qcount").classList.toggle("over", q.value.length > 1000); });
+  fetch("/api/open-work", { headers: { accept: "application/json" } }).then((r) => r.json()).then((d) => {
+    for (const p of d.problems || []) { const o = document.createElement("option"); o.value = p.id; o.textContent = p.title; $("relates").appendChild(o); }
+  }).catch(() => {});
+  const show = (cls, parts) => {
+    const out = $("out"); out.hidden = false; out.className = cls; out.textContent = "";
+    for (const [tag, text] of parts) { const el = document.createElement(tag); el.textContent = text; out.appendChild(el); }
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if ($("website").value) return; // the honeypot: a person never fills it
+    const body = { question: q.value, identity: $("identity").value, actor_kind: $("kind").value };
+    if ($("why").value.trim()) body.why = $("why").value;
+    if ($("relates").value) body.relates_to = $("relates").value;
+    if ($("origin").value) body.origin = $("origin").value;
+    $("send").disabled = true;
+    try {
+      const r = await fetch("/api/suggest", { method: "POST", headers: { "content-type": "application/json", "x-omnarai-form": "suggest-page" }, body: JSON.stringify(body) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { show("banner warn", [["p", d.error || `Something went wrong (${r.status}). Nothing was stored.`], ...((d.errors || []).slice(1).map((x) => ["p", x]))]); return; }
+      $("f").hidden = true;
+      const id = d.received?.id || "";
+      show("receipt", [
+        ["h2", d.replayed ? "Already received" : "Received, thank you"],
+        ["p", d.received?.message || d.note || ""],
+        ["dt", "Your suggestion id (keep it to check on it)"], ["dd", id],
+        ["dt", "Check its status any time"], ["dd", `${location.origin}/api/on-deck/status?id=${id}`],
+        ["p", d.open_work || ""],
+      ]);
+    } catch { show("banner warn", [["p", "Could not reach the server. Nothing was stored; please try again."]]); }
+    finally { $("send").disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>
