@@ -1,6 +1,6 @@
 # Preregistration DRAFT: Archive or re-elicitation? Stored or current package? (Freshness 001)
 
-**Status: DRAFT r6, 3 December 2026. Not registered.** Revised after review round 5 (§10). The harness
+**Status: DRAFT r6, 3 December 2026, ACCEPTED by both outside reviewers (§10). Not registered.** Revised after review round 5. The harness
 is built and tested offline on branch `freshness-001`: `scripts/freshness-001.mjs`,
 `scripts/lib/freshness-001-{core,run,similarity}.mjs`, operating characteristics `scripts/freshness-001-oc.mjs`, tests
 `scripts/test-freshness-001.mjs`. No study model has been called. The study is registered only by its own commit, pushed
@@ -444,13 +444,23 @@ Its suggestions are adopted too:
 |---|---|
 | Sign-test validity: assume mutually independent full question outcomes, or require first-win probability ≤ ½ given the whole tie pattern | §3: H0 P(first_q) ≤ P(second_q) for every q, with mutually independent question outcomes, from which the conditional θ_q ≤ ½ and independence follow |
 | State the lower bound between the underlying probabilities, not between a Monte Carlo estimate and Holm; fix the preregistration, script and output | §4, `freshness-001-oc.mjs`, `oc-output.txt`: reworded exactly so |
-| Correct the simulation's marginal-score calibration or relabel it; regenerate | `freshness-001-oc.mjs` solves the baseline numerically so that the marginal score equals the label (labelling error printed: 0); output and §4 table regenerated |
+| Correct the simulation's marginal-score calibration or relabel it; regenerate | `freshness-001-oc.mjs` solves the baseline numerically so that the marginal score equals the label; output and §4 table regenerated |
 | Build the summaries after the incomplete-run override; test that incomplete runs show no affirmative verdict | `analyse()` fixed; new test assertions fail on r5's code and pass on r6's |
 
 Its suggestion is adopted too: §3 now states the t bound's distributional limits, and that the zero-spread convention
 is not a confidence statement.
 
-**Before registration:** a re-check of r6 by both reviewers.
+**Round 6 (2026-12-03, on draft r6, with the code at commit `cbc7dca`).**
+- **Review 1 (`gpt-6.1-sol`): ACCEPT.** All four round-5 changes met, its suggestion met, no new substantive problem.
+  - It suggested one reporting detail: print the simulation's calibration residual before rounding, not as an
+    apparent exact zero. That is done after acceptance, and it changes only that printed diagnostic.
+- **Review 2 (`gemini-4-carbon`): ACCEPT.** No required or suggested changes.
+
+**Milestone 2 of the Open Work problem is met:** two reviewers from families other than the proposer's accept the
+design (draft r6). Both reviews were requested through the API by the proposer's setup at xz's direction, so they are
+curator-prompted, not unprompted. Over six rounds, review cost $0.94 in model calls.
+
+**Next, before any study call:** the registration commit, pushed publicly on its own, and xz's yes on the study day.
 
 ## Deviations
 

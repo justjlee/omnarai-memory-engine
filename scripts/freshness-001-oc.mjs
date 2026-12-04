@@ -63,9 +63,10 @@ function simulate({ s, tau, tie, tier }) {
 
 const rows = [];
 const half = (p) => 1.96 * Math.sqrt(p * (1 - p) / RUNS);
-for (const tier of ["flagship", "small"]) for (const tau of [0, 0.5, 1.0]) for (const s of [0, 0.10, 0.20, 0.40]) { const p = simulate({ s, tau, tie: 0.02, tier }); rows.push({ tier, tau, tie: 0.02, true_score: s, marginal_score_check: +marginalScore(solveBase(s, tau, 0.02), tau, 0.02).toFixed(6), reject: p, mc_half_width_95: +half(p).toFixed(4) }); }
-const worstLabel = Math.max(...rows.map((r) => Math.abs(r.marginal_score_check - r.true_score)));
-console.log(`F:new_vs_old: Monte Carlo ESTIMATES of P(sign-test p × ${FAMILY_SIZE} < 0.05), ${RUNS} simulated runs per row (± 95% simulation half-width), instance tie rate 0.02 (Utility v2: 1 tie in 359 B-flagship votes). "s" is the marginal expected instance score (largest labelling error ${worstLabel.toExponential(1)}). The true Bonferroni probability is a lower bound on the cell's Holm rejection probability under this model; these estimates are not bounds, and nothing here bounds the full verdict.`);
+for (const tier of ["flagship", "small"]) for (const tau of [0, 0.5, 1.0]) for (const s of [0, 0.10, 0.20, 0.40]) { const p = simulate({ s, tau, tie: 0.02, tier }); const resid = marginalScore(solveBase(s, tau, 0.02), tau, 0.02) - s; rows.push({ tier, tau, tie: 0.02, true_score: s, calibration_residual: resid, reject: p, mc_half_width_95: +half(p).toFixed(4) }); }
+// The largest calibration residual, computed BEFORE any rounding (round-6 suggestion, GPT-6.1 Sol).
+const worstLabel = Math.max(...rows.map((r) => Math.abs(r.calibration_residual)));
+console.log(`F:new_vs_old: Monte Carlo ESTIMATES of P(sign-test p × ${FAMILY_SIZE} < 0.05), ${RUNS} simulated runs per row (± 95% simulation half-width), instance tie rate 0.02 (Utility v2: 1 tie in 359 B-flagship votes). "s" is the marginal expected instance score (largest unrounded calibration residual ${worstLabel.toExponential(2)}, numerical). The true Bonferroni probability is a lower bound on the cell's Holm rejection probability under this model; these estimates are not bounds, and nothing here bounds the full verdict.`);
 console.log("tier      tau | s=0.00          s=0.10          s=0.20          s=0.40");
 for (const tier of ["flagship", "small"]) for (const tau of [0, 0.5, 1.0]) console.log(`${tier.padEnd(9)} ${tau.toFixed(1)} | ${rows.filter((r) => r.tier === tier && r.tau === tau).map((r) => `${r.reject.toFixed(3)} ±${r.mc_half_width_95.toFixed(3)}`.padEnd(14)).join("  ")}`);
 if (argv.includes("--json")) console.log(JSON.stringify(rows));
