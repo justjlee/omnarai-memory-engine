@@ -36,6 +36,7 @@ export const ROUNDS = {
   r3: [{ ...GEM, cap: 16000, file: "RECHECK-r3-gemini.md", body: gemBody(16000, "LOW") }, { ...GPT, cap: 10000, file: "RECHECK-r3-gpt.md", body: gptBody(10000) }],
   r4: [{ ...GEM, cap: 16000, file: "RECHECK-r4-gemini.md", body: gemBody(16000, "LOW") }, { ...GPT, cap: 10000, file: "RECHECK-r4-gpt.md", body: gptBody(10000) }],
   r5: [{ ...GEM, cap: 16000, file: "RECHECK-r5-gemini.md", body: gemBody(16000, "LOW") }, { ...GPT, cap: 10000, file: "RECHECK-r5-gpt.md", body: gptBody(10000) }],
+  r6: [{ ...GEM, cap: 16000, file: "RECHECK-r6-gemini.md", body: gemBody(16000, "LOW") }, { ...GPT, cap: 10000, file: "RECHECK-r6-gpt.md", body: gptBody(10000) }],
 };
 const round = val("--round") || "r2";
 const REVIEWERS = ROUNDS[round];
