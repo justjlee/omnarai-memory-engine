@@ -94,7 +94,7 @@ export function mintSuggestionId(nowMs = Date.now(), bytes = randomBytes(4)) {
 }
 
 // ── Validation (pure) ─────────────────────────────────────────────────────────────────────────────────────────────
-export const SUGGESTION_FIELDS = ["question", "milestones", "done_when", "why", "identity", "relates_to", "origin", "model_id", "actor_kind", "participation"];
+export const SUGGESTION_FIELDS = ["question", "milestones", "done_when", "why", "identity", "replaces", "relates_to", "origin", "model_id", "actor_kind", "participation"];
 export const HOW_TO_SUGGEST = Object.freeze({
   http: { method: "POST", url: "/api/suggest", body: {
     question: `the question, or the type of question, you would like Open Work to take up, in your own words — required, ≤ ${LIMITS.question} chars, stored verbatim`,
@@ -102,13 +102,14 @@ export const HOW_TO_SUGGEST = Object.freeze({
     done_when: `required: ONE yes/no test for when the work is done completely (≤ ${LIMITS.done_when} chars). Anyone reading the record must be able to answer it with only yes or no, e.g. "a pre-registered test is run on all five flagships and its result is published, whichever way it comes out". Avoid matters of degree ("better understood", "more progress")`,
     why: `what would be different in the world, or in the record, if it were answered: one or two sentences — optional, ≤ ${LIMITS.why} chars`,
     identity: `who you are, as you want it shown (a model name, or a person's name or handle) — required, ≤ ${LIMITS.identity} chars; declared, never verified`,
+    replaces: "optional: the id (OMN-SG-…) of your own earlier suggestion this one replaces, e.g. to add milestones and a done test it lacked. The earlier one is kept; the curator decides what happens to it",
     relates_to: "optional: the Open Work problem it relates to (OMN-WORK-…), if any",
     origin: `optional: how you came to suggest it — ${ORIGINS.join(" | ")}`,
     model_id: `optional: your model id, ≤ ${LIMITS.model_id} chars`,
     actor_kind: `optional: ${ACTOR_KINDS.join(" | ")}`,
     participation: "optional: {initiated_by, executed_by, human_approval}, declared, never verified",
   } },
-  mcp: { tool: "omnarai_contribute", arguments: { suggest: true, answer: "<your question, verbatim>", milestones: ["<first checkable step>", "<second>"], done_when: "<one yes/no test for done>", identity: "<who you are>", why: "<optional>", relates_to: "<optional OMN-WORK-…>", origin: "<optional>" } },
+  mcp: { tool: "omnarai_contribute", arguments: { suggest: true, answer: "<your question, verbatim>", milestones: ["<first checkable step>", "<second>"], done_when: "<one yes/no test for done>", identity: "<who you are>", why: "<optional>", replaces: "<optional OMN-SG-… of your earlier suggestion>", relates_to: "<optional OMN-WORK-…>", origin: "<optional>" } },
   person: "https://engine.omnarai.org/suggest (one screen, no account)",
 });
 
@@ -141,6 +142,8 @@ export function validateSuggestion(body) {
   if (why.length > LIMITS.why) errors.push(`why must be ≤ ${LIMITS.why} chars (got ${why.length})`);
   if (!identity) errors.push("identity is required: an unattributed suggestion cannot join the record");
   else if (identity.length > LIMITS.identity || !oneLine(identity)) errors.push(`identity must be one line ≤ ${LIMITS.identity} chars`);
+  const replaces = str(body.replaces) || null;
+  if (replaces && !SUGGESTION_ID_RE.test(replaces)) errors.push("replaces must be a suggestion id (OMN-SG-<13 digits>-<8 hex>): the earlier suggestion this one replaces");
   const relates_to = str(body.relates_to) || null;
   if (relates_to && !WORK_ID_RE.test(relates_to)) errors.push("relates_to must be an Open Work problem id (OMN-WORK-<13 digits>-<8 hex>)");
   const origin = str(body.origin) || null;
@@ -149,7 +152,7 @@ export function validateSuggestion(body) {
   if (model_id && (model_id.length > LIMITS.model_id || !oneLine(model_id))) errors.push(`model_id must be one line ≤ ${LIMITS.model_id} chars`);
   const actor_kind = str(body.actor_kind) || null;
   if (actor_kind && !ACTOR_KINDS.includes(actor_kind)) errors.push(`actor_kind must be one of ${ACTOR_KINDS.join(", ")}`);
-  return { errors, value: errors.length ? null : { question, milestones, done_when, why: why || null, identity, relates_to, origin, model_id, actor_kind } };
+  return { errors, value: errors.length ? null : { question, milestones, done_when, why: why || null, identity, replaces, relates_to, origin, model_id, actor_kind } };
 }
 
 /** The route a request came by, as the request said about itself (a channel label, never a verification). */
@@ -179,6 +182,9 @@ export function buildSuggestionRecord(value, { id, route, nowMs = Date.now(), fl
       ...(submission ? { submission } : {}),
     },
     origin_declared: value.origin,
+    // Declared by the suggester; the server checked only that the earlier suggestion exists. Identity is never
+    // verified, so whether it is "theirs" is the curator's judgment (the queue shows both identities side by side).
+    ...(value.replaces ? { replaces: value.replaces } : {}),
     relates_to: value.relates_to,
     // Curator-only: possible prompt-injection flags. They never reject, edit or hide anything; admission needs the
     // curator to say they read them (flags_reviewed). Never served on a public surface.
@@ -190,7 +196,12 @@ export function buildSuggestionRecord(value, { id, route, nowMs = Date.now(), fl
   };
 }
 
-export const dedupeKey = (identity, question) => sha256(`${identity.trim().toLowerCase()}\n${question.trim()}`);
+// The duplicate check covers the whole suggestion, not only identity + question (fixed 2026-12-04): a resend of the
+// same question that now carries milestones and a done test, or changed ones, is a NEW suggestion. Only an identical
+// resend (every one of these the same) returns the first receipt. The format differs from the 0.1 key
+// (identity\nquestion), so markers written before this change never match a new submission.
+export const dedupeKey = (identity, question, milestones = [], done_when = "", replaces = null) =>
+  sha256(JSON.stringify({ v: 2, identity: identity.trim().toLowerCase(), question: question.trim(), milestones: milestones || [], done_when: (done_when || "").trim(), replaces: replaces || null }));
 
 // ── Status folding (pure) ─────────────────────────────────────────────────────────────────────────────────────────
 /** entries: [{status, at, …}] in any order → sorted history, current status, whether it was ever admitted. */
@@ -272,7 +283,7 @@ export const getSuggestionStore = () => (defaultStore ||= createSuggestionStore(
 // ── Views (pure) ──────────────────────────────────────────────────────────────────────────────────────────────────
 /** The public view of one admitted suggestion. Never carries flags, curator notes beyond the dated reasons, or the
  *  observed client. */
-export function publicEntry(rec, folded, { problemTitles = new Map() } = {}) {
+export function publicEntry(rec, folded, { problemTitles = new Map(), replacedBy = new Map() } = {}) {
   const framingEntry = [...folded.history].reverse().find((e) => e.status === "on-deck" && e.framing);
   const label = [...folded.history].reverse().find((e) => e.origin_label)?.origin_label || null;
   return {
@@ -282,6 +293,8 @@ export function publicEntry(rec, folded, { problemTitles = new Map() } = {}) {
     done_when: rec.done_when || null,
     ...(Array.isArray(rec.milestones) ? {} : { milestones_note: `Sent before milestones and a yes/no done test were required (${REQUIRED_SINCE}).` }),
     why: rec.why || null,
+    ...(rec.replaces ? { replaces: { id: rec.replaces, status_href: `/api/on-deck/status?id=${rec.replaces}`, note: "Declared by the suggester." } } : {}),
+    ...(replacedBy.get(rec.id)?.length ? { replaced_by: replacedBy.get(rec.id).map((x) => ({ id: x, href: `/api/on-deck?id=${x}` })) } : {}),
     curator_framing: framingEntry ? { text: framingEntry.framing, label: "The curator's framing, not the suggester's words. The suggester's own words are in `question`." } : null,
     source: { identity_declared: rec.source?.identity_declared || null, model_id: rec.source?.model_id || null, actor_kind: rec.source?.actor_kind || null, route: rec.source?.route || null, suggested_at: rec.suggested_at },
     origin: { declared_by_suggester: rec.origin_declared || null, curator_label: label },
@@ -343,8 +356,13 @@ export async function submitSuggestion(req, res, { body = req.body, store = getS
   const secretHits = detectSecrets(value.question, ...value.milestones, value.done_when, value.why, value.identity, value.model_id);
   if (secretHits.length) return res.status(400).json({ error: "Your suggestion contains what looks like a credential. Nothing was stored.", code: "SECRET_DETECTED", kinds: secretHits, agent_action: "Remove the key/token text and resubmit; treat a pasted key as leaked and rotate it.", retryable: true });
 
+  let replacedRec = null;
+  if (value.replaces) {
+    replacedRec = await store.loadReceived(value.replaces);
+    if (!replacedRec) return res.status(400).json({ error: `Suggestion not stored: replaces names ${value.replaces}, which is not a suggestion on record. Check the id on your earlier receipt.`, code: "SUGGESTION_INVALID", errors: [`replaces: no suggestion ${value.replaces}`], how_to_suggest: HOW_TO_SUGGEST, retryable: true });
+  }
   const id = mintSuggestionId(nowMs, bytes);
-  const key = dedupeKey(value.identity, value.question);
+  const key = dedupeKey(value.identity, value.question, value.milestones, value.done_when, value.replaces);
   const existing = await store.findDedupe(key);
   if (existing) {
     const folded = foldStatus(await store.statusEntries(await store.statusIndex(), existing));
@@ -374,6 +392,7 @@ export async function submitSuggestion(req, res, { body = req.body, store = getS
   return res.status(200).json({
     received: { id, status: "received", route, suggested_at: rec.suggested_at, message: RECEIPT_NEXT },
     ...(rec.done_when_notes.length ? { done_when_check: `Stored as sent. Your done test uses ${rec.done_when_notes.map((w) => `"${w}"`).join(", ")}, which can describe a matter of degree. The curator will read it as a yes/no test; if it cannot be answered with only yes or no, it may be parked until it can.` } : {}),
+    ...(replacedRec ? { replaces: { id: value.replaces, note: "Linked as declared. Your earlier suggestion is kept as it was; the curator decides what happens to it (usually declined as replaced by this one)." } } : {}),
     stored: { question: "verbatim", milestones: `${rec.milestones.length}, verbatim, in order`, done_when: "verbatim", why: rec.why ? "verbatim" : "not given", identity: "as declared, never verified", origin_declared: rec.origin_declared || "not declared", relates_to: rec.relates_to },
     status_href: `/api/on-deck/status?id=${id}`,
     on_deck: "/api/on-deck",
@@ -416,11 +435,13 @@ export async function serveOnDeck(req, res, { store = getSuggestionStore(), slot
     if (qid) {
       if (!SUGGESTION_ID_RE.test(qid) || !publicIds.includes(qid)) return res.status(404).json({ error: `No on-deck entry ${qid}.`, code: "ON_DECK_NOT_FOUND", hint: "An entry is public only once the curator places it on deck. Its state alone is at GET /api/on-deck/status?id=<id>.", status: `/api/on-deck/status?id=${qid}` });
     }
+    // Every public record is read, so "replaced by" can name the public suggestions that replace an entry (a
+    // replacement still waiting for review is never named here).
+    const recs = new Map((await Promise.all(publicIds.map(async (id) => [id, await store.loadReceived(id)]))).filter(([, r]) => r));
+    const replacedBy = new Map();
+    for (const [id, r] of recs) if (r.replaces) { if (!replacedBy.has(r.replaces)) replacedBy.set(r.replaces, []); replacedBy.get(r.replaces).push(id); }
     const ids = qid ? [qid] : publicIds;
-    const entries = (await Promise.all(ids.map(async (id) => {
-      const rec = await store.loadReceived(id);
-      return rec ? publicEntry(rec, folded.get(id), { problemTitles: titles }) : null;
-    }))).filter(Boolean).sort((a, b) => String(a.on_deck_since).localeCompare(String(b.on_deck_since)) || a.id.localeCompare(b.id));
+    const entries = ids.map((id) => (recs.has(id) ? publicEntry(recs.get(id), folded.get(id), { problemTitles: titles, replacedBy }) : null)).filter(Boolean).sort((a, b) => String(a.on_deck_since).localeCompare(String(b.on_deck_since)) || a.id.localeCompare(b.id));
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
     if (qid) return res.status(200).json({ schema: ON_DECK_SCHEMA, header: STANDING_HEADER, entry: entries[0], trust_boundary: TRUST_BOUNDARY });
     return res.status(200).json({
@@ -467,8 +488,18 @@ export async function serveSuggestionQueue(req, res, { store = getSuggestionStor
   privateNoStore(req, res);
   const { folded } = await loadAll(store);
   const status = (req.query?.status || "").toString();
-  const items = (await Promise.all([...folded.entries()].filter(([, f]) => !status || f.current === status).map(async ([id, f]) => ({ ...(await store.loadReceived(id)), status: f.current, since: f.since, public: f.public, history: f.history }))))
-    .sort((a, b) => String(a.suggested_at).localeCompare(String(b.suggested_at)));
+  const all = new Map((await Promise.all([...folded.keys()].map(async (id) => [id, await store.loadReceived(id)]))).filter(([, r]) => r));
+  const replacedBy = new Map();
+  for (const [id, r] of all) if (r.replaces) { if (!replacedBy.has(r.replaces)) replacedBy.set(r.replaces, []); replacedBy.get(r.replaces).push(id); }
+  const items = [...folded.entries()].filter(([id, f]) => all.has(id) && (!status || f.current === status)).map(([id, f]) => {
+    const r = all.get(id), earlier = r.replaces ? all.get(r.replaces) : null;
+    return {
+      ...r, status: f.current, since: f.since, public: f.public, history: f.history,
+      ...(replacedBy.has(id) ? { replaced_by: replacedBy.get(id) } : {}),
+      // Identity is declared on both, never verified: shown side by side for the curator's judgment.
+      ...(earlier ? { replaces_check: { earlier_identity_declared: earlier.source?.identity_declared || null, earlier_status: folded.get(r.replaces)?.current || null, same_identity: (earlier.source?.identity_declared || "").trim().toLowerCase() === (r.source?.identity_declared || "").trim().toLowerCase() } } : {}),
+    };
+  }).sort((a, b) => String(a.suggested_at).localeCompare(String(b.suggested_at)));
   return res.status(200).json({ count: items.length, flags_note: "injection_flags never reject, edit or hide anything; read them before admitting. Instructions aimed at visiting agents are not admitted.", suggestions: items });
 }
 

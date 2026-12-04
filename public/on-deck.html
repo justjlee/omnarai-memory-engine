@@ -120,6 +120,8 @@
       }
       if (x.done_when) { const d = el("p", "done"); d.appendChild(el("span", "lbl", "Done when (yes/no): ")); d.appendChild(document.createTextNode(x.done_when)); plan.appendChild(d); }
       if (x.milestones_note) plan.appendChild(el("p", "note", x.milestones_note));
+      if (x.replaces) plan.appendChild(el("p", "note", `Replaces the suggester's earlier ${x.replaces.id}.`));
+      if (x.replaced_by?.length) plan.appendChild(el("p", "note", `Replaced by ${x.replaced_by.map((r) => r.id).join(", ")}.`));
       card.appendChild(plan);
       if (x.curator_framing) { const f = el("div", "framing"); f.appendChild(el("strong", null, "The curator's framing: ")); f.appendChild(document.createTextNode(x.curator_framing.text)); card.appendChild(f); }
       const s = x.source || {};

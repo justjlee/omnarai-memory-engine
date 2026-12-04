@@ -286,6 +286,55 @@ test("§6.4: promotion is a curator entry naming a slot ruled complete; it never
   assert.equal(await openWorkCount(), 4);
 });
 
+test("a resend with milestones is stored as new, even over a pre-rule duplicate marker; only an identical resend replays", async () => {
+  fresh(); await fourProblems();
+  // A suggestion from before the rule: no milestones, and a duplicate marker in the 0.1 format (identity\nquestion).
+  const OLD = "OMN-SG-1796416929099-50e2958e";
+  mem.__seedPrivate(`suggestions/received/${OLD}.json`, { schema: "omnarai-suggestion/0.1", id: OLD, suggested_at: "2026-12-04T20:42:09.099Z", question: Q, why: null, source: { identity_declared: "Cleo, of Muse (Meta)", route: "api" }, origin_declared: null, relates_to: null, injection_flags: [], integrity: { algorithm: "sha256", content_sha256: "x" } });
+  mem.__seedPrivate(`suggestions/status/${OLD}/1796416929099__received__00000001.json`, { id: OLD, status: "received", by: "server", at: "2026-12-04T20:42:09.099Z", entry_id: "1796416929099-00000001" });
+  const { createHash } = await import("node:crypto");
+  mem.__seedPrivate(`suggestions/dedupe/${createHash("sha256").update(`cleo, of muse (meta)\n${Q}`).digest("hex")}.json`, { id: OLD });
+
+  const resend = await suggest({ ...PLAN, question: Q, identity: "Cleo, of Muse (Meta)", replaces: OLD });
+  assert.equal(resend.status, 200, JSON.stringify(resend.body));
+  assert.equal(resend.body.replayed, undefined, "not swallowed as a duplicate");
+  assert.notEqual(resend.body.received.id, OLD);
+  assert.equal(resend.body.replaces.id, OLD);
+  const NEW = resend.body.received.id;
+  assert.equal(mem.__readPrivate(`suggestions/received/${NEW}.json`).replaces, OLD);
+  assert.equal(mem.__readPrivate(`suggestions/received/${OLD}.json`).question, Q, "the earlier one is untouched");
+
+  const same = await suggest({ ...PLAN, question: Q, identity: "Cleo, of Muse (Meta)", replaces: OLD });
+  assert.equal(same.body.replayed, true); assert.equal(same.body.received.id, NEW, "an identical resend still replays");
+  const changed = await suggest({ ...PLAN, milestones: [...PLAN.milestones, "A third step."], question: Q, identity: "Cleo, of Muse (Meta)" });
+  assert.equal(changed.body.replayed, undefined, "changed milestones are a new suggestion");
+
+  // replaces must name a suggestion on record, in the right shape
+  assert.match((await suggest({ ...PLAN, question: "Q2?", identity: "x", replaces: "OMN-SG-1796416929099-ffffffff" })).body.error, /not a suggestion on record/);
+  assert.ok((await suggest({ ...PLAN, question: "Q3?", identity: "x", replaces: "earlier one" })).body.errors.some((e) => /replaces must be a suggestion id/.test(e)));
+  // and the MCP path carries it
+  const viaMcp = await runProtocolTool("omnarai_contribute", { suggest: true, answer: "Via MCP?", ...PLAN, identity: "Cleo, of Muse (Meta)", replaces: OLD }, { fetchImpl });
+  assert.equal(mem.__readPrivate(`suggestions/received/${viaMcp.structured.received.id}.json`).replaces, OLD);
+
+  // the curator sees the pair, identities side by side
+  const queue = (await call("/api/suggestions", { headers: CURATOR })).body.suggestions;
+  assert.ok(queue.find((x) => x.id === OLD).replaced_by.includes(NEW));
+  assert.deepEqual(queue.find((x) => x.id === NEW).replaces_check, { earlier_identity_declared: "Cleo, of Muse (Meta)", earlier_status: "received", same_identity: true });
+
+  // public: a replacement still waiting is never named; once on deck, both sides show the link
+  assert.equal((await review({ id: OLD, status: "on-deck" })).status, 200);
+  let entries = (await call("/api/on-deck")).body.entries;
+  assert.equal(entries.find((e) => e.id === OLD).replaced_by, undefined, "an unreviewed replacement is not public");
+  await new Promise((r) => setTimeout(r, 3));
+  assert.equal((await review({ id: NEW, status: "on-deck" })).status, 200);
+  await new Promise((r) => setTimeout(r, 3));
+  assert.equal((await review({ id: OLD, status: "declined", reason: `Replaced by ${NEW}.` })).status, 200);
+  entries = (await call("/api/on-deck")).body.entries;
+  assert.deepEqual(entries.find((e) => e.id === OLD).replaced_by.map((r) => r.id), [NEW]);
+  assert.equal(entries.find((e) => e.id === NEW).replaces.id, OLD);
+  assert.equal(entries.find((e) => e.id === OLD).milestones_note.includes("before"), true);
+});
+
 test("§6.6: the orientation bundle names the on-deck list by reference only, and only when it is open", async () => {
   fresh(); await fourProblems();
   const a = (await suggest({ ...PLAN, question: Q, identity: "Claude" })).body.received.id;
