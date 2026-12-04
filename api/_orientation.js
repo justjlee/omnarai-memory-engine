@@ -377,5 +377,8 @@ export function buildOrientationBundle({ countsBlock, packets, rows, publicFootp
       // W3 (2026-12-04): the pipeline is named here by reference only; its contents are never in the timed path.
       ...(onDeck ? { on_deck: ON_DECK_REFERENCE } : {}),
     },
+    // The Record (2026-12-04), by reference only and after everything timed: every study and its result, the
+    // orientation figure, each cross-lineage count with its definition, and the ladder.
+    the_record: { page: "/record", json: "/api/record", what: "Every study this project has registered, run or drafted, with its result quoted from its own record; what failed; what is unfinished; and every count with its definition." },
   };
 }

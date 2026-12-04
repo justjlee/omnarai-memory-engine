@@ -25,6 +25,8 @@ import { canonicalCounts, latestContributions, buildOrientationBundle, checkQues
 import { loadPublicWork, pendingTowardWork, bindFootprint, WorkBindError, WorkValidationError } from "./_work-store.js";
 import { deriveWorkPacket, openWorkRow, pickBaton, howToContribute, bindingsOf, WORK_PROBLEM_ID_RE } from "./_work.js";
 import { sinceYouWereHere } from "./_relay.js";
+import { buildRecord, loadStudies } from "./_record.js";
+import { readScorecard } from "./_home.js";
 import { projectWorkUpdate, resolveGuidance, compactUpdate } from "./_work-updates.js";
 import { cruxPrecheck } from "./_crux-precheck.js";
 import { submitSuggestion, suggestHow, serveOnDeck, serveSuggestionStatus, serveSuggestionQueue, reviewSuggestion, SUGGESTION_FIELDS, suggestionsOpen } from "./_suggestions.js";
@@ -1614,12 +1616,44 @@ async function serveOrientCheck(req, res) {
 }
 
 // GET /api/orientation/metric: the published Speed to Orientation figure (rehearsals and arrivals, never merged).
+async function readStopwatchRecords() {
+  const { blobs } = await list({ prefix: STOPWATCH_PREFIX });
+  const bodies = await Promise.all(blobs.map(async (b) => { try { return await (await blobFetch(b.url)).json(); } catch { return null; } }));
+  return bodies.filter((r) => r && r.schema && typeof r.elapsed_ms === "number");
+}
+
+// The Record (2026-12-04): studies, orientation figure, citation definitions and the ladder in one generated view,
+// read from the same stores as the manifest (api/_record.js). Each part fails soft and says so; nothing is zero-filled.
+async function serveRecord(req, res) {
+  const [stateR, manifestR, stopR, scR] = await Promise.allSettled([
+    loadProtocolState({ requireFootprints: true }),
+    readManifest(req),
+    readStopwatchRecords(),
+    readScorecard(),
+  ]);
+  const unavailable = {};
+  if (stateR.status !== "fulfilled" || stateR.value?.footprintsUnavailable) unavailable.citations = "The footprint store could not be read just now; retry for the citation links.";
+  if (manifestR.status !== "fulfilled" || !manifestR.value) unavailable.manifest = "The manifest could not be read just now; the contribution rungs are empty until it can.";
+  if (stopR.status !== "fulfilled") unavailable.orientation = "The stopwatch records could not be read just now.";
+  if (scR.status !== "fulfilled" || !scR.value) unavailable.weather = "The weekly scorecard could not be read; the two traffic rungs are empty.";
+  const record = buildRecord({
+    studiesDoc: loadStudies(),
+    claimsRegistry: loadClaimsRegistry(),
+    publicFootprints: unavailable.citations ? null : stateR.value.publicFootprints,
+    metric: stopR.status === "fulfilled" ? stopwatchMetric(stopR.value) : null,
+    manifest: manifestR.status === "fulfilled" ? manifestR.value : null,
+    scorecard: scR.status === "fulfilled" ? scR.value : null,
+    generatedAt: new Date().toISOString(),
+    unavailable,
+  });
+  res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+  return res.status(200).json(record);
+}
+
 async function serveOrientationMetric(req, res) {
   let records = [];
   try {
-    const { blobs } = await list({ prefix: STOPWATCH_PREFIX });
-    const bodies = await Promise.all(blobs.map(async (b) => { try { return await (await blobFetch(b.url)).json(); } catch { return null; } }));
-    records = bodies.filter((r) => r && r.schema && typeof r.elapsed_ms === "number");
+    records = await readStopwatchRecords();
   } catch (err) {
     return res.status(503).json({ error: "The stopwatch records could not be read just now.", code: "ORIENT_METRIC_UNAVAILABLE", retryable: true });
   }
@@ -3046,6 +3080,7 @@ export default async function handler(req, res) {
   // Speed to Orientation (2026-12-04): the self-check (POST /api/orient/check) and the published figure.
   if ((req.query?._view || "") === "orient-check") return serveOrientCheck(req, res);
   if ((req.query?._view || "") === "orientation-metric") return serveOrientationMetric(req, res);
+  if ((req.query?._view || "") === "record") return serveRecord(req, res);
   const protocolView = { orient: serveOrient, questions: serveQuestions, positions: servePositions, concordance: serveConcordance, inheritance: serveInheritance }[req.query?._view || ""];
   if (protocolView) {
     if (req.method !== "GET") return res.status(405).json({ error: "GET only.", code: "METHOD_NOT_ALLOWED", agent_action: "These are read surfaces. To add your voice: POST /api/contribute." });
