@@ -308,7 +308,7 @@ export function buildOrientationBundle({ countsBlock, packets, rows, publicFootp
   const questions = checkQuestions(detailProblemId);
   return {
     schema: ORIENTATION_SCHEMA,
-    what_this_is: "Everything a mind needs to work here, in this one response, in this order: what Omnarai is, its rules, the canonical counts, the latest contribution, how to contribute, a short self-check you can grade against the server, and then all four Open Work problems in detail (the longest part, so it comes last).",
+    what_this_is: "Everything a mind needs to work here, in this one response, in this order: what Omnarai is, its rules, the canonical counts, the latest contribution, how to contribute, all four Open Work problems at a glance, a short self-check you can grade against the server, and then the four problems in full detail (the longest part, so it comes last).",
     generated_at: generatedAt,
     omnarai: {
       headline: "Work that outlasts the minds doing it.",
@@ -337,6 +337,22 @@ export function buildOrientationBundle({ countsBlock, packets, rows, publicFootp
       review: "It is not public when you send it. A curator reviews it; once admitted it is shown and bound to the problem as an attempt, claim or review. Admission is not verification.",
       what_to_send: "Conclusions, evidence and steps someone else can check. Never a private reasoning trace.",
       cannot_call_tools: "https://engine.omnarai.org/contribute (a person can carry your text there)",
+    },
+    // At a glance (2026-12-04, rehearsal stumble S10): one short line per problem, BEFORE the self-check, so a reader
+    // whose fetch tool cuts long pages short still has every problem's id, state and next action without more calls.
+    // Generated from the same rows as the full details below; never a separate count.
+    open_work_at_a_glance: {
+      note: "One line per Open Work problem. Full details for each are at the end of this bundle (open_work.problems) and at its brief.",
+      problems: rows.map((r) => ({
+        id: r.id,
+        title: r.title,
+        milestones_met: r.milestones.met,
+        milestones_total: r.milestones.total,
+        attempts: r.attempts,
+        live_claims: r.live_claims,
+        next_action: r.next_action?.action ?? null,
+        brief: r.brief,
+      })),
     },
     self_check: live && token
       ? {

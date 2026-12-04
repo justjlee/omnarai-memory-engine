@@ -119,6 +119,11 @@ test("the bundle carries all four problems in detail and keeps the check closed 
   assert.equal(b.open_work.problems[0].next_action.action, "design-discriminating-test");
   assert.equal(b.open_work.problems[0].attempts[0].title, "Blind re-score");
   assert.equal(b.self_check.status, "not live");
+  const keys = Object.keys(b);
+  assert.ok(keys.indexOf("open_work_at_a_glance") < keys.indexOf("self_check") && keys.indexOf("self_check") < keys.indexOf("open_work"), "glance, then the check, then the full details");
+  const g = b.open_work_at_a_glance.problems.find((x) => x.id === W[0]);
+  assert.deepEqual([g.milestones_met, g.milestones_total, g.attempts, g.live_claims, g.next_action], [1, 3, 1, 1, "design-discriminating-test"], "the glance carries everything the detail question asks");
+  assert.equal(b.open_work_at_a_glance.problems.length, 4);
   assert.equal(b.self_check.questions, undefined, "the draft question set is not served until approved");
   const live = buildOrientationBundle({ countsBlock: canonicalCounts({ manifest, cert, refutedClaims: 8, divRecordCount: 213 }), packets, rows, publicFootprints: footprints, howFor: () => null, latest, detailProblemId: W[2], live: true, token: "tok", generatedAt: "t" });
   assert.equal(live.self_check.questions.length, 6);
