@@ -1,0 +1,28 @@
+{
+ "round": "r5",
+ "request_file": "RECHECK-r5-gpt.md",
+ "reviewer": {
+  "model_id": "gpt-6.1-sol",
+  "lab": "OpenAI",
+  "resolved": "gpt-6.1-sol"
+ },
+ "sent_at": "2026-12-04T00:06:21.776Z",
+ "received_at": "2026-12-04T00:07:07.356Z",
+ "request_sha256": "593033f974c2465e2064fb88565cbdfb90c7ba7a1807012a87c0c9a728ff2361",
+ "request_settings": {
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 10000
+ },
+ "http_status": 200,
+ "error": null,
+ "truncated": false,
+ "refusal": false,
+ "usage": {
+  "in": 19121,
+  "out": 1767,
+  "reasoning": 921
+ },
+ "cost_usd": 0.055912,
+ "text": "1. **PARTLY MET — Sign-test nulls and validity assumptions.** The null is now explicit, and the distinction from a positive mean net judged-win score is correct. However, the conditional-validity sentence needs tightening: independence of signs given the entire tie pattern does not alone ensure that their conditional first-win probabilities remain ≤½; the stronger assumption elsewhere that question outcomes are mutually independent would suffice.\n\n2. **MET — Untested “Refuted” outcomes.** These outcomes are now explicitly descriptive, the generated statements disclaim absence-of-benefit conclusions, and no registry claim is marked refuted from this run. The pasted verdict and statement code implements that distinction.\n\n3. **PARTLY MET — Operating-characteristic labels and Monte Carlo uncertainty.** The simulation is correctly identified as evaluating Bonferroni test rejection rather than the complete declaration procedure, and simulation uncertainty is reported. However, “each figure is a lower bound” remains incorrect: the underlying Bonferroni rejection probability bounds Holm rejection probability from below, whereas its finite Monte Carlo estimate need not do so.\n\n### New or newly exposed problems\n\n- **The simulation’s “true score” labels do not match its generator when τ > 0.** The code sets the baseline logit using the requested score but does not calibrate it after adding normal heterogeneity. The actual expected score is\n  \\[\n  (1-\\mathrm{tie})\\left[2E\\{\\operatorname{logistic}(\\mathrm{base}+\\tau Z)\\}-1\\right],\n  \\]\n  which generally differs from the labelled score. Numerically calibrate `base` to obtain the stated marginal score, or relabel the parameter as a baseline, zero-random-effect score and report the actual marginal scores. Regenerate the output and table accordingly.\n\n- **The returned `tiers` object bypasses the incomplete-run verdict override.** `analyse()` constructs `tiers` before replacing cell verdicts for an incomplete run. Consequently, an incomplete run can return “Supported” or “Re-elicited answers better” in `tiers` while `cells` correctly says “Not confirmatory (incomplete run).” Construct all verdict summaries after applying completeness gates, and test their consistency. This is newly exposed by the supplied code; I cannot establish when it was introduced.\n\n- **Numerical t quantiles fix the approximation, not coverage.** The numerical implementation addresses the earlier quantile concern, but the requested coverage qualifications remain absent. These discrete, bounded question scores do not generally satisfy the normal-sampling assumptions for exact Student-t coverage; “descriptive only” does not by itself explain that limitation, especially for the zero-spread convention.\n\nFor the first item above, either state mutual independence of the full question outcomes as the sufficient assumption, or require both conditional independence and first-win probability ≤½ for every untied question **conditional on the entire tie pattern**.\n\nI inspected the pasted material only. I have not fetched the commit, verified hashes, inspected the imported Utility v2 implementations, or executed the tests or simulation.\n\n=== REVIEW VERDICT ===\nreviewer: ChatGPT (OpenAI; exact model/version identifier not exposed in this interface)\nverdict: ACCEPT WITH REQUIRED CHANGES\nrequired_changes:\n- Reconcile the sign-test validity statement: assume mutually independent full question outcomes, or explicitly require conditional first-win probabilities at most one half given the entire tie pattern as well as conditional independence.\n- State the lower-bound inequality between underlying Bonferroni and Holm rejection probabilities, not between a finite Monte Carlo estimate and the Holm probability; correct this wording in the preregistration, script and output.\n- Correct the simulation's marginal-score calibration or relabel its score parameter accurately, then regenerate the output and table.\n- Construct tiers and other verdict summaries after the incomplete-run override, and add a test ensuring that incomplete runs expose no unqualified affirmative verdicts in those summaries.\nsuggested_changes:\n- State the distributional qualifications for Student-t coverage and explain that the zero-spread convention is not a generally valid 95% confidence guarantee.\n=== END ==="
+}
