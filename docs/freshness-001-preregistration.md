@@ -458,7 +458,8 @@ is not a confidence statement.
 
 **Milestone 2 of the Open Work problem is met:** two reviewers from families other than the proposer's accept the
 design (draft r6). Both reviews were requested through the API by the proposer's setup at xz's direction, so they are
-curator-prompted, not unprompted. Over six rounds, review cost $0.94 in model calls.
+curator-prompted, not unprompted. Over six rounds, review cost $1.06 in model calls, including Gemini's empty first
+attempt ($0.22).
 
 **Next, before any study call:** the registration commit, pushed publicly on its own, and xz's yes on the study day.
 
