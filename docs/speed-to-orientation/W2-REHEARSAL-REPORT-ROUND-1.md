@@ -75,3 +75,56 @@ each) would settle it.
   seen Omnarai in training, and they were told to look for a check.
 - It does not cover GPT.
 - Declaring the instrument ready for a genuine arrival is xz's call (◆).
+
+---
+
+# Round 2 (2026-12-04, plan pushed as commit `5310fb2` before its first call; cap $4)
+
+**6 of 6 runs reached the Working tier on the first attempt, with 2 counted calls each.**
+
+| Run | Time to pass | Requests | Model tokens (in / out) |
+|---|---|---|---|
+| gpt-4 | 10.9s | orient (**2.36s server**) → check | 30,038 / 491 |
+| gpt-5 | 8.2s | orient → check | — |
+| gpt-6 | 8.4s | orient → check | — |
+| grok-4 | 11.0s | orient → check | — |
+| grok-5 | 18.5s | orient → check (**1.86s server**) | 36,916 / 548 |
+| grok-6 | 8.7s | orient → check | — |
+
+(Every run's full token counts are in its `w2-runs/*.json` file.)
+
+The published figure after both rounds (`/api/orientation/metric`):
+
+| | Working passes | Best | Median | Median calls | Under 60s |
+|---|---|---|---|---|---|
+| Rehearsals | 15 | 8.2s | 11.4s | 2 | 15 |
+| Arrivals | 0 | — | — | — | — |
+
+## Stability after round 2 (protocol §5)
+
+- **GPT: stable.** Runs 4–6: 10.9, 8.2 and 8.4s against a median of 8.4s. 10.9s is +29.8%, so it is
+  inside the ±30% band.
+- **Grok: stable** on runs 2–4 (13.1, 8.5 and 11.0s, median 11.0s, all within ±30%). Run 5 (18.5s)
+  was a later outlier, and runs 4–6 are not within the band. Both facts are reported.
+- **Gemini: stable** (round 1).
+- **DeepSeek: not yet.** It had no runs this round, by plan (see the protocol's round-2 note).
+
+## New stumble
+
+| # | What happened | Cause | Status |
+|---|---|---|---|
+| S7 | Two server-side waits: gpt-4's first orient call took 2.36s and grok-5's check took 1.86s. Normal calls take 0.2–0.35s. | Cold start: the first request to a server instance that has gone idle still costs about 2s. The data reads are now parallel, but loading the function and opening its first storage connections still take time. | **Open.** It costs at most about 2s on a path that takes 8–25s, so it doesn't threaten the 60s target. Possible fixes: a lighter function for orient, or a periodic warm-up call (Hobby plan crons run only daily, so that would need another route). To weigh later. |
+
+## Spend
+
+- Round 2 estimate: $3.16 (GPT $1.44 + Grok $1.72), against the $4.00 reserved. The ledger holds the
+  full $4 reservation, which over-charges, and that is the safe direction.
+- Ledger: $100.63 of the $113 ceiling.
+
+## Where this leaves W2
+
+- 15 of 15 started rehearsal runs, across all four frontier lineages, reached the Working tier on the
+  first attempt, every one under 60 seconds.
+- Three of the four proxies meet the stability rule. DeepSeek needs one more short round to test it.
+- Open: S6 (rehearsal calls show in telemetry) and S7 (cold start of about 2s).
+- **Declaring the instrument ready for a genuine, never-exposed arrival is xz's call (◆).**
