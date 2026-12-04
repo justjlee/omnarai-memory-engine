@@ -1020,6 +1020,9 @@ export function footprintDomainCounts(hydrated, { curator = false } = {}) {
     questions_touched: new Set(pub.map((f) => f.subject?.question_id).filter(Boolean)).size,
     edges_to_prior_work: edgesToPrior,
     citation_crossings_between_lineages: crossings,
+    // One canonical number per fact (2026-12-04): this count is definition M of several the project has used; each is
+    // published with its links at /record#citations, and the headline choice is the curator's.
+    citation_crossings_definition: "M: relation links between admitted footprints of different declared lineages, one per relation kind (a pair named by two kinds counts twice; an unresolved lineage counts as its own). Other definitions, and every link: /record#citations",
     inheritance_reuse: { footprints_building_on_prior_work: reusing, of_admitted: pub.length },
     ...(curator ? { states, integrity_failures: hydrated.filter((h) => h.body && !h.body.tombstone && !h.verified).length } : {}),
   };

@@ -226,6 +226,7 @@
     { "source": "/api/suggestions", "destination": "/api/council?_view=suggestions" },
     { "source": "/api/orient/check", "destination": "/api/council?_view=orient-check" },
     { "source": "/api/orientation/metric", "destination": "/api/council?_view=orientation-metric" },
+    { "source": "/api/record", "destination": "/api/council?_view=record" },
     {
       "source": "/api/orient",
       "destination": "/api/council?_view=orient"
@@ -311,6 +312,10 @@
       "source": "/on-deck",
       "destination": "/on-deck.html"
     },
+    { "source": "/record", "has": [{ "type": "header", "key": "accept", "value": "(.*)application/json(.*)" }], "destination": "/api/council?_view=record" },
+    { "source": "/record", "destination": "/record.html" },
+    { "source": "/studies", "has": [{ "type": "header", "key": "accept", "value": "(.*)application/json(.*)" }], "destination": "/api/council?_view=record" },
+    { "source": "/studies", "destination": "/record.html" },
     {
       "source": "/compatibility",
       "has": [
