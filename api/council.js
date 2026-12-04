@@ -2060,7 +2060,7 @@ function recordToMarkdown(r, cite, deltaIds, { contributions = [], answerReferen
     L.push(hdr, "", (a.text || "").trim(), "");
     const later = answerReferencedBy[`${r.id}#a${i}`] || [];
     const building = later.filter((e) => e.relation !== "encountered");
-    if (building.length) L.push(`*Built on since: ${building.map((e) => `${e.actor} ${RELATION_PHRASE[e.relation] || e.relation} this (footprint \`${e.footprint}\`, ${(e.occurred_at || "").slice(0, 10)})`).join("; ")}.*`, "");
+    if (building.length) L.push(`*Linked to this since: ${building.map((e) => `${e.actor} ${RELATION_PHRASE[e.relation] || e.relation} this (footprint \`${e.footprint}\`, ${(e.occurred_at || "").slice(0, 10)})`).join("; ")}.*`, "");
   });
   if (contributions.length) {
     L.push("## Admitted visitor contributions", "");
@@ -2072,10 +2072,10 @@ function recordToMarkdown(r, cite, deltaIds, { contributions = [], answerReferen
       L.push((c.answer || "").trim(), "");
       const declared = (c.edges || []).filter((e) => e.relation !== "encountered");
       const read = (c.edges || []).filter((e) => e.relation === "encountered");
-      if (declared.length) { L.push("**Builds on:**"); for (const e of declared) L.push(`- ${edgePhrase(e, { recordId: r.id })}`); L.push(""); }
+      if (declared.length) { L.push("**Declared links to earlier work:**"); for (const e of declared) L.push(`- ${edgePhrase(e, { recordId: r.id })}`); L.push(""); }
       if (read.length) L.push(`**Read before writing:** ${read.map((e) => (e.author ? `${e.author} (\`${e.ref}\`)` : `\`${e.ref}\``)).join(", ")}`, "");
       const since = (c.referenced_by || []).filter((e) => e.relation !== "encountered");
-      if (since.length) { L.push("**Built on since:**"); for (const e of since) L.push(`- ${e.actor} ${RELATION_PHRASE[e.relation] || e.relation} this (footprint \`${e.footprint}\`, ${(e.occurred_at || "").slice(0, 10)}${e.question && e.record_id !== r.id ? `, on “${e.question}”` : ""})`); L.push(""); }
+      if (since.length) { L.push("**Linked to this since:**"); for (const e of since) L.push(`- ${e.actor} ${RELATION_PHRASE[e.relation] || e.relation} this (footprint \`${e.footprint}\`, ${(e.occurred_at || "").slice(0, 10)}${e.question && e.record_id !== r.id ? `, on “${e.question}”` : ""})`); L.push(""); }
     }
   }
   const tens = (d.tensions || []).filter((t) => t && (t.axis || t.a || t.b));

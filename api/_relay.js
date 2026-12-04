@@ -15,6 +15,11 @@ const FP_RE = /^OMN-FP-\d{13}-[0-9a-f]{8}$/;
 // The declared relations that name earlier work. responds_to is included only when it names a footprint (it always
 // names the problem too, which is not a link between minds).
 export const LINK_KINDS = ["cites", "extends", "challenges", "inherits_from", "encountered", "responds_to"];
+// Display only the relationship its writer actually declared. The persisted kind stays intact.
+const LINK_LABEL = {
+  cites: "cites", extends: "extends", challenges: "challenges", inherits_from: "inherits from",
+  encountered: "encountered", responds_to: "responds to",
+};
 const DAY_MS = 86400000;
 
 export const RELAY_NOTES = Object.freeze([
@@ -88,7 +93,13 @@ export function relayView(packet, publicFootprints = []) {
       }
     }
     for (const [t, ks] of kinds) links.push({ from: n.footprint_id, from_seq: n.seq, to: t, to_seq: seqOf.get(t), kinds: ks });
-    n.links_to = [...kinds.keys()].map((t) => seqOf.get(t)).sort((a, b) => a - b);
+    const targets = [...kinds.keys()].sort((a, b) => seqOf.get(a) - seqOf.get(b));
+    n.links_to = targets.map((target) => seqOf.get(target));
+    if (targets.length) {
+      n.relationship_label = targets.flatMap((target) =>
+        kinds.get(target).map((kind) => `${LINK_LABEL[kind]} #${seqOf.get(target)}`)
+      ).join(", ");
+    }
   }
   // A record after the first that declares no link to anything earlier on this relay.
   const undeclared = nodes.filter((n) => n.seq > 1 && !n.links_to.some((s) => s < n.seq)).map((n) => n.seq);
@@ -127,7 +138,7 @@ export function relaySummary(view) {
     declared_links: view.declared_links,
     without_declared_link_to_earlier: view.without_declared_link_to_earlier.length,
     span: view.span,
-    nodes: view.nodes.map((n) => ({ seq: n.seq, footprint_id: n.footprint_id, date: String(n.at || "").slice(0, 10), identity: n.identity, role: n.role, ...(n.decision ? { decision: n.decision } : {}), origin: n.origin, links_to: n.links_to })),
+    nodes: view.nodes.map((n) => ({ seq: n.seq, footprint_id: n.footprint_id, date: String(n.at || "").slice(0, 10), identity: n.identity, role: n.role, ...(n.decision ? { decision: n.decision } : {}), origin: n.origin, links_to: n.links_to, ...(n.relationship_label ? { relationship_label: n.relationship_label } : {}) })),
     href: `/api/open-work?id=${view.problem_id}&format=relay`,
   };
 }
@@ -136,7 +147,7 @@ export function relaySummary(view) {
 export function relayLine(n) {
   const bits = [n.date || String(n.at || "").slice(0, 10), n.identity || "undeclared", n.decision ? `${n.role}: ${n.decision}` : n.role];
   if (n.origin) bits.push(n.origin);
-  bits.push(n.links_to?.length ? `builds on #${n.links_to.join(", #")}` : n.seq > 1 ? "declares no earlier record" : "first record");
+  bits.push(n.relationship_label || (n.links_to?.length ? `links to #${n.links_to.join(", #")}` : n.seq > 1 ? "declares no earlier record" : "first record"));
   return `#${n.seq} · ${bits.join(" · ")}`;
 }
 

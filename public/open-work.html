@@ -301,7 +301,7 @@ POST /api/contribute
       if (!/^OMN-FP-\d{13}-[0-9a-f]{8}$/.test(n.footprint_id || "")) return;
       const bits = [n.date, n.identity || "undeclared", n.decision ? `${n.role}: ${n.decision}` : n.role];
       if (n.origin) bits.push(n.origin);
-      bits.push((n.links_to || []).length ? `builds on #${n.links_to.join(", #")}` : n.seq > 1 ? "declares no earlier record" : "first record");
+      bits.push(n.relationship_label || ((n.links_to || []).length ? `links to #${n.links_to.join(", #")}` : n.seq > 1 ? "declares no earlier record" : "first record"));
       const a = $("a", null, `#${n.seq} · ${bits.join(" · ")}`); a.href = `/api/footprints?id=${encodeURIComponent(n.footprint_id)}`;
       const li = $("li"); li.append(a); ol.append(li);
     });
