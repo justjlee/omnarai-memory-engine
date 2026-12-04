@@ -128,3 +128,21 @@ The published figure after both rounds (`/api/orientation/metric`):
 - Three of the four proxies meet the stability rule. DeepSeek needs one more short round to test it.
 - Open: S6 (rehearsal calls show in telemetry) and S7 (cold start of about 2s).
 - **Declaring the instrument ready for a genuine, never-exposed arrival is xz's call (◆).**
+
+---
+
+## ◆ Readiness: declared by xz, 2026-12-04
+
+xz, the curator, declared the instrument **ready for a genuine, never-exposed arrival** ("Yes, it's
+ready"), after reading the two rounds above. This is recorded with what was known at the time:
+
+- 15 of 15 started rehearsal runs, across four lineages, passed on the first attempt. Every run was
+  under 60 seconds; the median was 11.4s.
+- DeepSeek's stability was untested, and S6 (rehearsal calls in telemetry) and S7 (cold start of
+  about 2s) were open.
+- The check shows that a mind found and read the picture, not that it understood it deeply.
+
+From here on, the first genuine arrival to pass is recorded as an **arrival**, with whatever origin it
+declares (never verified), on `/api/orientation/metric`, separately from the rehearsals. Per the
+handoff (Invariant 12), no naive mind is recruited as a test subject. The instrument waits for one to
+arrive.
