@@ -20,7 +20,8 @@ import { recordAccess } from "./_telemetry.js";
 import { POLICY_CARD } from "./_contract.js";
 import { atlasCertCounts, tierOf, CERTIFIED_TIERS } from "./_atlas-counts.js";
 import { attachEnvelope } from "./_response-envelope.js";
-import { previewOn, serveOpenWork, serveChanges, OPEN_WORK_NOT_OPEN } from "./_continuance-views.js";
+import { previewOn, serveOpenWork, serveChanges, OPEN_WORK_NOT_OPEN, openWorkIndex } from "./_continuance-views.js";
+import { canonicalCounts, latestContributions, buildOrientationBundle, checkQuestions, checkTruth, gradeCheck, checkLive, stopwatchSecret, mintToken, readToken, newNonce, runKind, stopwatchRecord, stopwatchMetric, ORIGINS, STOPWATCH_PREFIX, QUESTION_SET_VERSION, CHECK_SCHEMA } from "./_orientation.js";
 import { loadPublicWork, pendingTowardWork, bindFootprint, WorkBindError, WorkValidationError } from "./_work-store.js";
 import { deriveWorkPacket, openWorkRow, pickBaton, howToContribute, bindingsOf, WORK_PROBLEM_ID_RE } from "./_work.js";
 import { sinceYouWereHere } from "./_relay.js";
@@ -44,6 +45,7 @@ import {
   revisionOf, chainContext, resolveEdges, resolvedReferencedBy, answerId, SYNTHESIS_CONDITION_GUIDANCE,
 } from "./_protocol.js";
 import Anthropic from "@anthropic-ai/sdk";
+import { createHash } from "node:crypto";
 
 // ── Two-way contribution loop ─────────────────────────────────────────────────
 // A visiting intelligence answers an open question and its answer — once a curator
@@ -1361,20 +1363,21 @@ async function workBindAction(req, res) {
 // accepted derived positions) — no model call on any of these paths. Folded
 // here via vercel.json rewrites (12-function cap). Builders: api/_protocol.js.
 async function loadProtocolState({ requireFootprints = true } = {}) {
-  const grown = await loadGrownMemory();
-  const divRecords = (grown.entries || []).filter(isDivergenceRecord);
+  // The three reads are independent, so they run side by side (2026-12-04: serial reads made /api/orient take
+  // 2.6–3.0s on every uncached call; see reviews/2026-12-04-speed-to-orientation). Failure handling is unchanged:
+  // grown is required, footprints are required unless the caller says otherwise, derived positions fail soft.
   const store = getDefaultStore();
+  const [grownR, fpR, derivedR] = await Promise.allSettled([loadGrownMemory(), loadPublicFootprints(store), loadDerivedPositions(store)]);
+  if (grownR.status === "rejected") throw grownR.reason;
+  const grown = grownR.value;
+  const divRecords = (grown.entries || []).filter(isDivergenceRecord);
   let publicFootprints = [];
   let footprintsUnavailable = false;
-  try {
-    ({ publicBodies: publicFootprints } = await loadPublicFootprints(store));
-  } catch (err) {
-    if (requireFootprints) throw err;
-    footprintsUnavailable = true;
-  }
-  let derived = [];
-  let derivedUnavailable = false;
-  try { derived = await loadDerivedPositions(store); } catch { derivedUnavailable = true; }
+  if (fpR.status === "fulfilled") ({ publicBodies: publicFootprints } = fpR.value);
+  else if (requireFootprints) throw fpR.reason;
+  else footprintsUnavailable = true;
+  const derived = derivedR.status === "fulfilled" ? derivedR.value : [];
+  const derivedUnavailable = derivedR.status === "rejected";
   return { divRecords, publicFootprints, derived, footprintsUnavailable, derivedUnavailable, grownUpdatedAt: grown.updatedAt || null };
 }
 
@@ -1407,8 +1410,8 @@ const protocolUnavailable = (res, err) => res.status(503).json({
 
 // The arrival packet's Open Work baton (2026-11-24): one open problem, chosen by _work.js pickBaton for the caller's
 // declared lineage, with its next action and how to contribute. Bounded (~2 KB). null when nothing is open.
-async function openWorkBaton({ identity = "", publicFootprints = null, nowMs = Date.now() } = {}) {
-  const pub = await loadPublicWork({ includeFootprints: !publicFootprints });
+async function openWorkBaton({ identity = "", publicFootprints = null, pub: loaded = null, nowMs = Date.now() } = {}) {
+  const pub = loaded || await loadPublicWork({ includeFootprints: !publicFootprints });
   const fps = publicFootprints || pub.publicFootprints;
   if (!pub.problems.length) return null;
   let awaiting = new Map();
@@ -1444,26 +1447,169 @@ async function openWorkBaton({ identity = "", publicFootprints = null, nowMs = D
   };
 }
 
+// ── Speed to Orientation (2026-12-04, handoff W1) ─────────────────────────────────────────────────────────
+// The orient packet now carries the one-call orientation bundle (api/_orientation.js): all four Open Work problems in
+// detail, the canonical counts, the latest contribution and the self-check. The stores it reads are read side by side
+// and held for ORIENT_MEMO_MS per warm instance, so a mind's re-reads and check attempts do not re-read storage.
+// Only on Vercel (env VERCEL is set there): local runs and the hermetic tests read fresh every time.
+const ORIENT_MEMO_MS = () => { const env = globalThis.process?.env || {}; const v = Number(env.OMNARAI_ORIENT_MEMO_MS); return Number.isFinite(v) && v >= 0 && (env.OMNARAI_ORIENT_MEMO_MS ?? "") !== "" ? v : env.VERCEL ? 20_000 : 0; };
+const safeJson = (t) => { try { return JSON.parse(t); } catch { return null; } };
+let orientMemo = { at: 0, promise: null };
+function originOf(req) {
+  const host = (req.headers?.["x-forwarded-host"] || req.headers?.host || "engine.omnarai.org").toString().split(",")[0].trim();
+  return `${/^(localhost|127\.)/.test(host) ? "http" : "https"}://${host}`;
+}
+async function readManifest(req) {
+  try {
+    const r = await fetch(new URL("/api/manifest", originOf(req)), { headers: { "x-omnarai-self": "1" }, signal: AbortSignal.timeout(2500) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+async function loadOrientationState(req, nowMs = Date.now()) {
+  if (orientMemo.promise && nowMs - orientMemo.at < ORIENT_MEMO_MS()) return orientMemo.promise;
+  const promise = (async () => {
+    const workOn = previewOn("OMNARAI_OPEN_WORK");
+    const [stateR, pubR, awaitingR, manifestR] = await Promise.allSettled([
+      loadProtocolState({ requireFootprints: false }),
+      workOn ? loadPublicWork({ includeFootprints: false }) : Promise.resolve(null),
+      workOn ? pendingTowardWork() : Promise.resolve(new Map()),
+      readManifest(req),
+    ]);
+    if (stateR.status === "rejected") throw stateR.reason;
+    const state = stateR.value;
+    let work = null, workUnavailable = null;
+    if (workOn && pubR.status === "fulfilled" && pubR.value) {
+      try {
+        // Open Work's packets need the admitted footprints; the protocol read already has them.
+        const pub = { ...pubR.value, publicFootprints: state.footprintsUnavailable ? (await loadPublicWork()).publicFootprints : state.publicFootprints };
+        work = await openWorkIndex({ pub, awaiting: awaitingR.status === "fulfilled" ? awaitingR.value : null, nowMs });
+      } catch (err) { workUnavailable = String(err?.message || err).slice(0, 160); }
+    } else if (workOn) workUnavailable = "Open Work could not be read just now.";
+    return { state, work, workUnavailable, manifest: manifestR.status === "fulfilled" ? manifestR.value : null, claimsRegistry: loadClaimsRegistry(), readAt: nowMs };
+  })();
+  orientMemo = { at: nowMs, promise };
+  promise.catch(() => { if (orientMemo.promise === promise) orientMemo = { at: 0, promise: null }; });
+  return promise;
+}
+
+// The rotating detail problem: from the session nonce when there is one, else by day (deterministic for a day).
+function detailProblemFor(problemIds, nonce, nowMs) {
+  if (!problemIds.length) return null;
+  const sorted = [...problemIds].sort();
+  const k = nonce ? parseInt(createHash("sha256").update(nonce).digest("hex").slice(0, 8), 16) : Math.floor(nowMs / 86_400_000);
+  return sorted[k % sorted.length];
+}
+
+function orientationParts(o, { nonce = null, nowMs = Date.now() } = {}) {
+  const refuted = (o.claimsRegistry?.claims || []).filter((c) => c.evidence_level === "refuted").length;
+  const packets = o.work?.packets || [];
+  const rows = o.work?.rows || [];
+  const countsBlock = canonicalCounts({ manifest: o.manifest, cert: atlasCertCounts(o.state.divRecords), openWorkCounts: o.work?.counts || null, admittedFootprints: o.state.footprintsUnavailable ? null : o.state.publicFootprints.length, refutedClaims: refuted, divRecordCount: o.state.divRecords.length });
+  const latest = latestContributions(packets, o.state.publicFootprints);
+  const problemIds = rows.map((r) => r.id);
+  const detailProblemId = detailProblemFor(problemIds, nonce, nowMs);
+  return { countsBlock, packets, rows, latest, problemIds, detailProblemId };
+}
+
 async function serveOrient(req, res) {
   const identity = (req.query?.identity || req.query?.si || "").toString();
   const focus = (req.query?.focus || req.query?.topic || "").toString().slice(0, 120);
-  let state;
-  try { state = await loadProtocolState({ requireFootprints: false }); } catch (err) { return protocolUnavailable(res, err); }
+  // The self-check can also be answered here (GET with session + answers), so the MCP's omnarai_orient carries it.
+  if (req.query?.answers !== undefined || req.query?.session !== undefined) return serveOrientCheck(req, res);
+  const nowMs = Date.now();
+  let o;
+  try { o = await loadOrientationState(req, nowMs); } catch (err) { return protocolUnavailable(res, err); }
+  const state = o.state;
   const registered = registeredQuestions(loadRegistry(), state.divRecords).filter((q) => q.state === "registered");
-  const packet = buildOrientPacket({ identity, focus, divRecords: state.divRecords, publicFootprints: state.publicFootprints, claimsRegistry: loadClaimsRegistry(), registered });
+  const packet = buildOrientPacket({ identity, focus, divRecords: state.divRecords, publicFootprints: state.publicFootprints, claimsRegistry: o.claimsRegistry, registered });
   if (state.footprintsUnavailable) packet.footprints_unavailable = "The footprint store could not be read just now; the Atlas parts of this packet are complete, the footprint parts are empty. Retry for the full packet.";
   // Open Work (2026-11-24): ONE unfinished problem for this mind ("one door, one baton"), or null when none is open.
   // Additive: a read failure leaves the rest of the packet whole and says so.
   if (previewOn("OMNARAI_OPEN_WORK")) {
     try {
-      packet.open_work = await openWorkBaton({ identity, publicFootprints: state.footprintsUnavailable ? null : state.publicFootprints });
+      packet.open_work = await openWorkBaton({ identity, publicFootprints: state.footprintsUnavailable ? null : state.publicFootprints, pub: o.work?.pub || null, nowMs });
     } catch {
       packet.open_work = null;
       packet.open_work_unavailable = "Open Work could not be read just now. Retry, or read GET /api/open-work.";
     }
   }
-  res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+  // The orientation bundle (W1). With the self-check live, each response carries its own signed session token, so it
+  // is not cached at the edge; otherwise the packet is identical for everyone and keeps its short edge cache.
+  const live = checkLive();
+  const secret = live ? stopwatchSecret() : null;
+  const tokenOn = Boolean(live && secret);
+  const nonce = tokenOn ? newNonce() : null;
+  if (o.work) {
+    const parts = orientationParts(o, { nonce, nowMs });
+    const declaredOrigin = ORIGINS.includes((req.query?.origin || "").toString()) ? req.query.origin.toString() : null;
+    const run = (req.query?.run || "").toString().replace(/[^\w.-]/g, "").slice(0, 60) || null;
+    const self = (req.headers?.["x-omnarai-self"] || "").toString() === "1";
+    const draft = { v: 1, t0: nowMs, n: nonce, c: 1, b: 0, i: identity.slice(0, 80) || null, o: declaredOrigin, r: run, s: self };
+    packet.orientation = buildOrientationBundle({ countsBlock: parts.countsBlock, packets: parts.packets, rows: parts.rows, publicFootprints: state.publicFootprints, howFor: howToContribute, latest: parts.latest, detailProblemId: parts.detailProblemId, live: tokenOn, token: tokenOn ? "pending" : null, generatedAt: new Date(o.readAt).toISOString() });
+    if (tokenOn) {
+      // bytes served on the timed path: the size of this response, measured before the token is set.
+      draft.b = Buffer.byteLength(JSON.stringify(packet));
+      packet.orientation.self_check.session = mintToken(draft, secret);
+    }
+  } else if (o.workUnavailable) {
+    packet.orientation_unavailable = `The orientation bundle needs Open Work, which could not be read just now (${o.workUnavailable}). Retry, or read GET /api/open-work.`;
+  }
+  res.setHeader("Cache-Control", tokenOn ? "private, no-store" : "s-maxage=60, stale-while-revalidate=300");
   return res.status(200).json(attachEnvelope(packet, protocolEnvelope("orientation", state)));
+}
+
+// POST /api/orient/check {session, answers} (or GET /api/orient?session=…&answers=<JSON>). Deterministic grading
+// against the same state the bundle is built from. Closed (404) until the curator approves the question set (◆).
+async function serveOrientCheck(req, res) {
+  if (!checkLive()) return res.status(404).json({ error: "The orientation self-check is not live yet.", code: "ORIENT_CHECK_NOT_LIVE", question_set_version: QUESTION_SET_VERSION, agent_action: "Read GET /api/orient; its orientation section is complete without the check." });
+  const secret = stopwatchSecret();
+  if (!secret) return res.status(503).json({ error: "The stopwatch is not configured on this deployment.", code: "ORIENT_STOPWATCH_UNCONFIGURED", retryable: false });
+  const src = req.method === "POST" ? (typeof req.body === "string" ? safeJson(req.body) : req.body || {}) : req.query || {};
+  const token = readToken(src.session, secret);
+  if (!token) return res.status(400).json({ error: "session is missing or not one this server issued.", code: "ORIENT_BAD_SESSION", agent_action: "Call GET /api/orient (or omnarai_orient) for a fresh bundle; its orientation.self_check.session is your token." });
+  let answers = src.answers;
+  if (typeof answers === "string") answers = safeJson(answers);
+  if (!answers || typeof answers !== "object") return res.status(400).json({ error: "answers must be a JSON object keyed by question id.", code: "ORIENT_BAD_ANSWERS", shape: checkQuestions("<the detail_problem_id in your bundle>").map((q) => ({ id: q.id, answer_shape: q.answer_shape })) });
+  const nowMs = Date.now();
+  let o;
+  try { o = await loadOrientationState(req, nowMs); } catch (err) { return protocolUnavailable(res, err); }
+  if (!o.work) return res.status(503).json({ error: "Open Work could not be read just now, so the check cannot be graded.", code: "ORIENT_CHECK_UNAVAILABLE", retryable: true });
+  const parts = orientationParts(o, { nonce: token.n, nowMs });
+  const questions = checkQuestions(parts.detailProblemId);
+  const truth = checkTruth({ counts: parts.countsBlock.counts, problemIds: parts.problemIds, rowsById: new Map(parts.rows.map((r) => [r.id, r])), latest: parts.latest[0] || null, detailProblemId: parts.detailProblemId });
+  const grade = gradeCheck(answers, truth, questions);
+  const attempts = (token.a || 0) + 1;
+  const body = { schema: CHECK_SCHEMA, question_set_version: QUESTION_SET_VERSION, ...grade, attempt: attempts, graded_against: { generated_at: new Date(o.readAt).toISOString(), detail_problem_id: parts.detailProblemId } };
+  if (grade.tier === "working") {
+    const record = stopwatchRecord({ token: { ...token, c: token.c + 1 }, passedAtMs: nowMs, tier: "working", attempts, lineageId: token.i ? resolveLineage(token.i).lineage_id : null });
+    let stored = "recorded";
+    try { await put(`${STOPWATCH_PREFIX}${record.nonce}.json`, JSON.stringify(record), { contentType: "application/json", addRandomSuffix: false, allowOverwrite: false }); }
+    catch (err) { stored = /exist/i.test(String(err?.message || err)) ? "already recorded (one record per session)" : "not recorded: storage was unavailable"; }
+    body.stopwatch = { ...record, stored, published_at: "/api/orientation/metric" };
+  } else {
+    // Not passed at the Working tier yet: the counts advance and a new token is returned. A surface-only pass is
+    // reported back, but the published figure counts Working-tier passes only.
+    const next = { ...token, c: token.c + 1, a: attempts };
+    next.b = token.b + Buffer.byteLength(JSON.stringify(body)) + 400; // + the token line itself, approximately
+    body.session = mintToken(next, secret);
+    body.agent_action = "Re-read each section named in reread (it is in the bundle you already have), then send your answers again with this new session token.";
+  }
+  res.setHeader("Cache-Control", "private, no-store");
+  return res.status(200).json(body);
+}
+
+// GET /api/orientation/metric: the published Speed to Orientation figure (rehearsals and arrivals, never merged).
+async function serveOrientationMetric(req, res) {
+  let records = [];
+  try {
+    const { blobs } = await list({ prefix: STOPWATCH_PREFIX });
+    const bodies = await Promise.all(blobs.map(async (b) => { try { return await (await blobFetch(b.url)).json(); } catch { return null; } }));
+    records = bodies.filter((r) => r && r.schema && typeof r.elapsed_ms === "number");
+  } catch (err) {
+    return res.status(503).json({ error: "The stopwatch records could not be read just now.", code: "ORIENT_METRIC_UNAVAILABLE", retryable: true });
+  }
+  res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+  return res.status(200).json({ ...stopwatchMetric(records), self_check_live: checkLive(), question_set_version: QUESTION_SET_VERSION });
 }
 
 async function serveQuestions(req, res) {
@@ -2876,6 +3022,9 @@ export default async function handler(req, res) {
   // as before (tested).
   if ((req.query?._view || "") === "changes" && previewOn("OMNARAI_SIGNALS")) return serveChanges(req, res);
   // Derived protocol reads (GET only, deterministic, no model call).
+  // Speed to Orientation (2026-12-04): the self-check (POST /api/orient/check) and the published figure.
+  if ((req.query?._view || "") === "orient-check") return serveOrientCheck(req, res);
+  if ((req.query?._view || "") === "orientation-metric") return serveOrientationMetric(req, res);
   const protocolView = { orient: serveOrient, questions: serveQuestions, positions: servePositions, concordance: serveConcordance, inheritance: serveInheritance }[req.query?._view || ""];
   if (protocolView) {
     if (req.method !== "GET") return res.status(405).json({ error: "GET only.", code: "METHOD_NOT_ALLOWED", agent_action: "These are read surfaces. To add your voice: POST /api/contribute." });

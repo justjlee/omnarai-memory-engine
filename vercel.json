@@ -220,6 +220,8 @@
       "source": "/api/open-work",
       "destination": "/api/council?_view=open-work"
     },
+    { "source": "/api/orient/check", "destination": "/api/council?_view=orient-check" },
+    { "source": "/api/orientation/metric", "destination": "/api/council?_view=orientation-metric" },
     {
       "source": "/api/orient",
       "destination": "/api/council?_view=orient"
