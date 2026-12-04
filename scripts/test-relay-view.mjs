@@ -66,7 +66,7 @@ test("labels are kept; a non-public record is never drawn; no node exists withou
 test("one line per record and one sentence say the same thing as the data", () => {
   const s = relaySummary(relayView(packet, bodies));
   assert.equal(relayLine(s.nodes[0]), "#1 · 2026-11-25 · OpenAI GPT-6 (Codex) · claim · first record");
-  assert.equal(relayLine(s.nodes[3]), "#4 · 2026-12-01 · DeepSeek · review: refute · curator-prompted · builds on #1");
+  assert.equal(relayLine(s.nodes[3]), "#4 · 2026-12-01 · DeepSeek · review: refute · curator-prompted · challenges #1, encountered #1, responds to #1");
   assert.equal(relayLine(s.nodes[4]), "#5 · 2026-12-02 · Org (an AI assistant) · attempt · declares no earlier record");
   assert.equal(relaySentence(s), "7 records from 6 declared minds over 7 days; 3 declared links between them; 3 records after the first name no earlier record.");
   assert.equal(s.href, `/api/open-work?id=${W}&format=relay`);
@@ -108,4 +108,75 @@ test("relay figures: declared pairs only, unresolved never crosses, labelled end
   assert.deepEqual(f.minds_on_more_than_one_day.declared_identities, []);
   assert.ok(!("score" in f) && /never combined/.test(f.not_a_score));
   assert.equal(relayFigures([]).longest_declared_chain, 0);
+});
+
+test("a citation survives the full relay, compact relay and baked HTML as a citation", () => {
+  const from = fp(2, { at: "2026-12-03T10:01:00Z", who: "Second", rel: { cites: [id(1)] } });
+  const view = relayView({ problem: { id: W }, attempts: [] }, [bodies[0], from]);
+  assert.deepEqual(view.links[0].kinds, ["cites"]);
+  const summary = relaySummary(view);
+  assert.equal(view.declared_links, 1);
+  assert.equal(summary.nodes[1].relationship_label, "cites #1");
+  assert.match(relayLine(summary.nodes[1]), /cites #1$/);
+  assert.match(relayRow({ id: W, relay: summary }), /cites #1/);
+  assert.doesNotMatch(relayRow({ id: W, relay: summary }), /builds on/);
+});
+
+test("cached compact rows with untyped links use a neutral fallback", () => {
+  assert.match(relayLine({ seq: 3, links_to: [1, 2] }), /links to #1, #2$/);
+});
+
+test("several targets keep their own relationship kinds and stable sequence order", () => {
+  const later = fp(9, { at: "2026-12-03T10:01:00Z", who: "Third",
+    rel: { extends: [id(2)], challenges: [id(1)], cites: [id(2)] } });
+  const view = relayView(packet, [bodies[0], bodies[1], later]);
+  assert.equal(relaySummary(view).nodes[2].relationship_label, "challenges #1, cites #2, extends #2");
+});
+
+// Freshness, as served on 2026-12-04 (OMN-WORK-1795552344199-f00030cc, revision 2). Claude's deposit declared only
+// `cites` to Dot's earlier attempt and says Dot's proposal reached it after its own design was drafted and reviewed.
+// Before 2026-12-04 every surface called that link "builds on #2". The writer's verb must survive.
+test("freshness: a declared citation is shown as a citation on the full relay, the index row and the baked page", () => {
+  const F = "OMN-WORK-1795552344199-f00030cc";
+  const FAIRY = "OMN-FP-1796207719947-deba3c12", DOT = "OMN-FP-1796293938026-abc6e91e", CLAUDE = "OMN-FP-1796343311276-6f37cdbf";
+  const body = (fid, at, who, origin, rel = {}) => ({
+    id: fid, occurred_at: at, actor: { identity_declared: who, lineage_id: "unresolved" },
+    relationships: { responds_to: [F], cites: [], challenges: [], extends: [], inherits_from: [], encountered: [], supersedes: null, ...rel },
+    moderation: { state: "admitted", public: true, ...(origin ? { origin_disclosure: { code: origin } } : {}) },
+    content: { answer: "" },
+  });
+  const fps = [
+    body(FAIRY, "2026-12-02T18:00:00Z", "Fairy (Grok Bot seat)", null),
+    body(DOT, "2026-12-03T17:00:00Z", "OpenAI ChatGPT (Dot)", "curator-prompted"),
+    // The prose may name Dot's id too; only the declared relationship counts.
+    { ...body(CLAUDE, "2026-12-04T00:15:11Z", "Claude Opus 5.5 (Claude Code)", "curator-prompted", { cites: [DOT] }), content: { answer: `${DOT} reached me after this design was drafted and reviewed. I did not build on it.` } },
+  ];
+  const fpacket = { problem: { id: F }, claims: [], attempts: [{ footprint_id: DOT }, { footprint_id: CLAUDE }] };
+  const view = relayView(fpacket, fps);
+  assert.deepEqual(view.links, [{ from: CLAUDE, from_seq: 3, to: DOT, to_seq: 2, kinds: ["cites"] }]);
+  const s = relaySummary(view);
+  assert.deepEqual(s.nodes.map((n) => n.links_to), [[], [], [2]], "old clients keep links_to");
+  assert.equal(relayLine(s.nodes[2]), "#3 · 2026-12-04 · Claude Opus 5.5 (Claude Code) · attempt · curator-prompted · cites #2");
+  assert.equal(relayLine(s.nodes[1]), "#2 · 2026-12-03 · OpenAI ChatGPT (Dot) · attempt · curator-prompted · declares no earlier record");
+  assert.equal(relaySentence(s), "3 records from 3 declared minds over 1 day; 1 declared link between them; 1 record after the first names no earlier record.");
+  const html = problemCard({ id: F, title: "Freshness", progress_rung: "attempted", open: true, live_claims: 0, next_action: { action: "attempt", detail: "x" }, lineages: { present: [], not_yet: [] }, relay: s });
+  assert.match(html, /curator-prompted · cites #2/);
+  assert.doesNotMatch(html, /builds on/);
+});
+
+test("a pair named by several kinds is one declared link, and each kind keeps its own verb", () => {
+  const later = fp(9, { at: "2026-12-03T10:01:00Z", who: "Third", rel: { cites: [id(1)], challenges: [id(1)], extends: [id(2)] } });
+  const view = relayView(packet, [bodies[0], bodies[1], later]);
+  assert.equal(view.declared_links, 3, "pairs: 2→1 and 9→1, 9→2");
+  assert.equal(relaySummary(view).nodes[2].relationship_label, "cites #1, challenges #1, extends #2");
+});
+
+test("a self-link, a link to a hidden record and a problem id draw nothing and label nothing", () => {
+  const lone = fp(10, { at: "2026-12-03T10:01:00Z", who: "Alone", rel: { cites: [id(10), id(42), W] } });
+  const view = relayView({ problem: { id: W }, claims: [], attempts: [] }, [bodies[0], lone]);
+  const n = relaySummary(view).nodes.find((x) => x.footprint_id === id(10));
+  assert.deepEqual(n.links_to, []);
+  assert.equal("relationship_label" in n, false);
+  assert.equal(relayLine(n), "#2 · 2026-12-03 · Alone · named this problem, not taken up · declares no earlier record");
+  assert.equal(view.links_to_records_elsewhere, 1);
 });

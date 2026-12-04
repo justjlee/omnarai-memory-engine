@@ -14,7 +14,7 @@
 //   [C3] single footprint read: edges + referenced_by beside the body; the body still re-hashes
 //   [C4] listing: chains[<id>] beside the bodies, never inside them
 //   [C5] record page JSON: contribution edges + answer_referenced_by
-//   [C6] .md export: admitted voices with their edges; "Built on since" under the answer
+//   [C6] .md export: admitted voices with their edges; "Linked to this since" under the answer
 //   [C7] privacy: an edge to a non-public footprint never reveals it; pending footprints are not referenced_by
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -135,7 +135,7 @@ test("[C5] record page JSON: the admitted voice carries its edges; the panel ans
   assert.deepEqual(r2.body.contributions[0].referenced_by.map((e) => [e.footprint, e.relation]), [[B, "inherits_from"]]);
 });
 
-test("[C6] .md export: admitted voices with their edges, and 'Built on since' under the engaged answer", async () => {
+test("[C6] .md export: admitted voices with their edges, and 'Linked to this since' under the engaged answer", async () => {
   const { A, B } = await buildChain();
   const md = (await call(`/api/divergences/${REC_Q1}.md`)).body;
   assert.equal(typeof md, "string");
@@ -144,7 +144,7 @@ test("[C6] .md export: admitted voices with their edges, and 'Built on since' un
   assert.match(md, /\*\*curator-prompted\.\*\*/);
   assert.ok(md.includes(`inherits from ${A_ID}'s footprint \`${A}\` on “${Q2}”`), md);
   assert.ok(md.includes(`challenges Claude's answer (\`${REC_Q1}#a0\`)`));
-  assert.ok(md.includes(`*Built on since: ${B_ID} challenges this (footprint \`${B}\``), "under Claude's answer");
+  assert.ok(md.includes(`*Linked to this since: ${B_ID} challenges this (footprint \`${B}\``), "under Claude's answer");
   const md2 = (await call(`/api/divergences/${REC_Q2}.md`)).body;
   assert.ok(md2.includes(`- ${B_ID} inherits from this (footprint \`${B}\``), md2);
 });

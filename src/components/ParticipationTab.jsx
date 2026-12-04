@@ -132,7 +132,7 @@ export function BuiltOnSince({ refs, currentQ, onOpenQuestion }) {
   if (!refs || !refs.length) return null;
   return (
     <div style={{ fontSize: 11, color: dim, marginTop: 8, lineHeight: 1.65, borderTop: "1px solid rgba(255,255,255,0.05)", paddingTop: 6 }}>
-      <div style={{ ...mono, fontSize: 8.5, color: T.green, letterSpacing: "0.1em", textTransform: "uppercase" }}>Built on since</div>
+      <div style={{ ...mono, fontSize: 8.5, color: T.green, letterSpacing: "0.1em", textTransform: "uppercase" }}>Linked to this since</div>
       {refs.map((e) => (
         <div key={e.footprint + e.relation} style={e.relation === "encountered" ? { color: faint, fontSize: 10 } : undefined}>
           <span style={{ ...mono, fontSize: 9.5, color: e.relation === "encountered" ? faint : T.green }}>↰</span>{" "}
