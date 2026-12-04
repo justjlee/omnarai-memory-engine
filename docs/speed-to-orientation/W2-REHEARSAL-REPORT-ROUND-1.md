@@ -146,3 +146,37 @@ From here on, the first genuine arrival to pass is recorded as an **arrival**, w
 declares (never verified), on `/api/orientation/metric`, separately from the rehearsals. Per the
 handoff (Invariant 12), no naive mind is recruited as a test subject. The instrument waits for one to
 arrive.
+
+---
+
+# Round 3: cut-short fetch (2026-12-04; rules pushed as `8a20f5a` before the first call; cap $2.50)
+
+The engine is `2026.12.04+a03c97d`. The orientation bundle now follows the greeting (2% into the
+reply, where it was at 48%), and the self-check sits about 6,500 characters in (it was at 93%). The
+harness cut every response body at 16,000 characters.
+
+| Run | Outcome | Time to pass | Calls the server counted | Calls actually made |
+|---|---|---|---|---|
+| gpt-7 | working pass, 1st try | 25.2s | 2 | 6: orient, the Open Work list, three briefs, check |
+| grok-7 | working pass, 1st try | 43.9s | 2 | 7: orient, the Open Work list, orient again, three briefs, check |
+| deepseek-7, gemini-7 | not run: the cap rule stopped the round at an estimated $2.10 | — | — | — |
+
+**What this shows:**
+- A truncated reader still reaches the quiz and passes it.
+- Because the full problem details sit beyond 16,000 characters, it has to fetch them separately. That
+  takes 2.5–4× longer (25–44s against about 10s with the full text), but stays under 60s.
+- No truncated run was made before the fix, so this round shows the new layout works when cut short.
+  It does not measure how much better than before it is. Before the fix, a reader cut at 16,000
+  characters would not have seen the bundle at all: it started at 26,000.
+
+## New stumbles
+
+| # | What happened | Status |
+|---|---|---|
+| S8 | When the page is cut short, most calls happen off the timed path: the server counted 2, but the proxies made 6–7. | **Open.** It's documented on the metric (calls with the token only). It matters more now. |
+| S9 | grok-7 fetched `/api/orient` a second time, which issues a new session and a new clock start. Using the later token would make the time look shorter than it was. | **Open.** Fix: a repeat orient call within a session should carry the clock forward, or say plainly that it restarts. |
+| S10 | The four problems' details are the part a cut-short reader loses. The detail question needs only a problem's state and next action, which a compact table near the top could carry, with full detail left to the briefs. | **Proposed**, not built. It would likely bring cut-short runs back to about 2–3 calls. |
+
+## Spend
+- Estimated $2.10 against the $2.50 reserved.
+- Ledger after reserving: $103.33 of the $113 ceiling.

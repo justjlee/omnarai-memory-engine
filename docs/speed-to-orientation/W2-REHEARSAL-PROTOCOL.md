@@ -108,3 +108,13 @@ The report is filed as a project record whatever the times are, including failur
 - **DeepSeek:** no runs this round. It needs 3 more runs to test stability, which the cap does not
   cover. That's left for a later round if xz wants it, and is not silently dropped.
 - Prompt, tool, limits, labels and header rule are unchanged.
+
+## Round 3: cut-short fetch (appended 2026-12-04, before its first call; on xz's "Yes, fix them")
+
+- **Why:** rounds 1–2 handed each proxy the full response body. Many real fetch tools cut long pages
+  short. Engine `2026.12.04+a03c97d` moved the orientation bundle to the top of `/api/orient`, with the
+  self-check about 6,500 characters in. This round tests whether that survives truncation.
+- **Change:** the harness returns at most the **first 16,000 characters** of any response body, with
+  the note `[truncated at 16000 characters]`. Nothing else changes.
+- **Runs:** one per proxy: gpt-7, grok-7, deepseek-7, gemini-7.
+- **Cap:** $2.50, reserved on the ledger first, using the same high estimate prices.
