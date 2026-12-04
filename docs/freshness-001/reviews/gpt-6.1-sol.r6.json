@@ -1,0 +1,28 @@
+{
+ "round": "r6",
+ "request_file": "RECHECK-r6-gpt.md",
+ "reviewer": {
+  "model_id": "gpt-6.1-sol",
+  "lab": "OpenAI",
+  "resolved": "gpt-6.1-sol"
+ },
+ "sent_at": "2026-12-04T00:09:37.946Z",
+ "received_at": "2026-12-04T00:09:53.700Z",
+ "request_sha256": "5ffcf572853b1a8cf5f22879807eee376169db17cc78d25a7e5fe6ea13489702",
+ "request_settings": {
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 10000
+ },
+ "http_status": 200,
+ "error": null,
+ "truncated": false,
+ "refusal": false,
+ "usage": {
+  "in": 20572,
+  "out": 688,
+  "reasoning": 199
+ },
+ "cost_usd": 0.048024,
+ "text": "1. **MET — Sign-test validity assumptions.** Section 3 now explicitly assumes mutual independence of the full question outcomes. Together with the stated questionwise null, this supplies both conditional independence and first-win probabilities at most one half given the entire tie pattern.\n\n2. **MET — Bonferroni/Holm lower-bound wording.** The preregistration, simulation script and pasted output now correctly place the inequality between the underlying rejection probabilities. They explicitly distinguish Monte Carlo estimates from bounds and disclaim any bound on the complete declaration procedure.\n\n3. **MET — Simulation marginal-score calibration.** The script numerically integrates the logistic-normal expectation and solves for the baseline yielding the requested marginal expected instance score. The supplied regenerated output and preregistration table agree; I have not independently executed the simulation.\n\n4. **MET — Incomplete-run verdict summaries.** `tiers`, statements and the instrument-check summary are now constructed after the completeness override. The supplied regression test checks that incomplete runs have no affirmative tier verdicts or statements, and checks that the same data produce an affirmative verdict when complete.\n\n**Suggested coverage qualification: also met.** Section 3 now distinguishes numerical t-quantile accuracy from confidence-bound coverage and explicitly says that the zero-spread convention is not a valid 95% confidence statement.\n\n### New problems\n\nI found **no new substantive problem requiring a change before the run** in the pasted r6 material.\n\nThere is a minor new diagnostic-reporting issue: the script calculates its “largest labelling error” *after* rounding each marginal score to six decimal places. Thus `0.0e+0` establishes agreement at that reporting precision, not zero numerical calibration error. This does not undermine the calibration method or the displayed power table; reporting the maximum unrounded residual would be more informative.\n\n**Scope:** I inspected the pasted material only. I have not fetched the commit, verified hashes, inspected the imported Utility v2 implementations, or executed the tests or simulation. The reported test status is therefore not independently verified here.\n\n=== REVIEW VERDICT ===\nreviewer: ChatGPT (OpenAI; exact model/version identifier not exposed in this interface)\nverdict: ACCEPT\nrequired_changes:\n- none\nsuggested_changes:\n- Calculate the maximum marginal-score calibration residual before rounding, and report it as a numerical residual or tolerance rather than an apparent exact zero.\n=== END ==="
+}
