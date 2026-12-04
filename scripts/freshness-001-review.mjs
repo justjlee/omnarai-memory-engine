@@ -8,7 +8,8 @@
 // Round r2: REQUEST-r2.md (the full review, on draft r2) to Gemini, with lower thinking and a larger cap; RECHECK-r2.md
 // (did r2 meet the required changes?) to GPT. Round r3 (draft r3): GPT re-checks its six re-check changes
 // (RECHECK-r3-gpt.md); Gemini, which accepted r2, is asked whether r3 is still acceptable (RECHECK-r3-gemini.md).
-// Round r4 (draft r4): the same pattern, with the analysis code and simulation output included at a pinned commit. Each request is sent verbatim, once; each reply is written verbatim to
+// Round r4 (draft r4): the same pattern, with the analysis code and simulation output included at a pinned commit.
+// Round r5 (draft r5): the same again. Each request is sent verbatim, once; each reply is written verbatim to
 // docs/freshness-001/reviews/<model>.<round>.{json,md}. No retry: a truncated or failed reply is recorded as such. Output caps
 // bound reasoning too for both providers (OpenAI counts reasoning in max_completion_tokens; Gemini counts thoughts in
 // maxOutputTokens), so the worst case is fixed: reserved on the shared 30-day ledger before any call.
@@ -34,6 +35,7 @@ export const ROUNDS = {
   r2: [{ ...GEM, cap: 16000, file: "REQUEST-r2.md", body: gemBody(16000, "LOW") }, { ...GPT, cap: 10000, file: "RECHECK-r2.md", body: gptBody(10000) }],
   r3: [{ ...GEM, cap: 16000, file: "RECHECK-r3-gemini.md", body: gemBody(16000, "LOW") }, { ...GPT, cap: 10000, file: "RECHECK-r3-gpt.md", body: gptBody(10000) }],
   r4: [{ ...GEM, cap: 16000, file: "RECHECK-r4-gemini.md", body: gemBody(16000, "LOW") }, { ...GPT, cap: 10000, file: "RECHECK-r4-gpt.md", body: gptBody(10000) }],
+  r5: [{ ...GEM, cap: 16000, file: "RECHECK-r5-gemini.md", body: gemBody(16000, "LOW") }, { ...GPT, cap: 10000, file: "RECHECK-r5-gpt.md", body: gptBody(10000) }],
 };
 const round = val("--round") || "r2";
 const REVIEWERS = ROUNDS[round];
