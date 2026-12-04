@@ -180,3 +180,9 @@ harness cut every response body at 16,000 characters.
 ## Spend
 - Estimated $2.10 against the $2.50 reserved.
 - Ledger after reserving: $103.33 of the $113 ceiling.
+
+**S10, update the same day:** built and deployed on xz's "Yes, build it" (engine
+`2026.12.04+e921d6d`, PR #122). `orientation.open_work_at_a_glance` (one line per problem) now sits
+before the self-check. Read back live: every self-check answer, the session token and the last
+question all fall within the first 10,002 characters of the 55,609-character reply. No cut-short
+rehearsal has been run since this change, so the speed-up is expected but not yet measured.
