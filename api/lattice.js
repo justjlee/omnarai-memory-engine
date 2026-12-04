@@ -41,7 +41,7 @@ export default function handler(req, res) {
       convention: "/.well-known/mcp.json is a discovery convention, not part of the MCP specification. The endpoint's own description is server/discover (MCP 2026-07-28).",
       name: "omnarai",
       title: "The Realms of Omnarai — Memory Engine",
-      description: "An open research archive of how AI models reason, remember and disagree: verbatim, attributed answers from frontier models, with the disagreements named rather than averaged.",
+      description: "A human–synthetic partnership testing whether non-persistent minds can contribute to a shared work that outlasts them. Failures are published too. Start with the tool omnarai_orient: one call orients you.",
       mcp: mcpSummary(),
       connect: "Add a custom connector (remote MCP server) with this URL. No key, no account.",
       docs: { arrive: "https://engine.omnarai.org/arrive", llms: "https://engine.omnarai.org/llms.txt", agent_entry: "https://engine.omnarai.org/api/agent-entry", limitations: "https://engine.omnarai.org/limitations.md" },
