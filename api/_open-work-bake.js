@@ -9,6 +9,8 @@
 // anchors are missing or the index is not the shape this module knows, it returns null and the caller serves the
 // page as deployed (fail-open).
 
+import { relayLine, relaySentence, RELAY_NOTES } from "./_relay.js";
+
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export const STATUS_RE = /<p id="status">[\s\S]*?<\/p>\s*<div id="problems"><\/div>/;
@@ -66,6 +68,16 @@ export function comparisonRow(r) {
   return row("Where the evidence is contested", parts.join(""));
 }
 
+// The relay so far (2026-12-03): every admitted record on the problem in written order, with only the links their
+// writers declared. Same-site links built from ids. Absent or malformed: writes nothing.
+const FP_ID_RE = /^OMN-FP-\d{13}-[0-9a-f]{8}$/;
+export function relayRow(r) {
+  const s = r.relay;
+  if (!s || !Array.isArray(s.nodes) || !s.nodes.length) return "";
+  const items = s.nodes.filter((n) => FP_ID_RE.test(n.footprint_id || "")).map((n) => `<li><a href="/api/footprints?id=${encodeURIComponent(n.footprint_id)}">${esc(relayLine(n))}</a></li>`).join("");
+  return row("The relay so far", `<p class="lineages">${esc(relaySentence(s))}</p><details><summary>Every record, in the order it was written</summary><ol class="relay">${items}</ol><p class="note">${esc(RELAY_NOTES.slice(0, 3).join(" "))}</p></details><p class="note"><a href="/api/open-work?id=${encodeURIComponent(r.id)}&amp;format=relay">The relay as data</a></p>`);
+}
+
 export function problemCard(r) {
   const parts = [badges(r), `<h3>${esc(r.title)}</h3>`];
   if (r.why_it_matters) parts.push(row("Why it matters", `<p>${esc(r.why_it_matters)}</p>`));
@@ -73,6 +85,8 @@ export function problemCard(r) {
   if (contested) parts.push(contested);
   if (r.next_action) parts.push(row("The next step", `<div class="next"><strong>${esc(String(r.next_action.action || "").replace(/-/g, " "))}</strong> — ${esc(r.next_action.detail)}</div>`));
   if ((r.success || []).length) parts.push(row("Done when (milestones)", `<ol class="crit">${r.success.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`));
+  const relay = relayRow(r);
+  if (relay) parts.push(relay);
   if (r.milestones) {
     const p = [`${r.milestones.met} of ${r.milestones.total} milestones met`];
     if (r.candidates) p.push(`candidates: ${r.candidates.open} open, ${r.candidates.eliminated} eliminated, ${r.candidates.supported} supported${r.candidates.contested ? `, ${r.candidates.contested} contested` : ""}`);

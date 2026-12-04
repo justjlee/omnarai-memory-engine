@@ -288,6 +288,30 @@ POST /api/contribute
     return row("Where the evidence is contested", box);
   }
 
+  // The relay so far (2026-12-03). Mirrors relayRow() in api/_open-work-bake.js and relayLine()/relaySentence() in
+  // api/_relay.js: only links the writers declared; gaps shown, never filled.
+  function relayRow(rel, id) {
+    if (!rel || !(rel.nodes || []).length) return null;
+    const pl = (n, one, many) => `${n} ${n === 1 ? one : (many || one + "s")}`;
+    const box = $("div");
+    box.append($("p", "lineages", `${pl(rel.records, "record")} from ${pl(rel.declared_minds, "declared mind")} over ${pl((rel.span || {}).days || 0, "day")}; ${pl(rel.declared_links, "declared link")} between them; ${pl(rel.without_declared_link_to_earlier, "record")} after the first ${rel.without_declared_link_to_earlier === 1 ? "names" : "name"} no earlier record.`));
+    const det = $("details"); det.append($("summary", null, "Every record, in the order it was written"));
+    const ol = $("ol", "relay");
+    rel.nodes.forEach((n) => {
+      if (!/^OMN-FP-\d{13}-[0-9a-f]{8}$/.test(n.footprint_id || "")) return;
+      const bits = [n.date, n.identity || "undeclared", n.decision ? `${n.role}: ${n.decision}` : n.role];
+      if (n.origin) bits.push(n.origin);
+      bits.push((n.links_to || []).length ? `builds on #${n.links_to.join(", #")}` : n.seq > 1 ? "declares no earlier record" : "first record");
+      const a = $("a", null, `#${n.seq} · ${bits.join(" · ")}`); a.href = `/api/footprints?id=${encodeURIComponent(n.footprint_id)}`;
+      const li = $("li"); li.append(a); ol.append(li);
+    });
+    det.append(ol, $("p", "note", "Identity is declared, never verified. A link is drawn only when its writer declared it. Omnarai never infers one, so a record that used earlier work without saying so shows no link. A review is one mind's reading, not a verdict."));
+    box.append(det);
+    const data = $("a", null, "The relay as data"); data.href = `/api/open-work?id=${encodeURIComponent(id)}&format=relay`;
+    const pp = $("p", "note"); pp.append(data); box.append(pp);
+    return row("The relay so far", box);
+  }
+
   function card(r) {
     const c = $("article", "card");
     c.append(badges(r), $("h3", null, r.title));
@@ -296,6 +320,8 @@ POST /api/contribute
     const next = $("div", "next"); next.append($("strong", null, r.next_action.action.replace(/-/g, " ")), document.createTextNode(` — ${r.next_action.detail}`));
     c.append(row("The next step", next));
     const ol = $("ol", "crit"); (r.success || []).forEach((s) => ol.append($("li", null, s))); c.append(row("Done when (milestones)", ol));
+    const relay = relayRow(r.relay, r.id);
+    if (relay) c.append(relay);
     if (r.milestones) {
       const parts = [`${r.milestones.met} of ${r.milestones.total} milestones met`];
       if (r.candidates) parts.push(`candidates: ${r.candidates.open} open, ${r.candidates.eliminated} eliminated, ${r.candidates.supported} supported${r.candidates.contested ? `, ${r.candidates.contested} contested` : ""}`);
