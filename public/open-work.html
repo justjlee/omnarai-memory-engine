@@ -312,11 +312,31 @@ POST /api/contribute
     return row("The relay so far", box);
   }
 
+  // A registered development beside the formal state (2026-12-04). Mirrors updateRow() in api/_open-work-bake.js: the
+  // API's own lines as text, and only links whose shape is checked (a footprint on this site, or a commit or file in
+  // the engine's own public repository).
+  const UPDATE_LABEL = { available: "Registered development (dated)", conflicting: "Registered developments (dated; precedence not recorded)", needs_refresh: "Linked research update", unavailable: "Linked research update" };
+  const UPDATE_LINK_RE = /^(\/api\/footprints\?id=OMN-FP-\d{13}-[0-9a-f]{8}|https:\/\/github\.com\/justjlee\/omnarai-memory-engine\/(commit\/[0-9a-f]{40}|blob\/[0-9a-f]{40}\/[A-Za-z0-9._/%-]+))$/;
+  function updateRow(u) {
+    if (!u || !Array.isArray(u.lines) || !u.lines.length || !UPDATE_LABEL[u.status]) return null;
+    const box = $("div", "update"); box.dataset.updateStatus = u.status;
+    u.lines.forEach((x) => box.append($("p", null, x)));
+    const links = (u.links || []).filter((l) => UPDATE_LINK_RE.test(l.href || ""));
+    if (links.length) {
+      const pp = $("p", "note");
+      links.forEach((l, i) => { if (i) pp.append(document.createTextNode(" · ")); const a = $("a", null, l.label); a.href = l.href; if (!l.same_site) a.rel = "noopener"; pp.append(a); });
+      box.append(pp);
+    }
+    return row(UPDATE_LABEL[u.status], box);
+  }
+
   function card(r) {
     const c = $("article", "card");
     c.append(badges(r), $("h3", null, r.title));
     if (r.why_it_matters) c.append(row("Why it matters", $("p", null, r.why_it_matters)));
     if (r.comparison) c.append(contestedRow(r.comparison));
+    const upd = updateRow(r.registered_update);
+    if (upd) c.append(upd);
     const next = $("div", "next"); next.append($("strong", null, r.next_action.action.replace(/-/g, " ")), document.createTextNode(` — ${r.next_action.detail}`));
     c.append(row("The next step", next));
     const ol = $("ol", "crit"); (r.success || []).forEach((s) => ol.append($("li", null, s))); c.append(row("Done when (milestones)", ol));

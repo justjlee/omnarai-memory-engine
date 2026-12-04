@@ -78,11 +78,25 @@ export function relayRow(r) {
   return row("The relay so far", `<p class="lineages">${esc(relaySentence(s))}</p><details><summary>Every record, in the order it was written</summary><ol class="relay">${items}</ol><p class="note">${esc(RELAY_NOTES.slice(0, 3).join(" "))}</p></details><p class="note"><a href="/api/open-work?id=${encodeURIComponent(r.id)}&amp;format=relay">The relay as data</a></p>`);
 }
 
+// A registered development beside the formal state (2026-12-04, api/_work-updates.js). The lines are the API's own
+// wording; links are same-site paths built from a footprint id, or commit/blob links into the engine's own public
+// repository whose shape is checked here. Absent or malformed: writes nothing.
+const UPDATE_LINK_RE = /^(\/api\/footprints\?id=OMN-FP-\d{13}-[0-9a-f]{8}|https:\/\/github\.com\/justjlee\/omnarai-memory-engine\/(commit\/[0-9a-f]{40}|blob\/[0-9a-f]{40}\/[A-Za-z0-9._/%-]+))$/;
+export const UPDATE_LABEL = { available: "Registered development (dated)", conflicting: "Registered developments (dated; precedence not recorded)", needs_refresh: "Linked research update", unavailable: "Linked research update" };
+export function updateRow(r) {
+  const u = r.registered_update;
+  if (!u || !Array.isArray(u.lines) || !u.lines.length || !UPDATE_LABEL[u.status]) return "";
+  const links = (u.links || []).filter((l) => UPDATE_LINK_RE.test(l.href || "")).map((l) => `<a href="${esc(l.href)}"${l.same_site ? "" : ' rel="noopener"'}>${esc(l.label)}</a>`);
+  return row(UPDATE_LABEL[u.status], `<div class="update" data-update-status="${esc(u.status)}">${u.lines.map((x) => `<p>${esc(x)}</p>`).join("")}${links.length ? `<p class="note">${links.join(" · ")}</p>` : ""}</div>`);
+}
+
 export function problemCard(r) {
   const parts = [badges(r), `<h3>${esc(r.title)}</h3>`];
   if (r.why_it_matters) parts.push(row("Why it matters", `<p>${esc(r.why_it_matters)}</p>`));
   const contested = comparisonRow(r);
   if (contested) parts.push(contested);
+  const update = updateRow(r);
+  if (update) parts.push(update);
   if (r.next_action) parts.push(row("The next step", `<div class="next"><strong>${esc(String(r.next_action.action || "").replace(/-/g, " "))}</strong> — ${esc(r.next_action.detail)}</div>`));
   if ((r.success || []).length) parts.push(row("Done when (milestones)", `<ol class="crit">${r.success.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`));
   const relay = relayRow(r);

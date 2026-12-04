@@ -11,6 +11,9 @@ import { relayPrompt, inheritedWork, PROMPT_LIMITS } from "../api/_handoff.js";
 import { runProtocolTool } from "../api/_protocol-tools.js";
 import { scaleFixture } from "./lib/open-work-scale-fixture.mjs";
 import { comparisonTextBlock, COMPARISON_LIMITS, COMPARISON_TEXT_LIMITS } from "../api/_work-compare.js";
+import { projectWorkUpdate, resolveGuidance, updateTextBlock, UPDATE_LIMITS } from "../api/_work-updates.js";
+import { WORK_UPDATE_BINDINGS } from "../api/_work-updates-data.js";
+import { WORK_UPDATE_VERIFIED } from "../api/_work-updates-verified.js";
 
 const MCP_BUDGET = 60000;
 const fails = [];
@@ -68,6 +71,26 @@ check(promptC.indexOf("WHERE THE EVIDENCE STANDS") < promptC.indexOf("THE PROBLE
 const fakeFetchC = async () => new Response(JSON.stringify({ ...brief, comparisons: [worst, worst, worst] }), { status: 200, headers: { "content-type": "application/json" } });
 const mcpC = await runProtocolTool("omnarai_open_work", { id: fx.problem.id, format: "brief" }, { fetchImpl: fakeFetchC });
 check(mcpC.text.length <= MCP_BUDGET, `the MCP text with a comparison is ${mcpC.text.length} chars (budget ${MCP_BUDGET})`);
+
+// 2026-12-04: the same again with a registered development beside it, every curated field at its limit, beside the
+// worst-case comparison (both can appear on one problem; the comparison then leads).
+const B0 = WORK_UPDATE_BINDINGS[0];
+const wb = { ...B0, id: "scale-worst", work_id: fx.problem.id, revision: packet.problem.revision, packet_sha256: packet.snapshot_sha256,
+  source_footprint: packet.sources[0].footprint_id, source_content_sha256: packet.sources[0].content_sha256, author_declared: long(120),
+  statement: long(UPDATE_LIMITS.statement), state_at_registration: long(UPDATE_LIMITS.state), operator_condition: long(UPDATE_LIMITS.operator),
+  public_action: { action: "check-registered-design", detail: long(UPDATE_LIMITS.detail) }, correction: { ...B0.correction, what: long(UPDATE_LIMITS.what) } };
+const wev = { "scale-worst": { ...WORK_UPDATE_VERIFIED[B0.id], anchor: { ...WORK_UPDATE_VERIFIED[B0.id].anchor, work_id: wb.work_id, footprint: wb.source_footprint } } };
+const upd = projectWorkUpdate(packet, { nowMs: Date.parse(B0.registered_at) + 1, bindings: [wb], verified: wev });
+check(upd?.status === "available", `the worst-case update did not project (${upd?.status})`);
+const utext = updateTextBlock(upd).join("\n");
+check(utext.length <= UPDATE_LIMITS.chars, `the worst-case update text is ${utext.length} chars (limit ${UPDATE_LIMITS.chars})`);
+check(upd.lines.length <= UPDATE_LIMITS.lines, `the worst-case update has ${upd.lines.length} lines (limit ${UPDATE_LIMITS.lines})`);
+const promptU = relayPrompt(packet, inheritedWork(packet, fx.publicFootprints), { comparisons: [worst, worst, worst], update: upd, nextAction: resolveGuidance(packet, { update: upd }).next_action });
+check(promptU.length <= PROMPT_LIMITS.PROMPT_BUDGET, `the prompt with a comparison and an update is ${promptU.length} chars (budget ${PROMPT_LIMITS.PROMPT_BUDGET})`);
+const fakeFetchU = async () => new Response(JSON.stringify({ ...brief, comparisons: [worst, worst, worst], registered_update: upd }), { status: 200, headers: { "content-type": "application/json" } });
+const mcpU = await runProtocolTool("omnarai_open_work", { id: fx.problem.id, format: "brief" }, { fetchImpl: fakeFetchU });
+check(mcpU.text.length <= MCP_BUDGET, `the MCP text with a comparison and an update is ${mcpU.text.length} chars (budget ${MCP_BUDGET})`);
+console.log(`With a worst-case registered update (${utext.length}/${UPDATE_LIMITS.chars} chars) as well: prompt ${promptU.length}/${PROMPT_LIMITS.PROMPT_BUDGET}, MCP text ${mcpU.text.length}/${MCP_BUDGET}`);
 
 console.log(`Open Work at scale (50 claims, 50 attempts, max-length fields): prompt ${prompt.length}/${PROMPT_LIMITS.PROMPT_BUDGET} chars (${promptC.length} with a worst-case comparison of ${wtext.length}), MCP text ${mcp.text.length}/${MCP_BUDGET} (${mcpC.text.length} with it), largest digest ${Math.max(...packet.claims.map((c) => c.digest.join("\n").length))}/${DIGEST_LIMITS.chars}`);
 if (fails.length) { console.error(`FAIL (${fails.length}):\n- ${fails.slice(0, 20).join("\n- ")}`); process.exit(1); }
