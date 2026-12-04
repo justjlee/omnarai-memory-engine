@@ -1566,7 +1566,11 @@ async function serveOrient(req, res) {
     packet.orientation_unavailable = `The orientation bundle needs Open Work, which could not be read just now (${o.workUnavailable}). Retry, or read GET /api/open-work.`;
   }
   res.setHeader("Cache-Control", tokenOn ? "private, no-store" : "s-maxage=60, stale-while-revalidate=300");
-  return res.status(200).json(attachEnvelope(packet, protocolEnvelope("orientation", state)));
+  // The bundle goes right after the greeting (2026-12-04): many fetch tools cut long responses short, and the
+  // bundle is what a mind needs first. Every key is kept; only the order changes.
+  const { greeting, orientation, ...rest } = packet;
+  const ordered = { greeting, ...(orientation ? { orientation } : {}), ...rest };
+  return res.status(200).json(attachEnvelope(ordered, protocolEnvelope("orientation", state)));
 }
 
 // POST /api/orient/check {session, answers} (or GET /api/orient?session=…&answers=<JSON>). Deterministic grading
