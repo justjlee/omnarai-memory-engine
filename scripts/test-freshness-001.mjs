@@ -226,6 +226,14 @@ test("an incomplete run gets no confirmatory verdict, and keeps every estimate",
   const r = core.analyse(synth(full()), { complete: false });
   assert.equal(r.statements, null);
   for (const c of r.cells) { assert.equal(c.verdict, "Not confirmatory (incomplete run)"); assert.ok(c.verdict_if_complete); assert.ok(c.score != null); }
+  // r6 (round-5 re-check found the summary was built before this gate): no summary may carry an affirmative verdict.
+  const affirmative = /^(Supported|Re-elicited answers better)$/;
+  for (const t of ["flagship", "small"]) for (const v of Object.values(r.tiers[t])) assert.equal(v, "Not confirmatory (incomplete run)");
+  assert.ok(!JSON.stringify({ tiers: r.tiers, statements: r.statements }).match(/"(Supported|Re-elicited answers better)"/));
+  assert.equal(r.instrument_check.suspect, true, "an incomplete run cannot pass the instrument check");
+  // …while the same data, complete, does carry them (so the test can fail).
+  const rc = core.analyse(synth(full()));
+  assert.ok(Object.values(rc.tiers.flagship).some((v) => affirmative.test(v)));
 });
 
 // ── identity check ──────────────────────────────────────────────────────────────

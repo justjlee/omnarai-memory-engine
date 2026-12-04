@@ -223,9 +223,9 @@ export function v2Verdict({ firstQs, secondQs, p, agreement }) {
   if (firstQs <= secondQs && firstQs + secondQs > 0) return NOT_SUPPORTED;
   return "Inconclusive";
 }
-// F:new_vs_old gets its own wording and a bounded "no meaningful advantage" verdict (required change 2). It is reported
-// whatever the replication shows (required change 3).
-// Rows are read top to bottom; the first that matches wins (r3, Gemini's suggestion). r4: only a superiority claim.
+// F:new_vs_old gets its own wording and is reported whatever the replication shows (required change 3). Its only
+// confirmatory verdict is superiority (r4 withdrew the bounded "no meaningful advantage" verdict).
+// Rows are read top to bottom; the first that matches wins (r3, Gemini's suggestion).
 export function reElicitationVerdict(c) {
   if (c.agreement == null || c.agreement < AGREEMENT_GATE) return "Indeterminate";
   if (c.p_holm < ALPHA) return "Re-elicited answers better";
@@ -281,9 +281,10 @@ export function analyse(instances, { identity = null, complete = true } = {}) {
     c.verdict_if_failed_first = asFirst[i].verdict; c.verdict_if_failed_second = asSecond[i].verdict;
     if (asFirst[i].verdict !== c.verdict || asSecond[i].verdict !== c.verdict) { c.verdict_observed = c.verdict; c.verdict = "Not confirmatory (failed instances could change it)"; }
   });
-  const tiers = Object.fromEntries(["flagship", "small"].map((t) => [t, Object.fromEntries(COMPARISONS.map((c) => [c.id, cells.find((x) => x.cell === `${c.id}|${t}`).verdict]))]));
   // Budget exhaustion (required change 7): an incomplete run gets no confirmatory verdict; everything is reported descriptively.
   if (!complete) for (const c of cells) { c.verdict_if_complete = c.verdict; c.verdict = "Not confirmatory (incomplete run)"; }
+  // r6 (round-5 re-check): every summary is built AFTER all gates (failed instances, completeness), never before.
+  const tiers = Object.fromEntries(["flagship", "small"].map((t) => [t, Object.fromEntries(COMPARISONS.map((c) => [c.id, cells.find((x) => x.cell === `${c.id}|${t}`).verdict]))]));
   const instrumentSuspect = cells.find((c) => c.cell === "F:old_vs_placebo|small").verdict !== "Supported";
   const perConsumer = [];
   for (const c of COMPARISONS) for (const m of CONSUMERS) {

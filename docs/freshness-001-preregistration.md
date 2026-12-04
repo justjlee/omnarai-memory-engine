@@ -1,6 +1,6 @@
 # Preregistration DRAFT: Archive or re-elicitation? Stored or current package? (Freshness 001)
 
-**Status: DRAFT r5, 3 December 2026. Not registered.** Revised after review round 4 (§10). The harness
+**Status: DRAFT r6, 3 December 2026. Not registered.** Revised after review round 5 (§10). The harness
 is built and tested offline on branch `freshness-001`: `scripts/freshness-001.mjs`,
 `scripts/lib/freshness-001-{core,run,similarity}.mjs`, operating characteristics `scripts/freshness-001-oc.mjs`, tests
 `scripts/test-freshness-001.mjs`. No study model has been called. The study is registered only by its own commit, pushed
@@ -138,19 +138,24 @@ These rules are inherited from v2 and reproduced here so they can be audited:
   on `overall`. An instance with two parsed judges contributes its one pair; one with three, the mean of its three.
 - **Test per cell:** a one-sided exact sign test of first questions against second questions, tied questions excluded.
 - **What the sign test tests, and when it is valid (r5).**
-  - Within a cell, write θ_q for the probability that question q's outcome is *first*, given that it is not tied.
-  - The null hypothesis is H0: θ_q ≤ ½ for every question q, against H1: the first arm tends to win untied questions.
-  - The test is exact under H0 if, given which questions are tied, the untied questions' outcomes are independent.
-    The p-value is then P(Binomial(n, ½) ≥ first questions), with n the number of untied questions. When some θ_q < ½
-    it is conservative.
-  - The design supports independence: each question's instances are separate calls, judged separately, and the
-    order is shuffled. But independence is an assumption, not something the design guarantees.
+  - Within a cell, each question q has an outcome: first, second or tied.
+  - **Null hypothesis:** H0: P(first_q) ≤ P(second_q) for every question q.
+  - **Assumption (r6):** the 24 questions' outcomes are mutually independent.
+  - Under H0 and this assumption, given which questions are tied, the untied outcomes are independent. Each is *first*
+    with probability θ_q = P(first_q) / (P(first_q) + P(second_q)) ≤ ½. So P(Binomial(n, ½) ≥ first questions) is a
+    valid p-value, with n the number of untied questions. It is exact when every θ_q = ½ and conservative otherwise.
+  - The design supports the assumption: each question's instances are separate calls, judged separately, and the
+    order is shuffled. But it is an assumption, not something the design guarantees.
   - The test is about **which arm wins a question**. It is not a test that the mean net judged-win score is positive:
     the two can differ, for example when the first arm wins many questions narrowly and loses a few widely.
 - **Instance score, or net judged-win score (new; descriptive only):** +1 if first wins, −1 if second wins, 0 if tied.
   It is averaged within each question, then across questions. Its one-sided 95% t upper bound (df = questions − 1) is
   reported for every cell, as a description, never as a test. With one question with data there is no bound; with zero
   spread the bound equals the score.
+  - **Its limits (r6).** The t quantile is computed exactly (bisection on the t distribution). But the bound has 95%
+    coverage only if the per-question scores are independent draws from a normal distribution. These scores are
+    discrete and bounded in [−1, 1], so its coverage is approximate at best.
+  - The zero-spread convention (bound = score) is a reporting rule. It is not a valid 95% confidence statement.
 - **Multiplicity:** one Holm family of **eight** exact sign tests at family α = 0.05. The replication cells are in it
   because they bear on registry claims. Every confirmatory claim this study can make is in this family. Holm needs no
   simulation, and no assumption about how the cells depend on one another. Under the conditions above it holds the
@@ -195,18 +200,20 @@ instance-level effect, (72 − 48) / 120 = 0.20.
 the log-odds). This describes power only. Error control needs no simulation (§3).
 - **What is estimated:** the probability that the cell's sign test rejects at p × 8 < 0.05 (Bonferroni).
 - **How it relates to the registered procedure:** Holm is never stricter than Bonferroni. So, under the same model,
-  each figure is a lower bound on the cell's *Holm rejection* probability.
-- **What it does not bound:** the full "Re-elicited answers better" verdict, which also needs the agreement gate, the
-  failed-instance check and a complete run.
-- **Precision:** every figure is a Monte Carlo estimate, with a 95% simulation half-width of at most ±0.007 (the
-  output prints each one).
+  the *true* Bonferroni rejection probability is a lower bound on the cell's true *Holm rejection* probability.
+- **The figures below are Monte Carlo estimates of it,** with a 95% simulation half-width of at most ±0.007 (the
+  output prints each one). An estimate is not itself a bound.
+- **What nothing here bounds:** the full "Re-elicited answers better" verdict, which also needs the agreement gate,
+  the failed-instance check and a complete run.
+- **The score labels (r6):** "true score" is the marginal expected instance score. For τ > 0 the simulation solves for
+  the baseline log-odds that give it. r2–r5 set the baseline only for τ = 0, so their τ > 0 rows were mislabelled.
 
 | true score | flagship τ = 0 | τ = 0.5 | τ = 1.0 | small τ = 0 | τ = 0.5 | τ = 1.0 |
 |---|---|---|---|---|---|---|
 | 0.00 | 0.004 | 0.003 | 0.003 | 0.003 | 0.003 | 0.003 |
-| 0.10 | 0.039 | 0.031 | 0.020 | 0.026 | 0.021 | 0.017 |
-| 0.20 | 0.200 | 0.136 | 0.067 | 0.151 | 0.113 | 0.061 |
-| 0.40 | 0.844 | 0.699 | 0.404 | 0.794 | 0.664 | 0.405 |
+| 0.10 | 0.039 | 0.034 | 0.026 | 0.026 | 0.023 | 0.023 |
+| 0.20 | 0.200 | 0.156 | 0.106 | 0.151 | 0.131 | 0.097 |
+| 0.40 | 0.844 | 0.752 | 0.593 | 0.794 | 0.723 | 0.601 |
 
 **Read this plainly:**
 - With 24 questions, F `new` vs `old` will most likely be **Inconclusive**. Only a large re-elicitation advantage is
@@ -425,7 +432,25 @@ Its suggestions are adopted too:
 - the descriptive bound now uses exact t quantiles (bisection on the t distribution), tested at df = 1, 2, 10 and 23;
 - the in-flight figure in §9 is called a scenario estimate.
 
-**Before registration:** a re-check of r5 by both reviewers.
+**Round 5 (2026-12-03, on draft r5, with the code at commit `0a00355`).** Both reviewers were asked to re-check r5
+(`RECHECK-r5-gpt.md`, `RECHECK-r5-gemini.md`).
+- **Review 2 (`gemini-4-carbon`): ACCEPT**, no required changes. It suggested removing one stale code comment, which
+  is done in r6.
+- **Review 1 (`gpt-6.1-sol`): ACCEPT WITH REQUIRED CHANGES (4).** It found change 2 met, and 1 and 3 partly met. It
+  also found **a real bug in the harness**: the per-tier verdict summary was built before the incomplete-run rule, so
+  an incomplete run could have shown "Supported" there while the cells correctly said "Not confirmatory". r6 responds:
+
+| Round-5 required change | r6 |
+|---|---|
+| Sign-test validity: assume mutually independent full question outcomes, or require first-win probability ≤ ½ given the whole tie pattern | §3: H0 P(first_q) ≤ P(second_q) for every q, with mutually independent question outcomes, from which the conditional θ_q ≤ ½ and independence follow |
+| State the lower bound between the underlying probabilities, not between a Monte Carlo estimate and Holm; fix the preregistration, script and output | §4, `freshness-001-oc.mjs`, `oc-output.txt`: reworded exactly so |
+| Correct the simulation's marginal-score calibration or relabel it; regenerate | `freshness-001-oc.mjs` solves the baseline numerically so that the marginal score equals the label (labelling error printed: 0); output and §4 table regenerated |
+| Build the summaries after the incomplete-run override; test that incomplete runs show no affirmative verdict | `analyse()` fixed; new test assertions fail on r5's code and pass on r6's |
+
+Its suggestion is adopted too: §3 now states the t bound's distributional limits, and that the zero-spread convention
+is not a confidence statement.
+
+**Before registration:** a re-check of r6 by both reviewers.
 
 ## Deviations
 
