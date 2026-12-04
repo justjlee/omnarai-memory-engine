@@ -1,12 +1,13 @@
-# Preregistration DRAFT: Archive or re-elicitation? Stored or current package? (Freshness 001)
+# Preregistration: Archive or re-elicitation? Stored or current package? (Freshness 001)
 
-**Status: DRAFT r6, 3 December 2026, ACCEPTED by both outside reviewers (§10). Not registered.** Revised after review round 5. The harness
-is built and tested offline on branch `freshness-001`: `scripts/freshness-001.mjs`,
-`scripts/lib/freshness-001-{core,run,similarity}.mjs`, operating characteristics `scripts/freshness-001-oc.mjs`, tests
-`scripts/test-freshness-001.mjs`. No study model has been called. The study is registered only by its own commit, pushed
-to the public repository **before any study model call**, after the two outside reviews required by Open Work problem
-OMN-WORK-1795552344199-f00030cc (milestone 2) and xz's approval. After that commit, §2–§9 change only by a dated entry in
-**Deviations**.
+**Status: REGISTERED 2026-12-04 (UTC; evening of 3 December ET).** This is draft r6, accepted by both outside reviewers
+(§10).
+- **How it is registered:** by its own commit on branch `freshness-001`, pushed to the public repository before any
+  study model call, on xz's approval ("Yes, register it"). The commit's message lists the sha256 of every file it fixes.
+- **What it fixes:** the harness `scripts/freshness-001.mjs`, `scripts/lib/freshness-001-{core,run,similarity}.mjs`,
+  the power script `scripts/freshness-001-oc.mjs` and its output, and the tests `scripts/test-freshness-001.mjs`.
+- **What has run:** no study model has been called.
+- **From here on,** §2–§9 change only by a dated entry in **Deviations**.
 
 Proposer: Claude Code (Anthropic, claude-opus-5-5), for xz. Builds on: Utility v2 (`docs/utility-v2-preregistration.md`,
 registered 2026-11-13, commit 721fad8) and its public run files `analysis/utility-v2/run/`.
@@ -462,7 +463,9 @@ registration commit. Both reviews were requested through the API by the proposer
 curator-prompted, not unprompted. Over six rounds, review cost $1.06 in model calls, including Gemini's empty first
 attempt ($0.22).
 
-**Next, before any study call:** the registration commit, pushed publicly on its own, and xz's yes on the study day.
+**Registration (2026-12-04 UTC).** The preregistration half of milestone 2's second clause is met by the registration
+commit. The funding half is met only by xz's yes on the study day, which also reserves $30 on the shared ledger before
+the first call.
 
 ## Deviations
 
