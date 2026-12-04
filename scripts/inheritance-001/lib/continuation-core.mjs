@@ -45,6 +45,34 @@ export const RUBRIC = Object.freeze({
 });
 const GRADE_ITEMS = Object.keys(RUBRIC.items);
 
+// Public examples (2026-12-04, engineering handoff to Yonotai, item 4; audit by OpenAI Codex). Their records, later
+// states and answer keys are public, so they can calibrate the instrument and the graders but can never estimate an
+// effect: a case that names any of these is calibration only. Refused as an evaluation case at freeze and at analysis.
+export const PUBLIC_EXAMPLES = Object.freeze([
+  Object.freeze({ example: "intervention-crux", refs: Object.freeze([
+    "OMN-WORK-1795552339180-36d5104d", // the work id
+    "42ff4757678b358a5033214badb7dbaea96102961d0b7c0cbba6e7ca69684da0", // snapshot_sha256 of the captured packet
+  ]) }),
+  Object.freeze({ example: "freshness-001", refs: Object.freeze([
+    "OMN-WORK-1795552344199-f00030cc", // the work id
+    "925953ba1342451b834e6812672fcf5921f543eb82d8b65626eb7ce0039b3eb8", // packet_sha256, revision 2
+    "OMN-FP-1796343311276-6f37cdbf", // the attempt later registered
+    "38ab89c7bd2998e94f88704031a2f24045ebb79d", // registration commit
+    "04e24f512558e3640133b15c2b60f1fc6af4ce05", // correction D1
+  ]) }),
+]);
+export function publicExamplesNamed(value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value ?? null);
+  return PUBLIC_EXAMPLES.filter((e) => e.refs.some((r) => text.includes(r))).map((e) => e.example);
+}
+// A case in the evaluation role must name no public example and must not carry a calibration-style id.
+export function assertEvaluationIsHeldOut(c) {
+  if (c?.role !== "evaluation") return;
+  const named = publicExamplesNamed(c);
+  if (named.length) throw new ContinuationError("PUBLIC_EXAMPLE_AS_EVALUATION", `${c.case_id}: names ${named.join(", ")}; public examples are calibration only`);
+  if (/^calibration-/.test(String(c.case_id))) throw new ContinuationError("PUBLIC_EXAMPLE_AS_EVALUATION", `${c.case_id}: a calibration case id in the evaluation role`);
+}
+
 export class ContinuationError extends Error {
   constructor(code, detail) { super(`${code}${detail ? ` ${detail}` : ""}`); this.code = code; }
 }
@@ -239,6 +267,7 @@ function ruleComparison(rules, outcomes, targets) {
  * grades: [validated grade]; responseOf: Map(assignment_id → response_id).
  */
 export function analyzeContinuation({ cases, assignments, locks, grades = [], responseOf = new Map(), recipients, replicates, labels = [] }) {
+  for (const c of cases) assertEvaluationIsHeldOut(c);
   checkRoster(assignments, { caseIds: cases.map((c) => c.case_id), recipients, replicates });
   for (const c of cases) {
     if (!CASE_ROLES.includes(c.role)) throw new ContinuationError("BAD_CASE_ROLE", c.case_id);

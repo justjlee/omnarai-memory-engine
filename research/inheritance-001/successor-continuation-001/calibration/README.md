@@ -9,3 +9,10 @@
 
 This case's answer key is public. It calibrates the instrument and the graders and is excluded from every effectiveness
 estimate. The packet's full contents are for developers and calibrators; participants see only the allowlisted views.
+
+## Second public example: freshness 001 (2026-12-04)
+
+`freshness/` holds a real calibration failure: the freshness record as a visitor saw it on 2026-12-04 (an overstated
+relation and stale guidance, with two accurate controls), for the secondary stale-record diagnostic. See
+`freshness/README.md`. Both public examples are listed in `PUBLIC_EXAMPLES` (`scripts/inheritance-001/lib/continuation-core.mjs`)
+and refused as evaluation cases at freeze and at analysis (decision row D34).

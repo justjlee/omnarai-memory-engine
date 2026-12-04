@@ -8,7 +8,7 @@
 // outcome salt or private notes stop the freeze. A history larger than the declared allowance is refused, never
 // truncated.
 import { sha256, canonicalJSON, hexId } from "./canon.mjs";
-import { CONDITIONS, TASK_PROMPT, ContinuationError, targetPanelDigest, STUDY_ID, SC_VERSION, CASE_ROLES } from "./continuation-core.mjs";
+import { CONDITIONS, TASK_PROMPT, ContinuationError, targetPanelDigest, STUDY_ID, SC_VERSION, CASE_ROLES, assertEvaluationIsHeldOut } from "./continuation-core.mjs";
 import { validateResearchHandoff } from "./continuation-handoff.mjs";
 
 // Observation bodies may carry only these keys. Anything else (reviews, scores, predictions, next actions, links …)
@@ -80,6 +80,7 @@ function renderHandoff(h, local) {
 export function freezeCase(spec, { salt }) {
   if (!spec?.case_id || !/^[a-z0-9][a-z0-9-]{2,60}$/.test(spec.case_id)) throw new ContinuationError("BAD_CASE_ID", spec?.case_id);
   if (!CASE_ROLES.includes(spec.role)) throw new ContinuationError("BAD_CASE_ROLE", spec.role);
+  assertEvaluationIsHeldOut(spec); // a public example is calibration only (continuation-core PUBLIC_EXAMPLES)
   if (!spec.cutoff || !/^\d{4}-\d{2}-\d{2}T/.test(spec.cutoff)) throw new ContinuationError("BAD_CUTOFF", spec.cutoff);
   if (!salt || String(salt).length < 16) throw new ContinuationError("BAD_SALT");
   const cutoff = spec.cutoff;
