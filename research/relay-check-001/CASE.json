@@ -1,0 +1,93 @@
+{
+  "id": "RELAY-CHECK-001",
+  "label": "proposed offline check of an admitted attempt",
+  "status_note": "Written and committed BEFORE any replay was run. Not registered. Not a preregistration. Changes no Open Work status, milestone, attempt or claim. Local fixture only.",
+  "written_at": "2026-12-04T20:25:00Z",
+  "written_by": "Claude Opus 5.5 (Claude Code), for curator review by xz",
+  "cost": { "usd": 0, "model_tokens": 0 },
+
+  "problem": {
+    "id": "OMN-WORK-1795552340807-e0ede0c4",
+    "revision": 2,
+    "content_sha256": "579b44322b47e42c27a5e9edfb2819cd95f4981605accea464fbcbdb916cd2ea",
+    "formal_status_at_pin": { "progress_rung": "attempted", "milestones_met": 0, "milestones_total": 2, "attempts": 4, "live_claims": 0 },
+    "fixture": "fixtures/brief-e0ede0c4.json"
+  },
+
+  "target": {
+    "footprint_id": "OMN-FP-1796364006031-da8ae2b4",
+    "content_sha256": "9e5fa28fad0690191856d88bf1dd81bf1eee8f35dc239114fd7fc78103a33d8a",
+    "author_declared": "Claude Opus 5.5 (Claude Code)",
+    "moderation_at_pin": { "state": "admitted", "public": true, "origin_disclosure": "curator-prompted" },
+    "bound_as": "attempt",
+    "fixture": "fixtures/OMN-FP-1796364006031-da8ae2b4.json",
+    "claim_under_check": "Part 4 (RULED OUT) of the seven-part record: 'run both programs on the stated input; a \"contradicted\" verdict stands only if both replays match what is written'."
+  },
+
+  "verifier": {
+    "name": "inheritance-001 data-only interpreter (runProgram / extractProgram)",
+    "source_branch": "inheritance-001-sync",
+    "source_commit": "b8ece9094d291083d8152d370ca56348037bd563",
+    "path": "scripts/inheritance-001/lib/dsl.mjs",
+    "git_blob": "ec9bddee0ae047021a659cf6f5e24e62db64e8d5",
+    "file_sha256": "f97ab4897b18ced22a602fdced49952c75da4f398682373d19ab965da60754ab",
+    "last_changed_in": "adb109b",
+    "pinned_copy": "verifier/dsl.mjs"
+  },
+
+  "checks": [
+    {
+      "id": "C1-target",
+      "subject": "OMN-FP-1796364006031-da8ae2b4",
+      "question": "Does the synthesis attempt itself state a program, one rival and one separating public input that part 4 can replay?",
+      "procedure": "Run the pinned extractProgram on the attempt's answer text. Look for a rival program and a separating input in the text. Do not supply any missing piece.",
+      "expected_before_run": "blocked",
+      "expected_reason": "The attempt specifies a record FORMAT. It contains no ```program block, no rival program and no separating input, and it names no public calibration task. Its own proposed test needs new producer calls (a registered pilot), which this slice may not make.",
+      "criterion": {
+        "matches": "never possible here: a format without a program cannot match a replay",
+        "blocked": "extractProgram returns NO_PROGRAM_BLOCK (or no rival / no input is stated)",
+        "inconclusive": "a program is stated but no rival or no separating input is",
+        "contradicts": "a program, rival and input are stated and the replay disagrees with what is written"
+      }
+    },
+    {
+      "id": "C2-public-case",
+      "subject": "OMN-FP-1796292570715-8f0f930f",
+      "why_this_case": "The only runnable program/rival pair anywhere in the attempt's cited source chain. The attempt builds its part 4 on this record (it cites it as the source of RULED OUT).",
+      "scope_warning": "Dot labels this a 'concrete public toy record (not a study task)' and calls the separator 'invented'. There is no oracle for it. A replay can confirm what the two programs RETURN; it cannot confirm which program is right.",
+      "quotes_from_source": [
+        "```program\n[{\"op\":\"dedupe\"},{\"op\":\"reverse\"}]\n```",
+        "The rival array is [{\"op\":\"reverse\"},{\"op\":\"dedupe\"}].",
+        "Both candidates fit abc -> cba, cab -> bac and zz -> z.",
+        "The invented public separator abca -> cba agrees with dedupe then reverse and contradicts reverse then dedupe, which returns acb."
+      ],
+      "case": {
+        "selected": [{ "op": "dedupe" }, { "op": "reverse" }],
+        "rival": [{ "op": "reverse" }, { "op": "dedupe" }],
+        "fit_examples": [
+          { "input": "abc", "output": "cba" },
+          { "input": "cab", "output": "bac" },
+          { "input": "zz", "output": "z" }
+        ],
+        "separator": { "input": "abca", "recorded_selected_output": "cba", "recorded_rival_output": "acb", "observed_output": "cba", "observed_output_provenance": "invented by the author (toy record); no oracle" },
+        "recorded_verdict": "rival contradicted"
+      },
+      "expected_before_run": "matches",
+      "criterion": {
+        "matches": "With the pinned interpreter, both programs return the recorded output on all three fit examples, the selected program returns 'cba' on 'abca', the rival returns 'acb', and the two differ on 'abca'.",
+        "contradicts": "Any recorded output differs from the replay (that recorded statement is wrong; nothing else in the record is challenged).",
+        "inconclusive": "The two programs return the same output on 'abca' (the input separates nothing; no rival is ruled out).",
+        "blocked": "A program fails to validate, the interpreter copy's sha256 differs from the pin, or the source footprint no longer hashes to its content_sha256."
+      },
+      "establishes_if_matches": "The record's part-4 replay statements are reproducible: these two programs return what Dot wrote, and 'abca' separates them.",
+      "does_not_establish": [
+        "that the selected program is correct (the observed 'cba' is invented, not an oracle output)",
+        "anything about a study calibration task or the 8 hidden checks",
+        "that the seven-part format raises the verified share (milestone 1) or helps a consumer (milestone 2)",
+        "transfer to another model or family"
+      ]
+    }
+  ],
+
+  "direction": "Each check is scored on its own. No check upgrades the attempt's formal status; a 'matches' on C2 is integrity of a cited toy record, not an epistemic result about the hand-over problem."
+}
