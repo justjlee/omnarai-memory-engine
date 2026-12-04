@@ -1,0 +1,17 @@
+# Freshness 001: sha256 of every file fixed by the registration commit 38ab89c7bd2998e94f88704031a2f24045ebb79d
+#
+# Computed from the files exactly as they are at that commit (git show 38ab89c:<path> | shasum -a 256).
+# The registration commit's message was meant to carry this list; a shell word-splitting error left it empty.
+# Registration preamble and Deviations, 2026-12-04.
+
+6ecc5a01a0191d90ba90036943189b0ea7f1a101635869f42202c1f4063f5f5b  docs/freshness-001-preregistration.md
+c45f4b45f42716e1bd7a86f20b23dd647e8b307a46c156cb7f84157355d6db61  scripts/freshness-001.mjs
+c87251b922a18f97d68d7a971e7dc4ddee8a1d2b4ca1a2a5f3acd8dc8f9af0a7  scripts/lib/freshness-001-core.mjs
+8b9bcd38c2198ec1b10d3460de33120e36c03824dcba3bca9d71545ba34cb387  scripts/lib/freshness-001-run.mjs
+cc3e7e64f71cb6679d228c7864af77446624c6d2c0953b133c739c4ede1b8e11  scripts/lib/freshness-001-similarity.mjs
+d4ee140effdcc3d35695d22fc2822e6573c4e15afd647f8817616e1d0980f5a4  scripts/freshness-001-oc.mjs
+c502c7e8d7e40f30660b64ab5dba51f53a303a11585a5c8626a3b9991fb539f9  docs/freshness-001/oc-output.txt
+357d27547f818fd1d57a1e0d9304206f56de8a27f38a8c6d459b59b49ca46306  scripts/test-freshness-001.mjs
+bca4db1aa761c6e050034175d8fe18ae1716b50d03323879a5019c61cdad0557  docs/freshness-001/old-answers.json
+0827d1a4c86924ce42ec4167a26c7320169c34a4b5e0e5bc9906f19864f0d210  scripts/lib/utility-v2-core.mjs
+249ac2ea178a8f88406a18c020ee310cedad13e2d0fcb6e61ad3e08631634bcc  scripts/lib/utility-v2-run.mjs

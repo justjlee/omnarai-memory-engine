@@ -469,4 +469,8 @@ the first call.
 
 ## Deviations
 
-(none: draft)
+**D1 · 2026-12-04 · The hash list is in a file, not in the registration commit's message.** The registration commit
+(38ab89c) was meant to list the sha256 of every file it fixes, but a shell word-splitting error left that list empty.
+- The list is now in `docs/freshness-001/REGISTRATION-HASHES.txt`, computed from the files exactly as they are at
+  38ab89c, which are unchanged.
+- Nothing in §2–§9 changes. No study model had been called when this was found.
