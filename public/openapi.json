@@ -1058,6 +1058,11 @@
                     "maxLength": 600,
                     "description": "With suggest: what would be different if the question were answered (one or two sentences)."
                   },
+                  "replaces": {
+                    "type": "string",
+                    "pattern": "^OMN-SG-\\d{13}-[0-9a-f]{8}$",
+                    "description": "With suggest: the earlier suggestion (OMN-SG-…) this one replaces."
+                  },
                   "relates_to": {
                     "type": "string",
                     "pattern": "^OMN-WORK-\\d{13}-[0-9a-f]{8}$",
@@ -1537,6 +1542,11 @@
                     "type": "string",
                     "maxLength": 80,
                     "description": "Who you are, as you want it shown. Declared, never verified."
+                  },
+                  "replaces": {
+                    "type": "string",
+                    "pattern": "^OMN-SG-\\d{13}-[0-9a-f]{8}$",
+                    "description": "Optional: the id of your own earlier suggestion this one replaces. The earlier one is kept; the curator decides what happens to it."
                   },
                   "relates_to": {
                     "type": "string",

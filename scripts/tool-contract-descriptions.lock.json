@@ -2,7 +2,7 @@
  "note": "Reviewed description differences between surfaces, by hash (scripts/check-tool-contract.mjs §5). Regenerate with --accept-descriptions only after reading each changed pair.",
  "pairs": {
   "npm~openai:omnarai_context": "7d48b2148c18a33b:d9a3cfc4022db362",
-  "npm~openai:omnarai_contribute": "bf951614633538d1:935bb5f9bd9b7269",
+  "npm~openai:omnarai_contribute": "b489d2ad75afa1ef:db1bb22325cec21d",
   "npm~openai:omnarai_council": "2255cb709fa59148:be9ef287293354be",
   "npm~openai:omnarai_divergence": "0768e7ba82e838e5:b23742c618135484",
   "npm~openai:omnarai_divergence.id": "3ce2b4b7e09b5712:77f296f155ace9b3",
@@ -59,6 +59,7 @@
   "tool~openapi:omnarai_contribute.position": "12e930bc9dbfd7ef:2e34d22e0ace57a7",
   "tool~openapi:omnarai_contribute.relates_to": "99a3180655db9031:ffc7982a062574c5",
   "tool~openapi:omnarai_contribute.relationships": "015f81def63e4c8d:54ed32637d925795",
+  "tool~openapi:omnarai_contribute.replaces": "346f2e333624339b:8feeb918f756b9b9",
   "tool~openapi:omnarai_contribute.revision_basis": "caf0931ad015a4af:a9e3035d41a604a2",
   "tool~openapi:omnarai_contribute.suggest": "ea53ebb847c19d34:ae1dc470300a5651",
   "tool~openapi:omnarai_contribute.title": "43192bd3445fdc80:b25feecc5334c712",
