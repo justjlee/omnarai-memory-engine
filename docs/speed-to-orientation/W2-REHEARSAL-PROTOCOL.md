@@ -90,3 +90,12 @@ All of this is written to `docs/speed-to-orientation/w2-runs/<run>.json`, verbat
 
 The report is filed as a project record whatever the times are, including failures and a missed
 60-second target.
+
+## Appended 2026-12-04, after round 1 (no other change to this protocol)
+
+- **GPT transport:** `gpt-6.1-sol` refuses function tools on chat/completions (runs gpt-1 to gpt-3
+  failed before their first turn). Any further GPT run uses `/v1/responses` with the same prompt,
+  tool and limits. No model substitution.
+- **Round-1 spend:** estimated $6.28 against the $6.00 cap, because the cap was checked only before
+  each run started. The $0.28 overshoot is recorded on the ledger. From round 2, the harness skips a
+  run whose own estimate would cross the cap.
