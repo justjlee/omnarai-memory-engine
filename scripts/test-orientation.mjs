@@ -131,5 +131,5 @@ test("flags and secrets: off unless set; the secret derives from storage when no
   assert.equal(checkLive({ OMNARAI_ORIENT_CHECK: "1" }), true);
   assert.equal(stopwatchSecret({}), null);
   assert.equal(stopwatchSecret({ BLOB_READ_WRITE_TOKEN: "x" }).length, 64);
-  assert.match(QUESTION_SET_VERSION, /^draft-/);
+  assert.equal(QUESTION_SET_VERSION, "approved-2026-12-04");
 });

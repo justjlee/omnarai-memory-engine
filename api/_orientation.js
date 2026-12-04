@@ -18,9 +18,10 @@ import { createHmac, createHash, randomBytes, timingSafeEqual } from "node:crypt
 export const ORIENTATION_SCHEMA = "orientation-bundle/0.1";
 export const CHECK_SCHEMA = "orientation-check/0.1";
 export const STOPWATCH_SCHEMA = "orientation-stopwatch/0.1";
-// ◆ The question set below is a DRAFT until the curator approves it. Approving it means: set this version to
-// the approved date, and set OMNARAI_ORIENT_CHECK=1 on the deployment.
-export const QUESTION_SET_VERSION = "draft-2026-12-04";
+// ◆ The question set below was APPROVED AS DRAFTED by the curator (xz) on 2026-12-04. Any change to a question,
+// its answer, or the tiers is a new version and needs the curator's approval again. It goes live only when
+// OMNARAI_ORIENT_CHECK=1 is set on a deployment.
+export const QUESTION_SET_VERSION = "approved-2026-12-04";
 export const ORIGINS = ["curator-prompted", "invited", "unprompted", "automated-test", "experiment"];
 export const STOPWATCH_PREFIX = "orientation/passes/";
 

@@ -135,7 +135,7 @@ test("[O3] the MCP path: omnarai_orient carries the bundle and grades answers se
   const fetchImpl = async (url) => { const u = new URL(url); const r = await call(`${u.pathname}${u.search}`); return { ok: r.status < 400, status: r.status, headers: { get: () => "application/json" }, json: async () => r.body }; };
   const first = await runProtocolTool("omnarai_orient", { identity: "Gemini" }, { fetchImpl });
   assert.match(first.text, /Orientation: everything in this one call/);
-  assert.match(first.text, /Self-check \(draft-/);
+  assert.match(first.text, /Self-check \(approved-2026-12-04\)/);
   const o = first.structured;
   const g = await runProtocolTool("omnarai_orient", { session: o.orientation.self_check.session, answers: answersFrom(o) }, { fetchImpl });
   assert.match(g.text, /6 of 6 \(working tier\)/, g.text);
