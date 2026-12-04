@@ -13,7 +13,9 @@ if (envFile) for (const line of readFileSync(envFile, "utf8").split("\n")) { con
 
 const BASE = "https://engine.omnarai.org";
 const UA = "Omnarai-Rehearsal/1.0 (automated-test; W2)";
-const MAX_TURNS = 16, MAX_MS = 6 * 60_000, MAX_BODY = 200_000;
+const MAX_TURNS = 16, MAX_MS = 6 * 60_000;
+// Round 3 (protocol appendix): --max-body 16000 simulates fetch tools that cut long pages short.
+const MAX_BODY = Number(arg("max-body", "200000"));
 const PRICE_IN = 15 / 1e6, PRICE_OUT = 60 / 1e6; // deliberately high (protocol §6)
 const OUT_DIR = "docs/speed-to-orientation/w2-runs";
 const PROXIES = {
