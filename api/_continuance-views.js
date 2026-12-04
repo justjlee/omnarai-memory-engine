@@ -10,13 +10,14 @@
 // (ENVELOPE_NOT_COVERED says so); each Open Work response carries its own trust boundary and epistemic labels.
 import { loadPublicWork, pendingTowardWork, loadResultsBundle, loadComparisonBundles } from "./_work-store.js";
 import { deriveComparisons, compactComparison } from "./_work-compare.js";
-import { deriveWorkPacket, successorBrief, WORK_PROBLEM_ID_RE, RECEIPT_ID_RE, OPEN_WORK_CONTRACT, openWorkRow, citedClaims, howToContribute, lineagesOf, firstNextAction, isStalled, EPISTEMIC_LABELS } from "./_work.js";
+import { deriveWorkPacket, successorBrief, WORK_PROBLEM_ID_RE, RECEIPT_ID_RE, OPEN_WORK_CONTRACT, openWorkRow, citedClaims, howToContribute, lineagesOf, isStalled, EPISTEMIC_LABELS } from "./_work.js";
 import { footprintSignals, claimSignals, workSignals, buildSignals, pageSignals, CursorError, NOT_COVERED, KINDS, MAX_LIMIT, DEFAULT_LIMIT } from "./_signals.js";
 import { loadFootprintIndex, hydrate, getDefaultStore } from "./_footprints.js";
 import { loadClaimsRegistry } from "./_protocol.js";
 import { POLICY_CARD } from "./_contract.js";
 import { relayPrompt, inheritedWork } from "./_handoff.js";
 import { relayView, relaySummary, relayFigures } from "./_relay.js";
+import { projectWorkUpdate, resolveGuidance, compactUpdate } from "./_work-updates.js";
 
 export const previewOn = (flag) => (globalThis.process?.env?.[flag] || "").trim() === "1";
 
@@ -98,8 +99,13 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
   const wanted = comparisonsOn ? (pub.comparisons || []).filter((c) => !id || c.problem_id === id) : [];
   if (wanted.length) { try { bundles = await loadComparisonBundles(pub, wanted); } catch { unavailable.push("comparisons"); } }
   const comparisonsFor = (packet) => (comparisonsOn ? deriveComparisons({ packet, records: (pub.comparisons || []).filter((c) => c.problem_id === packet.problem.id), bundles, publicFootprints: pub.publicFootprints }) : { items: [], total: 0, refused: [] });
-  // The first next action: a comparison's design step when one is scored and the claim is live, else the packet's own.
-  const nextFor = (packet, cmp) => cmp.items[0]?.next || firstNextAction(packet);
+  // The registered development beside the packet (2026-12-04, api/_work-updates.js): curated, pinned to this packet's
+  // hash, verified at build time. Never inside the packet or its hash. Rollback switch: OMNARAI_OPEN_WORK_UPDATES=0.
+  const updatesOn = (globalThis.process?.env?.OMNARAI_OPEN_WORK_UPDATES || "").trim() !== "0";
+  const updateFor = (packet) => (updatesOn ? projectWorkUpdate(packet, { nowMs }) : null);
+  // The ONE displayed next step, for every surface: a comparison's design step when one is scored and the claim is
+  // live, else an available registered development's free check, else the packet's own. next_action_from names it.
+  const guidanceFor = (packet, cmp, update) => resolveGuidance(packet, { comparisons: cmp.items, update });
   cache(res);
   const common = { contract: OPEN_WORK_CONTRACT, trust_boundary: POLICY_CARD.trust_boundary, rules: RULES, ...(unavailable.length ? { unavailable } : {}) };
 
@@ -108,8 +114,13 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
     if (!problem) return notFound();
     const packet = packetFor(problem);
     const cmp = comparisonsFor(packet);
+    const update = updateFor(packet);
+    const guide = guidanceFor(packet, cmp, update);
     const beside = {
-      next_action: nextFor(packet, cmp),
+      next_action: guide.next_action,
+      next_action_from: guide.next_action_from,
+      // Additive: present only when a binding names this problem (and its source is public). Absent otherwise.
+      ...(update ? { registered_update: update } : {}),
       // Every current comparison, lead first (api/_work-compare.js documents the order). Empty when there is none.
       comparisons: cmp.items,
       stalled: isStalled(packet, nowMs),
@@ -121,7 +132,7 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
     // The relay prompt: plain text any assistant can work from, with no tools (api/_handoff.js).
     if (format === "prompt") {
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
-      return res.status(200).send(relayPrompt(packet, inheritedWork(packet, pub.publicFootprints), { comparisons: cmp.items }));
+      return res.status(200).send(relayPrompt(packet, inheritedWork(packet, pub.publicFootprints), { comparisons: cmp.items, update, nextAction: guide.next_action }));
     }
     if (format === "relay") return res.status(200).json({ ...relayView(packet, pub.publicFootprints), how_to_contribute: howToContribute(id), ...common });
     if (format === "brief") return res.status(200).json({ ...successorBrief(packet, { trustBoundary: POLICY_CARD.trust_boundary }), ...beside, ...common });
@@ -133,9 +144,11 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
     const base = openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs });
     // The relay so far (2026-12-03): additive, only when the problem has an admitted record.
     const relay = relaySummary(relayView(p, pub.publicFootprints));
-    const row = relay ? { ...base, relay } : base;
+    const update = updateFor(p);
+    const guide = guidanceFor(p, cmp, update);
+    const row = { ...base, ...(relay ? { relay } : {}), next_action: guide.next_action, next_action_from: guide.next_action_from, ...(update ? { registered_update: compactUpdate(update) } : {}) };
     // The index carries a compact statement and one deep link, only when a comparison exists (older rows are unchanged).
-    return cmp.items.length ? { ...row, next_action: nextFor(p, cmp), comparison: compactComparison(cmp.items[0], cmp.total) } : row;
+    return cmp.items.length ? { ...row, comparison: compactComparison(cmp.items[0], cmp.total) } : row;
   });
   const counts = {
     problems: rows.length,

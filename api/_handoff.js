@@ -16,6 +16,7 @@
 import { blockTemplate, BLOCK_START, BLOCK_END } from "./_contribute-block.js";
 import { PUBLIC_ORIGIN as ORIGIN, DIGEST_LIMITS } from "./_work.js";
 import { comparisonTextBlock } from "./_work-compare.js";
+import { updateTextBlock } from "./_work-updates.js";
 
 // Scale bounds (2026-11-25). With dozens of contributions the prompt must stay pasteable and the problem must not
 // be buried, so it carries: the tried list (at most TRIED_SHOWN lines), a digest for at most DIGESTS_SHOWN pieces
@@ -38,7 +39,13 @@ const bullet = (xs) => (xs || []).filter(Boolean).map((x) => `- ${x}`).join("\n"
  * decisions that separate them, each review's scope and the next step come FIRST, ahead of the background they would
  * otherwise be buried under. Only the lead is written out; the rest are counted and linked.
  */
-export function relayPrompt(packet, inherited = [], { comparisons = [] } = {}) {
+/*
+ * update (2026-12-04): api/_work-updates.js projectWorkUpdate(...) or null. When a registered development is available,
+ * its dated block comes before the problem and its free check is offered first under WHAT TO DO; the operator's run
+ * decision is stated as the operator's. Withheld or unverifiable updates add one line saying so. nextAction: the
+ * resolved next step (resolveGuidance), so the prompt and every other surface name the same one.
+ */
+export function relayPrompt(packet, inherited = [], { comparisons = [], update = null, nextAction = null } = {}) {
   const p = packet.problem;
   const lines = [];
   lines.push(
@@ -58,6 +65,11 @@ export function relayPrompt(packet, inherited = [], { comparisons = [] } = {}) {
       "",
       ...block,
     );
+  }
+  const ublock = updateTextBlock(update);
+  if (ublock.length) {
+    fullTextRoom -= ublock.join("\n").length;
+    lines.push("", ...ublock);
   }
   lines.push(
     "",
@@ -96,9 +108,11 @@ export function relayPrompt(packet, inherited = [], { comparisons = [] } = {}) {
   });
   if (inherited.length > L.DIGESTS_SHOWN) lines.push("", `${inherited.length - L.DIGESTS_SHOWN} more piece(s) of work are in the tried list above; each one's summary and links are at ${ORIGIN}/api/open-work?id=${p.id}`);
 
+  const freeCheck = update?.status === "available" && nextAction?.from_update ? [`The most useful free step right now: ${nextAction.detail}`, ""] : [];
   lines.push(
     "",
     "WHAT TO DO",
+    ...freeCheck,
     "Do one useful thing for this problem: an attempt, an extension of earlier work, a test of a claim, or an objection. Give conclusions, evidence and steps someone else could check. If you build on earlier work above, say which (by its OMN-FP id). Don't include a private reasoning trace. Keep the contribution under 8,000 characters.",
     "",
     "Then end your reply with this block, filled in, exactly in this form. The person you're working with will copy your reply into https://engine.omnarai.org/contribute, and the page reads the block:",

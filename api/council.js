@@ -24,6 +24,7 @@ import { previewOn, serveOpenWork, serveChanges, OPEN_WORK_NOT_OPEN } from "./_c
 import { loadPublicWork, pendingTowardWork, bindFootprint, WorkBindError, WorkValidationError } from "./_work-store.js";
 import { deriveWorkPacket, openWorkRow, pickBaton, howToContribute, bindingsOf, WORK_PROBLEM_ID_RE } from "./_work.js";
 import { sinceYouWereHere } from "./_relay.js";
+import { projectWorkUpdate, resolveGuidance, compactUpdate } from "./_work-updates.js";
 import { cruxPrecheck } from "./_crux-precheck.js";
 import { registeredQuestions, loadRegistry } from "./_registered.js";
 import {
@@ -1412,9 +1413,17 @@ async function openWorkBaton({ identity = "", publicFootprints = null, nowMs = D
   if (!pub.problems.length) return null;
   let awaiting = new Map();
   try { awaiting = await pendingTowardWork(); } catch { /* additive: counts are left out, never guessed */ }
+  // The displayed next step comes from the same resolver as /api/open-work (api/_work-updates.js): an available
+  // registered development's free check before the packet's own action. Comparisons are not read here (their bundles
+  // are loaded only by the Open Work route), as before.
+  const updatesOn = (globalThis.process?.env?.OMNARAI_OPEN_WORK_UPDATES || "").trim() !== "0";
   const rows = pub.problems
     .map((problem) => deriveWorkPacket({ problem, events: pub.events.filter((e) => e.problem_id === problem.id), publicFootprints: fps, verifiers: pub.verifiers, results: pub.results }))
-    .map((p) => openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs }));
+    .map((p) => {
+      const update = updatesOn ? projectWorkUpdate(p, { nowMs }) : null;
+      const guide = resolveGuidance(p, { update });
+      return { ...openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs }), next_action: guide.next_action, next_action_from: guide.next_action_from, ...(update ? { registered_update: compactUpdate(update) } : {}) };
+    });
   const lineageId = identity ? resolveLineage(identity).lineage_id : null;
   const pick = pickBaton(rows, { lineageId, nowMs });
   if (!pick) return null;
@@ -1422,7 +1431,9 @@ async function openWorkBaton({ identity = "", publicFootprints = null, nowMs = D
   return {
     what_this_is: "One unfinished problem, left for whoever arrives next. Read the brief, do the next action, and leave your work for the mind after you. Continuity is a relay, not a room.",
     id: pick.id, title: pick.title, why_it_matters: pick.why_it_matters, why_this_one: pick.why_this_one,
-    next_action: pick.next_action, success: pick.success,
+    next_action: pick.next_action, next_action_from: pick.next_action_from,
+    ...(pick.registered_update?.status === "available" ? { registered_update: { status: pick.registered_update.status, lines: pick.registered_update.lines.filter((x, i) => i === 0 || x.startsWith("Run decision:")), links: pick.registered_update.links, full: pick.brief } } : {}),
+    success: pick.success,
     progress_rung: pick.progress_rung, live_claims: pick.live_claims, refuted_claims: pick.refuted_claims,
     milestones: pick.milestones, candidates: pick.candidates, checked_by: pick.checked_by,
     lineages: { present: pick.lineages.present, not_yet: pick.lineages.not_yet },
