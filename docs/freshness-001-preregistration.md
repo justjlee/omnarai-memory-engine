@@ -456,8 +456,9 @@ is not a confidence statement.
     apparent exact zero. That is done after acceptance, and it changes only that printed diagnostic.
 - **Review 2 (`gemini-4-carbon`): ACCEPT.** No required or suggested changes.
 
-**Milestone 2 of the Open Work problem is met:** two reviewers from families other than the proposer's accept the
-design (draft r6). Both reviews were requested through the API by the proposer's setup at xz's direction, so they are
+**The review half of milestone 2 is met:** two reviewers from families other than the proposer's accept the design
+(draft r6). The milestone's other half, "the curator funds and preregisters it", is met only by xz's approval and the
+registration commit. Both reviews were requested through the API by the proposer's setup at xz's direction, so they are
 curator-prompted, not unprompted. Over six rounds, review cost $1.06 in model calls, including Gemini's empty first
 attempt ($0.22).
 
