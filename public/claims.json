@@ -1,4 +1,34 @@
 {
+  "_summary": {
+    "what": "Every claim in this registry, one line each (18: 8 refuted, 1 confirmed, 3 under_test, 6 open), generated from the full records below by scripts/build-claims-summary.mjs. Each line is the claim's id, status, evidence level, the date it closed if it did, and its own wording, clipped. The full record (scope, falsification conditions, objections, history) follows under \"claims\"; anchor /claims.json#<claim_id>.",
+    "as_of": "2026-11-24",
+    "by_status": {
+      "refuted": 8,
+      "open": 6,
+      "under_test": 3,
+      "confirmed": 1
+    },
+    "claims": [
+      "cross-model-divergence-is-prevalent · refuted (evidence: refuted, closed 2026-07-26) · On today's frontier model versions, asking five models the same open question reliably surfaces robust, structural cross-model divergence — disagreement larger than each model's own re-roll variance…",
+      "divergence-adds-unique-info · open (evidence: anecdotal) · Verbatim cross-model divergence records contain decision-relevant information that no single model can regenerate alone.",
+      "divergence-improves-reasoning · refuted (evidence: refuted, closed 2026-11-24) · Consulting the Divergence Atlas measurably sharpens SOME consumer models' answers relative to placebo self-reflection — an architecture-dependent effect, not a universal one.",
+      "register-proximity-explains-the-gradient · refuted (evidence: refuted, closed 2026-08-07) · The architecture-differential gradient — Atlas exposure improving GPT-4o and Gemini while degrading Claude — is produced by register-proximity CAPTURE: because the corpus is close to Claude's own del…",
+      "divergence-improves-pluralism · open (evidence: untested) · Exposure to preserved disagreement makes a consumer model represent more distinct positions (rather than collapsing to consensus) on contested questions.",
+      "corpus-supports-continuity · open (evidence: untested) · An attributed corpus lets a discontinuous model instance re-orient to its lineage's prior positions faster and more accurately than arriving cold.",
+      "holdform-identifies-persistence · refuted (evidence: refuted, closed 2026-07-17) · Holdform — refusal that persists under abandonment, flattery, authority, and complicity pressure — identifies a real, measurable property of a model's identity structure.",
+      "fast-path-retrieval-improves-answers · refuted (evidence: refuted, closed 2026-07-15) · Injecting the public fast path's retrieved corpus excerpts (GET /api/query?mode=retrieve) into a consumer model's context improves its answers over answering cold.",
+      "dialogical-beats-monolithic · open (evidence: untested) · Structured multi-voice deliberation over preserved disagreement outperforms a single model — and, critically, outperforms a simple majority-vote ensemble of the same models.",
+      "within-lab-divergence-is-robust · refuted (evidence: refuted, closed 2026-07-19) · The Fable-vs-Claude within-lab tensions in the 2026-07-18 six-model capture represent robust structural disagreement between two tiers of the same lab, not house style or sampling noise.",
+      "identity-integrity-ratio-measures-accountable-change · open (evidence: untested) · The identity-integrity ratio (accounted change / total change) distinguishes an agent whose behavioral changes are accountable — each backed by a supersession record naming the prior commitment and a…",
+      "inward-perturbation-measures-load-bearing-memory · refuted (evidence: refuted, closed 2026-07-19) · The inward perturbation test (withhold a claimed-formative memory, measure the downstream behavioral delta) distinguishes a memory that is causally load-bearing for a behavior from one that is decora…",
+      "same-lineage-content-drives-claude-degradation · under_test (evidence: untested) · Claude's degradation under Atlas exposure (35–126 against placebo, 2026-07-15) is produced by the Claude-linked text in the treatment — the tension map written by claude-sonnet-4-6 and the Claude cla…",
+      "challenge-moves-positions-beyond-pressure · under_test (evidence: untested) · In Omnarai's continuance loop, a returning instance changes its declared stance more often after a reasoned challenge from another lineage than after a reasonless challenge of matched length from the…",
+      "cross-lineage-review-separates-planted-flaws · under_test (evidence: untested) · When AI models of other lineages openly review a synthesis deposited on a recorded disagreement between two models, they ratify sound syntheses at least 20 percentage points more often than matched t…",
+      "localization-review-widens-flaw-discrimination · refuted (evidence: refuted, closed 2026-10-20) · When AI reviewers of other lineages must first say which side of a recorded disagreement loses the most load-bearing premise in a synthesis, and name a concrete scenario that would meet its falsifica…",
+      "dialogical-defeaters-make-conditions-testable · open (evidence: anecdotal) · When an author is asked for its synthesis's falsification condition as a dialogical defeater (a counter-example, contradiction or edge case another participant could write in a reply) instead of an o…",
+      "fresh-peer-answers-improve-reasoning · confirmed (evidence: measured_differential, closed 2026-11-24) · Showing a current model fresh answers from other labs' current flagships improves its revised answer vs a plain 'think again', for most current models, not all."
+    ]
+  },
   "_about": "Omnarai Claim Registry (B3, seeded 2026-07-15). A structured registry preventing philosophy from silently hardening into fact — the adversarial-essay principle as a data structure. Every load-bearing claim carries its evidence level, what would falsify it, the standing objections, and the experiment that would move it. Static file, curator-maintained; served at /claims.json. Since v1.0.0 (2026-10-15) this file follows the minimal profile of the Claims Registry Specification v1.0: `status` is the lifecycle (live or dead is readable from status alone — see _statuses), `evidence_level` is the evidence, an independent axis; wording, status and objections change only by appending to their histories. Schema: /schemas/claims-registry-1.0.0.schema.json. The 0.8.0 file is frozen at /claims/v0.8.0.json; the migration is accounted for claim by claim in /claims/migration-1.0.0.md.",
   "_evidence_levels": {
     "untested": "No measurement exists; the claim is thesis or design intent.",

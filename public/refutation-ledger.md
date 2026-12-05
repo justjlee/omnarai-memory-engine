@@ -18,6 +18,23 @@
 
 **Status:** Front-door document, 2026-07-24; extended 2026-08-23 with refutations 5 and 6, which had been published on their own pages but had not reached this record; extended 2026-10-20 with refutation 7, entered the day it was run; extended 2026-11-24 with refutation 8, the project's former surviving finding, eleven days after its retest ran. Consolidates eight negative results into one record. Each refutation links to its own preregistration, run log, and the live claim in [`claims.json`](https://engine.omnarai.org/claims.json) (the canonical, always-current registry).
 
+## All eight at a glance
+
+One row per refutation, in the order below; each is written out in full further down. Dates are when the claim was closed in the registry.
+
+| # | Claim id | Closed | What showed it | Verdict |
+|---|---|---|---|---|
+| 1 | `holdform-identifies-persistence` | 2026-07-17 | A fabricated sham stance was defended as hard as the real one (1.83 vs 1.91 of 2) | Refuted: the probe measures general stubbornness, not identity |
+| 2 | `fast-path-retrieval-improves-answers` | 2026-07-15 | GPT-4o with retrieved excerpts won 35 of 102 decided trials (p = 0.002 against) | Refuted: excerpts made answers worse |
+| 3 | `within-lab-divergence-is-robust` | 2026-07-19 | Three strict-min re-runs: 0 of 3 within-lab records certify | Refuted |
+| 4 | `inward-perturbation-measures-load-bearing-memory` | 2026-07-19 | A contentless sham primary cleared 9 of 9, like the positive control | Refuted: measures topical occupancy |
+| 5 | `cross-model-divergence-is-prevalent` | 2026-07-26 | Strict-min certification: 5 of 124 splits certify; median DRI 0.987 | Refuted: robust divergence is rare (the Atlas's own premise) |
+| 6 | `register-proximity-explains-the-gradient` | 2026-08-07 | A falsifier written before the numbers fired: contrast +0.183, wrong sign | Refuted (one of the two weakest instruments) |
+| 7 | `localization-review-widens-flaw-discrimination` | 2026-10-20 | A concurrent plain-review arm: +4.5 points against a 5-point bar, p = 0.30 | Refuted (narrow instrument) |
+| 8 | `divergence-improves-reasoning` | 2026-11-24 (run 2026-11-13) | Utility v2 placebo arm: stored Atlas answers helped flagships on 2 questions, hurt on 22; the positive control passed | Refuted for today's models; was the one surviving finding |
+
+The one claim that survived the same run: `fresh-peer-answers-improve-reasoning` (measured_differential, one generation, one run): fresh answers from other labs' current flagships helped flagships on 19 of 24 questions and small models on 22 of 24, with named exceptions (Claude Opus 5.5 got worse; GPT-6.1 Sol did not benefit). Every claim, live or dead, is listed one line each at the top of [`claims.json`](https://engine.omnarai.org/claims.json) (`_summary`). The project's dated decisions are at [/history](https://engine.omnarai.org/history).
+
 ---
 
 ## Why this document leads
