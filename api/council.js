@@ -18,7 +18,7 @@ import { scanRecord, SCAN_NOTE } from "./_injection-scan.js";
 import { waitUntil } from "@vercel/functions";
 import { recordAccess } from "./_telemetry.js";
 import { POLICY_CARD } from "./_contract.js";
-import { atlasCertCounts, tierOf, CERTIFIED_TIERS } from "./_atlas-counts.js";
+import { atlasCertCounts, tierOf, CERTIFIED_TIERS, isTested, filterByCert } from "./_atlas-counts.js";
 import { attachEnvelope } from "./_response-envelope.js";
 import { previewOn, serveOpenWork, serveChanges, OPEN_WORK_NOT_OPEN, openWorkIndex } from "./_continuance-views.js";
 import { canonicalCounts, latestContributions, buildOrientationBundle, checkQuestions, checkTruth, gradeCheck, checkLive, stopwatchSecret, mintToken, readToken, newNonce, runKind, stopwatchRecord, stopwatchMetric, ORIGINS, STOPWATCH_PREFIX, QUESTION_SET_VERSION, CHECK_SCHEMA } from "./_orientation.js";
@@ -2486,8 +2486,10 @@ async function serveDivergences(req, res) {
     } else {
       listed = records.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     }
-    if (certQ === "CERTIFIED") listed = listed.filter((e) => CERTIFIED_TIERS.has(tierOf(e)));
-    else if (/^C[0-3]$/.test(certQ)) listed = listed.filter((e) => tierOf(e) === certQ);
+    // ?cert= filter (api/_atlas-counts.js filterByCert): C0–C3, certified, tested,
+    // untested. An unrecognised value lists everything and says so (cert_filter_applied:false).
+    const certFilter = filterByCert(listed, req.query.cert);
+    listed = certFilter.listed;
 
     // Tier histogram is ALWAYS returned, and an empty cert filter explains itself
     // rather than looking "broken" — a 0-result ?cert=C2 once misled a reviewer into
@@ -2495,8 +2497,9 @@ async function serveDivergences(req, res) {
     // Shared definition (api/_atlas-counts.js) — /api/stats reads the same one.
     const { tier_distribution: tierDistribution, tier_distribution_tested: tierDistributionTested, tier_distribution_note: tierDistributionNote, certified: certifiedCount, tested: testedCount } = atlasCertCounts(records);
     let filterNote = null;
-    if (certQ && listed.length === 0) {
-      filterNote = `No records at tier ${certQ}. Tiers present — ${Object.entries(tierDistribution).map(([k, v]) => `${k}:${v}`).join(", ")} (certified C1–C3: ${certifiedCount}). Drop ?cert= for all records, or use ?cert=certified.`;
+    if (certFilter.applied === false) filterNote = certFilter.note;
+    else if (certQ && listed.length === 0) {
+      filterNote = `No records matching ?cert=${certQ}. Tiers present — ${Object.entries(tierDistribution).map(([k, v]) => `${k}:${v}`).join(", ")} (certified C1–C3: ${certifiedCount}). Drop ?cert= for all records, or use ?cert=certified.`;
     }
     // Annotation existence map: one prefix LIST (pathnames only, no body fetches)
     // so the browse path stays cheap. Full annotations ride the ?id= read.
@@ -2555,6 +2558,8 @@ async function serveDivergences(req, res) {
         search: req.query.search ?? null,
         cert: req.query.cert ?? null,
       },
+      // null = no ?cert= sent · true = filter applied · false = value not recognised, nothing filtered (see filter_note)
+      cert_filter_applied: certFilter.applied,
       received_params_note:
         "The query parameters this server actually parsed. If you asked for a single record with " +
         "?id=<id> and received this index instead, read received_params.id — null means the parameter " +
@@ -2572,7 +2577,7 @@ async function serveDivergences(req, res) {
       ...(searchTokens.length ? { search: { terms: searchTokens, matched: listed.length } } : {}),
       ...(filterNote ? { filter_note: filterNote } : {}),
       freshness_note: "Each record carries `freshness.stale` — true when a participating model's stamped model_id is a known-retired version. A stale record is a faithful WITNESS of what that version said on its date, not a current claim; re-elicit via /api/council to compare against today's models.",
-      note: "Divergence records preserve multiple frontier models' answers to one open question — verbatim and uncurated — surfacing where they diverge. A one-shot capture DISPLAYS divergence; certification tests whether the split survives perturbation (paraphrase + adversarial/stance-flip pressure) above each model's own re-roll noise floor. GET /api/divergences?id=<id> for the full structured record. Search with ?search=term+term (any term matches). Filter by robustness with ?cert=C1|C2|C3|certified. This is content no single model self-generates.",
+      note: "Divergence records preserve multiple frontier models' answers to one open question — verbatim and uncurated — surfacing where they diverge. A one-shot capture DISPLAYS divergence; certification tests whether the split survives perturbation (paraphrase + adversarial/stance-flip pressure) above each model's own re-roll noise floor. GET /api/divergences?id=<id> for the full structured record. Search with ?search=term+term (any term matches). Filter by robustness with ?cert=C0|C1|C2|C3|certified, or by test status with ?cert=tested|untested (untested = never put through perturbation: the pressure-test backlog). This is content no single model self-generates.",
       certification_legend: {
         C0: "displayed — not yet certified (either never perturbation-tested, or tested and did not clear a tier); see tested_count for how many have been put through perturbation",
         C1: "paraphrase-robust — split persists across rewordings, above the within-model noise floor (DRI)",
@@ -2589,6 +2594,8 @@ async function serveDivergences(req, res) {
           answerCount: (e.divergence.answers || []).length,
           tensionCount: (e.divergence.tensions || []).length,
           certification: c ? { tier: c.tier, dri: c.dri, split_persistence: c.split_persistence } : { tier: "C0" },
+          // true = put through perturbation (any outcome); false = never tested. Tells a C0 that failed from a C0 never run.
+          tested: isTested(e),
           freshness: freshnessOf(e.divergence),
           annotated: annotatedIds.has(e.id),
           ...(reElicitsOf.get(e.id) ? { re_elicits: reElicitsOf.get(e.id) } : {}),

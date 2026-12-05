@@ -76,3 +76,48 @@ test("gate: ignores payloads that report no tiers", () => {
   assert.deepEqual(checkTierPayload({ recorded: 3 }), []);
   assert.deepEqual(checkTierPayload(null), []);
 });
+
+// ?cert= filter (2026-12-05). Before this, ?cert=untested and ?cert=tested were silently ignored and returned
+// every record, so a mind asking for the pressure-test backlog could not get it and could not tell.
+import { filterByCert, CERT_FILTER_VALUES } from "../api/_atlas-counts.js";
+
+test("cert filter: untested + tested partition the Atlas and match the counts", () => {
+  const c = atlasCertCounts(FIXTURE);
+  const u = filterByCert(FIXTURE, "untested");
+  const t = filterByCert(FIXTURE, "TESTED");
+  assert.equal(u.applied, true);
+  assert.equal(t.applied, true);
+  assert.equal(u.listed.length, c.untested);
+  assert.equal(t.listed.length, c.tested);
+  assert.equal(u.listed.length + t.listed.length, FIXTURE.length);
+  assert.ok(u.listed.every((e) => !t.listed.includes(e)));
+});
+
+test("cert filter: an untested record is never a tested C0 (the two C0s stay apart)", () => {
+  const u = filterByCert(FIXTURE, "untested").listed;
+  assert.ok(u.every((e) => !e.divergence.certification || (e.divergence.certification.dri == null && (e.divergence.certification.tier || "C0") === "C0")));
+});
+
+test("cert filter: existing values behave as before", () => {
+  const c = atlasCertCounts(FIXTURE);
+  assert.equal(filterByCert(FIXTURE, "certified").listed.length, c.certified);
+  assert.equal(filterByCert(FIXTURE, "c0").listed.length, c.tier_distribution.C0);
+  assert.equal(filterByCert(FIXTURE, "C3").listed.length, c.tier_distribution.C3);
+});
+
+test("cert filter: no value means no filter, applied null", () => {
+  for (const v of [undefined, null, "", "  "]) {
+    const r = filterByCert(FIXTURE, v);
+    assert.equal(r.applied, null);
+    assert.equal(r.listed.length, FIXTURE.length);
+    assert.equal(r.note, null);
+  }
+});
+
+test("cert filter: an unrecognised value lists everything but says so, naming every accepted value", () => {
+  const r = filterByCert(FIXTURE, "untestd");
+  assert.equal(r.applied, false);
+  assert.equal(r.listed.length, FIXTURE.length);
+  for (const v of CERT_FILTER_VALUES) assert.ok(r.note.includes(v), `note names ${v}`);
+  assert.match(r.note, /NO filter was applied/);
+});

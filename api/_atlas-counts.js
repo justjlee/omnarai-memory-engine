@@ -17,6 +17,35 @@ export const isTested = (e) => {
   return !!c && (c.dri != null || (c.tier && c.tier !== "C0"));
 };
 
+// ?cert= filter for /api/divergences, one definition so it can be tested.
+// Accepted values (case-insensitive): C0|C1|C2|C3 (exact tier), certified (C1–C3),
+// tested (put through perturbation, whatever the outcome), untested (never put
+// through perturbation: the pressure-test backlog). Before 2026-12-05 the index
+// silently ignored any other value, so ?cert=untested returned all 216 records
+// with nothing to say the filter was not applied. An unrecognised value now still
+// returns the unfiltered list (no existing caller breaks) but says so in
+// `applied: false` and a note naming the accepted values.
+export const CERT_FILTER_VALUES = ["C0", "C1", "C2", "C3", "certified", "tested", "untested"];
+
+export function filterByCert(records, raw) {
+  const q = (raw ?? "").toString().trim();
+  if (!q) return { listed: records, applied: null, note: null };
+  const Q = q.toUpperCase();
+  let listed;
+  if (Q === "CERTIFIED") listed = records.filter((e) => CERTIFIED_TIERS.has(tierOf(e)));
+  else if (Q === "TESTED") listed = records.filter(isTested);
+  else if (Q === "UNTESTED") listed = records.filter((e) => !isTested(e));
+  else if (/^C[0-3]$/.test(Q)) listed = records.filter((e) => tierOf(e) === Q);
+  else {
+    return {
+      listed: records,
+      applied: false,
+      note: `?cert=${q} is not a recognised value, so NO filter was applied and every record is listed. Accepted values: ${CERT_FILTER_VALUES.join(", ")}. For the pressure-test backlog use ?cert=untested.`,
+    };
+  }
+  return { listed, applied: true, note: null };
+}
+
 // tier_distribution (the legacy key) counts every record by its tier, so a record
 // that was never tested sits under C0 beside records that were tested and did not
 // clear a tier. Its meaning stays as it is: the Atlas page, _figures.js,
