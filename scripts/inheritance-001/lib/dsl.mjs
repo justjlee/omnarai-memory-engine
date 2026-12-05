@@ -84,9 +84,17 @@ export const parseValue = (s, domain = "str") => (domain === "num" ? String(s).s
 
 // Pull the first ```program fenced JSON block out of free text (a model's answer or note). A model's text is untrusted:
 // return {program:null, error} on anything that does not validate.
+// Exactly ONE ```program block states a record's program. A reply with two or more (e.g. a ruled-out rival fenced as
+// ```program, or the request's worked example copied before the producer's own) does not say which one it claims, so it
+// is refused as MULTIPLE_PROGRAM_BLOCKS instead of grading whichever came first (found 2026-12-05 by Grok Bot,
+// OMN-FP-1796461722804-d4a43ffd; before this, the FIRST block was graded silently). Checked against every stored IS1
+// producer output (pilot 001 runs 1–2, probes 3–4, pilot 002 run 1 and its resend diagnostic): one reply had two
+// blocks, both prose, so it was PROGRAM_NOT_JSON before and is refused now; no recorded verdict changes.
 export function extractProgram(text, domain = "str") {
-  const m = /```program\s*\n([\s\S]{1,2000}?)\n```/.exec(String(text ?? ""));
-  if (!m) return { program: null, error: "NO_PROGRAM_BLOCK" };
+  const blocks = [...String(text ?? "").matchAll(/```program\s*\n([\s\S]{1,2000}?)\n```/g)];
+  if (!blocks.length) return { program: null, error: "NO_PROGRAM_BLOCK" };
+  if (blocks.length > 1) return { program: null, error: `MULTIPLE_PROGRAM_BLOCKS: ${blocks.length} \`\`\`program blocks; a record must state exactly one` };
+  const m = blocks[0];
   let program;
   try { program = JSON.parse(m[1]); } catch { return { program: null, error: "PROGRAM_NOT_JSON" }; }
   const errors = validateProgram(program, domain);

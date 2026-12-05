@@ -98,6 +98,14 @@ test("[D1] programs are data: unknown ops, bad parameters, prototype keys and ov
   assert.equal(runProgram([{ op: "caesar", k: 1 }, { op: "reverse" }], "abz"), "acb");
   assert.equal(extractProgram("no block").error, "NO_PROGRAM_BLOCK");
   assert.match(extractProgram("```program\n{not json}\n```").error, /NOT_JSON/);
+  // Two fenced programs (a rival plus the final one, in either order) are refused, never graded on the first.
+  const rival = "```program\n[{\"op\":\"reverse\"},{\"op\":\"evens\"}]\n```", final = "```program\n[{\"op\":\"evens\"},{\"op\":\"reverse\"}]\n```";
+  for (const t of [`${rival}\nruled out\n${final}`, `${final}\n${rival}`]) {
+    const r = extractProgram(t);
+    assert.equal(r.program, null);
+    assert.match(r.error, /^MULTIPLE_PROGRAM_BLOCKS/);
+  }
+  assert.deepEqual(extractProgram(`text\n${final}\nRULED OUT (unfenced): [{"op":"reverse"},{"op":"evens"}]`).program, [{ op: "evens" }, { op: "reverse" }]);
   assert.equal(extractAnswer("<answer>x</answer> then <answer> y </answer>"), "y");
 });
 
