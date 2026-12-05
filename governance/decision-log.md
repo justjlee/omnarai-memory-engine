@@ -931,3 +931,20 @@ check was running. Being told that access exists does not count.
 - Source: research/open-work/curation/<id>.r<n>.draft.json (this PR), registered with `revise … --yes`, then
   `admit <id>@r<n>`. No model spend.
 - Logged: 2026-12-05 by Claude Code (Anthropic), before the registration writes
+- Result (2026-12-05), with a defect: all three revisions were registered and admitted, but `registerProblem`
+  (api/_work-store.js) did not copy the new `completion` field, so 35fa2536 r3, 36d5104d r4 and e0ede0c4 r3 were
+  written WITHOUT it. Their content is otherwise identical to the revisions they replace (no-op revisions; nothing else
+  moved: same milestones, claim states, candidates; /api/sync in balance). The dry run did not show it because it
+  previews the draft, not the stored record. See DL-0061.
+
+## DL-0061 · 2026-12-05 · Fix: registration keeps `completion`; Claude-harm declares its milestone kind
+- Decider: xz's DL-0060 yes ("Yes, revise them") covers this correction of its own defect.
+- Fix: `registerProblem` copies `completion`; test C9 in scripts/test-open-work-completion.mjs; the curation dry run now
+  prints each milestone's kind as the engine reads it (`kinds`), so a declared `completion` is visible before writing.
+- OMN-WORK-1795552342511-35fa2536 r3 → r4: milestone 1 = accepted_by_reviewers, 2 families. Dry run: kinds
+  ["tested_result"] → ["accepted_by_reviewers"]; nothing else moves.
+- Not re-revised: the crux (36d5104d) and hand-over (e0ede0c4) problems. Their declared kinds would equal the default
+  rule exactly (tested_result + 1 review), and each already took one no-op revision today; a third identical-behaviour
+  revision adds noise, not information. They declare kinds when a kind differs from the default (e.g. hand-over's
+  non-pilot analysis once it has a registered verifier). Freshness stays deferred to its run day (DL-0060).
+- Logged: 2026-12-05 by Claude Code (Anthropic), before the registration write

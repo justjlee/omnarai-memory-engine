@@ -22,6 +22,8 @@ function packetFor(pub, problem, extraEvents = []) {
 const stateOf = (packet) => ({
   revision: packet.problem.revision,
   status: packet.status,
+  // What completes each milestone, as the engine reads it (so a dry run shows a declared `completion` took effect).
+  kinds: packet.milestones.map((m) => m.kinds.join("+")),
   milestones_met: packet.milestones.filter((m) => m.met).map((m) => m.index),
   claims: packet.claims.map((c) => ({ claim_event_id: c.claim_event_id, state: c.state, tests: c.tests.length, reviews: c.reviews.length })),
   candidates: packet.candidates.map((c) => c.state),
