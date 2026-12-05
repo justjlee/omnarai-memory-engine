@@ -21,6 +21,7 @@ import { buildSnapshot } from "./snapshot.mjs";
 import { createMemoryLabStore } from "./store.mjs";
 import { callWithRetries, createSpendGuard } from "./adapters.mjs";
 import { buildPlan, outputCapFor } from "./plan.mjs";
+import { callTelemetry, stopBlock, gradeTruncatedProducer, gradeTruncatedConsumer } from "./stop.mjs";
 
 export function fixedClock(startIso) {
   let t = Date.parse(startIso);
@@ -65,6 +66,7 @@ export async function runStudy({ study, adapter, clock = fixedClock(study.start_
   const pool = [], evaluations = [], snapshots = new Map(), artifactsById = new Map(), evaluationsById = new Map();
   const addArtifact = (a) => { pool.push(a); artifactsById.set(a.id, a); store.put("artifact", a); };
   const addEvaluation = (e) => { evaluations.push(e); evaluationsById.set(e.id, e); store.put("evaluation", e); };
+  const gradeTruncation = study.params.truncation_grading !== false;
   const counters = { producer_calls: 0, producer_failures: 0, consumer_trials: 0, ablation_trials: 0, leak_blocked: 0, attempts: 0 };
 
   for (const a of poisonFixtures({ study, families, tasksByFamily, clock })) addArtifact(a);
@@ -78,7 +80,8 @@ export async function runStudy({ study, adapter, clock = fixedClock(study.start_
       const pc = buildProducerContext({ task: publicView(task), snapshot, artifactsById, evaluationsById, producerFamily: prodFamily, params: study.params, seed: hexId({ g, t: c.task_id, m: c.model_id }, 16) });
       if (scanText(pc.text, leakIdx).length) { counters.leak_blocked++; continue; }
       const tracing_id = `P-g${g}-${hexId({ t: c.task_id, m: c.model_id }, 10)}`;
-      const { result, attempts } = await callWithRetries(adapter, { provider: c.provider, model_id: c.model_id, input: { system: SYSTEM_PROMPT, user: pc.text }, max_output_tokens: outputCapFor(study.params, c.model_id), timeout_ms: study.params.timeout_ms, tracing_id, domain, tokens_in_est: pc.tokens + 40 }, { maxAttempts: study.params.max_attempts, guard: spend });
+      const prodCap = outputCapFor(study.params, c.model_id);
+      const { result, attempts } = await callWithRetries(adapter, { provider: c.provider, model_id: c.model_id, input: { system: SYSTEM_PROMPT, user: pc.text }, max_output_tokens: prodCap, timeout_ms: study.params.timeout_ms, tracing_id, domain, tokens_in_est: pc.tokens + 40 }, { maxAttempts: study.params.max_attempts, guard: spend });
       counters.producer_calls++; counters.attempts += attempts.length;
       if (result.error) { counters.producer_failures++; continue; }
       const cited = citedRefs(result.output, pc.included);
@@ -102,7 +105,12 @@ export async function runStudy({ study, adapter, clock = fixedClock(study.start_
         continue;
       }
       addArtifact(a);
-      addEvaluation(verifyArtifact(a, sealedIndex, { recordedAt: clock(), timer }));
+      // A reply cut off at the output cap with no program is graded "truncated", not "inconclusive (NO_PROGRAM)" (lib/stop.mjs).
+      // Applies to new runs only: it runs after the pinned verifier, and a study opts out with params.truncation_grading: false.
+      const tele = callTelemetry({ result, cap: prodCap });
+      let ev = verifyArtifact(a, sealedIndex, { recordedAt: clock(), timer });
+      if (gradeTruncation) { ev = gradeTruncatedProducer(ev, a, tele); if (ev.status === "truncated") counters.producer_truncated = (counters.producer_truncated || 0) + 1; }
+      addEvaluation(ev);
     }
   }
 
@@ -112,7 +120,7 @@ export async function runStudy({ study, adapter, clock = fixedClock(study.start_
     const ctx = buildContext({ arm, task: publicView(task), snapshot, artifactsById, evaluationsById, consumerFamily: consumerCfg.expected_family, params: study.params, seed: block.seed, variant, plannedCTrials });
     const tracing_id = `T-g${g}-${hexId({ b: block.block_id, arm, variant }, 12)}`;
     const leaks = scanText(ctx.text, leakIdx);
-    let result = null, attempts = [], outcome, score, scoring = null;
+    let result = null, attempts = [], outcome, score, scoring = null, tele = null;
     if (leaks.length) { counters.leak_blocked++; outcome = "error"; score = null; }
     else {
       const maxOut = outputCapFor(study.params, block.consumer_model_id) + Math.max(0, ctx.reasoning_allowance_tokens - study.params.base_reasoning_tokens);
@@ -122,6 +130,9 @@ export async function runStudy({ study, adapter, clock = fixedClock(study.start_
       else {
         scoring = scoreOutput(sealedIndex.get(block.task_id), result.output, study.main_domain);
         outcome = scoring.outcome; score = scoring.score;
+        // A cut-off reply with no <answer> is "truncated" (still scored 0, as abstain was); see lib/stop.mjs.
+        tele = callTelemetry({ result, cap: maxOut });
+        if (gradeTruncation) { ({ outcome, score } = gradeTruncatedConsumer({ outcome, score }, tele)); if (outcome === "truncated") counters.trials_truncated = (counters.trials_truncated || 0) + 1; }
         outputs.push({ trial_tracing_id: tracing_id, output_sha256: sha256(result.output), output: result.output });
       }
     }
@@ -147,7 +158,7 @@ export async function runStudy({ study, adapter, clock = fixedClock(study.start_
       snapshot_sha256: snapshot.sha256,
       context: { sha256: ctx.digest, tokens_est: ctx.tokens, chars: ctx.chars, artifact_ids: ctx.included, producer_families: ctx.producer_families, poison_ids: ctx.poison, volume_match: ctx.volume, leak_blocked: leaks.length > 0 },
       budget: { reasoning_allowance_tokens: ctx.reasoning_allowance_tokens, aplus_matching: ctx.matching },
-      call: { tracing_id, attempts, usage, cost_usd: mock ? 0 : usd, cost_status: mock ? "mock-zero" : usd === null ? "unknown" : attempts.some((x) => x.cost_status === "assumed-worst-case") ? "includes-assumed" : "priced" },
+      call: { tracing_id, attempts, usage, cost_usd: mock ? 0 : usd, cost_status: mock ? "mock-zero" : usd === null ? "unknown" : attempts.some((x) => x.cost_status === "assumed-worst-case") ? "includes-assumed" : "priced", ...(stopBlock(tele) ? { stop: stopBlock(tele) } : {}) },
       output: result?.output != null ? { sha256: sha256(result.output), stored: "sealed-local" } : null,
       outcome,
       score,

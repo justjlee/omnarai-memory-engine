@@ -133,7 +133,7 @@ export function analyze({ study, plan, trials, snapshots, artifacts, evaluations
   if (runs.some((r) => r.counters.leak_blocked)) flag("LEAKS_BLOCKED", "Some contexts carried a sealed signature and were never sent; they count as missing.");
 
   // ── missingness ───────────────────────────────────────────────────────────────────────────────────────────────────
-  const missingness = { incomplete_blocks: incomplete, outcome_counts: outcomeCounts, policy: { timeout: A.timeouts_as_failures ? "scored 0" : "missing", error: "missing (excluded pairwise)", abstain: "scored 0" }, primary_bounds: missingnessBounds(blocks, opts) };
+  const missingness = { incomplete_blocks: incomplete, outcome_counts: outcomeCounts, policy: { timeout: A.timeouts_as_failures ? "scored 0" : "missing", error: "missing (excluded pairwise)", abstain: "scored 0", ...(full.some((t) => t.outcome === "truncated") ? { truncated: "scored 0, as abstain (cut off at the output cap with no <answer>); counted apart" } : {}) }, primary_bounds: missingnessBounds(blocks, opts) };
 
   // ── ablations: C with artifact i withheld, same blocks ────────────────────────────────────────────────────────────
   const ablations = [];
@@ -177,7 +177,7 @@ export function analyze({ study, plan, trials, snapshots, artifacts, evaluations
     const xs = producerArtifacts.filter((a) => a.generation === g);
     const st = xs.map((a) => evaluations.find((e) => e.artifact_id === a.id)?.status || "none");
     const count = (s) => st.filter((x) => x === s).length;
-    return { generation: g, produced: xs.length, passed: count("passed"), failed: count("failed"), inconclusive: count("inconclusive"), error: count("error"), verified_fraction: xs.length ? r4(count("passed") / xs.length) : null };
+    return { generation: g, produced: xs.length, passed: count("passed"), failed: count("failed"), inconclusive: count("inconclusive"), ...(count("truncated") ? { truncated: count("truncated") } : {}), error: count("error"), verified_fraction: xs.length ? r4(count("passed") / xs.length) : null };
   });
   const vf = verification_by_generation.map((v) => v.verified_fraction).filter((x) => x !== null);
   const cRecords = full.filter((t) => t.arm === "C");

@@ -55,6 +55,7 @@ import { priceFor, PRICES_AS_OF } from "./lib/prices.mjs";
 import { envValue } from "../lib/env-value.mjs";
 import { buildProbe, runProbe, renderProbe, PROBES, LATEST_PROBE_ID, DEFAULT_PROBE_ID, calibrationOpSets } from "./lib/probe.mjs";
 import { capFor, CAPS_READ_ON } from "./lib/caps.mjs";
+import { callLogRecord } from "./lib/stop.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const RESEARCH = join(ROOT, "research/inheritance-001");
@@ -377,8 +378,9 @@ async function runModels() {
   const adapter = { ...live, async call(req) {
     const r = await live.call(req);
     n++;
-    appendFileSync(callLog, JSON.stringify({ n, at: new Date().toISOString(), tracing_id: req.tracing_id, model_id: req.model_id, max_output_tokens: req.max_output_tokens, returned: r.provider_returned_model_id ?? null, error: r.error?.code ?? null, usage: r.usage ?? null, stop: r.provider_response_metadata?.stop_reason || r.provider_response_metadata?.finish_reason || null, stop_details: r.provider_response_metadata?.stop_details ?? null, duration_ms: r.duration_ms ?? null }) + "\n");
-    out(`  ${n} ${req.tracing_id} ${req.model_id} -> ${r.error ? r.error.code : "ok"} out=${r.usage?.out ?? "?"} (guard $${guard.state.usd.toFixed(4)})`);
+    const logged = callLogRecord({ n, at: new Date().toISOString(), req, result: r });
+    appendFileSync(callLog, JSON.stringify(logged) + "\n");
+    out(`  ${n} ${req.tracing_id} ${req.model_id} -> ${r.error ? r.error.code : "ok"} out=${r.usage?.out ?? "?"}${logged.warnings.length ? ` WARN ${logged.warnings.join(",")}` : ""} (guard $${guard.state.usd.toFixed(4)})`);
     return r;
   } };
   // The caller holds the store, so a run that stops early (budget, kill switch, an unexpected error) is still exported.
@@ -498,7 +500,7 @@ async function resendCmd() {
   const adapter = { ...liveAdapter, async call(req) {
     const r = await liveAdapter.call(req);
     n++;
-    appendFileSync(callLog, JSON.stringify({ n, at: new Date().toISOString(), tracing_id: req.tracing_id, model_id: req.model_id, max_output_tokens: req.max_output_tokens, returned: r.provider_returned_model_id ?? null, error: r.error?.code ?? null, usage: r.usage ?? null, stop: r.provider_response_metadata?.stop_reason ?? null, stop_details: r.provider_response_metadata?.stop_details ?? null, duration_ms: r.duration_ms ?? null }) + "\n");
+    appendFileSync(callLog, JSON.stringify(callLogRecord({ n, at: new Date().toISOString(), req, result: r })) + "\n");
     return r;
   } };
   const { records, outputs, stopped } = await runResend({ plan, run, adapter, guard, callWithRetries, maxAttempts: run.plan.params?.max_attempts ?? 2,

@@ -32,6 +32,13 @@ Tests (part of the normal hermetic suite):
 node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-inheritance-001.mjs scripts/test-inheritance-001-analysis.mjs scripts/test-inheritance-001-integration.mjs
 ```
 
+**Cut-off replies (new runs only).** A reply stopped by the output cap (`max_tokens`, `length`, `MAX_TOKENS`, Gemini `incomplete`) is
+graded `truncated`, apart from `inconclusive (NO_PROGRAM)` for a producer note and `abstain` for a consumer reply (still scored 0,
+so no contrast moves). `calls.log.jsonl` now also records `truncated`, `thinking_tokens`, `cap_used` and `warnings`
+(`THINKING_USED_MOST_OF_BUDGET` at 80% of the cap). The code is `lib/stop.mjs`; the pinned `verify.mjs`, `dsl.mjs` and `oracle.mjs`
+are untouched, so no registered hash moves, and records already written are not rewritten. A study registered under the old rule
+can opt out with `params.truncation_grading: false`. Tests: `scripts/test-inheritance-001-truncation.mjs`.
+
 ## Read in this order
 
 0. **For the current state:** `RESULTS-PILOT-002.md` (the latest run, with every contrast and its interval), then

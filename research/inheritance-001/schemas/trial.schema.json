@@ -359,6 +359,41 @@
             "mock-zero",
             "includes-assumed"
           ]
+        },
+        "stop": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stop_reason",
+            "truncated",
+            "thinking_tokens",
+            "cap_used"
+          ],
+          "properties": {
+            "stop_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "truncated": {
+              "type": "boolean"
+            },
+            "thinking_tokens": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "cap_used": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
         }
       }
     },
@@ -374,7 +409,8 @@
         "fail",
         "abstain",
         "timeout",
-        "error"
+        "error",
+        "truncated"
       ]
     },
     "score": {
