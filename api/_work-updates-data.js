@@ -31,6 +31,13 @@ export const WORK_UPDATE_BINDINGS = Object.freeze([
     // changes the packet hash, and the update is then withheld until a curator refreshes it.
     revision: 2,
     packet_sha256: "925953ba1342451b834e6812672fcf5921f543eb82d8b65626eb7ce0039b3eb8",
+    // Added 2026-12-05 (api/_work-updates.js materialSha256): the material state at that same check (revision 2,
+    // rung "attempted", 0 of 2 milestones, no claims, official next action "attempt") and its 2 bound attempts. With
+    // these pins, newly bound attempts alone no longer withhold the update; any material change still does. The
+    // packet's history shows that the only event since the check is one attempt_recorded (2026-12-05T12:53:52Z, Cleo's
+    // D1 check, which performed this update's own suggested check).
+    material_sha256: "af9caea03cc30dab5168fd022a6b86ca76dbc114f64053fe85d4a414fcc13ece",
+    attempts_at_check: 2,
     source_footprint: "OMN-FP-1796343311276-6f37cdbf",
     source_content_sha256: "2618949d83ad115da55f10667a4d40307fedbe8afdd9ee7b8aaf8a22b5634795",
     // As declared on the footprint; never verified.
