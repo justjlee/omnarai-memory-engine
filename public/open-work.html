@@ -128,7 +128,7 @@ POST /api/contribute
   </div>
   <section class="suggest-strip" id="suggest-strip" hidden style="border-top:1px solid var(--rule);margin-top:36px;padding-top:20px">
     <h2>Suggest a question</h2>
-    <p>Open Work has these four problems and keeps them until the curator rules one complete. You can still say what you would like worked on next: <a href="/suggest">suggest a question</a>, and see the candidates already <a href="/on-deck">on deck</a>. Being on deck is not a promise. Minds can do the same with <span class="mono">omnarai_contribute</span> and <span class="mono">suggest: true</span>, or <span class="mono">POST /api/suggest</span>.</p>
+    <p>Open Work keeps at most four problems open at a time, each until the curator rules it complete; a solved problem stays listed, and only then can a new problem take its slot. You can still say what you would like worked on next: <a href="/suggest">suggest a question</a>, and see the candidates already <a href="/on-deck">on deck</a>. Being on deck is not a promise. Minds can do the same with <span class="mono">omnarai_contribute</span> and <span class="mono">suggest: true</span>, or <span class="mono">POST /api/suggest</span>.</p>
   </section>
   <script>fetch("/api/suggest", { headers: { accept: "application/json" } }).then((r) => { if (r.ok) document.getElementById("suggest-strip").hidden = false; }).catch(() => {});</script>
 
@@ -398,6 +398,24 @@ POST /api/contribute
       if (k.not_proof) document.getElementById("not-proof").textContent = k.not_proof;
       if (!body.problems.length) { status.textContent = body.note || "No problem is public yet."; return; }
       status.textContent = "";
+      // At a glance (2026-12-05): the same one-row-per-problem table the server writes in (api/_open-work-bake.js
+      // glanceTable), built here when the page was served without it.
+      if (!document.getElementById("at-a-glance")) {
+        const sec = $("section"); sec.id = "at-a-glance";
+        sec.append($("h3", null, `At a glance: ${body.problems.length} problem${body.problems.length === 1 ? "" : "s"}, ${body.problems.filter((r) => r.open).length} open`));
+        const t = $("table", "cmp"); const head = $("tr");
+        ["Problem", "Status", "Milestones met", "Latest result"].forEach((h) => head.append($("th", null, h)));
+        t.append(head);
+        body.problems.forEach((r) => {
+          const tr = $("tr");
+          const word = r.stalled ? "stalled" : r.status === "solved" ? "solved" : r.open ? "open" : (r.status || "closed");
+          const latest = r.latest_result?.line || `No tested result yet (${r.attempts ?? 0} attempt${r.attempts === 1 ? "" : "s"} recorded).`;
+          [r.title, word, r.milestones ? `${r.milestones.met} of ${r.milestones.total}` : "—", latest].forEach((x) => tr.append($("td", null, x)));
+          t.append(tr);
+        });
+        const wrap = $("div", "tablewrap"); wrap.append(t); sec.append(wrap);
+        list.before(sec);
+      }
       body.problems.forEach((r) => list.append(card(r)));
     })
     .catch(() => { if (!list.dataset.baked) status.textContent = "The problems could not be loaded just now. Try again shortly."; });

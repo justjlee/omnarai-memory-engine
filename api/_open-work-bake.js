@@ -121,6 +121,27 @@ export function problemCard(r) {
   return `<article class="card" data-baked="open-work">${parts.join("")}</article>`;
 }
 
+// At a glance (2026-12-05, Q5 milestone 4 fix 2). Each problem's card is long, so a reader whose fetch is cut short
+// (12,000 characters in the Q5 harness) used to reach only the first two of five. This table comes BEFORE the cards:
+// one row per problem with its title, status, milestones met and latest recorded result, all fields /api/open-work
+// returns. A problem with no tested result says so; a registered development is named as a development, not a result.
+const STATUS_WORD = (r) => (r.stalled ? "stalled" : r.status === "solved" ? "solved" : r.open ? "open" : (r.status || "closed"));
+export function latestLine(r) {
+  if (r.latest_result?.line) return r.latest_result.line;
+  const dev = r.registered_update?.status === "available" && Array.isArray(r.registered_update.lines) ? r.registered_update.lines[0] : "";
+  const devShort = dev ? (dev.length > 240 ? `${dev.slice(0, 239).trimEnd()}…` : dev) : "";
+  return `No tested result yet (${plural(Number(r.attempts) || 0, "attempt")} recorded).${devShort ? ` Latest development: ${devShort}` : ""}`;
+}
+export function glanceTable(problems) {
+  if (!Array.isArray(problems) || !problems.length) return "";
+  const rows = problems.map((r) => {
+    const m = r.milestones ? `${r.milestones.met} of ${r.milestones.total}` : "—";
+    return `<tr><th scope="row"><a href="/api/open-work?id=${encodeURIComponent(r.id)}&amp;format=brief">${esc(r.title)}</a></th><td>${esc(STATUS_WORD(r))}</td><td>${esc(m)}</td><td>${esc(latestLine(r))}</td></tr>`;
+  }).join("");
+  const open = problems.filter((r) => r.open).length;
+  return `<section id="at-a-glance" data-baked="open-work"><h3>At a glance: ${esc(plural(problems.length, "problem"))}, ${esc(String(open))} open</h3><div class="tablewrap"><table class="cmp"><thead><tr><th scope="col">Problem</th><th scope="col">Status</th><th scope="col">Milestones met</th><th scope="col">Latest result</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Each problem's full card follows below. A milestone counts only when its stated test is met; an attempt is not a result.</p></section>`;
+}
+
 function countsHtml(k) {
   const one = (n, label) => `<span><b>${esc(n ?? 0)}</b>${esc(label)}</span>`;
   return [one(k.open, "open"), one(k.stalled, "stalled"), one(k.closed, "closed"), one(k.live_claims, "live claims"), one(k.refuted_claims, "refuted"), one(k.awaiting_review, "awaiting review")].join("");
@@ -137,7 +158,7 @@ export function bakeOpenWork(html, index) {
     ? `<p id="status" data-baked="open-work">${esc(plural(n, "public problem"))}, read from <a href="/api/open-work">/api/open-work</a> when this page was served.</p>`
     : `<p id="status" data-baked="open-work">${esc(index.note || "No problem is public yet.")}</p>`;
   const list = `<div id="problems" data-baked="open-work">${index.problems.map(problemCard).join("")}</div>`;
-  let out = text.replace(STATUS_RE, () => status + "\n  " + list);
+  let out = text.replace(STATUS_RE, () => status + "\n  " + glanceTable(index.problems) + "\n  " + list);
   if (index.counts && COUNTS_RE.test(out)) out = out.replace(COUNTS_RE, () => `<div class="counts" id="counts" aria-live="polite" data-baked="open-work">${countsHtml(k)}</div>`);
   return out;
 }

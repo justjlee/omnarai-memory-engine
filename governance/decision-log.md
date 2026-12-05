@@ -1005,3 +1005,18 @@ check was running. Being told that access exists does not count.
 - Verifiers registered: legibility-001, legibility-001-rerun. Milestone 2 is met by a curator_act citing this commit.
 - No model spend.
 - Logged: 2026-12-05 by Claude Code (Anthropic)
+
+## DL-0065 · 2026-12-05 · Question 5 milestone 4: the public-record fixes are deployed
+- Decider: xz. Shown the built fixes (draft PR #149) and asked whether to deploy them with a release of the MCP text, he
+  answered "Deploy".
+- What: /open-work opens with an at-a-glance table (every problem's status, milestones met, latest result); claims.json
+  opens with `_summary` (every claim, one line); the Refutation Ledger opens with all eight in a table; /history serves this
+  log; /studies/inheritance-001 states the study (16 of its files copied verbatim from branch inheritance-001-sync); the
+  engine home carries "the state of the record, as of 2026-12-05"; "four problems" copy corrected (at most four open, a
+  solved one stays listed); /api/orient states each objective in full. MCP text: omnarai-mcp PR #25, released to npm.
+- Every change is dated in docs/q5-legibility/CHANGES-MILESTONE-4.md (the change log the preregistration requires before
+  phase 2). Fixed by category; the sealed key was not opened to write page text.
+- Not changed: omnarai.org (a draft block awaits xz's edit), the Q5 packet, any claim, the key, the harness.
+- Next: phase 2 (legibility-001-rerun), with xz's yes on the day.
+- No model spend.
+- Logged: 2026-12-05 by Claude Code (Anthropic), before the deploy

@@ -17,6 +17,15 @@ const block = () => {
   return PAGE.slice(i, j);
 };
 const head = () => PAGE.slice(0, PAGE.indexOf("</head>"));
+const RECORD_RE = /<section id="state-of-the-record" data-as-of="\d{4}-\d{2}-\d{2}">[\s\S]*?<\/section>/;
+
+test("[T7b] the state-of-the-record section, if present, states the date it is true as of, in its heading", () => {
+  const m = RECORD_RE.exec(block());
+  if (!m) return;
+  const date = /data-as-of="(\d{4}-\d{2}-\d{2})"/.exec(m[0])[1];
+  assert.match(m[0], new RegExp(`<h2>[^<]*as of ${date}</h2>`), "the heading carries the same as-of date");
+  assert.ok(block().match(new RegExp(RECORD_RE.source, "g")).length === 1, "one such section");
+});
 
 test("no refuted or retired idea is stated as fact, in the block or the head tags", () => {
   for (const text of [block(), head()]) {
@@ -34,7 +43,9 @@ test("every figure in the block sits in a live marker (no hand-typed counts)", (
   // and B-flagship) are snapshots, not live counts. Each is named here so a new typed figure still fails.
   const SNAPSHOTS = ["on 22 of 24 questions", "19 questions better, 5 worse"];
   for (const s of SNAPSHOTS) assert.ok(block().includes(s), `snapshot phrase present: ${s}`);
-  const stripped = SNAPSHOTS.reduce((t, s) => t.replace(s, ""), block()).replace(/<!--live:[a-z0-9_]+-->[^<]*<!--\/live-->/g, "").replace(/<[^>]+>/g, " ");
+  // The state of the record (2026-12-05, Q5 milestone 4): a DATED list of past studies and their outcomes. Its figures
+  // are historical results, not live counts, so the section is exempt as a whole; [T7b] below holds it to its date.
+  const stripped = SNAPSHOTS.reduce((t, s) => t.replace(s, ""), block()).replace(RECORD_RE, "").replace(/<!--live:[a-z0-9_]+-->[^<]*<!--\/live-->/g, "").replace(/<[^>]+>/g, " ");
   // Allowed: dates, model names' version numbers (GPT-4o, Sonnet 4 and 4.6, Gemini 2.5, Grok 4.3, Opus 5.5, GPT-6.1), licence versions, and the Lattice Glyph count, which is vocabulary.
   const allowed = new Set(["2026-11-13", "2025", "2026", "5.5", "6.1", "4", "4.6", "2.5", "4.3", "4.0", "2.0"]);
   const numbers = (stripped.match(/\d+(?:[.,-]\d+)*/g) || []).filter((n) => !allowed.has(n));

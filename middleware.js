@@ -21,6 +21,9 @@ export const config = {
 export const BYPASS = "x-omnarai-bake"; // marks our own subrequest for the as-deployed page (prevents recursion)
 const SELF = { "x-omnarai-self": "1" }; // never counted as visitor traffic
 const BUDGET_MS = 1500;
+// /open-work waits longer (2026-12-05, Q5 milestone 4): its index call can cold-start past 1.5 s, and the fallback is a page
+// with no problems on it for any reader that does not run scripts (seen 1 of 5 fetches on 2026-12-05). Still fail-open.
+const OPEN_WORK_BUDGET_MS = 3500;
 
 // The page as fetched, with the headers that described its old bytes removed (fetch decoded the body, we change it).
 function rewritten(page, text, marker) {
@@ -35,7 +38,7 @@ function rewritten(page, text, marker) {
 // Same budget and the same fail-open rule as the figures: any doubt serves the page as deployed.
 async function openWork(request) {
   const origin = new URL(request.url).origin;
-  const signal = AbortSignal.timeout(BUDGET_MS);
+  const signal = AbortSignal.timeout(OPEN_WORK_BUDGET_MS);
   const [page, api] = await Promise.all([
     fetch(request.url, { headers: { ...SELF, [BYPASS]: "1", accept: request.headers.get("accept") || "*/*" }, signal }),
     fetch(origin + "/api/open-work", { headers: { ...SELF, accept: "application/json" }, signal }),

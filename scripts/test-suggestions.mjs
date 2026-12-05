@@ -199,7 +199,7 @@ test("§6.3–5: the on-deck list is public and append-only, carries the constra
   assert.deepEqual(list.body.entries, []);
   assert.equal(list.body.queue.awaiting_review, 3);
   assert.deepEqual(list.body.header, STANDING_HEADER);
-  assert.match(list.body.header.the_constraint, /four problems and keeps them until the curator rules one complete/);
+  assert.match(list.body.header.the_constraint, /at most four problems open at a time, each until the curator rules it complete/);
   assert.match(list.body.header.not_a_promise, /not a promise/);
   assert.equal((await call(`/api/on-deck?id=${a}`)).status, 404, "unreviewed suggestions are not public by id either");
 

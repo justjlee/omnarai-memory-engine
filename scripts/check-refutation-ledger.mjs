@@ -58,7 +58,16 @@ const countOk = new RegExp(`\\b${expectedWord}\\b`, "i").test(h1);
 
 // ---- 3. a refuted claim must not still be described as a live hypothesis -----
 // (cheap tripwire: the H1 must not disagree with the table row count either)
-const tableRows = (ledger.match(/^\|\s*\d+\s*\|/gm) ?? []).length;
+// Since 2026-12-05 the Ledger carries TWO numbered tables (a compact one at the top, so a reader cut short at
+// 12,000 characters still sees all of them, and "The shared signature" below). Each must carry every refutation.
+const tableCounts = [];
+{ let n = 0, inTable = false;
+  for (const line of ledger.split("\n")) {
+    if (/^\|/.test(line)) { inTable = true; if (/^\|\s*\d+\s*\|/.test(line)) n++; }
+    else if (inTable) { if (n) tableCounts.push(n); n = 0; inTable = false; }
+  }
+  if (n) tableCounts.push(n); }
+const tableRows = tableCounts.length ? tableCounts.join(" + ") : "0";
 
 // ---- 4. the HTML ledger carries the same claims and the same counts ----------
 // The .md is the machine-facing record; the .html is what people read, and it repeats
@@ -111,9 +120,10 @@ if (!countOk) {
   );
   fails++;
 }
-if (tableRows && tableRows !== refuted.length) {
+const badTable = tableCounts.find((n) => n !== refuted.length);
+if (badTable !== undefined) {
   console.error(
-    `🔴 refutation-ledger.md summary table has ${tableRows} numbered row(s) but there are ` +
+    `🔴 refutation-ledger.md: a numbered table has ${badTable} row(s) but there are ` +
       `${refuted.length} refuted claim(s). Add the missing row(s).`,
   );
   fails++;

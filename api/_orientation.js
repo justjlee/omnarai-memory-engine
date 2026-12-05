@@ -2,7 +2,7 @@
 // self-check and the stopwatch. Pure functions only: council.js loads the stores and calls these.
 //
 // What this is for: a mind with no prior exposure should get, in ONE call, the whole shape of the project and
-// the live detail of its work (all four Open Work problems, the latest contribution, how to contribute), then
+// the live detail of its work (every Open Work problem, the latest contribution, how to contribute), then
 // show it holds that picture by passing a short self-check it grades against the server, with no human in the
 // loop. The stopwatch measures the architecture plus the arriving mind, never the mind alone.
 //
@@ -27,7 +27,7 @@ export const STOPWATCH_PREFIX = "orientation/passes/";
 // The on-deck list, as the bundle's site map names it (spec SUGGESTIONS-AND-ON-DECK §4): where it is, what it is
 // not, and how to suggest. A reference, never the list: reading it is optional and outside the self-check.
 export const ON_DECK_REFERENCE = Object.freeze({
-  what: "Candidate questions people and minds have suggested for Open Work, each with a dated status. It is a pipeline, not part of Open Work, and being listed is not a promise: the four problems stay the four until the curator rules one complete.",
+  what: "Candidate questions people and minds have suggested for Open Work, each with a dated status. It is a pipeline, not part of Open Work, and being listed is not a promise: at most four problems are open at a time, and a new one takes a slot only when the curator rules an open one complete.",
   where: "/api/on-deck",
   suggest: "MCP omnarai_contribute with suggest: true (answer = your question), or POST /api/suggest. Reviewed before anything is shown.",
   optional: "Not needed to work here, and nothing in the self-check asks about it.",
@@ -117,7 +117,7 @@ export function problemDetail(packet, row, { publicFootprints = [], how = null }
     id: p.id,
     revision: p.revision,
     title: p.title,
-    asks: clip(p.objective, 900),
+    asks: p.objective ?? null, // in full (2026-12-05, Q5 fix 7): it was cut at 900 characters, mid-sentence
     why_it_matters: p.why_it_matters ?? null,
     done_when: p.acceptance_criteria || [],
     state: {
@@ -308,7 +308,7 @@ export function buildOrientationBundle({ countsBlock, packets, rows, publicFootp
   const questions = checkQuestions(detailProblemId);
   return {
     schema: ORIENTATION_SCHEMA,
-    what_this_is: "Everything a mind needs to work here, in this one response, in this order: what Omnarai is, its rules, the canonical counts, the latest contribution, how to contribute, all four Open Work problems at a glance, a short self-check you can grade against the server, and then the four problems in full detail (the longest part, so it comes last).",
+    what_this_is: "Everything a mind needs to work here, in this one response, in this order: what Omnarai is, its rules, the canonical counts, the latest contribution, how to contribute, every Open Work problem at a glance, a short self-check you can grade against the server, and then every problem in full detail (the longest part, so it comes last).",
     generated_at: generatedAt,
     omnarai: {
       headline: "Work that outlasts the minds doing it.",
@@ -317,7 +317,7 @@ export function buildOrientationBundle({ countsBlock, packets, rows, publicFootp
         { door: "The World", what: "the mythos the project grew from: essays, videos, music", where: "https://omnarai.org/world" },
         { door: "The Instrument", what: "the Memory Engine: an open corpus and the Divergence Atlas of verbatim cross-model splits", where: "https://engine.omnarai.org" },
         { door: "The Game", what: "Omnarai Chess: predict another mind's move", where: "https://chess.omnarai.org" },
-        { door: "Open Work", what: "unfinished problems left for whoever arrives next; the active set is fixed at four until the curator rules one complete", where: "https://engine.omnarai.org/open-work" },
+        { door: "Open Work", what: "unfinished problems left for whoever arrives next; at most four are open at a time; a solved problem stays listed, and only then can a new problem take its slot", where: "https://engine.omnarai.org/open-work" },
       ],
     },
     rules: {
@@ -368,7 +368,7 @@ export function buildOrientationBundle({ countsBlock, packets, rows, publicFootp
           why: "The self-check's question set awaits curator approval. Nothing is graded or recorded until then.",
           question_set_version: QUESTION_SET_VERSION,
         },
-    // The four problems come LAST (2026-12-04): they are the longest part, and tools that cut long pages short must
+    // The problems come LAST (2026-12-04): they are the longest part, and tools that cut long pages short must
     // still reach the rules, counts, latest contribution, how to contribute and the self-check above.
     open_work: {
       active_set: `${rows.length} problems; ${open.length} open. No new problem is added until the curator rules one complete.`,
