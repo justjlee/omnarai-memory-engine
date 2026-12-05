@@ -142,9 +142,10 @@ async function askJSON(complete, model, system, user, check) {
   }
   return { json: null, error: last };
 }
-async function scoreSessions(sessions, key, snapshot, complete, out) {
+async function scoreSessions(sessions, key, snapshot, complete, out, { classify = true, families = null } = {}) {
   const ids = key.items.map((i) => i.id);
   for (const s of sessions) {
+    if (families && !families.includes(s.family)) continue;    // Deviation D5: score only the named families
     if (s.scored !== undefined) continue;                       // resumable: already scored (or already failed)
     if (!s.account?.trim()) { s.scored = false; s.unscored_reason = s.error || "no account"; continue; }
     const scorers = Q.scorersFor(s.family);
@@ -158,7 +159,8 @@ async function scoreSessions(sessions, key, snapshot, complete, out) {
       const fetched = (s.log || []).filter((l) => typeof l.status === "number" && l.text).map((l) => ({ url: l.url, text: l.text }));
       const classifier = Q.classifierFor(s.family);
       s.misses = [];
-      for (const miss of Q.missesOf(m.merged)) {
+      if (!classify) s.classification_deferred = true;           // Deviation D5: grades now, miss classes later
+      for (const miss of classify ? Q.missesOf(m.merged) : []) {
         const item = key.items.find((i) => i.id === miss.id);
         const hits = Q.snapshotHits(item, snapshot.pages);
         const r = await askJSON(complete, classifier, Q.CLASSIFIER_SYSTEM, Q.classifierPrompt(item, fetched, hits), (j) => Q.MISS_CLASSES.includes(j.class));
@@ -270,7 +272,7 @@ async function scoreOnly(phase) {
   const { preflightSpend } = await import("./budget-preflight.mjs");
   await preflightSpend({ estUsd: est, label: `Q5 legibility ${phase} scoring (cap $${est})` });
   const guard = new SpendGuard({ ceilingUsd: est, isoDate: today });
-  try { await scoreSessions(sessions, key, snapshot, makeComplete(keys, guard), out); }
+  try { await scoreSessions(sessions, key, snapshot, makeComplete(keys, guard), out, { classify: !has("--no-classify"), families: arg("--families") ? arg("--families").split(",") : null }); }
   catch (e) { if (!(e instanceof HaltError)) throw e; console.error(`HALT: ${e.message}`); }
   fs.writeFileSync(path.join(out, "spend-score.json"), JSON.stringify(guard.snapshot(), null, 1));
   const r = writeResults(out, phase, sessions, key, snapshot.sha256, guard);
