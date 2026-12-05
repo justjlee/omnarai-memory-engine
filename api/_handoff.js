@@ -79,6 +79,7 @@ export function relayPrompt(packet, inherited = [], { comparisons = [], update =
   if (p.why_it_matters) lines.push(`Why it matters: ${p.why_it_matters}`);
   lines.push("", "Objective:", p.objective || "(none stated)");
   if (p.acceptance_criteria?.length) lines.push("", "What counts as progress, and as done:", bullet(p.acceptance_criteria));
+  if (packet.checklist?.length) lines.push("", "Where it stands now (status and each milestone's progress):", bullet(packet.checklist));
   if (p.open_questions?.length) lines.push("", "Open questions:", bullet(p.open_questions));
   if (p.known_failures?.length) lines.push("", "Already tried, and known not to work:", bullet(p.known_failures));
   if (p.exclusions?.length) lines.push("", "Out of scope:", bullet(p.exclusions));

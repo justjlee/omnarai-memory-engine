@@ -99,6 +99,8 @@ export function problemCard(r) {
   if (update) parts.push(update);
   if (r.next_action) parts.push(row("The next step", `<div class="next"><strong>${esc(String(r.next_action.action || "").replace(/-/g, " "))}</strong> — ${esc(r.next_action.detail)}</div>`));
   if ((r.success || []).length) parts.push(row("Done when (milestones)", `<ol class="crit">${r.success.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`));
+  // Where it stands (2026-12-05): status and each milestone's progress, the same lines as every other surface.
+  if ((r.checklist || []).length) parts.push(row("Where it stands", `<ul class="crit">${r.checklist.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>${r.closing_record ? `<p class="note"><a href="/api/open-work?id=${encodeURIComponent(r.id)}&amp;closing=1">The sealed closing record</a></p>` : ""}`));
   const relay = relayRow(r);
   if (relay) parts.push(relay);
   if (r.milestones) {

@@ -1,6 +1,6 @@
 {
   "schema": "work-packet/1.0",
-  "projection_version": "open-work-projection/0.4",
+  "projection_version": "open-work-projection/0.5",
   "problem": {
     "id": "OMN-WORK-1795435221000-00000002",
     "revision": 1,
@@ -21,19 +21,68 @@
   },
   "progress_rung": "claimed",
   "open": true,
+  "status": "open",
+  "closed_at": null,
+  "solved_at": null,
+  "retired": null,
+  "curator_acts": [],
   "meets_all_criteria_by_review": [],
   "milestones": [
     {
       "index": 0,
       "text": "argument cites the certified records",
       "met": false,
-      "met_by": []
+      "met_by": [],
+      "met_at": null,
+      "kinds": [
+        "tested_result"
+      ],
+      "requirements": [
+        {
+          "kind": "tested_result",
+          "label": "tested result",
+          "met": false,
+          "met_at": null,
+          "by": {
+            "claims": [],
+            "reviews": [],
+            "receipts": [],
+            "acts": []
+          },
+          "need": 1,
+          "have": 0,
+          "unit": "accepting review(s) of a tested claim",
+          "missing": "a claim that passes a registered test, then an independent accepting review"
+        }
+      ]
     },
     {
       "index": 1,
       "text": "survives the DL-0022 correction",
       "met": false,
-      "met_by": []
+      "met_by": [],
+      "met_at": null,
+      "kinds": [
+        "tested_result"
+      ],
+      "requirements": [
+        {
+          "kind": "tested_result",
+          "label": "tested result",
+          "met": false,
+          "met_at": null,
+          "by": {
+            "claims": [],
+            "reviews": [],
+            "receipts": [],
+            "acts": []
+          },
+          "need": 1,
+          "have": 0,
+          "unit": "accepting review(s) of a tested claim",
+          "missing": "a claim that passes a registered test, then an independent accepting review"
+        }
+      ]
     }
   ],
   "candidates": [],
@@ -232,5 +281,12 @@
     "causal_value": "Whether a successor did better BECAUSE of inherited work is measured only by a controlled comparison (Inheritance Study 001). A packet does not measure it."
   },
   "as_of": "2026-11-23T12:00:55.000Z",
-  "snapshot_sha256": "ff6d71fa085ec72c2e130c69dcfbd51955c8eecb2606ce177e24680a44b868af"
+  "checklist": [
+    "Status: OPEN. 0 of 2 milestone(s) met.",
+    "[ ] Milestone 1: argument cites the certified records — tested result: 0 of 1 (still missing: a claim that passes a registered test, then an independent accepting review)",
+    "[ ] Milestone 2: survives the DL-0022 correction — tested result: 0 of 1 (still missing: a claim that passes a registered test, then an independent accepting review)"
+  ],
+  "closing_record": null,
+  "closings": [],
+  "snapshot_sha256": "1d743c2adde6e93f06ac42e6309dc32d078aa4da114d59d9a3058956d0b66b24"
 }

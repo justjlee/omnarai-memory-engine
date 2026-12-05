@@ -32,6 +32,10 @@
 //                                         prints exactly what readers would see, computed from the sealed results. --yes
 //                                         writes it PRIVATE; it shows only after `admit <OMN-WC-…>`. Idempotent; a
 //                                         correction is recorded as the next version and supersedes the previous one.
+//   node scripts/open-work-curator.mjs act <OMN-WORK-…> <milestone #> --note "what was decided" --evidence "<commit|receipt|record id>"
+//                                         a curator decision that meets a curator_act milestone (2026-12-05)
+//   node scripts/open-work-curator.mjs retire <OMN-WORK-…> --note "why it closes unsolved"
+//   node scripts/open-work-curator.mjs seal <closing-draft.json>      seal the closing record of a solved/retired problem
 //   add --yes to write, --env-file <path> to load the production Blob tokens, --curator <name> (default xz).
 //
 // Registration is a curator decision with a decision-log entry (DL) first. Binding records where a contribution
@@ -43,7 +47,7 @@ import { createHash } from "node:crypto";
 import { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord, loadPublicWork, pendingTowardWork, planBinding, bindFootprint, publishResults } from "../api/_work-store.js";
 import { WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, validateProblem, validateReceipt, isIntact, seal, WORK_PROBLEM_SCHEMA, deriveWorkPacket, openWorkRow } from "../api/_work.js";
 import { CRUX_VERIFIER, resultsSummaryInput } from "./lib/crux-core.mjs";
-import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison } from "./lib/open-work-curation.mjs";
+import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison, planCompletionEvent, recordCompletionEvent } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
@@ -199,6 +203,21 @@ async function main() {
     say(`recorded ${r.decision} review on ${plan.input.claim_event_id} as advance_reviewed (event ${ev.id}, admitted)`);
     return;
   }
+  // Completion (2026-12-05): act | retire | seal. Each is a dry run unless --yes; each shows the checklist before and after.
+  if (cmd === "act" || cmd === "retire" || cmd === "seal") {
+    let draft;
+    if (cmd === "act") { const [problem_id, n] = args; draft = { kind: "curator_act", problem_id, milestone: Number(n), note: opt("--note"), evidence: opt("--evidence") }; }
+    else if (cmd === "retire") { const [problem_id] = args; draft = { kind: "retired", problem_id, note: opt("--note") }; }
+    else { const [file] = args; if (!file) throw new Error("usage: seal <closing-draft.json>  ({problem_id, what_we_now_know, checked_by:{kind,id,lineage_id}, follow_ups})"); draft = { kind: "closing_sealed", ...JSON.parse(readFileSync(file, "utf8")) }; }
+    const plan = await planCompletionEvent(draft, { curator });
+    say(`${plan.input.kind} on ${plan.input.problem_id} r${plan.input.problem_revision}: effect ${plan.effect.effect}${plan.effect.reason ? ` (${plan.effect.reason})` : ""}`);
+    say(`Before:\n  ${plan.before.checklist.join("\n  ")}\nAfter:\n  ${plan.after.checklist.join("\n  ")}`);
+    if (plan.input.closing) say(`\nClosing record ${plan.input.closing.record_sha256.slice(0, 12)}… (${plan.input.closing.status}, closed ${plan.input.closing.closed_at}); contributors ${plan.input.closing.contributors.length}; ruled out ${plan.input.closing.ruled_out.length}`);
+    if (!write) return say("\nDRY RUN (add --yes to record it and admit it).");
+    const ev = await recordCompletionEvent(plan, { curator, admitNote: opt("--admit-note") });
+    say(`recorded ${plan.input.kind} (event ${ev.id}, admitted)`);
+    return;
+  }
   if (cmd === "compare") {
     const [file] = args;
     if (!file) throw new Error("usage: compare <comparison-draft.json>");
@@ -215,7 +234,7 @@ async function main() {
     say(`recorded ${rec.id} (v${rec.version}, PRIVATE). Publish it with: admit ${rec.id}`);
     return;
   }
-  say(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 36).join("\n"));
+  say(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 44).join("\n"));
   process.exitCode = cmd ? 2 : 0;
 }
 

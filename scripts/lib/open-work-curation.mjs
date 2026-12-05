@@ -7,12 +7,13 @@
 import { loadPublicWork, registerProblem, recordWorkEvent, moderateWorkRecord, getDefaultWorkStore, PROBLEMS_PREFIX, listComparisonVersions, recordComparison, loadComparisonBundles } from "../../api/_work-store.js";
 import { COMPARISON_SCHEMA, validateComparison, comparisonInputKey, deriveComparisons } from "../../api/_work-compare.js";
 import { seal, validateProblem, validateEvent, deriveWorkPacket, WORK_PROBLEM_SCHEMA, WORK_EVENT_SCHEMA, WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE } from "../../api/_work.js";
+import { buildClosingRecord } from "../../api/_work-completion.js";
 
 export class CurationError extends Error {
   constructor(errors) { super(errors.join("; ")); this.errors = errors; }
 }
 
-const PROBLEM_FIELDS = ["title", "objective", "why_it_matters", "success_contract", "acceptance_criteria", "exclusions", "open_questions", "known_failures", "evidence_refs"];
+const PROBLEM_FIELDS = ["title", "objective", "why_it_matters", "success_contract", "completion", "acceptance_criteria", "exclusions", "open_questions", "known_failures", "evidence_refs"];
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 function packetFor(pub, problem, extraEvents = []) {
@@ -20,6 +21,7 @@ function packetFor(pub, problem, extraEvents = []) {
 }
 const stateOf = (packet) => ({
   revision: packet.problem.revision,
+  status: packet.status,
   milestones_met: packet.milestones.filter((m) => m.met).map((m) => m.index),
   claims: packet.claims.map((c) => ({ claim_event_id: c.claim_event_id, state: c.state, tests: c.tests.length, reviews: c.reviews.length })),
   candidates: packet.candidates.map((c) => c.state),
@@ -192,4 +194,52 @@ export async function planComparison(draft, { curator = "xz", nowMs = Date.now()
 export async function recordPlannedComparison(plan, { curator = "xz", nowMs = Date.now(), store = getDefaultWorkStore() } = {}) {
   if (plan.already_recorded) throw new CurationError([`already recorded as ${plan.already_recorded}; nothing written`]);
   return recordComparison(plan.input, { curator, nowMs, store });
+}
+
+// ── Completion (2026-12-05, xz's approved spec) ─────────────────────────────────────────────────────────────────
+// Three curator steps, each planned with no write first, showing what the projection would do:
+//   curator_act    a recorded curator decision that meets a curator_act milestone ({problem_id, milestone (1-based), note, evidence})
+//   retired        closing a problem unsolved ({problem_id, note: the reason})
+//   closing_sealed the closing record of a solved or retired problem, built BY RULE from the live packet plus
+//                  {what_we_now_know, checked_by, follow_ups}; the projection accepts it only if it matches the closure
+function previewEvent(pub, problem, input, curator) {
+  const lastAt = [problem.registered_at, ...pub.events.filter((x) => x.problem_id === problem.id).map((x) => x.occurred_at)].sort().at(-1);
+  const at = new Date(Math.max(Date.now(), Date.parse(lastAt) + 1)).toISOString();
+  return seal({ schema: WORK_EVENT_SCHEMA, id: "OMN-WE-0000000000000-00000000", problem_id: problem.id, problem_revision: problem.revision, kind: input.kind, occurred_at: at, recorded_by: { kind: "curator", id: curator }, ...(input.note != null ? { note: input.note } : {}), ...(input.milestone != null ? { milestone: input.milestone } : {}), ...(input.evidence != null ? { evidence: input.evidence } : {}), ...(input.closing != null ? { closing: input.closing } : {}) });
+}
+export async function planCompletionEvent(draft, { curator = "xz", store = getDefaultWorkStore(), footprintStore, nowMs = Date.now() } = {}) {
+  const e = [];
+  if (!["curator_act", "retired", "closing_sealed"].includes(draft?.kind)) e.push("kind must be curator_act, retired or closing_sealed");
+  if (!WORK_PROBLEM_ID_RE.test(draft?.problem_id || "")) e.push("problem_id must be a problem id");
+  if (e.length) throw new CurationError(e);
+  const pub = await loadPublicWork({ store, ...(footprintStore ? { footprintStore } : {}) });
+  const problem = pub.problems.find((p) => p.id === draft.problem_id);
+  if (!problem) throw new CurationError([`${draft.problem_id} is not a public problem`]);
+  const beforePacket = packetFor(pub, problem);
+  let input;
+  if (draft.kind === "curator_act") {
+    if (!Number.isInteger(draft.milestone) || draft.milestone < 1) throw new CurationError(["milestone: the 1-based milestone number this decision meets"]);
+    input = { problem_id: problem.id, problem_revision: problem.revision, kind: "curator_act", milestone: draft.milestone - 1, note: draft.note, evidence: draft.evidence };
+  } else if (draft.kind === "retired") {
+    if (beforePacket.status !== "open") throw new CurationError([`the problem is ${beforePacket.status}; only an open problem can be retired`]);
+    input = { problem_id: problem.id, problem_revision: problem.revision, kind: "retired", note: draft.note };
+  } else {
+    if (beforePacket.status === "open") throw new CurationError(["the problem is open: only a solved or retired problem gets a closing record"]);
+    const sealedAt = new Date(Math.max(nowMs, Date.parse(beforePacket.as_of) + 1)).toISOString();
+    const fps = new Map(pub.publicFootprints.map((f) => [f.id, f]));
+    const closing = buildClosingRecord(beforePacket, { what_we_now_know: draft.what_we_now_know, checked_by: draft.checked_by, follow_ups: draft.follow_ups || [], sealed_by: curator, sealed_at: sealedAt, fps });
+    input = { problem_id: problem.id, problem_revision: problem.revision, kind: "closing_sealed", closing, ...(draft.note != null ? { note: draft.note } : {}) };
+  }
+  const preview = previewEvent(pub, problem, input, curator);
+  const invalid = validateEvent(preview);
+  if (invalid.length) throw new CurationError(invalid);
+  const afterPacket = packetFor(pub, problem, [{ ...preview, moderation: { public: true } }]);
+  const effect = afterPacket.history.find((h) => h.event_id === preview.id) || { effect: "refused", reason: "not in history" };
+  if (effect.effect === "refused") throw new CurationError([`the projection would refuse this: ${effect.reason}`]);
+  return { input, effect, before: { ...stateOf(beforePacket), checklist: beforePacket.checklist }, after: { ...stateOf(afterPacket), checklist: afterPacket.checklist } };
+}
+export async function recordCompletionEvent(plan, { curator = "xz", nowMs = Date.now(), store = getDefaultWorkStore(), admitNote = null } = {}) {
+  const ev = await recordWorkEvent(plan.input, { curator, nowMs, store });
+  await moderateWorkRecord({ record: ev.id, action: "admit", curator, note: admitNote, nowMs: nowMs + 1 }, { store });
+  return ev;
 }
