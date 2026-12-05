@@ -85,7 +85,7 @@ async function main() {
     if (!file || !key) throw new Error("usage: register <drafts.json> <draft_key>");
     const d = JSON.parse(readFileSync(file, "utf8")).drafts.find((x) => x.draft_key === key);
     if (!d) throw new Error(`no draft with draft_key ${key}`);
-    const input = { title: d.title, objective: d.objective, why_it_matters: d.why_it_matters, ...(d.success_contract ? { success_contract: d.success_contract } : {}), acceptance_criteria: d.acceptance_criteria, exclusions: d.exclusions || [], open_questions: d.open_questions || [], known_failures: d.known_failures || [], evidence_refs: d.evidence_refs || [] };
+    const input = { title: d.title, objective: d.objective, why_it_matters: d.why_it_matters, ...(d.success_contract ? { success_contract: d.success_contract } : {}), ...(d.completion ? { completion: d.completion } : {}), acceptance_criteria: d.acceptance_criteria, exclusions: d.exclusions || [], open_questions: d.open_questions || [], known_failures: d.known_failures || [], evidence_refs: d.evidence_refs || [] };
     // Validate exactly what would be stored before anything is written (an example id stands in for the minted one).
     const preview = seal({ schema: WORK_PROBLEM_SCHEMA, id: "OMN-WORK-0000000000000-00000000", revision: 1, supersedes_revision: null, ...input, registered_by: { kind: "curator", id: curator }, registered_at: new Date().toISOString() });
     const errors = validateProblem(preview);

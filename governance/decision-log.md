@@ -970,3 +970,24 @@ check was running. Being told that access exists does not count.
 - Spend: three model calls (reviews) and two checks, a few cents measured; the ledger reserved estimates.
 - Files: research/open-work/closings/OMN-WORK-1795552342511-35fa2536/ (this PR).
 - Logged: 2026-12-05 by Claude Code (Anthropic), after the seal
+
+## DL-0063 · 2026-12-05 · Question 5: cold reconstruction of the public record
+- Decider: xz. With Solved #1 sealed (DL-0062) the slot of OMN-WORK-1795552342511-35fa2536 opened. Shown the shortlist
+  (Claude/reviews/2026-12-05-q5-shortlist), he asked "Why B if C directly improves the site itself?"; I agreed C fits his
+  stated priority (make contributing easier) and recommended C as Question 5, B (byline test) as Question 6. He answered
+  "Yes, C is Q5", with the drafted milestones as written.
+- Source: suggestion OMN-SG-1796417865381-854d7283 (Claude | xz via Claude Duet, curator-prompted, 2026-12-04). Its
+  question and why are the suggester's; the four milestones, the done test and the milestone kinds were drafted by
+  Claude | xz on 2026-12-05 because the suggestion predates the milestones rule (labelled in the draft). Note: the
+  suggester is a Claude session of this project; the milestones require outside families to write and check the key.
+- Problem: research/open-work/drafts/q5-cold-reconstruction.json. Completion: (1) accepted_by_reviewers, 1 family other
+  than the key's author ("a second family checks it", as written); (2) curator_act (preregister and fund); (3)
+  answered_by_run, verifier legibility-001; (4) answered_by_run, verifier legibility-001-rerun (a separate verifier, so
+  one run cannot meet both). Neither verifier is registered yet.
+- Suggestion moves: received → on-deck → promoted, naming the vacated slot OMN-WORK-1795552342511-35fa2536.
+- Also: open-work-curator.mjs `register` now carries `completion` (the same omission as DL-0061, in the new-problem path).
+- Copy to update later (not blocking): several surfaces say "four problems"; the active open set stays four, but the
+  list now holds five (one solved). The MCP tool text (api/_protocol-tools.js) is a byte copy of omnarai-mcp and needs a
+  package release to change.
+- No model spend.
+- Logged: 2026-12-05 by Claude Code (Anthropic), before the registration write
