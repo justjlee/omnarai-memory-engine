@@ -16,6 +16,8 @@
 //   [U10] the page without scripts: the same lines; only checked links; text is escaped
 //   [U11] route: the same action in the brief, packet, index row, prompt, baked page and orient baton; the packet hash
 //         and milestones are identical with and without the binding; new work withholds it everywhere
+//   [U13] (2026-12-05) attempts only: a binding that pins material_sha256 + attempts_at_check stays available when the
+//         only change is newly bound attempts, and says how many; one without those pins is still withheld
 //   [U12] the shipped binding: valid, verified evidence matches it, and (when the commits are present) a fresh Git
 //         verification reproduces the committed evidence byte for byte
 import { test } from "node:test";
@@ -84,7 +86,10 @@ test("[U2] stale or early: withheld with a dated reason; the official step stand
 
 test("[U3] a changed packet, revision or source withholds it", () => {
   for (const [over, reason] of [
-    [{ snapshot_sha256: "e".repeat(64), attempts: [{}, {}, {}] }, "packet_changed"],
+    [{ snapshot_sha256: "e".repeat(64), attempts: [{}, {}, {}], milestones: [{ index: 0, met: true, met_by: ["OMN-WE-1"] }, { index: 1, met: false }] }, "packet_changed"],
+    [{ snapshot_sha256: "e".repeat(64), claims: [{ claim_event_id: "OMN-WE-2", state: "tested", tests: [{}], reviews: [] }] }, "packet_changed"],
+    [{ snapshot_sha256: "e".repeat(64), next_actions: [{ action: "review", detail: "d" }] }, "packet_changed"],
+    [{ snapshot_sha256: "e".repeat(64), attempts: [{}] }, "packet_changed"],
     [{ problem: { id: PIN.work_id, revision: 3, title: "Freshness" } }, "problem_revised"],
     [{ sources: [{ footprint_id: PIN.source_footprint, content_sha256: "f".repeat(64) }] }, "source_changed"],
   ]) {
@@ -284,4 +289,19 @@ test("[U12] the shipped binding is valid, its evidence matches, and a fresh Git 
   const fresh = {};
   for (const b of WORK_UPDATE_BINDINGS) fresh[b.id] = verifyBinding(b);
   assert.equal(render(fresh), readFileSync(new URL("../api/_work-updates-verified.js", import.meta.url), "utf8"));
+});
+
+test("[U13] attempts only: still shown, with how many were added; without material pins it is withheld as before", () => {
+  const more = packetLike({ snapshot_sha256: "e".repeat(64), attempts: [...packetLike().attempts, { footprint_id: "OMN-FP-1796468494254-25742011" }] });
+  const v = projectWorkUpdate(more, { nowMs: AT });
+  assert.equal(v.status, "available");
+  assert.equal(v.entries[0].attempts_added_since_check, 1);
+  assert.match(v.lines.join("\n"), /1 attempt was added to the record/);
+  assert.equal(resolveGuidance(more, { update: v }).next_action.action, "check-registered-design");
+  const plain = { ...PIN }; delete plain.material_sha256; delete plain.attempts_at_check;
+  assert.deepEqual(validateBinding(plain), []);
+  const w = projectWorkUpdate(more, { nowMs: AT, bindings: [plain], verified: { [PIN.id]: EV } });
+  assert.equal(w.status, "needs_refresh"); assert.equal(w.reason, "packet_changed");
+  assert.deepEqual(validateBinding({ ...PIN, attempts_at_check: -1 }), ["material_sha256/attempts_at_check"]);
+  assert.deepEqual(validateBinding({ ...PIN, material_sha256: "x" }), ["material_sha256/attempts_at_check"]);
 });

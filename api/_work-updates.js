@@ -18,8 +18,11 @@
 //
 // Statuses (per problem):
 //   available     every pin matches, the evidence verified, the date is inside [registered_at, review_by). Shown.
-//   needs_refresh a pin no longer matches the current packet (new work, a result, a review, a revision, a changed
-//                 source) or the review date passed. Withheld; the official next step stands; the reason is stated.
+//   needs_refresh a pin no longer matches the current packet (a result, a review, a claim, a milestone, a comparison,
+//                 a revision, a changed source) or the review date passed. Withheld; the official next step stands.
+//                 (2026-12-05) A binding that also pins material_sha256 + attempts_at_check stays available when the
+//                 ONLY change is newly bound attempts: an attempt is not a result, review or milestone, and on a busy
+//                 problem "any new attempt hides it" would hide every update. It then says how many were added.
 //   unavailable   the build-time integrity check is missing or does not match the pins. Withheld; says so.
 //   conflicting   two or more current developments apply and none records precedence. Each is listed; no single
 //                 next step is recommended from them.
@@ -28,6 +31,7 @@
 import { WORK_UPDATE_BINDINGS, WORK_UPDATE_REPOSITORY } from "./_work-updates-data.js";
 import { WORK_UPDATE_VERIFIED } from "./_work-updates-verified.js";
 import { firstNextAction } from "./_work.js";
+import { canonicalJSON, sha256 } from "./_footprints.js";
 
 export const WORK_UPDATE_VIEW = "open-work-registered-update/0.1";
 export const UPDATE_LIMITS = Object.freeze({ statement: 600, detail: 700, operator: 400, what: 400, state: 300, lines: 12, chars: 3600 });
@@ -48,6 +52,21 @@ const REFRESH_REASONS = Object.freeze({
   review_by_passed: "its review date has passed; check for a run decision and any results before relying on it",
   not_yet: "its date is later than now",
 });
+
+/**
+ * The parts of a packet that can make a registered development wrong or out of date: revision, openness, rung,
+ * milestones, claims (with their tests, reviews, refutations) and the official next actions. Attempts are deliberately
+ * left out (they are counted separately). Comparisons sit beside the packet and already outrank this update's step
+ * (resolveGuidance); the stalled flag is time-derived and not part of the packet. Pure.
+ */
+export function materialSha256(packet) {
+  return sha256(canonicalJSON({
+    work_id: packet.problem.id, revision: packet.problem.revision, open: packet.open, progress_rung: packet.progress_rung,
+    milestones: (packet.milestones || []).map((m) => [m.index, Boolean(m.met), [...(m.met_by || [])].sort()]),
+    claims: (packet.claims || []).map((c) => [c.claim_event_id, c.state, (c.tests || []).length, (c.reviews || []).length, c.refuted_by ?? null, c.superseded_by ?? null]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+    next_actions: (packet.next_actions || []).map((a) => a.action),
+  }));
+}
 
 /** Validation for a curated binding. Returns a list of problems (empty when valid). Used by the verifier and tests. */
 export function validateBinding(b) {
@@ -71,6 +90,7 @@ export function validateBinding(b) {
   if (!/^[a-z][a-z-]{2,40}$/.test(b.public_action?.action || "") || !str(b.public_action?.detail, UPDATE_LIMITS.detail)) e.push("public_action");
   if (!str(b.operator_condition, UPDATE_LIMITS.operator)) e.push("operator_condition");
   if (b.supersedes != null && !BINDING_ID_RE.test(b.supersedes)) e.push("supersedes");
+  if ((b.material_sha256 != null || b.attempts_at_check != null) && (!SHA_RE.test(b.material_sha256 || "") || !Number.isInteger(b.attempts_at_check) || b.attempts_at_check < 0)) e.push("material_sha256/attempts_at_check");
   return e;
 }
 
@@ -154,6 +174,7 @@ export function updateLines(view) {
     `A check you can do now (free): ${e.public_action.detail}`,
     `Run decision: ${e.operator_condition}`,
     ...(formal ? [formal] : []),
+    ...(e.attempts_added_since_check ? [`Since this update was checked, ${plural(e.attempts_added_since_check, "attempt was", "attempts were")} added to the record. ${e.attempts_added_since_check === 1 ? "It is" : "They are"} listed in the official record and ${e.attempts_added_since_check === 1 ? "is not" : "none is"} a result, review or milestone; anything that would be withholds this update.`] : []),
     `Shown until ${day(e.review_by)} (review by); after that it is withheld until a curator refreshes it.`,
   ];
 }
@@ -196,17 +217,24 @@ export function projectWorkUpdate(packet, { nowMs = Date.now(), bindings = testO
     if (!Number.isFinite(nowMs) || nowMs < t0) return { b, status: "needs_refresh", reason: "not_yet" };
     if (nowMs >= t1) return { b, status: "needs_refresh", reason: "review_by_passed" };
     if (packet.problem.revision !== b.revision) return { b, status: "needs_refresh", reason: "problem_revised" };
-    if (packet.snapshot_sha256 !== b.packet_sha256) return { b, status: "needs_refresh", reason: "packet_changed" };
+    let added = 0;
+    if (packet.snapshot_sha256 !== b.packet_sha256) {
+      // Tolerated only when the binding pins the material state, it still matches, and attempts were only added.
+      const n = (packet.attempts || []).length;
+      if (b.material_sha256 == null || materialSha256(packet) !== b.material_sha256 || n < b.attempts_at_check) return { b, status: "needs_refresh", reason: "packet_changed" };
+      added = n - b.attempts_at_check;
+    }
     if (sources.get(b.source_footprint).content_sha256 !== b.source_content_sha256) return { b, status: "needs_refresh", reason: "source_changed" };
     const ev = verified?.[b.id];
     if (!evidenceMatches(b, ev)) return { b, status: "unavailable", reason: "integrity_unverified" };
-    return { b, status: "available", ev };
+    return { b, status: "available", ev, added };
   });
   const ok = checked.filter((c) => c.status === "available");
   let view;
   if (ok.length > 1) view = { ...base, status: "conflicting", entries: ok.map((c) => entryOf(c.b, c.ev)) };
   else if (ok.length === 1) {
     const e = entryOf(ok[0].b, ok[0].ev);
+    if (ok[0].added > 0) e.attempts_added_since_check = ok[0].added;
     view = { ...base, status: "available", entries: [e], next_action: { action: e.public_action.action, detail: e.public_action.detail, cost_usd: 0, from_update: e.id } };
   } else {
     // Nothing current: one bounded status, no content from the binding beyond its id and date.
