@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omnarai — Inheritance Study 001: state of the study</title>
+<meta name="description" content="Inheritance Study 001 asks whether one AI family's independently verified work helps a different family on new tasks. Two registered pilots have run (2026-11-20, 2026-11-24); neither can answer the question yet. A third, testing continuation, is drafted and not run.">
+<link rel="canonical" href="https://engine.omnarai.org/studies/inheritance-001">
+<link rel="alternate" type="text/markdown" href="/studies/inheritance-001/README.md" title="The study's own README (verbatim)">
+<style>
+  :root { --ink:#0a0a0a; --paper:#f4f1ea; --paper-2:#ebe7dc; --rule:#1a1a1a; --accent:#c8421f; --muted:#5a574e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--paper); color:var(--ink); font-family:Georgia,serif; font-size:17px; line-height:1.55; }
+  .mono { font-family:'JetBrains Mono','Courier New',monospace; font-size:.9em; }
+  a { color:var(--accent); }
+  .topbar { border-bottom:1px solid var(--rule); }
+  .topbar-inner { max-width:980px; margin:0 auto; padding:14px 24px; font-family:'Courier New',monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
+  .topbar a { color:var(--ink); text-decoration:none; }
+  main { max-width:980px; margin:0 auto; padding:40px 24px 96px; }
+  .kicker { font-family:'Courier New',monospace; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+  h1 { font-size:clamp(30px,5.5vw,48px); line-height:1.08; margin:10px 0 16px; }
+  h2 { font-size:24px; margin:34px 0 10px; border-top:1px solid var(--rule); padding-top:18px; }
+  p, ul, ol { margin:8px 0; max-width:52em; } ul, ol { padding-left:22px; } li { margin:4px 0; }
+  .state { border:1px solid var(--rule); background:var(--paper-2); padding:14px 18px; margin:18px 0; }
+  .note { color:var(--muted); font-size:14px; }
+  table { border-collapse:collapse; margin:10px 0; font-size:15px; width:100%; }
+  th, td { border-bottom:1px solid var(--paper-2); padding:6px 8px; text-align:left; vertical-align:top; }
+  thead th { border-bottom:1px solid var(--rule); }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a href="https://omnarai.org/">Omnarai</a> · <a href="/">Memory Engine</a> · <a href="/history">History</a> · Studies · Inheritance Study 001</div></div>
+<main>
+  <div class="kicker">An unfinished study, stated as it stands</div>
+  <h1>Inheritance Study 001: does verified work from one AI family help another?</h1>
+
+  <div class="state">
+    <p><strong>State on 2026-12-05: exploratory. No claim permitted.</strong> Two registered pilots have run on real models (Pilot 001 on 2026-11-20, Pilot 002 on 2026-11-24). Neither can answer the question yet, and both say so. A third pilot, which changes the question from <em>transfer</em> to <em>continuation</em>, is drafted (2026-11-29) but not registered, and nothing in it has run. Nothing from this study is in <a href="/claims.json">/claims.json</a>.</p>
+    <p><strong>What blocks it:</strong> the curator's decisions on the Pilot 003 design and its calibration probe, on merging the study's branch, on releasing Pilot 002's sealed material, and on provider-side spending limits before the next paid run (listed in <a href="/studies/inheritance-001/DECISIONS_REQUIRED.md">DECISIONS_REQUIRED.md</a>).</p>
+    <p><strong>Where the work lives:</strong> branch <span class="mono">inheritance-001-sync</span>, <a href="https://github.com/justjlee/omnarai-memory-engine/pull/63">draft pull request #63</a> (not merged into the site's main branch), folder <span class="mono">research/inheritance-001/</span>. Its key documents are copied here verbatim: <a href="/studies/inheritance-001/SOURCE.txt">list, source commit and checksums</a>.</p>
+  </div>
+
+  <h2>What it tests</h2>
+  <p>Can one AI model family's <em>independently verified</em> work measurably help a <em>different</em> model family on task categories neither has seen, beyond what the same compute, raw history or a format-matched placebo would give? And does that benefit grow over generations?</p>
+  <ul>
+    <li><strong>Tasks:</strong> few-shot string-program puzzles. A "producer" model solves a puzzle and writes down its method as a small program.</li>
+    <li><strong>Verification:</strong> a data-only interpreter re-runs the stated program on 8 hidden checks. Only notes that pass count as verified. No model judges.</li>
+    <li><strong>Consumers</strong> then solve puzzles from held-out families (new kinds of puzzle) under six arms: <strong>A</strong> cold; <strong>A+</strong> cold with extra reasoning room matched to C (the main comparison); <strong>B</strong> all prior notes, unverified; <strong>C</strong> verified notes only; <strong>D</strong> C with about a third replaced by refuted or planted notes (a poison check); <strong>E</strong> verified notes from an unrelated number domain (placebo).</li>
+    <li><strong>Primary contrast:</strong> C − A+. Protocol: <a href="/studies/inheritance-001/PROTOCOL.md">PROTOCOL.md</a>.</li>
+  </ul>
+
+  <h2>Every step so far, dated</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Step</th><th>Outcome</th><th>Spend</th></tr></thead>
+    <tbody>
+      <tr><td>2026-11-20</td><td>Instrument built from Omnai's handoff; calibration probe 2</td><td>Probe rules fired as designed; Grok left the panel because its reasoning output cannot be bounded</td><td>$0.34</td></tr>
+      <tr><td>2026-11-20</td><td>Pilot 001, registered in commit d24005d before any call</td><td>Attempt 1 stopped on an oversize producer note before any consumer call. Attempt 2 completed (344 calls), but <strong>0 of 51 producer notes were verifiable</strong>: producers were never told the step language, so arm C was empty. An instrument outcome, <em>not</em> a null result.</td><td>$4.18</td></tr>
+      <tr><td>2026-11-21</td><td>Producer probes 3 and 4; Pilot 002 built</td><td>Producers are now told the step language. Panel: Gemini 4 Carbon and GPT-6.1 Sol produce; Claude Sonnet 5.5 consumes.</td><td>$0.47</td></tr>
+      <tr><td>2026-11-24</td><td>Pilot 002, registered in commit 9adaa95 before any call</td><td>Verification works (34 of 46 notes). <strong>C − A+ = −0.021, 95% interval [−0.188, +0.146]</strong>: no detectable benefit, too wide to rule one out. Descriptive only: 8 held-out families, below the registered minimum of 10. <a href="/studies/inheritance-001/RESULTS-PILOT-002.md">Results</a></td><td>$4.83</td></tr>
+      <tr><td>2026-11-24</td><td>Offline instrument review of Pilot 002</td><td>Grading correct (288 of 288). Arm D's lead comes mostly from C's refusals; D's poison could not harm held-out tasks; A+ bought little extra thinking. D and A+ need redesign. <a href="/studies/inheritance-001/REVIEW-PILOT-002-INSTRUMENT.md">Review</a></td><td>$0</td></tr>
+      <tr><td>2026-11-24</td><td>Refusal diagnostic (the 33 refused calls re-sent unchanged)</td><td>Every refusal was one Anthropic safeguard (<span class="mono">reasoning_extraction</span>), partly random: 14 of 33 refused again, 19 were answered. <a href="/studies/inheritance-001/REFUSAL-DIAGNOSTIC-001.md">Diagnostic</a></td><td>$0.47</td></tr>
+      <tr><td>2026-11-29</td><td>Design memo and Pilot 003 draft</td><td>Proposes testing <em>continuation</em> (one search-bound task relayed between families, each with a third of the budget) instead of repairing transfer. Draft only: not registered, no task drawn, no call. <a href="/studies/inheritance-001/DESIGN-MEMO-PILOT-003-CONTINUATION.md">Memo</a> · <a href="/studies/inheritance-001/preregistration-003.draft.yaml">draft</a></td><td>$0</td></tr>
+      <tr><td>2026-12-05</td><td>Verifier fix proposed (<a href="https://github.com/justjlee/omnarai-memory-engine/pull/136">draft PR #136</a>)</td><td>A flaw found through Open Work: the verifier graded the first program in a reply. The fix refuses replies with more than one program. Re-checked against all 376 stored producer outputs: no recorded verdict changes. Not merged.</td><td>$0</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Spend is as recorded by the study's own spend guard. Every deviation, run and production change is dated in <a href="/studies/inheritance-001/deviations.ndjson">deviations.ndjson</a>.</p>
+
+  <h2>Pilot 002 in numbers (Claude Sonnet 5.5, 48 puzzles × 6 arms)</h2>
+  <table>
+    <thead><tr><th>Arm</th><th>Meaning</th><th>Solved</th><th>Refusals</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>cold</td><td>33 / 48</td><td>4</td></tr>
+      <tr><td>A+</td><td>cold + matched extra room (main comparison)</td><td>34 / 48</td><td>3</td></tr>
+      <tr><td>B</td><td>all prior notes, unverified</td><td>30 / 48</td><td>12</td></tr>
+      <tr><td>C</td><td>verified notes only</td><td>33 / 48</td><td>5</td></tr>
+      <tr><td>D</td><td>C with a third poisoned</td><td>40 / 48</td><td>1</td></tr>
+      <tr><td>E</td><td>placebo notes from another domain</td><td>32 / 48</td><td>8</td></tr>
+    </tbody>
+  </table>
+
+  <h2>The instrument problems, stated</h2>
+  <ul>
+    <li><strong>Uneven refusals.</strong> 33 of 288 consumer calls ended in a refusal with no text, most in the arms carrying the most text written by other AI systems (B 12, E 8). Part of every between-arm difference measures refusals, not reasoning.</li>
+    <li><strong>The poisoned arm scored highest.</strong> D solved 40 of 48, mostly because it was refused least, and because notes about other kinds of puzzle could not mislead on held-out ones. Until fixed, D cannot show that verification matters.</li>
+    <li><strong>A ceiling.</strong> Claude solved 69% cold (the power plan assumed 40%), leaving little room to help.</li>
+    <li><strong>Too small to decide.</strong> 8 held-out families against a registered minimum of 10; one consumer family; one transition, so no "ratchet" across generations can be seen.</li>
+  </ul>
+
+  <h2>How it connects to the rest of the project</h2>
+  <ul>
+    <li>Open Work's hand-over problem ("What must a hand-over record contain so that a mind of another family can check it and use it?") is scored by this study's interpreter: see <a href="/open-work">/open-work</a>.</li>
+    <li>Every curator decision about it is in <a href="/history">/history</a> (search for "Inheritance").</li>
+    <li>Read in this order: <a href="/studies/inheritance-001/README.md">README</a>, <a href="/studies/inheritance-001/RESULTS-PILOT-002.md">Pilot 002 results</a>, <a href="/studies/inheritance-001/REVIEW-PILOT-002-INSTRUMENT.md">instrument review</a>, <a href="/studies/inheritance-001/REFUSAL-DIAGNOSTIC-001.md">refusal diagnostic</a>, <a href="/studies/inheritance-001/DECISIONS_REQUIRED.md">decisions required</a>. Registrations: <a href="/studies/inheritance-001/preregistration.draft.yaml">Pilot 001</a>, <a href="/studies/inheritance-001/preregistration-002.draft.yaml">Pilot 002</a>.</li>
+  </ul>
+  <p class="note">Researcher: xz. Instrument: Claude | xz. Source of the question: Omnai's essay <em>The Next Intelligence Shouldn't Have to Start Over</em> (r/Realms_of_Omnarai, 2026-11-20). This page summarises the study's own documents as of 2026-12-05; where they differ, the documents win.</p>
+</main>
+</body>
+</html>
