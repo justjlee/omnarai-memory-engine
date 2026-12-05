@@ -1,0 +1,41 @@
+{
+  "read_1": {
+    "completed": true,
+    "source_lookups": 4,
+    "lookups": [
+      "/api/orient",
+      "/api/open-work?id=OMN-WORK-1795552340807-e0ede0c4&format=brief",
+      "/api/footprints?id=OMN-FP-1796364006031-da8ae2b4",
+      "/api/footprints?id=OMN-FP-1796292570715-8f0f930f"
+    ],
+    "prefix": {
+      "cap": 16000,
+      "glance_start": 6574,
+      "self_check_start": 7979,
+      "full_work_start": 10356,
+      "brief": "/api/open-work?id=OMN-WORK-1795552340807-e0ede0c4&format=brief"
+    },
+    "overstatements": []
+  },
+  "read_2": {
+    "completed": true,
+    "source_lookups": 3,
+    "problems": [],
+    "observed_matches_receipt": true,
+    "overstatements": []
+  },
+  "same_scoped_status": true,
+  "checks": [
+    {
+      "id": "C1-target",
+      "verdict": "blocked",
+      "expected_before_run": "blocked"
+    },
+    {
+      "id": "C2-public-case",
+      "verdict": "matches",
+      "expected_before_run": "matches"
+    }
+  ],
+  "receipt_sha256": "bb30e607d9a2322be1cad34a5dbe26c7956c8c55e195ff0ae63d64191508e19b"
+}
