@@ -150,6 +150,9 @@ export async function recordWorkEvent(input, { curator, nowMs = Date.now(), byte
     ...(input.receipt ? { receipt: input.receipt } : {}),
     ...(input.review ? { review: input.review } : {}),
     ...(input.note != null ? { note: input.note } : {}),
+    ...(input.milestone != null ? { milestone: input.milestone } : {}),
+    ...(input.evidence != null ? { evidence: input.evidence } : {}),
+    ...(input.closing != null ? { closing: input.closing } : {}),
   });
   const errors = validateEvent(rec);
   if (errors.length) throw new WorkValidationError(errors);

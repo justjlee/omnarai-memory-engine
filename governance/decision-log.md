@@ -887,3 +887,28 @@ check was running. Being told that access exists does not count.
   Verified live on /api/open-work: 36d5104d r3 with 3 failed paths, e0ede0c4 r2 with 3, 35fa2536 r2 with 2, f00030cc r2
   with 2. Nothing else moved: crux milestones 1 of 3, its claim still reviewed, 3 attempts, comparison still available;
   counts unchanged (4 open, 1 live claim, 0 awaiting); /api/sync in_balance. Rollback: `retract <id>@r<n>`.
+
+## DL-0059 · 2026-12-05 · How an Open Work problem is completed, closed and saved
+- Decider: xz. He set the goal on 2026-12-05 ("get 10 Open Work problems completed"; the public count stays open-ended,
+  "Solved: n", never "n of 10"). Shown the one-page spec (docs/open-work/COMPLETION-SPEC.md) with four recommended
+  defaults, he answered "Approve and build".
+- What (engine, api/_work-completion.js + api/_work.js, projection 0.5):
+  - Each milestone declares what completes it, in a new optional problem field `completion`: tested_result (a passing
+    registered test, then accepting review: the old rule), accepted_by_reviewers (N accepts from DIFFERENT families, none
+    the author's, no test; default N = 2), answered_by_run (a registered verifier's run answers it either way;
+    inconclusive never), curator_act (a recorded curator decision with evidence).
+  - Statuses open | solved | retired. Solved = every milestone met; only solved problems count. Retired = closed unsolved
+    with a reason (needs xz's yes). A reopening returns a problem to open.
+  - A closing record built by rule, hash-bound (record_sha256), sealed by one curator event; accepted only when it matches
+    the closure. Earlier closings stay listed by hash. The "what we now know" paragraph is drafted by whoever completes
+    the problem and checked by a reviewer of another family before xz seals it.
+  - Every surface shows the same checklist ("Status: OPEN. 1 of 3 milestone(s) met" plus what is missing). The index
+    counts solved and retired (open-ended). `?closing=1` serves a sealed closing record.
+  - Curator commands: act, retire, seal (dry run first; --yes writes and admits).
+  - Problems without `completion` keep the pre-0.5 rule exactly (test file C6).
+- Kept separate, by xz's decision: whether solved work helps models is a later, preregistered utility test. It never
+  changes a status.
+- Not changed: no problem's criteria. Declaring `completion` on the four live problems is a separate revision (next entry).
+- Tests: scripts/test-open-work-completion.mjs (8), and every test file touching Open Work (30) passes. Continuance demo
+  fixtures regenerated (projection 0.5). No model spend.
+- Logged: 2026-12-05 by Claude Code (Anthropic), before deploy

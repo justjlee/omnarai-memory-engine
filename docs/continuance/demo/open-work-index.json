@@ -5,9 +5,10 @@
     "title": "Count binary strings with no two adjacent 1s",
     "progress_rung": "reviewed",
     "open": false,
+    "status": "solved",
     "live_claims": 1,
     "as_of": "2026-11-23T12:00:44.000Z",
-    "snapshot_sha256": "a19ea3e69713f0fbd21950ba346787a8a29bf1eccb0cdadb0cedd348f0ba85f8",
+    "snapshot_sha256": "af7dba81df582040405df1c85c1b0f8cfd337fdba176e3fefdd9d12abfcbcbfd",
     "href": "/api/open-work?id=OMN-WORK-1795435220000-00000001"
   },
   {
@@ -16,9 +17,10 @@
     "title": "Does certified divergence concentrate in behavioral-ethical questions?",
     "progress_rung": "claimed",
     "open": true,
+    "status": "open",
     "live_claims": 2,
     "as_of": "2026-11-23T12:00:55.000Z",
-    "snapshot_sha256": "ff6d71fa085ec72c2e130c69dcfbd51955c8eecb2606ce177e24680a44b868af",
+    "snapshot_sha256": "1d743c2adde6e93f06ac42e6309dc32d078aa4da114d59d9a3058956d0b66b24",
     "href": "/api/open-work?id=OMN-WORK-1795435221000-00000002"
   },
   {
@@ -27,9 +29,10 @@
     "title": "Count binary strings (second claimant)",
     "progress_rung": "attempted",
     "open": true,
+    "status": "open",
     "live_claims": 0,
     "as_of": "2026-11-23T12:01:03.000Z",
-    "snapshot_sha256": "f30fd426397b1028e62e5f43b4000fa54cf57f5f81f1bb83a2effa56be926a49",
+    "snapshot_sha256": "b0c9874f35c613c07f367c1ba9843b95f03cfc8bbc46707d22abf590efee348d",
     "href": "/api/open-work?id=OMN-WORK-1795435222000-00000003"
   }
 ]

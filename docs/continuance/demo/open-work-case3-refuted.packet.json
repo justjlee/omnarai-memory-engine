@@ -1,6 +1,6 @@
 {
   "schema": "work-packet/1.0",
-  "projection_version": "open-work-projection/0.4",
+  "projection_version": "open-work-projection/0.5",
   "problem": {
     "id": "OMN-WORK-1795435222000-00000003",
     "revision": 1,
@@ -18,13 +18,40 @@
   },
   "progress_rung": "attempted",
   "open": true,
+  "status": "open",
+  "closed_at": null,
+  "solved_at": null,
+  "retired": null,
+  "curator_acts": [],
   "meets_all_criteria_by_review": [],
   "milestones": [
     {
       "index": 0,
       "text": "the 20 values match an independent recount exactly",
       "met": false,
-      "met_by": []
+      "met_by": [],
+      "met_at": null,
+      "kinds": [
+        "tested_result"
+      ],
+      "requirements": [
+        {
+          "kind": "tested_result",
+          "label": "tested result",
+          "met": false,
+          "met_at": null,
+          "by": {
+            "claims": [],
+            "reviews": [],
+            "receipts": [],
+            "acts": []
+          },
+          "need": 1,
+          "have": 0,
+          "unit": "accepting review(s) of a tested claim",
+          "missing": "a claim that passes a registered test, then an independent accepting review"
+        }
+      ]
     }
   ],
   "candidates": [],
@@ -174,5 +201,11 @@
     "causal_value": "Whether a successor did better BECAUSE of inherited work is measured only by a controlled comparison (Inheritance Study 001). A packet does not measure it."
   },
   "as_of": "2026-11-23T12:01:03.000Z",
-  "snapshot_sha256": "f30fd426397b1028e62e5f43b4000fa54cf57f5f81f1bb83a2effa56be926a49"
+  "checklist": [
+    "Status: OPEN. 0 of 1 milestone(s) met.",
+    "[ ] Milestone 1: the 20 values match an independent recount exactly — tested result: 0 of 1 (still missing: a claim that passes a registered test, then an independent accepting review)"
+  ],
+  "closing_record": null,
+  "closings": [],
+  "snapshot_sha256": "b0c9874f35c613c07f367c1ba9843b95f03cfc8bbc46707d22abf590efee348d"
 }

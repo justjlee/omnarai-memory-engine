@@ -93,6 +93,9 @@ function indexRows(pub, { awaiting, nowMs, packetFor, comparisonsFor, updateFor,
     open: rows.filter((r) => r.open && !r.stalled).length,
     stalled: rows.filter((r) => r.stalled).length,
     closed: rows.filter((r) => !r.open).length,
+    // Solved (2026-12-05): an open-ended count, never "n of a target". Retired problems are saved but not counted as solved.
+    solved: rows.filter((r) => r.status === "solved").length,
+    retired: rows.filter((r) => r.status === "retired").length,
     live_claims: rows.reduce((n, r) => n + r.live_claims, 0),
     refuted_claims: rows.reduce((n, r) => n + r.refuted_claims, 0),
     awaiting_review: rows.reduce((n, r) => n + (r.awaiting_review?.count || 0), 0),
@@ -129,7 +132,7 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
   const notFound = () => res.status(404).json({ error: "No public Open Work problem with that id.", code: "WORK_PROBLEM_NOT_FOUND", index: "/api/open-work" });
   if (id && !WORK_PROBLEM_ID_RE.test(id)) return notFound(); // same answer as unknown or pending: existence is not disclosed
   if (format && !["brief", "packet", "prompt", "relay", "relay-figures"].includes(format)) return res.status(400).json({ error: "format must be brief, packet, prompt, relay or relay-figures", code: "BAD_FORMAT" });
-  if (status && !["open", "closed", "stalled"].includes(status)) return res.status(400).json({ error: "status must be open, closed or stalled", code: "BAD_STATUS" });
+  if (status && !["open", "closed", "stalled", "solved", "retired"].includes(status)) return res.status(400).json({ error: "status must be open, closed, stalled, solved or retired", code: "BAD_STATUS" });
 
   const resultsId = (req.query?.results || "").toString().trim();
   const noResults = () => res.status(404).json({ error: "No published results for a public test with that receipt id.", code: "WORK_RESULTS_NOT_FOUND", index: "/api/open-work" });
@@ -178,6 +181,11 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       return res.status(200).send(relayPrompt(packet, inheritedWork(packet, pub.publicFootprints), { comparisons: cmp.items, update, nextAction: guide.next_action }));
     }
+    // The sealed closing record of a solved or retired problem (2026-12-05). Earlier closings stay listed by hash.
+    if (["1", "true"].includes((req.query?.closing || "").toString())) {
+      if (!packet.closing_record) return res.status(404).json({ error: packet.open ? "This problem is open: it has no current closing record." : "This problem is closed but its closing record has not been sealed yet.", code: "NO_CLOSING_RECORD", status: packet.status, closings: packet.closings, checklist: packet.checklist, ...common });
+      return res.status(200).json({ ...packet.closing_record, closings: packet.closings, packet: `/api/open-work?id=${id}`, ...common });
+    }
     if (format === "relay") return res.status(200).json({ ...relayView(packet, pub.publicFootprints), how_to_contribute: howToContribute(id), ...common });
     if (format === "brief") return res.status(200).json({ ...successorBrief(packet, { trustBoundary: POLICY_CARD.trust_boundary }), ...beside, ...common });
     return res.status(200).json({ ...packet, ...beside, ...common });
@@ -185,7 +193,7 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
 
   const { rows, counts } = indexRows(pub, { awaiting, nowMs, packetFor, comparisonsFor, updateFor, guidanceFor });
   const shown = rows
-    .filter((r) => !status || (status === "stalled" ? r.stalled : status === "open" ? r.open && !r.stalled : !r.open))
+    .filter((r) => !status || (status === "stalled" ? r.stalled : status === "open" ? r.open && !r.stalled : status === "solved" || status === "retired" ? r.status === status : !r.open))
     // Open first, then stalled, then closed; inside each, the longest waiting first.
     .sort((a, b) => (Number(!a.open) * 2 + Number(a.stalled)) - (Number(!b.open) * 2 + Number(b.stalled)) || a.as_of.localeCompare(b.as_of) || a.id.localeCompare(b.id));
   return res.status(200).json({

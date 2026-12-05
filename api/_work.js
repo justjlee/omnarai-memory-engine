@@ -30,13 +30,14 @@
 import { blockTemplate } from "./_contribute-block.js";
 import { Buffer } from "node:buffer";
 import { canonicalJSON, sha256, FP_ID_RE, isWellFormedRef, detectSecrets, KNOWN_LINEAGE_IDS } from "./_footprints.js";
+import { validateCompletion, requirementsFor, deriveMilestones, statusOf, checklistLines, closingBasis, validateClosingRecord, COMPLETION_LIMITS } from "./_work-completion.js";
 
 export const WORK_PROBLEM_SCHEMA = "work-problem/1.0";
 export const WORK_EVENT_SCHEMA = "work-event/1.0";
 export const VERIFIER_SCHEMA = "work-verifier/1.0";
 export const VERIFIER_RECEIPT_SCHEMA = "verifier-receipt/1.0";
 export const WORK_PACKET_SCHEMA = "work-packet/1.0";
-export const WORK_PROJECTION_VERSION = "open-work-projection/0.4"; // 0.2 (2026-11-25): tests carry results; claims carry a digest; packets carry `tried`. 0.3 (2026-12-01): reviews carry source_footprint_id; the digest lists every test receipt and what each review credits; lineages carry reviewed_by. 0.4 (2026-12-01, field handoff): tests and reviews carry recorded_by (the curator who logged them: the operator role, apart from author, reviewer and carrier); comparisons sit beside the packet (api/_work-compare.js), never inside its hash
+export const WORK_PROJECTION_VERSION = "open-work-projection/0.5"; // 0.5 (2026-12-05, xz's completion spec): milestones declare their kind (api/_work-completion.js) and carry requirement progress; packets carry status (open | solved | retired), closed_at, a checklist and the sealed closing record; curator_act / retired / closing_sealed events. 0.2 (2026-11-25): tests carry results; claims carry a digest; packets carry `tried`. 0.3 (2026-12-01): reviews carry source_footprint_id; the digest lists every test receipt and what each review credits; lineages carry reviewed_by. 0.4 (2026-12-01, field handoff): tests and reviews carry recorded_by (the curator who logged them: the operator role, apart from author, reviewer and carrier); comparisons sit beside the packet (api/_work-compare.js), never inside its hash
 export const RESULTS_SCHEMA = "verifier-results/1.0";
 export const RESULTS_BUNDLE_SCHEMA = "verifier-results-bundle/1.0";
 // Absolute, because digests are text that travels (pasted into chats, read by fetchers) and must work anywhere.
@@ -50,7 +51,7 @@ export const VERIFIER_ID_RE = /^[a-z0-9][a-z0-9.-]{2,60}$/;
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 
-export const EVENT_KINDS = ["attempt_recorded", "advance_claimed", "advance_tested", "advance_reviewed", "advance_refuted", "superseded", "reopened"];
+export const EVENT_KINDS = ["attempt_recorded", "advance_claimed", "advance_tested", "advance_reviewed", "advance_refuted", "superseded", "reopened", "curator_act", "retired", "closing_sealed"];
 // Deliberately absent: "curator". Admission and verification are different acts.
 export const VERIFIER_KINDS = ["deterministic-test", "human-adjudication", "model-judge"];
 export const RECEIPT_RESULTS = ["pass", "fail", "error", "inconclusive"];
@@ -106,7 +107,7 @@ const curatorOk = (c) => c && c.kind === "curator" && isStr(c.id, 80);
 // supported by a claim that names it); checked_by names the registered verifier and what a check costs; resolves_when
 // says when the problem is done. acceptance_criteria remain the milestones: each is met separately by an accepted
 // independent review (criteria_met), so partial progress is visible and usable by the next mind.
-const PROBLEM_KEYS = ["schema", "id", "revision", "supersedes_revision", "title", "objective", "why_it_matters", "success_contract", "acceptance_criteria", "exclusions", "open_questions", "known_failures", "evidence_refs", "registered_by", "registered_at", "integrity"];
+const PROBLEM_KEYS = ["schema", "id", "revision", "supersedes_revision", "title", "objective", "why_it_matters", "success_contract", "completion", "acceptance_criteria", "exclusions", "open_questions", "known_failures", "evidence_refs", "registered_by", "registered_at", "integrity"];
 export function validateProblem(p) {
   const e = [];
   if (!p || typeof p !== "object") return ["problem must be an object"];
@@ -120,6 +121,8 @@ export function validateProblem(p) {
   if (p.why_it_matters != null && !isStr(p.why_it_matters, LIMITS.item)) e.push(`why_it_matters: 1–${LIMITS.item} chars when present`);
   if (p.success_contract != null) e.push(...validateSuccessContract(p.success_contract));
   strList(e, "acceptance_criteria", p.acceptance_criteria, { nonEmpty: true });
+  // completion (2026-12-05): what kind of evidence completes each milestone (api/_work-completion.js).
+  if (p.completion != null) e.push(...validateCompletion(p.completion, Array.isArray(p.acceptance_criteria) ? p.acceptance_criteria.length : 0));
   for (const k of ["exclusions", "open_questions", "known_failures"]) strList(e, k, p[k], { required: true });
   if (!Array.isArray(p.evidence_refs) || p.evidence_refs.length > LIMITS.refs || !p.evidence_refs.every(isWellFormedRef)) e.push(`evidence_refs must be ≤ ${LIMITS.refs} well-formed Omnarai ids (Footprint, Atlas record or answer, claim)`);
   if (!curatorOk(p.registered_by)) e.push("registered_by must be {kind:\"curator\", id}: problems are curator-registered, never open writes");
@@ -244,7 +247,7 @@ export function validateResultsBundle(b, summary) {
 // "advance" (moves toward resolution) or "elimination" (shows a candidate is not the answer) — and which of the
 // problem's success_contract.candidates it is about. An elimination must name its candidate.
 export const CLAIM_KINDS = ["advance", "elimination"];
-const EVENT_KEYS = ["schema", "id", "problem_id", "problem_revision", "kind", "occurred_at", "recorded_by", "source", "claim_event_id", "superseded_by", "claim_kind", "candidate", "receipt", "review", "note", "integrity"];
+const EVENT_KEYS = ["schema", "id", "problem_id", "problem_revision", "kind", "occurred_at", "recorded_by", "source", "claim_event_id", "superseded_by", "claim_kind", "candidate", "receipt", "review", "note", "milestone", "evidence", "closing", "integrity"];
 const REVIEW_KEYS = ["reviewer", "decision", "criteria_met", "limitations", "basis"];
 export function validateEvent(ev) {
   const e = [];
@@ -290,6 +293,17 @@ export function validateEvent(ev) {
     if (!isStr(r.basis, LIMITS.item)) e.push("review.basis required: what the reviewer examined");
     if (!["advance_reviewed", "advance_refuted"].includes(ev.kind)) e.push("a review belongs to advance_reviewed or advance_refuted");
   }
+  // Completion events (2026-12-05). curator_act: a curator decision that meets a curator_act milestone, with evidence.
+  // retired: closing a problem unsolved, with the reason in note. closing_sealed: the sealed closing record.
+  if ((ev.milestone != null || ev.evidence != null) && ev.kind !== "curator_act") e.push("milestone and evidence belong to curator_act only");
+  if (ev.kind === "curator_act") {
+    if (!(Number.isInteger(ev.milestone) && ev.milestone >= 0)) e.push("curator_act needs milestone: the 0-based index of the milestone it meets");
+    if (!isStr(ev.note, LIMITS.note)) e.push("curator_act needs a note saying what was decided");
+    if (!isStr(ev.evidence, COMPLETION_LIMITS.evidence)) e.push("curator_act needs evidence: a commit, receipt or record id someone else can check");
+  }
+  if (ev.kind === "retired" && !isStr(ev.note, LIMITS.note)) e.push("retired needs a note: the reason the problem closes unsolved");
+  if ((ev.closing != null) !== (ev.kind === "closing_sealed")) e.push("closing: required exactly for kind closing_sealed");
+  if (ev.closing != null) e.push(...validateClosingRecord(ev.closing));
   return e;
 }
 
@@ -407,6 +421,10 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
   const attempts = [];
   const history = [];
   let reopenedAt = null;
+  const acts = [];        // curator_act events (2026-12-05)
+  let retired = null;     // the latest retired event {at, reason, event_id}
+  const seals = [];       // closing_sealed events, judged once the status is known
+  const reqs = requirementsFor(problem);
   const usedSources = new Set();
   const refuse = (ev, reason) => history.push({ event_id: ev.id, kind: ev.kind, occurred_at: ev.occurred_at, problem_revision: ev.problem_revision, effect: "refused", reason });
   const apply = (ev, extra = {}) => history.push({ event_id: ev.id, kind: ev.kind, occurred_at: ev.occurred_at, problem_revision: ev.problem_revision, effect: "applied", ...extra });
@@ -451,6 +469,15 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
       continue;
     }
     if (ev.kind === "reopened") { reopenedAt = ev.occurred_at; apply(ev, { note: ev.note ?? null }); continue; }
+    if (ev.kind === "curator_act") {
+      if (!(ev.milestone < problem.acceptance_criteria.length)) { refuse(ev, "milestone-index-out-of-range"); continue; }
+      if (!reqs[ev.milestone].some((r) => r.kind === "curator_act")) { refuse(ev, "milestone-has-no-curator-act"); continue; }
+      acts.push({ event_id: ev.id, milestone: ev.milestone, note: ev.note, evidence: ev.evidence, occurred_at: ev.occurred_at, recorded_by: ev.recorded_by.id });
+      apply(ev, { milestone: ev.milestone });
+      continue;
+    }
+    if (ev.kind === "retired") { retired = { at: ev.occurred_at, reason: ev.note, event_id: ev.id }; apply(ev, { note: ev.note }); continue; }
+    if (ev.kind === "closing_sealed") { seals.push(ev); continue; }
     const claim = claims.get(ev.claim_event_id);
     if (!claim) { refuse(ev, "claim-not-found-earlier-in-public-history"); continue; }
     if (ev.source) { const fp = sourceOk(ev); if (!fp) { refuse(ev, "source-not-public-or-hash-mismatch"); continue; } usedSources.add(fp.id); }
@@ -473,7 +500,13 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
       if (r.criteria_met.some((i) => i >= problem.acceptance_criteria.length)) { refuse(ev, "criteria-index-out-of-range"); continue; }
       const passed = claim.tests.some((t) => t.result === "pass");
       claim.reviews.push({ event_id: ev.id, reviewer: r.reviewer, decision: r.decision, criteria_met: r.criteria_met, limitations: r.limitations, basis: r.basis, occurred_at: ev.occurred_at, source_footprint_id: ev.source?.footprint_id ?? null, recorded_by: ev.recorded_by.id });
-      if (r.decision === "accept" && !passed) { history.push({ event_id: ev.id, kind: ev.kind, occurred_at: ev.occurred_at, problem_revision: ev.problem_revision, effect: "recorded", reason: "accept-without-passing-test-does-not-promote" }); continue; }
+      if (r.decision === "accept" && !passed) {
+        // An accept without a passing test never promotes the claim. It still counts toward an "accepted by reviewers"
+        // milestone (2026-12-05), which asks for accepted review and no test; the projection credits it there.
+        const forReview = r.criteria_met.length && r.criteria_met.every((i) => reqs[i]?.some((q) => q.kind === "accepted_by_reviewers"));
+        history.push({ event_id: ev.id, kind: ev.kind, occurred_at: ev.occurred_at, problem_revision: ev.problem_revision, effect: "recorded", reason: forReview ? "accept-counts-toward-accepted-by-reviewers-milestone" : "accept-without-passing-test-does-not-promote" });
+        continue;
+      }
       if (r.decision === "accept" && claim.state === "tested") { claim.state = "reviewed"; apply(ev, { claim_state: "reviewed" }); continue; }
       recordOnly(ev, { decision: r.decision });
       continue;
@@ -515,9 +548,13 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
   let rung = "registered";
   if (attempts.length || claimList.length) rung = "attempted";
   for (const c of liveClaims) if (RUNG_RANK[c.state] > RUNG_RANK[rung]) rung = c.state;
+  // Kept for compatibility: claims whose ONE accepted review covers every criterion (the pre-0.5 closing rule).
   const meetsAll = liveClaims.filter((c) => c.state === "reviewed" && c.reviews.some((r) => r.decision === "accept" && problem.acceptance_criteria.every((_, i) => r.criteria_met.includes(i))));
-  const lastAcceptAt = meetsAll.flatMap((c) => c.reviews.filter((r) => r.decision === "accept").map((r) => r.occurred_at)).sort().at(-1) || null;
-  const open = !(meetsAll.length && !(reopenedAt && reopenedAt > lastAcceptAt));
+  // Milestones (0.5): each is met when every requirement of its declared kind holds (api/_work-completion.js). A
+  // problem with no `completion` keeps the old rule: a live tested claim with an accepted review that credits it.
+  const milestones = deriveMilestones(problem, { claims: claimList, acts });
+  const { status, closed_at, solved_at } = statusOf({ milestones, retired, reopenedAt });
+  const open = status === "open";
 
   // 3. What a successor can do next. Derived by rule from state; no generated prose.
   const next = [];
@@ -530,12 +567,17 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
     if (c.state === "reviewed") next.push({ action: "try-to-refute", claim_event_id: c.claim_event_id, detail: "Reviewed is not proven. A failing registered test or an independent refuting review would change it." });
   }
   if (liveClaims.length > 1) next.push({ action: "compare-claims", detail: `${liveClaims.length} live claims coexist; they are listed separately and never averaged.` });
-
-  // Milestones: each acceptance criterion is met separately, by a LIVE reviewed claim whose accepted review lists it.
-  const milestones = problem.acceptance_criteria.map((text, index) => {
-    const by = liveClaims.filter((c) => c.state === "reviewed" && c.reviews.some((r) => r.decision === "accept" && r.criteria_met.includes(index))).map((c) => c.claim_event_id);
-    return { index, text, met: by.length > 0, met_by: by };
-  });
+  // A milestone that asks for accepted review: when a live claim is there, independent review is the step that moves it.
+  if (open) {
+    for (const m of milestones) {
+      const r = m.requirements.find((x) => x.kind === "accepted_by_reviewers" && !x.met);
+      if (r && liveClaims.length) next.unshift({ action: "review-for-milestone", milestone: m.index + 1, detail: `Milestone ${m.index + 1} is met by accepted review, no test needed: ${r.have} of ${r.need} accepting reviews from different families so far (none may be the author's). Review a live claim against the milestone's own wording, accept or refute, and state your limitations. Leave the review as a contribution citing the claim.`, claims: liveClaims.map((c) => c.claim_event_id) });
+    }
+  } else {
+    next.unshift(status === "solved"
+      ? { action: "read-closing-record", detail: "Solved: every milestone is met. The closing record saves what was established; solved is not proven, and new evidence (a failing registered test or an independent refutation) can reopen it." }
+      : { action: "read-closing-record", detail: `Retired without being solved: ${retired?.reason ?? "the reason is in the record"}. A new problem can take the question up again.` });
+  }
   // Candidates (success_contract): a candidate is ELIMINATED by a live elimination claim about it that reached tested
   // (or reviewed), SUPPORTED by such an advance claim, CONTESTED when both, else open. Claimed alone moves nothing.
   const established = (c) => c.state === "tested" || c.state === "reviewed";
@@ -567,6 +609,11 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
     },
     progress_rung: rung,
     open,
+    status,
+    closed_at,
+    solved_at,
+    retired: status === "retired" ? retired : null,
+    curator_acts: acts,
     meets_all_criteria_by_review: meetsAll.map((c) => c.claim_event_id),
     milestones,
     candidates,
@@ -583,6 +630,23 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
     epistemic_labels: EPISTEMIC_LABELS,
     as_of: asOf,
   };
+  packet.checklist = checklistLines(packet);
+  // Closing records: the latest seal that matches THIS closure (same status, close time and basis) is current. An
+  // earlier seal (before a reopening) stays listed and citable by its record hash; a mismatching one is refused.
+  const basis = open ? null : closingBasis(packet);
+  let current = null;
+  const closings = [];
+  for (const ev of seals) {
+    const r = ev.closing;
+    const matches = !open && r.problem?.id === problem.id && r.status === status && r.closed_at === closed_at && r.basis_sha256 === basis && ev.occurred_at >= closed_at;
+    if (matches) { current = { event_id: ev.id, sealed_at: ev.occurred_at, record: r }; apply(ev, { record_sha256: r.record_sha256 }); }
+    else if (r.problem?.id === problem.id && (open || ev.occurred_at < closed_at)) recordOnly(ev, { record_sha256: r.record_sha256, reason: "closing-record-of-an-earlier-closure" });
+    else refuse(ev, "closing-record-does-not-match-the-closure");
+    closings.push({ event_id: ev.id, sealed_at: ev.occurred_at, status: r.status, record_sha256: r.record_sha256, current: matches });
+  }
+  packet.closing_record = current;
+  packet.closings = closings;
+  if (seals.length) packet.as_of = [packet.as_of, ...seals.map((e) => e.occurred_at)].sort().at(-1);
   return { ...packet, snapshot_sha256: sha256(canonicalJSON(packet)) };
 }
 
@@ -598,7 +662,7 @@ export function stripModeration(rec) {
 
 /** A short index row per public problem (for the list view). */
 export function packetSummary(p) {
-  return { id: p.problem.id, revision: p.problem.revision, title: p.problem.title, progress_rung: p.progress_rung, open: p.open, live_claims: p.claims.filter((c) => c.state !== "refuted" && c.state !== "superseded").length, as_of: p.as_of, snapshot_sha256: p.snapshot_sha256, href: `/api/open-work?id=${p.problem.id}` };
+  return { id: p.problem.id, revision: p.problem.revision, title: p.problem.title, progress_rung: p.progress_rung, open: p.open, status: p.status, live_claims: p.claims.filter((c) => c.state !== "refuted" && c.state !== "superseded").length, as_of: p.as_of, snapshot_sha256: p.snapshot_sha256, href: `/api/open-work?id=${p.problem.id}` };
 }
 
 // ── The Open Work door (2026-11-24) ─────────────────────────────────────────────────────────────────────
@@ -625,6 +689,7 @@ export function lineagesOf(packet, knownLineages = KNOWN_LINEAGE_IDS) {
 export function firstNextAction(packet) {
   if (packet.next_actions.length) return packet.next_actions[0];
   if (packet.open) return { action: "attempt", detail: "No live claim remains: each was refuted or superseded. A new attempt or claim is the next step." };
+  if (packet.status === "retired") return { action: "read-closing-record", detail: "Retired without being solved; the reason is in the record." };
   return { action: "try-to-refute", detail: "Closed: a reviewed claim meets every acceptance criterion. Reviewed is not proven; a failing registered test or an independent refuting review would reopen it." };
 }
 
@@ -660,6 +725,10 @@ export function openWorkRow(packet, { awaiting = null, nowMs = Date.now() } = {}
     success: packet.problem.acceptance_criteria,
     progress_rung: packet.progress_rung,
     open: packet.open,
+    status: packet.status,
+    closed_at: packet.closed_at,
+    checklist: packet.checklist,
+    closing_record: packet.closing_record ? { event_id: packet.closing_record.event_id, record_sha256: packet.closing_record.record.record_sha256, href: `/api/open-work?id=${id}&closing=1` } : null,
     stalled: isStalled(packet, nowMs),
     live_claims: packet.claims.filter(liveClaim).length,
     refuted_claims: packet.claims.filter((c) => c.state === "refuted").length,
@@ -761,8 +830,10 @@ export function successorBrief(packet, { trustBoundary }) {
       "To continue: open the sources (hrefs), check their hashes, then do one of next_actions. Your work enters as a Footprint and goes through curator review like any other.",
     ],
     problem: packet.problem,
-    state: { progress_rung: packet.progress_rung, open: packet.open, meets_all_criteria_by_review: packet.meets_all_criteria_by_review },
+    state: { status: packet.status, closed_at: packet.closed_at, progress_rung: packet.progress_rung, open: packet.open, meets_all_criteria_by_review: packet.meets_all_criteria_by_review },
+    checklist: packet.checklist,
     milestones: packet.milestones,
+    ...(packet.closing_record ? { closing_record: packet.closing_record } : {}),
     candidates: packet.candidates,
     tried: packet.tried,
     claims: packet.claims.map((c) => ({ claim_event_id: c.claim_event_id, state: c.state, claim_kind: c.claim_kind, candidate: c.candidate, digest: c.digest, footprint: { id: c.footprint_id, content_sha256: c.content_sha256, href: `/api/footprints?id=${c.footprint_id}` }, author: c.author, tests: c.tests.map((t) => ({ verifier_id: t.verifier_id, kind: t.verifier_kind, result: t.result, executed_at: t.executed_at, recorded_by: t.recorded_by ?? null, scope_note: t.scope_note, limitations: t.limitations, receipt_id: t.receipt_id, results: t.results ? { href: t.results.href, headline: t.results.headline, findings: t.results.findings } : null })), reviews: c.reviews.map((r) => ({ event_id: r.event_id, decision: r.decision, reviewer: r.reviewer, criteria_met: r.criteria_met, occurred_at: r.occurred_at, written_in: r.source_footprint_id ?? null, recorded_by: r.recorded_by ?? null, limitations: r.limitations })), refuted_by: c.refuted_by, superseded_by: c.superseded_by })),

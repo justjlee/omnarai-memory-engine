@@ -1,6 +1,6 @@
 {
   "schema": "work-packet/1.0",
-  "projection_version": "open-work-projection/0.4",
+  "projection_version": "open-work-projection/0.5",
   "problem": {
     "id": "OMN-WORK-1795435220000-00000001",
     "revision": 1,
@@ -25,6 +25,11 @@
   },
   "progress_rung": "reviewed",
   "open": false,
+  "status": "solved",
+  "closed_at": "2026-11-23T12:00:44.000Z",
+  "solved_at": "2026-11-23T12:00:44.000Z",
+  "retired": null,
+  "curator_acts": [],
   "meets_all_criteria_by_review": [
     "OMN-WE-1795435241000-00000002"
   ],
@@ -35,6 +40,34 @@
       "met": true,
       "met_by": [
         "OMN-WE-1795435241000-00000002"
+      ],
+      "met_at": "2026-11-23T12:00:44.000Z",
+      "kinds": [
+        "tested_result"
+      ],
+      "requirements": [
+        {
+          "kind": "tested_result",
+          "label": "tested result",
+          "met": true,
+          "met_at": "2026-11-23T12:00:44.000Z",
+          "by": {
+            "claims": [
+              "OMN-WE-1795435241000-00000002"
+            ],
+            "reviews": [
+              "OMN-WE-1795435244000-00000005"
+            ],
+            "receipts": [
+              "OMN-VR-1795435243000-00000001"
+            ],
+            "acts": []
+          },
+          "need": 1,
+          "have": 1,
+          "unit": "accepting review(s) of a tested claim",
+          "missing": null
+        }
       ]
     },
     {
@@ -43,6 +76,34 @@
       "met": true,
       "met_by": [
         "OMN-WE-1795435241000-00000002"
+      ],
+      "met_at": "2026-11-23T12:00:44.000Z",
+      "kinds": [
+        "tested_result"
+      ],
+      "requirements": [
+        {
+          "kind": "tested_result",
+          "label": "tested result",
+          "met": true,
+          "met_at": "2026-11-23T12:00:44.000Z",
+          "by": {
+            "claims": [
+              "OMN-WE-1795435241000-00000002"
+            ],
+            "reviews": [
+              "OMN-WE-1795435244000-00000005"
+            ],
+            "receipts": [
+              "OMN-VR-1795435243000-00000001"
+            ],
+            "acts": []
+          },
+          "need": 1,
+          "have": 1,
+          "unit": "accepting review(s) of a tested claim",
+          "missing": null
+        }
       ]
     }
   ],
@@ -180,6 +241,10 @@
   ],
   "next_actions": [
     {
+      "action": "read-closing-record",
+      "detail": "Solved: every milestone is met. The closing record saves what was established; solved is not proven, and new evidence (a failing registered test or an independent refutation) can reopen it."
+    },
+    {
       "action": "try-to-refute",
       "claim_event_id": "OMN-WE-1795435241000-00000002",
       "detail": "Reviewed is not proven. A failing registered test or an independent refuting review would change it."
@@ -233,5 +298,12 @@
     "causal_value": "Whether a successor did better BECAUSE of inherited work is measured only by a controlled comparison (Inheritance Study 001). A packet does not measure it."
   },
   "as_of": "2026-11-23T12:00:44.000Z",
-  "snapshot_sha256": "a19ea3e69713f0fbd21950ba346787a8a29bf1eccb0cdadb0cedd348f0ba85f8"
+  "checklist": [
+    "Status: SOLVED on 2026-11-23: all 2 milestone(s) met.",
+    "[x] Milestone 1: the 20 values match an independent recount exactly — tested result: met",
+    "[x] Milestone 2: an independent reviewer accepts the claim — tested result: met"
+  ],
+  "closing_record": null,
+  "closings": [],
+  "snapshot_sha256": "af7dba81df582040405df1c85c1b0f8cfd337fdba176e3fefdd9d12abfcbcbfd"
 }
