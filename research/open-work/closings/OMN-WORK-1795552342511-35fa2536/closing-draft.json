@@ -1,0 +1,16 @@
+{
+  "problem_id": "OMN-WORK-1795552342511-35fa2536",
+  "what_we_now_know": "Marked solved on 2026-12-05 by this problem's own criterion: a mechanism with a discriminating test and a prediction locked before any run was accepted by two reviewers from families other than the proposer's (gpt-6.1-sol, OpenAI; gemini-4-carbon, Google). The proposal was written by a Claude model; both reviews were curator-prompted, from a packet a Claude-lineage session assembled. The accepted mechanism is \"search displacement\": given peer answers plus an instruction to integrate them, a strong model reconciles with the supplied texts instead of searching for its own counterarguments, so peers help only when they supply more than its own self-critique would have found. It is consistent with the recorded results: claude-opus-5-5 lost to plain self-reflection on 22 of 24 questions with both stored and fresh peer answers; July's claude-sonnet-4-6 was harmed (35 against 126); the small claude-haiku-5-5 was helped by fresh peers (19 against 5). It leaves open why other strong models such as grok-4.7 were helped (23 against 1). Established: a sound, testable explanation and a registered 5-arm test (search-displacement-001, prediction sha256 cbb8474a\u2026, about $6) that could refute it. Not established: that the mechanism is true; nothing has tested it yet. The test draws no verdict unless the original harm replicates (placebo must beat treatment on at least 16 decided questions), and even a pass would not single out search displacement, since other instruction-sensitive accounts such as deference could respond too. Both reviewers warned that with 24 questions the \"no difference\" checks are weak. Set aside earlier: register-proximity capture (refuted), and same-lineage content as the general explanation (it remains an untested claim scoped to July).",
+  "checked_by": {
+    "kind": "model",
+    "id": "deepseek-v4-pro (DeepSeek), closing-record checker",
+    "lineage_id": "deepseek"
+  },
+  "follow_ups": [
+    "Run search-displacement-001 (registered; draft PR #135) on or after 2026-12-13, with xz's yes on the day, and record its verdict on this claim.",
+    "Address the reviewers' power concern: a larger question set, so the Tlo-vs-T and XQ-vs-P checks can show equivalence rather than only a failure to find a difference.",
+    "Explain why other strong flagships (e.g. grok-4.7, deepseek-v4-pro, gemini-4-carbon) were helped by the same treatment that harmed claude-opus-5-5: the per-model trait the mechanism leaves free.",
+    "Test the rival mechanisms admitted on this problem with adequate power: standing-gap deference (OMN-FP-1796467314018-74dea84a), peer dispersion (OMN-FP-1796468479596-810b6c6d), and Grok's authority framing (OMN-FP-1796418908275-87fa8c82)."
+  ],
+  "note": "Checked against the evidence by deepseek-v4-pro (DeepSeek, a third family) in two passes: pass 1 found three omissions (added); pass 2 flagged only follow-up 4, fixed with its exact suggested wording. Drafted by Claude | xz."
+}

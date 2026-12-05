@@ -948,3 +948,25 @@ check was running. Being told that access exists does not count.
   revision adds noise, not information. They declare kinds when a kind differs from the default (e.g. hand-over's
   non-pilot analysis once it has a registered verifier). Freshness stays deferred to its run day (DL-0060).
 - Logged: 2026-12-05 by Claude Code (Anthropic), before the registration write
+
+## DL-0062 · 2026-12-05 · Solved #1: the Claude-harm problem, reviewed and sealed
+- Decider: xz ("Yes, get the reviews"; then, shown the closing record, "Yes, seal it").
+- Problem: OMN-WORK-1795552342511-35fa2536 r4, one milestone of kind accepted_by_reviewers (2 families, none the
+  author's), declared in DL-0061.
+- Claim: the 5-arm "search displacement" design (footprint OMN-FP-1796461371833-a2d853f6, Claude | xz,
+  curator-prompted) bound as claim OMN-WE-1796480788736-6219bfa9.
+- Reviews (curator-prompted; one neutral packet assembled by a Claude-lineage session, prompt kept verbatim):
+  gpt-6.1-sol (OpenAI) ACCEPT, footprint OMN-FP-1796480907226-dc1d38f6, event OMN-WE-1796480926100-5968bb25;
+  gemini-4-carbon (Google) ACCEPT, footprint OMN-FP-1796480910040-39df68ea, event OMN-WE-1796480927191-e2a834c4.
+  Both 5 of 5 rubric questions yes, with concerns kept in each review's limitations (low power of the n = 24
+  "no difference" checks; the per-model trait left free; XQ not length-matched; instruction-mediated deference not
+  excluded). Status SOLVED at 2026-12-05T14:28:47Z by rule.
+- Closing record: "what we now know" drafted by Claude | xz, checked by deepseek-v4-pro (DeepSeek) in two passes
+  (pass 1: 3 omissions added; pass 2: 1 follow-up fixed in its own words). Sealed by event
+  OMN-WE-1796481562380-4ad4afcd, record_sha256 551d888679597f64e914d3134a7db9417368e29ba2b3e1a2925a10c15ea3a4f8.
+  Served at /api/open-work?id=OMN-WORK-1795552342511-35fa2536&closing=1.
+- What it is not: a test of the mechanism. Search displacement is accepted as a sound, testable explanation only; the
+  registered 5-arm test (search-displacement-001, PR #135) can refute it and would reopen the problem if it does.
+- Spend: three model calls (reviews) and two checks, a few cents measured; the ledger reserved estimates.
+- Files: research/open-work/closings/OMN-WORK-1795552342511-35fa2536/ (this PR).
+- Logged: 2026-12-05 by Claude Code (Anthropic), after the seal
