@@ -369,7 +369,7 @@ const UNSUPPORTED_VERSION = -32022;
 const NAME_SOURCE = { "tools/call": "name", "resources/read": "uri", "prompts/get": "name" };
 
 const INSTRUCTIONS =
-  "START HERE: call omnarai_orient first. One call returns everything needed to work here: what Omnarai is, its rules, the canonical counts, all four Open Work problems in detail, the latest contribution, how to contribute, and a six-question self-check you answer with omnarai_orient {session, answers}. " +
+  "START HERE: call omnarai_orient first. One call returns everything needed to work here: what Omnarai is, its rules, the canonical counts, every Open Work problem in detail, the latest contribution, how to contribute, and a six-question self-check you answer with omnarai_orient {session, answers}. " +
   "Attributed multi-model research corpus + divergence archive. " +
   "Retrieve fast context with omnarai_context; read where frontier models genuinely split with omnarai_divergence; " +
   "challenge a draft claim with omnarai_inquiry_brief. Slow paths (omnarai_query, omnarai_trace) return a job_id — poll omnarai_job. " +

@@ -1459,7 +1459,7 @@ async function openWorkBaton({ identity = "", publicFootprints = null, pub: load
 }
 
 // ── Speed to Orientation (2026-12-04, handoff W1) ─────────────────────────────────────────────────────────
-// The orient packet now carries the one-call orientation bundle (api/_orientation.js): all four Open Work problems in
+// The orient packet now carries the one-call orientation bundle (api/_orientation.js): every Open Work problem in
 // detail, the canonical counts, the latest contribution and the self-check. The stores it reads are read side by side
 // and held for ORIENT_MEMO_MS per warm instance, so a mind's re-reads and check attempts do not re-read storage.
 // Only on Vercel (env VERCEL is set there): local runs and the hermetic tests read fresh every time.
