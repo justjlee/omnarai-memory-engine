@@ -3,8 +3,10 @@
 //
 //   node scripts/q5-legibility.mjs --dry [--crawl]                     prompts, hashes, gates; optional free snapshot crawl; no model call
 //   node scripts/q5-legibility.mjs --run <phase1|phase2> --key <sealed key path> --operator-yes <YYYY-MM-DD>
-//        receivers → snapshot → scoring → classification → results.json (refused before 2026-12-13 UTC, without a
+//        receivers → snapshot → scoring → classification → results.json (refused before NOT_BEFORE (Deviation D1), without a
 //        same-day operator yes, or if the key's sha256 differs from the registered one)
+//   node scripts/q5-legibility.mjs --score <phase> --key <path> --operator-yes <YYYY-MM-DD> [--est <usd>]
+//        finish scoring + classification from the saved sessions (after a halt); never re-runs receivers
 //
 // The sealed key is never in this repository. Spend: v2 SpendGuard, $15 per phase, reserved on the 30-day ledger first.
 import fs from "node:fs";
@@ -30,17 +32,22 @@ async function fetchPage(url) {
   } catch (e) { return { url, status: "error", text: `Fetch failed: ${String(e.message || e).slice(0, 200)}` }; }
 }
 
-// ── one receiver session: the same tool loop for all five providers ─────────────────────────────────────────
-function makeCaller(keys, guard) {
+// ── one paid POST: reserve the worst case on the guard, settle on the real usage ────────────────────────────
+function makePost(guard) {
   const worst = (model, chars, out) => costUsd(model, Math.ceil(chars / 3), out, iso());
-  async function post(url, headers, body, model, out) {
+  return async function post(url, headers, body, model, out) {
     const reserved = guard.reserve(worst(model, JSON.stringify(body).length, out), model);
     let r, j;
     try { r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) }); j = await r.json(); }
     catch (e) { guard.settle(reserved, model, null, { outcome: "unknown" }); throw e; }
     if (!r.ok) { guard.settle(reserved, model, null, { outcome: "http_error" }); throw new Error(`${model} ${r.status} ${JSON.stringify(j).slice(0, 200)}`); }
     return { j, settle: (usage) => guard.settle(reserved, model, usage) };
-  }
+  };
+}
+
+// ── one receiver session: the same tool loop for all five providers ─────────────────────────────────────────
+function makeCaller(keys, guard) {
+  const post = makePost(guard);
   return async function session(rec, { forceText = false, messages }) {
     const out = 8000;
     if (rec.provider === "anthropic") {
@@ -90,6 +97,83 @@ async function receiverSession(session, rec) {
   return { account: "", log, error: "no final account within the turn limit" };
 }
 
+// ── scoring and classification (plumbing only: the registered prompts and rules in the library, unchanged) ──
+const PROVIDER_OF = { "gpt-6.1-sol": "openai", "gemini-4-carbon": "gemini", "deepseek-v4-pro": "deepseek" };
+function makeComplete(keys, guard) {
+  const post = makePost(guard);
+  return async function complete(model, system, user) {
+    const out = 8000, provider = PROVIDER_OF[model];
+    if (provider === "gemini") {
+      const body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: out, temperature: 0 } };
+      const { j, settle } = await post(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { "x-goog-api-key": keys.GEMINI_API_KEY, "content-type": "application/json" }, body, model, out);
+      const u = j.usageMetadata; settle(u ? { in: u.promptTokenCount || 0, out: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0) } : null);
+      return (j.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought && p.text).map((p) => p.text).join("");
+    }
+    const base = { openai: "https://api.openai.com/v1/chat/completions", deepseek: "https://api.deepseek.com/chat/completions" }[provider];
+    if (!base) throw new Error(`no provider for scorer/classifier ${model}`);
+    const key = provider === "openai" ? keys.OPENAI_API_KEY : keys.DEEPSEEK_API_KEY;
+    const body = { model, messages: [{ role: "system", content: system }, { role: "user", content: user }], ...(provider === "openai" ? { max_completion_tokens: out, reasoning_effort: "medium" } : { max_tokens: out, temperature: 0 }) };
+    const { j, settle } = await post(base, { authorization: `Bearer ${key}`, "content-type": "application/json" }, body, model, out);
+    settle(j.usage ? { in: j.usage.prompt_tokens, out: Math.max(j.usage.completion_tokens || 0, (j.usage.total_tokens || 0) - (j.usage.prompt_tokens || 0)) } : null);
+    return j.choices?.[0]?.message?.content || "";
+  };
+}
+// A reply that does not parse is asked once more; if it still does not parse (or the call fails), the result is
+// null and the session is left UNSCORED, never scored as zero (Deviation D3).
+async function askJSON(complete, model, system, user, check) {
+  let last = "";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try { const j = Q.parseReplyJSON(await complete(model, system, user)); if (j && check(j)) return { json: j, attempts: attempt }; last = "unparseable reply"; }
+    catch (e) { if (e instanceof HaltError) throw e; last = String(e.message || e).slice(0, 200); }
+  }
+  return { json: null, error: last };
+}
+async function scoreSessions(sessions, key, snapshot, complete, out) {
+  const ids = key.items.map((i) => i.id);
+  for (const s of sessions) {
+    if (s.scored !== undefined) continue;                       // resumable: already scored (or already failed)
+    if (!s.account?.trim()) { s.scored = false; s.unscored_reason = s.error || "no account"; continue; }
+    const scorers = Q.scorersFor(s.family);
+    const replies = [];
+    for (const m of scorers) replies.push({ model: m, ...(await askJSON(complete, m, Q.SCORER_SYSTEM, Q.scorerPrompt(key, s.account), (j) => Array.isArray(j.grades))) });
+    s.scorers = replies.map((r) => ({ model: r.model, grades: r.json?.grades || null, error: r.error || null }));
+    if (replies.some((r) => !r.json)) { s.scored = false; s.unscored_reason = `scorer failed: ${replies.filter((r) => !r.json).map((r) => `${r.model} (${r.error})`).join("; ")}`; }
+    else {
+      const m = Q.mergeGrades(ids, replies[0].json.grades, replies[1].json.grades);
+      Object.assign(s, { scored: true, score: m.score, agreement: m.agreement, merged: m.merged });
+      const fetched = (s.log || []).filter((l) => typeof l.status === "number" && l.text).map((l) => ({ url: l.url, text: l.text }));
+      const classifier = Q.classifierFor(s.family);
+      s.misses = [];
+      for (const miss of Q.missesOf(m.merged)) {
+        const item = key.items.find((i) => i.id === miss.id);
+        const hits = Q.snapshotHits(item, snapshot.pages);
+        const r = await askJSON(complete, classifier, Q.CLASSIFIER_SYSTEM, Q.classifierPrompt(item, fetched, hits), (j) => Q.MISS_CLASSES.includes(j.class));
+        s.misses.push({ id: miss.id, grade: miss.grade, classifier, ...(r.json ? { class: r.json.class, url: r.json.url ?? null, quote: r.json.quote ?? "", why: r.json.why ?? "" } : { class: null, error: r.error }) });
+      }
+    }
+    fs.writeFileSync(path.join(out, "scored.json"), JSON.stringify(sessions, null, 1));
+    console.error(`scored ${s.family} #${s.n}: ${s.scored ? `${s.score.toFixed(3)} (agreement ${s.agreement.toFixed(2)}, ${s.misses.length} misses)` : s.unscored_reason}`);
+  }
+  return sessions;
+}
+function writeResults(out, phase, sessions, key, snapshotSha, guard) {
+  const ids = key.items.map((i) => i.id);
+  const v = Q.verdict(sessions, ids);
+  const classes = Object.fromEntries([...Q.MISS_CLASSES, "unclassified"].map((c) => [c, 0]));
+  for (const s of sessions) for (const m of s.misses || []) classes[m.class || "unclassified"]++;
+  const perItem = Object.fromEntries(ids.map((id) => [id, sessions.filter((s) => s.scored).map((s) => s.merged.find((m) => m.id === id).grade)]));
+  const results = {
+    schema: "q5-legibility-results/1", phase, verifier: phase === "phase1" ? "legibility-001" : "legibility-001-rerun", ran_on: iso(),
+    key_sha256: Q.KEY_SHA256, prompts_sha256: Q.PROMPTS_SHA256, snapshot_sha256: snapshotSha, pass_bar: Q.PASS_BAR,
+    verdict: v.result, complete_families: v.complete_families, families: v.families,
+    miss_classes: classes, per_item: perItem, builder_exposed_items: Q.EXPOSED_ITEMS,
+    sessions: sessions.map((s) => ({ family: s.family, model_id: s.model_id, n: s.n, scored: s.scored, score: s.score ?? null, agreement: s.agreement ?? null, unscored_reason: s.unscored_reason || null, fetches: (s.log || []).map((l) => ({ url: l.url, status: l.status })), words: s.account ? s.account.split(/\s+/).filter(Boolean).length : 0 })),
+    spend: guard ? guard.snapshot() : null,
+  };
+  fs.writeFileSync(path.join(out, "results.json"), JSON.stringify(results, null, 1));
+  return results;
+}
+
 // ── snapshot (free: plain GETs of our own two sites) ───────────────────────────────────────────────────────
 async function crawl({ maxPages = 300, depth = 3 } = {}) {
   const seen = new Set(), pages = [];
@@ -120,7 +204,7 @@ function loadSealedKey(p) {
   return JSON.parse(raw);
 }
 
-async function run(phase) {
+async function gate(phase) {
   const today = iso();
   if (!["phase1", "phase2"].includes(phase)) throw new Error("phase must be phase1 or phase2");
   if (today < Q.NOT_BEFORE) throw new Error(`refused: no paid call before ${Q.NOT_BEFORE} UTC`);
@@ -128,9 +212,15 @@ async function run(phase) {
   const key = loadSealedKey(arg("--key"));
   const keys = loadKeys();
   for (const k of ["PRIVATE_BLOB_READ_WRITE_TOKEN", "BLOB_READ_WRITE_TOKEN"]) if (keys[k]) process.env[k] = keys[k];
+  const out = path.join(ROOT, `analysis/q5-legibility/${phase}`); fs.mkdirSync(out, { recursive: true });
+  return { today, key, keys, out };
+}
+
+// --run: receivers → snapshot → scoring → classification → results.json, all under one $15 guard.
+async function run(phase) {
+  const { today, key, keys, out } = await gate(phase);
   const { preflightSpend } = await import("./budget-preflight.mjs");
   await preflightSpend({ estUsd: Q.CEILING_USD, label: `Q5 legibility ${phase} (cap $${Q.CEILING_USD})` });
-  const out = path.join(ROOT, `analysis/q5-legibility/${phase}`); fs.mkdirSync(out, { recursive: true });
   const guard = new SpendGuard({ ceilingUsd: Q.CEILING_USD, isoDate: today });
   const call = makeCaller(keys, guard);
   const snapshot = await crawl();
@@ -138,17 +228,33 @@ async function run(phase) {
   const sessions = [];
   try {
     for (const rec of Q.RECEIVERS) for (let n = 1; n <= Q.BUDGET.sessions_per_family; n++) {
-      const s = await receiverSession(call, rec).catch((e) => ({ account: "", log: [], error: String(e.message || e) }));
+      const s = await receiverSession(call, rec).catch((e) => { if (e instanceof HaltError) throw e; return { account: "", log: [], error: String(e.message || e) }; });
       sessions.push({ family: rec.family, model_id: rec.model_id, n, ...s });
       fs.writeFileSync(path.join(out, "sessions.json"), JSON.stringify(sessions, null, 1));
       console.error(`${rec.family} #${n}: ${s.error || `${s.log.length} fetches, ${s.account.split(/\s+/).length} words`} · $${guard.spentUsd.toFixed(3)}`);
     }
-    // NOT YET WIRED (stated in the registration): the scoring and classification stage (--score), which applies the
-    // registered prompts and rules in lib/q5-legibility-core.mjs unchanged (scorerPrompt, mergeGrades, classifierPrompt,
-    // snapshotHits, verdict). It is added before phase 1 as plumbing only; any change to a rule is a dated Deviation.
+    console.error(`receivers done; snapshot ${snapshot.pages.length} pages sha256 ${snapshot.sha256.slice(0, 12)}…; scoring`);
+    await scoreSessions(sessions, key, snapshot, makeComplete(keys, guard), out);
   } catch (e) { if (!(e instanceof HaltError)) throw e; console.error(`HALT: ${e.message}`); }
   fs.writeFileSync(path.join(out, "spend.json"), JSON.stringify(guard.snapshot(), null, 1));
-  console.error(`receivers done; snapshot ${snapshot.pages.length} pages sha256 ${snapshot.sha256.slice(0, 12)}…; next: the scoring stage`);
+  const r = writeResults(out, phase, sessions, key, snapshot.sha256, guard);
+  console.error(`VERDICT ${r.verdict} · ${r.families.map((f) => `${f.family} ${f.score == null ? "—" : f.score.toFixed(3)}`).join(" · ")} · $${guard.spentUsd.toFixed(2)}`);
+}
+
+// --score: finish scoring from the saved sessions.json + snapshot.json (after a halt or crash); never re-runs receivers.
+async function scoreOnly(phase) {
+  const { today, key, keys, out } = await gate(phase);
+  const sessions = JSON.parse(fs.readFileSync(fs.existsSync(path.join(out, "scored.json")) ? path.join(out, "scored.json") : path.join(out, "sessions.json"), "utf8"));
+  const snapshot = JSON.parse(fs.readFileSync(path.join(out, "snapshot.json"), "utf8"));
+  const est = Number(arg("--est") || 5);
+  const { preflightSpend } = await import("./budget-preflight.mjs");
+  await preflightSpend({ estUsd: est, label: `Q5 legibility ${phase} scoring (cap $${est})` });
+  const guard = new SpendGuard({ ceilingUsd: est, isoDate: today });
+  try { await scoreSessions(sessions, key, snapshot, makeComplete(keys, guard), out); }
+  catch (e) { if (!(e instanceof HaltError)) throw e; console.error(`HALT: ${e.message}`); }
+  fs.writeFileSync(path.join(out, "spend-score.json"), JSON.stringify(guard.snapshot(), null, 1));
+  const r = writeResults(out, phase, sessions, key, snapshot.sha256, guard);
+  console.error(`VERDICT ${r.verdict} · ${r.families.map((f) => `${f.family} ${f.score == null ? "—" : f.score.toFixed(3)}`).join(" · ")}`);
 }
 
 if (has("--dry")) {
@@ -160,4 +266,5 @@ if (has("--dry")) {
     ...(snap ? { crawl_sample: { pages: snap.pages.length, sha256: snap.sha256, first: snap.pages.slice(0, 5).map((p) => p.url) } } : {}),
   }, null, 1));
 } else if (arg("--run")) await run(arg("--run"));
-else console.error("usage: --dry [--crawl] | --run <phase1|phase2> --key <path> --operator-yes <YYYY-MM-DD>");
+else if (arg("--score")) await scoreOnly(arg("--score"));
+else console.error("usage: --dry [--crawl] | --run <phase1|phase2> --key <path> --operator-yes <YYYY-MM-DD> | --score <phase> --key <path> --operator-yes <YYYY-MM-DD> [--est <usd>]");

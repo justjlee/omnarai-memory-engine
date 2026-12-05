@@ -120,4 +120,8 @@ Between registration and the phase-1 run, Claude Code makes **no** change to pub
 
 ## Deviations
 
-None yet.
+All three were recorded and pushed publicly on 2026-12-05, before any receiver, scorer or classifier call. None changes a prompt, a grade value, the lower-of-two rule, the pass bar or the verdict rule. The prompt hashes in `PROMPTS_SHA256` are unchanged.
+
+- **D1 (2026-12-05): the date.** "Not before 2026-12-13 UTC" (§8) is now **not before 2026-12-05**, on xz's yes ("Yes, run it sooner"). The date was set only for budget: the 30-day ledger had about $1 left under the ceiling, and room would free up from 12/13. xz raises the ceiling by $15 to fund phase 1 now instead. Q5 does not depend on Freshness 001 or the 5-arm test, and those keep their own dates. The $15 cap per phase, the reserve-and-halt guard and the same-day yes are unchanged.
+- **D2 (2026-12-05): a classifier stand-in for DeepSeek's sessions.** §4 says the classifier is deepseek-v4-pro and "not the session's own family", but named no substitute for DeepSeek's own sessions. **gpt-6.1-sol** classifies those (`classifierFor`).
+- **D3 (2026-12-05): the scoring stage's plumbing.** `--score` applies `scorerPrompt`, `mergeGrades`, `classifierPrompt`, `snapshotHits` and `verdict` unchanged. Where the registration was silent: (a) a scorer or classifier reply that does not parse as the requested JSON is asked once more; (b) if a scorer's reply still fails, that session is left **unscored**, never scored as zero, and so counts toward "inconclusive", not "fail"; (c) a classifier failure leaves that miss "unclassified" and is reported; (d) scorers and the classifier run at temperature 0 where the API allows it (gpt-6.1-sol at reasoning effort medium, as the receivers); (e) `--score <phase>` finishes scoring from the saved sessions after a halt, and never re-runs receivers.
