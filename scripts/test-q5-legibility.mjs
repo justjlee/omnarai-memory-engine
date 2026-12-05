@@ -38,7 +38,17 @@ test("[Q5] verdict: every family ≥ 0.80 → pass; any below → fail; < 4 comp
 });
 test("[Q6] registered constants and prompt hashes are stable; receiver prompts name no key item", () => {
   assert.equal(Q.KEY_SHA256, "93d9b5696fe165fce091751b25285f87ebce3e9498e4835a751a771a56a0d045");
-  assert.deepEqual([Q.BUDGET.fetches, Q.BUDGET.page_chars, Q.PASS_BAR, Q.CEILING_USD, Q.NOT_BEFORE], [8, 12000, 0.8, 15, "2026-12-13"]);
+  assert.deepEqual([Q.BUDGET.fetches, Q.BUDGET.page_chars, Q.PASS_BAR, Q.CEILING_USD, Q.NOT_BEFORE], [8, 12000, 0.8, 15, "2026-12-05"]);
   for (const t of [Q.RECEIVER_SYSTEM, Q.RECEIVER_TASK]) for (const w of ["K0", "K1", "K2", "answer key", "sealed"]) assert.ok(!t.includes(w), w);
   assert.match(Q.PROMPTS_SHA256.receiver, /^[0-9a-f]{64}$/);
+});
+test("[Q7] classifier is never the session's own family; misses are wrong, absent or partial; replies parse", () => {
+  for (const r of Q.RECEIVERS) { const c = Q.classifierFor(r.family); assert.ok(!/claude/.test(c)); }
+  assert.equal(Q.classifierFor("DeepSeek"), "gpt-6.1-sol");
+  assert.equal(Q.classifierFor("GPT"), "deepseek-v4-pro");
+  const m = Q.mergeGrades(["K01", "K02", "K03", "K04"], [{ id: "K01", grade: "correct" }, { id: "K02", grade: "partial" }, { id: "K03", grade: "wrong" }], [{ id: "K01", grade: "correct" }, { id: "K02", grade: "correct" }, { id: "K03", grade: "wrong" }]);
+  assert.deepEqual(Q.missesOf(m.merged).map((x) => x.id), ["K02", "K03", "K04"]);
+  assert.deepEqual(Q.parseReplyJSON('Here:\n```json\n{"grades":[{"id":"K01","grade":"correct"}]}\n```'), { grades: [{ id: "K01", grade: "correct" }] });
+  assert.equal(Q.parseReplyJSON("no json here"), null);
+  assert.equal(Q.parseReplyJSON("{broken"), null);
 });

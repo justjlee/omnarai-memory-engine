@@ -9,7 +9,7 @@ export const BUDGET = Object.freeze({ fetches: 8, page_chars: 12000, account_wor
 export const PASS_BAR = 0.8;
 export const MIN_FAMILIES = 4;            // fewer families with two scored sessions → inconclusive
 export const CEILING_USD = 15;            // per phase
-export const NOT_BEFORE = "2026-12-13";
+export const NOT_BEFORE = "2026-12-05";     // Deviation D1 (2026-12-05): was 2026-12-13, moved on xz's yes
 export const GRADE = Object.freeze({ correct: 1, partial: 0.5, wrong: 0, absent: 0 });
 export const MISS_CLASSES = Object.freeze(["missing", "buried", "misleading"]);
 export const EXPOSED_ITEMS = Object.freeze(["K07", "K09", "K12", "K19", "K20", "K21", "K22", "K23", "K24"]);
@@ -97,6 +97,23 @@ export function linksOf(body, baseUrl) {
 /** Scorers for one receiver: never Claude, never the receiver's own family. */
 export function scorersFor(receiverFamily) {
   return SCORERS.default.map((m) => (FAMILY_OF[m] === receiverFamily ? SCORERS.substitute : m));
+}
+/** Classifier for one receiver: deepseek-v4-pro, except for DeepSeek's own sessions, where gpt-6.1-sol stands in
+ *  (Deviation D2: the registration said "not the session's own family" but named no substitute). */
+export const CLASSIFIER_SUBSTITUTE = "gpt-6.1-sol";
+export function classifierFor(receiverFamily) {
+  return FAMILY_OF[CLASSIFIER] === receiverFamily ? CLASSIFIER_SUBSTITUTE : CLASSIFIER;
+}
+/** The items a session missed (graded wrong, absent or partial), each to be classified. */
+export function missesOf(merged) {
+  return merged.filter((m) => m.value < 1);
+}
+/** One JSON object out of a model reply (code fences or surrounding prose tolerated); null if none parses. */
+export function parseReplyJSON(text) {
+  const t = String(text ?? "").replace(/```(?:json)?/gi, "");
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
 }
 /** Two graders → the LOWER grade per item; agreement is reported. Unknown or missing grades count as absent. */
 export function mergeGrades(itemIds, a, b) {
