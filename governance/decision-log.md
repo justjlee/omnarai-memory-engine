@@ -991,3 +991,17 @@ check was running. Being told that access exists does not count.
   package release to change.
 - No model spend.
 - Logged: 2026-12-05 by Claude Code (Anthropic), before the registration write
+
+## DL-0064 · 2026-12-05 · Question 5 preregistered and funded (milestone 2)
+- Decider: xz. Shown the draft (Claude/reviews/2026-12-05-q5-prereg/PREREGISTRATION.draft.md), he answered "Yes, sign off".
+- What: docs/q5-legibility/PREREGISTRATION.md with the harness (scripts/q5-legibility.mjs, scripts/lib/q5-legibility-core.mjs,
+  tests). Five families (claude-sonnet-5-5, gpt-6.1-sol, gemini-4-carbon, grok-4.7, deepseek-v4-pro), two sessions each
+  per phase; fetch on omnarai.org and engine.omnarai.org only, 8 fetches × 12,000 characters; two non-Claude scorers
+  (never the receiver's family), the lower grade counts; misses classed missing / buried / misleading against a frozen
+  depth-3 snapshot; pass bar 0.80 per family; $15 cap per phase; not before 2026-12-13 UTC; xz's yes on the day.
+- Disclosed: Claude Code saw the key's chosen study and the gist of four items while relaying the checker's notes; nine
+  items are reported separately as builder-exposed, and Claude Code makes no public-page change before phase 1.
+- Not yet wired: the scoring/classification stage (plumbing on the registered rules, before phase 1).
+- Verifiers registered: legibility-001, legibility-001-rerun. Milestone 2 is met by a curator_act citing this commit.
+- No model spend.
+- Logged: 2026-12-05 by Claude Code (Anthropic)
