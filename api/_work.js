@@ -715,6 +715,47 @@ export function citedClaims(problem, registry) {
   });
 }
 
+// The latest result (2026-12-05, Q5 milestone 4 fix 2): ONE dated line per problem, so a reader of the index (or of
+// /open-work without scripts, cut short) sees where each problem stands without opening its packet. Derived only from
+// what the packet already records, newest first: a registered test's result (with its headline or scope note), the
+// sealed closing record, else the newest review. Never a judgement of its own; null when nothing has been recorded.
+const msFromEventId = (id) => { const m = /^OMN-WE-(\d{13})-/.exec(String(id || "")); return m ? Number(m[1]) : NaN; };
+const firstSentence = (s, max = 320) => {
+  const t = String(s ?? "").replace(/\s+/g, " ").trim();
+  const cut = t.search(/(?<=[a-z0-9)\]])[.](\s|$)/i);
+  const one = cut > 0 ? t.slice(0, cut + 1) : t;
+  return one.length > max ? `${one.slice(0, max - 1).trimEnd()}…` : one;
+};
+export function latestResult(packet) {
+  const out = [];
+  for (const c of packet?.claims || []) {
+    for (const t of c.tests || []) {
+      const at = Date.parse(t.executed_at || "") || msFromEventId(t.event_id);
+      if (!Number.isFinite(at)) continue;
+      const what = t.results?.headline || firstSentence(t.scope_note);
+      out.push({ at, rank: 2, kind: "test", result: t.result ?? null, verifier_id: t.verifier_id ?? null, receipt_id: t.receipt_id ?? null,
+        line: `${t.verifier_id || "registered test"} → ${t.result || "recorded"}${what ? `: ${what}` : ""}` });
+    }
+    for (const r of c.reviews || []) {
+      const at = msFromEventId(r.event_id);
+      if (!Number.isFinite(at)) continue;
+      out.push({ at, rank: 0, kind: "review", result: r.decision ?? null, verifier_id: null, receipt_id: null,
+        line: `review: ${r.decision || "recorded"} by ${r.reviewer?.id || "a reviewer"}` });
+    }
+  }
+  const cr = packet?.closing_record;
+  if (cr) {
+    const at = Date.parse(cr.sealed_at || packet.closed_at || "") || msFromEventId(cr.event_id);
+    if (Number.isFinite(at)) out.push({ at, rank: 3, kind: "closing", result: packet.status || "closed", verifier_id: null, receipt_id: null, line: `${packet.status || "closed"}: every milestone met; closing record sealed` });
+  }
+  if (!out.length) return null;
+  // A test or closing outranks a review whenever one exists; among the same rank, the newest wins.
+  const best = out.filter((x) => x.rank >= 2).length ? out.filter((x) => x.rank >= 2) : out;
+  best.sort((a, b) => b.at - a.at || b.rank - a.rank);
+  const x = best[0];
+  return { at: new Date(x.at).toISOString(), kind: x.kind, result: x.result, verifier_id: x.verifier_id, receipt_id: x.receipt_id, line: `${new Date(x.at).toISOString().slice(0, 10)} · ${x.line}` };
+}
+
 /** One row of the public index: what a visiting mind needs to decide whether to pick this problem up. */
 export function openWorkRow(packet, { awaiting = null, nowMs = Date.now() } = {}) {
   const id = packet.problem.id;
@@ -734,6 +775,7 @@ export function openWorkRow(packet, { awaiting = null, nowMs = Date.now() } = {}
     refuted_claims: packet.claims.filter((c) => c.state === "refuted").length,
     attempts: packet.attempts.length,
     milestones: { met: packet.milestones.filter((m) => m.met).length, total: packet.milestones.length },
+    latest_result: latestResult(packet),
     candidates: packet.candidates.length ? { open: packet.candidates.filter((c) => c.state === "open").length, eliminated: packet.candidates.filter((c) => c.state === "eliminated").length, supported: packet.candidates.filter((c) => c.state === "supported").length, contested: packet.candidates.filter((c) => c.state === "contested").length, total: packet.candidates.length } : null,
     checked_by: packet.problem.success_contract?.checked_by || null,
     lineages: lineagesOf(packet),
