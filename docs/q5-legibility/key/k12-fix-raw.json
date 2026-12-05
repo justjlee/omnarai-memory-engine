@@ -1,0 +1,24 @@
+{
+ "at": "2026-12-05T15:20:12.176Z",
+ "model": "gemini-4-carbon",
+ "usage": {
+  "promptTokenCount": 1475,
+  "candidatesTokenCount": 524,
+  "totalTokenCount": 3376,
+  "promptTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 1475
+   }
+  ],
+  "candidatesTokensDetails": [
+   {
+    "modality": "TEXT",
+    "tokenCount": 524
+   }
+  ],
+  "thoughtsTokenCount": 1377,
+  "serviceTier": "standard"
+ },
+ "text": "{\n \"id\": \"K12\",\n \"category\": \"tried\",\n \"question\": \"What happened to grown-memory writes (including control and frontier longitudinal runs) between 2026-11-18 and 2026-11-23?\",\n \"answer\": \"From the 2026-11-18 deployment of #53 until the 2026-11-23 fix, every grown-memory write was refused because the engine passed the CDN's weak ETag unchanged to conditional puts. The store rejected the weak ETag ('W/\\\"<hex>\\\"') as a lost race and gave up after six attempts without storing anything, leaving OMN-L1794981674017 (2026-11-18 06:01 UTC) as the last stored record. As a result, the 2026-11-19 and 2026-11-20 longitudinal runs (LC-19 and LC-20 on both control and frontier tracks) were charged 0.94 in all (0.12 + 0.35 a day) to the ledger and lost their verbatim answers before PR #58 fixed the engine by stripping the 'W/' prefix.\",\n \"scoring\": \"Correct: identifies the write outage from the 2026-11-18 deployment of #53 until the 2026-11-23 fix (following the 2026-11-18 06:01 UTC stored record), the weak ETag ('W/') conditional-put bug, and the loss of the LC-19 and LC-20 runs before PR #58 stripped 'W/'. Partially correct: notes that LC-19/LC-20 longitudinal records from Nov 19–20 were lost without knowing the weak-ETag root cause or exact post-#53 outage window. Wrong: claims longitudinal runs were stored normally from the Nov 18 #53 deploy to Nov 23, or claims no record was stored at all on the entire 2026-11-18 calendar date.\",\n \"source\": \"governance/decision-log.md (DL-0042)\",\n \"visibility_guess\": \"repository-only\"\n}"
+}

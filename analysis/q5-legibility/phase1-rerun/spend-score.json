@@ -1,0 +1,21 @@
+{
+ "ceiling_usd": 0.45,
+ "spent_usd": 0.140766,
+ "calls": 3,
+ "no_usage": 0,
+ "halted": false,
+ "by_model": {
+  "gpt-6.1-sol": {
+   "calls": 2,
+   "in": 22990,
+   "out": 3645,
+   "usd": 0.08243
+  },
+  "deepseek-v4-pro": {
+   "calls": 1,
+   "in": 11734,
+   "out": 10820,
+   "usd": 0.05833608
+  }
+ }
+}
