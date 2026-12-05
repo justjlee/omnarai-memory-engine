@@ -43,6 +43,9 @@ export const STORAGE_CLASSES = Object.freeze({
   "positions/reviews/": "private",
   "question-declined/": "private",
   "question-proposals/": "private",
+  // Research namespaces (Inheritance Study 001 lab records). Private: trial plans, evaluations and
+  // runs are reviewed before anything is published; sealed task material never enters Blob at all.
+  "research/": "private",
   "sessions/": "private",
   // W3 (2026-12-04): visitor suggestions for Open Work and their dated status entries. Private: the public on-deck
   // list is derived on read from entries the curator placed on deck (api/_suggestions.js).
