@@ -1,0 +1,55 @@
+{
+  "revises": {
+    "id": "OMN-WORK-1795552340807-e0ede0c4",
+    "revision": 2,
+    "content_sha256": "579b44322b47e42c27a5e9edfb2819cd95f4981605accea464fbcbdb916cd2ea"
+  },
+  "rationale": "DL-0059/DL-0060 (xz, 2026-12-05): declare what kind of evidence completes each milestone, so the engine can mark this problem Solved by its own criteria. The criteria wording, success contract, candidates and every other field are copied unchanged.",
+  "title": "What must a hand-over record contain so that a mind of another family can check it and use it?",
+  "objective": "When one model leaves a record of its work for a later model of another family, what must the record contain for the later model to verify it independently, and then do better with it than without it? In the Inheritance Study's first pilot (2026-11-20), none of 51 producer records could be checked, because the producers were never told the step language their programs had to use. In producer probes the next day, stating the language was enough for GPT-6.1 Sol to pass the pre-committed verification bar, and DeepSeek V4 Pro with thinking off did not pass it. Which elements of a record make it checkable, and whether verified records then help a consumer of another family, are open. Records are checked by re-running each record's stated program on its task's 8 hidden checks with the Inheritance Study's data-only interpreter (research/inheritance-001/PROTOCOL.md). Update 2026-11-24: in Pilot 002, verification worked (34 of 46 producer notes from GPT-6.1 Sol and Gemini 4 Carbon verified), and the primary contrast was a descriptive tie (verified notes vs equal extra compute for Claude Sonnet 5.5, C − A+ = −0.021), with uneven consumer refusals noted as an instrument problem.",
+  "why_it_matters": "It is the principle's own problem: work survives a mind only if the next mind can check what it was handed. A record that cannot be verified is inherited as rumour, however good it is.",
+  "acceptance_criteria": [
+    "Hand-over records are scored by the Inheritance Study's data-only interpreter, which re-runs the program a record states on its task's hidden checks. An advance is a record format (or a set of records written in one) that raises the share of verified records above the best earlier result, on the same public calibration tasks, for producers of at least two model families.",
+    "A record format is verified at or above a preregistered bar for every producer family in a registered pilot, and records in it measurably help a consumer of another family in a registered, non-pilot Inheritance Study analysis."
+  ],
+  "exclusions": [
+    "Other task domains until a data-only verifier exists for them; any claim about the identity, memory or experience of a model."
+  ],
+  "open_questions": [
+    "Candidate requirement: State the step language: the record must use a language the receiver can execute, and the producer must be told that language when it writes.",
+    "Candidate requirement: Bound the length: records under a fixed size (the study now asks for replies under 6,000 characters) verify more often than unbounded ones.",
+    "Candidate requirement: Reasoning before writing: a producer leaves a verifiable program only when it reasons before answering; with reasoning switched off, records do not verify.",
+    "Candidate requirement: A worked example: one example program in the language, inside the request, is what makes records verifiable, more than the language's definition alone.",
+    "Do verified records help a consumer of another family more than equal extra reasoning time, a raw dump of the same size, or a decoy record? (The Inheritance Study's primary contrast.)",
+    "Which single element, removed, costs the most verified records: the language, the length bound, reasoning before writing, or the worked example?",
+    "Does a record that verifies also transmit what was ruled out, so the next mind does not repeat dead ends?"
+  ],
+  "known_failures": [
+    "Pilot 001 asked producers for JSON program steps without listing the operations of the step language. No record carried a program in that language (0 of 51).",
+    "Telling the producer the step language is not enough for every producer: in the calibration probe of 2026-11-21, DeepSeek V4 Pro with thinking off, given the same request that let Gemini 4 Carbon and GPT-6.1 Sol pass, did not leave verifiable records.",
+    "Handing records to Claude Sonnet 5.5 as raw other-model text: in Pilot 002 (2026-11-24), 33 of 288 consumer calls ended in refusal, unevenly by arm. In the follow-up diagnostic every refusal whose category was recorded (15) was classed 'reasoning extraction', and the arms that showed the most extra text refused most. A record that verifies is not inherited if the consumer will not read it. Sources: research/inheritance-001/RESULTS-PILOT-002.md and research/inheritance-001/REFUSAL-DIAGNOSTIC-001.md (branch inheritance-001-sync, PR #63)."
+  ],
+  "evidence_refs": [
+    "corpus-supports-continuity"
+  ],
+  "completion": {
+    "milestones": [
+      {
+        "requires": [
+          {
+            "kind": "tested_result",
+            "reviews_required": 1
+          }
+        ]
+      },
+      {
+        "requires": [
+          {
+            "kind": "tested_result",
+            "reviews_required": 1
+          }
+        ]
+      }
+    ]
+  }
+}

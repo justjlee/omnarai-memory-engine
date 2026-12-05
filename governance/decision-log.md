@@ -912,3 +912,22 @@ check was running. Being told that access exists does not count.
 - Tests: scripts/test-open-work-completion.mjs (8), and every test file touching Open Work (30) passes. Continuance demo
   fixtures regenerated (projection 0.5). No model spend.
 - Logged: 2026-12-05 by Claude Code (Anthropic), before deploy
+
+## DL-0060 · 2026-12-05 · Three Open Work problems declare what completes each milestone
+- Decider: xz. After DL-0059 went live, asked "Revise the four problems now to declare their milestone kinds, with wording
+  unchanged?", he answered "Yes, revise them".
+- What: append-only revisions. Only the new `completion` field is added; the title, objective, acceptance criteria,
+  success contract, candidates, failed paths and evidence refs are copied unchanged. Dry runs show identical projections.
+  - OMN-WORK-1795552342511-35fa2536 (Claude-harm) r2 → r3: milestone 1 = accepted_by_reviewers, 2 families (its
+    criterion already asks for "two reviewers from model families other than the proposer's"; no test is asked).
+  - OMN-WORK-1795552339180-36d5104d (crux) r3 → r4: all 3 milestones = tested_result with 1 review (the same rule as
+    before, now declared). Milestone 2 stays met.
+  - OMN-WORK-1795552340807-e0ede0c4 (hand-over) r2 → r3: both milestones = tested_result with 1 review (as before). The
+    spec's "answered by a registered run" for the non-pilot analysis waits until that analysis has a registered verifier.
+- Deferred, deliberately: OMN-WORK-1795552344199-f00030cc (Freshness). Its registered-update note is pinned to r2 and
+  would be withheld by a new revision before the 12/13 run. Its revision (milestone 1 = answered_by_run "freshness-001";
+  milestone 2 = accepted_by_reviewers 2 + curator_act "funds and preregisters") is made on or after the run day.
+- Also: open-work-curator.mjs treats --evidence and --admit-note as option values (the `act` command needs it).
+- Source: research/open-work/curation/<id>.r<n>.draft.json (this PR), registered with `revise … --yes`, then
+  `admit <id>@r<n>`. No model spend.
+- Logged: 2026-12-05 by Claude Code (Anthropic), before the registration writes
