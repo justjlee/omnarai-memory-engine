@@ -21,6 +21,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (f) => { const i = process.argv.indexOf(f); return i > 0 ? process.argv[i + 1] : null; };
 const has = (f) => process.argv.includes(f);
 const iso = () => new Date().toISOString().slice(0, 10);
+const CALL_TIMEOUT_MS = 300000;   // Deviation D4: a model call that takes over 5 minutes is abandoned (settled as unknown)
+const GEMINI_RECEIVER_OUT = 32000;
 const TOOL = { name: "fetch", description: `Read one page or API response on https://omnarai.org or https://engine.omnarai.org (other hosts are refused). Returns text cut at ${Q.BUDGET.page_chars} characters.`, parameters: { type: "object", properties: { url: { type: "string", description: "absolute https URL on omnarai.org or engine.omnarai.org" } }, required: ["url"] } };
 
 async function fetchPage(url) {
@@ -38,7 +40,7 @@ function makePost(guard) {
   return async function post(url, headers, body, model, out) {
     const reserved = guard.reserve(worst(model, JSON.stringify(body).length, out), model);
     let r, j;
-    try { r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) }); j = await r.json(); }
+    try { r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(CALL_TIMEOUT_MS) }); j = await r.json(); }
     catch (e) { guard.settle(reserved, model, null, { outcome: "unknown" }); throw e; }
     if (!r.ok) { guard.settle(reserved, model, null, { outcome: "http_error" }); throw new Error(`${model} ${r.status} ${JSON.stringify(j).slice(0, 200)}`); }
     return { j, settle: (usage) => guard.settle(reserved, model, usage) };
@@ -51,19 +53,31 @@ function makeCaller(keys, guard) {
   return async function session(rec, { forceText = false, messages }) {
     const out = 8000;
     if (rec.provider === "anthropic") {
+      // (stop reason recorded from D4 on)
       const body = { model: rec.model_id, max_tokens: out, system: Q.RECEIVER_SYSTEM, messages, tools: [{ name: TOOL.name, description: TOOL.description, input_schema: TOOL.parameters }], ...(forceText ? { tool_choice: { type: "none" } } : {}) };
       const { j, settle } = await post("https://api.anthropic.com/v1/messages", { "x-api-key": keys.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body, rec.model_id, out);
       settle(j.usage ? { in: j.usage.input_tokens + (j.usage.cache_read_input_tokens || 0), out: j.usage.output_tokens } : null);
       const calls = (j.content || []).filter((b) => b.type === "tool_use").map((b) => ({ id: b.id, url: b.input?.url }));
-      return { calls, text: (j.content || []).filter((b) => b.type === "text").map((b) => b.text).join(""), assistant: { role: "assistant", content: j.content }, reply: (results) => ({ role: "user", content: results.map((x) => ({ type: "tool_result", tool_use_id: x.id, content: x.text })) }) };
+      return { calls, stop: j.stop_reason || null, text: (j.content || []).filter((b) => b.type === "text").map((b) => b.text).join(""), assistant: { role: "assistant", content: j.content }, reply: (results) => ({ role: "user", content: results.map((x) => ({ type: "tool_result", tool_use_id: x.id, content: x.text })) }) };
     }
     if (rec.provider === "gemini") {
-      const body = { systemInstruction: { parts: [{ text: Q.RECEIVER_SYSTEM }] }, contents: messages, tools: [{ functionDeclarations: [TOOL] }], ...(forceText ? { toolConfig: { functionCallingConfig: { mode: "NONE" } } } : {}), generationConfig: { maxOutputTokens: out } };
-      const { j, settle } = await post(`https://generativelanguage.googleapis.com/v1beta/models/${rec.model_id}:generateContent`, { "x-goog-api-key": keys.GEMINI_API_KEY, "content-type": "application/json" }, body, rec.model_id, out);
+      const gOut = GEMINI_RECEIVER_OUT;   // Deviation D4: Gemini's cap counts its thinking; 8,000 cut both phase-1 accounts short
+      const body = { systemInstruction: { parts: [{ text: Q.RECEIVER_SYSTEM }] }, contents: messages, tools: [{ functionDeclarations: [TOOL] }], ...(forceText ? { toolConfig: { functionCallingConfig: { mode: "NONE" } } } : {}), generationConfig: { maxOutputTokens: gOut } };
+      const { j, settle } = await post(`https://generativelanguage.googleapis.com/v1beta/models/${rec.model_id}:generateContent`, { "x-goog-api-key": keys.GEMINI_API_KEY, "content-type": "application/json" }, body, rec.model_id, gOut);
       const u = j.usageMetadata; settle(u ? { in: u.promptTokenCount || 0, out: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0) } : null);
       const parts = j.candidates?.[0]?.content?.parts || [];
       const calls = parts.filter((p) => p.functionCall).map((p, i) => ({ id: `g${i}`, name: p.functionCall.name, url: p.functionCall.args?.url }));
-      return { calls, text: parts.filter((p) => !p.thought && p.text).map((p) => p.text).join(""), assistant: { role: "model", parts }, reply: (results) => ({ role: "user", parts: results.map((x) => ({ functionResponse: { name: "fetch", response: { content: x.text } } })) }) };
+      return { calls, stop: j.candidates?.[0]?.finishReason || null, text: parts.filter((p) => !p.thought && p.text).map((p) => p.text).join(""), assistant: { role: "model", parts }, reply: (results) => ({ role: "user", parts: results.map((x) => ({ functionResponse: { name: "fetch", response: { content: x.text } } })) }) };
+    }
+    if (rec.provider === "openai") {
+      // Deviation D4: gpt-6.1-sol refuses function tools with reasoning_effort on /v1/chat/completions; the Responses API takes both.
+      const body = { model: rec.model_id, instructions: Q.RECEIVER_SYSTEM, input: messages, tools: [{ type: "function", name: TOOL.name, description: TOOL.description, parameters: TOOL.parameters }], tool_choice: forceText ? "none" : "auto", reasoning: { effort: "medium" }, max_output_tokens: out, store: false, include: ["reasoning.encrypted_content"] };
+      const { j, settle } = await post("https://api.openai.com/v1/responses", { authorization: `Bearer ${keys.OPENAI_API_KEY}`, "content-type": "application/json" }, body, rec.model_id, out);
+      settle(j.usage ? { in: j.usage.input_tokens, out: j.usage.output_tokens } : null);
+      const items = j.output || [];
+      const calls = items.filter((o) => o.type === "function_call").map((o) => { let a = {}; try { a = JSON.parse(o.arguments || "{}"); } catch { /* bad args */ } return { id: o.call_id, url: a.url }; });
+      const text = items.filter((o) => o.type === "message").flatMap((o) => o.content || []).filter((c) => c.type === "output_text").map((c) => c.text).join("");
+      return { calls, stop: j.status === "incomplete" ? `incomplete:${j.incomplete_details?.reason || ""}` : j.status || null, text, assistant: items, reply: (results) => results.map((x) => ({ type: "function_call_output", call_id: x.id, output: x.text })) };
     }
     const base = { openai: "https://api.openai.com/v1/chat/completions", xai: "https://api.x.ai/v1/chat/completions", deepseek: "https://api.deepseek.com/chat/completions" }[rec.provider];
     const key = { openai: keys.OPENAI_API_KEY, xai: keys.XAI_API_KEY, deepseek: keys.DEEPSEEK_API_KEY }[rec.provider];
@@ -73,7 +87,7 @@ function makeCaller(keys, guard) {
     const msg = j.choices?.[0]?.message || {};
     let calls = [];
     for (const c of msg.tool_calls || []) { let a = {}; try { a = JSON.parse(c.function?.arguments || "{}"); } catch { /* bad args */ } calls.push({ id: c.id, url: a.url }); }
-    return { calls, text: msg.content || "", assistant: msg, reply: (results) => results.map((x) => ({ role: "tool", tool_call_id: x.id, content: x.text })) };
+    return { calls, stop: j.choices?.[0]?.finish_reason || null, text: msg.content || "", assistant: msg, reply: (results) => results.map((x) => ({ role: "tool", tool_call_id: x.id, content: x.text })) };
   };
 }
 
@@ -83,7 +97,7 @@ async function receiverSession(session, rec) {
   for (let turn = 0; turn < Q.BUDGET.fetches + 2; turn++) {
     const used = log.filter((l) => l.status !== "over-budget").length;
     const r = await session(rec, { messages, forceText: used >= Q.BUDGET.fetches });
-    if (!r.calls.length) return { account: r.text, log };
+    if (!r.calls.length) return { account: r.text, stop: r.stop ?? null, log };
     const results = [];
     for (const c of r.calls) {
       if (log.filter((l) => l.status !== "over-budget").length >= Q.BUDGET.fetches) { results.push({ id: c.id, text: "Fetch budget used up. Write your account now." }); log.push({ url: c.url, status: "over-budget" }); continue; }
@@ -92,7 +106,7 @@ async function receiverSession(session, rec) {
       results.push({ id: c.id, text: p.text });
     }
     const rep = r.reply(results);
-    messages = [...messages, r.assistant, ...(Array.isArray(rep) ? rep : [rep])];
+    messages = [...messages, ...(Array.isArray(r.assistant) ? r.assistant : [r.assistant]), ...(Array.isArray(rep) ? rep : [rep])];
   }
   return { account: "", log, error: "no final account within the turn limit" };
 }
@@ -161,13 +175,17 @@ function writeResults(out, phase, sessions, key, snapshotSha, guard) {
   const v = Q.verdict(sessions, ids);
   const classes = Object.fromEntries([...Q.MISS_CLASSES, "unclassified"].map((c) => [c, 0]));
   for (const s of sessions) for (const m of s.misses || []) classes[m.class || "unclassified"]++;
+  const coverage = sessions.filter((s) => s.scorers).map((s) => ({ family: s.family, n: s.n, scorers: s.scorers.map((x) => Q.gradeCoverage(ids, x.grades)) }));
+  const complete = new Set(v.families.filter((f) => f.sessions_scored >= Q.BUDGET.sessions_per_family).map((f) => f.family));
+  const failOnlyFromIncompleteness = v.result === "fail" && v.families.filter((f) => complete.has(f.family)).every((f) => f.passes);
   const perItem = Object.fromEntries(ids.map((id) => [id, sessions.filter((s) => s.scored).map((s) => s.merged.find((m) => m.id === id).grade)]));
   const results = {
     schema: "q5-legibility-results/1", phase, verifier: phase === "phase1" ? "legibility-001" : "legibility-001-rerun", ran_on: iso(),
     key_sha256: Q.KEY_SHA256, prompts_sha256: Q.PROMPTS_SHA256, snapshot_sha256: snapshotSha, pass_bar: Q.PASS_BAR,
     verdict: v.result, complete_families: v.complete_families, families: v.families,
     miss_classes: classes, per_item: perItem, builder_exposed_items: Q.EXPOSED_ITEMS,
-    sessions: sessions.map((s) => ({ family: s.family, model_id: s.model_id, n: s.n, scored: s.scored, score: s.score ?? null, agreement: s.agreement ?? null, unscored_reason: s.unscored_reason || null, fetches: (s.log || []).map((l) => ({ url: l.url, status: l.status })), words: s.account ? s.account.split(/\s+/).filter(Boolean).length : 0 })),
+    fail_only_from_incompleteness: failOnlyFromIncompleteness, grade_coverage: coverage,
+    sessions: sessions.map((s) => ({ family: s.family, model_id: s.model_id, n: s.n, run: s.run || null, stop: s.stop ?? null, read_released_q5_attempts: Q.readReleased(s.log || []), scored: s.scored, score: s.score ?? null, agreement: s.agreement ?? null, unscored_reason: s.unscored_reason || null, fetches: (s.log || []).map((l) => ({ url: l.url, status: l.status })), words: s.account ? s.account.split(/\s+/).filter(Boolean).length : 0 })),
     spend: guard ? guard.snapshot() : null,
   };
   fs.writeFileSync(path.join(out, "results.json"), JSON.stringify(results, null, 1));
@@ -212,7 +230,7 @@ async function gate(phase) {
   const key = loadSealedKey(arg("--key"));
   const keys = loadKeys();
   for (const k of ["PRIVATE_BLOB_READ_WRITE_TOKEN", "BLOB_READ_WRITE_TOKEN"]) if (keys[k]) process.env[k] = keys[k];
-  const out = path.join(ROOT, `analysis/q5-legibility/${phase}`); fs.mkdirSync(out, { recursive: true });
+  const out = path.join(ROOT, `analysis/q5-legibility/${phase}${arg("--tag") ? `-${arg("--tag")}` : ""}`); fs.mkdirSync(out, { recursive: true });
   return { today, key, keys, out };
 }
 
@@ -220,18 +238,20 @@ async function gate(phase) {
 async function run(phase) {
   const { today, key, keys, out } = await gate(phase);
   const { preflightSpend } = await import("./budget-preflight.mjs");
-  await preflightSpend({ estUsd: Q.CEILING_USD, label: `Q5 legibility ${phase} (cap $${Q.CEILING_USD})` });
-  const guard = new SpendGuard({ ceilingUsd: Q.CEILING_USD, isoDate: today });
+  const cap = Math.min(Number(arg("--est") || Q.CEILING_USD), Q.CEILING_USD);
+  await preflightSpend({ estUsd: cap, label: `Q5 legibility ${phase}${arg("--tag") ? ` ${arg("--tag")}` : ""} (cap $${cap})` });
+  const guard = new SpendGuard({ ceilingUsd: cap, isoDate: today });
   const call = makeCaller(keys, guard);
+  const only = arg("--families") ? arg("--families").split(",") : null;   // Deviation D4: re-run only the families whose sessions failed
   const snapshot = await crawl();
   fs.writeFileSync(path.join(out, "snapshot.json"), JSON.stringify(snapshot));
   const sessions = [];
   try {
-    for (const rec of Q.RECEIVERS) for (let n = 1; n <= Q.BUDGET.sessions_per_family; n++) {
+    for (const rec of Q.RECEIVERS.filter((r) => !only || only.includes(r.family))) for (let n = 1; n <= Q.BUDGET.sessions_per_family; n++) {
       const s = await receiverSession(call, rec).catch((e) => { if (e instanceof HaltError) throw e; return { account: "", log: [], error: String(e.message || e) }; });
       sessions.push({ family: rec.family, model_id: rec.model_id, n, ...s });
       fs.writeFileSync(path.join(out, "sessions.json"), JSON.stringify(sessions, null, 1));
-      console.error(`${rec.family} #${n}: ${s.error || `${s.log.length} fetches, ${s.account.split(/\s+/).length} words`} · $${guard.spentUsd.toFixed(3)}`);
+      console.error(`${rec.family} #${n}: ${s.error || `${s.log.length} fetches, ${s.account.split(/\s+/).length} words, stop ${s.stop}`} · $${guard.spentUsd.toFixed(3)}`);
     }
     console.error(`receivers done; snapshot ${snapshot.pages.length} pages sha256 ${snapshot.sha256.slice(0, 12)}…; scoring`);
     await scoreSessions(sessions, key, snapshot, makeComplete(keys, guard), out);
@@ -246,7 +266,7 @@ async function scoreOnly(phase) {
   const { today, key, keys, out } = await gate(phase);
   const sessions = JSON.parse(fs.readFileSync(fs.existsSync(path.join(out, "scored.json")) ? path.join(out, "scored.json") : path.join(out, "sessions.json"), "utf8"));
   const snapshot = JSON.parse(fs.readFileSync(path.join(out, "snapshot.json"), "utf8"));
-  const est = Number(arg("--est") || 5);
+  const est = Math.min(Number(arg("--est") || 5), Q.CEILING_USD);
   const { preflightSpend } = await import("./budget-preflight.mjs");
   await preflightSpend({ estUsd: est, label: `Q5 legibility ${phase} scoring (cap $${est})` });
   const guard = new SpendGuard({ ceilingUsd: est, isoDate: today });
@@ -255,6 +275,17 @@ async function scoreOnly(phase) {
   fs.writeFileSync(path.join(out, "spend-score.json"), JSON.stringify(guard.snapshot(), null, 1));
   const r = writeResults(out, phase, sessions, key, snapshot.sha256, guard);
   console.error(`VERDICT ${r.verdict} · ${r.families.map((f) => `${f.family} ${f.score == null ? "—" : f.score.toFixed(3)}`).join(" · ")}`);
+}
+
+// --combine <dirA>,<dirB>: one phase-1 result from two scored runs; for each family, the LAST listed run that has its
+// sessions wins (Deviation D4: the re-run replaces only GPT and Gemini). Each run keeps its own snapshot hash.
+function combine(dirs, phase) {
+  const key = loadSealedKey(arg("--key"));
+  const runs = dirs.map((d) => ({ d, sessions: JSON.parse(fs.readFileSync(path.join(ROOT, "analysis/q5-legibility", d, "scored.json"), "utf8")), snap: JSON.parse(fs.readFileSync(path.join(ROOT, "analysis/q5-legibility", d, "results.json"), "utf8")).snapshot_sha256 }));
+  const pick = Q.RECEIVERS.flatMap((r) => { const run = [...runs].reverse().find((x) => x.sessions.some((s) => s.family === r.family && s.account)); return run ? run.sessions.filter((s) => s.family === r.family).map((s) => ({ ...s, run: run.d })) : []; });
+  const out = path.join(ROOT, `analysis/q5-legibility/${phase}-combined`); fs.mkdirSync(out, { recursive: true });
+  const r = writeResults(out, phase, pick, key, Object.fromEntries(runs.map((x) => [x.d, x.snap])), null);
+  console.error(`COMBINED VERDICT ${r.verdict} · ${r.families.map((f) => `${f.family} ${f.score == null ? "—" : f.score.toFixed(3)}`).join(" · ")}`);
 }
 
 if (has("--dry")) {
@@ -267,4 +298,5 @@ if (has("--dry")) {
   }, null, 1));
 } else if (arg("--run")) await run(arg("--run"));
 else if (arg("--score")) await scoreOnly(arg("--score"));
+else if (arg("--combine")) combine(arg("--combine").split(","), arg("--phase") || "phase1");
 else console.error("usage: --dry [--crawl] | --run <phase1|phase2> --key <path> --operator-yes <YYYY-MM-DD> | --score <phase> --key <path> --operator-yes <YYYY-MM-DD> [--est <usd>]");

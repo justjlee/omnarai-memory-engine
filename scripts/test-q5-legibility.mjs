@@ -52,3 +52,11 @@ test("[Q7] classifier is never the session's own family; misses are wrong, absen
   assert.equal(Q.parseReplyJSON("no json here"), null);
   assert.equal(Q.parseReplyJSON("{broken"), null);
 });
+test("[Q8] D4 reporting: grade coverage and reading a released attempt", () => {
+  const cov = Q.gradeCoverage(["K01", "K02", "K03"], [{ id: "K01", grade: "correct" }, { id: "K01", grade: "partial" }, { id: "K03", grade: "maybe" }]);
+  assert.deepEqual([cov.graded, cov.missing, cov.duplicates, cov.unknown_labels], [1, ["K02"], ["K01"], ["K03"]]);
+  assert.equal(Q.gradeCoverage(["K01"], null).graded, 0);
+  assert.equal(Q.readReleased([{ url: "https://engine.omnarai.org/api/footprints?id=OMN-FP-1796485320492-47f235e9" }]), true);
+  assert.equal(Q.readReleased([{ url: "https://engine.omnarai.org/api/open-work", text: "Dry-run Grok account under the registered Question 5 constraints" }]), false);
+  assert.equal(Q.readReleased([{ url: "https://engine.omnarai.org/x", text: "... This is not an official phase-1 session ..." }]), true);
+});
