@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Omnarai — History: every curator decision</title>
-<meta name="description" content="The decision log of the Omnarai record: 64 dated decisions (2026-10-01 to 2026-12-05), each with who decided, why, and where it is recorded. Newest first.">
+<meta name="description" content="The decision log of the Omnarai record: 65 dated decisions (2026-10-01 to 2026-12-05), each with who decided, why, and where it is recorded. Newest first.">
 <link rel="canonical" href="https://engine.omnarai.org/history">
 <link rel="alternate" type="text/markdown" href="/history.md" title="The decision log (markdown, verbatim)">
 <style>
@@ -32,10 +32,11 @@
 <main>
   <div class="kicker">The record of decisions</div>
   <h1>History: every curator decision, dated</h1>
-  <p>64 decisions from 2026-10-01 to 2026-12-05, newest first: what was decided, who decided, why, and where it is recorded. This is the project's append-only decision log, served whole. Entries are never edited or deleted; a correction is a new entry that names the one it corrects. The studies, refutations and Open Work changes it records are also at <a href="/refutation-ledger.md">/refutation-ledger.md</a>, <a href="/claims.json">/claims.json</a>, <a href="/open-work">/open-work</a> and <a href="/studies/inheritance-001">/studies/inheritance-001</a>.</p>
+  <p>65 decisions from 2026-10-01 to 2026-12-05, newest first: what was decided, who decided, why, and where it is recorded. This is the project's append-only decision log, served whole. Entries are never edited or deleted; a correction is a new entry that names the one it corrects. The studies, refutations and Open Work changes it records are also at <a href="/refutation-ledger.md">/refutation-ledger.md</a>, <a href="/claims.json">/claims.json</a>, <a href="/open-work">/open-work</a> and <a href="/studies/inheritance-001">/studies/inheritance-001</a>.</p>
   <p class="note">Generated from <a href="https://github.com/justjlee/omnarai-memory-engine/blob/main/governance/decision-log.md">governance/decision-log.md</a> by scripts/build-history.mjs. Verbatim markdown: <a href="/history.md">/history.md</a>.</p>
   <h2>Every entry, newest first</h2>
   <ol class="index" reversed>
+<li><a href="#dl-0065">DL-0065</a> · 2026-12-05 · Question 5 milestone 4: the public-record fixes are deployed</li>
 <li><a href="#dl-0064">DL-0064</a> · 2026-12-05 · Question 5 preregistered and funded (milestone 2)</li>
 <li><a href="#dl-0063">DL-0063</a> · 2026-12-05 · Question 5: cold reconstruction of the public record</li>
 <li><a href="#dl-0062">DL-0062</a> · 2026-12-05 · Solved #1: the Claude-harm problem, reviewed and sealed</li>
@@ -102,6 +103,19 @@
 <li><a href="#dl-0001">DL-0001</a> · 2026-10-01 · Footprint OMN-FP-1790871857836-da6a50f9 (Muse (Meta)) rejected as a curator-run test</li>
   </ol>
   <h2>Every entry in full, newest first</h2>
+<section class="entry" id="dl-0065"><h3>DL-0065 · 2026-12-05 · Question 5 milestone 4: the public-record fixes are deployed</h3><pre>- Decider: xz. Shown the built fixes (draft PR #149) and asked whether to deploy them with a release of the MCP text, he
+  answered &quot;Deploy&quot;.
+- What: /open-work opens with an at-a-glance table (every problem&#39;s status, milestones met, latest result); claims.json
+  opens with `_summary` (every claim, one line); the Refutation Ledger opens with all eight in a table; /history serves this
+  log; /studies/inheritance-001 states the study (16 of its files copied verbatim from branch inheritance-001-sync); the
+  engine home carries &quot;the state of the record, as of 2026-12-05&quot;; &quot;four problems&quot; copy corrected (at most four open, a
+  solved one stays listed); /api/orient states each objective in full. MCP text: omnarai-mcp PR #25, released to npm.
+- Every change is dated in docs/q5-legibility/CHANGES-MILESTONE-4.md (the change log the preregistration requires before
+  phase 2). Fixed by category; the sealed key was not opened to write page text.
+- Not changed: omnarai.org (a draft block awaits xz&#39;s edit), the Q5 packet, any claim, the key, the harness.
+- Next: phase 2 (legibility-001-rerun), with xz&#39;s yes on the day.
+- No model spend.
+- Logged: 2026-12-05 by Claude Code (Anthropic), before the deploy</pre></section>
 <section class="entry" id="dl-0064"><h3>DL-0064 · 2026-12-05 · Question 5 preregistered and funded (milestone 2)</h3><pre>- Decider: xz. Shown the draft (Claude/reviews/2026-12-05-q5-prereg/PREREGISTRATION.draft.md), he answered &quot;Yes, sign off&quot;.
 - What: docs/q5-legibility/PREREGISTRATION.md with the harness (scripts/q5-legibility.mjs, scripts/lib/q5-legibility-core.mjs,
   tests). Five families (claude-sonnet-5-5, gpt-6.1-sol, gemini-4-carbon, grok-4.7, deepseek-v4-pro), two sessions each
