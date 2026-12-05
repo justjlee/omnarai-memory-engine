@@ -703,6 +703,16 @@
               "type": "string"
             },
             "description": "Return a single record by id (e.g. OMN-D-042). Omit to list."
+          },
+          {
+            "name": "cert",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["untested", "tested", "certified", "C0", "C1", "C2", "C3"]
+            },
+            "description": "List mode only. Filter the index by perturbation testing: untested (never pressure-tested: the backlog), tested (put through perturbation, whatever the outcome), certified (cleared a tier, above C0), or an exact tier. Case-insensitive. An unrecognised value lists every record and says so: cert_filter_applied is false and filter_note names the accepted values. Only C3 earns unqualified 'genuine divergence' language."
           }
         ],
         "responses": {

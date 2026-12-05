@@ -169,9 +169,13 @@ async function callDivergence(args, opts) {
     ].filter(Boolean).join("\n");
     return textResult(text, r);
   }
-  const data = await getJson("/api/divergences", {}, opts);
+  // 'cert' is filtered by the engine route itself (one definition of tested/untested,
+  // api/_atlas-counts.js); an unknown value comes back with cert_filter_applied:false.
+  const certQ = String(args?.cert || "").trim();
+  const data = await getJson("/api/divergences", certQ ? { cert: certQ } : {}, opts);
   let records = data.records || [];
-  const total = data.count ?? records.length;
+  const total = data.total ?? data.count ?? records.length;
+  const certApplied = !!certQ && data.cert_filter_applied === true;
   const search = (args?.search || "").trim().toLowerCase();
   if (search) {
     const tokens = search.match(/[\w'-]{2,}/g) || [];
@@ -185,14 +189,18 @@ async function callDivergence(args, opts) {
       .map((x) => x.r);
   }
   const shown = records.slice(0, 30);
+  const certLabel = certApplied ? ` with cert=${certQ}` : "";
   const text = [
     search
-      ? `**Divergence Atlas — ${records.length} record(s) matching "${args.search}"** (of ${total} total)`
-      : `**Divergence Atlas — ${total} records** (showing first ${shown.length})`,
+      ? `**Divergence Atlas — ${records.length} record(s) matching "${args.search}"${certLabel}** (of ${total} total)`
+      : certApplied
+        ? `**Divergence Atlas — ${records.length} record(s) with cert=${certQ}** (of ${total} total; showing first ${shown.length})`
+        : `**Divergence Atlas — ${total} records** (showing first ${shown.length})`,
+    ...(certQ && data.filter_note ? [`⚠ ${data.filter_note}`] : []),
     ...shown.map((r) => `• [${r.id}] ${r.question || r.title} — ${(r.contributors || []).join(", ")}`),
     "\n_Pass an 'id' to read a full record. For a NEW question, use omnarai_council._",
   ].join("\n");
-  return textResult(text, { count: total, shown: shown.length, records: shown });
+  return textResult(text, { count: total, shown: shown.length, records: shown, ...(certApplied ? { cert: certQ, cert_count: records.length } : {}) });
 }
 
 async function callInquiryBrief(args, opts) {
