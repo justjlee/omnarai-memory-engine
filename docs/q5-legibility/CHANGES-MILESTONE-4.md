@@ -40,6 +40,7 @@ on a slow start), so the lookup limit for /open-work was raised too.
 | C10 | 7 | `/api/orient` states each problem's objective **in full** (it was cut at 900 characters: the hand-over objective is 1,186 and the crux objective 2,293). | `api/_orientation.js` |
 | C11 | — | Generated figures refreshed (`scripts/sync-doc-counts.py --apply --require-live`, as every deploy does) and the sitemap rebuilt with the new pages. | `index.html`, `public/divergences.html`, `public/release-manifest.md`, `public/sitemap.xml`, `scripts/build-sitemap.mjs` |
 | C12 | — | Tests for all of the above, each by category. | `scripts/test-q5-record-fixes.mjs` |
+| C13 | — (not a Q5 fix) | **Logged for completeness; it did not come from the Q5 plan.** `/api/divergences` gains `?cert=tested` and `?cert=untested` filters and a `tested` flag on each index record. An unrecognised `?cert=` value now returns `cert_filter_applied: false` and a note, where before it was silently ignored. It changes no page text and no claim; it touches only the Atlas index, which a phase-1 reader reached as an API item. Source: Grok handoff, 2026-12-05. PRs #152 and #153. | `api/_atlas-counts.js`, `api/council.js`, `scripts/test-atlas-counts.mjs` |
 
 Not changed: the sealed key, the harness, the preregistration, any claim's record, any Open Work packet, the front door
 (omnarai.org: a draft for xz is in `Claude/reviews/2026-12-05-q5-fixes/`), and the Q5 packet's dates (plan fix 7, last

@@ -18,14 +18,20 @@ export const isTested = (e) => {
 };
 
 // ?cert= filter for /api/divergences, one definition so it can be tested.
-// Accepted values (case-insensitive): C0|C1|C2|C3 (exact tier), certified (C1–C3),
+// Accepted values (case-insensitive): an exact tier, C0 to C3; `certified`, the
+// existing cleared-a-tier bucket (any tier above C0; only C3 earns unqualified
+// "genuine divergence" language, see docs/tier3-perturbation-rigor.md);
 // tested (put through perturbation, whatever the outcome), untested (never put
 // through perturbation: the pressure-test backlog). Before 2026-12-05 the index
 // silently ignored any other value, so ?cert=untested returned all 216 records
 // with nothing to say the filter was not applied. An unrecognised value now still
 // returns the unfiltered list (no existing caller breaks) but says so in
 // `applied: false` and a note naming the accepted values.
-export const CERT_FILTER_VALUES = ["C0", "C1", "C2", "C3", "certified", "tested", "untested"];
+export const CERT_FILTER_VALUES = [
+  "C0", "C1", "C2", "C3", // exact tier
+  "certified", // cleared-a-tier bucket (above C0)
+  "tested", "untested", // put through perturbation or not, whatever the outcome
+];
 
 export function filterByCert(records, raw) {
   const q = (raw ?? "").toString().trim();
