@@ -21,4 +21,16 @@ export const ALLOWLIST = [
     reason: "Dated history in the card's sync log: the text mirror held 484 works after the 2026-10-05 sync (the 2026-11-29 note says 524, from 484)." },
   { surface: "hf:/realms-of-omnarai", key: "works", number: 436,
     reason: "Dated history in the card's sync log ('2026-07-20 sync brought the text mirror to 436 works')." },
+  // /history and /history.md (2026-12-05) serve governance/decision-log.md, an append-only dated log. Each figure below is
+  // quoted inside one dated entry and is never recomputed (rule 1 of the log: an entry is never edited).
+  { surface: "/history", key: "answers", number: 160,
+    reason: "DL-0017 (2026-10-21): the B12 genuine-set pool of 160 answers, as frozen that day. An append-only log entry." },
+  { surface: "/history", key: "records", number: 181,
+    reason: "DL-0027 (2026-10-27): the Arm B briefing was checked against the 181 records the Atlas then held. An append-only log entry." },
+  { surface: "/history", key: "records", number: 187,
+    reason: "DL-0034 (2026-11-03): the Atlas figures regenerated that day (187 recorded splits). An append-only log entry." },
+  { surface: "/history", key: "records", number: 202,
+    reason: "DL-0040 (2026-11-18): the Atlas figures regenerated that day (202 recorded splits). An append-only log entry." },
+  { surface: "/history", key: "tools", number: 4,
+    reason: "DL-0049 (2026-11-25): four tool-description strings were rewritten. A count of edited strings, not of tools." },
 ];
