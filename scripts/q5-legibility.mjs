@@ -116,11 +116,12 @@ const PROVIDER_OF = { "gpt-6.1-sol": "openai", "gemini-4-carbon": "gemini", "dee
 function makeComplete(keys, guard) {
   const post = makePost(guard);
   return async function complete(model, system, user) {
-    const out = 8000, provider = PROVIDER_OF[model];
+    const out = SCORE_OUT, provider = PROVIDER_OF[model];   // Deviation D6: 8,000 was eaten by thinking (deepseek, gemini)
     if (provider === "gemini") {
       const body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { maxOutputTokens: out, temperature: 0 } };
       const { j, settle } = await post(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { "x-goog-api-key": keys.GEMINI_API_KEY, "content-type": "application/json" }, body, model, out);
       const u = j.usageMetadata; settle(u ? { in: u.promptTokenCount || 0, out: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0) } : null);
+      lastStop = j.candidates?.[0]?.finishReason || null;
       return (j.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought && p.text).map((p) => p.text).join("");
     }
     const base = { openai: "https://api.openai.com/v1/chat/completions", deepseek: "https://api.deepseek.com/chat/completions" }[provider];
@@ -129,23 +130,30 @@ function makeComplete(keys, guard) {
     const body = { model, messages: [{ role: "system", content: system }, { role: "user", content: user }], ...(provider === "openai" ? { max_completion_tokens: out, reasoning_effort: "medium" } : { max_tokens: out, temperature: 0 }) };
     const { j, settle } = await post(base, { authorization: `Bearer ${key}`, "content-type": "application/json" }, body, model, out);
     settle(j.usage ? { in: j.usage.prompt_tokens, out: Math.max(j.usage.completion_tokens || 0, (j.usage.total_tokens || 0) - (j.usage.prompt_tokens || 0)) } : null);
+    lastStop = j.choices?.[0]?.finish_reason || null;
     return j.choices?.[0]?.message?.content || "";
   };
 }
+let lastStop = null;
+const SCORE_OUT = 32000;
 // A reply that does not parse is asked once more; if it still does not parse (or the call fails), the result is
 // null and the session is left UNSCORED, never scored as zero (Deviation D3).
 async function askJSON(complete, model, system, user, check) {
   let last = "";
   for (let attempt = 1; attempt <= 2; attempt++) {
-    try { const j = Q.parseReplyJSON(await complete(model, system, user)); if (j && check(j)) return { json: j, attempts: attempt }; last = "unparseable reply"; }
+    try { const text = await complete(model, system, user); const j = Q.parseReplyJSON(text); if (j && check(j)) return { json: j, attempts: attempt }; last = `unparseable reply (stop ${lastStop}, ${text.length} chars, tail ${JSON.stringify(text.slice(-160))})`; }
     catch (e) { if (e instanceof HaltError) throw e; last = String(e.message || e).slice(0, 200); }
   }
   return { json: null, error: last };
 }
+const RESCORE = process.argv.includes("--rescore-unscored");
 async function scoreSessions(sessions, key, snapshot, complete, out, { classify = true, families = null } = {}) {
   const ids = key.items.map((i) => i.id);
   for (const s of sessions) {
     if (families && !families.includes(s.family)) continue;    // Deviation D5: score only the named families
+    if (s.scored === false && RESCORE && /^scorer failed/.test(s.unscored_reason || "")) {   // Deviation D6: re-grade sessions left unscored by the 8k cap
+      s.first_unscored_reason = s.unscored_reason; delete s.scored; delete s.unscored_reason; delete s.scorers;
+    }
     if (s.scored !== undefined) continue;                       // resumable: already scored (or already failed)
     if (!s.account?.trim()) { s.scored = false; s.unscored_reason = s.error || "no account"; continue; }
     const scorers = Q.scorersFor(s.family);
