@@ -15,6 +15,7 @@ import assert from "node:assert/strict";
 import * as W from "../api/_work.js";
 import { validateCompletion, buildClosingRecord } from "../api/_work-completion.js";
 import { sha256 } from "../api/_footprints.js";
+import { registerProblem } from "../api/_work-store.js";
 
 const PUB = { public: true, state: "admitted" };
 let n = 0;
@@ -167,4 +168,13 @@ test("[C8] the checklist and next step", () => {
   const ret = derive([ev("retired", { note: "replaced" })]);
   assert.match(ret.checklist[0], /^Status: RETIRED on .* Reason: replaced/);
   assert.equal(W.firstNextAction(ret).action, "read-closing-record");
+});
+
+test("[C9] registration keeps completion", async () => {
+  const written = [];
+  const store = { listAll: async () => [{ pathname: "work/problems/OMN-WORK-1790000000000-0000000c/r1.json" }], putOnce: async (path, rec) => { written.push([path, rec]); return rec; } };
+  const input = { id: P.id, revision: 2, title: P.title, objective: P.objective, acceptance_criteria: P.acceptance_criteria, completion: COMPLETION };
+  const rec = await registerProblem(input, { curator: "xz", nowMs: Date.parse("2026-12-05T00:00:00Z"), store });
+  assert.deepEqual(rec.completion, COMPLETION);
+  assert.ok(W.isIntact(rec));
 });

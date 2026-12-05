@@ -52,7 +52,7 @@ import { planRevision, registerRevision, planReview, recordReview, planCompariso
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
 const opt = (name, dflt = null) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy"].includes(argv[i - 1])));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note"].includes(argv[i - 1])));
 const [cmd, ...args] = positional;
 const write = flag("--yes");
 const curator = opt("--curator", "xz");

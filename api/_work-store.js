@@ -112,6 +112,8 @@ export async function registerProblem(input, { curator, nowMs = Date.now(), byte
     title: input.title, objective: input.objective,
     ...(input.why_it_matters ? { why_it_matters: input.why_it_matters } : {}),
     ...(input.success_contract ? { success_contract: input.success_contract } : {}),
+    // completion (2026-12-05, DL-0059). Missing here before DL-0061: a revision drafted with it was written without it.
+    ...(input.completion ? { completion: input.completion } : {}),
     acceptance_criteria: input.acceptance_criteria, exclusions: input.exclusions ?? [], open_questions: input.open_questions ?? [],
     known_failures: input.known_failures ?? [], evidence_refs: input.evidence_refs ?? [],
     registered_by: { kind: "curator", id: curator }, registered_at: new Date(nowMs).toISOString(),
