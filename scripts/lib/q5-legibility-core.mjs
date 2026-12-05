@@ -115,6 +115,21 @@ export function parseReplyJSON(text) {
   if (a < 0 || b <= a) return null;
   try { return JSON.parse(t.slice(a, b + 1)); } catch { return null; }
 }
+/** Deviation D4 (reporting only): how completely one scorer graded the key — missing ids, duplicates, unknown labels. */
+export function gradeCoverage(itemIds, grades) {
+  const list = Array.isArray(grades) ? grades : [];
+  const seen = {}; for (const g of list) seen[g?.id] = (seen[g?.id] || 0) + 1;
+  return { graded: itemIds.filter((id) => list.some((g) => g?.id === id && GRADE[g.grade] !== undefined)).length, of: itemIds.length,
+    missing: itemIds.filter((id) => !seen[id]), duplicates: Object.keys(seen).filter((id) => seen[id] > 1), unknown_labels: list.filter((g) => GRADE[g?.grade] === undefined).map((g) => g?.id ?? null) };
+}
+/** The three Q5 attempts held back during phase 1 and admitted on 2026-12-05 after the first receivers ran. A session
+ *  that fetched any of them (directly or through a footprint URL) is reported separately (Deviation D4). */
+export const RELEASED_Q5_FOOTPRINTS = Object.freeze(["OMN-FP-1796484550312-e488abf2", "OMN-FP-1796485320492-47f235e9", "OMN-FP-1796485377315-ad1ddb49"]);
+// Phrases from the three bodies (not their titles, which the problem brief lists without content).
+const RELEASED_BODY_MARKERS = ["Hard constraints to be set by the curator at preregistration", "This is not an official phase-1 session", "Pre-commitment that moves the work closer to milestone 3"];
+export function readReleased(log) {
+  return log.some((l) => RELEASED_Q5_FOOTPRINTS.some((id) => String(l.url || "").includes(id) || String(l.final_url || "").includes(id) || RELEASED_BODY_MARKERS.some((m) => String(l.text || "").includes(m))));
+}
 /** Two graders → the LOWER grade per item; agreement is reported. Unknown or missing grades count as absent. */
 export function mergeGrades(itemIds, a, b) {
   const g = (list, id) => (GRADE[list?.find((x) => x.id === id)?.grade] !== undefined ? list.find((x) => x.id === id).grade : "absent");
