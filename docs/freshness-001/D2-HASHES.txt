@@ -1,0 +1,5 @@
+# Freshness 001, Deviation D2 (2026-12-06): sha256 of each file D2 changes or adds, at the D2 commit.
+# The ten other files in REGISTRATION-HASHES.txt are unchanged. scripts/freshness-001.mjs was c45f4b45f42716e1bd7a86f20b23dd647e8b307a46c156cb7f84157355d6db61 at registration (38ab89c).
+89a7398bf5c7b142bde347fdac6171b78dbbb51329bc41b88ac467c53ae0c7db  scripts/freshness-001.mjs
+d985983a71939d164f6bee0b26e6ac9ed64e55290e51085665ea87724b1431cc  scripts/lib/freshness-001-d2.mjs
+e21b34e4c2107a89bad776aa10ab89080e9d6720b80f30433f21e72294df497e  scripts/test-freshness-001-d2.mjs
