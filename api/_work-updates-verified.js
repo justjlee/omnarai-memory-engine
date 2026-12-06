@@ -48,6 +48,21 @@ export const WORK_UPDATE_VERIFIED = Object.freeze({
     "files_matched": 1,
     "bytes": 40898
   },
+  "freshness-001-d3": {
+    "status": "verified",
+    "registration_commit": "548fca8d8890b5776e00ed8f7b83a727635c0a91",
+    "registration_committed_at": "2026-12-06T13:27:28Z",
+    "document": "docs/freshness-001-preregistration.md",
+    "document_sha256": "53fc2599b18bbae36f8f3f5f5ff3d6a4e0feab7ae7c6b4bba031e61e054a8d9c",
+    "anchor": {
+      "work_id": "OMN-WORK-1795552344199-f00030cc",
+      "footprint": "OMN-FP-1796533619852-6bcb151c",
+      "names_work_id": true,
+      "names_footprint": true
+    },
+    "files_matched": 1,
+    "bytes": 47088
+  },
   "q5-legibility-phase2-ready": {
     "status": "verified",
     "registration_commit": "dffed8dc53b8ca0863301481a6b6f0e821a763d0",

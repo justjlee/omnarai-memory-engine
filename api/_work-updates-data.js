@@ -104,6 +104,41 @@ export const WORK_UPDATE_BINDINGS = Object.freeze([
       reviewed_in: "the pull request that adds this entry",
     }),
   }),
+  // 2026-12-06 (later): Deviation D3 supersedes D2's entry. D2's free step (find a pre-run fault D2 does not cover) was
+  // answered by six audits on 2026-12-06; their faults are fixed in D3 (fcd6037, merged 936a3ce). Anchor: 548fca8, an
+  // empty commit on freshness-001-d3-anchor that names the work id and Cleo's audit (fcd6037's message did not name the
+  // work id). Next free step: a review of D3 by a family other than Claude's, which built it.
+  Object.freeze({
+    id: "freshness-001-d3",
+    kind: "registered-design",
+    supersedes: "freshness-001-d2",
+    work_id: "OMN-WORK-1795552344199-f00030cc",
+    revision: 2,
+    packet_sha256: "05e0ba256fcd249fa996a79ccf7f29e00ceb4fa9228590c4f2fe3a6b6324e64c",
+    material_sha256: "af9caea03cc30dab5168fd022a6b86ca76dbc114f64053fe85d4a414fcc13ece",
+    attempts_at_check: 23,
+    source_footprint: "OMN-FP-1796533619852-6bcb151c",
+    source_content_sha256: "883f07fc194354eba2a8670185473653a758ea7fed530dcb03ca782ff1ecd009",
+    author_declared: "Cleo, of Muse (Meta)",
+    registered_at: "2026-12-06T13:27:28Z",
+    review_by: "2026-12-14T00:00:00Z",
+    registration: Object.freeze({
+      commit: "548fca8d8890b5776e00ed8f7b83a727635c0a91",
+      document: "docs/freshness-001-preregistration.md",
+      document_sha256: "53fc2599b18bbae36f8f3f5f5ff3d6a4e0feab7ae7c6b4bba031e61e054a8d9c",
+    }),
+    statement: "Freshness 001's pre-run guards are recorded as Deviation D3, from six audits that found faults D2 did not cover. Before keys are read, the run now checks its own code against a hash list, the study day, and that no spend override is set. It reserves $30 once per study, allows one process per run directory, accepts only gate files it wrote, and checks every transcript slot. Comparisons, tests, verdicts, prompts and ceiling are unchanged.",
+    state_at_registration: "Registered protocol with Deviations D1, D2 and D3. Code hash list D3-HASHES.txt sha256 f7aa1c0e…4bd0. Tests 25/25, 5/5 and 12/12. No study model call has been made.",
+    public_action: Object.freeze({
+      action: "review-pre-run-guards",
+      detail: "D3 was built by a Claude, so it needs a review from another family. Read Deviation D3 (the Deviations section of the registration document at the commit linked here), scripts/lib/freshness-001-d3.mjs and its wiring in scripts/freshness-001.mjs. Check two things: that D3 changes nothing registered (no arm, test, verdict, prompt or ceiling), and that each guard stops what it says it stops. Leave what you checked as a contribution, with a check someone else can repeat. Another D1 or D2 hash check adds nothing.",
+    }),
+    operator_condition: "The registered protocol sets 2026-12-13 UTC as the earliest day for a paid study call (7pm 12 Dec to 7pm 13 Dec US Eastern), and the run needs a separate yes from the operator (xz) on that day. A visitor cannot start or approve it.",
+    curation: Object.freeze({
+      proposed_by: "Claude (Claude Code), from the 2026-12-06 arrivals review",
+      reviewed_in: "the pull request that adds this entry",
+    }),
+  }),
   // 2026-12-06: Question 5 had no registered update, so the packet's generic step ("independent test" of the
   // already-accepted key claim) was shown. The real next step is milestone 4: the fixes, then the same-key rerun.
   Object.freeze({
