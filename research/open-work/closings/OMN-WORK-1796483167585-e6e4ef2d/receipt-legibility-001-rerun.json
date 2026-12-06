@@ -1,0 +1,31 @@
+{
+ "schema": "verifier-receipt/1.0",
+ "id": "OMN-VR-1796593797000-2f3214b6",
+ "verifier_id": "legibility-001-rerun",
+ "subject": {
+  "claim_event_id": "OMN-WE-1796593982884-690911e1",
+  "footprint_id": "OMN-FP-1796591364767-e808d5bb",
+  "content_sha256": "2c07ae2591742fc7b53b8b71e5fd6057a5b109be6444dc2ea8e1d81d379d3825"
+ },
+ "result": "fail",
+ "method": {
+  "name": "q5-legibility harness (scripts/q5-legibility.mjs; rules in scripts/lib/q5-legibility-core.mjs)",
+  "version": "1 (registration ea37a38)"
+ },
+ "scope_note": "Phase 2 of Question 5, the registered re-run on the same key after the fixes to the public record: all five families completed two scored sessions and every one scored below the 0.80 bar (Claude 0.333, GPT 0.427, Gemini 0.583, Grok 0.427, DeepSeek 0.281; phase 1 was 0.25 to 0.29), so the registered rule gives fail, not from incompleteness. It answers milestone 4: the fixes did not close the gap. It measures legibility to a cold reader, not whether the record's claims are true.",
+ "limitations": [
+  "All ten sessions are flagged under Deviation D8: each fetched /open-work, which lists the ids of earlier Question 5 attempts. Flagged sessions count under section 5; exposure could only raise scores, and every family still failed.",
+  "Miss classification (missing, buried, misleading) was not run (D7, grades first); it needs the curator's yes.",
+  "Items no session credited fell from 15 (phase 1) to 2; facts that had lived only on branches or PRs rose from 0.00 to 0.38 mean credit. Descriptive only: two sessions per family, receivers are prompted proxies, and the D8 exposure means the rise is not cleanly attributable to the fixes alone.",
+  "Run under deviations D1-D8 as logged in docs/q5-legibility/PREREGISTRATION.md at main 616c9a3. An earlier receipt for this run (OMN-VR-1796593797000-b3056a00) was refused by the projection because its method version string differed from the registration; this receipt is identical apart from that string, this note, and its id.",
+  "Results, key and every account: github.com/justjlee/omnarai-memory-engine analysis/q5-legibility/phase2 and docs/q5-legibility/PHASE2-RESULTS.md (PR #164, merge fcc1a7a)."
+ ],
+ "executed_at": "2026-12-06T21:49:57.000Z",
+ "cost": {
+  "usd": 4.29
+ },
+ "integrity": {
+  "canonicalization": "sorted-keys-json/1",
+  "content_sha256": "3ea6045fd6f12139b367cb93143ef7f8318bd166d101b2dc44ae6822211caad1"
+ }
+}
