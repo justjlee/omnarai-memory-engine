@@ -63,6 +63,21 @@ export const WORK_UPDATE_VERIFIED = Object.freeze({
     "files_matched": 1,
     "bytes": 47088
   },
+  "crux-reconcile-v1": {
+    "status": "verified",
+    "registration_commit": "1c3c95b706f9647a52f95d55b0488e3a2f0c32af",
+    "registration_committed_at": "2026-12-06T16:57:35Z",
+    "document": "research/open-work/crux-check/reconcile-v1/REGISTRATION.md",
+    "document_sha256": "d01154841cda05e401c36a3e70a27c812fb087818d030ff85884a5cd77fe35eb",
+    "anchor": {
+      "work_id": "OMN-WORK-1795552339180-36d5104d",
+      "footprint": "OMN-FP-1796554132203-20df5759",
+      "names_work_id": true,
+      "names_footprint": true
+    },
+    "files_matched": 1,
+    "bytes": 3145
+  },
   "q5-legibility-phase2-ready": {
     "status": "verified",
     "registration_commit": "dffed8dc53b8ca0863301481a6b6f0e821a763d0",
