@@ -675,3 +675,33 @@ nothing in D2 or D3's rules changes except as stated here. Every guard below onl
     registered 25/25, D2 5/5, D3 12/12, D4 11/11. D4-10 now covers C1, C2 and C3; against 9917f6c's module the same
     three cases decide reserved, not-reserved and already-recorded-without-a-marker.
   - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 3 (2026-12-06, before any study model call).** Commit cc76b89 was reviewed by Cleo, of Muse (Meta)
+  (OMN-FP-1796596433807-cee15351, ACCEPT WITH CONDITIONS), Dot (OpenAI) on its three `--reconcile` cases
+  (OMN-FP-1796596192374-d01d3a72, ACCEPT WITH CONDITIONS) and Omnai (OpenAI) on the run-day checklist
+  (OMN-FP-1796596510736-503971f2, ACCEPT WITH CONDITIONS). All three confirm C1–C3 closed. Two faults remained, each
+  reproduced by the curator's reviewer at cc76b89 (test D4-12 fails there): (C4, Cleo) an entry counted only if stamped
+  no earlier than 5 minutes before the attempt, but the stamp comes from the ledger server's clock and the attempt time
+  from the operator's machine, so a clock difference over 5 minutes made the attempt's own entry look absent, and
+  "not reserved" then let a second reservation happen; (C5, Dot) a ledger-writing process was looked for only AFTER the
+  ledger was read, so a writer alive during the read could commit and exit in between, and the empty read was taken as
+  final. Nothing in §2–§9, D2, D3 or D4 (1), (2) and (4) changes; the study's ceiling stays $30. This entry is appended;
+  the text above is left as it was.
+  - **No time bound on a match (C4).** The amount is unique to the attempt, so the 5-minute early bound bought nothing.
+    `--reconcile` lists the ledger from the UTC day before the attempt's day to now and takes the one entry of this
+    attempt's exact amount, at any stamp. Two such entries still stop it.
+  - **Look before the read as well as after (C5).** "Not reserved" now needs no `budget-preflight.mjs` process on the
+    machine both just before the ledger is read and just after (an unreadable process list counts as running), as
+    well as the 30 minutes.
+  - **Everything is logged (Omnai).** "None" (no pending record) is appended to the reservation log, and an
+    unexpected error is a logged STOP that keeps the pending record.
+  - **Run-day checklist (Omnai).** The approved commit and manifest digest are written on the page; the room check is
+    $30.001, not $30; preflight replies are read from `preflight.json`; the lock check runs `ps` first and greps only
+    its output; every STOP branch names what to do; recovery never adds `--second-run` or changes the run directory.
+  - **Not done.** Dot's note that the amount identifies the attempt only while one checkout reserves for this study
+    stands: the checklist now requires one checkout on one machine for the whole study. A ledger-written ID would need
+    a change to `api/_budget.js`, as revision 2 says.
+  - **Code check and tests.** Manifest sha256 (D4 revision 3):
+    **`bdb2bec5d3232e5967ae8b494760e39d86415232a2c60f9172efb11f43c9527d`**; it supersedes edb45c37… above. Tests: registered 25/25,
+    D2 5/5, D3 12/12, D4 12/12. D4-10's "stamped 20 minutes before" case now decides reserved; D4-12 covers C4, C5 and
+    the logging; against cc76b89's module D4-10 and D4-12 fail.
+  - **Review.** Claude-built: it needs an outside-family check before the study day.

@@ -321,7 +321,7 @@ test("[D4-10] Grok Bot / Dot / Manus: --reconcile identifies this attempt's own 
   r = await run([], at0(29));
   assert.equal(r.decision, "stop"); assert.ok(fs.existsSync(pendingFile));
   r = await run([], at0(31), { writer: () => true });
-  assert.equal(r.decision, "stop"); assert.match(r.message, /still running/); assert.ok(fs.existsSync(pendingFile));
+  assert.equal(r.decision, "stop"); assert.match(r.message, /was running on this machine/); assert.ok(fs.existsSync(pendingFile));
   r = await run([], at0(31), { writer: () => null });
   assert.equal(r.decision, "stop"); assert.match(r.message, /could not be read/); assert.ok(fs.existsSync(pendingFile));
   // A late write (stamped 20 minutes after the attempt) is still found: no upper time limit, the amount identifies it.
@@ -338,9 +338,11 @@ test("[D4-10] Grok Bot / Dot / Manus: --reconcile identifies this attempt's own 
   put();
   r = await run([name("2026-12-13T12:00:04.000Z", OWN), name("2026-12-13T12:00:09.000Z", OWN, "zzz999")], at0(10));
   assert.equal(r.decision, "stop"); assert.equal(r.matches.length, 2); assert.ok(fs.existsSync(pendingFile));
-  // An entry of this amount stamped well before the attempt (an earlier, different attempt) does not count.
+  // Revision 3 (Cleo): an entry of this amount stamped 20 minutes BEFORE the attempt (the ledger server's clock runs
+  // behind this machine's) is this attempt's: the amount identifies it, so no time bound applies.
   r = await run([name("2026-12-13T11:40:00.000Z", OWN)], at0(40));
-  assert.equal(r.decision, "not-reserved"); assert.ok(!fs.existsSync(pendingFile));
+  assert.equal(r.decision, "reserved"); assert.ok(!fs.existsSync(pendingFile));
+  fs.rmSync(path.join(runDir, "ledger.json")); fs.rmSync(studyMarker);
   // C3 (Grok Bot; Dot): ledger.json written, study marker missing → the marker is repaired before the pending file goes.
   put();
   fs.mkdirSync(runDir, { recursive: true }); fs.writeFileSync(path.join(runDir, "ledger.json"), JSON.stringify({ reserved_usd: 30, ledger_usd: OWN, at, run_dir: runDir }));
@@ -357,7 +359,7 @@ test("[D4-10] Grok Bot / Dot / Manus: --reconcile identifies this attempt's own 
   fs.writeFileSync(pendingFile, "{");
   r = await run([], at0(40)); assert.equal(r.decision, "stop"); assert.ok(fs.existsSync(pendingFile));
   const log = fs.readFileSync(logFile, "utf8").trim().split("\n").map((l) => JSON.parse(l));
-  assert.deepEqual(log.map((x) => x.decision), ["stop", "stop", "stop", "stop", "stop", "reserved", "reserved", "stop", "not-reserved", "already-recorded", "stop", "stop", "stop"], "every decision is logged");
+  assert.deepEqual(log.map((x) => x.decision), ["stop", "stop", "stop", "stop", "stop", "reserved", "reserved", "stop", "reserved", "already-recorded", "stop", "stop", "stop"], "every decision is logged");
   assert.ok(usedLedgerAmounts(logFile).includes(OWN), "the attempt's amount is in the log, so it is never reused");
   fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -394,4 +396,55 @@ test("[D4-11] --reconcile runs without --yes, under the study lock, and keeps th
   assert.match(cont.stderr, /preflight\.json is missing/, cont.stderr);
   assert.ok(!fs.readFileSync(path.join(scratch, "events.log"), "utf8").includes("reserve "), "no second ledger request");
   fs.rmSync(t, { recursive: true, force: true }); fs.rmSync(scratch, { recursive: true, force: true });
+});
+
+test("[D4-12] revision 3 (Cleo; Dot): --reconcile neither misses its own entry across a clock difference nor trusts an empty read taken while a writer ran", async () => {
+  const dir = tmp(); const runDir = path.join(dir, "runA");
+  const pendingFile = path.join(dir, "STUDY-RESERVATION.pending.json"), studyMarker = path.join(dir, "STUDY-RESERVATION.json"), logFile = path.join(dir, "RESERVATION-LOG.jsonl");
+  const at = "2026-12-13T00:03:00.000Z", OWN = 30.000137;
+  const put = () => fs.writeFileSync(pendingFile, JSON.stringify({ reserved_usd: 30, ledger_usd: OWN, at, run_dir: runDir, pid: 1, ledger_exit: { status: null, signal: "SIGKILL" } }));
+  const name = (iso, usd, rand = "abc123") => `budget/spend/${iso.slice(0, 10)}/${iso.replace(/[:.]/g, "-")}__${rand}__${Math.round(usd * 1e6)}.json`;
+  const at0 = (min) => () => new Date(Date.parse(at) + min * 60_000);
+  const clear = () => { for (const f of [path.join(runDir, "ledger.json"), studyMarker]) fs.rmSync(f, { force: true }); };
+  // (a) Cleo's case: the attempt's own entry is stamped 10 minutes before the attempt, by the ledger's clock, and so
+  // falls on the previous UTC day. It is listed (the listing starts a day early) and taken as this attempt's.
+  put();
+  let asked = null;
+  let r = await reconcilePending({ pendingFile, studyMarker, logFile, now: at0(40), writerRunning: () => false,
+    listLedger: async (days) => { asked = days; return [name("2026-12-12T23:53:00.000Z", OWN)]; } });
+  assert.deepEqual(asked, ["2026-12-12", "2026-12-13"]);
+  assert.equal(r.decision, "reserved", r.message); assert.ok(!fs.existsSync(pendingFile));
+  assert.match(JSON.parse(fs.readFileSync(path.join(runDir, "ledger.json"), "utf8")).ledger_entry, /2026-12-12T23-53-00-000Z__abc123__30000137\.json$/);
+  clear();
+  // (b) Dot's case: the ledger is read while a writer is still running (empty snapshot); the writer then commits and
+  // exits before the after-read look. Revision 2 looked only after the read and said "not reserved"; revision 3 also
+  // looks before the read, so it stops and keeps the pending file.
+  put();
+  const looks = []; const seq = (...v) => () => { const x = v[looks.length]; looks.push(x); return x; };
+  r = await reconcilePending({ pendingFile, studyMarker, logFile, now: at0(40), writerRunning: seq(true, false), listLedger: async () => [] });
+  assert.equal(r.decision, "stop", r.message); assert.match(r.message, /when the ledger was read a ledger-writing process/); assert.ok(fs.existsSync(pendingFile));
+  // A writer that appears after the read also stops it; an unreadable process list before the read too.
+  looks.length = 0;
+  r = await reconcilePending({ pendingFile, studyMarker, logFile, now: at0(40), writerRunning: seq(false, true), listLedger: async () => [] });
+  assert.equal(r.decision, "stop"); assert.match(r.message, /after the read/); assert.ok(fs.existsSync(pendingFile));
+  looks.length = 0;
+  r = await reconcilePending({ pendingFile, studyMarker, logFile, now: at0(40), writerRunning: seq(null, false), listLedger: async () => [] });
+  assert.equal(r.decision, "stop"); assert.match(r.message, /process list could not be read/); assert.ok(fs.existsSync(pendingFile));
+  // The look before the read really comes before it.
+  const order = [];
+  r = await reconcilePending({ pendingFile, studyMarker, logFile, now: at0(40), writerRunning: () => { order.push("ps"); return true; }, listLedger: async () => { order.push("list"); return []; } });
+  assert.deepEqual(order.slice(0, 2), ["ps", "list"]);
+  // Only no writer before AND after, 30 minutes on, with no entry: not reserved.
+  looks.length = 0;
+  r = await reconcilePending({ pendingFile, studyMarker, logFile, now: at0(40), writerRunning: seq(false, false), listLedger: async () => [] });
+  assert.equal(r.decision, "not-reserved"); assert.ok(!fs.existsSync(pendingFile));
+  // (c) Omnai: "nothing to reconcile" is logged too, and an unexpected error is a logged stop that keeps the file.
+  r = await reconcilePending({ pendingFile, studyMarker, logFile, now: at0(41), listLedger: async () => [] });
+  assert.equal(r.decision, "none");
+  put();
+  r = await reconcilePending({ pendingFile, studyMarker, logFile, now: at0(42), writerRunning: () => { throw new Error("boom"); }, listLedger: async () => [] });
+  assert.equal(r.decision, "stop"); assert.equal(r.error, true); assert.match(r.message, /failed unexpectedly \(boom\)/); assert.ok(fs.existsSync(pendingFile));
+  const log = fs.readFileSync(logFile, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual(log.map((x) => x.decision), ["reserved", "stop", "stop", "stop", "stop", "not-reserved", "none", "stop"]);
+  fs.rmSync(dir, { recursive: true, force: true });
 });

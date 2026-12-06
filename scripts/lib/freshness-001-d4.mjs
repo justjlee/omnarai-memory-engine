@@ -39,6 +39,11 @@
 // micro-dollars and --reconcile matches that exact amount; "not reserved" needs 30 minutes AND no ledger-writing
 // process on the machine; "already recorded" checks the attempt and repairs a missing study marker; the ledger
 // subprocess has a time limit.
+// D4 revision 3 (2026-12-06, after Cleo OMN-FP-1796596433807-cee15351, Dot OMN-FP-1796596192374-d01d3a72 and Omnai
+// OMN-FP-1796596510736-503971f2, all of cc76b89): a match no longer needs a stamp within 5 minutes of the attempt (the
+// two stamps come from two clocks; the amount alone identifies the attempt) and the listing starts a day earlier; a
+// ledger-writing process is looked for BEFORE the ledger is read as well as after, and "not reserved" needs both
+// looks to find none; "no pending reservation" and any unexpected error are logged too, and an error keeps the file.
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -200,6 +205,7 @@ export function ledgerWriterRunning() {
 }
 
 export const RECONCILE_MIN_AGE_MS = 30 * 60 * 1000; // "not reserved" is never decided sooner than this after the attempt
+export const RECONCILE_DAYS_BEFORE = 1; // revision 3: the ledger is listed from this many UTC days before the attempt's day
 
 /**
  * D4 revision 2: resolve a pending reservation by a fixed rule. Reads the ledger through `listLedger(days)` (pathnames
@@ -209,15 +215,29 @@ export const RECONCILE_MIN_AGE_MS = 30 * 60 * 1000; // "not reserved" is never d
  *      the study marker is written if it is missing it, then the pending file is removed. A ledger.json for another
  *      reservation → stop.
  *   3. The ledger cannot be read → stop.
- *   4. Exactly one entry of this attempt's exact amount, stamped no earlier than 5 minutes before the attempt →
- *      reserved: ledger.json and the marker are written with the entry's name, and the pending file is removed.
- *      Two or more → stop.
- *   5. None: "not reserved" only if the attempt is at least 30 minutes old AND no ledger-writing process is running on
- *      this machine (so no late write can still come from it). Otherwise → stop, try again later.
- * Every decision is appended to `logFile`, with the attempt's ledger amount, so that amount is never reused.
+ *   4. Exactly one entry of this attempt's exact amount, listed from the UTC day before the attempt's day to now, at
+ *      any stamp (revision 3: the ledger's clock is not this machine's) → reserved: ledger.json and the marker are
+ *      written with the entry's name, and the pending file is removed. Two or more → stop.
+ *   5. None: "not reserved" only if the attempt is at least 30 minutes old AND no ledger-writing process was running
+ *      on this machine just BEFORE the ledger was read nor just after (revision 3), so no write from this attempt can
+ *      land after the read. Otherwise → stop, try again later.
+ * Every decision is appended to `logFile`, with the attempt's ledger amount, so that amount is never reused. So are
+ * "none" (no pending file) and an unexpected error, which is a stop that keeps the pending file (revision 3).
  */
-export async function reconcilePending({ pendingFile, studyMarker, logFile, listLedger, now = () => new Date(), writerRunning = ledgerWriterRunning }) {
-  if (!fs.existsSync(pendingFile)) return { decision: "none", message: "No pending reservation: nothing to reconcile." };
+export async function reconcilePending(opts) {
+  try { return await reconcileOnce(opts); } catch (e) {
+    const message = `--reconcile failed unexpectedly (${e?.message || e}). ${opts.pendingFile} is kept, if it exists. Contact the curator; do not start a paid step.`;
+    try { fs.mkdirSync(path.dirname(opts.logFile), { recursive: true }); fs.appendFileSync(opts.logFile, JSON.stringify({ at: (opts.now || (() => new Date()))().toISOString(), decision: "stop", error: true, message }) + "\n"); } catch {}
+    return { decision: "stop", message, error: true };
+  }
+}
+async function reconcileOnce({ pendingFile, studyMarker, logFile, listLedger, now = () => new Date(), writerRunning = ledgerWriterRunning }) {
+  if (!fs.existsSync(pendingFile)) {
+    const message = "No pending reservation: nothing to reconcile.";
+    fs.mkdirSync(path.dirname(logFile), { recursive: true });
+    fs.appendFileSync(logFile, JSON.stringify({ at: now().toISOString(), decision: "none", ledger_usd: null, attempt_at: null, message }) + "\n");
+    return { decision: "none", message };
+  }
   let p;
   try { p = JSON.parse(fs.readFileSync(pendingFile, "utf8")); } catch { p = null; }
   const done = (decision, message, extra = {}) => {
@@ -239,12 +259,18 @@ export async function reconcilePending({ pendingFile, studyMarker, logFile, list
     fs.unlinkSync(pendingFile);
     return done("already-recorded", `The reservation was already recorded in ${ledgerJson}${held ? "" : "; the study marker was missing it and now records it"}. Pending file removed. Start the same paid step again, with the same run directory: it will not reserve a second time.`, { run_dir: p.run_dir, marker_repaired: !held });
   }
+  // Revision 3 (Cleo): the entry's stamp comes from the ledger server's clock and `at` from this machine's, so no time
+  // bound is applied to a match: the amount alone identifies the attempt. The listing starts a full UTC day before the
+  // attempt's day, so a clock difference of up to a day cannot hide the entry.
   const days = [];
-  for (let t = Date.parse(new Date(at - 5 * 60_000).toISOString().slice(0, 10)); t <= now().getTime(); t += 86_400_000) days.push(new Date(t).toISOString().slice(0, 10));
+  for (let t = Date.parse(new Date(at - RECONCILE_DAYS_BEFORE * 86_400_000).toISOString().slice(0, 10)); t <= now().getTime(); t += 86_400_000) days.push(new Date(t).toISOString().slice(0, 10));
+  // Revision 3 (Dot): look for a ledger-writing process BEFORE reading the ledger. Checked only after the read, a writer
+  // alive during the read could commit and exit in between, and an empty listing would then be taken as final.
+  const writerBefore = writerRunning();
   let names;
   try { names = await listLedger(days); } catch (e) { return done("stop", `The shared ledger could not be read (${e?.message || e}). ${pendingFile} is kept. Try again later; do not start a paid step.`); }
   const matches = [...new Map(names.map(parseLedgerPath).filter(Boolean)
-    .filter((x) => sameMicros(x.usd, p.ledger_usd) && Date.parse(x.at) >= at - 5 * 60_000)
+    .filter((x) => sameMicros(x.usd, p.ledger_usd))
     .map((x) => [x.pathname, x])).values()];
   if (matches.length > 1) return done("stop", `${matches.length} ledger entries carry this attempt's amount ($${p.ledger_usd}): ${matches.map((m) => m.pathname).join(", ")}. ${pendingFile} is kept. The curator decides.`, { matches: matches.map((m) => m.pathname) });
   if (matches.length === 1) {
@@ -255,8 +281,10 @@ export async function reconcilePending({ pendingFile, studyMarker, logFile, list
   }
   const age = now().getTime() - at;
   if (age < RECONCILE_MIN_AGE_MS) return done("stop", `No ledger entry carries this attempt's amount ($${p.ledger_usd}) yet, but the attempt is only ${Math.round(age / 60_000)} min old and a late write could still land. ${pendingFile} is kept. Run --reconcile again after ${new Date(at + RECONCILE_MIN_AGE_MS).toISOString()}.`);
-  const running = writerRunning();
-  if (running !== false) return done("stop", `No ledger entry carries this attempt's amount, but ${running ? "a ledger-writing process (budget-preflight.mjs) is still running on this machine" : "this machine's process list could not be read"}, so a late write cannot be ruled out. ${pendingFile} is kept. Try again once no budget-preflight.mjs process is running.`);
+  const why = (w) => (w ? "a ledger-writing process (budget-preflight.mjs) was running on this machine" : "this machine's process list could not be read");
+  if (writerBefore !== false) return done("stop", `No ledger entry carries this attempt's amount, but when the ledger was read ${why(writerBefore)}, so a write could have landed after the read. ${pendingFile} is kept. Try again once no budget-preflight.mjs process is running.`, { writer_before: writerBefore, writer_after: null });
+  const writerAfter = writerRunning();
+  if (writerAfter !== false) return done("stop", `No ledger entry carries this attempt's amount, but ${why(writerAfter)} after the read, so a late write cannot be ruled out. ${pendingFile} is kept. Try again once no budget-preflight.mjs process is running.`, { writer_before: writerBefore, writer_after: writerAfter });
   fs.unlinkSync(pendingFile);
   return done("not-reserved", `No ledger entry carries this attempt's amount ($${p.ledger_usd}), the attempt is ${Math.round(age / 60_000)} min old, and no ledger-writing process is running: nothing was reserved. Pending file removed. A new attempt will use a different amount. If the ledger had refused (for example at the ceiling), it will refuse again until there is room.`);
 }
