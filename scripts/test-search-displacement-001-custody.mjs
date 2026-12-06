@@ -1,0 +1,196 @@
+// Hermetic tests for search-displacement-001's spend custody and judge record. No network, no keys, no spend.
+//   node --test scripts/test-search-displacement-001-custody.mjs
+// Each CLI test copies the repository's script and data into a temp directory, replaces scripts/budget-preflight.mjs
+// (the ledger) and scripts/lib/utility-v2-run.mjs (the HTTPS transport) with stand-ins that only write to a local
+// events log, writes fake keys, and runs `--run` under a preload that fixes the clock at 2026-12-13T12:00Z and makes
+// global fetch throw. Nothing in these tests can reach a provider or the shared ledger.
+// The same file runs unchanged against commit 5581dd8 (before the fix) and the patched script (after).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn, spawnSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SCRIPT = "scripts/search-displacement-001.mjs";
+const YES = ["--run", "--operator-yes", "2026-12-13"];
+
+// ── stand-ins ────────────────────────────────────────────────────────────────
+// Ledger stand-in. In-process (the pre-fix script imports preflightSpend) and as a CLI (the fixed script spawns it,
+// as Freshness 001 does). Behaviour comes from stub-mode.json: ledger "ok" (recorded), "not-recorded" (the write
+// failed: preflightSpend returns recorded:false, the CLI exits 1, as the real file does).
+const LEDGER_STUB = `import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const mode = () => JSON.parse(fs.readFileSync(path.join(DIR, "stub-mode.json"), "utf8"));
+const ev = (s) => fs.appendFileSync(mode().events, s + "\\n");
+export async function preflightSpend({ estUsd }) { ev("reserve " + process.pid + " " + estUsd); return { recorded: mode().ledger !== "not-recorded", overridden: false }; }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { ev("reserve " + process.ppid + " " + process.argv[process.argv.indexOf("--reserve") + 1]); process.exit(mode().ledger === "not-recorded" ? 1 : 0); }
+`;
+// Transport stand-in. transport "fail400": every call is refused (HTTP 400, $0). "kill-first": the first call kills
+// the process with SIGKILL while its hold is in flight. "judge-trunc": revisions succeed; judges answer X, except
+// OpenAI's judge, whose X comes back cut at the output cap, and Google's, which fails both tries.
+const TRANSPORT_STUB = `import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const mode = () => JSON.parse(fs.readFileSync(path.join(DIR, "stub-mode.json"), "utf8"));
+const usage = { prompt_tokens: 50, completion_tokens: 20 };
+export async function httpsTransport({ url, body }) {
+  const m = mode(); fs.appendFileSync(m.events, "call " + process.pid + "\\n");
+  if (m.transport === "kill-first") process.kill(process.pid, "SIGKILL");
+  if (m.transport === "fail400") return { status: 400, json: null, text: "stub refuses" };
+  const judge = JSON.stringify(body).includes("impartial evaluator");
+  const host = new URL(url).hostname;
+  const text = judge ? '{"overall":"X","surfaces_new":"X","calibration":"tie","reason":"stub"}' : "A revised answer from the stand-in.";
+  if (host.includes("anthropic")) return { status: 200, json: { model: body.model + "-stub", content: [{ type: "text", text }], stop_reason: "end_turn", usage: { input_tokens: 50, output_tokens: 20 } } };
+  if (host.includes("googleapis")) { if (judge) return { status: 400, json: null, text: "stub refuses" }; return { status: 200, json: { modelVersion: "gemini-stub", candidates: [{ content: { parts: [{ text }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 50, candidatesTokenCount: 20 } } }; }
+  const truncated = judge && host.includes("openai");
+  return { status: 200, json: { model: body.model + "-stub", choices: [{ message: { content: text }, finish_reason: truncated ? "length" : "stop" }], usage } };
+}
+`;
+const PRELOAD = `const RealDate = Date; const FIX = RealDate.parse("2026-12-13T12:00:00Z");
+globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [FIX])); } static now() { return FIX; } };
+globalThis.fetch = async () => { throw new Error("network forbidden in this test"); };
+`;
+
+function tree() {
+  const t = fs.mkdtempSync(path.join(os.tmpdir(), "sd001-"));
+  fs.cpSync(path.join(ROOT, "scripts"), path.join(t, "scripts"), { recursive: true });
+  for (const d of ["docs/utility-v2", "docs/search-displacement-001", "analysis/utility-v2/run"]) fs.cpSync(path.join(ROOT, d), path.join(t, d), { recursive: true });
+  fs.writeFileSync(path.join(t, "scripts/budget-preflight.mjs"), LEDGER_STUB);
+  fs.writeFileSync(path.join(t, "scripts/lib/utility-v2-run.mjs"), TRANSPORT_STUB);
+  fs.writeFileSync(path.join(t, ".env.local"), ["ANTHROPIC_API_KEY=a", "OPENAI_API_KEY=o", "GEMINI_API_KEY=g", "XAI_API_KEY=x", "DEEPSEEK_API_KEY=d", "BLOB_READ_WRITE_TOKEN=b", "PRIVATE_BLOB_READ_WRITE_TOKEN=p"].join("\n") + "\n");
+  fs.writeFileSync(path.join(t, "preload.mjs"), PRELOAD);
+  fs.rmSync(path.join(t, "analysis/search-displacement-001"), { recursive: true, force: true });
+  const events = path.join(t, "events.log"); fs.writeFileSync(events, "");
+  const setMode = (m) => fs.writeFileSync(path.join(t, "scripts/stub-mode.json"), JSON.stringify({ ledger: "ok", transport: "fail400", events, ...m }));
+  setMode({});
+  const env = () => { const e = { ...process.env, NODE_OPTIONS: `--import=${pathToFileURL(path.join(t, "preload.mjs")).href}` }; delete e.I_ACCEPT_SPEND; return e; };
+  const run = (args = YES) => spawnSync(process.execPath, [path.join(t, SCRIPT), ...args], { cwd: t, env: env(), encoding: "utf8", timeout: 120000 });
+  const runAsync = (args = YES) => new Promise((res) => { const c = spawn(process.execPath, [path.join(t, SCRIPT), ...args], { cwd: t, env: env() }); let err = ""; c.stderr.on("data", (d) => (err += d)); c.on("exit", (status, signal) => res({ status, signal, stderr: err })); });
+  const ev = () => fs.readFileSync(events, "utf8").split("\n").filter(Boolean);
+  const count = (kind) => ev().filter((l) => l.startsWith(kind + " ")).length;
+  const callers = () => new Set(ev().filter((l) => l.startsWith("call ")).map((l) => l.split(" ")[1])).size;
+  const OUT = path.join(t, "analysis/search-displacement-001");
+  return { t, OUT, setMode, run, runAsync, ev, count, callers };
+}
+
+// ── FAULT 1 (Dot, OMN-FP-1796585618762-a5b170c9): the $10 ceiling must hold for the study, not per process ─────────
+test("FAULT 1a: two runs started at once make one ledger reservation, and only one sends model calls", async () => {
+  const T = tree();
+  const [a, b] = await Promise.all([T.runAsync(), T.runAsync()]);
+  assert.equal(T.count("reserve"), 1, `ledger reservations: ${T.count("reserve")} (each process got its own $10)`);
+  assert.equal(T.callers(), 1, `processes that sent model calls: ${T.callers()}`);
+  assert.ok([a.status, b.status].includes(0), "one run completes");
+});
+
+test("FAULT 1b: a resumed run reuses the study's reservation instead of reserving another $10", () => {
+  const T = tree();
+  assert.equal(T.run().status, 0);
+  assert.equal(T.run().status, 0);
+  assert.equal(T.count("reserve"), 1, `ledger reservations after a run and a resume: ${T.count("reserve")}`);
+});
+
+test("FAULT 1c: a hold in flight when the process dies is still charged after restart", () => {
+  const T = tree();
+  T.setMode({ transport: "kill-first" });
+  const first = T.run();
+  assert.equal(first.signal, "SIGKILL", "the stand-in killed the first run mid-call");
+  // An operator recovering after a crash: the dead process's lock (if any) is removed by hand, as its message says.
+  const lock = path.join(T.OUT, "STUDY.lock");
+  if (fs.existsSync(lock)) { const pid = JSON.parse(fs.readFileSync(lock, "utf8")).pid; assert.equal(spawnSync("kill", ["-0", String(pid)]).status, 1, "holder is dead"); fs.unlinkSync(lock); }
+  T.setMode({ transport: "fail400" }); // every later call is refused at $0, so any spend left is the forgotten hold
+  assert.equal(T.run().status, 0);
+  const spend = JSON.parse(fs.readFileSync(path.join(T.OUT, "spend.json"), "utf8"));
+  assert.ok(spend.spent_usd > 0, `spend after restart: $${spend.spent_usd} (the in-flight hold was forgotten)`);
+});
+
+test("FAULT 1d: a run that halted at the ceiling stays halted when restarted", () => {
+  const T = tree();
+  fs.mkdirSync(T.OUT, { recursive: true });
+  fs.writeFileSync(path.join(T.OUT, "spend.json"), JSON.stringify({ ceiling_usd: 10, spent_usd: 1, calls: 0, no_usage: 0, halted: true, by_model: {} }));
+  const r = T.run();
+  assert.equal(T.count("call"), 0, `model calls after restarting a halted run: ${T.count("call")}`);
+  assert.notEqual(r.status, 0);
+});
+
+// ── FAULT 2 (same footprint): a failed ledger write must stop the run, and stop the next start too ───────────────
+test("FAULT 2: when the ledger write fails, no model is called, and a second start does not ask the ledger again", () => {
+  const T = tree();
+  T.setMode({ ledger: "not-recorded" });
+  const first = T.run();
+  assert.notEqual(first.status, 0, "the run must stop");
+  assert.equal(T.count("call"), 0, `model calls after a failed ledger write: ${T.count("call")}`);
+  T.setMode({ ledger: "ok" });
+  const second = T.run();
+  assert.notEqual(second.status, 0, "a second start must be refused until the first reservation is reconciled");
+  assert.equal(T.count("reserve"), 1, `ledger requests across the two starts: ${T.count("reserve")}`);
+  assert.equal(T.count("call"), 0);
+});
+
+// ── FAULT 3 (Dot, OMN-FP-1796585618717-a1f80d11): a truncated judge vote can count, invisibly ─────────────────────
+// The registration does not say whether a parseable but truncated judge reply counts, and v2's rule (a parseable
+// verdict counts) is kept. The test pins that the verdict is UNCHANGED and that the truncation is now on the record.
+test("FAULT 3: a counted truncated judge vote is recorded per judge, per row and in the tallies; the verdict is unchanged", () => {
+  const T = tree();
+  T.setMode({ transport: "judge-trunc" });
+  const r = T.run();
+  assert.equal(r.status, 0, r.stderr.slice(-800));
+  const rows = fs.readFileSync(path.join(T.OUT, "judgments.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  assert.equal(rows.length, 48 * 6);
+  for (const row of rows) {
+    // unchanged rule: two usable votes (one of them cut at the cap), both for X → status ok, X's arm wins
+    assert.equal(row.status, "ok");
+    const [A, B] = row.pair.split("-");
+    assert.equal(row.verdict, row.a_is_x ? A : B);
+    const openai = row.judges.find((j) => j.judge === "gpt-6.1-terra");
+    assert.equal(openai.truncated, true, "the counted OpenAI vote is marked truncated");
+    assert.equal(row.truncated_votes_counted, 1);
+    assert.ok(openai.attempts?.[0]?.resolved, "provider-returned model id recorded for the judge call (registration §7)");
+  }
+  const a = spawnSync(process.execPath, [path.join(T.t, SCRIPT), "--analyse"], { cwd: T.t, encoding: "utf8" });
+  const out = JSON.parse(a.stdout);
+  assert.equal(out.tallies.opus["T-P"].decided_with_truncated_vote, 24);
+  assert.equal(out.tallies.opus["T-P"].decided, 24, "decided count unchanged");
+});
+
+// ── the ported D4 rules (new module; no "before") ─────────────────────────────────────────────────────────────
+test("custody: reconcile follows D4's fixed rule", async () => {
+  const C = await import(pathToFileURL(path.join(ROOT, "scripts/lib/search-displacement-001-custody.mjs")).href);
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "sd001r-"));
+  const pend = path.join(d, "p.json"), led = path.join(d, "ledger.json"), log = path.join(d, "log.jsonl");
+  const at = "2026-12-13T12:00:00.000Z", now = () => new Date("2026-12-13T12:10:00Z");
+  const name = (iso, usd) => `budget/spend/${iso.slice(0, 10)}/${iso.replace(/[:.]/g, "-")}__abc123__${Math.round(usd * 1e6)}.json`;
+  const put = () => fs.writeFileSync(pend, JSON.stringify({ reserved_usd: 10, at }));
+  put(); assert.equal((await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now, listLedger: async () => [name("2026-12-13T12:00:01.000Z", 10)] })).decision, "reserved");
+  assert.ok(fs.existsSync(led) && !fs.existsSync(pend));
+  fs.unlinkSync(led);
+  put(); assert.equal((await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now, listLedger: async () => [name("2026-12-13T12:00:01.000Z", 10), name("2026-12-13T12:02:00.000Z", 10)] })).decision, "stop");
+  assert.equal((await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now, listLedger: async () => { throw new Error("down"); } })).decision, "stop");
+  assert.equal((await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: () => new Date("2026-12-13T12:02:00Z"), listLedger: async () => [] })).decision, "stop", "under 5 minutes: wait");
+  assert.equal((await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now, listLedger: async () => [name("2026-12-13T12:00:01.000Z", 30)] })).decision, "not-reserved", "another amount is not ours");
+  assert.ok(!fs.existsSync(pend));
+});
+
+test("custody: a killed or failed ledger child keeps the pending record; only exit 0 counts", async () => {
+  const C = await import(pathToFileURL(path.join(ROOT, "scripts/lib/search-displacement-001-custody.mjs")).href);
+  for (const r of [{ status: 1 }, { status: null, signal: "SIGKILL" }, { status: null, error: new Error("spawn failed") }]) {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), "sd001p-")), pend = path.join(d, "p.json");
+    let recorded = false;
+    const out = C.reserveWithPending(pend, { reserved_usd: 10, at: new Date().toISOString() }, () => r, () => (recorded = true));
+    assert.equal(out.ok, false); assert.equal(recorded, false); assert.ok(fs.existsSync(pend));
+    assert.match(C.checkPendingReservation(pend), /Refused/);
+  }
+});
+
+test("custody: the journal charges unsettled holds once, at their reserved amount", async () => {
+  const C = await import(pathToFileURL(path.join(ROOT, "scripts/lib/search-displacement-001-custody.mjs")).href);
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "sd001j-")), "j.jsonl");
+  const j = C.openJournal(f);
+  const h1 = j.hold(0.5, "m"); j.hold(0.25, "m"); j.settle(h1, 0.1);
+  fs.appendFileSync(f, '{"t":"hold","id":"torn'); // a torn last line
+  const r1 = C.restoreCustody({ journalFile: f, prior: { spent_usd: 0.1, halted: false } });
+  assert.equal(+r1.spentUsd.toFixed(6), 0.35); assert.equal(r1.orphans.length, 1);
+  const r2 = C.restoreCustody({ journalFile: f, prior: { spent_usd: 0.1, halted: true } });
+  assert.equal(+r2.spentUsd.toFixed(6), 0.35, "charged once, not twice"); assert.equal(r2.orphans.length, 0); assert.equal(r2.halted, true);
+});

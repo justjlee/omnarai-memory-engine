@@ -6,6 +6,12 @@
 //   node scripts/search-displacement-001.mjs --dry                        build all 240 revision prompts + 864 judge slots; estimate cost; no calls
 //   node scripts/search-displacement-001.mjs --run --operator-yes <YYYY-MM-DD>   spend (refused before 2026-12-13 UTC and unless the date is today)
 //   node scripts/search-displacement-001.mjs --analyse                    verdicts from the run files
+//   node scripts/search-displacement-001.mjs --reconcile                  $0: resolve a ledger reservation whose outcome is unknown
+//
+// Spend custody (2026-12-06, after Dot's review OMN-FP-1796585618762-a5b170c9): one study lock, one $10 ledger
+// reservation for the study (kept in analysis/search-displacement-001/ledger.json and reused on resume), only a
+// ledger exit of 0 counts as reserved, every hold journaled before its request is sent, unsettled holds charged at
+// worst case on restart, and a saved halt stays a halt. See scripts/lib/search-displacement-001-custody.mjs.
 //
 // Reuses the November utility-v2 sub-study B originals and peer answers byte for byte. Generates only the five revision
 // arms for two consumers and the judgments. Harness pieces (prompts, settings, judges, X/Y seed, parse rules) are imported
@@ -13,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { envValue } from "./lib/env-value.mjs";
 import {
@@ -21,6 +28,10 @@ import {
   seededUnit, treatmentIsX, signTestUpper, binomTwoSided, costUsd,
 } from "./lib/utility-v2-core.mjs";
 import { httpsTransport } from "./lib/utility-v2-run.mjs";
+import {
+  acquireLock, releaseOnExit, checkPendingReservation, reserveWithPending, reconcilePending, reservationEnv,
+  openJournal, restoreCustody,
+} from "./lib/search-displacement-001-custody.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NOV = path.join(ROOT, "analysis/utility-v2/run");
@@ -31,6 +42,11 @@ const CEILING_USD = 10;                 // hard: no call starts that could take 
 const NOT_BEFORE = "2026-12-13";        // operator condition: never before Freshness 001's day; and only on a same-day operator yes
 const SUBJECTS = ["claude-opus-5-5", "grok-4.7"]; // primary + non-Claude control
 const ARMS = ["P", "T", "Tlo", "TC", "XQ"];
+const LOCK = path.join(OUT, "STUDY.lock");                         // one paid (or reconciling) process per study
+const LEDGER = path.join(OUT, "ledger.json");                       // the study's one $10 ledger reservation
+const PENDING = path.join(OUT, "ledger-reservation.pending.json"); // a reservation whose outcome is not yet known
+const JOURNAL = path.join(OUT, "spend-journal.jsonl");             // every hold before its request, every settlement after
+const RECONCILE_LOG = path.join(OUT, "reservation-log.jsonl");
 const PAIRS = [["T", "P"], ["TC", "P"], ["Tlo", "P"], ["XQ", "P"], ["TC", "T"], ["Tlo", "T"]]; // [A, B]: A takes the "treatment" slot
 
 const readJsonl = (f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
@@ -81,7 +97,7 @@ function loadKeys() {
   for (const l of fs.readFileSync(path.join(ROOT, ".env.local"), "utf8").split("\n")) { const m = /^([A-Z_]+)=(.*)$/.exec(l); if (m) keys[m[1]] = envValue(m[2]); }
   return keys;
 }
-function makeCaller(keys, guard, saveSpend) {
+function makeCaller(keys, guard, saveSpend, journal) {
   const lim = {};
   const limiter = (p) => (lim[p] ||= (() => { let active = 0; const q = []; const next = () => { if (active >= 4 || !q.length) return; active++; const { fn, res, rej } = q.shift(); fn().then(res, rej).finally(() => { active--; next(); }); }; return (fn) => new Promise((res, rej) => { q.push({ fn, res, rej }); next(); }); })());
   const iso = () => new Date().toISOString().slice(0, 10);
@@ -90,35 +106,58 @@ function makeCaller(keys, guard, saveSpend) {
     for (let t = 0; t < 5; t++) {
       const req = buildRequest(m, { system, user, cap, keys });
       const reserved = guard.reserve(worstCaseUsd(m, req, iso()), m.model_id);
+      const hold = journal.hold(reserved, m.model_id);              // durable before the request leaves
+      const settle = (usage, opt) => { const usd = guard.settle(reserved, m.model_id, usage, opt); journal.settle(hold, usd, opt?.outcome || "ok"); saveSpend(); return usd; };
       let res;
       try { res = await httpsTransport({ url: req.url, method: "POST", headers: req.headers, body: req.body }); }
-      catch (e) { guard.settle(reserved, m.model_id, null, { outcome: "unknown" }); saveSpend(); last = { error: String(e?.message || e).slice(0, 160) }; await new Promise((r) => setTimeout(r, 3000 * (t + 1))); continue; }
-      if (res.status === 429 || res.status >= 500) { guard.settle(reserved, m.model_id, null, { outcome: "http_error" }); saveSpend(); last = { http_status: res.status }; await new Promise((r) => setTimeout(r, 6000 * (t + 1))); continue; }
-      if (res.status >= 400 || !res.json) { guard.settle(reserved, m.model_id, null, { outcome: "http_error" }); saveSpend(); return { ok: false, http_status: res.status, text: "", error: String(res.text || "").slice(0, 300) }; }
+      catch (e) { settle(null, { outcome: "unknown" }); last = { error: String(e?.message || e).slice(0, 160) }; await new Promise((r) => setTimeout(r, 3000 * (t + 1))); continue; }
+      if (res.status === 429 || res.status >= 500) { settle(null, { outcome: "http_error" }); last = { http_status: res.status }; await new Promise((r) => setTimeout(r, 6000 * (t + 1))); continue; }
+      if (res.status >= 400 || !res.json) { settle(null, { outcome: "http_error" }); return { ok: false, http_status: res.status, text: "", error: String(res.text || "").slice(0, 300) }; }
       const p = parseReply(m.provider, res.json);
-      const cost = guard.settle(reserved, m.model_id, p.usage); saveSpend();
+      const cost = settle(p.usage);
       return { ok: true, text: p.text.trim(), resolved: p.resolved, truncated: p.truncated, refusal: p.refusal, usage: p.usage, cost_usd: +cost.toFixed(6) };
     }
     return { ok: false, text: "", ...last };
   });
 }
 const usable = (r) => r.ok && r.text && !r.truncated && !r.refusal;
+// §7: provider-returned model ids are recorded with every call, judges included (as v2's meta does).
+const judgeMeta = (r) => ({ ok: Boolean(r.ok), http_status: r.http_status ?? null, resolved: r.resolved ?? null, truncated: Boolean(r.truncated), refusal: Boolean(r.refusal), usage: r.usage ?? null, cost_usd: r.cost_usd ?? 0, error: r.error ?? null });
 
 async function run(operatorYes) {
   const today = new Date().toISOString().slice(0, 10);
   if (today < NOT_BEFORE) { console.error(`Refused: no paid call before ${NOT_BEFORE} UTC (today ${today}).`); process.exit(1); }
   if (operatorYes !== today) { console.error(`Refused: --operator-yes must be today's UTC date (${today}), given on the day by the operator.`); process.exit(1); }
   if (createHash("sha256").update(fs.readFileSync(PRED)).digest("hex") !== PRED_SHA) { console.error("Refused: PREDICTION.txt does not match its registered hash."); process.exit(1); }
+  // Registration §6 "unless the ledger preflight passes": an override is not a pass.
+  if (process.env.I_ACCEPT_SPEND || process.argv.includes("--i-accept-spend")) { console.error("Refused: a spend override is set (I_ACCEPT_SPEND or --i-accept-spend). This study runs only on a ledger preflight that passes."); process.exit(1); }
   const keys = loadKeys();
-  for (const k of ["PRIVATE_BLOB_READ_WRITE_TOKEN", "BLOB_READ_WRITE_TOKEN"]) if (keys[k]) process.env[k] = keys[k];
-  const { preflightSpend } = await import("./budget-preflight.mjs");
-  await preflightSpend({ estUsd: CEILING_USD, label: "search-displacement-001 (5-arm test, ceiling $10)" });
+  if (!keys.BLOB_READ_WRITE_TOKEN || !keys.PRIVATE_BLOB_READ_WRITE_TOKEN) { console.error("Refused: .env.local needs BLOB_READ_WRITE_TOKEN and PRIVATE_BLOB_READ_WRITE_TOKEN to reserve on the shared ledger. Nothing reserved or sent."); process.exit(1); }
   fs.mkdirSync(OUT, { recursive: true });
+  // One process per study, held until exit (released on Ctrl-C and termination too).
+  const releases = []; releaseOnExit(releases);
+  try { releases.push(acquireLock(LOCK, { what: "search-displacement-001 --run" })); } catch (e) { console.error(e.message); process.exit(1); }
+  { const pend = checkPendingReservation(PENDING); if (pend) { console.error(pend); process.exit(1); } }
+  // §5: the ledger is reserved at $10 for the study, once. A resume reuses the recorded reservation.
+  if (!fs.existsSync(LEDGER)) {
+    const label = `search-displacement-001 (5-arm test, ceiling $${CEILING_USD})`;
+    const out = reserveWithPending(PENDING, { reserved_usd: CEILING_USD, at: new Date().toISOString(), pid: process.pid },
+      () => spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", label], { stdio: "inherit", env: reservationEnv(process.env, keys), cwd: ROOT }),
+      () => { const rec = { reserved_usd: CEILING_USD, at: new Date().toISOString(), label }; fs.writeFileSync(LEDGER, JSON.stringify(rec, null, 1) + "\n"); return rec; });
+    if (!out.ok) { console.error(out.message); process.exit(1); }
+  } else console.error(`ledger: reusing this study's reservation (${LEDGER}); no new ledger request.`);
+  for (const k of ["PRIVATE_BLOB_READ_WRITE_TOKEN", "BLOB_READ_WRITE_TOKEN"]) if (keys[k]) process.env[k] = keys[k];
   const spendFile = path.join(OUT, "spend.json");
   const prior = fs.existsSync(spendFile) ? JSON.parse(fs.readFileSync(spendFile, "utf8")) : null;
-  const guard = new SpendGuard({ ceilingUsd: CEILING_USD, spentUsd: prior?.spent_usd || 0, byModel: prior?.by_model || {}, calls: prior?.calls || 0, noUsage: prior?.no_usage || 0, isoDate: today });
+  // §5 "no call starts that could pass the ceiling", across restarts: in-flight holds a crash left unsettled are charged
+  // at worst case (SpendGuard's own rule for an unknown outcome), and a saved halt stays a halt.
+  const custody = restoreCustody({ journalFile: JOURNAL, prior });
+  if (custody.orphans.length) console.error(`restart: ${custody.orphans.length} unsettled hold(s) from an earlier process charged at worst case ($${custody.orphans.reduce((s, o) => s + o.usd, 0).toFixed(4)}).`);
+  const guard = new SpendGuard({ ceilingUsd: CEILING_USD, spentUsd: custody.spentUsd, byModel: prior?.by_model || {}, calls: prior?.calls || 0, noUsage: prior?.no_usage || 0, isoDate: today });
+  guard.halted = custody.halted;
   const saveSpend = () => fs.writeFileSync(spendFile, JSON.stringify({ ...guard.snapshot(), updated: new Date().toISOString() }, null, 1) + "\n");
-  const call = makeCaller(keys, guard, saveSpend);
+  saveSpend();
+  const call = makeCaller(keys, guard, saveSpend, openJournal(JOURNAL));
   const runAll = async (tasks) => { let halt = null; await Promise.all(tasks.map(async (f) => { if (halt) return; try { await f(); } catch (e) { if (e instanceof HaltError) halt ||= e; else throw e; } })); saveSpend(); if (halt) throw halt; };
 
   // Stage 1: revisions (5 arms × 24 questions × 2 consumers). A failed/truncated/refused revision is retried once (v2 rule).
@@ -146,12 +185,14 @@ async function run(operatorYes) {
       const a = revs[`${x.qid}|${x.model_id}|${A}`], b = revs[`${x.qid}|${x.model_id}|${B}`];
       const user = judgeUser(x.question, x.original, ax ? a : b, ax ? b : a);
       const verdicts = await Promise.all(judgesFor(x.lab).map(async (j) => {
-        let parsed = null, raw = "", tries = 0;
-        for (let k = 0; k < 2 && !parsed; k++) { const r = await call(j, { system: JUDGE_SYS, user, cap: CAPS.judge }); tries++; raw = r.text || ""; parsed = r.ok && !r.refusal ? parseVerdict(raw, ax) : null; }
-        return { judge: j.model_id, overall: parsed ? { treatment: A, placebo: B, tie: "tie" }[parsed.overall] : null, reason: parsed?.reason ?? null, raw: raw.slice(0, 1500), tries };
+        let parsed = null, raw = "", tries = 0, last = null; const attempts = [];
+        for (let k = 0; k < 2 && !parsed; k++) { const r = await call(j, { system: JUDGE_SYS, user, cap: CAPS.judge }); tries++; last = r; raw = r.text || ""; parsed = r.ok && !r.refusal ? parseVerdict(raw, ax) : null; attempts.push(judgeMeta(r)); }
+        // The counting rule is v2's, unchanged (a parseable verdict counts). The registration is silent on a truncated
+        // judge reply, so it is recorded, not decided: `truncated` says the counted reply hit the output cap.
+        return { judge: j.model_id, overall: parsed ? { treatment: A, placebo: B, tie: "tie" }[parsed.overall] : null, reason: parsed?.reason ?? null, raw: raw.slice(0, 1500), tries, truncated: Boolean(parsed && last?.truncated), attempts };
       }));
       const valid = verdicts.filter((v) => v.overall);
-      const row = { qid: x.qid, model_id: x.model_id, pair, a_is_x: ax, judges: verdicts, date: new Date().toISOString() };
+      const row = { qid: x.qid, model_id: x.model_id, pair, a_is_x: ax, judges: verdicts, truncated_votes_counted: valid.filter((v) => v.truncated).length, date: new Date().toISOString() };
       if (valid.length < 2) row.status = "failed";
       else { const iv = instanceVerdict(valid.map((v) => (v.overall === A ? "treatment" : v.overall === B ? "placebo" : "tie"))); row.status = "ok"; row.verdict = { treatment: A, placebo: B, tie: "tie" }[iv.verdict]; row.agreement = pairwiseAgreement(valid.map((v) => v.overall)); }
       fs.appendFileSync(judFile, JSON.stringify(row) + "\n");
@@ -160,12 +201,31 @@ async function run(operatorYes) {
   console.error(`done: $${guard.spentUsd.toFixed(4)} measured (ceiling $${CEILING_USD})`);
 }
 
+// ── --reconcile ($0): resolve a pending ledger reservation by a fixed rule; reads the ledger, never writes it ──
+async function reconcile() {
+  const keys = loadKeys();
+  if (!keys.BLOB_READ_WRITE_TOKEN || !keys.PRIVATE_BLOB_READ_WRITE_TOKEN) { console.error("--reconcile needs BLOB_READ_WRITE_TOKEN and PRIVATE_BLOB_READ_WRITE_TOKEN in .env.local to read the shared ledger."); process.exit(1); }
+  const releases = []; releaseOnExit(releases);
+  try { releases.push(acquireLock(LOCK, { what: "search-displacement-001 --reconcile" })); } catch (e) { console.error(e.message); process.exit(1); }
+  process.env.BLOB_READ_WRITE_TOKEN = keys.BLOB_READ_WRITE_TOKEN; process.env.PRIVATE_BLOB_READ_WRITE_TOKEN = keys.PRIVATE_BLOB_READ_WRITE_TOKEN;
+  const listLedger = async (days) => {
+    const { list } = await import("../api/_blob.js");
+    const names = [];
+    for (const day of days) { let cursor; do { const page = await list({ prefix: `budget/spend/${day}/`, cursor, limit: 1000 }); names.push(...page.blobs.map((b) => b.pathname)); cursor = page.hasMore ? page.cursor : undefined; } while (cursor); }
+    return names;
+  };
+  const r = await reconcilePending({ pendingFile: PENDING, ledgerFile: LEDGER, logFile: RECONCILE_LOG, listLedger });
+  (r.decision === "stop" ? console.error : console.log)(`reconcile: ${r.decision.toUpperCase()}. ${r.message}`);
+  process.exit(r.decision === "stop" ? 1 : 0);
+}
+
 // ── analysis: the locked prediction's rules, nothing added to the verdict ─────────
 export function tally(rows, model, pair) {
-  const [A, B] = pair.split("-"); let a = 0, b = 0, ties = 0, failed = 0;
-  for (const r of rows.filter((r) => r.model_id === model && r.pair === pair)) { if (r.status !== "ok") failed++; else if (r.verdict === A) a++; else if (r.verdict === B) b++; else ties++; }
+  const [A, B] = pair.split("-"); let a = 0, b = 0, ties = 0, failed = 0, truncDecided = 0;
+  for (const r of rows.filter((r) => r.model_id === model && r.pair === pair)) { if (r.status !== "ok") failed++; else if (r.verdict === A) a++; else if (r.verdict === B) b++; else ties++; if (r.status === "ok" && r.verdict !== "tie" && r.truncated_votes_counted > 0) truncDecided++; }
   const n = a + b;
-  return { A, B, a_wins: a, b_wins: b, ties, failed, decided: n, p_a_one_sided: n ? signTestUpper(a, n) : null, p_b_one_sided: n ? signTestUpper(b, n) : null, p_two_sided: n ? binomTwoSided(a, n) : null };
+  // Descriptive only: decided questions whose verdict counted a truncated judge reply. No verdict rule reads it.
+  return { A, B, a_wins: a, b_wins: b, ties, failed, decided: n, decided_with_truncated_vote: truncDecided, p_a_one_sided: n ? signTestUpper(a, n) : null, p_b_one_sided: n ? signTestUpper(b, n) : null, p_two_sided: n ? binomTwoSided(a, n) : null };
 }
 export function verdicts(rows) {
   const o = (p) => tally(rows, "claude-opus-5-5", p), g = (p) => tally(rows, "grok-4.7", p);
@@ -263,4 +323,5 @@ const [mode] = process.argv.slice(2);
 if (mode === "--dry") dry();
 else if (mode === "--run") await run(process.argv[process.argv.indexOf("--operator-yes") + 1]);
 else if (mode === "--analyse") analyse();
-else console.error("usage: --dry | --run --operator-yes <YYYY-MM-DD> | --analyse");
+else if (mode === "--reconcile") await reconcile();
+else console.error("usage: --dry | --run --operator-yes <YYYY-MM-DD> | --analyse | --reconcile");
