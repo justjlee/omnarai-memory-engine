@@ -386,3 +386,20 @@ test("[C9] rollback: the switch removes only the comparison; a retract hides one
   await moderateWorkRecord({ record: rec.id, action: "retract", curator, note: "rollback drill" });
   assert.deepEqual((await call(`/api/open-work?id=${c.p.id}`)).body.comparisons, [], "a retracted comparison shows nowhere, with no deploy");
 });
+
+test("[C10] a tied comparison asks for a design until 3 attempts are added after it, then asks to reconcile them", async () => {
+  const { nextStep, RECONCILE_AFTER_ATTEMPTS } = await import("../api/_work-compare.js");
+  assert.equal(RECONCILE_AFTER_ATTEMPTS, 3);
+  const view = { id: "OMN-WC-1790000000000-00000000", status: "available", state: { claim_state: "claimed" }, outcome: { overall: "tie", per_run: [{ on_discriminating: { unclear: 0 } }] }, discriminating_cells: [], runs: [], reviews: [], links: { packet: "/api/open-work?id=x" }, original: { label: "registered" }, rival: { label: "rival" }, provenance: { recorded_at: "2026-12-01T00:00:00.000Z" } };
+  const att = (d, i) => ({ footprint_id: `OMN-FP-179000000000${i}-0000000${i}`, occurred_at: d });
+  const packet = (attempts) => ({ open: true, problem: { id: "OMN-WORK-1795552339180-36d5104d" }, attempts });
+  const before = [att("2026-11-30T00:00:00.000Z", 1), att("2026-11-30T01:00:00.000Z", 2), att("2026-11-30T02:00:00.000Z", 3)];
+  assert.equal(nextStep(view, packet(before)).action, "design-discriminating-test", "attempts bound before the comparison do not count");
+  assert.equal(nextStep(view, packet([att("2026-12-02T00:00:00.000Z", 4), att("2026-12-03T00:00:00.000Z", 5)])).action, "design-discriminating-test");
+  const three = nextStep(view, packet([att("2026-12-02T00:00:00.000Z", 4), att("2026-12-03T00:00:00.000Z", 5), att("2026-12-04T00:00:00.000Z", 6)]));
+  assert.equal(three.action, "reconcile-designs");
+  assert.equal(three.cost_usd, 0);
+  assert.match(three.detail, /^3 attempts were added after this comparison \(2026-12-01\)/);
+  assert.ok(three.detail.length <= 600, `detail ${three.detail.length} chars`);
+  assert.ok(three.evidence.some((e) => e.endsWith("OMN-FP-1790000000006-00000006")), "the latest attempts are linked as evidence");
+});

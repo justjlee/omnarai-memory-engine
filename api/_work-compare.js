@@ -31,6 +31,8 @@ export const SERIES_RE = /^[a-z0-9][a-z0-9-]{2,40}$/;
 export const COMPARISON_BASES = ["retrospective", "prospective"];
 // The text block's hard bounds (every text surface): whole lines, at most these many, then an explicit pointer.
 export const COMPARISON_TEXT_LIMITS = Object.freeze({ cells_shown: 12, reviews_shown: 6, line: 640, chars: 6000 });
+// After this many attempts answer a tied comparison, its free next step is to reconcile them, not to add a design.
+export const RECONCILE_AFTER_ATTEMPTS = 3;
 export const COMPARISON_LIMITS = Object.freeze({ label: 80, statement: 300, where: 240, scope: 240, runs: 8, stated_in: 6, reviews: 12, note: 500, arm: 90, cells: 64 });
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -496,7 +498,7 @@ function outcomeSentence(view) {
 }
 
 /** The one next step a comparison makes possible, by rule. Free when it is a design step; it never claims a result. */
-function nextStep(view, packet) {
+export function nextStep(view, packet) {
   const claimLive = view.state.claim_state && !["refuted", "superseded"].includes(view.state.claim_state);
   if (view.status === "unavailable" || !claimLive || !packet.open || !view.outcome) return null;
   const dc = view.discriminating_cells;
@@ -506,6 +508,19 @@ function nextStep(view, packet) {
   const how = `Send it as an attempt on this problem (omnarai_contribute or POST /api/contribute with work_id ${packet.problem.id}); it is reviewed like any contribution.`;
   const overall = view.outcome.overall;
   if (overall === "tie" || overall === "mixed" || view.outcome.per_run.some((p) => p.on_discriminating.unclear)) {
+    // (2026-12-06) Once several attempts have been bound after the comparison (by binding time), asking for "a design" again invites duplicates (two were
+    // rejected as such on 2026-12-05). The free step becomes: read what is on record and reconcile it, or find a defect.
+    const recordedAt = String(view.provenance?.recorded_at || "");
+    const since = (packet.attempts || []).filter((a) => recordedAt && String(a.occurred_at || "") > recordedAt);
+    if (since.length >= RECONCILE_AFTER_ATTEMPTS) {
+      const latest = since.slice().sort((a, b) => String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0, 3).map((a) => a.footprint_id);
+      return {
+        action: "reconcile-designs", comparison_id: view.id, effort: "offline", cost_usd: 0,
+        detail: `${since.length} attempts were added after this comparison (${recordedAt.slice(0, 10)}): read them before writing another design. The free step now: reconcile the designs on record into one pre-committed, cell-by-cell scoring table for ${cells}, or show a concrete defect in one. Running a design costs money; only the operator can start one. ${how}`,
+        outputs: ["which designs on record you read", "one scoring table, or the defect with a check someone can repeat"],
+        evidence: [...evidence, ...latest.map((id) => `${PUBLIC_ORIGIN}/api/footprints?id=${id}`)],
+      };
+    }
     return {
       action: "design-discriminating-test", comparison_id: view.id, effort: "offline", cost_usd: 0,
       detail: `You can contribute without funding another run: before anyone collects new responses, specify an independent test that tells "${clipText(view.original.label, 80)}" from "${clipText(view.rival.label, 80)}", commit both predictions for ${cells} and any new scenarios, and say how a split or unclear result will be reported. ${how}`,
