@@ -23,6 +23,7 @@ import { GREETING, DATE_NOTE } from "./_protocol.js";
 import { BUILD_STAMP } from "./_build-stamp.js";
 import { runAudit, publicReport } from "./_surface-audit.js";
 import { questionsDomain } from "./_registered.js";
+import { curatorPresence, curatorActions } from "./_stewardship.js";
 import { attachEnvelope, envelopeSummary } from "./_response-envelope.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -872,8 +873,15 @@ export default async function handler(req, res) {
     let footprintHash = null;
     let explicitPositions = null;
     let reviewQueue = null;
+    let stewardship = null;
     try {
       const { index, hydrated, publicBodies } = await loadPublicFootprints(undefined, { includeAll: manifestCurator });
+      // Stewardship §3 (draft): the date of the last curator action, and a banner once it is 30+ days old.
+      try {
+        let claimsUpdatedAt = null;
+        try { claimsUpdatedAt = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "public", "claims.json"), "utf-8")).updated_at || null; } catch { /* unknown */ }
+        stewardship = curatorPresence(curatorActions({ hydrated, claimsUpdatedAt }));
+      } catch { stewardship = null; }
       footprintDomain = footprintDomainCounts(hydrated, { curator: manifestCurator });
       // Public since 2026-10-15: HOW MANY wait and since when (never who).
       reviewQueue = reviewQueueSummary(index);
@@ -889,6 +897,7 @@ export default async function handler(req, res) {
           review_queue: reviewQueue,
         }
         : null,
+      stewardship,
       questions: (() => {
         const base = { protocol: "question-id/1", canonical_questions: distinctQuestionIds.size, basis: "derived from Divergence Atlas question text; re-elicitations share one Question" };
         // Registered questions, batches and the certification queue (DL-0020). Additive: a failure here never hides the count.
