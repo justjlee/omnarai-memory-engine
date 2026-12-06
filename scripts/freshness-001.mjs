@@ -29,7 +29,8 @@
 // so only one paid process runs at a time; locks are published whole and never removed by the harness; a reservation
 // whose outcome was never recorded (STUDY-RESERVATION.pending.json) stops every later paid start; the run-day report
 // reads the judge stage too. D4 revision (after review): only a ledger exit of 0 is a known outcome; any other exit
-// keeps the pending record, and --reconcile resolves it by a fixed rule from a read of the ledger.
+// keeps the pending record, and --reconcile resolves it by a fixed rule from a read of the ledger. Revision 2: each
+// attempt reserves its own amount ($30 plus 1-999 micro-dollars), so its ledger entry can be identified.
 // Run-day checklist: docs/freshness-001/RUN-DAY.md.
 import fs from "node:fs";
 import path from "node:path";
@@ -40,7 +41,7 @@ import { B_PEERS, CEILING_USD, N_QUESTIONS, COMPARISONS, CONSUMERS, HaltError, p
 import { createRunner, loadQuestions, analyseRun, readJsonl, judgesFile } from "./lib/freshness-001-run.mjs";
 import { checkPinnedInputs, checkOldKeys, d2Descriptives, runDayCheck, d2Markdown } from "./lib/freshness-001-d2.mjs";
 import { checkCodeFiles, studyDayGate, reservationEnv, checkStudyMarker, recordGate, checkGate, auditRun, auditSlots, elicitationKeys, describeExposure, servedIds, d3Markdown } from "./lib/freshness-001-d3.mjs";
-import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, releaseOnExit, checkPendingReservation, reserveWithPending, writeReservationRecords, reconcilePending, runDaysD4, d4RunDaysLine } from "./lib/freshness-001-d4.mjs";
+import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, releaseOnExit, checkPendingReservation, reserveWithPending, writeReservationRecords, reconcilePending, newLedgerAmount, usedLedgerAmounts, runDaysD4, d4RunDaysLine } from "./lib/freshness-001-d4.mjs";
 import { analyse } from "./lib/freshness-001-core.mjs";
 import { assembleInstances } from "./lib/freshness-001-run.mjs";
 
@@ -119,10 +120,16 @@ function reserveLedgerOnce(keys) {
   if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, "utf8"));
   // The ledger is private storage since DL-0043 (2026-11-23): both tokens are needed.
   if (!keys.BLOB_READ_WRITE_TOKEN || !keys.PRIVATE_BLOB_READ_WRITE_TOKEN) { console.error("--env-file needs BLOB_READ_WRITE_TOKEN and PRIVATE_BLOB_READ_WRITE_TOKEN to reserve on the shared ledger, so nothing is spent."); process.exit(1); }
-  const out = reserveWithPending(PENDING, { reserved_usd: CEILING_USD, at: new Date().toISOString(), run_dir: RUN_DIR, pid: process.pid },
+  // D4 revision 2: this attempt's own ledger amount ($30 plus 1-999 micro-dollars, never reused), logged before asking.
+  const { ledger_usd } = newLedgerAmount(CEILING_USD, usedLedgerAmounts(RECONCILE_LOG));
+  const at = new Date().toISOString();
+  fs.mkdirSync(path.dirname(RECONCILE_LOG), { recursive: true });
+  fs.appendFileSync(RECONCILE_LOG, JSON.stringify({ at, decision: "attempt", ledger_usd, attempt_at: at, run_dir: RUN_DIR, pid: process.pid }) + "\n");
+  const out = reserveWithPending(PENDING, { reserved_usd: CEILING_USD, ledger_usd, at, run_dir: RUN_DIR, pid: process.pid },
     // D3(3): an explicit environment (never I_ACCEPT_SPEND) and no override flag, so exit 0 can only mean "recorded".
-    () => spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", `freshness-001 study (ceiling $${CEILING_USD})`], { stdio: "inherit", env: reservationEnv(process.env, keys), cwd: ROOT }),
-    () => writeReservationRecords({ runDir: RUN_DIR, studyMarker: STUDY_MARKER, rec: { reserved_usd: CEILING_USD, at: new Date().toISOString(), label: "freshness-001 study", run_dir: RUN_DIR } }));
+    // D4 revision 2: a time limit, so a hung ledger call ends (as an unknown outcome) instead of outliving the run.
+    () => spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", ledger_usd.toFixed(6), "--label", `freshness-001 study (ceiling $${CEILING_USD})`], { stdio: "inherit", env: reservationEnv(process.env, keys), cwd: ROOT, timeout: 5 * 60 * 1000, killSignal: "SIGKILL" }),
+    () => writeReservationRecords({ runDir: RUN_DIR, studyMarker: STUDY_MARKER, rec: { reserved_usd: CEILING_USD, ledger_usd, at: new Date().toISOString(), label: "freshness-001 study", run_dir: RUN_DIR } }));
   // D4 revision: only exit 0 is a known outcome. Anything else keeps the pending record and stops (resolve with --reconcile).
   if (!out.ok) { console.error(out.message); process.exit(1); }
   return out.rec;

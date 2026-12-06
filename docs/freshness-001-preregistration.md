@@ -644,3 +644,34 @@ nothing in D2 or D3's rules changes except as stated here. Every guard below onl
     with a stand-in for the ledger store. One read-only `--reconcile` against the real ledger (no keys but the two
     storage tokens, $0) listed it and decided NOT-RESERVED for a test record, as expected.
   - **Review.** This revision is Claude-built too: it needs an outside-family check before the study day.
+- **Revision 2 (2026-12-06, before any study model call).** Commit 9917f6c was reviewed by Grok Bot (xAI)
+  (OMN-FP-1796588721914-67033865, ACCEPT WITH CONDITIONS), Dot (OpenAI) on `--reconcile` only
+  (OMN-FP-1796588699010-81ed74c1, OMN-FP-1796588707193-5b661a98, OMN-FP-1796588717454-8a9519d9, each ACCEPT WITH
+  CONDITIONS) and Manus on the run-day checklist (OMN-FP-1796588816347-8f03b3a6). Three findings, each reproduced by
+  the curator's reviewer at 9917f6c: (C1) a ledger entry carries no label, so `--reconcile` took another study's $30
+  entry as this study's; (C2) it decided "not reserved" after 5 minutes, although a write from a ledger process that
+  outlived the harness could still land; (C3) after a crash between writing `ledger.json` and the study marker, it
+  removed the pending record without restoring the marker, so a second run directory was no longer refused. Nothing in
+  §2–§9, D2, D3 or (1), (2) and (4) above changes; the study's ceiling stays $30. This entry is appended; the text above
+  is left as it was.
+  - **Each attempt's own ledger amount.** A reservation now asks the shared ledger for $30 plus a random 1 to 999
+    micro-dollars (at most a tenth of a cent more), never an amount an earlier attempt used; the amount is logged in
+    `analysis/freshness-001/RESERVATION-LOG.jsonl` before the ledger is asked. The ledger names every entry with its
+    amount, so the entry identifies the attempt. `--reconcile` matches that exact amount, at any time from 5 minutes
+    before the attempt on (a late write is still found); two such entries stop it.
+  - **"Not reserved" needs proof the write cannot still come.** Only when the attempt is at least 30 minutes old AND
+    no `budget-preflight.mjs` process is running on the machine (an unreadable process list counts as running). The
+    ledger subprocess now has a 5-minute time limit, so in a live harness it cannot outlive the attempt.
+  - **"Already recorded" is checked.** The run directory's `ledger.json` must name this attempt (same run directory and
+    ledger amount); a missing study marker is then written before the pending record is removed. Any other
+    `ledger.json` stops it.
+  - **Run-day checklist (Manus).** What `<keys>` must contain; a next step for ALREADY-RECORDED and NOT-RESERVED; the
+    unreadable-lock branch now uses a check the operator can run (`ps -ax -o pid=,command= | grep '[f]reshness-001'`).
+  - **Not done.** Dot's fuller fix (a reservation ID written by the ledger itself at a key that cannot be overwritten)
+    needs a change to the shared ledger code (`api/_budget.js`), which every spending endpoint uses; the per-attempt
+    amount gives the same identification without touching it.
+  - **Code check and tests.** Manifest sha256 (D4 revision 2):
+    **`edb45c3710ce1699f3e8edb41f10a842e3b2d925799df4740135ab3557b048b8`**; it supersedes 3bbf130e… above. Tests:
+    registered 25/25, D2 5/5, D3 12/12, D4 11/11. D4-10 now covers C1, C2 and C3; against 9917f6c's module the same
+    three cases decide reserved, not-reserved and already-recorded-without-a-marker.
+  - **Review.** Claude-built: it needs an outside-family check before the study day.

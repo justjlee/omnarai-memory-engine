@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as core from "./lib/freshness-001-core.mjs";
 import { createRunner, loadQuestions, readJsonl, judgesFile } from "./lib/freshness-001-run.mjs";
 import { checkCodeFiles, parseManifest } from "./lib/freshness-001-d3.mjs";
-import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, checkPendingReservation, reserveWithPending, reconcilePending, parseLedgerPath, runDaysD4, d4RunDaysLine } from "./lib/freshness-001-d4.mjs";
+import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, checkPendingReservation, reserveWithPending, reconcilePending, parseLedgerPath, newLedgerAmount, usedLedgerAmounts, runDaysD4, d4RunDaysLine } from "./lib/freshness-001-d4.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const Q = loadQuestions(ROOT);
@@ -130,7 +130,7 @@ test("[D4-3] Omnai: an existing lock is never removed by the harness (live, dead
   fs.writeFileSync(lock, "");
   // D4 revision (Manus): an unreadable record has no pid to check, so the message says so and does not send the
   // operator to `ps -p <pid>`; it stops for the curator instead.
-  assert.throws(() => acquireLockD4(lock, { pid: 333 }), /owner whose record cannot be read, so no process id can be given.*Do not delete it yet.*curator confirm/s);
+  assert.throws(() => acquireLockD4(lock, { pid: 333 }), /owner whose record cannot be read, so no process id can be given.*grep '\[f\]reshness-001'.*If it prints nothing, delete this file by hand.*If the command fails, leave the lock/s);
   fs.writeFileSync(lock, JSON.stringify({ token: "t", at: "x" }));
   assert.throws(() => acquireLockD4(lock, { pid: 333 }), /no process id can be given/, "a record without a pid counts as unreadable");
   fs.writeFileSync(lock, "");
@@ -146,7 +146,7 @@ test("[D4-4] Cleo / Omnai: two paid processes started at once on two run directo
   const log = fs.readFileSync(path.join(scratch, "events.log"), "utf8");
   const reservations = log.split("\n").filter((l) => l.startsWith("reserve "));
   assert.equal(reservations.length, 1, `exactly one reservation request\n${log}\nA: ${a.stderr}\nB: ${b.stderr}`);
-  assert.match(reservations[0], /--reserve 30 --label freshness-001 study \(ceiling \$30\)/);
+  assert.match(reservations[0], /--reserve 30\.000\d{3} --label freshness-001 study \(ceiling \$30\)/, "revision 2: $30 plus this attempt's own micro-dollars");
   const refused = [a, b].filter((r) => /STUDY\.lock is held by process \d+/.test(r.stderr));
   assert.equal(refused.length, 1, `one process is refused at the study lock\nA: ${a.stderr}\nB: ${b.stderr}`);
   const other = [a, b].find((r) => !refused.includes(r));
@@ -297,45 +297,68 @@ test("[D4-9] Omnai / Manus: a ledger child that is killed, or exits 1, leaves th
   }
 });
 
-test("[D4-10] Manus: --reconcile decides a pending reservation by a fixed rule from a read of the ledger, and logs it", async () => {
+test("[D4-10] Grok Bot / Dot / Manus: --reconcile identifies this attempt's own ledger entry and decides by a fixed rule", async () => {
   const dir = tmp(); const runDir = path.join(dir, "runA");
   const pendingFile = path.join(dir, "STUDY-RESERVATION.pending.json"), studyMarker = path.join(dir, "STUDY-RESERVATION.json"), logFile = path.join(dir, "RESERVATION-LOG.jsonl");
-  const at = "2026-12-13T12:00:00.000Z";
-  const put = () => fs.writeFileSync(pendingFile, JSON.stringify({ reserved_usd: 30, at, run_dir: runDir, pid: 1, ledger_exit: { status: null, signal: "SIGKILL" } }));
-  const name = (iso, usd) => `budget/spend/${iso.slice(0, 10)}/${iso.replace(/[:.]/g, "-")}__abc123__${Math.round(usd * 1e6)}.json`;
+  const at = "2026-12-13T12:00:00.000Z", OWN = 30.000137;
+  const put = (extra = {}) => fs.writeFileSync(pendingFile, JSON.stringify({ reserved_usd: 30, ledger_usd: OWN, at, run_dir: runDir, pid: 1, ledger_exit: { status: null, signal: "SIGKILL" }, ...extra }));
+  const name = (iso, usd, rand = "abc123") => `budget/spend/${iso.slice(0, 10)}/${iso.replace(/[:.]/g, "-")}__${rand}__${Math.round(usd * 1e6)}.json`;
   const at0 = (min) => () => new Date(Date.parse(at) + min * 60_000);
-  const run = (names, now, lister) => reconcilePending({ pendingFile, studyMarker, logFile, now, listLedger: lister || (async (days) => { assert.ok(days.includes("2026-12-13")); return names; }) });
-  assert.deepEqual(parseLedgerPath(name("2026-12-13T12:00:04.123Z", 30)), { pathname: name("2026-12-13T12:00:04.123Z", 30), at: "2026-12-13T12:00:04.123Z", usd: 30 });
+  const idle = () => false;
+  const run = (names, now, { lister, writer = idle } = {}) => reconcilePending({ pendingFile, studyMarker, logFile, now, writerRunning: writer, listLedger: lister || (async (days) => { assert.ok(days.includes("2026-12-13")); return names; }) });
+  assert.deepEqual(parseLedgerPath(name("2026-12-13T12:00:04.123Z", OWN)), { pathname: name("2026-12-13T12:00:04.123Z", OWN), at: "2026-12-13T12:00:04.123Z", micros: 30000137, usd: 30.000137 });
+  // Amounts: always $30 plus 1-999 micro-dollars, never one already used.
+  for (let i = 0; i < 200; i++) { const { nonce, ledger_usd } = newLedgerAmount(30, [30.000005]); assert.ok(nonce >= 1 && nonce <= 999 && nonce !== 5); assert.equal(Math.round(ledger_usd * 1e6), 30000000 + nonce); }
   // The ledger cannot be read: stop, keep the file.
   put();
-  let r = await run(null, at0(10), async () => { throw new Error("network forbidden"); });
+  let r = await run(null, at0(40), { lister: async () => { throw new Error("network forbidden"); } });
   assert.equal(r.decision, "stop"); assert.match(r.message, /could not be read \(network forbidden\)/); assert.ok(fs.existsSync(pendingFile));
-  // No entry yet, but too soon: stop, keep the file.
-  r = await run([], at0(2));
-  assert.equal(r.decision, "stop"); assert.match(r.message, /only 120 s old/); assert.ok(fs.existsSync(pendingFile));
-  // Two entries of $30 in the window: stop, keep the file.
-  r = await run([name("2026-12-13T12:00:04.000Z", 30), name("2026-12-13T12:03:00.000Z", 30)], at0(10));
-  assert.equal(r.decision, "stop"); assert.equal(r.matches.length, 2); assert.ok(fs.existsSync(pendingFile));
-  // Entries of other amounts, or outside the window, do not count; none left and old enough: not reserved.
-  r = await run([name("2026-12-13T12:00:04.000Z", 10), name("2026-12-13T11:50:00.000Z", 30), name("2026-12-13T12:20:00.000Z", 30)], at0(10));
-  assert.equal(r.decision, "not-reserved"); assert.ok(!fs.existsSync(pendingFile)); assert.ok(!fs.existsSync(path.join(runDir, "ledger.json")));
-  // Exactly one: reserved, recorded in ledger.json and the marker with the entry's name.
-  put();
-  r = await run([name("2026-12-13T12:00:04.000Z", 30), name("2026-12-13T12:00:05.000Z", 0.12)], at0(10));
+  // C1 (Grok Bot; Dot): another study's entry of exactly $30, or another attempt's amount, is not this attempt's.
+  r = await run([name("2026-12-13T12:00:04.000Z", 30), name("2026-12-13T12:00:05.000Z", 30.000138)], at0(10));
+  assert.equal(r.decision, "stop", "not claimed; and too soon for 'not reserved'"); assert.match(r.message, /only 10 min old/);
+  // C2 (Grok Bot; Dot): nothing visible yet. Under 30 minutes: stop. Over 30 but a ledger writer still runs, or the
+  // process list cannot be read: stop. Only then: not reserved.
+  r = await run([], at0(29));
+  assert.equal(r.decision, "stop"); assert.ok(fs.existsSync(pendingFile));
+  r = await run([], at0(31), { writer: () => true });
+  assert.equal(r.decision, "stop"); assert.match(r.message, /still running/); assert.ok(fs.existsSync(pendingFile));
+  r = await run([], at0(31), { writer: () => null });
+  assert.equal(r.decision, "stop"); assert.match(r.message, /could not be read/); assert.ok(fs.existsSync(pendingFile));
+  // A late write (stamped 20 minutes after the attempt) is still found: no upper time limit, the amount identifies it.
+  r = await run([name("2026-12-13T12:20:00.000Z", OWN)], at0(40));
   assert.equal(r.decision, "reserved"); assert.ok(!fs.existsSync(pendingFile));
   const rec = JSON.parse(fs.readFileSync(path.join(runDir, "ledger.json"), "utf8"));
-  assert.equal(rec.reserved_usd, 30); assert.equal(rec.run_dir, runDir); assert.match(rec.ledger_entry, /12-00-04-000Z__abc123__30000000\.json$/);
+  assert.equal(rec.reserved_usd, 30); assert.equal(rec.ledger_usd, OWN); assert.equal(rec.run_dir, runDir); assert.match(rec.ledger_entry, /12-20-00-000Z__abc123__30000137\.json$/);
   assert.deepEqual(JSON.parse(fs.readFileSync(studyMarker, "utf8")), rec);
-  // Recorded already (the process stopped between the marker and removing the pending file): just remove it.
+  fs.rmSync(path.join(runDir, "ledger.json")); fs.rmSync(studyMarker);
+  // The same entry listed twice is one entry; two different entries with this amount: stop.
   put();
-  r = await run([], at0(10), async () => { throw new Error("must not read the ledger"); });
-  assert.equal(r.decision, "already-recorded"); assert.ok(!fs.existsSync(pendingFile));
-  // An unreadable pending record: stop, keep it.
-  fs.writeFileSync(pendingFile, "{");
+  r = await run([name("2026-12-13T12:00:04.000Z", OWN), name("2026-12-13T12:00:04.000Z", OWN)], at0(10));
+  assert.equal(r.decision, "reserved"); fs.rmSync(path.join(runDir, "ledger.json")); fs.rmSync(studyMarker);
+  put();
+  r = await run([name("2026-12-13T12:00:04.000Z", OWN), name("2026-12-13T12:00:09.000Z", OWN, "zzz999")], at0(10));
+  assert.equal(r.decision, "stop"); assert.equal(r.matches.length, 2); assert.ok(fs.existsSync(pendingFile));
+  // An entry of this amount stamped well before the attempt (an earlier, different attempt) does not count.
+  r = await run([name("2026-12-13T11:40:00.000Z", OWN)], at0(40));
+  assert.equal(r.decision, "not-reserved"); assert.ok(!fs.existsSync(pendingFile));
+  // C3 (Grok Bot; Dot): ledger.json written, study marker missing → the marker is repaired before the pending file goes.
+  put();
+  fs.mkdirSync(runDir, { recursive: true }); fs.writeFileSync(path.join(runDir, "ledger.json"), JSON.stringify({ reserved_usd: 30, ledger_usd: OWN, at, run_dir: runDir }));
+  r = await run([], at0(10), { lister: async () => { throw new Error("must not read the ledger"); } });
+  assert.equal(r.decision, "already-recorded"); assert.equal(r.marker_repaired, true); assert.ok(!fs.existsSync(pendingFile));
+  assert.equal(JSON.parse(fs.readFileSync(studyMarker, "utf8")).ledger_usd, OWN, "the study marker now records it");
+  // A ledger.json for some OTHER reservation is not this attempt's: stop.
+  put({ ledger_usd: 30.000222 });
   r = await run([], at0(10));
-  assert.equal(r.decision, "stop"); assert.ok(fs.existsSync(pendingFile));
-  const decisions = fs.readFileSync(logFile, "utf8").trim().split("\n").map((l) => JSON.parse(l).decision);
-  assert.deepEqual(decisions, ["stop", "stop", "stop", "not-reserved", "reserved", "already-recorded", "stop"], "every decision is logged");
+  assert.equal(r.decision, "stop"); assert.match(r.message, /does not record this attempt/); assert.ok(fs.existsSync(pendingFile));
+  // A pending record from an older harness (no ledger amount), or an unreadable one: stop, keep it.
+  fs.writeFileSync(pendingFile, JSON.stringify({ reserved_usd: 30, at, run_dir: runDir }));
+  r = await run([], at0(40)); assert.equal(r.decision, "stop"); assert.match(r.message, /names no ledger amount/);
+  fs.writeFileSync(pendingFile, "{");
+  r = await run([], at0(40)); assert.equal(r.decision, "stop"); assert.ok(fs.existsSync(pendingFile));
+  const log = fs.readFileSync(logFile, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual(log.map((x) => x.decision), ["stop", "stop", "stop", "stop", "stop", "reserved", "reserved", "stop", "not-reserved", "already-recorded", "stop", "stop", "stop"], "every decision is logged");
+  assert.ok(usedLedgerAmounts(logFile).includes(OWN), "the attempt's amount is in the log, so it is never reused");
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -343,7 +366,7 @@ test("[D4-11] --reconcile runs without --yes, under the study lock, and keeps th
   const t = treeCopy(); const scratch = tmp();
   const pf = path.join(t, "analysis/freshness-001/STUDY-RESERVATION.pending.json");
   fs.mkdirSync(path.dirname(pf), { recursive: true });
-  fs.writeFileSync(pf, JSON.stringify({ reserved_usd: 30, at: "2026-12-13T11:00:00.000Z", run_dir: path.join(scratch, "runA"), pid: 1 }));
+  fs.writeFileSync(pf, JSON.stringify({ reserved_usd: 30, ledger_usd: 30.000411, at: "2026-12-13T11:00:00.000Z", run_dir: path.join(scratch, "runA"), pid: 1 }));
   const preload = writePreload(scratch, { wait: false });
   const r = await runCli(t, preload, ["--reconcile", "--env-file", fakeKeys(scratch)]);
   assert.equal(r.code, 1, r.stdout + r.stderr);
@@ -360,13 +383,13 @@ test("[D4-11] --reconcile runs without --yes, under the study lock, and keeps th
   // End to end: the ledger holds exactly one $30 entry written just after the pending record → recorded; the same
   // paid step then continues without a second ledger request (it stops at the first gate here: no provider call).
   const runA = path.join(scratch, "runA");
-  fs.writeFileSync(pf, JSON.stringify({ reserved_usd: 30, at: "2026-12-13T11:50:00.000Z", run_dir: runA, pid: 1, ledger_exit: { status: null, signal: "SIGKILL" } }));
-  const holds = writePreload(scratch, { wait: false, ledger: ["budget/spend/2026-12-13/2026-12-13T11-50-03-120Z__q1w2e3__30000000.json", "budget/spend/2026-12-13/2026-12-13T11-51-00-000Z__r4t5y6__120000.json"] });
+  fs.writeFileSync(pf, JSON.stringify({ reserved_usd: 30, ledger_usd: 30.000411, at: "2026-12-13T11:50:00.000Z", run_dir: runA, pid: 1, ledger_exit: { status: null, signal: "SIGKILL" } }));
+  const holds = writePreload(scratch, { wait: false, ledger: ["budget/spend/2026-12-13/2026-12-13T11-50-02-000Z__f0r31g__30000000.json", "budget/spend/2026-12-13/2026-12-13T11-50-03-120Z__q1w2e3__30000411.json", "budget/spend/2026-12-13/2026-12-13T11-51-00-000Z__r4t5y6__120000.json"] });
   const ok = await runCli(t, holds, ["--reconcile", "--env-file", fakeKeys(scratch)]);
   assert.equal(ok.code, 0, ok.stdout + ok.stderr);
-  assert.match(ok.stdout, /reconcile: RESERVED\. The ledger holds this reservation/);
+  assert.match(ok.stdout, /reconcile: RESERVED\. The ledger holds this attempt.s reservation \(budget\/spend\/2026-12-13\/2026-12-13T11-50-03-120Z__q1w2e3__30000411\.json\)/);
   assert.ok(!fs.existsSync(pf));
-  assert.match(JSON.parse(fs.readFileSync(path.join(runA, "ledger.json"), "utf8")).ledger_entry, /11-50-03-120Z__q1w2e3__30000000\.json$/);
+  assert.match(JSON.parse(fs.readFileSync(path.join(runA, "ledger.json"), "utf8")).ledger_entry, /11-50-03-120Z__q1w2e3__30000411\.json$/);
   const cont = await runCli(t, holds, ["--stage", "elicit", "--yes", "--env-file", fakeKeys(scratch), "--run-dir", runA]);
   assert.match(cont.stderr, /preflight\.json is missing/, cont.stderr);
   assert.ok(!fs.readFileSync(path.join(scratch, "events.log"), "utf8").includes("reserve "), "no second ledger request");

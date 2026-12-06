@@ -1,7 +1,12 @@
 # Freshness 001: run-day checklist (Deviations D3 and D4)
 
 _Revised 2026-12-06 after Manus's audit (OMN-FP-1796587187662-f907a321): every "stops if" and "refuses" line below
-now says what the harness actually checks, and the recovery steps stop first and use `--reconcile`._
+now says what the harness actually checks, and the recovery steps stop first and use `--reconcile`. Revised again the
+same day (D4 revision 2) after Grok Bot's, Dot's and Manus's reviews of 9917f6c: `--reconcile` identifies this study's
+own ledger entry, waits 30 minutes before deciding "not reserved", and every recovery branch ends in a next step._
+
+**What `<keys>` means.** The env file passed with `--env-file`: the five provider keys for paid steps, and
+`BLOB_READ_WRITE_TOKEN` and `PRIVATE_BLOB_READ_WRITE_TOKEN` (the shared ledger) for both paid steps and `--reconcile`.
 
 For the operator on the study day. Nothing here changes the registered design; it lists the order of operations and
 the checks the harness now makes, so that a mistake stops the run before money is spent.
@@ -70,26 +75,31 @@ curator before anything else runs. A halt by the spend guard is permanent for th
 incomplete run gets no confirmatory verdict (§4).
 
 - **A lock file is left over** (`STUDY.lock`, or `.lock` in the run directory), for example after the machine
-  restarted. Ctrl-C releases locks by itself; only a hard kill or a crash leaves one.
-  - If the refusal names a process id: run `ps -p <pid> -o pid=,args=`. If it prints a freshness-001 process, that run
-    is still going: wait for it. If it prints nothing, or a process that is not freshness-001, delete the lock file by
-    hand and start the same step again.
-  - If the refusal says the owner record cannot be read (no process id is given): **do not delete it.** Stop, and have
-    the curator confirm that no freshness-001 process is running on the machine (`ps -ax | grep freshness-001` shows
-    only the grep itself) before the file is deleted by hand.
+  restarted. Ctrl-C releases locks by itself; only a hard kill or a crash leaves one. On this machine, run:
+
+  `ps -ax -o pid=,command= | grep '[f]reshness-001'`
+
+  If it lists any process, a run is still going: wait for it, and do not delete the lock. If it prints nothing, note
+  that in the run log, delete the lock file by hand, and start the same step again. If the command fails, leave the
+  lock and contact the curator.
 - **A reservation's outcome is unknown** (`STUDY-RESERVATION.pending.json` exists; the refusal says so). Do not delete
-  or edit the file, and do not retry the paid step. Wait 5 minutes, then run, in the same checkout:
+  or edit the file, and do not retry the paid step. Run, in the same checkout:
 
   `node scripts/freshness-001.mjs --reconcile --env-file <keys>`
 
-  It spends nothing and writes nothing to the shared ledger. It reads the ledger and prints one of:
-  - **RESERVED**: the ledger holds this $30 reservation. It is now recorded in the run directory's `ledger.json` and the
-    study marker. Start the same paid step again; it will not reserve a second time.
-  - **NOT-RESERVED**: no $30 entry was written around that time, so nothing was reserved; the pending file is removed.
-    Start again only if the ledger has room: a refusal at the ceiling will happen again until spend ages out.
-  - **ALREADY-RECORDED**: the harness had recorded it and stopped just before tidying up; the pending file is removed.
-  - **STOP**: the ledger could not be read, the record is under 5 minutes old, two candidate entries exist, or the
-    pending file itself cannot be read. The file stays. Try again later; for two candidates or an unreadable file, the
-    curator decides.
+  It spends nothing and writes nothing to the shared ledger. Each reservation asks the ledger for $30 plus a tiny
+  amount of its own (under a tenth of a cent, for example $30.000137), so `--reconcile` can tell this attempt's entry
+  from any other. It prints one of:
+  - **RESERVED**: the ledger holds this attempt's reservation. It is now recorded. Start the same paid step again, with
+    the same run directory; it will not reserve a second time.
+  - **ALREADY-RECORDED**: the harness had recorded it and stopped before tidying up (any missing record is repaired).
+    Start the same paid step again, with the same run directory; it will not reserve a second time.
+  - **NOT-RESERVED**: at least 30 minutes have passed, no ledger process is still running on this machine, and the
+    ledger holds no entry for this attempt, so nothing was reserved. Start the same paid step again only if you know
+    the ledger has at least $30 of room (the curator can check it; the page that shows it needs the curator's
+    sign-in). If you cannot confirm the room, stop and contact the curator: a refusal at the ceiling will repeat.
+  - **STOP**: the ledger could not be read, the attempt is under 30 minutes old, a ledger process is still running,
+    two entries carry this attempt's amount, or a record cannot be read. The file stays. The message says when to try
+    again; for anything else, contact the curator.
 
   Every decision is appended to `analysis/freshness-001/RESERVATION-LOG.jsonl`. Push it with the transcripts.
