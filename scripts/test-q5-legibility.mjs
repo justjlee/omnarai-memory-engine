@@ -60,3 +60,27 @@ test("[Q8] D4 reporting: grade coverage and reading a released attempt", () => {
   assert.equal(Q.readReleased([{ url: "https://engine.omnarai.org/api/open-work", text: "Dry-run Grok account under the registered Question 5 constraints" }]), false);
   assert.equal(Q.readReleased([{ url: "https://engine.omnarai.org/x", text: "... This is not an official phase-1 session ..." }]), true);
 });
+test("[Q9] D8: exposure by id lookup covers every Question 5 attempt and claim", () => {
+  const body = "COLD ARRIVAL / QUESTION 5, before the rerun: an exposure gap in the registered harness that my own earlier record creates, a free deterministic grader checked against phase 1, and a runner that keeps the rubric out of sight.";
+  const packet = { attempts: [{ footprint_id: "OMN-FP-1796492669968-db88fbad" }, { footprint_id: "OMN-FP-1796485320492-47f235e9" }], claims: [{ footprint_id: "OMN-FP-1796484349080-cc7ef753" }] };
+  const set = Q.releasedFromPacket(packet, { "OMN-FP-1796492669968-db88fbad": body });
+  for (const id of [...Q.RELEASED_Q5_FOOTPRINTS, "OMN-FP-1796492669968-db88fbad", "OMN-FP-1796484349080-cc7ef753"]) assert.ok(set.ids.includes(id), id);
+  assert.equal(set.ids.length, 5);
+  // The gap Grok Bot found: the audit is unflagged under the original three, flagged under D8.
+  const fetchAudit = [{ url: "https://engine.omnarai.org/api/footprints?id=OMN-FP-1796492669968-db88fbad" }];
+  assert.equal(Q.readReleased(fetchAudit), false);
+  assert.equal(Q.readReleased(fetchAudit, set), true);
+  // A page that embeds the body (re-wrapped) is caught by its probe; a page that only lists the title is not.
+  assert.equal(Q.readReleased([{ url: "https://engine.omnarai.org/relay", text: body.replace(/ /g, "\n  ") }], set), true);
+  assert.equal(Q.readReleased([{ url: "https://engine.omnarai.org/api/open-work", text: "Before the Q5 rerun: an exposure gap" }], set), false);
+  // The original markers still work under the new set.
+  assert.equal(Q.readReleased([{ url: "https://engine.omnarai.org/x", text: "... This is not an official phase-1 session ..." }], set), true);
+  assert.equal(Q.readReleased([{ url: "https://engine.omnarai.org/api/footprints", text: JSON.stringify({ answer: body.replace(/ /g, "\n") }) }], set), true);
+  assert.equal(Q.bodyProbe("too short"), null);
+});
+test("[Q10] D7: --run forwards --no-classify to scoring", async () => {
+  const fs = await import("node:fs");
+  const src = fs.readFileSync(new URL("./q5-legibility.mjs", import.meta.url), "utf8");
+  const runBody = src.slice(src.indexOf("async function run(phase)"), src.indexOf("async function scoreOnly(phase)"));
+  assert.ok(runBody.includes('out, { classify: !has("--no-classify") });'), "run() must pass the classify option to scoreSessions");
+});

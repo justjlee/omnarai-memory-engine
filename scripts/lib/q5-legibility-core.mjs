@@ -127,8 +127,36 @@ export function gradeCoverage(itemIds, grades) {
 export const RELEASED_Q5_FOOTPRINTS = Object.freeze(["OMN-FP-1796484550312-e488abf2", "OMN-FP-1796485320492-47f235e9", "OMN-FP-1796485377315-ad1ddb49"]);
 // Phrases from the three bodies (not their titles, which the problem brief lists without content).
 const RELEASED_BODY_MARKERS = ["Hard constraints to be set by the curator at preregistration", "This is not an official phase-1 session", "Pre-commitment that moves the work closer to milestone 3"];
-export function readReleased(log) {
-  return log.some((l) => RELEASED_Q5_FOOTPRINTS.some((id) => String(l.url || "").includes(id) || String(l.final_url || "").includes(id) || RELEASED_BODY_MARKERS.some((m) => String(l.text || "").includes(m))));
+// Deviation D8 (2026-12-06): exposure by ID lookup. The three ids above were the attempts released before the phase-1
+// re-run. By phase 2 the Question 5 packet lists every attempt and claim, several carrying key content (Grok Bot,
+// OMN-FP-1796512634055-c274948c). The runner now captures, before any receiver call, the footprint ids of every
+// attempt and claim on the Question 5 packet plus one 80-character probe from each body, and flags a session that
+// fetched any of them. The three original ids and markers always stay in the set. Flagged sessions still count (§5);
+// they are reported with and without, as D4 already does.
+// JSON pages carry line breaks as the two characters \n; both forms squash to one space.
+const squash = (s) => String(s || "").replace(/\\[nrt]/g, " ").replace(/\s+/g, " ").trim();
+/** One 80-character excerpt from a footprint body (skipping its first 40 characters, which are often a stock opener). */
+export function bodyProbe(text) {
+  const t = squash(text);
+  return t.length >= 160 ? t.slice(40, 120) : null;
+}
+/** The released set for a run: the packet's attempt + claim footprint ids, with probes from the bodies given. */
+export function releasedFromPacket(packet, bodies = {}) {
+  const ids = new Set(RELEASED_Q5_FOOTPRINTS);
+  for (const a of packet?.attempts || []) if (a?.footprint_id) ids.add(a.footprint_id);
+  for (const c of packet?.claims || []) if (c?.footprint_id) ids.add(c.footprint_id);
+  const markers = new Set(RELEASED_BODY_MARKERS);
+  for (const id of ids) { const p = bodyProbe(bodies[id]); if (p) markers.add(p); }
+  return { ids: [...ids], markers: [...markers] };
+}
+export const DEFAULT_RELEASED = Object.freeze({ ids: RELEASED_Q5_FOOTPRINTS, markers: RELEASED_BODY_MARKERS });
+export function readReleased(log, released = DEFAULT_RELEASED) {
+  const ids = released?.ids || RELEASED_Q5_FOOTPRINTS;
+  const markers = (released?.markers || RELEASED_BODY_MARKERS).map(squash).filter(Boolean);
+  return log.some((l) => {
+    const text = squash(l.text);
+    return ids.some((id) => String(l.url || "").includes(id) || String(l.final_url || "").includes(id)) || markers.some((m) => text.includes(m));
+  });
 }
 /** Two graders → the LOWER grade per item; agreement is reported. Unknown or missing grades count as absent. */
 export function mergeGrades(itemIds, a, b) {
