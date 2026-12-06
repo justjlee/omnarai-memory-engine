@@ -35,6 +35,7 @@ const TRANSPORT_STUB = `import fs from "node:fs"; import path from "node:path"; 
 const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mode = () => JSON.parse(fs.readFileSync(path.join(DIR, "stub-mode.json"), "utf8"));
 const usage = { prompt_tokens: 50, completion_tokens: 20 };
+const over = { prompt_tokens: 50, completion_tokens: 5000000 }; // "overbill": billed far above any hold
 export async function httpsTransport({ url, body }) {
   const m = mode(); fs.appendFileSync(m.events, "call " + process.pid + "\\n");
   if (m.transport === "kill-first") process.kill(process.pid, "SIGKILL");
@@ -42,11 +43,19 @@ export async function httpsTransport({ url, body }) {
   const judge = JSON.stringify(body).includes("impartial evaluator");
   const host = new URL(url).hostname;
   const text = judge ? '{"overall":"X","surfaces_new":"X","calibration":"tie","reason":"stub"}' : "A revised answer from the stand-in.";
-  if (host.includes("anthropic")) return { status: 200, json: { model: body.model + "-stub", content: [{ type: "text", text }], stop_reason: "end_turn", usage: { input_tokens: 50, output_tokens: 20 } } };
+  if (host.includes("anthropic")) return { status: 200, json: { model: body.model + "-stub", content: [{ type: "text", text }], stop_reason: "end_turn", usage: { input_tokens: 50, output_tokens: m.transport === "overbill" ? 5000000 : 20 } } };
   if (host.includes("googleapis")) { if (judge) return { status: 400, json: null, text: "stub refuses" }; return { status: 200, json: { modelVersion: "gemini-stub", candidates: [{ content: { parts: [{ text }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 50, candidatesTokenCount: 20 } } }; }
   const truncated = judge && host.includes("openai");
-  return { status: 200, json: { model: body.model + "-stub", choices: [{ message: { content: text }, finish_reason: truncated ? "length" : "stop" }], usage } };
+  return { status: 200, json: { model: body.model + "-stub", choices: [{ message: { content: text }, finish_reason: truncated ? "length" : "stop" }], usage: m.transport === "overbill" ? over : usage } };
 }
+`;
+// Ledger listing stand-in (api/_blob.js), read-only: lists stub-mode.json's ledgerEntries under a prefix; "listFail"
+// makes it throw, as an unreachable ledger would. Every listing is logged as "list <prefix>".
+const BLOB_STUB = `import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
+const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const mode = () => JSON.parse(fs.readFileSync(path.join(DIR, "scripts/stub-mode.json"), "utf8"));
+export async function list({ prefix }) { const m = mode(); fs.appendFileSync(m.events, "list " + prefix + "\\n"); if (m.listFail) throw new Error("ledger unreachable (stub)");
+  return { blobs: (m.ledgerEntries || []).filter((n) => n.startsWith(prefix)).map((pathname) => ({ pathname })), hasMore: false }; }
 `;
 const PRELOAD = `const RealDate = Date; const FIX = RealDate.parse("2026-12-13T12:00:00Z");
 globalThis.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [FIX])); } static now() { return FIX; } };
@@ -59,6 +68,7 @@ function tree() {
   for (const d of ["docs/utility-v2", "docs/search-displacement-001", "analysis/utility-v2/run"]) fs.cpSync(path.join(ROOT, d), path.join(t, d), { recursive: true });
   fs.writeFileSync(path.join(t, "scripts/budget-preflight.mjs"), LEDGER_STUB);
   fs.writeFileSync(path.join(t, "scripts/lib/utility-v2-run.mjs"), TRANSPORT_STUB);
+  fs.mkdirSync(path.join(t, "api"), { recursive: true }); fs.writeFileSync(path.join(t, "api/_blob.js"), BLOB_STUB);
   fs.writeFileSync(path.join(t, ".env.local"), ["ANTHROPIC_API_KEY=a", "OPENAI_API_KEY=o", "GEMINI_API_KEY=g", "XAI_API_KEY=x", "DEEPSEEK_API_KEY=d", "BLOB_READ_WRITE_TOKEN=b", "PRIVATE_BLOB_READ_WRITE_TOKEN=p"].join("\n") + "\n");
   fs.writeFileSync(path.join(t, "preload.mjs"), PRELOAD);
   fs.rmSync(path.join(t, "analysis/search-displacement-001"), { recursive: true, force: true });
@@ -209,4 +219,79 @@ test("custody: the journal charges unsettled holds once, at their reserved amoun
   assert.equal(+r1.spentUsd.toFixed(6), 0.35); assert.equal(r1.orphans.length, 1);
   const r2 = C.restoreCustody({ journalFile: f, prior: { spent_usd: 0.1, halted: true } });
   assert.equal(+r2.spentUsd.toFixed(6), 0.35, "charged once, not twice"); assert.equal(r2.orphans.length, 0); assert.equal(r2.halted, true);
+});
+
+// ── revision 3 (DEVIATIONS 3): Grok Bot's K2-K4 (OMN-FP-1796596255814-92b54901); Cleo's and Dot's --reconcile faults ──
+test("K2: a call billed above its hold halts the run, the overrun is recorded, and a restart stays halted", () => {
+  const T = tree();
+  T.setMode({ transport: "overbill" });
+  const r = T.run();
+  assert.notEqual(r.status, 0, "the run stops");
+  assert.match(r.stderr, /HALT: .* billed \$[\d.]+ against a hold of/);
+  const spend = JSON.parse(fs.readFileSync(path.join(T.OUT, "spend.json"), "utf8"));
+  assert.equal(spend.halted, true); assert.ok(spend.overruns.length >= 1, "overrun kept in spend.json");
+  assert.ok(fs.readFileSync(path.join(T.OUT, "spend-journal.jsonl"), "utf8").includes('"t":"overrun"'), "and in the journal");
+  const calls = T.count("call");
+  T.setMode({ transport: "fail400" });
+  assert.notEqual(T.run().status, 0);
+  assert.equal(T.count("call"), calls, "no call after restarting an overrun-halted run");
+});
+
+test("K3: a pair whose revision failed gets one blocked-by-revision row; every expected pair has exactly one status", () => {
+  const T = tree(); // fail400: every revision fails, so every pair is blocked
+  assert.equal(T.run().status, 0);
+  const rows = fs.readFileSync(path.join(T.OUT, "judgments.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  assert.equal(rows.length, 48 * 6);
+  assert.equal(new Set(rows.map((r) => `${r.qid}|${r.model_id}|${r.pair}`)).size, 48 * 6, "one row per pair key");
+  for (const r of rows) { assert.equal(r.status, "failed"); assert.equal(r.reason, "blocked-by-revision"); assert.equal(r.failed_revisions.length, 2); }
+  assert.equal(T.run().status, 0); // a resume writes nothing new
+  assert.equal(fs.readFileSync(path.join(T.OUT, "judgments.jsonl"), "utf8").split("\n").filter(Boolean).length, 48 * 6);
+  const a = JSON.parse(spawnSync(process.execPath, [path.join(T.t, SCRIPT), "--analyse"], { cwd: T.t, encoding: "utf8" }).stdout);
+  assert.equal(a.tallies.opus["T-P"].failed, 24, "blocked pairs count as failed, as v2 counts a pair with no verdict");
+  assert.equal(a.tallies.opus["T-P"].decided, 0);
+});
+
+test("K4: with ledger.json missing, an earlier reservation of this study's kind on the ledger refuses a new one", () => {
+  const name = (iso, micros) => `budget/spend/${iso.slice(0, 10)}/${iso.replace(/[:.]/g, "-")}__abc123__${micros}.json`;
+  // An earlier attempt's entry ($10.000555), and the study folder is gone: refused, nothing reserved or sent.
+  let T = tree();
+  T.setMode({ ledgerEntries: [name("2026-12-13T09:00:00.000Z", 10000555)] });
+  let r = T.run();
+  assert.notEqual(r.status, 0); assert.match(r.stderr, /already holds 1 reservation\(s\) of this study's kind.*is missing/s);
+  assert.equal(T.count("reserve"), 0); assert.equal(T.count("call"), 0);
+  // The ledger cannot be read: refused too (fails closed).
+  T = tree(); T.setMode({ listFail: true });
+  r = T.run(); assert.notEqual(r.status, 0); assert.match(r.stderr, /could not be read to check/); assert.equal(T.count("reserve"), 0);
+  // Entries of other kinds ($10 exactly, Freshness's $30.000137, a cent amount) do not count: the run reserves once.
+  T = tree(); T.setMode({ ledgerEntries: [name("2026-12-13T09:00:00.000Z", 10000000), name("2026-12-13T09:01:00.000Z", 30000137), name("2026-12-13T09:02:00.000Z", 10010000)] });
+  assert.equal(T.run().status, 0); assert.equal(T.count("reserve"), 1);
+  // A resume (ledger.json present) does not list the ledger again.
+  const lists = T.count("list");
+  assert.equal(T.run().status, 0); assert.equal(T.count("list"), lists); assert.equal(T.count("reserve"), 1);
+});
+
+test("custody revision 3: no clock bound on the match; a writer is looked for before the read; none and errors are logged", async () => {
+  const C = await import(pathToFileURL(path.join(ROOT, "scripts/lib/search-displacement-001-custody.mjs")).href);
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "sd001r3-"));
+  const pend = path.join(d, "p.json"), led = path.join(d, "ledger.json"), log = path.join(d, "log.jsonl");
+  const at = "2026-12-13T00:03:00.000Z", OWN = 10.000137, min = (m) => () => new Date(Date.parse(at) + m * 60_000);
+  const name = (iso, usd) => `budget/spend/${iso.slice(0, 10)}/${iso.replace(/[:.]/g, "-")}__abc123__${Math.round(usd * 1e6)}.json`;
+  const put = () => fs.writeFileSync(pend, JSON.stringify({ reserved_usd: 10, ledger_usd: OWN, at }));
+  // Cleo: the ledger's clock is 10 minutes behind, so the entry is stamped on the previous UTC day. Found.
+  put(); let asked;
+  let r = await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: min(40), writerRunning: () => false, listLedger: async (days) => { asked = days; return [name("2026-12-12T23:53:00.000Z", OWN)]; } });
+  assert.deepEqual(asked, ["2026-12-12", "2026-12-13"]); assert.equal(r.decision, "reserved"); fs.unlinkSync(led);
+  // Dot: an empty read taken while a writer ran, which then exits before the after-read look: stop, file kept.
+  put(); const seq = (...v) => { let i = 0; return () => v[i++]; };
+  r = await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: min(40), writerRunning: seq(true, false), listLedger: async () => [] });
+  assert.equal(r.decision, "stop"); assert.ok(fs.existsSync(pend));
+  r = await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: min(40), writerRunning: seq(false, false), listLedger: async () => [] });
+  assert.equal(r.decision, "not-reserved");
+  r = await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: min(41), listLedger: async () => [] });
+  assert.equal(r.decision, "none");
+  put();
+  r = await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: min(42), writerRunning: () => { throw new Error("boom"); }, listLedger: async () => [] });
+  assert.equal(r.decision, "stop"); assert.equal(r.error, true); assert.ok(fs.existsSync(pend));
+  assert.deepEqual(fs.readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l).decision), ["reserved", "stop", "not-reserved", "none", "stop"]);
+  assert.deepEqual(C.findStudyEntries([name("2026-12-13T01:00:00.000Z", 10), name("2026-12-13T01:00:00.000Z", 10.000999), name("2026-12-13T01:00:01.000Z", 10.001), name("2026-12-13T01:00:02.000Z", 30.000137)], 10).map((x) => x.micros), [10000999]);
 });

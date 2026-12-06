@@ -17,6 +17,12 @@
 // OMN-FP-1796588717454-8a9519d9) found the ported --reconcile rule unsound: a ledger entry has no label, so each attempt
 // reserves $10 plus its own random 1-999 micro-dollars and --reconcile matches that exact amount; "not reserved" needs
 // 30 minutes and no ledger-writing process; "already recorded" checks the attempt; the ledger subprocess has a limit.
+//
+// Revision 3 (2026-12-06), the same correction as Freshness D4 revision 3 (PR #163, commit ac56334), after Cleo
+// (OMN-FP-1796596433807-cee15351) and Dot (OMN-FP-1796596192374-d01d3a72, OMN-FP-1796598747740-81e84a0d): no time
+// bound on a match (two clocks; the amount identifies the attempt), the ledger is listed from the day before, a ledger
+// writer is looked for before the read as well as after, and "none" and errors are logged. Also findStudyEntries,
+// for the K4 guard in the script (Grok Bot, OMN-FP-1796596255814-92b54901).
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -123,14 +129,35 @@ export function ledgerWriterRunning() {
   return r.stdout.split("\n").some((l) => l.includes("budget-preflight.mjs"));
 }
 export const RECONCILE_MIN_AGE_MS = 30 * 60 * 1000;
+export const RECONCILE_DAYS_BEFORE = 1;
 
-/** Freshness D4 revision 2's fixed rule, for this study (no study marker: ledger.json is the one record). Reads the
+/** K4 (Grok Bot): ledger entries that can only be this study's reservations: base plus 1 to 999 micro-dollars. No other
+ *  script reserves such an amount (they reserve whole cents). Returns the parsed entries, oldest first. */
+export function findStudyEntries(names, baseUsd) {
+  const lo = Math.round(baseUsd * 1e6) + 1, hi = Math.round(baseUsd * 1e6) + 999;
+  return [...new Map((names || []).map(parseLedgerPath).filter((x) => x && x.micros >= lo && x.micros <= hi).map((x) => [x.pathname, x])).values()].sort((a, b) => a.at.localeCompare(b.at));
+}
+
+/** Freshness D4 revision 3's fixed rule, for this study (no study marker: ledger.json is the one record). Reads the
  *  ledger through listLedger(days) (must throw if unreadable), never writes it. Decisions: already-recorded (ledger.json
- *  names this attempt) | reserved (exactly one entry of this attempt's exact amount, stamped from 5 min before it on) |
- *  stop (unreadable, two entries, another ledger.json, under 30 min, or a ledger writer still running) | not-reserved.
- *  Every decision is appended to logFile with the attempt's amount, so it is never reused. */
-export async function reconcilePending({ pendingFile, ledgerFile, logFile, listLedger, now = () => new Date(), writerRunning = ledgerWriterRunning }) {
-  if (!fs.existsSync(pendingFile)) return { decision: "none", message: "No pending reservation: nothing to reconcile." };
+ *  names this attempt) | reserved (exactly one entry of this attempt's exact amount, listed from the UTC day before the
+ *  attempt, at any stamp) | stop (unreadable, two entries, another ledger.json, under 30 min, a ledger writer running
+ *  before or after the read, or an unexpected error) | not-reserved. Every decision, "none" included, is appended to
+ *  logFile with the attempt's amount, so it is never reused. */
+export async function reconcilePending(opts) {
+  try { return await reconcileOnce(opts); } catch (e) {
+    const message = `--reconcile failed unexpectedly (${e?.message || e}). ${opts.pendingFile} is kept, if it exists. Contact the curator; do not start a paid run.`;
+    try { fs.mkdirSync(path.dirname(opts.logFile), { recursive: true }); fs.appendFileSync(opts.logFile, JSON.stringify({ at: (opts.now || (() => new Date()))().toISOString(), decision: "stop", error: true, message }) + "\n"); } catch {}
+    return { decision: "stop", message, error: true };
+  }
+}
+async function reconcileOnce({ pendingFile, ledgerFile, logFile, listLedger, now = () => new Date(), writerRunning = ledgerWriterRunning }) {
+  if (!fs.existsSync(pendingFile)) {
+    const message = "No pending reservation: nothing to reconcile.";
+    fs.mkdirSync(path.dirname(logFile), { recursive: true });
+    fs.appendFileSync(logFile, JSON.stringify({ at: now().toISOString(), decision: "none", ledger_usd: null, attempt_at: null, message }) + "\n");
+    return { decision: "none", message };
+  }
   let p; try { p = JSON.parse(fs.readFileSync(pendingFile, "utf8")); } catch { p = null; }
   const done = (decision, message, extra = {}) => {
     fs.mkdirSync(path.dirname(logFile), { recursive: true });
@@ -147,11 +174,12 @@ export async function reconcilePending({ pendingFile, ledgerFile, logFile, listL
     return done("already-recorded", `Already recorded in ${ledgerFile}. Pending file removed. Start the run again: it will not reserve a second time.`);
   }
   const days = [];
-  for (let t = Date.parse(new Date(at - 5 * 60_000).toISOString().slice(0, 10)); t <= now().getTime(); t += 86_400_000) days.push(new Date(t).toISOString().slice(0, 10));
+  for (let t = Date.parse(new Date(at - RECONCILE_DAYS_BEFORE * 86_400_000).toISOString().slice(0, 10)); t <= now().getTime(); t += 86_400_000) days.push(new Date(t).toISOString().slice(0, 10));
+  const writerBefore = writerRunning(); // revision 3: looked for BEFORE the read, so an empty read cannot race a writer
   let names;
   try { names = await listLedger(days); } catch (e) { return done("stop", `The shared ledger could not be read (${e?.message || e}). ${pendingFile} is kept. Try again later; do not start a paid step.`); }
   const matches = [...new Map(names.map(parseLedgerPath).filter(Boolean)
-    .filter((x) => sameMicros(x.usd, p.ledger_usd) && Date.parse(x.at) >= at - 5 * 60_000)
+    .filter((x) => sameMicros(x.usd, p.ledger_usd))
     .map((x) => [x.pathname, x])).values()];
   if (matches.length > 1) return done("stop", `${matches.length} ledger entries carry this attempt's amount ($${p.ledger_usd}): ${matches.map((m) => m.pathname).join(", ")}. ${pendingFile} is kept. The curator decides.`, { matches: matches.map((m) => m.pathname) });
   if (matches.length === 1) {
@@ -162,8 +190,10 @@ export async function reconcilePending({ pendingFile, ledgerFile, logFile, listL
   }
   const age = now().getTime() - at;
   if (age < RECONCILE_MIN_AGE_MS) return done("stop", `No ledger entry carries this attempt's amount ($${p.ledger_usd}) yet, but the attempt is only ${Math.round(age / 60_000)} min old. ${pendingFile} is kept. Run --reconcile again after ${new Date(at + RECONCILE_MIN_AGE_MS).toISOString()}.`);
-  const running = writerRunning();
-  if (running !== false) return done("stop", `No ledger entry carries this attempt's amount, but ${running ? "a ledger-writing process (budget-preflight.mjs) is still running on this machine" : "this machine's process list could not be read"}, so a late write cannot be ruled out. ${pendingFile} is kept.`);
+  const why = (w) => (w ? "a ledger-writing process (budget-preflight.mjs) was running on this machine" : "this machine's process list could not be read");
+  if (writerBefore !== false) return done("stop", `No ledger entry carries this attempt's amount, but when the ledger was read ${why(writerBefore)}, so a write could have landed after the read. ${pendingFile} is kept.`);
+  const writerAfter = writerRunning();
+  if (writerAfter !== false) return done("stop", `No ledger entry carries this attempt's amount, but ${why(writerAfter)} after the read, so a late write cannot be ruled out. ${pendingFile} is kept.`);
   fs.unlinkSync(pendingFile);
   return done("not-reserved", `No ledger entry carries this attempt's amount ($${p.ledger_usd}), the attempt is ${Math.round(age / 60_000)} min old, and no ledger-writing process is running: nothing was reserved. Pending file removed. A new attempt will use a different amount.`);
 }

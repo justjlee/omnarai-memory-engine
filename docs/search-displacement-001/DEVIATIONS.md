@@ -44,3 +44,35 @@ correction as Freshness 001 D4 revision 2 (pull request #163, commit cc76b89).
 **Tests.** `node --test scripts/test-search-displacement-001-custody.mjs` 9/9; `node scripts/test-utility-v2.mjs`
 20/20; `--dry` makes no network call. Claude-built: a family other than Claude (and other than OpenAI, whose Dot found
 the faults) reviews it before any run.
+
+## 3 · 2026-12-06 · Over-billed calls halt, blocked pairs are recorded, a lost folder cannot reserve twice
+
+**Why.** Grok Bot (xAI) reviewed 0c3a6a0 and 5581a21 (OMN-FP-1796596255814-92b54901, ACCEPT WITH CONDITIONS K1–K4)
+and Dot (OpenAI) re-ran its checks on 5581a21 (OMN-FP-1796598747740-81e84a0d). Both confirm Dot's original findings
+fixed and nothing registered changed. What remained: (K2) a call billed above its hold was accepted without a halt;
+(K3) a pair skipped because a revision failed wrote no row; (K4) the study's custody lives in one folder, so a lost
+folder or a second checkout could reserve, and spend, a second $10; and the `--reconcile` faults Cleo (Meta,
+OMN-FP-1796596433807-cee15351) and Dot found in Freshness 001's copy of the rule apply here too.
+
+**What changed.**
+- **K2.** A call billed above its hold halts the run: no later call starts, the overrun is written to
+  `spend-journal.jsonl` and `spend.json`, and a restart stays halted (as Freshness 001 does). It only stops a run
+  earlier; it never lets one spend more. A 429 or 5xx still settles at $0, as v2's registered SpendGuard does (the
+  provider refused the request); Grok Bot marked keeping it charged as optional, and it is not adopted.
+- **K3.** Each pair whose revision failed gets one row with status "failed", reason "blocked-by-revision" and the
+  failed arm(s), and no judge call. v2's tally already counts a pair without a verdict as failed; no verdict rule
+  reads that count, so no verdict can change.
+- **K4.** Before a new reservation, while `ledger.json` is missing, the shared ledger is read (from 2026-12-13 to the
+  day) and the run is refused if it holds any entry of $10.000001 to $10.000999, an amount only this study reserves,
+  or if the ledger cannot be read. The curator then decides. A resume (`ledger.json` present) does not read it.
+- **`--reconcile`, same as Freshness 001 D4 revision 3 (pull request #163, commit ac56334).** No time bound on a match
+  (the ledger's clock is not this machine's; the amount identifies the attempt), listing from the UTC day before the
+  attempt; a `budget-preflight.mjs` process is looked for before the ledger is read as well as after; "none" and an
+  unexpected error are logged, and an error keeps the pending record.
+
+**Still open: K1.** Whether a parseable judge vote cut off at the output cap counts is the curator's decision (entry
+1); until it is recorded here, v2's rule stands and each such vote is marked.
+
+**Tests.** `node --test scripts/test-search-displacement-001-custody.mjs` 13/13 (four new: K2, K3, K4, reconcile
+revision 3; all four fail against 5581a21); `node scripts/test-utility-v2.mjs` 20/20; PREDICTION.txt sha256 unchanged;
+`--dry` unchanged. Claude-built: a family other than Claude reviews it before any run.

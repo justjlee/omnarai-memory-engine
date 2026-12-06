@@ -12,6 +12,9 @@
 // reservation for the study (kept in analysis/search-displacement-001/ledger.json and reused on resume), only a
 // ledger exit of 0 counts as reserved, every hold journaled before its request is sent, unsettled holds charged at
 // worst case on restart, and a saved halt stays a halt. See scripts/lib/search-displacement-001-custody.mjs.
+// Revision 3 (DEVIATIONS 3, after Grok Bot OMN-FP-1796596255814-92b54901): a call billed above its hold halts the run
+// (K2); a pair skipped because a revision failed gets a "blocked-by-revision" row (K3); and a new reservation is refused
+// if the shared ledger already holds one of this study's amounts while ledger.json is missing (K4).
 //
 // Reuses the November utility-v2 sub-study B originals and peer answers byte for byte. Generates only the five revision
 // arms for two consumers and the judgments. Harness pieces (prompts, settings, judges, X/Y seed, parse rules) are imported
@@ -30,7 +33,7 @@ import {
 import { httpsTransport } from "./lib/utility-v2-run.mjs";
 import {
   acquireLock, releaseOnExit, checkPendingReservation, reserveWithPending, reconcilePending, reservationEnv,
-  openJournal, restoreCustody, newLedgerAmount, usedLedgerAmounts,
+  openJournal, restoreCustody, newLedgerAmount, usedLedgerAmounts, findStudyEntries,
 } from "./lib/search-displacement-001-custody.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -107,7 +110,17 @@ function makeCaller(keys, guard, saveSpend, journal) {
       const req = buildRequest(m, { system, user, cap, keys });
       const reserved = guard.reserve(worstCaseUsd(m, req, iso()), m.model_id);
       const hold = journal.hold(reserved, m.model_id);              // durable before the request leaves
-      const settle = (usage, opt) => { const usd = guard.settle(reserved, m.model_id, usage, opt); journal.settle(hold, usd, opt?.outcome || "ok"); saveSpend(); return usd; };
+      const settle = (usage, opt) => {
+        const usd = guard.settle(reserved, m.model_id, usage, opt); journal.settle(hold, usd, opt?.outcome || "ok");
+        // K2 (Grok Bot): a call billed above its hold means the worst-case estimate was wrong, so no later hold can be
+        // trusted to keep the run under $10. Halt (as Freshness 001 does) and keep the overrun on the record.
+        if (usd > reserved + 1e-9) {
+          guard.halted = true; guard.overruns = [...(guard.overruns || []), { model: m.model_id, hold_usd: +reserved.toFixed(6), billed_usd: +usd.toFixed(6), at: new Date().toISOString() }];
+          journal.write({ t: "overrun", id: hold, model: m.model_id, hold_usd: reserved, billed_usd: usd, at: new Date().toISOString() });
+          console.error(`HALT: ${m.model_id} was billed $${usd.toFixed(6)} against a hold of $${reserved.toFixed(6)}; no further call starts (DEVIATIONS 3, K2).`);
+        }
+        saveSpend(); return usd;
+      };
       let res;
       try { res = await httpsTransport({ url: req.url, method: "POST", headers: req.headers, body: req.body }); }
       catch (e) { settle(null, { outcome: "unknown" }); last = { error: String(e?.message || e).slice(0, 160) }; await new Promise((r) => setTimeout(r, 3000 * (t + 1))); continue; }
@@ -123,6 +136,15 @@ function makeCaller(keys, guard, saveSpend, journal) {
 const usable = (r) => r.ok && r.text && !r.truncated && !r.refusal;
 // §7: provider-returned model ids are recorded with every call, judges included (as v2's meta does).
 const judgeMeta = (r) => ({ ok: Boolean(r.ok), http_status: r.http_status ?? null, resolved: r.resolved ?? null, truncated: Boolean(r.truncated), refusal: Boolean(r.refusal), usage: r.usage ?? null, cost_usd: r.cost_usd ?? 0, error: r.error ?? null });
+
+// The shared ledger's entries for the given UTC days (read-only). Throws if the ledger cannot be read.
+async function listLedger(days) {
+  const { list } = await import("../api/_blob.js");
+  const names = [];
+  for (const day of days) { let cursor; do { const page = await list({ prefix: `budget/spend/${day}/`, cursor, limit: 1000 }); names.push(...page.blobs.map((b) => b.pathname)); cursor = page.hasMore ? page.cursor : undefined; } while (cursor); }
+  return names;
+}
+const daysFrom = (first, last) => { const out = []; for (let t = Date.parse(first); t <= Date.parse(last); t += 86_400_000) out.push(new Date(t).toISOString().slice(0, 10)); return out; };
 
 async function run(operatorYes) {
   const today = new Date().toISOString().slice(0, 10);
@@ -140,6 +162,13 @@ async function run(operatorYes) {
   { const pend = checkPendingReservation(PENDING); if (pend) { console.error(pend); process.exit(1); } }
   // §5: the ledger is reserved at $10 for the study, once. A resume reuses the recorded reservation.
   if (!fs.existsSync(LEDGER)) {
+    // K4 (Grok Bot): the study's custody lives in this folder. If it was lost, or this is a second checkout, the shared
+    // ledger may already hold this study's reservation: its amounts ($10 plus 1-999 micro-dollars) are unique to it.
+    process.env.BLOB_READ_WRITE_TOKEN = keys.BLOB_READ_WRITE_TOKEN; process.env.PRIVATE_BLOB_READ_WRITE_TOKEN = keys.PRIVATE_BLOB_READ_WRITE_TOKEN;
+    let prior;
+    try { prior = findStudyEntries(await listLedger(daysFrom(NOT_BEFORE, today)), CEILING_USD); }
+    catch (e) { console.error(`Refused: the shared ledger could not be read to check for an earlier reservation by this study (${e?.message || e}). Nothing reserved or sent. Try again later.`); process.exit(1); }
+    if (prior.length) { console.error(`Refused: the shared ledger already holds ${prior.length} reservation(s) of this study's kind (${prior.map((x) => x.pathname).join(", ")}), but ${LEDGER} is missing. The study's folder was lost or this is a second checkout, so a new reservation could spend a second $10. Nothing reserved or sent. The curator decides (DEVIATIONS 3, K4).`); process.exit(1); }
     const label = `search-displacement-001 (5-arm test, ceiling $${CEILING_USD})`;
     // Revision 2: this attempt's own ledger amount ($10 plus 1-999 micro-dollars, never reused), logged before asking,
     // so --reconcile can identify its entry; and a time limit on the ledger subprocess.
@@ -160,7 +189,8 @@ async function run(operatorYes) {
   if (custody.orphans.length) console.error(`restart: ${custody.orphans.length} unsettled hold(s) from an earlier process charged at worst case ($${custody.orphans.reduce((s, o) => s + o.usd, 0).toFixed(4)}).`);
   const guard = new SpendGuard({ ceilingUsd: CEILING_USD, spentUsd: custody.spentUsd, byModel: prior?.by_model || {}, calls: prior?.calls || 0, noUsage: prior?.no_usage || 0, isoDate: today });
   guard.halted = custody.halted;
-  const saveSpend = () => fs.writeFileSync(spendFile, JSON.stringify({ ...guard.snapshot(), updated: new Date().toISOString() }, null, 1) + "\n");
+  guard.overruns = prior?.overruns || [];
+  const saveSpend = () => fs.writeFileSync(spendFile, JSON.stringify({ ...guard.snapshot(), overruns: guard.overruns, updated: new Date().toISOString() }, null, 1) + "\n");
   saveSpend();
   const call = makeCaller(keys, guard, saveSpend, openJournal(JOURNAL));
   const runAll = async (tasks) => { let halt = null; await Promise.all(tasks.map(async (f) => { if (halt) return; try { await f(); } catch (e) { if (e instanceof HaltError) halt ||= e; else throw e; } })); saveSpend(); if (halt) throw halt; };
@@ -180,9 +210,22 @@ async function run(operatorYes) {
   })));
 
   // Stage 2: judging (6 pairs × 24 × 2, three non-own-lab judges each, two tries per judge, v2 rules).
-  const revs = readJsonl(revFile).reduce((m, r) => ((r.status === "ok" ? (m[`${r.qid}|${r.model_id}|${r.arm}`] = r.text) : 0), m), {});
+  const revRows = readJsonl(revFile);
+  const revs = revRows.reduce((m, r) => ((r.status === "ok" ? (m[`${r.qid}|${r.model_id}|${r.arm}`] = r.text) : 0), m), {});
+  const revFailed = new Set(revRows.filter((r) => r.status !== "ok").map((r) => `${r.qid}|${r.model_id}|${r.arm}`));
   const judFile = path.join(OUT, "judgments.jsonl");
   const doneJ = new Set(readJsonl(judFile).map((r) => `${r.qid}|${r.model_id}|${r.pair}`));
+  // K3 (Grok Bot): a pair whose revision failed (final: failed revisions are not retried on resume) gets one
+  // "blocked-by-revision" row, so every expected pair key has exactly one status. No call; status "failed", as v2
+  // counts any pair without a verdict. A revision not yet attempted (a halt in stage 1) writes nothing.
+  for (const x of insts) for (const [A, B] of PAIRS) {
+    const pair = `${A}-${B}`, key = (a) => `${x.qid}|${x.model_id}|${a}`;
+    if (doneJ.has(key(pair))) continue;
+    const blocked = [A, B].filter((a) => revFailed.has(key(a)));
+    if (!blocked.length) continue;
+    fs.appendFileSync(judFile, JSON.stringify({ qid: x.qid, model_id: x.model_id, pair, status: "failed", reason: "blocked-by-revision", failed_revisions: blocked, judges: [], date: new Date().toISOString() }) + "\n");
+    doneJ.add(key(pair));
+  }
   await runAll(insts.flatMap((x) => PAIRS.map(([A, B]) => ({ A, B, pair: `${A}-${B}` }))
     .filter(({ A, B, pair }) => !doneJ.has(`${x.qid}|${x.model_id}|${pair}`) && revs[`${x.qid}|${x.model_id}|${A}`] && revs[`${x.qid}|${x.model_id}|${B}`])
     .map(({ A, B, pair }) => async () => {
@@ -213,12 +256,6 @@ async function reconcile() {
   const releases = []; releaseOnExit(releases);
   try { releases.push(acquireLock(LOCK, { what: "search-displacement-001 --reconcile" })); } catch (e) { console.error(e.message); process.exit(1); }
   process.env.BLOB_READ_WRITE_TOKEN = keys.BLOB_READ_WRITE_TOKEN; process.env.PRIVATE_BLOB_READ_WRITE_TOKEN = keys.PRIVATE_BLOB_READ_WRITE_TOKEN;
-  const listLedger = async (days) => {
-    const { list } = await import("../api/_blob.js");
-    const names = [];
-    for (const day of days) { let cursor; do { const page = await list({ prefix: `budget/spend/${day}/`, cursor, limit: 1000 }); names.push(...page.blobs.map((b) => b.pathname)); cursor = page.hasMore ? page.cursor : undefined; } while (cursor); }
-    return names;
-  };
   const r = await reconcilePending({ pendingFile: PENDING, ledgerFile: LEDGER, logFile: RECONCILE_LOG, listLedger });
   (r.decision === "stop" ? console.error : console.log)(`reconcile: ${r.decision.toUpperCase()}. ${r.message}`);
   process.exit(r.decision === "stop" ? 1 : 0);
