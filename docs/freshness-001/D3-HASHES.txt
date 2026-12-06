@@ -1,0 +1,20 @@
+# Freshness 001, Deviation D3 (2026-12-06): sha256 of every file the paid path loads, plus the three test suites.
+# Every paid mode checks these before it reads keys or reserves on the ledger (Deviation D3(1)).
+# Compare this file's own sha256 (printed by every paid mode) with the one recorded in the D3 text of the registration.
+
+4ddc3bc5a659d2b2544c593eff16521feeb02950ea24f4afc7fd2d5cc8320b35  scripts/freshness-001.mjs
+c87251b922a18f97d68d7a971e7dc4ddee8a1d2b4ca1a2a5f3acd8dc8f9af0a7  scripts/lib/freshness-001-core.mjs
+8b9bcd38c2198ec1b10d3460de33120e36c03824dcba3bca9d71545ba34cb387  scripts/lib/freshness-001-run.mjs
+cc3e7e64f71cb6679d228c7864af77446624c6d2c0953b133c739c4ede1b8e11  scripts/lib/freshness-001-similarity.mjs
+d985983a71939d164f6bee0b26e6ac9ed64e55290e51085665ea87724b1431cc  scripts/lib/freshness-001-d2.mjs
+832dba42e2220c11d6d8ebff5a93a7b320d508ea005b6bd5768239d0b1daccab  scripts/lib/freshness-001-d3.mjs
+0827d1a4c86924ce42ec4167a26c7320169c34a4b5e0e5bc9906f19864f0d210  scripts/lib/utility-v2-core.mjs
+249ac2ea178a8f88406a18c020ee310cedad13e2d0fcb6e61ad3e08631634bcc  scripts/lib/utility-v2-run.mjs
+2c0e5504b56753a56e5227a9212f964ac112d8334b104749e6f3a75a5decf562  scripts/lib/env-value.mjs
+af010222468eb252885cda886272ae83e24886eadfc709d743508189ea3aab38  scripts/budget-preflight.mjs
+7d0c0a2997f2582008abe17b1e74dc8a464866d81111b052543fa4934ad53734  api/_budget.js
+5693dcf3931a24f1d016ef5122f76fc50a6f4f59bfac02a673b4e7dbea1f4ef7  api/_blob.js
+5968894d699fdb3db7172250b5a6a6f552d3facd304196528cf2b06a1abdc1ad  api/_storage-classes.js
+357d27547f818fd1d57a1e0d9304206f56de8a27f38a8c6d459b59b49ca46306  scripts/test-freshness-001.mjs
+e21b34e4c2107a89bad776aa10ab89080e9d6720b80f30433f21e72294df497e  scripts/test-freshness-001-d2.mjs
+2bfb2db574fad621e5dc817268d95031beb014c6dc85ace5e9a369d31c7fbd3f  scripts/test-freshness-001-d3.mjs
