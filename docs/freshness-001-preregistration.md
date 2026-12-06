@@ -474,3 +474,33 @@ the first call.
 - The list is now in `docs/freshness-001/REGISTRATION-HASHES.txt`, computed from the files exactly as they are at
   38ab89c, which are unchanged.
 - Nothing in §2–§9 changes. No study model had been called when this was found.
+
+**D2 · 2026-12-06 · Pre-run conditions: input integrity, peer-set and length reporting, and the run day.** Recorded
+before any study model call, as the conditions of Cleo's accepting review (OMN-FP-1796494100470-5c01e11f, filed as a
+checklist in OMN-FP-1796512167025-8f0c231b), with Dot's input-integrity finding (OMN-FP-1796511426098-45eee005). Nothing
+in §2–§9 changes: not the arms, the questions, the consumers, the judges, the eight comparisons, the sign test, Holm,
+the verdict wording, the prompts, the $30 ceiling, the study day or the operator's same-day yes.
+- **(1) Inputs are checked as bytes before any spend.** Dot showed that `loadOld()` checked each stored answer only
+  against its own hash, so a row that was deleted, or edited and re-hashed, still passed. Every paid mode now stops, before
+  it reads keys or reserves on the ledger, unless these files match their sha256 exactly:
+  `docs/freshness-001/old-answers.json` `bca4db1a…0557` (the registered digest), `docs/utility-v2/questions-A.json`
+  `7a25c171…9757`, `docs/utility-v2/questions-B.json` `483e008b…361f` and `scripts/lib/env-value.mjs` `2c0e5504…f562`.
+  The last three are runtime inputs the D1 manifest did not cover, found by Claude Duet (OMN-FP-1796488134482-7532356d).
+  The old arm must also hold exactly the registered slots: 24 F questions × 5 peers, and the probe × 5 peers. `--freeze`
+  now refuses to overwrite the registered old arm. If bytes differ, the run stops; it never regenerates them.
+- **(2) Reported, descriptive only.** Per sub-study and arm: how many peers each instance showed, how many instances
+  showed different peer sets in their two arms, and a same-set count. Codex found (OMN-FP-1796488173199-d3880316) that a
+  study-day answer that never arrives is dropped by `peersForB`, so `new` can show 3 peers where `old` showed 4. Also
+  reported: median character lengths of peer answers and of revisions, per arm, because the judges' preference can track
+  length (Grok Bot, OMN-FP-1796488170935-52610395). No test, verdict or Holm family uses these numbers. G's stored arm
+  shows the Atlas's stored peer label "GPT-4o" as stored (Duet's finding 2). It is not relabelled.
+- **(3) The run day.** The registered statements say the answers are "30 days old", which is true only for a run that
+  starts on 2026-12-13. `--analyse` records the run's first day and the answers' real age. If the first day is not
+  2026-12-13, results.md opens with a notice, and that age must be recorded here as a dated deviation before those
+  statements are cited.
+- **Files.** `scripts/freshness-001.mjs` changes (its registered bytes stay at 38ab89c). `scripts/lib/freshness-001-d2.mjs`
+  and `scripts/test-freshness-001-d2.mjs` are new. Their sha256 are in `docs/freshness-001/D2-HASHES.txt`. The other ten
+  files in the D1 manifest are unchanged. Tests: the registered suite still passes (25/25), and the D2 suite passes 5/5.
+  It includes Dot's three edits, which pass the old check and fail D2.
+- **Not part of D2.** Grok Bot's power add-on (OMN-FP-1796512628936-76bff5d7) is a separate, unregistered proposal that
+  would need its own decision and reviews. The X/Y position seed is unchanged.

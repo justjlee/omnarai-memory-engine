@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 import { envValue } from "./lib/env-value.mjs";
 import { B_PEERS, CEILING_USD, N_QUESTIONS, COMPARISONS, CONSUMERS, HaltError, peersForA, peersForB, peersOld, freezeOldAnswers, checkFrozen, sha256, costUsd, STUDY_DAY } from "./lib/freshness-001-core.mjs";
 import { createRunner, loadQuestions, analyseRun, readJsonl, judgesFile } from "./lib/freshness-001-run.mjs";
+import { checkPinnedInputs, checkOldKeys, d2Descriptives, runDayCheck, d2Markdown } from "./lib/freshness-001-d2.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -40,6 +41,8 @@ const log = (s) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${s}
 
 // ── --freeze ($0): the old arm, byte-for-byte from v2's public run files ─────────────
 function freeze() {
+  // Deviation D2(1): the old arm is a registered input. Never regenerate it over the registered file.
+  if (fs.existsSync(OLD_FILE)) { console.error(`${path.relative(ROOT, OLD_FILE)} is registered (Deviation D2): --freeze will not overwrite it.`); process.exit(1); }
   const srcMain = path.join(V2_RUN, "elicitation-B.jsonl"), srcProbe = path.join(V2_RUN, "probe-elicitation.jsonl");
   const main = readJsonl(srcMain), probe = readJsonl(srcProbe);
   const answers = freezeOldAnswers(main), probeAnswers = freezeOldAnswers(probe);
@@ -59,11 +62,15 @@ function freeze() {
   console.log(`froze ${out.count} old answers (${Object.keys(answers).length} questions) + ${Object.values(probeAnswers).reduce((s, m) => s + Object.keys(m).length, 0)} probe answers → ${path.relative(ROOT, OLD_FILE)}`);
   console.log(`resolved ids on 13 Nov: ${JSON.stringify(resolvedThen)}`);
 }
-function loadOld() {
+function loadOld(Q) {
   if (!fs.existsSync(OLD_FILE)) { console.error("Run --freeze first."); process.exit(1); }
+  // Deviation D2(1): the whole file's bytes against the registered digest come first (with the three runtime inputs,
+  // checked at the top of every paid mode). A per-answer hash alone passes a row that was deleted or re-hashed.
   const o = JSON.parse(fs.readFileSync(OLD_FILE, "utf8"));
   const bad = [...checkFrozen(o.answers), ...checkFrozen(o.probe)];
   if (bad.length) { console.error(`old answers fail their hashes: ${bad.join(", ")}`); process.exit(1); }
+  const slots = checkOldKeys(o, Q.B, Q.probe.id);
+  if (slots.length) { console.error(`old answers do not hold exactly the registered slots (Deviation D2): ${slots.slice(0, 5).join("; ")}`); process.exit(1); }
   return o;
 }
 
@@ -127,8 +134,13 @@ if (has("--analyse")) {
   if (fs.existsSync(simF)) res.similarity = JSON.parse(fs.readFileSync(simF, "utf8")).summary;
   const spendF = path.join(RUN_DIR, "spend.json");
   const spend = fs.existsSync(spendF) ? JSON.parse(fs.readFileSync(spendF, "utf8")) : null;
-  fs.writeFileSync(path.join(RUN_DIR, "results.json"), JSON.stringify({ generated: new Date().toISOString(), ...res, spend }, null, 1) + "\n");
-  fs.writeFileSync(path.join(RUN_DIR, "results.md"), resultsMarkdown(res, spend));
+  // Deviation D2(2)/(3): descriptive peer sets and lengths, and the run day's real gap. No verdict uses them.
+  const consumerRows = ["consumers-F.jsonl", "consumers-G.jsonl"].map((n) => path.join(RUN_DIR, n)).filter((f) => fs.existsSync(f)).flatMap((f) => readJsonl(f));
+  const day = runDayCheck(consumerRows);
+  const d2 = fs.existsSync(OLD_FILE) ? d2Descriptives({ runDir: RUN_DIR, old: JSON.parse(fs.readFileSync(OLD_FILE, "utf8")), questionsA: loadQuestions(ROOT).A, readJsonl }) : null;
+  fs.writeFileSync(path.join(RUN_DIR, "results.json"), JSON.stringify({ generated: new Date().toISOString(), ...res, spend, d2_descriptives: d2, run_day: day }, null, 1) + "\n");
+  fs.writeFileSync(path.join(RUN_DIR, "results.md"), resultsMarkdown(res, spend) + (d2Markdown(d2, day).length ? "\n" + d2Markdown(d2, day).join("\n") : ""));
+  if (day?.off_day) console.log(day.consequence);
   for (const c of res.cells) console.log(`${c.cell.padEnd(30)} first ${c.firstQs} / second ${c.secondQs} / tied ${c.tiedQs}  score ${c.score?.toFixed(3)} (≤ ${c.score_upper_95?.toFixed(3)})  holm=${c.p_holm.toFixed(4)}  → ${c.verdict}`);
   console.log(res.complete ? res.statements.flagship.join("\n") : `INCOMPLETE: ${res.completeness.missing.join("; ")}`);
   process.exit(0);
@@ -141,9 +153,12 @@ for (const line of fs.readFileSync(envFile, "utf8").split("\n")) {
   const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
   if (m && ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "XAI_API_KEY", "DEEPSEEK_API_KEY", "BLOB_READ_WRITE_TOKEN", "PRIVATE_BLOB_READ_WRITE_TOKEN"].includes(m[1])) KEYS[m[1]] = envValue(m[2]);
 }
+// Deviation D2(1): every pinned input must match, byte for byte, before anything is read or reserved.
+const pinBad = checkPinnedInputs(ROOT);
+if (pinBad.length) { for (const b of pinBad) console.error(`input does not match its registered sha256 (Deviation D2): ${b.file} expected ${b.expected.slice(0, 12)}… got ${b.got ? b.got.slice(0, 12) + "…" : "missing"}`); console.error("Stopped before any spend. Restore the registered files; do not regenerate them."); process.exit(1); }
 const Q = loadQuestions(ROOT);
 const qText = Object.fromEntries([...Q.A, ...Q.B].map((q) => [q.id, q.question]));
-const OLD = loadOld();
+const OLD = loadOld(Q);
 const runner = createRunner({ runDir: RUN_DIR, keys: KEYS, log });
 const need = (file, test, msg) => { const f = path.join(RUN_DIR, file); if (!fs.existsSync(f) || !test(JSON.parse(fs.readFileSync(f, "utf8")))) { console.error(msg); process.exit(1); } };
 const QS = { F: Q.B, G: Q.A };
