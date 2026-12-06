@@ -13,6 +13,7 @@
 //            and comparisons are interleaved: registration §2 "Execution", r3)
 //   node scripts/freshness-001.mjs --stage similarity --yes --env-file <f>  old vs new text similarity (embeddings, cents)
 //   node scripts/freshness-001.mjs --analyse                              registration §3–§4, writes results.{json,md}
+//   node scripts/freshness-001.mjs --reconcile --env-file <f>             $0: resolve a reservation whose outcome is unknown
 //
 // Transcripts go to analysis/freshness-001/run/ (override with --run-dir). Every stage resumes where it stopped.
 // No paid call starts before 2026-12-13 UTC (the design's 30-day gap). Spend: every call reserves its worst case
@@ -27,7 +28,8 @@
 // study-level lock (analysis/freshness-001/STUDY.lock) is held from before the marker is read until the process ends,
 // so only one paid process runs at a time; locks are published whole and never removed by the harness; a reservation
 // whose outcome was never recorded (STUDY-RESERVATION.pending.json) stops every later paid start; the run-day report
-// reads the judge stage too.
+// reads the judge stage too. D4 revision (after review): only a ledger exit of 0 is a known outcome; any other exit
+// keeps the pending record, and --reconcile resolves it by a fixed rule from a read of the ledger.
 // Run-day checklist: docs/freshness-001/RUN-DAY.md.
 import fs from "node:fs";
 import path from "node:path";
@@ -38,7 +40,7 @@ import { B_PEERS, CEILING_USD, N_QUESTIONS, COMPARISONS, CONSUMERS, HaltError, p
 import { createRunner, loadQuestions, analyseRun, readJsonl, judgesFile } from "./lib/freshness-001-run.mjs";
 import { checkPinnedInputs, checkOldKeys, d2Descriptives, runDayCheck, d2Markdown } from "./lib/freshness-001-d2.mjs";
 import { checkCodeFiles, studyDayGate, reservationEnv, checkStudyMarker, recordGate, checkGate, auditRun, auditSlots, elicitationKeys, describeExposure, servedIds, d3Markdown } from "./lib/freshness-001-d3.mjs";
-import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, releaseOnExit, checkPendingReservation, reserveWithPending, runDaysD4, d4RunDaysLine } from "./lib/freshness-001-d4.mjs";
+import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, releaseOnExit, checkPendingReservation, reserveWithPending, writeReservationRecords, reconcilePending, runDaysD4, d4RunDaysLine } from "./lib/freshness-001-d4.mjs";
 import { analyse } from "./lib/freshness-001-core.mjs";
 import { assembleInstances } from "./lib/freshness-001-run.mjs";
 
@@ -117,19 +119,15 @@ function reserveLedgerOnce(keys) {
   if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, "utf8"));
   // The ledger is private storage since DL-0043 (2026-11-23): both tokens are needed.
   if (!keys.BLOB_READ_WRITE_TOKEN || !keys.PRIVATE_BLOB_READ_WRITE_TOKEN) { console.error("--env-file needs BLOB_READ_WRITE_TOKEN and PRIVATE_BLOB_READ_WRITE_TOKEN to reserve on the shared ledger, so nothing is spent."); process.exit(1); }
-  return reserveWithPending(PENDING, { reserved_usd: CEILING_USD, at: new Date().toISOString(), run_dir: RUN_DIR, pid: process.pid }, ({ refused }) => {
-  // D3(3): an explicit environment (never I_ACCEPT_SPEND) and no override flag, so exit 0 can only mean "recorded".
-  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", `freshness-001 study (ceiling $${CEILING_USD})`], { stdio: "inherit", env: reservationEnv(process.env, keys), cwd: ROOT });
-  if (r.status !== 0) { refused(); console.error("shared ledger refused the reservation: nothing spent."); process.exit(1); }
-  const rec = { reserved_usd: CEILING_USD, at: new Date().toISOString(), label: "freshness-001 study", run_dir: RUN_DIR };
-  fs.mkdirSync(RUN_DIR, { recursive: true });
-  fs.writeFileSync(f, JSON.stringify(rec, null, 1) + "\n");
-  fs.mkdirSync(path.dirname(STUDY_MARKER), { recursive: true });
-  const prior = fs.existsSync(STUDY_MARKER) ? JSON.parse(fs.readFileSync(STUDY_MARKER, "utf8")) : null;
-  fs.writeFileSync(STUDY_MARKER, JSON.stringify(prior ? { ...prior, second_runs: [...(prior.second_runs || []), rec] } : rec, null, 1) + "\n");
-  return rec;
-  });
+  const out = reserveWithPending(PENDING, { reserved_usd: CEILING_USD, at: new Date().toISOString(), run_dir: RUN_DIR, pid: process.pid },
+    // D3(3): an explicit environment (never I_ACCEPT_SPEND) and no override flag, so exit 0 can only mean "recorded".
+    () => spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", `freshness-001 study (ceiling $${CEILING_USD})`], { stdio: "inherit", env: reservationEnv(process.env, keys), cwd: ROOT }),
+    () => writeReservationRecords({ runDir: RUN_DIR, studyMarker: STUDY_MARKER, rec: { reserved_usd: CEILING_USD, at: new Date().toISOString(), label: "freshness-001 study", run_dir: RUN_DIR } }));
+  // D4 revision: only exit 0 is a known outcome. Anything else keeps the pending record and stops (resolve with --reconcile).
+  if (!out.ok) { console.error(out.message); process.exit(1); }
+  return out.rec;
 }
+const RECONCILE_LOG = path.join(ROOT, "analysis/freshness-001/RESERVATION-LOG.jsonl");
 const gate = (name) => { const err = checkGate(RUN_DIR, name); if (err) { console.error(err); process.exit(1); } };
 
 function resultsMarkdown(res, spend, top = []) {
@@ -197,7 +195,7 @@ if (has("--analyse")) {
   console.log(res.complete ? res.statements.flagship.join("\n") : `INCOMPLETE: ${res.completeness.missing.join("; ")}`);
   process.exit(0);
 }
-if (!has("--yes")) { console.error(`Paid modes need --yes (consent to spend; the study ceiling is $${CEILING_USD}).`); process.exit(2); }
+if (!has("--yes") && !has("--reconcile")) { console.error(`Paid modes need --yes (consent to spend; the study ceiling is $${CEILING_USD}).`); process.exit(2); }
 // Deviation D2(1): every pinned input must match, byte for byte, before anything is read or reserved.
 const pinBad = checkPinnedInputs(ROOT);
 if (pinBad.length) { for (const b of pinBad) console.error(`input does not match its registered sha256 (Deviation D2): ${b.file} expected ${b.expected.slice(0, 12)}… got ${b.got ? b.got.slice(0, 12) + "…" : "missing"}`); console.error("Stopped before any spend. Restore the registered files; do not regenerate them."); process.exit(1); }
@@ -207,6 +205,34 @@ if (pinBad.length) { for (const b of pinBad) console.error(`input does not match
   if (code.bad.length) { for (const b of code.bad) console.error(`code does not match its registered sha256 (Deviation D3): ${b.file} expected ${String(b.expected).slice(0, 12)}… got ${b.got ? b.got.slice(0, 12) + "…" : "missing"}`); console.error("Stopped before any spend. Check out the registered commit; do not edit the harness on the study day."); process.exit(1); }
   const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" });
   log(`code matches D4-HASHES.txt (manifest sha256 ${code.manifest_sha256}); commit ${head.status === 0 ? head.stdout.trim() : "unknown (not a git checkout)"}`);
+}
+
+// ── --reconcile ($0, reads the shared ledger, never writes to it) ───────────────
+// D4 revision: resolves STUDY-RESERVATION.pending.json by reconcilePending's fixed rule, under the study lock. It needs
+// no --yes and no study day (it spends nothing), but the same pins and code check as a paid mode.
+if (has("--reconcile")) {
+  const rf = val("--env-file");
+  if (!rf) { console.error("--reconcile needs --env-file <path> with BLOB_READ_WRITE_TOKEN and PRIVATE_BLOB_READ_WRITE_TOKEN."); process.exit(2); }
+  const keys = {};
+  for (const line of fs.readFileSync(rf, "utf8").split("\n")) { const m = line.match(/^\s*(BLOB_READ_WRITE_TOKEN|PRIVATE_BLOB_READ_WRITE_TOKEN)\s*=\s*(.*)\s*$/); if (m) keys[m[1]] = envValue(m[2]); }
+  if (!keys.BLOB_READ_WRITE_TOKEN || !keys.PRIVATE_BLOB_READ_WRITE_TOKEN) { console.error("--env-file needs BLOB_READ_WRITE_TOKEN and PRIVATE_BLOB_READ_WRITE_TOKEN to read the shared ledger."); process.exit(1); }
+  const releases = [];
+  releaseOnExit(releases);
+  try { releases.push(acquireLockD4(STUDY_LOCK, { what: "freshness-001 --reconcile" })); } catch (e) { console.error(e.message); process.exit(1); }
+  process.env.BLOB_READ_WRITE_TOKEN = keys.BLOB_READ_WRITE_TOKEN;
+  process.env.PRIVATE_BLOB_READ_WRITE_TOKEN = keys.PRIVATE_BLOB_READ_WRITE_TOKEN;
+  const listLedger = async (days) => {
+    const { list } = await import("../api/_blob.js");
+    const names = [];
+    for (const day of days) {
+      let cursor;
+      do { const page = await list({ prefix: `budget/spend/${day}/`, cursor, limit: 1000 }); names.push(...page.blobs.map((b) => b.pathname)); cursor = page.hasMore ? page.cursor : undefined; } while (cursor);
+    }
+    return names;
+  };
+  const r = await reconcilePending({ pendingFile: PENDING, studyMarker: STUDY_MARKER, logFile: RECONCILE_LOG, listLedger });
+  (r.decision === "stop" ? console.error : console.log)(`reconcile: ${r.decision.toUpperCase()}. ${r.message}`);
+  process.exit(r.decision === "stop" ? 1 : 0);
 }
 // Deviation D3(2): the study day is checked here, before keys are read or anything is reserved (it was only inside callModel).
 { const dayErr = studyDayGate(new Date()); if (dayErr) { console.error(dayErr); process.exit(1); } }

@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as core from "./lib/freshness-001-core.mjs";
 import { createRunner, loadQuestions, readJsonl, judgesFile } from "./lib/freshness-001-run.mjs";
 import { checkCodeFiles, parseManifest } from "./lib/freshness-001-d3.mjs";
-import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, checkPendingReservation, reserveWithPending, runDaysD4, d4RunDaysLine } from "./lib/freshness-001-d4.mjs";
+import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, checkPendingReservation, reserveWithPending, reconcilePending, parseLedgerPath, runDaysD4, d4RunDaysLine } from "./lib/freshness-001-d4.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const Q = loadQuestions(ROOT);
@@ -34,9 +34,20 @@ const before = (a, b) => { const ia = SRC.indexOf(a), ib = SRC.indexOf(b); asser
 // request and, before answering, waits until every OTHER process started under this preload has exited (8 s at most).
 // Under D3 both processes reached the ledger and each waited for the other, so both reserved; under D4 the second is
 // refused at the study lock, exits, and only then does the first one's reservation return.
-function writePreload(dir) {
+// D4 revision: `result` is what the stand-in ledger subprocess returns (default exit 0); `wait: false` answers at once.
+// The Blob SDK does not go through global fetch, so the preload also swaps api/_blob.js for a stand-in whose list()
+// returns `ledger` (pathnames) or, when `ledger` is null, throws as an unreachable ledger would. Nothing leaves the machine.
+function writePreload(dir, { result = { status: 0 }, wait = true, ledger = null } = {}) {
   const f = path.join(dir, "preload.mjs");
+  const fakeBlob = path.join(dir, "fake-blob.mjs");
+  fs.writeFileSync(fakeBlob, `const names = ${JSON.stringify(ledger)};
+export async function list({ prefix }) { if (!names) throw new Error("network forbidden in this test"); return { blobs: names.filter((n) => n.startsWith(prefix)).map((pathname) => ({ pathname })), hasMore: false }; }
+export async function put() { throw new Error("the ledger stand-in refuses writes"); }
+`);
+  const hook = `export async function resolve(s, c, n) { if (s.endsWith("/api/_blob.js")) return { url: ${JSON.stringify(pathToFileURL(fakeBlob).href)}, shortCircuit: true }; return n(s, c); }`;
   fs.writeFileSync(f, `
+import { register } from "node:module";
+register(${JSON.stringify("data:text/javascript," + encodeURIComponent(hook))});
 import fs from "node:fs"; import cp from "node:child_process"; import { syncBuiltinESMExports } from "node:module";
 const LOG = ${JSON.stringify(path.join(dir, "events.log"))};
 const RealDate = Date; const FIX = RealDate.parse("2026-12-13T12:00:00Z");
@@ -51,14 +62,14 @@ cp.spawnSync = (cmd, args, opts) => {
   if (Array.isArray(args) && String(args[0]).endsWith("scripts/budget-preflight.mjs")) {
     ev("reserve " + process.pid + " " + args.slice(1).join(" "));
     const t0 = RealDate.now();
-    while (RealDate.now() - t0 < 8000) {
+    while (${wait ? "true" : "false"} && RealDate.now() - t0 < 8000) {
       const lines = fs.readFileSync(LOG, "utf8").trim().split("\\n");
       const started = lines.filter((l) => l.startsWith("start ")).map((l) => l.split(" ")[1]).filter((p) => p !== String(process.pid));
       const exited = new Set(lines.filter((l) => l.startsWith("exit ")).map((l) => l.split(" ")[1]));
       if (started.length && started.every((p) => exited.has(p))) break;
       sleep(50);
     }
-    return { status: 0 };
+    return ${JSON.stringify(result)};
   }
   return real(cmd, args, opts);
 };
@@ -115,8 +126,14 @@ test("[D4-3] Omnai: an existing lock is never removed by the harness (live, dead
   assert.throws(() => acquireLockD4(lock, { pid: 333 }), /held by process 999999 \(a crashed run.*delete this file by hand/s);
   assert.ok(fs.existsSync(lock));
   // An unreadable owner record (D3 treated it as stale and deleted it): refused, file kept.
+  assert.throws(() => acquireLockD4(lock, { pid: 333 }), /`ps -p 999999 -o pid=,args=`/, "the check names the holder's pid");
   fs.writeFileSync(lock, "");
-  assert.throws(() => acquireLockD4(lock, { pid: 333 }), /owner whose record cannot be read/);
+  // D4 revision (Manus): an unreadable record has no pid to check, so the message says so and does not send the
+  // operator to `ps -p <pid>`; it stops for the curator instead.
+  assert.throws(() => acquireLockD4(lock, { pid: 333 }), /owner whose record cannot be read, so no process id can be given.*Do not delete it yet.*curator confirm/s);
+  fs.writeFileSync(lock, JSON.stringify({ token: "t", at: "x" }));
+  assert.throws(() => acquireLockD4(lock, { pid: 333 }), /no process id can be given/, "a record without a pid counts as unreadable");
+  fs.writeFileSync(lock, "");
   assert.equal(fs.readFileSync(lock, "utf8"), "");
   a(); // A's release must not remove a lock that is not A's
   assert.ok(fs.existsSync(lock));
@@ -152,15 +169,21 @@ test("[D4-5] Omnai: a reservation whose outcome was never recorded stops every l
   const dir = tmp(); const pending = path.join(dir, "STUDY-RESERVATION.pending.json");
   assert.equal(checkPendingReservation(pending), null);
   // Success: the record exists while the ledger is asked, and is gone once the outcome is recorded.
-  const out = reserveWithPending(pending, { reserved_usd: 30, at: "x", run_dir: "r" }, () => { assert.ok(fs.existsSync(pending)); return "ok"; });
-  assert.equal(out, "ok"); assert.ok(!fs.existsSync(pending));
-  // Refused by the ledger: nothing will be spent, so the record is removed before stopping.
-  assert.throws(() => reserveWithPending(pending, { reserved_usd: 30 }, ({ refused }) => { refused(); throw new Error("exit 1"); }), /exit 1/);
-  assert.ok(!fs.existsSync(pending));
+  const out = reserveWithPending(pending, { reserved_usd: 30, at: "x", run_dir: "r" }, () => { assert.ok(fs.existsSync(pending)); return { status: 0 }; }, () => "rec");
+  assert.deepEqual(out, { ok: true, rec: "rec" }); assert.ok(!fs.existsSync(pending));
+  // D4 revision (Omnai; Manus): a non-zero exit is NOT read as "nothing spent". The record stays, gains what was seen,
+  // and nothing is recorded as reserved.
+  let recorded = false;
+  const no = reserveWithPending(pending, { reserved_usd: 30, at: "2026-12-13T12:00:00Z", run_dir: "/r/runA" }, () => ({ status: 1 }), () => { recorded = true; });
+  assert.equal(no.ok, false); assert.equal(recorded, false);
+  assert.match(no.message, /answer is not known \(status 1\).*kept.*--reconcile/s);
+  assert.deepEqual(JSON.parse(fs.readFileSync(pending, "utf8")).ledger_exit.status, 1);
+  assert.match(checkPendingReservation(pending), /started at 2026-12-13T12:00:00Z for run directory \/r\/runA \(\$30\).*never recorded.*exit was status 1.*Do not retry.*--reconcile/s);
+  assert.throws(() => reserveWithPending(pending, {}, () => ({ status: 0 }), () => "second"), /EEXIST/, "a second attempt cannot overwrite it");
+  fs.unlinkSync(pending);
   // The process dies between asking and recording: the record stays and the next start is refused.
-  assert.throws(() => reserveWithPending(pending, { reserved_usd: 30, at: "2026-12-13T12:00:00Z", run_dir: "/r/runA" }, () => { throw new Error("killed"); }));
-  assert.match(checkPendingReservation(pending), /started at 2026-12-13T12:00:00Z for run directory \/r\/runA \(\$30\).*never recorded.*Do not retry blindly/s);
-  assert.throws(() => reserveWithPending(pending, {}, () => "second"), /EEXIST/, "a second attempt cannot overwrite it");
+  assert.throws(() => reserveWithPending(pending, { reserved_usd: 30, at: "2026-12-13T12:00:00Z", run_dir: "/r/runA" }, () => { throw new Error("killed"); }, () => "rec"));
+  assert.match(checkPendingReservation(pending), /started at 2026-12-13T12:00:00Z for run directory \/r\/runA \(\$30\).*never recorded.*Do not retry/s);
   // The CLI refuses at the pending check, before the marker or the ledger.
   const t = treeCopy(); const scratch = tmp();
   fs.mkdirSync(path.join(t, "analysis/freshness-001"), { recursive: true });
@@ -248,4 +271,104 @@ test("[D4-8] end to end (Omnai's fixture): one judge row after midnight UTC is f
   assert.match(md.split("\n").slice(0, 8).join("\n"), /Run day .*judge rows were written on a day other than 2026-12-13/);
   assert.match(md, /Judges \(Deviation D4\(4\)\): 2026-12-13–2026-12-14, 1 row\(s\) off 2026-12-13/);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// ── D4 revision (2026-12-06), after the outside reviews of fcec471 ─────────────────────────────────────────
+test("[D4-9] Omnai / Manus: a ledger child that is killed, or exits 1, leaves the pending record; the next start makes no second request", async () => {
+  for (const result of [{ status: null, signal: "SIGKILL" }, { status: 1 }]) {
+    const t = treeCopy(); const scratch = tmp();
+    const preload = writePreload(scratch, { result, wait: false }); const keys = fakeKeys(scratch);
+    const first = await runCli(t, preload, ["--stage", "elicit", "--yes", "--env-file", keys, "--run-dir", path.join(scratch, "runA")]);
+    assert.equal(first.code, 1, first.stderr);
+    assert.doesNotMatch(first.stderr, /nothing spent/, "a non-zero exit is not read as a refusal");
+    assert.match(first.stderr, /answer is not known.*--reconcile/s);
+    const pf = path.join(t, "analysis/freshness-001/STUDY-RESERVATION.pending.json");
+    assert.ok(fs.existsSync(pf), `the pending record is kept (${JSON.stringify(result)})`);
+    const p = JSON.parse(fs.readFileSync(pf, "utf8"));
+    assert.equal(p.ledger_exit.status, result.status); assert.equal(p.ledger_exit.signal, result.signal ?? null);
+    assert.ok(!fs.existsSync(path.join(scratch, "runA/ledger.json")), "nothing recorded as reserved");
+    assert.ok(!fs.existsSync(path.join(t, "analysis/freshness-001/STUDY-RESERVATION.json")), "no study marker");
+    assert.ok(!fs.existsSync(path.join(t, "analysis/freshness-001/STUDY.lock")), "the study lock was released");
+    const second = await runCli(t, preload, ["--stage", "elicit", "--yes", "--env-file", keys, "--run-dir", path.join(scratch, "runA")]);
+    assert.equal(second.code, 1); assert.match(second.stderr, /outcome was never recorded.*--reconcile/s);
+    const reserves = fs.readFileSync(path.join(scratch, "events.log"), "utf8").split("\n").filter((l) => l.startsWith("reserve "));
+    assert.equal(reserves.length, 1, "exactly one ledger request across both starts");
+    fs.rmSync(t, { recursive: true, force: true }); fs.rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
+test("[D4-10] Manus: --reconcile decides a pending reservation by a fixed rule from a read of the ledger, and logs it", async () => {
+  const dir = tmp(); const runDir = path.join(dir, "runA");
+  const pendingFile = path.join(dir, "STUDY-RESERVATION.pending.json"), studyMarker = path.join(dir, "STUDY-RESERVATION.json"), logFile = path.join(dir, "RESERVATION-LOG.jsonl");
+  const at = "2026-12-13T12:00:00.000Z";
+  const put = () => fs.writeFileSync(pendingFile, JSON.stringify({ reserved_usd: 30, at, run_dir: runDir, pid: 1, ledger_exit: { status: null, signal: "SIGKILL" } }));
+  const name = (iso, usd) => `budget/spend/${iso.slice(0, 10)}/${iso.replace(/[:.]/g, "-")}__abc123__${Math.round(usd * 1e6)}.json`;
+  const at0 = (min) => () => new Date(Date.parse(at) + min * 60_000);
+  const run = (names, now, lister) => reconcilePending({ pendingFile, studyMarker, logFile, now, listLedger: lister || (async (days) => { assert.ok(days.includes("2026-12-13")); return names; }) });
+  assert.deepEqual(parseLedgerPath(name("2026-12-13T12:00:04.123Z", 30)), { pathname: name("2026-12-13T12:00:04.123Z", 30), at: "2026-12-13T12:00:04.123Z", usd: 30 });
+  // The ledger cannot be read: stop, keep the file.
+  put();
+  let r = await run(null, at0(10), async () => { throw new Error("network forbidden"); });
+  assert.equal(r.decision, "stop"); assert.match(r.message, /could not be read \(network forbidden\)/); assert.ok(fs.existsSync(pendingFile));
+  // No entry yet, but too soon: stop, keep the file.
+  r = await run([], at0(2));
+  assert.equal(r.decision, "stop"); assert.match(r.message, /only 120 s old/); assert.ok(fs.existsSync(pendingFile));
+  // Two entries of $30 in the window: stop, keep the file.
+  r = await run([name("2026-12-13T12:00:04.000Z", 30), name("2026-12-13T12:03:00.000Z", 30)], at0(10));
+  assert.equal(r.decision, "stop"); assert.equal(r.matches.length, 2); assert.ok(fs.existsSync(pendingFile));
+  // Entries of other amounts, or outside the window, do not count; none left and old enough: not reserved.
+  r = await run([name("2026-12-13T12:00:04.000Z", 10), name("2026-12-13T11:50:00.000Z", 30), name("2026-12-13T12:20:00.000Z", 30)], at0(10));
+  assert.equal(r.decision, "not-reserved"); assert.ok(!fs.existsSync(pendingFile)); assert.ok(!fs.existsSync(path.join(runDir, "ledger.json")));
+  // Exactly one: reserved, recorded in ledger.json and the marker with the entry's name.
+  put();
+  r = await run([name("2026-12-13T12:00:04.000Z", 30), name("2026-12-13T12:00:05.000Z", 0.12)], at0(10));
+  assert.equal(r.decision, "reserved"); assert.ok(!fs.existsSync(pendingFile));
+  const rec = JSON.parse(fs.readFileSync(path.join(runDir, "ledger.json"), "utf8"));
+  assert.equal(rec.reserved_usd, 30); assert.equal(rec.run_dir, runDir); assert.match(rec.ledger_entry, /12-00-04-000Z__abc123__30000000\.json$/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(studyMarker, "utf8")), rec);
+  // Recorded already (the process stopped between the marker and removing the pending file): just remove it.
+  put();
+  r = await run([], at0(10), async () => { throw new Error("must not read the ledger"); });
+  assert.equal(r.decision, "already-recorded"); assert.ok(!fs.existsSync(pendingFile));
+  // An unreadable pending record: stop, keep it.
+  fs.writeFileSync(pendingFile, "{");
+  r = await run([], at0(10));
+  assert.equal(r.decision, "stop"); assert.ok(fs.existsSync(pendingFile));
+  const decisions = fs.readFileSync(logFile, "utf8").trim().split("\n").map((l) => JSON.parse(l).decision);
+  assert.deepEqual(decisions, ["stop", "stop", "stop", "not-reserved", "reserved", "already-recorded", "stop"], "every decision is logged");
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("[D4-11] --reconcile runs without --yes, under the study lock, and keeps the pending record when the ledger cannot be read", async () => {
+  const t = treeCopy(); const scratch = tmp();
+  const pf = path.join(t, "analysis/freshness-001/STUDY-RESERVATION.pending.json");
+  fs.mkdirSync(path.dirname(pf), { recursive: true });
+  fs.writeFileSync(pf, JSON.stringify({ reserved_usd: 30, at: "2026-12-13T11:00:00.000Z", run_dir: path.join(scratch, "runA"), pid: 1 }));
+  const preload = writePreload(scratch, { wait: false });
+  const r = await runCli(t, preload, ["--reconcile", "--env-file", fakeKeys(scratch)]);
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /reconcile: STOP\. The shared ledger could not be read/);
+  assert.ok(fs.existsSync(pf), "the pending record is kept");
+  assert.ok(!fs.existsSync(path.join(t, "analysis/freshness-001/STUDY.lock")), "the study lock was released");
+  assert.equal(JSON.parse(fs.readFileSync(path.join(t, "analysis/freshness-001/RESERVATION-LOG.jsonl"), "utf8").trim()).decision, "stop");
+  // While a paid process holds the study lock, --reconcile is refused.
+  fs.writeFileSync(path.join(t, "analysis/freshness-001/STUDY.lock"), JSON.stringify({ pid: 4242, token: "t", at: "2026-12-13T11:00:00Z", what: "a paid run" }));
+  const busy = await runCli(t, preload, ["--reconcile", "--env-file", fakeKeys(scratch)]);
+  assert.equal(busy.code, 1); assert.match(busy.stderr, /STUDY\.lock is held by process 4242/);
+  assert.ok(!fs.readFileSync(path.join(scratch, "events.log"), "utf8").includes("reserve "), "--reconcile never asks the ledger to reserve");
+  fs.unlinkSync(path.join(t, "analysis/freshness-001/STUDY.lock"));
+  // End to end: the ledger holds exactly one $30 entry written just after the pending record → recorded; the same
+  // paid step then continues without a second ledger request (it stops at the first gate here: no provider call).
+  const runA = path.join(scratch, "runA");
+  fs.writeFileSync(pf, JSON.stringify({ reserved_usd: 30, at: "2026-12-13T11:50:00.000Z", run_dir: runA, pid: 1, ledger_exit: { status: null, signal: "SIGKILL" } }));
+  const holds = writePreload(scratch, { wait: false, ledger: ["budget/spend/2026-12-13/2026-12-13T11-50-03-120Z__q1w2e3__30000000.json", "budget/spend/2026-12-13/2026-12-13T11-51-00-000Z__r4t5y6__120000.json"] });
+  const ok = await runCli(t, holds, ["--reconcile", "--env-file", fakeKeys(scratch)]);
+  assert.equal(ok.code, 0, ok.stdout + ok.stderr);
+  assert.match(ok.stdout, /reconcile: RESERVED\. The ledger holds this reservation/);
+  assert.ok(!fs.existsSync(pf));
+  assert.match(JSON.parse(fs.readFileSync(path.join(runA, "ledger.json"), "utf8")).ledger_entry, /11-50-03-120Z__q1w2e3__30000000\.json$/);
+  const cont = await runCli(t, holds, ["--stage", "elicit", "--yes", "--env-file", fakeKeys(scratch), "--run-dir", runA]);
+  assert.match(cont.stderr, /preflight\.json is missing/, cont.stderr);
+  assert.ok(!fs.readFileSync(path.join(scratch, "events.log"), "utf8").includes("reserve "), "no second ledger request");
+  fs.rmSync(t, { recursive: true, force: true }); fs.rmSync(scratch, { recursive: true, force: true });
 });

@@ -597,8 +597,10 @@ nothing in D2 or D3's rules changes except as stated here. Every guard below onl
   judge does not change it and does not trigger D3's "30 days old" consequence. `similarity.json` records no date, so
   the report says its day is not recorded.
 - **Code check.** `docs/freshness-001/D4-HASHES.txt` supersedes `D3-HASHES.txt` for the check every paid mode makes: the
-  same files, plus `scripts/lib/freshness-001-d4.mjs` and `scripts/test-freshness-001-d4.mjs`. **Manifest sha256:
-  `0a68bdd092df045904f3469bc8e4ea300e0fa9d3704faa1a07fea3fd8f37c67f`.** D3's manifest stays as recorded above; since D4, the harness and the D3 test file differ from it.
+  same files, plus `scripts/lib/freshness-001-d4.mjs` and `scripts/test-freshness-001-d4.mjs`. **Manifest sha256
+  (D4 as revised, below): `3bbf130ee7efa98711c9413d4ae1c2bb1876f3f465ff68b29186d51d72838520`.** The manifest of D4 as
+  first reviewed (commit fcec471) was `0a68bdd092df045904f3469bc8e4ea300e0fa9d3704faa1a07fea3fd8f37c67f`; it no longer
+  matches the code. D3's manifest stays as recorded above; since D4, the harness and the D3 test file differ from it.
 - **Files.** `scripts/freshness-001.mjs` changes; `scripts/test-freshness-001-d3.mjs` changes only where it asserted the
   D3 manifest or matched the exact code-check call (D3-1, D3-2) and in one comment (D3-6);
   `scripts/lib/freshness-001-d4.mjs`, `scripts/test-freshness-001-d4.mjs` and `docs/freshness-001/D4-HASHES.txt` are new;
@@ -609,3 +611,36 @@ nothing in D2 or D3's rules changes except as stated here. Every guard below onl
 - **Not part of D4.** Cleo's note that `--second-run` checks no recorded deviation in code stays procedural, as D3
   says. Whether the shared ledger itself would accept two concurrent reservations was not tested (no keys, by design).
 - **Review.** D4 is Claude-built, so it needs a review from another family before the study day, like D3.
+- **Revision after review (2026-12-06, before any study model call).** Commit fcec471 was reviewed by Omnai (OpenAI)
+  (OMN-FP-1796585725720-7980bb0c, ACCEPT WITH CONDITIONS) and by Manus (OMN-FP-1796586512512-5dc9dc6a, ACCEPT WITH
+  CONDITIONS; OMN-FP-1796587187662-f907a321, the run-day checklist). Both reviews of the code found the same hole in (3),
+  and the curator's reviewer confirmed it at fcec471 and reproduced it: a ledger subprocess killed mid-call made the
+  harness print "nothing spent", delete the pending record, and allow a second ledger request on the next start.
+  Nothing in §2–§9, D2, D3 or (1), (2) and (4) above changes except as stated here.
+  - **(3) as revised.** `scripts/budget-preflight.mjs` exits 1 both when it refused before writing and when its write
+    threw (which may still have committed), and a killed subprocess has no exit status, so only exit 0 is now a known
+    outcome. Any other result keeps the pending record, adds the exit seen to it, and stops; nothing is read as
+    "nothing spent". A new $0 mode, `--reconcile`, resolves a pending record under the study lock by a fixed rule from
+    a read of the shared ledger (it never writes to it): exactly one ledger entry of the pending amount written from
+    60 s before to 15 min after the record → reserved (recorded in `ledger.json` and the study marker, with the entry's
+    name); none, and the record is at least 5 minutes old → not reserved (record removed); two or more, an unreadable
+    ledger or record, or a record under 5 minutes old → stop, record kept. Every decision is appended to
+    `analysis/freshness-001/RESERVATION-LOG.jsonl`. An ordinary refusal at the ceiling now also needs `--reconcile`;
+    that costs the operator a wait, never money.
+  - **(1) message.** A lock whose owner record cannot be read now says that no process id can be given and that the
+    curator must confirm no freshness-001 process is running before it is deleted; a readable one names the exact `ps`
+    check (Manus).
+  - **Run-day checklist.** Each line Manus quoted now says what the harness checks: the preflight's one-word call (no
+    exact-`OK` or truncation check: that is registered code, so the wording changes, not the rule); the probe also stops
+    on an incomplete judge comparison; a row dated after the study day passes the slot check and is reported; `--analyse`
+    stops on a damaged file; `--second-run` checks only the flag; `gates.json` catches mistakes, not tampering;
+    `I_ACCEPT_SPEND` must be unset or empty. The recovery steps stop first, and use `--reconcile` instead of hand edits.
+  - **Files and tests.** `scripts/freshness-001.mjs`, `scripts/lib/freshness-001-d4.mjs`,
+    `scripts/test-freshness-001-d4.mjs`, `docs/freshness-001/D4-HASHES.txt` and `docs/freshness-001/RUN-DAY.md` change;
+    no registered library, D2 or D3 module, `budget-preflight.mjs` or `api/` file changes. Tests: registered 25/25, D2
+    5/5, D3 12/12, D4 11/11. D4-9 kills the ledger subprocess (and, separately, makes it exit 1) and requires the pending
+    record to stay and the next start to make no second request; run against fcec471's harness, the same case printed
+    "nothing spent" twice and made two requests. D4-10 and D4-11 cover every `--reconcile` decision, the last end to end
+    with a stand-in for the ledger store. One read-only `--reconcile` against the real ledger (no keys but the two
+    storage tokens, $0) listed it and decided NOT-RESERVED for a test record, as expected.
+  - **Review.** This revision is Claude-built too: it needs an outside-family check before the study day.
