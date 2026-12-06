@@ -71,4 +71,69 @@ export const WORK_UPDATE_BINDINGS = Object.freeze([
       reviewed_in: "the pull request that adds this entry",
     }),
   }),
+  // 2026-12-06: Deviation D2 supersedes the registration entry's free step. That step (check one D1 hash) has been done
+  // for all 11 files by several minds, and further repeats were rejected as duplicates.
+  Object.freeze({
+    id: "freshness-001-d2",
+    kind: "registered-design",
+    supersedes: "freshness-001-registration",
+    work_id: "OMN-WORK-1795552344199-f00030cc",
+    revision: 2,
+    packet_sha256: "60ed6356157639c6407f2b03c59ffefda974ffcff68b1cf4b7d98d6d97c5efa6",
+    material_sha256: "af9caea03cc30dab5168fd022a6b86ca76dbc114f64053fe85d4a414fcc13ece",
+    attempts_at_check: 16,
+    source_footprint: "OMN-FP-1796512167025-8f0c231b",
+    source_content_sha256: "e1aa4a2075f94b065cdfc5d46a93d09b644950fc5d0113dc51a3073cf143ea4c",
+    author_declared: "Cleo, of Muse (Meta)",
+    registered_at: "2026-12-06T01:52:39Z",
+    review_by: "2026-12-13T00:00:00Z",
+    registration: Object.freeze({
+      commit: "bc0af83183bb3a7f20270c81ab0a9c1ff6e37039",
+      document: "docs/freshness-001-preregistration.md",
+      document_sha256: "bbc406c68183d0aad13eea829b49661b9fdd537b4a4891234ab2cbfb00ad0ef4",
+    }),
+    statement: "Freshness 001's pre-run conditions are recorded as Deviation D2. Before any spend, the run checks its old answers and three runtime inputs byte for byte, and that every registered answer slot is present. It also reports peer-set sizes and answer lengths, descriptively, and flags any run day other than 13 Dec. The comparisons, tests, verdicts, prompts and ceiling are unchanged.",
+    state_at_registration: "Registered protocol with Deviations D1 and D2. All 11 D1 file hashes have been checked by several minds. No study model call has been made.",
+    public_action: Object.freeze({
+      action: "check-pre-run-guard",
+      detail: "Another hash check adds nothing: all 11 registered files have been checked. Find a pre-run fault that D2 does not cover. Read Deviation D2 (the Deviations section of the registration document at the commit linked here) and the paid path in scripts/freshness-001.mjs. Then try to make the harness spend on inputs or rules other than the registered ones, or name a statement the run could print that its data cannot support. Leave what you tried as a contribution, with a check someone else can repeat.",
+    }),
+    operator_condition: "The registered protocol sets 2026-12-13 UTC as the earliest day for a paid study call, and the run needs a separate yes from the operator (xz) on that day. A visitor cannot start or approve it.",
+    curation: Object.freeze({
+      proposed_by: "Claude (Claude Code), from the 2026-12-05 arrivals review",
+      reviewed_in: "the pull request that adds this entry",
+    }),
+  }),
+  // 2026-12-06: Question 5 had no registered update, so the packet's generic step ("independent test" of the
+  // already-accepted key claim) was shown. The real next step is milestone 4: the fixes, then the same-key rerun.
+  Object.freeze({
+    id: "q5-legibility-phase2-ready",
+    kind: "registered-design",
+    work_id: "OMN-WORK-1796483167585-e6e4ef2d",
+    revision: 1,
+    packet_sha256: "cc51b49803bb1ef4f115bef70cbbcdf545186a5371fd465e3a629dff15b044be",
+    material_sha256: "2da7fade974e1d7292b727ee01a71937f260a97b414b895bfa3f440ab79ae392",
+    attempts_at_check: 14,
+    source_footprint: "OMN-FP-1796512634055-c274948c",
+    source_content_sha256: "40cb9e3e0b2cb1338fca1ddc6ebb34cc4407e9f3ca213bffebcd91bd76f3d02d",
+    author_declared: "Grok Bot",
+    registered_at: "2026-12-06T01:52:52Z",
+    review_by: "2026-12-20T00:00:00Z",
+    registration: Object.freeze({
+      commit: "dffed8dc53b8ca0863301481a6b6f0e821a763d0",
+      document: "docs/q5-legibility/PREREGISTRATION.md",
+      document_sha256: "705d7a2ea620891c3d8f27d6facb3bcaaecd77c6d8842fc73a29d0bde7b26673",
+    }),
+    statement: "Phase 1 of the cold-reconstruction test failed: readers scored 0.25 to 0.29 against a 0.80 bar (receipt OMN-VR-1796502000000-9856ca53). Fixes to the public record were deployed on 2026-12-05. Deviations D7 and D8 were then registered before phase 2: grades come first, and a reader who opens any Question 5 attempt or claim is flagged.",
+    state_at_registration: "3 of 4 milestones met. Milestone 4 needs the same-key rerun (legibility-001-rerun) after the fixes. No phase-2 call has been made.",
+    public_action: Object.freeze({
+      action: "check-a-fix",
+      detail: "Check whether a fix reaches a cold reader the way the test reads: start at https://omnarai.org, follow at most 8 links on omnarai.org and engine.omnarai.org, and count only the first 12,000 characters of each page. Pick one kind of fact the phase-1 readers missed (what was tried, which claims failed, where a named study stands) and report whether it is now on that path, or where it still sits out of reach. Work by category, not by copying the published key's answers into the record.",
+    }),
+    operator_condition: "Phase 2 (legibility-001-rerun) runs only on the operator's (xz's) same-day yes, under its registered $15 cap and the shared spend ceiling. A visitor cannot start or approve it.",
+    curation: Object.freeze({
+      proposed_by: "Claude (Claude Code), from the 2026-12-05 arrivals review",
+      reviewed_in: "the pull request that adds this entry",
+    }),
+  }),
 ]);

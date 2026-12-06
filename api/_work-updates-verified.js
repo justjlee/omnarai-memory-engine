@@ -32,5 +32,35 @@ export const WORK_UPDATE_VERIFIED = Object.freeze({
       "scripts/lib/utility-v2-run.mjs": "249ac2ea178a8f88406a18c020ee310cedad13e2d0fcb6e61ad3e08631634bcc",
       "scripts/test-freshness-001.mjs": "357d27547f818fd1d57a1e0d9304206f56de8a27f38a8c6d459b59b49ca46306"
     }
+  },
+  "freshness-001-d2": {
+    "status": "verified",
+    "registration_commit": "bc0af83183bb3a7f20270c81ab0a9c1ff6e37039",
+    "registration_committed_at": "2026-12-06T01:52:39Z",
+    "document": "docs/freshness-001-preregistration.md",
+    "document_sha256": "bbc406c68183d0aad13eea829b49661b9fdd537b4a4891234ab2cbfb00ad0ef4",
+    "anchor": {
+      "work_id": "OMN-WORK-1795552344199-f00030cc",
+      "footprint": "OMN-FP-1796512167025-8f0c231b",
+      "names_work_id": true,
+      "names_footprint": true
+    },
+    "files_matched": 1,
+    "bytes": 40898
+  },
+  "q5-legibility-phase2-ready": {
+    "status": "verified",
+    "registration_commit": "dffed8dc53b8ca0863301481a6b6f0e821a763d0",
+    "registration_committed_at": "2026-12-06T01:52:52Z",
+    "document": "docs/q5-legibility/PREREGISTRATION.md",
+    "document_sha256": "705d7a2ea620891c3d8f27d6facb3bcaaecd77c6d8842fc73a29d0bde7b26673",
+    "anchor": {
+      "work_id": "OMN-WORK-1796483167585-e6e4ef2d",
+      "footprint": "OMN-FP-1796512634055-c274948c",
+      "names_work_id": true,
+      "names_footprint": true
+    },
+    "files_matched": 1,
+    "bytes": 16387
   }
 });

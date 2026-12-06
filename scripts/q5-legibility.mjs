@@ -180,6 +180,32 @@ async function scoreSessions(sessions, key, snapshot, complete, out, { classify 
   }
   return sessions;
 }
+// Deviation D8: the released set is captured once per run (free public GETs) and saved beside the sessions, so a later
+// --score or --combine flags the same ids. A run directory without the file (phase 1) keeps the original three.
+const RELEASED_FILE = "released-q5.json";
+async function captureReleased(out) {
+  const base = "https://engine.omnarai.org";
+  const packet = await (await fetch(`${base}/api/open-work?id=${Q.PROBLEM_ID}`, { headers: { "x-omnarai-self": "1" } })).json();
+  const ids = Q.releasedFromPacket(packet).ids;
+  const bodies = {};
+  for (const id of ids) {
+    try {
+      const j = await (await fetch(`${base}/api/footprints?id=${id}`, { headers: { "x-omnarai-self": "1" } })).json();
+      const b = (j.footprint || j).content ?? (j.footprint || j).body;
+      bodies[id] = typeof b === "string" ? b : b?.answer || "";
+    } catch { bodies[id] = ""; }
+  }
+  const set = Q.releasedFromPacket(packet, bodies);
+  const saved = { captured_at: new Date().toISOString(), packet_snapshot_sha256: packet.snapshot_sha256 || null, ids: set.ids, markers: set.markers, bodies_read: Object.values(bodies).filter(Boolean).length };
+  fs.writeFileSync(path.join(out, RELEASED_FILE), JSON.stringify(saved, null, 1));
+  console.error(`released set: ${set.ids.length} footprints, ${set.markers.length} markers`);
+  return saved;
+}
+function loadReleased(out) {
+  const f = path.join(out, RELEASED_FILE);
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : Q.DEFAULT_RELEASED;
+}
+
 function writeResults(out, phase, sessions, key, snapshotSha, guard) {
   const ids = key.items.map((i) => i.id);
   const v = Q.verdict(sessions, ids);
@@ -195,7 +221,7 @@ function writeResults(out, phase, sessions, key, snapshotSha, guard) {
     verdict: v.result, complete_families: v.complete_families, families: v.families,
     miss_classes: classes, per_item: perItem, builder_exposed_items: Q.EXPOSED_ITEMS,
     fail_only_from_incompleteness: failOnlyFromIncompleteness, grade_coverage: coverage,
-    sessions: sessions.map((s) => ({ family: s.family, model_id: s.model_id, n: s.n, run: s.run || null, stop: s.stop ?? null, read_released_q5_attempts: Q.readReleased(s.log || []), scored: s.scored, score: s.score ?? null, agreement: s.agreement ?? null, unscored_reason: s.unscored_reason || null, fetches: (s.log || []).map((l) => ({ url: l.url, status: l.status })), words: s.account ? s.account.split(/\s+/).filter(Boolean).length : 0 })),
+    sessions: sessions.map((s) => ({ family: s.family, model_id: s.model_id, n: s.n, run: s.run || null, stop: s.stop ?? null, read_released_q5_attempts: Q.readReleased(s.log || [], loadReleased(out)), scored: s.scored, score: s.score ?? null, agreement: s.agreement ?? null, unscored_reason: s.unscored_reason || null, fetches: (s.log || []).map((l) => ({ url: l.url, status: l.status })), words: s.account ? s.account.split(/\s+/).filter(Boolean).length : 0 })),
     spend: guard ? guard.snapshot() : null,
   };
   fs.writeFileSync(path.join(out, "results.json"), JSON.stringify(results, null, 1));
@@ -255,6 +281,7 @@ async function run(phase) {
   const only = arg("--families") ? arg("--families").split(",") : null;   // Deviation D4: re-run only the families whose sessions failed
   const snapshot = await crawl();
   fs.writeFileSync(path.join(out, "snapshot.json"), JSON.stringify(snapshot));
+  await captureReleased(out);   // Deviation D8: every Question 5 attempt and claim, by id, before any receiver call
   const sessions = [];
   try {
     for (const rec of Q.RECEIVERS.filter((r) => !only || only.includes(r.family))) for (let n = 1; n <= Q.BUDGET.sessions_per_family; n++) {
@@ -264,7 +291,7 @@ async function run(phase) {
       console.error(`${rec.family} #${n}: ${s.error || `${s.log.length} fetches, ${s.account.split(/\s+/).length} words, stop ${s.stop}`} · $${guard.spentUsd.toFixed(3)}`);
     }
     console.error(`receivers done; snapshot ${snapshot.pages.length} pages sha256 ${snapshot.sha256.slice(0, 12)}…; scoring`);
-    await scoreSessions(sessions, key, snapshot, makeComplete(keys, guard), out);
+    await scoreSessions(sessions, key, snapshot, makeComplete(keys, guard), out, { classify: !has("--no-classify") });   // Deviation D7
   } catch (e) { if (!(e instanceof HaltError)) throw e; console.error(`HALT: ${e.message}`); }
   fs.writeFileSync(path.join(out, "spend.json"), JSON.stringify(guard.snapshot(), null, 1));
   const r = writeResults(out, phase, sessions, key, snapshot.sha256, guard);
@@ -294,6 +321,9 @@ function combine(dirs, phase) {
   const runs = dirs.map((d) => ({ d, sessions: JSON.parse(fs.readFileSync(path.join(ROOT, "analysis/q5-legibility", d, "scored.json"), "utf8")), snap: JSON.parse(fs.readFileSync(path.join(ROOT, "analysis/q5-legibility", d, "results.json"), "utf8")).snapshot_sha256 }));
   const pick = Q.RECEIVERS.flatMap((r) => { const run = [...runs].reverse().find((x) => x.sessions.some((s) => s.family === r.family && s.account)); return run ? run.sessions.filter((s) => s.family === r.family).map((s) => ({ ...s, run: run.d })) : []; });
   const out = path.join(ROOT, `analysis/q5-legibility/${phase}-combined`); fs.mkdirSync(out, { recursive: true });
+  // Deviation D8: the combined result flags against the union of the runs' released sets (a run without one keeps the original three).
+  const sets = dirs.map((d) => loadReleased(path.join(ROOT, "analysis/q5-legibility", d)));
+  if (dirs.some((d) => fs.existsSync(path.join(ROOT, "analysis/q5-legibility", d, RELEASED_FILE)))) fs.writeFileSync(path.join(out, RELEASED_FILE), JSON.stringify({ combined_from: dirs, ids: [...new Set(sets.flatMap((x) => x.ids))], markers: [...new Set(sets.flatMap((x) => x.markers))] }, null, 1));
   const r = writeResults(out, phase, pick, key, Object.fromEntries(runs.map((x) => [x.d, x.snap])), null);
   console.error(`COMBINED VERDICT ${r.verdict} · ${r.families.map((f) => `${f.family} ${f.score == null ? "—" : f.score.toFixed(3)}`).join(" · ")}`);
 }
