@@ -36,9 +36,13 @@ const SRC = fs.readFileSync(path.join(ROOT, "scripts/freshness-001.mjs"), "utf8"
 const before = (a, b) => { const ia = SRC.indexOf(a), ib = SRC.indexOf(b); assert.ok(ia > 0 && ib > 0 && ia < ib, `${a} comes before ${b}`); };
 const cli = (t, args, env = {}) => spawnSync(process.execPath, [path.join(t, "scripts/freshness-001.mjs"), ...args], { encoding: "utf8", cwd: t, env: { ...process.env, I_ACCEPT_SPEND: "", ...env } });
 
-test("[D3-1] the registered checkout matches D3-HASHES.txt, and the manifest lists every code file", () => {
+// Files Deviation D4 changed after D3-HASHES.txt was recorded (the CLI checks D4-HASHES.txt since then).
+const D4_CHANGED = ["scripts/freshness-001.mjs", "scripts/test-freshness-001-d3.mjs"];
+test("[D3-1] the checkout matches D3-HASHES.txt except the files Deviation D4 changed, and the manifest lists every code file", () => {
+  // Since Deviation D4 (2026-12-06) the CLI checks docs/freshness-001/D4-HASHES.txt instead (test-freshness-001-d4.mjs,
+  // D4-1). D3's manifest stays as recorded in the D3 text; only the harness and this test file differ from it.
   const r = checkCodeFiles(ROOT);
-  assert.deepEqual(r.bad, []);
+  assert.deepEqual(r.bad.map((b) => b.file).sort(), D4_CHANGED);
   const listed = parseManifest(fs.readFileSync(path.join(ROOT, D3_MANIFEST), "utf8"));
   for (const f of D3_CODE_FILES) assert.ok(listed[f], `${f} is pinned`);
 });
@@ -48,15 +52,15 @@ test("[D3-2] Manus / Claude: an edited STUDY_DAY passes the D2 data pins but fai
   const coreF = path.join(t, "scripts/lib/freshness-001-core.mjs");
   fs.writeFileSync(coreF, fs.readFileSync(coreF, "utf8").replace('export const STUDY_DAY = "2026-12-13";', 'export const STUDY_DAY = "2026-12-14";'));
   const r = checkCodeFiles(t);
-  assert.deepEqual(r.bad.map((b) => b.file), ["scripts/lib/freshness-001-core.mjs"]);
+  assert.deepEqual(r.bad.map((b) => b.file).filter((f) => !D4_CHANGED.includes(f)), ["scripts/lib/freshness-001-core.mjs"]);
   const run = cli(t, ["--preflight", "--yes", "--env-file", lockedKeys(t)]);
   assert.equal(run.status, 1, run.stderr);
   assert.match(run.stderr, /code does not match its registered sha256 \(Deviation D3\): scripts\/lib\/freshness-001-core\.mjs/);
-  before("checkPinnedInputs(ROOT)", "checkCodeFiles(ROOT)"); before("checkCodeFiles(ROOT)", "fs.readFileSync(envFile");
+  before("checkPinnedInputs(ROOT)", "checkCodeFiles(ROOT,"); before("checkCodeFiles(ROOT,", "fs.readFileSync(envFile");
   // Claude's C2: raising the ceiling in a copy is caught the same way.
   const t2 = treeCopy();
   fs.appendFileSync(path.join(t2, "scripts/lib/utility-v2-core.mjs"), "\n// edit\n");
-  assert.deepEqual(checkCodeFiles(t2).bad.map((b) => b.file), ["scripts/lib/utility-v2-core.mjs"]);
+  assert.deepEqual(checkCodeFiles(t2).bad.map((b) => b.file).filter((f) => !D4_CHANGED.includes(f)), ["scripts/lib/utility-v2-core.mjs"]);
   fs.rmSync(t, { recursive: true, force: true }); fs.rmSync(t2, { recursive: true, force: true });
 });
 
@@ -99,6 +103,7 @@ test("[D3-5] Cleo fault 1 (second half) / Claude: one reservation per study; a s
 });
 
 test("[D3-6] Duet finding 1: one process per run directory (a second live process is refused; a stale lock is replaced)", () => {
+  // D3's own lock function. Since Deviation D4 the CLI uses acquireLockD4, which never replaces a lock (test D4-3).
   const dir = tmp();
   const release = acquireLock(dir, { pid: 111, isAlive: () => true });
   assert.throws(() => acquireLock(dir, { pid: 222, isAlive: (p) => p === 111 }), /Another process \(pid 111/);

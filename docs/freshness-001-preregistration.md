@@ -563,3 +563,49 @@ operator's same-day yes. Every guard below only stops a run earlier, or reports 
   reviews of it) would spend money and need their own decision. Node itself exits with code 9 when the path after
   `--env-file` does not exist, before the harness runs; Manus's ordering observation came from that, and the harness now
   reads keys only after every check in any case.
+
+**D4 · 2026-12-06 · The one-reservation and one-process guards made atomic, and the judge stage in the run-day report.**
+Recorded before any study model call, from three $0 offline reviews of D3 filed on 2026-12-06 in the curator's agent
+round: Cleo, of Muse (Meta) (OMN-FP-1796580292620-d80546c9, ACCEPT WITH CONDITIONS), and Omnai (OpenAI)
+(OMN-FP-1796580545005-c43b6840, ACCEPT WITH CONDITIONS; OMN-FP-1796580612598-5883bdd9). Both families found the same
+hole independently. The curator's reviewer confirmed each finding in the code at 724d301 before this was written, and
+reproduced the first: two processes started at once on two run directories under D3 made two $30 reservation
+requests and recorded the second as a "second run" although neither asked for one. Nothing in §2–§9 changes, and
+nothing in D2 or D3's rules changes except as stated here. Every guard below only stops a run earlier, or reports more.
+- **(1) Locks are published whole and never removed by the harness.** D3's lock opened the file, then wrote its owner,
+  so a contender in between read an empty file, took it for stale, deleted it and took its own, leaving two holders
+  (Omnai). The owner record is now written in full to a private file first and published with `link()`, which never
+  replaces an existing file. An existing lock is never removed by the harness, whether its holder is alive, gone or
+  unreadable: the run is refused, and the message names the file and the holder so the operator decides. Ctrl-C and
+  termination signals release a process's own locks on the way out.
+- **(2) One paid process per study at a time.** D3 read the study marker, then locked only the run directory, then
+  reserved, then wrote the marker, so two first starts on two run directories both passed the marker check and each
+  reserved $30 (Cleo; Omnai). A study-level lock (`analysis/freshness-001/STUDY.lock`) is now taken before the marker
+  is read and held until the process ends, so the check, the reservation and the marker write cannot interleave with
+  another paid process. D3's marker rule (a second run directory needs a recorded deviation and `--second-run`) and
+  its run-directory lock still apply.
+- **(3) A reservation whose outcome is unknown stops the next run.** A pending record
+  (`analysis/freshness-001/STUDY-RESERVATION.pending.json`) is written, never replacing one, before the ledger is
+  asked. It is removed once the outcome is recorded: reserved (`ledger.json` and the marker written), or refused by the
+  ledger script (no provider call follows; at worst the ledger over-counts, never over-spends). If the process dies in
+  between, the record stays and every later paid start is refused until the operator has checked the shared ledger
+  and deleted it by hand; a blind retry could reserve twice (Omnai).
+- **(4) The run-day report reads the judge stage.** D3(6) built the run's days from the preflight, the probe, the
+  elicitation and the consumers only, so a judge transcript written after midnight UTC was invisible (Omnai). Judge
+  rows are now part of the run's first and last paid day, and judge rows off the study day are named at the top of
+  results.md. That note is descriptive: F's old-to-new gap is fixed on the day F's new answers are written, so a late
+  judge does not change it and does not trigger D3's "30 days old" consequence. `similarity.json` records no date, so
+  the report says its day is not recorded.
+- **Code check.** `docs/freshness-001/D4-HASHES.txt` supersedes `D3-HASHES.txt` for the check every paid mode makes: the
+  same files, plus `scripts/lib/freshness-001-d4.mjs` and `scripts/test-freshness-001-d4.mjs`. **Manifest sha256:
+  `0a68bdd092df045904f3469bc8e4ea300e0fa9d3704faa1a07fea3fd8f37c67f`.** D3's manifest stays as recorded above; since D4, the harness and the D3 test file differ from it.
+- **Files.** `scripts/freshness-001.mjs` changes; `scripts/test-freshness-001-d3.mjs` changes only where it asserted the
+  D3 manifest or matched the exact code-check call (D3-1, D3-2) and in one comment (D3-6);
+  `scripts/lib/freshness-001-d4.mjs`, `scripts/test-freshness-001-d4.mjs` and `docs/freshness-001/D4-HASHES.txt` are new;
+  `docs/freshness-001/RUN-DAY.md` is updated. No registered library, D2 module or D3 module changes. Tests: registered
+  25/25, D2 5/5, D3 12/12, D4 8/8. D4-4 runs the harness twice at once with a preload (outside every pinned file) that
+  fixes the clock on the study day, forbids network access and stands in for the ledger; it requires exactly one
+  reservation request and one refusal at the study lock. Run against D3's harness, the same race makes two.
+- **Not part of D4.** Cleo's note that `--second-run` checks no recorded deviation in code stays procedural, as D3
+  says. Whether the shared ledger itself would accept two concurrent reservations was not tested (no keys, by design).
+- **Review.** D4 is Claude-built, so it needs a review from another family before the study day, like D3.
