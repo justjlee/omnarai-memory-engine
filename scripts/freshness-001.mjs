@@ -19,6 +19,11 @@
 // first (input bounded by bytes); no call starts that could take the study past $30, and a call billed above its own
 // reservation halts the run (exit 3, HALTED, permanent for the run directory). The
 // first paid step reserves $30 on the engine's shared 30-day ledger (scripts/budget-preflight.mjs), once.
+// Deviation D3 (2026-12-06): before keys are read, every paid mode checks the data pins (D2), every code file against
+// docs/freshness-001/D3-HASHES.txt, the study day, and that I_ACCEPT_SPEND is unset. One reservation per study
+// (analysis/freshness-001/STUDY-RESERVATION.json; a second run directory needs a recorded deviation and --second-run),
+// one process per run directory, gate files checked against gates.json, transcripts checked slot by slot.
+// Run-day checklist: docs/freshness-001/RUN-DAY.md.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -27,6 +32,9 @@ import { envValue } from "./lib/env-value.mjs";
 import { B_PEERS, CEILING_USD, N_QUESTIONS, COMPARISONS, CONSUMERS, HaltError, peersForA, peersForB, peersOld, freezeOldAnswers, checkFrozen, sha256, costUsd, STUDY_DAY } from "./lib/freshness-001-core.mjs";
 import { createRunner, loadQuestions, analyseRun, readJsonl, judgesFile } from "./lib/freshness-001-run.mjs";
 import { checkPinnedInputs, checkOldKeys, d2Descriptives, runDayCheck, d2Markdown } from "./lib/freshness-001-d2.mjs";
+import { checkCodeFiles, studyDayGate, reservationEnv, checkStudyMarker, acquireLock, recordGate, checkGate, auditRun, auditSlots, elicitationKeys, runDaysD3, describeExposure, servedIds, d3Markdown } from "./lib/freshness-001-d3.mjs";
+import { analyse } from "./lib/freshness-001-core.mjs";
+import { assembleInstances } from "./lib/freshness-001-run.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -93,23 +101,31 @@ function plan() {
   console.log(`  calls ≈ ${pairs * 2 * 4 + 2 * N_QUESTIONS * B_PEERS.length + pairs * 4 * 3} (+ retries): consumers ${pairs * 2 * 4}, elicitation ${2 * N_QUESTIONS * B_PEERS.length}, judges ${pairs * 4 * 3}`);
 }
 
+// Deviation D3(3): one reservation per study, recorded at study level, not per run directory.
+const STUDY_MARKER = path.join(ROOT, "analysis/freshness-001/STUDY-RESERVATION.json");
 function reserveLedgerOnce(keys) {
   const f = path.join(RUN_DIR, "ledger.json");
   if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, "utf8"));
   // The ledger is private storage since DL-0043 (2026-11-23): both tokens are needed.
   if (!keys.BLOB_READ_WRITE_TOKEN || !keys.PRIVATE_BLOB_READ_WRITE_TOKEN) { console.error("--env-file needs BLOB_READ_WRITE_TOKEN and PRIVATE_BLOB_READ_WRITE_TOKEN to reserve on the shared ledger, so nothing is spent."); process.exit(1); }
-  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", `freshness-001 study (ceiling $${CEILING_USD})`], { stdio: "inherit", env: { ...process.env, BLOB_READ_WRITE_TOKEN: keys.BLOB_READ_WRITE_TOKEN, PRIVATE_BLOB_READ_WRITE_TOKEN: keys.PRIVATE_BLOB_READ_WRITE_TOKEN }, cwd: ROOT });
+  // D3(3): an explicit environment (never I_ACCEPT_SPEND) and no override flag, so exit 0 can only mean "recorded".
+  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", `freshness-001 study (ceiling $${CEILING_USD})`], { stdio: "inherit", env: reservationEnv(process.env, keys), cwd: ROOT });
   if (r.status !== 0) { console.error("shared ledger refused the reservation: nothing spent."); process.exit(1); }
-  const rec = { reserved_usd: CEILING_USD, at: new Date().toISOString(), label: "freshness-001 study" };
+  const rec = { reserved_usd: CEILING_USD, at: new Date().toISOString(), label: "freshness-001 study", run_dir: RUN_DIR };
   fs.mkdirSync(RUN_DIR, { recursive: true });
   fs.writeFileSync(f, JSON.stringify(rec, null, 1) + "\n");
+  fs.mkdirSync(path.dirname(STUDY_MARKER), { recursive: true });
+  const prior = fs.existsSync(STUDY_MARKER) ? JSON.parse(fs.readFileSync(STUDY_MARKER, "utf8")) : null;
+  fs.writeFileSync(STUDY_MARKER, JSON.stringify(prior ? { ...prior, second_runs: [...(prior.second_runs || []), rec] } : rec, null, 1) + "\n");
   return rec;
 }
+const gate = (name) => { const err = checkGate(RUN_DIR, name); if (err) { console.error(err); process.exit(1); } };
 
-function resultsMarkdown(res, spend) {
+function resultsMarkdown(res, spend, top = []) {
   const L = [];
   const f3 = (x) => (x == null ? "n/a" : x.toFixed(3));
   L.push("# Freshness 001: results", "", `Generated ${new Date().toISOString()} by \`node scripts/freshness-001.mjs --analyse\`. Rules: docs/freshness-001-preregistration.md §3–§4.`, "");
+  L.push(...top); // Deviation D3(6): the run-day and slot notices come first, above any statement they qualify.
   if (!res.complete) L.push(`**Incomplete run: no confirmatory verdict** (registration §4). ${res.completeness.halted ? "The spend ceiling halted the run. " : ""}Missing: ${res.completeness.missing.join("; ") || "none"}. Every estimate below is descriptive.`, "");
   if (res.statements) for (const t of ["flagship", "small"]) { L.push(`## What this run shows: ${t} tier (registered statements)`, ""); for (const x of res.statements[t]) L.push(`- ${x}`); L.push(""); }
   L.push(`F's estimand: ${res.f_wording}.${res.identity ? ` Peer ids on the day: ${res.identity.all_same ? "all resolve as on 13 Nov" : res.identity.consequence}` : ""}`, "");
@@ -129,23 +145,60 @@ function resultsMarkdown(res, spend) {
 if (has("--freeze")) { freeze(); process.exit(0); }
 if (has("--plan")) { plan(); process.exit(0); }
 if (has("--analyse")) {
-  const res = analyseRun(RUN_DIR);
+  let res = analyseRun(RUN_DIR);
+  // Deviation D3(5): every transcript slot exactly once. A duplicate or missing slot makes the run incomplete, so it gets
+  // no confirmatory verdict (registration §4), however many rows the files hold.
+  const QA = loadQuestions(ROOT);
+  const audit = auditRun({ runDir: RUN_DIR, QS: { F: QA.B, G: QA.A }, readJsonl });
+  if (audit.length && res.complete) {
+    const pf = path.join(RUN_DIR, "preflight.json");
+    const identity = fs.existsSync(pf) ? JSON.parse(fs.readFileSync(pf, "utf8")).identity ?? null : null;
+    const completeness = { ...res.completeness, complete: false, missing: [...res.completeness.missing, `transcript slots (Deviation D3(5)): ${audit.length} problem(s)`] };
+    res = { ...analyse(assembleInstances(RUN_DIR), { identity, complete: false }), completeness, instances_total: res.instances_total };
+  }
   const simF = path.join(RUN_DIR, "similarity.json");
   if (fs.existsSync(simF)) res.similarity = JSON.parse(fs.readFileSync(simF, "utf8")).summary;
   const spendF = path.join(RUN_DIR, "spend.json");
   const spend = fs.existsSync(spendF) ? JSON.parse(fs.readFileSync(spendF, "utf8")) : null;
   // Deviation D2(2)/(3): descriptive peer sets and lengths, and the run day's real gap. No verdict uses them.
-  const consumerRows = ["consumers-F.jsonl", "consumers-G.jsonl"].map((n) => path.join(RUN_DIR, n)).filter((f) => fs.existsSync(f)).flatMap((f) => readJsonl(f));
+  const rd = (n) => (fs.existsSync(path.join(RUN_DIR, n)) ? readJsonl(path.join(RUN_DIR, n)) : []);
+  const rj = (n) => (fs.existsSync(path.join(RUN_DIR, n)) ? JSON.parse(fs.readFileSync(path.join(RUN_DIR, n), "utf8")) : null);
+  const consumerRows = [...rd("consumers-F.jsonl"), ...rd("consumers-G.jsonl")];
   const day = runDayCheck(consumerRows);
   const d2 = fs.existsSync(OLD_FILE) ? d2Descriptives({ runDir: RUN_DIR, old: JSON.parse(fs.readFileSync(OLD_FILE, "utf8")), questionsA: loadQuestions(ROOT).A, readJsonl }) : null;
-  fs.writeFileSync(path.join(RUN_DIR, "results.json"), JSON.stringify({ generated: new Date().toISOString(), ...res, spend, d2_descriptives: d2, run_day: day }, null, 1) + "\n");
-  fs.writeFileSync(path.join(RUN_DIR, "results.md"), resultsMarkdown(res, spend) + (d2Markdown(d2, day).length ? "\n" + d2Markdown(d2, day).join("\n") : ""));
-  if (day?.off_day) console.log(day.consequence);
+  // Deviation D3(6): run days across every paid stage, exposure as requested (not as planned), served ids. Descriptive.
+  const days = runDaysD3({ preflight: rj("preflight.json"), probe: rj("probe.json"), elicF: rd("elicitation-F-new.jsonl"), elicG: rd("elicitation-G-current.jsonl"), consumers: consumerRows });
+  const exposure = consumerRows.length ? { F: describeExposure(rd("consumers-F.jsonl"), ["old", "new"]), G: describeExposure(rd("consumers-G.jsonl"), ["stored", "current"]) } : null;
+  const judgeRows = COMPARISONS.flatMap((c) => rd(judgesFile(c.id)));
+  const served = consumerRows.length ? servedIds({ consumers: consumerRows, judges: judgeRows }) : null;
+  const v2 = (n) => readJsonl(path.join(V2_RUN, n));
+  const served13Nov = served && fs.existsSync(V2_RUN) ? servedIds({ consumers: [...v2("consumers-A.jsonl"), ...v2("consumers-B.jsonl")], judges: [...v2("judges-A.jsonl"), ...v2("judges-B.jsonl")] }) : null;
+  const d3 = d3Markdown({ days, exposure, served, served13Nov, audit });
+  fs.writeFileSync(path.join(RUN_DIR, "results.json"), JSON.stringify({ generated: new Date().toISOString(), ...res, spend, d2_descriptives: d2, run_day: day, d3: { audit, run_days: days, exposure, served_ids: served, served_ids_13_nov: served13Nov } }, null, 1) + "\n");
+  const d2md = d2Markdown(d2, day).filter((l, i, a) => !(day?.off_day && i < 4)); // D3(6) moves D2(3)'s run-day notice to the top
+  fs.writeFileSync(path.join(RUN_DIR, "results.md"), resultsMarkdown(res, spend, d3.top) + (d2md.length ? "\n" + d2md.join("\n") : "") + (d3.bottom.length ? "\n" + d3.bottom.join("\n") : ""));
+  if (audit.length) console.log(`TRANSCRIPT SLOTS: ${audit.length} problem(s), no confirmatory verdict. First: ${audit.slice(0, 3).join("; ")}`);
+  if (days?.off_day) console.log(days.consequence);
+  else if (day?.off_day) console.log(day.consequence);
   for (const c of res.cells) console.log(`${c.cell.padEnd(30)} first ${c.firstQs} / second ${c.secondQs} / tied ${c.tiedQs}  score ${c.score?.toFixed(3)} (≤ ${c.score_upper_95?.toFixed(3)})  holm=${c.p_holm.toFixed(4)}  → ${c.verdict}`);
   console.log(res.complete ? res.statements.flagship.join("\n") : `INCOMPLETE: ${res.completeness.missing.join("; ")}`);
   process.exit(0);
 }
 if (!has("--yes")) { console.error(`Paid modes need --yes (consent to spend; the study ceiling is $${CEILING_USD}).`); process.exit(2); }
+// Deviation D2(1): every pinned input must match, byte for byte, before anything is read or reserved.
+const pinBad = checkPinnedInputs(ROOT);
+if (pinBad.length) { for (const b of pinBad) console.error(`input does not match its registered sha256 (Deviation D2): ${b.file} expected ${b.expected.slice(0, 12)}… got ${b.got ? b.got.slice(0, 12) + "…" : "missing"}`); console.error("Stopped before any spend. Restore the registered files; do not regenerate them."); process.exit(1); }
+// Deviation D3(1): every code file the paid path loads must match D3-HASHES.txt, before keys are read.
+{
+  const code = checkCodeFiles(ROOT);
+  if (code.bad.length) { for (const b of code.bad) console.error(`code does not match its registered sha256 (Deviation D3): ${b.file} expected ${String(b.expected).slice(0, 12)}… got ${b.got ? b.got.slice(0, 12) + "…" : "missing"}`); console.error("Stopped before any spend. Check out the registered commit; do not edit the harness on the study day."); process.exit(1); }
+  const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" });
+  log(`code matches D3-HASHES.txt (manifest sha256 ${code.manifest_sha256}); commit ${head.status === 0 ? head.stdout.trim() : "unknown (not a git checkout)"}`);
+}
+// Deviation D3(2): the study day is checked here, before keys are read or anything is reserved (it was only inside callModel).
+{ const dayErr = studyDayGate(new Date()); if (dayErr) { console.error(dayErr); process.exit(1); } }
+// Deviation D3(3): the shell's spend override must not reach the ledger reservation.
+if (process.env.I_ACCEPT_SPEND) { console.error("I_ACCEPT_SPEND is set in this shell. Freshness 001 never runs under a spend override: unset it and start again (Deviation D3(3))."); process.exit(1); }
 const envFile = val("--env-file");
 if (!envFile) { console.error("Paid modes need --env-file <path> (provider keys)."); process.exit(2); }
 const KEYS = {};
@@ -153,27 +206,33 @@ for (const line of fs.readFileSync(envFile, "utf8").split("\n")) {
   const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
   if (m && ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "XAI_API_KEY", "DEEPSEEK_API_KEY", "BLOB_READ_WRITE_TOKEN", "PRIVATE_BLOB_READ_WRITE_TOKEN"].includes(m[1])) KEYS[m[1]] = envValue(m[2]);
 }
-// Deviation D2(1): every pinned input must match, byte for byte, before anything is read or reserved.
-const pinBad = checkPinnedInputs(ROOT);
-if (pinBad.length) { for (const b of pinBad) console.error(`input does not match its registered sha256 (Deviation D2): ${b.file} expected ${b.expected.slice(0, 12)}… got ${b.got ? b.got.slice(0, 12) + "…" : "missing"}`); console.error("Stopped before any spend. Restore the registered files; do not regenerate them."); process.exit(1); }
 const Q = loadQuestions(ROOT);
 const qText = Object.fromEntries([...Q.A, ...Q.B].map((q) => [q.id, q.question]));
 const OLD = loadOld(Q);
+// Deviation D3(3): one reservation per study, one process per run directory.
+{ const markErr = checkStudyMarker(STUDY_MARKER, RUN_DIR, { secondRun: has("--second-run") }); if (markErr) { console.error(markErr); process.exit(1); } }
+let releaseLock;
+try { releaseLock = acquireLock(RUN_DIR); } catch (e) { console.error(e.message); process.exit(1); }
+process.on("exit", () => releaseLock());
 const runner = createRunner({ runDir: RUN_DIR, keys: KEYS, log });
-const need = (file, test, msg) => { const f = path.join(RUN_DIR, file); if (!fs.existsSync(f) || !test(JSON.parse(fs.readFileSync(f, "utf8")))) { console.error(msg); process.exit(1); } };
 const QS = { F: Q.B, G: Q.A };
+// Deviation D3(5): a transcript feeds the next paid stage only if it holds every registered slot exactly once.
+const requireSlots = (problems, what) => { if (problems.length) { console.error(`${what} does not hold exactly the registered slots (Deviation D3(5)): ${problems.length} problem(s), first: ${problems.slice(0, 5).join("; ")}`); console.error("Stopped before any spend in this stage."); process.exit(1); } };
 try {
   reserveLedgerOnce(KEYS);
   if (has("--preflight")) {
+    const late = new Date().toISOString() >= `${STUDY_DAY}T22:30:00Z` && new Date().toISOString().slice(0, 10) === STUDY_DAY;
+    if (late) console.warn(`WARNING: it is after 22:30 UTC on ${STUDY_DAY}. Utility v2 took about 30 minutes from elicitation to judging; a run that crosses midnight UTC is flagged as off-day (Deviation D3(6)).`);
     const r = await runner.preflight(OLD.resolved_then);
+    recordGate(RUN_DIR, "preflight.json");
     for (const x of r.rows.sort((a, b) => a.role.localeCompare(b.role))) console.log(`${x.pass && x.listed ? "ok  " : "FAIL"} ${x.role.padEnd(34)} ${x.model_id.padEnd(22)} listed=${x.listed} resolved=${x.resolved} ${x.error ? "error=" + x.error : ""}`);
     console.log(`identity: ${r.identity.all_same ? "every peer resolves as on 13 Nov" : "CHANGED: " + r.identity.consequence}`);
     console.log(`preflight ${r.all_pass ? "PASSED" : "FAILED"}; spent $${r.spend.spent_usd.toFixed(4)}`);
     process.exit(r.all_pass ? 0 : 1);
   }
-  need("preflight.json", (p) => p.all_pass, "Run --preflight first (it must pass).");
-  if (has("--probe")) { const p = await runner.probe(Q.probe, OLD.probe[Q.probe.id]); console.log(JSON.stringify(p, null, 1)); process.exit(p.decision === "GO" ? 0 : 1); }
-  need("probe.json", (p) => p.decision === "GO", "The cost probe must have run and said GO.");
+  gate("preflight.json");
+  if (has("--probe")) { const p = await runner.probe(Q.probe, OLD.probe[Q.probe.id]); recordGate(RUN_DIR, "probe.json"); console.log(JSON.stringify(p, null, 1)); process.exit(p.decision === "GO" ? 0 : 1); }
+  gate("probe.json");
   const stage = val("--stage");
   const elicFile = (s) => runner.F(s === "F" ? "elicitation-F-new.jsonl" : "elicitation-G-current.jsonl");
   if (stage === "elicit") {
@@ -181,6 +240,7 @@ try {
     ["F", "G"].forEach((S, i) => console.log(`${S} elicitation ${out[i].length}/${N_QUESTIONS * B_PEERS.length}; absent ${out[i].filter((r) => r.absent).length}; truncated ${out[i].filter((r) => r.truncated).length}`));
     console.log(`spent $${runner.guard.spentUsd.toFixed(4)}`);
   } else if (stage === "consumers") {
+    requireSlots(auditRun({ runDir: RUN_DIR, QS, readJsonl, stages: ["elicit"] }), "The elicitation transcripts");
     const em = {};
     for (const S of ["F", "G"]) {
       const rows = readJsonl(elicFile(S));
@@ -195,6 +255,7 @@ try {
     ["F", "G"].forEach((S, i) => console.log(`${S}: ${out[i].length}/${N_QUESTIONS * CONSUMERS.length} instances, failed ${out[i].filter((r) => r.status !== "ok").length}`));
     console.log(`spent $${runner.guard.spentUsd.toFixed(4)}`);
   } else if (stage === "judges") {
+    requireSlots(auditRun({ runDir: RUN_DIR, QS, readJsonl, stages: ["consumers"] }), "The consumer transcripts");
     const inst = {};
     for (const S of ["F", "G"]) {
       inst[S] = readJsonl(runner.F(`consumers-${S}.jsonl`));
@@ -204,6 +265,7 @@ try {
     COMPARISONS.forEach((c, i) => console.log(`${c.id}: judged ${out[i].length}; failed ${out[i].filter((r) => r.status !== "ok").length}`));
     console.log(`spent $${runner.guard.spentUsd.toFixed(4)}`);
   } else if (stage === "similarity") {
+    requireSlots(auditSlots("elicitation-F-new.jsonl", readJsonl(elicFile("F")), elicitationKeys(QS.F), { requireAttempts: (r) => Array.isArray(r.attempts) && r.attempts.length > 0 }), "F's elicitation transcript");
     const em = runner.elicitedMap(readJsonl(elicFile("F")));
     const pairs = [];
     for (const [qid, byModel] of Object.entries(OLD.answers)) for (const [m, a] of Object.entries(byModel)) if (em[qid]?.[m]?.text) pairs.push({ qid, model_id: m, old: a.text, new: em[qid][m].text });
