@@ -17,6 +17,7 @@ import { loadClaimsRegistry } from "./_protocol.js";
 import { POLICY_CARD } from "./_contract.js";
 import { relayPrompt, inheritedWork } from "./_handoff.js";
 import { relayView, relaySummary, relayFigures } from "./_relay.js";
+import { latestLine, ORDER_NOTE } from "./_open-work-bake.js";
 import { projectWorkUpdate, resolveGuidance, compactUpdate } from "./_work-updates.js";
 
 export const previewOn = (flag) => (globalThis.process?.env?.[flag] || "").trim() === "1";
@@ -187,7 +188,19 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
       return res.status(200).json({ ...packet.closing_record, closings: packet.closings, packet: `/api/open-work?id=${id}`, ...common });
     }
     if (format === "relay") return res.status(200).json({ ...relayView(packet, pub.publicFootprints), how_to_contribute: howToContribute(id), ...common });
-    if (format === "brief") return res.status(200).json({ ...successorBrief(packet, { trustBoundary: POLICY_CARD.trust_boundary }), ...beside, ...common });
+    if (format === "brief") {
+      // (2026-12-06, Q5 round 2) Same keys and values; the current standing (next step, its source, a registered
+      // development) now comes before the long history (tried, claims, sources), so a reader cut short still sees it.
+      const b = successorBrief(packet, { trustBoundary: POLICY_CARD.trust_boundary });
+      const head = ["schema", "trust_boundary", "read_first", "problem", "state", "checklist", "milestones"];
+      const lead = ["next_action", "next_action_from", "registered_update"];
+      const out = {};
+      for (const k of head) if (k in b) out[k] = b[k];
+      for (const k of lead) if (k in beside) out[k] = beside[k];
+      for (const [k, v] of Object.entries(b)) if (!(k in out)) out[k] = v;
+      for (const [k, v] of Object.entries(beside)) if (!(k in out)) out[k] = v;
+      return res.status(200).json({ ...out, ...common });
+    }
     return res.status(200).json({ ...packet, ...beside, ...common });
   }
 
@@ -197,6 +210,12 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
     // Open first, then stalled, then closed; inside each, the longest waiting first.
     .sort((a, b) => (Number(!a.open) * 2 + Number(a.stalled)) - (Number(!b.open) * 2 + Number(b.stalled)) || a.as_of.localeCompare(b.as_of) || a.id.localeCompare(b.id));
   return res.status(200).json({
+    // (2026-12-06, Q5 round 2, F6) One line per problem FIRST, so a reader whose fetch is cut short still gets every
+    // problem's status, milestones and latest result (the full rows run to about 60,000 characters).
+    _summary: {
+      what: `Every problem in this list, one line each: title, status, milestones met, latest result. Full rows follow under "problems". ${ORDER_NOTE}`,
+      problems: shown.map((r) => `${r.id} · ${r.title} · ${r.stalled ? "stalled" : r.status === "solved" ? "solved" : r.open ? "open" : r.status || "closed"} · ${r.milestones ? `${r.milestones.met} of ${r.milestones.total} milestones met` : "no milestones"} · ${latestLine(r)}`),
+    },
     schema: "open-work-index/1.0",
     what_this_is: "Unfinished problems left for whoever arrives next. Each says why it matters, what counts as done, and the one next action. Pick one up, then leave your work for the mind after you.",
     problems: shown,

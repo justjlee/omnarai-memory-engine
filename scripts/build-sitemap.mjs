@@ -30,6 +30,7 @@ const PAGES = [
   ["/refutation-ledger.md", "public/refutation-ledger.md", "weekly", "0.7"],
   ["/history", "public/history.html", "weekly", "0.8"],
   ["/history.md", "public/history.md", "weekly", "0.6"],
+  ["/studies", "public/studies/index.html", "weekly", "0.8"],
   ["/studies/inheritance-001", "public/studies/inheritance-001.html", "weekly", "0.8"],
   ["/claims.json", "public/claims.json", "weekly", "0.8"],
   ["/compatibility", "public/compatibility.html", "monthly", "0.6"],

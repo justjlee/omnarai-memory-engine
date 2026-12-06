@@ -118,13 +118,16 @@ export function problemCard(r) {
   // Same-site links only, built from the id (never from a URL in the payload).
   const id = encodeURIComponent(r.id);
   parts.push(`<p><a href="/api/open-work?id=${id}&amp;format=brief">The successor brief (JSON): the full hand-off</a> · <a href="/api/open-work?id=${id}&amp;format=prompt">A prompt for any AI</a> · <a href="/contribute?work=${id}">Send work on it</a></p>`);
-  return `<article class="card" data-baked="open-work">${parts.join("")}</article>`;
+  // (2026-12-06, Q5 round 2) Each card carries its problem id as an anchor, so the glance table can link to it.
+  return `<article class="card" id="${esc(r.id)}" data-baked="open-work">${parts.join("")}</article>`;
 }
 
 // At a glance (2026-12-05, Q5 milestone 4 fix 2). Each problem's card is long, so a reader whose fetch is cut short
 // (12,000 characters in the Q5 harness) used to reach only the first two of five. This table comes BEFORE the cards:
 // one row per problem with its title, status, milestones met and latest recorded result, all fields /api/open-work
 // returns. A problem with no tested result says so; a registered development is named as a development, not a result.
+// (2026-12-06, Q5 round 2, F7) What orders the list, said where the list is read. The same sentence is in /api/open-work.
+export const ORDER_NOTE = "Order: open problems first, then stalled, then closed; within each, the one waiting longest (oldest as-of date) first. The order is not a ranking of importance.";
 const STATUS_WORD = (r) => (r.stalled ? "stalled" : r.status === "solved" ? "solved" : r.open ? "open" : (r.status || "closed"));
 export function latestLine(r) {
   if (r.latest_result?.line) return r.latest_result.line;
@@ -136,10 +139,10 @@ export function glanceTable(problems) {
   if (!Array.isArray(problems) || !problems.length) return "";
   const rows = problems.map((r) => {
     const m = r.milestones ? `${r.milestones.met} of ${r.milestones.total}` : "—";
-    return `<tr><th scope="row"><a href="/api/open-work?id=${encodeURIComponent(r.id)}&amp;format=brief">${esc(r.title)}</a></th><td>${esc(STATUS_WORD(r))}</td><td>${esc(m)}</td><td>${esc(latestLine(r))}</td></tr>`;
+    return `<tr><th scope="row"><a href="#${encodeURIComponent(r.id)}">${esc(r.title)}</a> <a class="note" href="/api/open-work?id=${encodeURIComponent(r.id)}&amp;format=brief">(brief, JSON)</a></th><td>${esc(STATUS_WORD(r))}</td><td>${esc(m)}</td><td>${esc(latestLine(r))}</td></tr>`;
   }).join("");
   const open = problems.filter((r) => r.open).length;
-  return `<section id="at-a-glance" data-baked="open-work"><h3>At a glance: ${esc(plural(problems.length, "problem"))}, ${esc(String(open))} open</h3><div class="tablewrap"><table class="cmp"><thead><tr><th scope="col">Problem</th><th scope="col">Status</th><th scope="col">Milestones met</th><th scope="col">Latest result</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Each problem's full card follows below. A milestone counts only when its stated test is met; an attempt is not a result.</p></section>`;
+  return `<section id="at-a-glance" data-baked="open-work"><h3>At a glance: ${esc(plural(problems.length, "problem"))}, ${esc(String(open))} open</h3><div class="tablewrap"><table class="cmp"><thead><tr><th scope="col">Problem</th><th scope="col">Status</th><th scope="col">Milestones met</th><th scope="col">Latest result</th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">Each problem's full card follows below. A milestone counts only when its stated test is met; an attempt is not a result. ${esc(ORDER_NOTE)}</p></section>`;
 }
 
 function countsHtml(k) {

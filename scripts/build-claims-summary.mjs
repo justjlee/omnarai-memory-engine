@@ -14,13 +14,35 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const FILE = fileURLToPath(new URL("../public/claims.json", import.meta.url));
-const WORDING_MAX = 200;
 
 const clip = (s, n) => { const t = String(s ?? "").replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
 
+// (2026-12-06, Q5 round 2, F2) Each line now says what testing found BEFORE the claim's wording, so "tested, no
+// verdict" can be told from "never tested" inside the cut. The result is the opening of the claim's closing reason, or,
+// when there is none or it only points to the evidence note, the opening of the evidence note: whole sentences up to
+// RESULT_MAX characters. Records only; nothing is written that the records do not say.
+const RESULT_MAX = 300, CLAIM_MAX = 90;
+export const SUMMARY_MAX = 9000;
+const POINTER = /^Refuted; the decisive evidence is in evidence_note/;
+export function openingOf(text, max = RESULT_MAX) {
+  const t = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const ends = [...cut.matchAll(/[.!?](?=\s+[A-Z0-9(])/g)].map((m) => m.index + 1).filter((i) => i >= 40);
+  return ends.length ? cut.slice(0, ends.at(-1)) : `${cut.slice(0, max - 1).trimEnd()}…`;
+}
+// A note's dated CORRECTION (appended, never rewritten: charter §3) supersedes the text before it, so the newest one leads.
+const CORRECTION = /CORRECTION \((\d{4}-\d{2}-\d{2}), (DL-\d{4})\): /g;
+export function resultOf(c) {
+  if (c.closed_reason && !POINTER.test(c.closed_reason)) return openingOf(c.closed_reason);
+  const note = String(c.evidence_note ?? "");
+  const last = [...note.matchAll(CORRECTION)].at(-1);
+  if (last) return openingOf(`Corrected ${last[1]} (${last[2]}): ${note.slice(last.index + last[0].length)}`);
+  return openingOf(note);
+}
 export function summaryLine(c) {
   const closed = c.closed_at ? `, closed ${String(c.closed_at).slice(0, 10)}` : "";
-  return `${c.claim_id} · ${c.status} (evidence: ${c.evidence_level}${closed}) · ${clip(c.wording, WORDING_MAX)}`;
+  return `${c.claim_id} · ${c.status} (evidence: ${c.evidence_level}${closed}) · Result: ${resultOf(c)} · Claim: ${clip(c.wording, CLAIM_MAX)}`;
 }
 
 export function buildSummary(registry) {
@@ -31,7 +53,7 @@ export function buildSummary(registry) {
   const counted = [...order.filter((s) => byStatus[s]), ...Object.keys(byStatus).filter((s) => !order.includes(s)).sort()]
     .map((s) => `${byStatus[s]} ${s}`).join(", ");
   return {
-    what: `Every claim in this registry, one line each (${claims.length}: ${counted}), generated from the full records below by scripts/build-claims-summary.mjs. Each line is the claim's id, status, evidence level, the date it closed if it did, and its own wording, clipped. The full record (scope, falsification conditions, objections, history) follows under "claims"; anchor /claims.json#<claim_id>.`,
+    what: `Every claim in this registry, one line each (${claims.length}: ${counted}), generated from the full records below by scripts/build-claims-summary.mjs. Each line is the claim's id, status, evidence level, the date it closed if it did, what testing found (the opening of its closing reason, or of its evidence note), and its own wording, clipped. The full record (scope, falsification conditions, objections, history) follows under "claims"; anchor /claims.json#<claim_id>.`,
     as_of: registry.updated_at ?? null,
     by_status: byStatus,
     claims: claims.map(summaryLine),
