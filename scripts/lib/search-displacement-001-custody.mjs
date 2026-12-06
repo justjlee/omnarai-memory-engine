@@ -11,7 +11,14 @@
 // acquireLockD4 → acquireLock, releaseOnExit, checkPendingReservation, describeExit, ledgerExitKnown,
 // reserveWithPending, parseLedgerPath, reconcilePending. Same rules; messages name this study; no Freshness imports
 // (that branch is not merged). What is new here is the hold journal (D4 had no in-flight accounting to fix).
+//
+// Revision 2 (2026-12-06), the same correction as Freshness D4 revision 2 (PR #163, commit cc76b89), after Grok Bot
+// (OMN-FP-1796588721914-67033865) and Dot (OMN-FP-1796588699010-81ed74c1, OMN-FP-1796588707193-5b661a98,
+// OMN-FP-1796588717454-8a9519d9) found the ported --reconcile rule unsound: a ledger entry has no label, so each attempt
+// reserves $10 plus its own random 1-999 micro-dollars and --reconcile matches that exact amount; "not reserved" needs
+// 30 minutes and no ledger-writing process; "already recorded" checks the attempt; the ledger subprocess has a limit.
 import { randomBytes } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -79,7 +86,7 @@ export function reserveWithPending(pendingFile, intent, ask, record) {
   if (!ledgerExitKnown(r)) {
     const ledger_exit = { status: r?.status ?? null, signal: r?.signal ?? null, error: r?.error ? String(r.error.message || r.error) : null, seen_at: new Date().toISOString() };
     fs.writeFileSync(pendingFile, JSON.stringify({ ...intent, ledger_exit }, null, 1) + "\n");
-    return { ok: false, message: `The shared ledger's answer is not known (${describeExit(ledger_exit)}): it may have refused before writing, or its write may have failed after committing. ${pendingFile} is kept, so no later paid start can reserve again until it is resolved. Nothing has been sent to any model. Next: wait 5 minutes, then run \`${CMD} --reconcile\`.` };
+    return { ok: false, message: `The shared ledger's answer is not known (${describeExit(ledger_exit)}): it may have refused before writing, or its write may have failed after committing. ${pendingFile} is kept, so no later paid start can reserve again until it is resolved. Nothing has been sent to any model. Next: run \`${CMD} --reconcile\`.` };
   }
   const rec = record();
   fs.unlinkSync(pendingFile);
@@ -88,47 +95,77 @@ export function reserveWithPending(pendingFile, intent, ask, record) {
 
 /** The shared ledger names each entry budget/spend/<day>/<ISO stamp, : and . as ->__<rand>__<micro-dollars>.json. */
 export function parseLedgerPath(pathname) {
-  const m = String(pathname || "").match(/budget\/spend\/(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z__[^_]+__(\d+)\.json$/);
+  const m = String(pathname || "").match(/budget\/spend\/(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z__[^_]*__(\d+)\.json$/);
   if (!m) return null;
-  return { pathname, at: `${m[2]}T${m[3]}:${m[4]}:${m[5]}.${m[6]}Z`, usd: Number(m[7]) / 1e6 };
+  return { pathname, at: `${m[2]}T${m[3]}:${m[4]}:${m[5]}.${m[6]}Z`, micros: Number(m[7]), usd: Number(m[7]) / 1e6 };
 }
-export const RECONCILE_MIN_AGE_MS = 5 * 60 * 1000;
-export const RECONCILE_WINDOW_MS = 15 * 60 * 1000;
+const sameMicros = (a, b) => Number.isFinite(Number(a)) && Math.round(Number(a) * 1e6) === Math.round(Number(b) * 1e6);
 
-/** D4's fixed rule, unchanged: reads the ledger through listLedger(days) (must throw if unreadable), never writes it.
- *  already-recorded | reserved (exactly one entry of the amount, -60 s..+15 min) | stop (2+ entries, unreadable,
- *  or none yet and under 5 min old) | not-reserved (none, older). Every decision is appended to logFile. */
-export async function reconcilePending({ pendingFile, ledgerFile, logFile, listLedger, now = () => new Date() }) {
-  const done = (decision, message, extra = {}) => {
-    fs.mkdirSync(path.dirname(logFile), { recursive: true });
-    fs.appendFileSync(logFile, JSON.stringify({ at: now().toISOString(), decision, message, ...extra }) + "\n");
-    return { decision, message, ...extra };
-  };
+/** Revision 2: this attempt's own ledger amount, base plus 1-999 micro-dollars, never one an earlier attempt used. */
+export function newLedgerAmount(baseUsd, usedAmounts = []) {
+  const used = new Set(usedAmounts.map((u) => Math.round(Number(u) * 1e6) % 1000));
+  for (let i = 0; i < 1000; i++) {
+    const nonce = 1 + (randomBytes(2).readUInt16BE(0) % 999);
+    if (!used.has(nonce)) return { nonce, ledger_usd: Number((baseUsd + nonce / 1e6).toFixed(6)) };
+  }
+  throw new Error("no unused reservation amount is left; the curator must look at the reservation log");
+}
+export function usedLedgerAmounts(logFile) {
+  if (!fs.existsSync(logFile)) return [];
+  const out = [];
+  for (const l of fs.readFileSync(logFile, "utf8").split("\n")) { try { const o = JSON.parse(l); if (o.ledger_usd) out.push(o.ledger_usd); } catch {} }
+  return out;
+}
+/** Is any ledger-writing process (budget-preflight.mjs) running on this machine? true | false | null (unknown). */
+export function ledgerWriterRunning() {
+  const r = spawnSync("ps", ["-ax", "-o", "pid=,command="], { encoding: "utf8" });
+  if (r.status !== 0 || typeof r.stdout !== "string") return null;
+  return r.stdout.split("\n").some((l) => l.includes("budget-preflight.mjs"));
+}
+export const RECONCILE_MIN_AGE_MS = 30 * 60 * 1000;
+
+/** Freshness D4 revision 2's fixed rule, for this study (no study marker: ledger.json is the one record). Reads the
+ *  ledger through listLedger(days) (must throw if unreadable), never writes it. Decisions: already-recorded (ledger.json
+ *  names this attempt) | reserved (exactly one entry of this attempt's exact amount, stamped from 5 min before it on) |
+ *  stop (unreadable, two entries, another ledger.json, under 30 min, or a ledger writer still running) | not-reserved.
+ *  Every decision is appended to logFile with the attempt's amount, so it is never reused. */
+export async function reconcilePending({ pendingFile, ledgerFile, logFile, listLedger, now = () => new Date(), writerRunning = ledgerWriterRunning }) {
   if (!fs.existsSync(pendingFile)) return { decision: "none", message: "No pending reservation: nothing to reconcile." };
   let p; try { p = JSON.parse(fs.readFileSync(pendingFile, "utf8")); } catch { p = null; }
+  const done = (decision, message, extra = {}) => {
+    fs.mkdirSync(path.dirname(logFile), { recursive: true });
+    fs.appendFileSync(logFile, JSON.stringify({ at: now().toISOString(), decision, ledger_usd: p?.ledger_usd ?? null, attempt_at: p?.at ?? null, message, ...extra }) + "\n");
+    return { decision, message, ...extra };
+  };
   const at = Date.parse(p?.at);
   if (!p || !Number.isFinite(at) || !(p.reserved_usd > 0)) return done("stop", `${pendingFile} cannot be read as a pending reservation. It is kept. The curator must check the ledger by hand before anything else runs.`);
+  if (!(p.ledger_usd > 0)) return done("stop", `${pendingFile} names no ledger amount (an older script wrote it), so its entry cannot be identified. It is kept. The curator decides.`);
   if (fs.existsSync(ledgerFile)) {
     let rec = null; try { rec = JSON.parse(fs.readFileSync(ledgerFile, "utf8")); } catch {}
-    if (rec && rec.reserved_usd === p.reserved_usd && Date.parse(rec.at) >= at) { fs.unlinkSync(pendingFile); return done("already-recorded", `Already recorded in ${ledgerFile}. Pending file removed.`); }
+    if (!(rec && sameMicros(rec.ledger_usd, p.ledger_usd))) return done("stop", `${ledgerFile} exists but does not record this attempt ($${p.ledger_usd}). ${pendingFile} is kept. The curator decides.`);
+    fs.unlinkSync(pendingFile);
+    return done("already-recorded", `Already recorded in ${ledgerFile}. Pending file removed. Start the run again: it will not reserve a second time.`);
   }
-  const days = [...new Set([new Date(at - 60_000).toISOString().slice(0, 10), new Date(at + RECONCILE_WINDOW_MS).toISOString().slice(0, 10)])];
+  const days = [];
+  for (let t = Date.parse(new Date(at - 5 * 60_000).toISOString().slice(0, 10)); t <= now().getTime(); t += 86_400_000) days.push(new Date(t).toISOString().slice(0, 10));
   let names;
   try { names = await listLedger(days); } catch (e) { return done("stop", `The shared ledger could not be read (${e?.message || e}). ${pendingFile} is kept. Try again later; do not start a paid step.`); }
-  const matches = names.map(parseLedgerPath).filter(Boolean)
-    .filter((x) => Math.round(x.usd * 1e6) === Math.round(p.reserved_usd * 1e6))
-    .filter((x) => { const t = Date.parse(x.at); return t >= at - 60_000 && t <= at + RECONCILE_WINDOW_MS; });
-  if (matches.length > 1) return done("stop", `${matches.length} ledger entries of $${p.reserved_usd} in the window (${matches.map((m) => m.pathname).join(", ")}). ${pendingFile} is kept. The curator decides which is this study's.`, { matches: matches.map((m) => m.pathname) });
+  const matches = [...new Map(names.map(parseLedgerPath).filter(Boolean)
+    .filter((x) => sameMicros(x.usd, p.ledger_usd) && Date.parse(x.at) >= at - 5 * 60_000)
+    .map((x) => [x.pathname, x])).values()];
+  if (matches.length > 1) return done("stop", `${matches.length} ledger entries carry this attempt's amount ($${p.ledger_usd}): ${matches.map((m) => m.pathname).join(", ")}. ${pendingFile} is kept. The curator decides.`, { matches: matches.map((m) => m.pathname) });
   if (matches.length === 1) {
     fs.mkdirSync(path.dirname(ledgerFile), { recursive: true });
-    fs.writeFileSync(ledgerFile, JSON.stringify({ reserved_usd: p.reserved_usd, at: matches[0].at, label: NAME, ledger_entry: matches[0].pathname, reconciled_at: now().toISOString() }, null, 1) + "\n");
+    fs.writeFileSync(ledgerFile, JSON.stringify({ reserved_usd: p.reserved_usd, ledger_usd: p.ledger_usd, at: matches[0].at, label: NAME, ledger_entry: matches[0].pathname, reconciled_at: now().toISOString() }, null, 1) + "\n");
     fs.unlinkSync(pendingFile);
-    return done("reserved", `The ledger holds this reservation (${matches[0].pathname}). Recorded in ${ledgerFile}; pending file removed. Start the run again.`, { ledger_entry: matches[0].pathname });
+    return done("reserved", `The ledger holds this attempt's reservation (${matches[0].pathname}). Recorded in ${ledgerFile}; pending file removed. Start the run again: it will not reserve a second time.`, { ledger_entry: matches[0].pathname });
   }
   const age = now().getTime() - at;
-  if (age < RECONCILE_MIN_AGE_MS) return done("stop", `No ledger entry yet, but the pending record is only ${Math.round(age / 1000)} s old. ${pendingFile} is kept. Run --reconcile again after ${new Date(at + RECONCILE_MIN_AGE_MS).toISOString()}.`);
+  if (age < RECONCILE_MIN_AGE_MS) return done("stop", `No ledger entry carries this attempt's amount ($${p.ledger_usd}) yet, but the attempt is only ${Math.round(age / 60_000)} min old. ${pendingFile} is kept. Run --reconcile again after ${new Date(at + RECONCILE_MIN_AGE_MS).toISOString()}.`);
+  const running = writerRunning();
+  if (running !== false) return done("stop", `No ledger entry carries this attempt's amount, but ${running ? "a ledger-writing process (budget-preflight.mjs) is still running on this machine" : "this machine's process list could not be read"}, so a late write cannot be ruled out. ${pendingFile} is kept.`);
   fs.unlinkSync(pendingFile);
-  return done("not-reserved", `The ledger holds no $${p.reserved_usd} entry in the window: nothing was reserved. Pending file removed.`);
+  return done("not-reserved", `No ledger entry carries this attempt's amount ($${p.ledger_usd}), the attempt is ${Math.round(age / 60_000)} min old, and no ledger-writing process is running: nothing was reserved. Pending file removed. A new attempt will use a different amount.`);
 }
 
 /** The ledger subprocess gets only what it needs: no I_ACCEPT_SPEND, no --i-accept-spend, so exit 0 means "recorded". */

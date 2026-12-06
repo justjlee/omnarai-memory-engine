@@ -155,21 +155,37 @@ test("FAULT 3: a counted truncated judge vote is recorded per judge, per row and
 });
 
 // ── the ported D4 rules (new module; no "before") ─────────────────────────────────────────────────────────────
-test("custody: reconcile follows D4's fixed rule", async () => {
+test("custody: reconcile follows Freshness D4 revision 2's fixed rule (Grok Bot C1-C3; Dot)", async () => {
   const C = await import(pathToFileURL(path.join(ROOT, "scripts/lib/search-displacement-001-custody.mjs")).href);
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "sd001r-"));
   const pend = path.join(d, "p.json"), led = path.join(d, "ledger.json"), log = path.join(d, "log.jsonl");
-  const at = "2026-12-13T12:00:00.000Z", now = () => new Date("2026-12-13T12:10:00Z");
-  const name = (iso, usd) => `budget/spend/${iso.slice(0, 10)}/${iso.replace(/[:.]/g, "-")}__abc123__${Math.round(usd * 1e6)}.json`;
-  const put = () => fs.writeFileSync(pend, JSON.stringify({ reserved_usd: 10, at }));
-  put(); assert.equal((await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now, listLedger: async () => [name("2026-12-13T12:00:01.000Z", 10)] })).decision, "reserved");
-  assert.ok(fs.existsSync(led) && !fs.existsSync(pend));
+  const at = "2026-12-13T12:00:00.000Z", OWN = 10.000137, min = (m) => () => new Date(Date.parse(at) + m * 60_000);
+  const name = (iso, usd, rand = "abc123") => `budget/spend/${iso.slice(0, 10)}/${iso.replace(/[:.]/g, "-")}__${rand}__${Math.round(usd * 1e6)}.json`;
+  const put = (x = {}) => fs.writeFileSync(pend, JSON.stringify({ reserved_usd: 10, ledger_usd: OWN, at, ...x }));
+  const rc = (names, now, o = {}) => C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now, writerRunning: o.writer || (() => false), listLedger: o.lister || (async () => names) });
+  for (let i = 0; i < 100; i++) { const { nonce, ledger_usd } = C.newLedgerAmount(10, [10.000005]); assert.ok(nonce >= 1 && nonce <= 999 && nonce !== 5); assert.equal(Math.round(ledger_usd * 1e6), 10000000 + nonce); }
+  // This attempt's own entry, even written late: reserved.
+  put(); assert.equal((await rc([name("2026-12-13T12:20:00.000Z", OWN)], min(40))).decision, "reserved");
+  assert.ok(fs.existsSync(led) && !fs.existsSync(pend)); assert.equal(JSON.parse(fs.readFileSync(led, "utf8")).ledger_usd, OWN);
   fs.unlinkSync(led);
-  put(); assert.equal((await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now, listLedger: async () => [name("2026-12-13T12:00:01.000Z", 10), name("2026-12-13T12:02:00.000Z", 10)] })).decision, "stop");
-  assert.equal((await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now, listLedger: async () => { throw new Error("down"); } })).decision, "stop");
-  assert.equal((await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: () => new Date("2026-12-13T12:02:00Z"), listLedger: async () => [] })).decision, "stop", "under 5 minutes: wait");
-  assert.equal((await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now, listLedger: async () => [name("2026-12-13T12:00:01.000Z", 30)] })).decision, "not-reserved", "another amount is not ours");
-  assert.ok(!fs.existsSync(pend));
+  // C1: an entry of exactly $10 (another script's), or another attempt's amount, is not ours.
+  put(); assert.equal((await rc([name("2026-12-13T12:00:01.000Z", 10), name("2026-12-13T12:00:02.000Z", 10.000138)], min(10))).decision, "stop");
+  // Two entries with our amount: stop. Unreadable ledger: stop.
+  assert.equal((await rc([name("2026-12-13T12:00:01.000Z", OWN), name("2026-12-13T12:02:00.000Z", OWN, "zz9")], min(40))).decision, "stop");
+  assert.equal((await rc(null, min(40), { lister: async () => { throw new Error("down"); } })).decision, "stop");
+  // C2: none visible: under 30 minutes, or a ledger writer still running, or unknown: stop. Then: not reserved.
+  assert.equal((await rc([], min(29))).decision, "stop");
+  assert.equal((await rc([], min(31), { writer: () => true })).decision, "stop");
+  assert.equal((await rc([], min(31), { writer: () => null })).decision, "stop");
+  assert.ok(fs.existsSync(pend));
+  assert.equal((await rc([], min(31))).decision, "not-reserved"); assert.ok(!fs.existsSync(pend));
+  // C3 (this study keeps one record): a ledger.json that names this attempt → already recorded; another one → stop.
+  put(); fs.writeFileSync(led, JSON.stringify({ reserved_usd: 10, ledger_usd: OWN, at }));
+  assert.equal((await rc([], min(10), { lister: async () => { throw new Error("must not read"); } })).decision, "already-recorded");
+  put({ ledger_usd: 10.000222 }); assert.equal((await rc([], min(10))).decision, "stop");
+  // A pending record without a ledger amount (older script): stop.
+  fs.unlinkSync(led); fs.writeFileSync(pend, JSON.stringify({ reserved_usd: 10, at })); assert.equal((await rc([], min(40))).decision, "stop");
+  assert.ok(C.usedLedgerAmounts(log).includes(OWN), "the attempt's amount is logged, so it is never reused");
 });
 
 test("custody: a killed or failed ledger child keeps the pending record; only exit 0 counts", async () => {
@@ -177,7 +193,7 @@ test("custody: a killed or failed ledger child keeps the pending record; only ex
   for (const r of [{ status: 1 }, { status: null, signal: "SIGKILL" }, { status: null, error: new Error("spawn failed") }]) {
     const d = fs.mkdtempSync(path.join(os.tmpdir(), "sd001p-")), pend = path.join(d, "p.json");
     let recorded = false;
-    const out = C.reserveWithPending(pend, { reserved_usd: 10, at: new Date().toISOString() }, () => r, () => (recorded = true));
+    const out = C.reserveWithPending(pend, { reserved_usd: 10, ledger_usd: 10.000137, at: new Date().toISOString() }, () => r, () => (recorded = true));
     assert.equal(out.ok, false); assert.equal(recorded, false); assert.ok(fs.existsSync(pend));
     assert.match(C.checkPendingReservation(pend), /Refused/);
   }

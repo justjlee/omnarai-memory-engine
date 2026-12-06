@@ -30,7 +30,7 @@ import {
 import { httpsTransport } from "./lib/utility-v2-run.mjs";
 import {
   acquireLock, releaseOnExit, checkPendingReservation, reserveWithPending, reconcilePending, reservationEnv,
-  openJournal, restoreCustody,
+  openJournal, restoreCustody, newLedgerAmount, usedLedgerAmounts,
 } from "./lib/search-displacement-001-custody.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -141,9 +141,14 @@ async function run(operatorYes) {
   // §5: the ledger is reserved at $10 for the study, once. A resume reuses the recorded reservation.
   if (!fs.existsSync(LEDGER)) {
     const label = `search-displacement-001 (5-arm test, ceiling $${CEILING_USD})`;
-    const out = reserveWithPending(PENDING, { reserved_usd: CEILING_USD, at: new Date().toISOString(), pid: process.pid },
-      () => spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(CEILING_USD), "--label", label], { stdio: "inherit", env: reservationEnv(process.env, keys), cwd: ROOT }),
-      () => { const rec = { reserved_usd: CEILING_USD, at: new Date().toISOString(), label }; fs.writeFileSync(LEDGER, JSON.stringify(rec, null, 1) + "\n"); return rec; });
+    // Revision 2: this attempt's own ledger amount ($10 plus 1-999 micro-dollars, never reused), logged before asking,
+    // so --reconcile can identify its entry; and a time limit on the ledger subprocess.
+    const { ledger_usd } = newLedgerAmount(CEILING_USD, usedLedgerAmounts(RECONCILE_LOG));
+    const at = new Date().toISOString();
+    fs.appendFileSync(RECONCILE_LOG, JSON.stringify({ at, decision: "attempt", ledger_usd, attempt_at: at, pid: process.pid }) + "\n");
+    const out = reserveWithPending(PENDING, { reserved_usd: CEILING_USD, ledger_usd, at, pid: process.pid },
+      () => spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", ledger_usd.toFixed(6), "--label", label], { stdio: "inherit", env: reservationEnv(process.env, keys), cwd: ROOT, timeout: 5 * 60 * 1000, killSignal: "SIGKILL" }),
+      () => { const rec = { reserved_usd: CEILING_USD, ledger_usd, at: new Date().toISOString(), label }; fs.writeFileSync(LEDGER, JSON.stringify(rec, null, 1) + "\n"); return rec; });
     if (!out.ok) { console.error(out.message); process.exit(1); }
   } else console.error(`ledger: reusing this study's reservation (${LEDGER}); no new ledger request.`);
   for (const k of ["PRIVATE_BLOB_READ_WRITE_TOKEN", "BLOB_READ_WRITE_TOKEN"]) if (keys[k]) process.env[k] = keys[k];
