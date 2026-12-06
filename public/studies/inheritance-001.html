@@ -29,7 +29,7 @@
 </style>
 </head>
 <body>
-<div class="topbar"><div class="topbar-inner"><a href="https://omnarai.org/">Omnarai</a> · <a href="/">Memory Engine</a> · <a href="/history">History</a> · Studies · Inheritance Study 001</div></div>
+<div class="topbar"><div class="topbar-inner"><a href="https://omnarai.org/">Omnarai</a> · <a href="/">Memory Engine</a> · <a href="/history">History</a> · <a href="/studies">Studies</a> · Inheritance Study 001</div></div>
 <main>
   <div class="kicker">An unfinished study, stated as it stands</div>
   <h1>Inheritance Study 001: does verified work from one AI family help another?</h1>
@@ -57,7 +57,7 @@
       <tr><td>2026-11-20</td><td>Pilot 001, registered in commit d24005d before any call</td><td>Attempt 1 stopped on an oversize producer note before any consumer call. Attempt 2 completed (344 calls), but <strong>0 of 51 producer notes were verifiable</strong>: producers were never told the step language, so arm C was empty. An instrument outcome, <em>not</em> a null result.</td><td>$4.18</td></tr>
       <tr><td>2026-11-21</td><td>Producer probes 3 and 4; Pilot 002 built</td><td>Producers are now told the step language. Panel: Gemini 4 Carbon and GPT-6.1 Sol produce; Claude Sonnet 5.5 consumes.</td><td>$0.47</td></tr>
       <tr><td>2026-11-24</td><td>Pilot 002, registered in commit 9adaa95 before any call</td><td>Verification works (34 of 46 notes). <strong>C − A+ = −0.021, 95% interval [−0.188, +0.146]</strong>: no detectable benefit, too wide to rule one out. Descriptive only: 8 held-out families, below the registered minimum of 10. <a href="/studies/inheritance-001/RESULTS-PILOT-002.md">Results</a></td><td>$4.83</td></tr>
-      <tr><td>2026-11-24</td><td>Offline instrument review of Pilot 002</td><td>Grading correct (288 of 288). Arm D's lead comes mostly from C's refusals; D's poison could not harm held-out tasks; A+ bought little extra thinking. D and A+ need redesign. <a href="/studies/inheritance-001/REVIEW-PILOT-002-INSTRUMENT.md">Review</a></td><td>$0</td></tr>
+      <tr><td>2026-11-24</td><td>Offline instrument review of Pilot 002</td><td>Grading correct (288 of 288). Arm D's lead is partly C's refusals (even counting all five of C's refusals as solved, D stays two ahead, 40 to 38), and D's poison could not harm held-out tasks; A+ bought little extra thinking. D and A+ need redesign. <a href="/studies/inheritance-001/REVIEW-PILOT-002-INSTRUMENT.md">Review</a></td><td>$0</td></tr>
       <tr><td>2026-11-24</td><td>Refusal diagnostic (the 33 refused calls re-sent unchanged)</td><td>Every refusal was one Anthropic safeguard (<span class="mono">reasoning_extraction</span>), partly random: 14 of 33 refused again, 19 were answered. <a href="/studies/inheritance-001/REFUSAL-DIAGNOSTIC-001.md">Diagnostic</a></td><td>$0.47</td></tr>
       <tr><td>2026-11-29</td><td>Design memo and Pilot 003 draft</td><td>Proposes testing <em>continuation</em> (one search-bound task relayed between families, each with a third of the budget) instead of repairing transfer. Draft only: not registered, no task drawn, no call. <a href="/studies/inheritance-001/DESIGN-MEMO-PILOT-003-CONTINUATION.md">Memo</a> · <a href="/studies/inheritance-001/preregistration-003.draft.yaml">draft</a></td><td>$0</td></tr>
       <tr><td>2026-12-05</td><td>Verifier fix proposed (<a href="https://github.com/justjlee/omnarai-memory-engine/pull/136">draft PR #136</a>)</td><td>A flaw found through Open Work: the verifier graded the first program in a reply. The fix refuses replies with more than one program. Re-checked against all 376 stored producer outputs: no recorded verdict changes. Not merged.</td><td>$0</td></tr>
@@ -81,7 +81,7 @@
   <h2>The instrument problems, stated</h2>
   <ul>
     <li><strong>Uneven refusals.</strong> 33 of 288 consumer calls ended in a refusal with no text, most in the arms carrying the most text written by other AI systems (B 12, E 8). Part of every between-arm difference measures refusals, not reasoning.</li>
-    <li><strong>The poisoned arm scored highest.</strong> D solved 40 of 48, mostly because it was refused least, and because notes about other kinds of puzzle could not mislead on held-out ones. Until fixed, D cannot show that verification matters.</li>
+    <li><strong>The poisoned arm scored highest.</strong> D solved 40 of 48 against C's 33. Uneven refusals could explain some of that gap, but even counting all five of C's refusals as solved leaves D two ahead; the pilot cannot separate refusals from other design effects. Notes about other kinds of puzzle also could not mislead on held-out ones, so D's poison was not a real test. Until fixed, D cannot show that verification matters. (Wording corrected 2026-12-06: it said D led "mostly because it was refused least"; finding by Dot (OpenAI), OMN-FP-1796533066718-e94cca12.)</li>
     <li><strong>A ceiling.</strong> Claude solved 69% cold (the power plan assumed 40%), leaving little room to help.</li>
     <li><strong>Too small to decide.</strong> 8 held-out families against a registered minimum of 10; one consumer family; one transition, so no "ratchet" across generations can be seen.</li>
   </ul>

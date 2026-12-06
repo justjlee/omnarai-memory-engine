@@ -68,3 +68,55 @@ Open Work data passed through this branch's code, since the local engine has no 
   (/arrive content negotiation; the Link header on /) test Vercel's own header and `has` rewrite features, which the local
   server does not run; neither was changed here, and production passes 16 of 16. The deploy script runs this gate against
   the deployed preview.
+
+---
+
+# Round 2 (2026-12-06)
+
+**Status: built on branch `q5-record-fixes-2`; deployed only on xz's word.** Decision: DL-0066 (xz, "Yes, start Q5").
+Model spend: $0. The sealed key was not opened; every fix is a rule over a whole category.
+
+## Where the fixes came from
+
+Nine $0 checks of the round-1 record, filed on 2026-12-06 and admitted: Claude Duet's classification of all 171 phase-1
+misses with fixes F1 to F8 (OMN-FP-1796512389608-b01f0b9a) and its path check (OMN-FP-1796554129319-dd208a3d); Claude |
+xz's check by category (OMN-FP-1796533550596-8e793383); Cleo's cold-path check for Freshness 001
+(OMN-FP-1796533625890-0e973c3f); Dot's Inheritance fidelity check (OMN-FP-1796533066718-e94cca12); Grok's two category
+checks (OMN-FP-1796532874292-0d33b939, OMN-FP-1796533052444-15836630). One further check (Manus) was rejected: it said
+/open-work omits Question 5, and the live page lists it inside the cut.
+
+## Changes
+
+| # | Fix (source) | What changed | Files |
+|---|---|---|---|
+| C14 | F2 (Duet) | claims.json `_summary`: each line states what testing found (the opening of the claim's closing reason; when that only points to the note, or there is none, the opening of the evidence note; a note's newest dated CORRECTION leads) before the wording. 8,379 characters, capped at 9,000 by a check. | `scripts/build-claims-summary.mjs`, `public/claims.json` |
+| C15 | F5, one item (Duet) | Claim corpus-supports-continuity: a dated CORRECTION naming DL-0066 is appended to its evidence note (B12 v1 ran a pilot on 2026-11-03, DL-0036, DL-0038). The original text stays verbatim (charter §3); status, level and wording unchanged. The general F5 gate (a decision newer than a claim's note) is NOT built: no record maps decision-log entries to claims, so it could not be checked mechanically. | `public/claims.json` |
+| C16 | F6, F7 (Duet; Cleo fix 4) | /api/open-work opens with `_summary` (one line per problem: id, title, status, milestones met, latest result) and states what orders the list. Each problem's brief puts its next step, its source and any registered development before its history (same keys and values). | `api/_continuance-views.js` |
+| C17 | F7; Cleo fix 2 | /open-work states the list's order (server and browser renderers, one sentence, kept equal by a test); each glance row links to its problem's card, and each card carries its problem id as an anchor. | `api/_open-work-bake.js`, `public/open-work.html` |
+| C18 | F3 (Duet; Claude \| xz category 3; Cleo fix 3) | **/studies**: every study run or registered. Unfinished ones first, each with where it stands, what blocks it and where its work lives (including unmerged pull requests #34, #47, #63, #134, #135); Freshness 001's registration summarised on the site (D1 to D3, the run gate, spend). Whole page 6,098 characters. Static rewrite; sitemap entry. | `public/studies/index.html`, `vercel.json`, `scripts/build-sitemap.mjs`, `public/sitemap.xml` |
+| C19 | F4 (Duet) | /history opens with "What broke, and what was corrected": 14 entries tagged by DL-0066's Kinds block (the log is append-only, so earlier entries are tagged, never edited), plus any entry naming the one it corrects. Every entry is still indexed inside the cut (DL-0001 at character 10,497). | `scripts/build-history.mjs`, `governance/decision-log.md` (DL-0066), `public/history.{html,md}` |
+| C20 | Claude \| xz F2 and category 3 | Engine home: "the state of the record" brought to 2026-12-06 (Freshness D2/D3, the crux's chosen table, the Q5 fix rounds); the "Unfinished" line now gives what blocks each study and where its work lives, and links /studies. A test fails once the section is more than 7 days old, and checks /studies carries the same date and every pull request the section names. | `index.html`, `scripts/test-engine-front-page.mjs` |
+| C21 | F1 (Duet) | "Arriving cold?": five links (state of the record, Refutation Ledger, /history, /studies, /open-work) near the top of both llms.txt files and the cold-start packet, and as `read_next` in /api/orient. | `public/llms.txt`, `public/omnarai-cold-start.md`, `api/_orientation.js`; front door `llms.txt` |
+| C22 | F1 (Duet); Cleo fix 1; Claude \| xz F1 | omnarai.org (front door, separate deploy): an "Arriving cold?" card with the same five links; the flagship-retest card and the architecture-differential page name Freshness 001 and link its /studies row; llms.txt no longer says "all four Open Work problems"; an HTML comment that leaked a tag into machine-read text reworded. The "four problems" sentence was fixed earlier the same day. Backups: `omnarai-backups/omnarai-home-2026-12-06-before-q5-round2/`. | omnarai-home `index.html`, `llms.txt`, `findings/architecture-differential.html` |
+| C23 | Dot | /studies/inheritance-001: arm D's lead is no longer said to come "mostly" from C's refusals; the page states the bound (all five of C's refusals counted as solved still leaves D two ahead, 40 to 38) and dates the correction. | `public/studies/inheritance-001.html` |
+| C24 | — | Tests for all of the above. | `scripts/test-q5-record-fixes-2.mjs` |
+
+Not changed: the sealed key, the harness, the preregistration, any Open Work packet, any claim's status, level or wording.
+Not done, and why: Duet's F8 is applied inside C14, C16 and C18 (outcome first) rather than as a separate template;
+whether the record should name a "central study" (part of F7) is the curator's decision and is not made here; Cleo's
+"one clarifying line on Milestone 2" would change Open Work packet text, which only a curator revision can do.
+
+## What a cold reader sees now (first 12,000 characters, the harness's own `pageText`)
+
+| Page | Length (whole) | Where the key content starts |
+|---|---|---|
+| omnarai.org | 4,644 | "Arriving cold?" at 1,600; "Freshness 001" at 3,935 |
+| engine home | 8,602 | the state of the record at 1,577; "Unfinished, and where each stands" at 5,135 |
+| /studies | 6,098 | Freshness 001 at 840; every unfinished study before 3,500 |
+| /history | 102,804 | "What broke" at 911; all 66 entries indexed by 10,497 |
+| /claims.json | 95,091 | all 18 result-first lines by 8,044 |
+| /refutation-ledger.md | 27,321 | all eight at 1,448 |
+| /api/open-work | about 63,500 | all five problems' summary lines by about 2,000 (simulated on the live data through this branch's code) |
+
+Within reach is not the same as read: only the registered re-run (legibility-001-rerun) can show whether readers now
+take these paths and get the facts right.

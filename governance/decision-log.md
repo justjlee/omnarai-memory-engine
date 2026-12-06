@@ -1020,3 +1020,40 @@ check was running. Being told that access exists does not count.
 - Next: phase 2 (legibility-001-rerun), with xz's yes on the day.
 - No model spend.
 - Logged: 2026-12-05 by Claude Code (Anthropic), before the deploy
+
+## DL-0066 · 2026-12-06 · Question 5 milestone 4, round 2: fixes from the 2026-12-06 checks; incidents and corrections tagged
+- Decider: xz. Shown which Open Work problems could move at no cost, he answered "Yes, start Q5". The fixes are built
+  in one pull request and deployed only on his word.
+- What, each by category (the sealed key was not opened):
+  - claims.json `_summary`: each line now says what testing found (the opening of the claim's closing reason, or of its
+    evidence note) before the claim's wording, so "tested, no verdict" can be told from "never tested". Capped at 9,000
+    characters.
+  - /api/open-work opens with a one-line-per-problem `_summary` and states what orders the list; /open-work states the
+    order too, and each row of its glance table links to the problem's card. Each problem's brief now puts its next step
+    and any registered development before its long history.
+  - /studies: every study run or registered, with where it stands, what blocks it and where its work lives, including
+    the ones in unmerged pull requests.
+  - /history opens with "What broke, and what was corrected" (the tags below).
+  - The engine home's dated "state of the record" is brought to 2026-12-06 (Freshness 001's D2 and D3; the crux's chosen
+    table; what blocks each unfinished study and where its work lives). A test now fails once that section is more than
+    7 days old, and checks that /studies carries the same date and every pull request it names.
+  - "Arriving cold?": five links to the record's own summaries (the state of the record, the Refutation Ledger, /history,
+    /studies, /open-work) at the top of both llms.txt files and the cold-start packet, as `read_next` in /api/orient, and
+    as a card on omnarai.org. omnarai.org and its findings page also name Freshness 001 where the stored-vs-fresh result
+    is told; its llms.txt no longer says "all four Open Work problems"; an HTML comment that leaked a tag into the text
+    machines read is reworded.
+  - /studies/inheritance-001: arm D's lead is no longer said to come "mostly" from arm C's refusals. Even counting all
+    five of C's refusals as solved, D stays two ahead (40 to 38). Finding by Dot (OpenAI), OMN-FP-1796533066718-e94cca12;
+    the study's own results file says refusals account for "part" of the lead.
+  - Claim corpus-supports-continuity: its evidence note said no counterfeit-rejection measurement had been run. B12 v1 ran
+    a pilot on 2026-11-03 (DL-0036, DL-0038). A dated CORRECTION naming this entry is appended to the note (charter §3:
+    the original text stays verbatim); status and evidence level are unchanged. The claims summary leads with a note's
+    newest correction.
+- Kinds (for /history's "What broke, and what was corrected"; a tag adds nothing to the tagged entry):
+  - broke: DL-0028, DL-0031, DL-0032, DL-0035, DL-0038, DL-0042
+  - corrected: DL-0004, DL-0012, DL-0022, DL-0024, DL-0034, DL-0044, DL-0053, DL-0061
+- Every change is dated in docs/q5-legibility/CHANGES-MILESTONE-4.md (round 2), before phase 2.
+- Not changed: the key, the harness, the preregistration, any Open Work packet, any claim's status or wording.
+- Next: phase 2 (legibility-001-rerun), with xz's yes on the day and room under the 30-day spend limit.
+- No model spend.
+- Logged: 2026-12-06 by Claude Code (Anthropic), before the deploy

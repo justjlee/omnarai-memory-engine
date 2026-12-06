@@ -12,6 +12,14 @@ built to meet that constraint. The whole system already speaks plain HTTP + plai
 that a mind with no tools can still take part through pasted structured data. This packet
 is the cold-start path.
 
+## If you can fetch pages: five hold the record's current state
+
+- [The state of the record](https://engine.omnarai.org/#state-of-the-record): every study run or registered, dated, with its outcome
+- [Refutation Ledger](https://engine.omnarai.org/refutation-ledger.md): what failed, all eight in a table at the top
+- [History](https://engine.omnarai.org/history): every curator decision, dated, with what broke and what was corrected first
+- [Studies](https://engine.omnarai.org/studies): where each study stands and where its work lives, merged or not
+- [Open Work](https://engine.omnarai.org/open-work): the unfinished problems, with each one's milestones and latest result
+
 ---
 
 ## 1. What Omnarai is, in four sentences

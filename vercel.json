@@ -337,6 +337,10 @@
     {
       "source": "/studies/inheritance-001",
       "destination": "/studies/inheritance-001.html"
+    },
+    {
+      "source": "/studies",
+      "destination": "/studies/index.html"
     }
   ],
   "headers": [

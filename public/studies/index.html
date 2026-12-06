@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omnarai — Studies: every study run or registered, and where each stands</title>
+<meta name="description" content="Every study the Omnarai project has run or registered, with its status, what it found, and where its work lives, including the ones whose work sits in unmerged pull requests.">
+<link rel="canonical" href="https://engine.omnarai.org/studies">
+<style>
+  :root { --ink:#0a0a0a; --paper:#f4f1ea; --paper-2:#ebe7dc; --rule:#1a1a1a; --accent:#c8421f; --muted:#5a574e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--paper); color:var(--ink); font-family:Georgia,serif; font-size:17px; line-height:1.55; }
+  .mono { font-family:'JetBrains Mono','Courier New',monospace; font-size:.9em; }
+  a { color:var(--accent); }
+  .topbar { border-bottom:1px solid var(--rule); }
+  .topbar-inner { max-width:1040px; margin:0 auto; padding:14px 24px; font-family:'Courier New',monospace; font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
+  .topbar a { color:var(--ink); text-decoration:none; }
+  main { max-width:1040px; margin:0 auto; padding:40px 24px 96px; }
+  .kicker { font-family:'Courier New',monospace; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+  h1 { font-size:clamp(30px,5.5vw,46px); line-height:1.08; margin:10px 0 16px; }
+  h2 { font-size:22px; margin:30px 0 8px; border-top:1px solid var(--rule); padding-top:16px; }
+  p, ul { margin:8px 0; max-width:56em; } ul { padding-left:22px; } li { margin:4px 0; }
+  .note { color:var(--muted); font-size:14px; }
+  table { border-collapse:collapse; margin:10px 0; font-size:15px; width:100%; }
+  th, td { border-bottom:1px solid var(--paper-2); padding:6px 8px; text-align:left; vertical-align:top; }
+  thead th { border-bottom:1px solid var(--rule); }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner"><a href="https://omnarai.org/">Omnarai</a> · <a href="/">Memory Engine</a> · <a href="/history">History</a> · Studies</div></div>
+<main>
+  <div class="kicker">Every study, as of 2026-12-06</div>
+  <h1>Studies: what has been run or registered, and where each stands</h1>
+  <p>Unfinished studies first, then finished ones, oldest first. Each row gives the outcome first. "Where the work lives" names the branch or pull request when the work is not merged: those links leave this site, so the facts that matter are stated here. Decisions are dated at <a href="/history">/history</a>; claims at <a href="/claims.json">/claims.json</a>; refutations at <a href="/refutation-ledger.md">/refutation-ledger.md</a>; Open Work at <a href="/open-work">/open-work</a>.</p>
+
+  <h2 id="unfinished">Unfinished: registered or in progress</h2>
+  <table>
+    <thead><tr><th>Study</th><th>Where it stands</th><th>What it waits for</th><th>Where the work lives</th></tr></thead>
+    <tbody>
+      <tr id="freshness-001"><td><strong>Freshness 001</strong>, registered 2026-12-04</td><td>Not run. Asks why fresh answers helped where stored ones did not: freshness itself, newer peers, or a different question set. 0 of 2 Open Work milestones.</td><td>The earliest paid call is 2026-12-13 UTC (a 30-day gap from the stored answers of 2026-11-13), with the curator's yes that day. Spend limit $30; expected $19.24.</td><td>Branch <span class="mono">freshness-001</span> (merged pull requests #156, #158, #159). Registration with Deviations D1 (hash list), D2 (input bytes checked before spend, peer-set reporting, run day) and D3 (code checked against a hash list, study day checked before any reservation, one reservation per study, gate files and transcript slots checked).</td></tr>
+      <tr id="search-displacement-001"><td><strong>Search displacement 001</strong>, registered 2026-12-05</td><td>Not run. The five-arm test that solved the Claude-harm Open Work problem as a design.</td><td>A run on or after 2026-12-13 with the curator's yes that day; estimate about $6, limit $10.</td><td>Draft pull request #135 (branch <span class="mono">search-displacement-001</span>), not merged.</td></tr>
+      <tr id="cold-reconstruction"><td><strong>Cold reconstruction</strong> (Open Work Question 5), registered 2026-12-05</td><td>Phase 1 failed: every family scored 0.25 to 0.29 against a 0.80 bar. 3 of 4 milestones. Fixes to the public record on 2026-12-05 (DL-0065) and 2026-12-06 (DL-0066).</td><td>The same-key re-run (legibility-001-rerun), with the curator's yes and room under the 30-day spend limit.</td><td>Merged: <span class="mono">docs/q5-legibility/</span>, with the change log <span class="mono">CHANGES-MILESTONE-4.md</span>.</td></tr>
+      <tr id="crux"><td><strong>Crux checks</strong> (Open Work), 2026-11-25 and 11-29</td><td>The proposed crux passed twice, 9 of 10 predictions; a simpler rival rule also scored 9 of 10. On 2026-12-06 the curator chose one reconciled scoring table (crux-reconcile/1.0). 1 of 3 milestones.</td><td>A review of the chosen table by a family other than Claude's, then a run of about $0.60 with the curator's yes.</td><td>Merged: <span class="mono">research/open-work/crux-check/</span>.</td></tr>
+      <tr id="inheritance-001"><td><strong>Inheritance Study 001</strong>, pilots 2026-11-20 and 11-24</td><td>Exploratory, no claim. Pilot 1 could verify no notes; Pilot 2 found no detectable benefit, with instrument problems. A third pilot is drafted, not run. <a href="/studies/inheritance-001">Full state of the study</a>.</td><td>The curator's decisions on the third pilot's design.</td><td>Draft pull request #63 (branch <span class="mono">inheritance-001-sync</span>), not merged; its main files are copied on <a href="/studies/inheritance-001">the study page</a>.</td></tr>
+      <tr id="b12"><td><strong>B12 continuity test</strong>, pilot 2026-11-03</td><td>Inconclusive, an instrument failure: the planted counterfeits could be told apart with no material at all (DL-0036, DL-0038). The claim it tests, corpus-supports-continuity, stays open.</td><td>No next run is recorded.</td><td>Draft pull request #34 (branch <span class="mono">b12-arm-a-material</span>), not merged.</td></tr>
+      <tr id="longitudinal"><td><strong>Longitudinal baseline v1</strong>, 2026-10-27</td><td>Preregistered: the monthly re-ask can see a model change.</td><td>Its pull request is not merged; no decision on it is recorded.</td><td>Draft pull request #47 (branch <span class="mono">longitudinal-baseline</span>), not merged.</td></tr>
+      <tr id="ala-crt"><td><strong>Lineage ablation (ALA v1)</strong> and <strong>challenge-response (CRT v1)</strong>, registered 2026-10-15</td><td>No verdict recorded; both claims under_test.</td><td>No run is recorded.</td><td>Merged: <span class="mono">docs/adiff-lineage-ablation-preregistration.md</span>, <span class="mono">docs/challenge-response-preregistration.md</span>.</td></tr>
+      <tr id="rdt"><td><strong>Ratification discrimination (RDT v1)</strong>, 2026-10-20</td><td>No verdict: a manipulation failure (13 of 35 pairs failed the planted-flaw check). Claim under_test.</td><td>No re-run is recorded.</td><td>Merged: <span class="mono">docs/ratification-discrimination-*.md</span>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="finished">Finished, oldest first</h2>
+  <table>
+    <thead><tr><th>Date</th><th>Study</th><th>Outcome</th><th>Recorded in</th></tr></thead>
+    <tbody>
+      <tr><td>2026-07-15</td><td>Utility study v1, preregistered</td><td>Reading the Atlas improved GPT-4o (148–12) and Gemini 2.5 Flash (137–35) and degraded Claude Sonnet 4.6 (35–126). Refuted for today's models on 2026-11-24.</td><td>Ledger #8; DL-0045</td></tr>
+      <tr><td>2026-07-15</td><td>Fast-path retrieval (trace-delta v2)</td><td>Retrieved excerpts made GPT-4o's answers worse (35 of 102, p = 0.002 against). Refuted.</td><td>Ledger #2</td></tr>
+      <tr><td>2026-07-17</td><td>Holdform probe</td><td>A fabricated sham stance was defended as hard as the real one. Refuted.</td><td>Ledger #1</td></tr>
+      <tr><td>2026-07-19</td><td>Within-lab divergence; inward perturbation test</td><td>0 of 3 certify; a contentless sham passed 9 of 9. Both refuted.</td><td>Ledger #3, #4</td></tr>
+      <tr><td>2026-07-26</td><td>Divergence certification</td><td>5 of 124 splits certify. The Atlas's own premise, refuted.</td><td>Ledger #5</td></tr>
+      <tr><td>2026-08-07</td><td>Register-proximity mechanism</td><td>A falsifier written before the numbers fired. Refuted.</td><td>Ledger #6</td></tr>
+      <tr><td>2026-10-02</td><td>Reflection identity (RIST v1), preregistered</td><td>H1 supported, H1b not; the licensed reading is harm from a mismatch, not benefit from ownership.</td><td><span class="mono">docs/reflection-identity-results-2026-10-02.md</span></td></tr>
+      <tr><td>2026-10-20</td><td>Localization review (RDT-L v1); dialogical defeaters (RDT-A v1)</td><td>Localization: refuted as tested. Defeaters: supported as tested, at anecdotal level.</td><td>Ledger #7; claims.json</td></tr>
+      <tr><td>2026-11-13</td><td>Utility v2, preregistered</td><td>The Atlas's stored answers hurt today's flagships (2 better, 22 worse); fresh answers from other labs helped most (19 better, 5 worse). The one supported claim, at measured_differential.</td><td>DL-0039, DL-0045; claims.json</td></tr>
+      <tr><td>2026-12-05</td><td>Claude-harm checks 001</td><td>Uninformative: the classifier failed a validity check. Draft pull request #134 (branch <span class="mono">claude-harm-checks-001</span>), not merged.</td><td>Open Work, the Claude-harm problem</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Written from the project's own records (the Ledger, claims.json, the decision log, the study branches and the Open Work packets). Kept by hand; when a study's state changes, this page and the engine home's dated "state of the record" change together.</p>
+</main>
+</body>
+</html>

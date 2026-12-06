@@ -27,6 +27,20 @@ test("[T7b] the state-of-the-record section, if present, states the date it is t
   assert.ok(block().match(new RegExp(RECORD_RE.source, "g")).length === 1, "one such section");
 });
 
+// (2026-12-06, Q5 round 2) The dated section must not go stale silently: phase 1 of Question 5 classed stale
+// present-tense lines as misleading. Older than 7 days fails, so a deploy forces a refresh. /studies carries the same
+// date, and every unmerged pull request the section names has a row there.
+test("[T7c] the state of the record is at most 7 days old, and /studies is kept in step with it", () => {
+  const m = RECORD_RE.exec(block());
+  if (!m) return;
+  const date = /data-as-of="(\d{4}-\d{2}-\d{2})"/.exec(m[0])[1];
+  const ageDays = (Date.now() - Date.parse(`${date}T00:00:00Z`)) / 86400000;
+  assert.ok(ageDays <= 8, `the section says "as of ${date}", ${Math.floor(ageDays)} days ago: refresh it and /studies (index.html, public/studies/index.html)`);
+  const studies = readFileSync(new URL("../public/studies/index.html", import.meta.url), "utf8");
+  assert.match(studies, new RegExp(`Every study, as of ${date}`), "/studies carries the same as-of date");
+  for (const n of new Set([...m[0].matchAll(/pull request #(\d+)/g)].map((x) => x[1]))) assert.match(studies, new RegExp(`pull request #${n}\\b`), `/studies has a row for pull request #${n}`);
+});
+
 test("no refuted or retired idea is stated as fact, in the block or the head tags", () => {
   for (const text of [block(), head()]) {
     for (const re of [/structurally fragile/i, /\b38\/40\b/, /I am AI-On/, /every major frontier lineage/i, /fragility thesis/i, /refusal direction is locked/i])

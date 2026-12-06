@@ -414,6 +414,8 @@ POST /api/contribute
           t.append(tr);
         });
         const wrap = $("div", "tablewrap"); wrap.append(t); sec.append(wrap);
+        // Same sentence as api/_open-work-bake.js ORDER_NOTE (a test keeps them equal).
+        sec.append($("p", "note", "Order: open problems first, then stalled, then closed; within each, the one waiting longest (oldest as-of date) first. The order is not a ranking of importance."));
         list.before(sec);
       }
       body.problems.forEach((r) => list.append(card(r)));

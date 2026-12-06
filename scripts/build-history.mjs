@@ -44,12 +44,34 @@ export function parseLog(text) {
 
 const num = (id) => Number(id.slice(3));
 
+// (2026-12-06, Q5 round 2, F4) "What broke, and what was corrected". The log is append-only, so earlier entries are
+// tagged by a later entry, never edited: an entry's body may carry a "Kinds" block whose lines read
+// "  - broke: DL-0028, DL-0032" or "  - corrected: DL-0004". Every entry that names another with "Corrects: DL-" (rule 1
+// of the log) counts as corrected too. A tag adds no fact to the tagged entry; it only lists it here.
+const KIND_LINE = /^\s*-\s*(broke|corrected):\s*((?:DL-\d{4}[,\s]*)+)$/;
+export function kindsOf(entries) {
+  const kinds = new Map();
+  const add = (id, k) => { const s = kinds.get(id) || new Set(); s.add(k); kinds.set(id, s); };
+  for (const e of entries) {
+    let inKinds = false;
+    for (const line of e.body.split("\n")) {
+      if (/^- Kinds\b/.test(line)) { inKinds = true; continue; }
+      if (inKinds) { const m = KIND_LINE.exec(line); if (m) { for (const id of m[2].match(/DL-\d{4}/g)) add(id, m[1]); continue; } if (/^- /.test(line)) inKinds = false; }
+    }
+    if (/Corrects: DL-\d{4}/.test(e.body)) add(e.id, "corrected");
+  }
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  return [...kinds.entries()].filter(([id]) => byId.has(id)).map(([id, k]) => ({ ...byId.get(id), kinds: [...k].sort() })).sort((a, b) => num(b.id) - num(a.id));
+}
+
 export function renderHistory(text) {
   const { intro, entries } = parseLog(text);
   const newest = [...entries].sort((a, b) => num(b.id) - num(a.id));
   const first = entries.reduce((a, e) => (e.date < a ? e.date : a), "9999");
   const last = entries.reduce((a, e) => (e.date > a ? e.date : a), "0000");
   const index = newest.map((e) => `<li><a href="#${e.id.toLowerCase()}">${esc(e.id)}</a> · ${esc(e.date)} · ${esc(e.title)}</li>`).join("\n");
+  const tagged = kindsOf(entries);
+  const broke = tagged.map((e) => `<li><a href="#${e.id.toLowerCase()}">${esc(e.id)}</a> · ${esc(e.date)} · <strong>${esc(e.kinds.join(", "))}</strong> · ${esc(e.title)}</li>`).join("\n");
   const full = newest.map((e) => `<section class="entry" id="${e.id.toLowerCase()}"><h3>${esc(e.id)} · ${esc(e.date)} · ${esc(e.title)}</h3><pre>${esc(e.body)}</pre></section>`).join("\n");
   return `<!DOCTYPE html>
 <html lang="en">
@@ -85,9 +107,14 @@ export function renderHistory(text) {
 <main>
   <div class="kicker">The record of decisions</div>
   <h1>History: every curator decision, dated</h1>
-  <p>${entries.length} decisions from ${esc(first)} to ${esc(last)}, newest first: what was decided, who decided, why, and where it is recorded. This is the project's append-only decision log, served whole. Entries are never edited or deleted; a correction is a new entry that names the one it corrects. The studies, refutations and Open Work changes it records are also at <a href="/refutation-ledger.md">/refutation-ledger.md</a>, <a href="/claims.json">/claims.json</a>, <a href="/open-work">/open-work</a> and <a href="/studies/inheritance-001">/studies/inheritance-001</a>.</p>
+  <p>${entries.length} decisions from ${esc(first)} to ${esc(last)}, newest first: what was decided, who decided, why, and where it is recorded. This is the project's append-only decision log, served whole. Entries are never edited or deleted; a correction is a new entry that names the one it corrects. The studies, refutations and Open Work changes it records are also at <a href="/refutation-ledger.md">/refutation-ledger.md</a>, <a href="/claims.json">/claims.json</a>, <a href="/open-work">/open-work</a> and <a href="/studies">/studies</a>.</p>
   <p class="note">Generated from <a href="${REPO}">governance/decision-log.md</a> by scripts/build-history.mjs. Verbatim markdown: <a href="/history.md">/history.md</a>.</p>
-  <h2>Every entry, newest first</h2>
+${tagged.length ? `  <h2 id="what-broke">What broke, and what was corrected</h2>
+  <p class="note">${tagged.length} entries record an incident (something failed, was lost or broke) or a correction (a record, label, statement or tool put right), newest first. Each is tagged by a later log entry or names the entry it corrects; the entries themselves are unchanged.</p>
+  <ol class="index">
+${broke}
+  </ol>
+` : ""}  <h2>Every entry, newest first</h2>
   <ol class="index" reversed>
 ${index}
   </ol>
