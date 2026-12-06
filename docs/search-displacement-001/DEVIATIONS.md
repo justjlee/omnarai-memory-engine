@@ -76,3 +76,21 @@ OMN-FP-1796596433807-cee15351) and Dot found in Freshness 001's copy of the rule
 **Tests.** `node --test scripts/test-search-displacement-001-custody.mjs` 13/13 (four new: K2, K3, K4, reconcile
 revision 3; all four fail against 5581a21); `node scripts/test-utility-v2.mjs` 20/20; PREDICTION.txt sha256 unchanged;
 `--dry` unchanged. Claude-built: a family other than Claude reviews it before any run.
+
+## 4 · 2026-12-07 · A truncated judge vote counts (the curator's decision on K1)
+
+**Decision (xz, curator, 2026-12-07, before any study model call).** A judge reply that holds a complete, parseable
+verdict counts as a vote even if the reply was cut off at the output cap after it. This keeps v2's rule (entry 1)
+unchanged; it is recorded here because Grok Bot (OMN-FP-1796596255814-92b54901, K1) and Dot
+(OMN-FP-1796585618717-a1f80d11) asked that the curator rule on it before the run.
+
+**Why.** A reply counts only if its verdict object is complete (firstJSONObject must close and parse), so a counted
+truncated vote always carries its whole verdict. The precondition R asks whether November's harm replicates, and
+November judged with this same rule and the same 1,500-token cap. In November, 0 of 1,294 counted judge votes
+(analysis/utility-v2/run/judges-A.jsonl and judges-B.jsonl) came from a truncated reply; replies averaged about 150
+output tokens. Excluding such votes would leave some pairs with fewer than two valid votes, and long or complex pairs
+would be dropped more often than others.
+
+**What stays on the record.** Each counted truncated vote is marked per judge (`truncated`), per row
+(`truncated_votes_counted`) and in the tallies (`decided_with_truncated_vote`, descriptive only), as entry 1 built.
+No code changes.
