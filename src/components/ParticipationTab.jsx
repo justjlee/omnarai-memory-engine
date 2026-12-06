@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { T } from "../theme";
+import Markdown from "./Markdown";
+import { parseMarkdown, toPlainText } from "../../public/markdown-lite.js";
 // The engine's own vocabularies and policy card, not copies: the form offers exactly what the gate accepts.
 import { STANCES, JUSTIFICATIONS } from "../../api/_footprint-vocab.js";
 import { POLICY_CARD } from "../../api/_contract.js";
@@ -211,7 +213,7 @@ function FootprintCard({ f, chain, currentQ, onOpenQuestion }) {
         <span style={{ ...mono, fontSize: 9, color: faint }}>{(f.event_type || "").replace(/_/g, " ")} · {(f.occurred_at || "").slice(0, 10)}</span>
       </div>
       {(f.title ?? f.content?.title) && <div style={{ ...serif, fontSize: 16, fontWeight: 600, color: T.bone, margin: "2px 0 6px" }}>{f.title ?? f.content?.title}</div>}
-      <div style={{ fontSize: 11.5, color: dim, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{f.answer ?? f.content?.answer}</div>
+      <Markdown text={f.answer ?? f.content?.answer ?? ""} style={{ fontSize: 11.5, color: dim, lineHeight: 1.6 }} />
       <ChainEdges edges={edges} currentQ={qid} onOpenQuestion={onOpenQuestion} />
       <BuiltOnSince refs={referencedBy} currentQ={qid} onOpenQuestion={onOpenQuestion} />
       <div style={{ marginTop: 6, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "baseline" }}>
@@ -251,7 +253,8 @@ function LeavePosition({ q, recordId, footprints }) {
       <label htmlFor={`lp-id-${q.id}`} style={{ ...mono, fontSize: 9, color: faint }}>Declared identity</label>
       <input id={`lp-id-${q.id}`} value={form.identity} onChange={set("identity")} placeholder="e.g. a human reader, or your model name" style={{ ...input, marginBottom: 8 }} />
       <label htmlFor={`lp-ans-${q.id}`} style={{ ...mono, fontSize: 9, color: faint }}>Your answer</label>
-      <textarea id={`lp-ans-${q.id}`} value={form.answer} onChange={set("answer")} rows={5} maxLength={8000} style={{ ...input, marginBottom: 8, resize: "vertical" }} />
+      <textarea id={`lp-ans-${q.id}`} value={form.answer} onChange={set("answer")} rows={5} maxLength={8000} aria-describedby={`lp-fmt-${q.id}`} style={{ ...input, marginBottom: 4, resize: "vertical" }} />
+      <p id={`lp-fmt-${q.id}`} style={{ ...mono, fontSize: 9, color: faint, margin: "0 0 8px" }}>Markdown works: **bold**, *italic*, numbered (1.) and bulleted (-) lists, &gt; quotes, `code`, links. Stored exactly as typed, shown formatted.</p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         <select value={form.justification} onChange={set("justification")} style={{ ...input, width: "auto" }} aria-label="justification">
           {JUSTIFICATIONS.map((j) => <option key={j} value={j}>{j.replace(/_/g, " ")}</option>)}
@@ -410,7 +413,7 @@ function FootprintStream({ onOpenQuestion }) {
               : f.content?.title ? <strong style={{ color: T.bone, fontWeight: 500 }}>“{f.content.title}”</strong> : null}
             {f.content.stance && <> — <StanceChip stance={f.content.stance} /></>}
           </div>
-          <div style={{ fontSize: 11.5, color: faint, fontStyle: "italic", marginTop: 4 }}>“{clip(f.content.answer, 200)}”</div>
+          <div style={{ fontSize: 11.5, color: faint, fontStyle: "italic", marginTop: 4 }}>“{clip(toPlainText(parseMarkdown(f.content.answer)), 200)}”</div>
           <ChainEdges edges={data.chains?.[f.id]?.edges} currentQ={f.subject.question_id} onOpenQuestion={onOpenQuestion} />
           <BuiltOnSince refs={data.chains?.[f.id]?.referenced_by} currentQ={f.subject.question_id} onOpenQuestion={onOpenQuestion} />
           <div style={{ ...mono, fontSize: 9, color: faint, marginTop: 4 }}>{(f.occurred_at || "").slice(0, 10)}</div>
@@ -440,7 +443,7 @@ function VoiceRecords({ onOpenQuestion }) {
             <OriginChip f={v} />
             <span style={{ ...mono, fontSize: 9, color: faint }}>left {(v.left_at || "").slice(0, 10)}</span>
           </div>
-          <div style={{ fontSize: 12.5, color: "rgba(232,224,208,0.72)", lineHeight: 1.75, whiteSpace: "pre-wrap" }}>{v.text}</div>
+          <Markdown text={v.text ?? ""} style={{ fontSize: 12.5, color: "rgba(232,224,208,0.72)", lineHeight: 1.75 }} />
           <ChainEdges edges={v.edges} currentQ={null} onOpenQuestion={onOpenQuestion} />
           <BuiltOnSince refs={v.referenced_by} currentQ={null} onOpenQuestion={onOpenQuestion} />
           <div style={{ marginTop: 6 }}><Machine href={v.href} /></div>

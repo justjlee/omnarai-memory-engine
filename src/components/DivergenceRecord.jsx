@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { T } from "../theme";
 import { ChainEdges, BuiltOnSince } from "./ParticipationTab";
+import Markdown from "./Markdown";
 
 // Canonical, provenance-rich divergence record page. Reached either via the
 // Atlas hero's "Read this divergence" CTA, a list click in DivergencesTab, or
@@ -353,7 +354,7 @@ export default function DivergenceRecord({ record, loading, onBack, onOpenRecord
                           {c.origin_disclosure.code} — {c.origin_disclosure.text}
                         </div>
                       )}
-                      <div style={{ fontSize: 12, lineHeight: 1.6, color: "rgba(232,224,208,0.7)", fontWeight: 300, whiteSpace: "pre-wrap" }}>{c.answer}</div>
+                      <Markdown text={c.answer ?? ""} style={{ fontSize: 12, lineHeight: 1.6, color: "rgba(232,224,208,0.7)", fontWeight: 300 }} />
                       <ChainEdges edges={c.edges} currentQ={c.question_id || record.question_id} onOpenQuestion={onOpenQuestion} />
                       <BuiltOnSince refs={c.referenced_by} currentQ={c.question_id || record.question_id} onOpenQuestion={onOpenQuestion} />
                       {c.footprint_id && (

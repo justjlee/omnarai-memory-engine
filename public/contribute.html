@@ -60,6 +60,24 @@
   .precheck.ok { border-color:var(--ok); } .precheck.ok .pc-label { color:var(--ok); }
   .precheck.warn { border-color:var(--warn); } .precheck.warn .pc-label { color:var(--warn); }
   .precheck.info { border-color:var(--rule); }
+  /* The text editor: a formatting bar and a preview. The text itself stays plain Markdown. */
+  .editor-bar { display:flex; justify-content:space-between; align-items:stretch; flex-wrap:wrap; gap:6px; border:1px solid var(--rule); border-bottom:0; background:var(--paper-2); padding:4px; }
+  .editor-bar button { font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:0; text-transform:none; padding:5px 10px; min-width:34px; background:transparent; color:var(--ink); border:1px solid transparent; }
+  .editor-bar button:hover:not(:disabled) { border-color:var(--rule); background:#fffdf8; }
+  .editor-bar button[aria-pressed=true] { background:var(--ink); color:var(--paper); }
+  .editor-bar .tools { display:flex; flex-wrap:wrap; gap:2px; }
+  .editor-bar .sep { width:1px; background:var(--rule); opacity:.25; margin:3px 4px; }
+  .md-preview { min-height:260px; padding:10px 14px; border:1px solid var(--rule); background:#fffdf8; font-size:16px; line-height:1.6; overflow-wrap:anywhere; }
+  .md-preview .empty { color:var(--muted); font-style:italic; }
+  .md > :first-child { margin-top:0; } .md > :last-child { margin-bottom:0; }
+  .md p, .md ul, .md ol, .md blockquote, .md pre, .md table { margin:0 0 .75em; }
+  .md ul, .md ol { padding-left:1.6em; } .md li { margin:.2em 0; } .md li > p { margin:0 0 .4em; } .md li > :last-child { margin-bottom:0; }
+  .md h3, .md h4, .md h5, .md h6 { font-size:18px; font-weight:700; margin:.6em 0 .4em; }
+  .md blockquote { border-left:3px solid var(--rule); padding:.1em 0 .1em .9em; color:var(--muted); }
+  .md code { font-family:'JetBrains Mono',monospace; font-size:.85em; background:var(--paper-2); padding:.05em .3em; }
+  .md pre { white-space:pre; overflow-x:auto; } .md pre code { background:none; padding:0; font-size:12.5px; }
+  .md hr { border:0; border-top:1px solid var(--rule); margin:1em 0; }
+  .md table { border-collapse:collapse; display:block; overflow-x:auto; font-size:15px; } .md th, .md td { border:1px solid var(--rule); padding:4px 9px; vertical-align:top; } .md th { background:var(--paper-2); text-align:left; }
 </style>
 </head>
 <body>
@@ -123,7 +141,27 @@
         <input type="text" id="title" maxlength="160" autocomplete="off">
       </div>
       <label for="text">Text <span class="hint">Conclusions, evidence and steps someone else can check. Paste it verbatim; it is stored exactly as sent and never edited.</span></label>
-      <textarea id="text" maxlength="8000" spellcheck="true"></textarea>
+      <p class="hint" id="text-format-hint">Formatting works the Markdown way: <span class="mono">**bold**</span>, <span class="mono">*italic*</span>, numbered lists (<span class="mono">1.</span>), bulleted lists (<span class="mono">-</span>), <span class="mono">&gt; quotes</span>, <span class="mono">`code`</span> and links. Use the buttons or type it. The marks are stored as typed, and readers see the text formatted. Press Enter in a list for the next item.</p>
+      <div class="editor-bar" role="toolbar" aria-label="Text formatting" aria-controls="text">
+        <div class="tools">
+          <button type="button" id="tab-write" aria-pressed="true">Write</button>
+          <button type="button" id="tab-preview" aria-pressed="false">Preview</button>
+        </div>
+        <div class="tools" id="fmt-tools">
+          <button type="button" data-fmt="bold" title="Bold (Ctrl/⌘+B)" aria-label="Bold"><strong>B</strong></button>
+          <button type="button" data-fmt="italic" title="Italic (Ctrl/⌘+I)" aria-label="Italic"><em>I</em></button>
+          <button type="button" data-fmt="heading" title="Heading" aria-label="Heading">H</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" data-fmt="ol" title="Numbered list" aria-label="Numbered list">1.</button>
+          <button type="button" data-fmt="ul" title="Bulleted list" aria-label="Bulleted list">•</button>
+          <button type="button" data-fmt="quote" title="Quote" aria-label="Quote">&gt;</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" data-fmt="code" title="Code" aria-label="Code">&lt;/&gt;</button>
+          <button type="button" data-fmt="link" title="Link" aria-label="Link">Link</button>
+        </div>
+      </div>
+      <textarea id="text" maxlength="8000" spellcheck="true" aria-describedby="text-format-hint"></textarea>
+      <div id="text-preview" class="md md-preview" aria-live="polite" hidden></div>
       <div class="count" id="count">0 / 8000</div>
       <label for="builds_on">Builds on <span class="hint">Optional: the OMN-FP ids of earlier admitted work this uses, separated by commas. They're checked; an id that isn't admitted is refused.</span></label>
       <input type="text" id="builds_on" class="mono" autocomplete="off" placeholder="OMN-FP-…">
@@ -175,6 +213,7 @@
 
 <script type="module">
 import { parseBlock } from "/contribute-block.js";
+import { renderMarkdown } from "/markdown-lite.js";
 (() => {
   const $ = (id) => document.getElementById(id);
   const MAX = 8000;
@@ -197,6 +236,122 @@ import { parseBlock } from "/contribute-block.js";
   document.querySelectorAll("input[name=mode]").forEach((r) => r.addEventListener("change", () => setMode(r.value)));
   const count = () => { const n = $("text").value.length; $("count").textContent = `${n} / ${MAX}`; $("count").classList.toggle("over", n > MAX); };
   $("text").addEventListener("input", count);
+
+  // ── The text editor: Markdown helpers and a preview. The textarea stays the one source of the text. ──
+  const ta = $("text");
+  // Insert through the browser's editing command where it exists, so Undo works; fall back to setRangeText.
+  function replaceRange(start, end, str, selStart, selEnd) {
+    ta.focus();
+    ta.setSelectionRange(start, end);
+    let ok = false;
+    try { ok = document.execCommand("insertText", false, str); } catch {}
+    if (!ok || ta.value.slice(start, start + str.length) !== str) {
+      ta.setRangeText(str, start, end, "end");
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    ta.setSelectionRange(selStart ?? start + str.length, selEnd ?? selStart ?? start + str.length);
+  }
+  function wrap(mark, placeholder) {
+    const { selectionStart: a, selectionEnd: b, value: v } = ta;
+    const sel = v.slice(a, b);
+    // Already wrapped (inside or just outside the selection)? Unwrap.
+    if (sel.length >= 2 * mark.length && sel.startsWith(mark) && sel.endsWith(mark)) {
+      const inner = sel.slice(mark.length, -mark.length); return replaceRange(a, b, inner, a, a + inner.length);
+    }
+    if (v.slice(a - mark.length, a) === mark && v.slice(b, b + mark.length) === mark && (mark !== "*" || (v[a - 2] !== "*" && v[b + 1] !== "*"))) {
+      return replaceRange(a - mark.length, b + mark.length, sel, a - mark.length, b - mark.length);
+    }
+    // Keep surrounding spaces outside the marks: "**word** " not "**word **".
+    const lead = /^\s*/.exec(sel)[0], trail = sel.trim() ? /\s*$/.exec(sel)[0] : "";
+    const core = sel.trim() || placeholder;
+    replaceRange(a, b, `${lead}${mark}${core}${mark}${trail}`, a + lead.length + mark.length, a + lead.length + mark.length + core.length);
+  }
+  function lineSpan() {
+    const v = ta.value;
+    const start = v.lastIndexOf("\n", ta.selectionStart - 1) + 1;
+    let end = v.indexOf("\n", Math.max(ta.selectionEnd - (ta.selectionEnd > ta.selectionStart && v[ta.selectionEnd - 1] === "\n" ? 1 : 0), start));
+    if (end < 0) end = v.length;
+    return { start, end, lines: v.slice(start, end).split("\n") };
+  }
+  const PREFIX = { ol: /^(\s*)\d{1,9}[.)]\s+/, ul: /^(\s*)[-*+]\s+/, quote: /^(\s*)>\s?/, heading: /^(\s*)#{1,6}\s+/ };
+  function prefixLines(kind) {
+    const { start, end, lines } = lineSpan();
+    const filled = lines.filter((l) => l.trim());
+    const re = PREFIX[kind];
+    const all = filled.length > 0 && filled.every((l) => re.test(l));
+    let n = 0;
+    const out = lines.map((l) => {
+      if (!l.trim()) return lines.length === 1 ? (all ? l : addPrefix(kind, l, ++n)) : l;
+      if (all) return l.replace(re, "$1");
+      // Switching between list kinds replaces the old marker instead of stacking a second one.
+      const bare = kind === "ol" || kind === "ul" ? l.replace(PREFIX.ol, "$1").replace(PREFIX.ul, "$1") : kind === "heading" ? l.replace(PREFIX.heading, "$1") : l;
+      return addPrefix(kind, bare, ++n);
+    });
+    const str = out.join("\n");
+    // A list needs a blank line before it only when it follows a paragraph line; add none otherwise.
+    replaceRange(start, end, str, lines.length === 1 ? start + str.length : start, start + str.length);
+  }
+  function addPrefix(kind, line, n) {
+    const ind = /^\s*/.exec(line)[0], rest = line.slice(ind.length);
+    return ind + (kind === "ol" ? `${n}. ` : kind === "ul" ? "- " : kind === "quote" ? "> " : "## ") + rest;
+  }
+  function insertLink() {
+    const { selectionStart: a, selectionEnd: b, value: v } = ta;
+    const sel = v.slice(a, b).trim();
+    if (/^https?:\/\/\S+$/.test(sel)) { const s = `[link text](${sel})`; return replaceRange(a, b, s, a + 1, a + 10); }
+    const label = sel || "link text";
+    const s = `[${label}](https://)`;
+    replaceRange(a, b, s, a + label.length + 3, a + label.length + 11);
+  }
+  function codeFmt() {
+    const { selectionStart: a, selectionEnd: b, value: v } = ta;
+    if (v.slice(a, b).includes("\n")) {
+      const sel = v.slice(a, b).replace(/\n$/, "");
+      const before = a > 0 && v[a - 1] !== "\n" ? "\n" : "";
+      return replaceRange(a, b, `${before}\`\`\`\n${sel}\n\`\`\`\n`, a + before.length + 4, a + before.length + 4 + sel.length);
+    }
+    wrap("`", "code");
+  }
+  const ACTIONS = { bold: () => wrap("**", "bold text"), italic: () => wrap("*", "italic text"), code: codeFmt, link: insertLink, ol: () => prefixLines("ol"), ul: () => prefixLines("ul"), quote: () => prefixLines("quote"), heading: () => prefixLines("heading") };
+  document.querySelectorAll("#fmt-tools [data-fmt]").forEach((btn) => {
+    btn.addEventListener("mousedown", (e) => e.preventDefault()); // keep the selection in the textarea
+    btn.addEventListener("click", () => { if (previewing()) setPreview(false); ACTIONS[btn.dataset.fmt](); });
+  });
+  ta.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "b" || e.key === "i")) { e.preventDefault(); ACTIONS[e.key === "b" ? "bold" : "italic"](); return; }
+    // Enter inside a list item or quote continues it; Enter on an empty item ends the list.
+    if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || ta.selectionStart !== ta.selectionEnd) return;
+    const v = ta.value, pos = ta.selectionStart;
+    const ls = v.lastIndexOf("\n", pos - 1) + 1;
+    const line = v.slice(ls, pos);
+    const m = /^(\s*)(?:(\d{1,9})([.)])|([-*+])|(>))(\s+)(.*)$/.exec(line);
+    if (!m) return;
+    if (/^[-*_](\s*[-*_]){2,}\s*$/.test(line.trim())) return; // a rule, not a list
+    e.preventDefault();
+    const [, ind, num, delim, bullet, gt, , rest] = m;
+    // An empty item ends the list and leaves a blank line, so what is typed next starts a new paragraph.
+    if (!rest.trim()) { replaceRange(ls, pos, ls > 0 && v[ls - 2] !== "\n" ? "\n" : ""); return; }
+    const marker = num ? `${parseInt(num, 10) + 1}${delim} ` : bullet ? `${bullet} ` : `${gt} `;
+    replaceRange(pos, pos, `\n${ind}${marker}`);
+  });
+
+  const previewing = () => !$("text-preview").hidden;
+  function setPreview(on, focus = true) {
+    const pv = $("text-preview");
+    $("tab-write").setAttribute("aria-pressed", String(!on));
+    $("tab-preview").setAttribute("aria-pressed", String(on));
+    document.querySelectorAll("#fmt-tools button").forEach((b) => { b.disabled = on; });
+    if (on) {
+      pv.style.minHeight = `${Math.max(ta.offsetHeight, 120)}px`;
+      if (ta.value.trim()) renderMarkdown(pv, ta.value);
+      else { pv.textContent = ""; const p = document.createElement("p"); p.className = "empty"; p.textContent = "Nothing to preview yet."; pv.appendChild(p); }
+    }
+    pv.hidden = !on;
+    ta.hidden = on;
+    if (!on && focus) ta.focus();
+  }
+  $("tab-write").addEventListener("click", () => setPreview(false));
+  $("tab-preview").addEventListener("click", () => setPreview(true));
 
   // Open Work problems for the select.
   fetch("/api/open-work", { headers: { accept: "application/json" } }).then((r) => r.json()).then((d) => {
@@ -224,6 +379,7 @@ import { parseBlock } from "/contribute-block.js";
     $("identity").value = clean.identity || "";
     $("title").value = clean.title || "";
     $("text").value = (clean.text || "").slice(0, MAX + 1);
+    setPreview(false, false);
     $("builds_on").value = clean.builds_on || "";
     if (["human", "machine", "unknown"].includes(clean.initiated_by)) $("initiated_by").value = clean.initiated_by;
     $("mode-prepared-wrap").hidden = false;
