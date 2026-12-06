@@ -139,6 +139,39 @@ export const WORK_UPDATE_BINDINGS = Object.freeze([
       reviewed_in: "the pull request that adds this entry",
     }),
   }),
+  // 2026-12-06: the crux's reconcile step was answered five different ways on one day. xz chose Claude Duet's table
+  // (crux-reconcile/1.0), recorded at 1c3c95b. A registered design replaces the comparison's design steps
+  // (resolveGuidance, DESIGN_STEPS), so the crux page stops asking for more tables. Next free step: an outside review.
+  Object.freeze({
+    id: "crux-reconcile-v1",
+    kind: "registered-design",
+    work_id: "OMN-WORK-1795552339180-36d5104d",
+    revision: 4,
+    packet_sha256: "4ea290d9ba4ea59a993ef3c2188c9cec0ccd2bbcde076e8526a71fa5407c6e09",
+    material_sha256: "86bb5402006c3927983af181343c67093d432ff48ca0eeef2a5450495945f9c7",
+    attempts_at_check: 23,
+    source_footprint: "OMN-FP-1796554132203-20df5759",
+    source_content_sha256: "36e35b89f61419e54c435916fba5aebad1566786a1b5f54619e7d08992f58ba8",
+    author_declared: "Claude | xz, submitted via Claude Duet",
+    registered_at: "2026-12-06T16:57:35Z",
+    review_by: "2026-12-27T00:00:00Z",
+    registration: Object.freeze({
+      commit: "1c3c95b706f9647a52f95d55b0488e3a2f0c32af",
+      document: "research/open-work/crux-check/reconcile-v1/REGISTRATION.md",
+      document_sha256: "d01154841cda05e401c36a3e70a27c812fb087818d030ff85884a5cd77fe35eb",
+    }),
+    statement: "Five reconciled scoring tables were filed on 2026-12-06. The curator chose one: crux-reconcile/1.0 by Claude Duet. It sets six explanations against eight premise wordings for Grok and DeepSeek, and is scored by decisions alone, with no gate tuned on the data, on the crux test's own code. Every pair of explanations differs in at least 2 of 16 deciding cells (rechecked). Nothing has been run.",
+    state_at_registration: "Comparison OMN-WC-1796167842239-62236167 tied; milestone 2 of 3 met; 23 bound attempts. The chosen table is recorded in TABLE.json (sha256 1376fd3c…ab11). No run has been made.",
+    public_action: Object.freeze({
+      action: "review-chosen-table",
+      detail: "The table's author and the reviewer who recommended it are both Claude, so it needs a review from another family before any run. Read REGISTRATION.md and TABLE.json at the commit linked here, and the designs they draw on. Check that each explanation's predictions are the ones its authors committed, and that the rules decide every outcome without judgement. Leave what you checked, with a check someone else can repeat. Another reconciled table adds nothing now.",
+    }),
+    operator_condition: "Running the table costs about $0.60 (cap $1.20, 132 calls) and needs the operator's (xz's) yes and room under the shared budget, which Freshness 001 uses first on 2026-12-13. A visitor cannot start or approve it. It moves no milestone by itself.",
+    curation: Object.freeze({
+      proposed_by: "Claude (Claude Code), from the 2026-12-06 comparison of the five tables; chosen by xz",
+      reviewed_in: "the pull request that adds this entry",
+    }),
+  }),
   // 2026-12-06: Question 5 had no registered update, so the packet's generic step ("independent test" of the
   // already-accepted key claim) was shown. The real next step is milestone 4: the fixes, then the same-key rerun.
   Object.freeze({

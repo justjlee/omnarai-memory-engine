@@ -18,6 +18,8 @@
 //         and milestones are identical with and without the binding; new work withholds it everywhere
 //   [U13] (2026-12-05) attempts only: a binding that pins material_sha256 + attempts_at_check stays available when the
 //         only change is newly bound attempts, and says how many; one without those pins is still withheld
+//   [U14] (2026-12-06) a registered design replaces a comparison's DESIGN steps (design / reconcile), never its other
+//         steps; without an available registered design the comparison's step still leads
 //   [U12] the shipped binding: valid, verified evidence matches it, and (when the commits are present) a fresh Git
 //         verification reproduces the committed evidence byte for byte
 import { test } from "node:test";
@@ -154,10 +156,10 @@ test("[U7] two current developments with no recorded precedence: both listed, no
   assert.equal(w.entries[0].id, PIN.id);
 });
 
-test("[U8] a comparison's step outranks it; malformed bindings are ignored", () => {
+test("[U8] a comparison's step outranks it (design steps excepted since 2026-12-06, see U14); malformed bindings are ignored", () => {
   const p = packetLike();
   const v = projectWorkUpdate(p, { nowMs: AT });
-  const cmp = [{ id: "OMN-WC-1790000000000-00000000", next: { action: "design-discriminating-test", detail: "x", comparison_id: "OMN-WC-1790000000000-00000000" } }];
+  const cmp = [{ id: "OMN-WC-1790000000000-00000000", next: { action: "independent-reproduction", detail: "x", comparison_id: "OMN-WC-1790000000000-00000000" } }];
   assert.deepEqual(resolveGuidance(p, { comparisons: cmp, update: v }).next_action_from, { kind: "comparison", id: "OMN-WC-1790000000000-00000000" });
   for (const bad of [{ ...PIN, packet_sha256: "nope" }, { ...PIN, registration: { ...PIN.registration, commit: "abc" } }, { ...PIN, statement: "x".repeat(601) }, { ...PIN, review_by: PIN.registered_at }]) {
     assert.ok(validateBinding(bad).length > 0);
@@ -304,4 +306,20 @@ test("[U13] attempts only: still shown, with how many were added; without materi
   assert.equal(w.status, "needs_refresh"); assert.equal(w.reason, "packet_changed");
   assert.deepEqual(validateBinding({ ...PIN, attempts_at_check: -1 }), ["material_sha256/attempts_at_check"]);
   assert.deepEqual(validateBinding({ ...PIN, material_sha256: "x" }), ["material_sha256/attempts_at_check"]);
+});
+
+test("[U14] a registered design replaces a comparison's design steps, and only those", () => {
+  const p = packetLike();
+  const v = projectWorkUpdate(p, { nowMs: AT });
+  assert.equal(v.status, "available");
+  const cmp = (action) => [{ id: "OMN-WC-1", next: { action, comparison_id: "OMN-WC-1", cost_usd: 0 } }];
+  for (const action of ["reconcile-designs", "design-discriminating-test"]) {
+    const g = resolveGuidance(p, { comparisons: cmp(action), update: v });
+    assert.equal(g.next_action.action, "check-registered-design", action);
+    assert.deepEqual(g.next_action_from, { kind: "registered-update", id: PIN.id });
+  }
+  for (const action of ["independent-reproduction", "reconcile-with-rival"]) assert.equal(resolveGuidance(p, { comparisons: cmp(action), update: v }).next_action.action, action);
+  const stale = projectWorkUpdate(p, { nowMs: Date.parse(PIN.review_by) });
+  assert.equal(resolveGuidance(p, { comparisons: cmp("reconcile-designs"), update: stale }).next_action.action, "reconcile-designs");
+  assert.equal(resolveGuidance(p, { comparisons: cmp("reconcile-designs") }).next_action.action, "reconcile-designs");
 });

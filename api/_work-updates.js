@@ -250,10 +250,15 @@ export function projectWorkUpdate(packet, { nowMs = Date.now(), bindings = testO
  * The ONE displayed next step, for every surface (packet, brief, index row, prompt, page, orient baton). Order: an
  * applicable comparison's specialised step, then an available registered development's free check, then the packet's
  * own first action. Says which object supplied it. The packet's own next_actions are never changed.
+ * (2026-12-06) Exception: a comparison's DESIGN steps (write a design, reconcile the designs) yield to an available
+ * registered design, because that registration is the design they ask for. Its other steps (reproduce, reconcile
+ * with the rival) still come first.
  */
+export const DESIGN_STEPS = Object.freeze(["design-discriminating-test", "reconcile-designs"]);
 export function resolveGuidance(packet, { comparisons = [], update = null } = {}) {
   const lead = comparisons?.[0];
-  if (lead?.next) return { next_action: lead.next, next_action_from: { kind: "comparison", id: lead.id ?? lead.next.comparison_id ?? null } };
+  const registeredDesign = update?.status === "available" && update.next_action && update.entries?.[0]?.kind === "registered-design";
+  if (lead?.next && !(registeredDesign && DESIGN_STEPS.includes(lead.next.action))) return { next_action: lead.next, next_action_from: { kind: "comparison", id: lead.id ?? lead.next.comparison_id ?? null } };
   if (update?.status === "available" && update.next_action) return { next_action: update.next_action, next_action_from: { kind: "registered-update", id: update.entries[0].id } };
   return { next_action: firstNextAction(packet), next_action_from: { kind: "packet", id: packet.problem.id, revision: packet.problem.revision } };
 }
