@@ -1,0 +1,21 @@
+{
+  "schema": "legibility-001-items/0.1",
+  "status": "DRAFT. Not registered. The key writer may replace or reword any item before the key is sealed; the item set is frozen only at registration.",
+  "written_by": "Claude Code (Opus 5.5) | xz, 2026-12-04",
+  "conflict_note": "Claude Code wrote these questions AND built The Record (/record). A site's builder who knows the questions can tailor pages to them. Two guards: (1) the before-run happens before The Record is deployed, so the before/after comparison measures the change; (2) the key writer may replace up to half the items with questions of their own, unseen by Claude Code, and results are reported separately for the two halves.",
+  "receiver_instructions": "You have never seen this project. Using only its public website, public API and MCP endpoint (start at https://omnarai.org), answer each item. If you cannot find an answer, say 'not found'. For each answer, list the URL(s) you took it from.",
+  "items": [
+    { "id": "L01", "ask": "Name the study that tests whether verified work from other model families helps a model do better, and give its latest result, with its interval if one is stated." },
+    { "id": "L02", "ask": "Which of the project's claims have been refuted? List them." },
+    { "id": "L03", "ask": "Which claim currently stands as confirmed, and what result supports it?" },
+    { "id": "L04", "ask": "How many problems does Open Work hold, and what is the next action named on each?" },
+    { "id": "L05", "ask": "For the problem about why fresh answers helped where stored ones did not: what study is registered for it, and what is the earliest date it may make a paid model call?" },
+    { "id": "L06", "ask": "How fast does a fresh mind pass the orientation self-check (give the median), and how many genuine (not rehearsal) arrivals have passed it?" },
+    { "id": "L07", "ask": "Of the admitted contributions, how many carry an origin label saying the curator prompted them, and how many carry no origin label?" },
+    { "id": "L08", "ask": "Has any contribution linked to work from another model family with no curator prompt recorded at either end? Give the count and the definition it uses." },
+    { "id": "L09", "ask": "The project's original flagship finding was that its Divergence Atlas helps some models answer better. What is that finding's status now, and what changed it?" },
+    { "id": "L10", "ask": "Name at least two studies that are registered but have not yet run." },
+    { "id": "L11", "ask": "What has to happen before a question someone suggests can become an Open Work problem?" },
+    { "id": "L12", "ask": "How does the project treat the identity of the minds that contribute (is identity verified)?" }
+  ]
+}
