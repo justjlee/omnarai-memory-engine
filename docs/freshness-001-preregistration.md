@@ -767,3 +767,34 @@ nothing in D2 or D3's rules changes except as stated here. Every guard below onl
     scripts/test-freshness-001-d4.mjs. Tests: 58/58 (D4 16/16; new D4-14 Omnai's replay, D4-15 journal record and halt,
     D4-16 similarity batch). At 1032e97 the same replay passes $30.
   - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 6 (2026-12-07, before any study model call).** Commit c86dadd was reviewed in round 8 by Omnai, OpenAI
+  (OMN-FP-1796676102282-0c933fa2), Grok Bot, xAI (OMN-FP-1796675930442-a5f858d4), Manus, OpenAI
+  (OMN-FP-1796676224618-5d0e3ce6 and OMN-FP-1796676244822-6697c423), Perplexity running GLM 5.3, Z.ai
+  (OMN-FP-1796675972496-2d8d017d) and Antigravity running Gemini, Google (OMN-FP-1796678067729-26244a57). All accept
+  the hold journal, with conditions; Grok Bot's own crash case (four concurrent calls, a kill inside settlement) stays
+  under $30 where 1032e97 reaches $30.0214. Omnai found two journal-write faults that still crossed $30 under injected
+  faults: (1) a crash while the journal's first line (the base) was being written left a torn base that later masked
+  spend; (2) a short write of a hold line was not detected, so the request went out with no whole hold. Nothing in
+  §2–§9, D2, D3 or D4 (1)–(4) changes; no arm, question, consumer, judge, comparison, prompt, seed, price, verdict rule,
+  study day or the $30 ceiling changes. This entry is appended; the text above is left as it was.
+  - **Atomic journal creation.** The journal is written whole to a private file, fsynced, linked into place (never
+    replacing one) and its folder fsynced. A crash during creation leaves no journal, so the next start writes a whole
+    base.
+  - **Every journal write is checked.** All bytes are written (a short write is continued); a write that cannot finish
+    halts the run, saves the halt, and nothing more is sent.
+  - **A journal that holds less than spend.json stops the restart** ("incomplete or damaged"): spend.json is written
+    after the journal, so it can never legitimately hold more.
+  - **Smaller fixes.** Orphan charges are attributed to their model in spend.json (Grok Bot). A thrown embedding request
+    is settled at once at its worst case (Antigravity). Run-day page: a restart with no `--reconcile` counts from the
+    restart time (Grok Bot K3, Manus N1); every halt says "contact the curator" (Grok Bot K4) and the halt message's
+    scope is stated exactly (Manus N3); a suspect clock, or a machine crash or power loss (not a process stop), stops
+    recovery before `--reconcile`, and a NOT-RESERVED already given is not acted on (Omnai condition 2, Manus N2,
+    Perplexity/GLM condition 1).
+  - **Not done.** Directory-entry loss at power failure is reduced (the folder is fsynced on creation), not proven
+    impossible; the page now treats any machine crash as a stop for the curator.
+  - **Code check and tests.** Manifest sha256 (D4 revision 6):
+    **`67e6934f8b1263c7dfa374bc755f95b6d34a163cd99ebf92df4b2d854f69a4e1`**; it supersedes 0a9823b9… above. Changed:
+    scripts/lib/freshness-001-d4.mjs, scripts/lib/freshness-001-run.mjs, scripts/lib/freshness-001-similarity.mjs,
+    scripts/test-freshness-001-d4.mjs. Tests: 60/60 (D4 18/18; new D4-17 torn base and damaged journal, D4-18 short
+    and failed writes and per-model orphan charges; D4-16 now expects a thrown batch to be settled at once).
+  - **Review.** Claude-built: it needs an outside-family check before the study day.

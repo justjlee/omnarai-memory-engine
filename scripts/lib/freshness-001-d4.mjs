@@ -53,6 +53,11 @@
 // and the journal's total, never less than spend.json's, is the run's spend; a journaled overrun keeps the run halted.
 // Ported unchanged in rule from search displacement 001 (DEVIATIONS 2 and 5, PR #135, scripts/lib/
 // search-displacement-001-custody.mjs). Used by freshness-001-run.mjs (callModel) and freshness-001-similarity.mjs.
+// D4 revision 6 (2026-12-07, after Omnai OMN-FP-1796676102282-0c933fa2 (round 8 item 1A), Perplexity/GLM and Antigravity): the
+// journal is created atomically (written whole to a private file, fsynced, then linked into place, and its folder
+// fsynced), so a crash can never leave a journal whose first line, the base, is torn; every journal write checks that
+// all its bytes were written (a short write is retried, a failed one stops the run before anything is sent); and a
+// spend.json that records more than the journal stops the restart instead of being trusted (Omnai's two replays).
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -339,6 +344,7 @@ export function d4RunDaysLine(days) {
   return [`Judges (Deviation D4(4)): ${j}. Similarity: its file records no date, so its day is not reported.`, ""];
 }
 
+export class JournalError extends Error { constructor(msg) { super(msg); this.name = "JournalError"; } }
 /**
  * D4 revision 5: hold journal. Every SpendGuard hold is written, and fsynced, BEFORE its request is sent; every
  * settlement after. On restart, a hold with no settlement is charged at its full reserved worst case, which is
@@ -346,11 +352,35 @@ export function d4RunDaysLine(days) {
  * the total. Lines: {t:"hold",id,usd,model,at} | {t:"settle",id,usd,outcome,at} | {t:"overrun",id,model,hold_usd,billed_usd,at}
  * | {t:"base",usd,at} (spend recorded before the journal began).
  */
-export function openJournal(file) {
+// Revision 6: write every byte or throw (fs.writeSync may write fewer bytes than asked; Omnai, round 8).
+export function writeAll(fd, text) {
+  const buf = Buffer.from(text, "utf8");
+  let off = 0;
+  while (off < buf.length) {
+    const n = fs.writeSync(fd, buf, off, buf.length - off);
+    if (!(n > 0)) throw new Error(`journal write stopped after ${off} of ${buf.length} bytes`);
+    off += n;
+  }
+}
+function fsyncDir(dir) { const fd = fs.openSync(dir, "r"); try { fs.fsyncSync(fd); } catch {} finally { fs.closeSync(fd); } }
+/** Revision 6: create the journal atomically with its first lines (the base, if any). Returns false if it exists. */
+export function createJournal(file, lines = []) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (fs.existsSync(file)) return false;
+  const tmp = `${file}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
+  const fd = fs.openSync(tmp, "wx");
+  try { writeAll(fd, lines.map((o) => JSON.stringify(o) + "\n").join("")); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  let made = true;
+  try { fs.linkSync(tmp, file); } catch (e) { if (e.code !== "EEXIST") throw e; made = false; } finally { try { fs.unlinkSync(tmp); } catch {} }
+  fsyncDir(path.dirname(file));
+  return made;
+}
+export function openJournal(file) {
+  createJournal(file);
   // a crash can leave a torn last line: start on a fresh line so the next record stays whole
-  if (fs.existsSync(file)) { const s = fs.readFileSync(file, "utf8"); if (s && !s.endsWith("\n")) fs.appendFileSync(file, "\n"); }
-  const write = (o) => { const fd = fs.openSync(file, "a"); try { fs.writeSync(fd, JSON.stringify(o) + "\n"); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } };
+  const s0 = fs.readFileSync(file, "utf8");
+  if (s0 && !s0.endsWith("\n")) { const fd = fs.openSync(file, "a"); try { writeAll(fd, "\n"); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } }
+  const write = (o) => { const fd = fs.openSync(file, "a"); try { writeAll(fd, JSON.stringify(o) + "\n"); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } };
   let n = 0;
   const tag = `${process.pid}-${Date.now()}-${randomBytes(3).toString("hex")}`;
   return {
@@ -386,9 +416,14 @@ export function readJournal(file) {
 export function restoreCustody({ journalFile, prior }) {
   // A journal that starts after spend was already recorded (a run directory with a spend.json and no journal) first
   // records that total as its base, so the journal is the whole record from then on and an orphan adds to it.
-  if (!fs.existsSync(journalFile) && (Number(prior?.spent_usd) || 0) > 0) openJournal(journalFile).write({ t: "base", usd: Number(prior.spent_usd), at: new Date().toISOString(), note: "spend.json total when the journal began" });
+  // Revision 6: created atomically with that base, so the base can never be torn.
+  const priorUsd = Number(prior?.spent_usd) || 0;
+  if (!fs.existsSync(journalFile)) createJournal(journalFile, priorUsd > 0 ? [{ t: "base", usd: priorUsd, at: new Date().toISOString(), note: "spend.json total when the journal began" }] : []);
   const j = readJournal(journalFile);
-  if (j.orphans.length) { const jr = openJournal(journalFile); for (const o of j.orphans) jr.settle(o.id, o.usd, "orphaned"); }
   const journalTotal = j.settledUsd + j.orphans.reduce((s, o) => s + (Number(o.usd) || 0), 0);
+  // Revision 6: spend.json is written after the journal, so it can never hold more. If it does, the journal has lost
+  // spend (a damaged file); refuse rather than trust either.
+  if (priorUsd > journalTotal + 1e-5) throw new JournalError(`spend.json records $${priorUsd.toFixed(6)} but ${journalFile} accounts for only $${journalTotal.toFixed(6)}: the journal is incomplete or damaged. Nothing was sent. Stop: do not edit, delete or recreate either file; contact the curator (D4 revision 6).`);
+  if (j.orphans.length) { const jr = openJournal(journalFile); for (const o of j.orphans) jr.settle(o.id, o.usd, "orphaned"); }
   return { spentUsd: Math.max(prior?.spent_usd || 0, journalTotal), halted: Boolean(prior?.halted) || j.overruns.length > 0, orphans: j.orphans, overruns: j.overruns };
 }

@@ -15,7 +15,10 @@ of 1032e97 by Omnai (OMN-FP-1796671091495-64d270d3), Grok Bot (OMN-FP-1796670961
 (OMN-FP-1796671354531-672c25fc), Dot (OMN-FP-1796671001208-0cac234d) and Perplexity running GLM 5.3
 (OMN-FP-1796671382991-be949dc1): a call in flight when a process dies is now charged on restart (the hold journal), one
 late-day rule governs every restart, the commit check fails on an unknown commit, the lock check is honest about what
-it can prove, and a clock check comes before the first paid step._
+it can prove, and a clock check comes before the first paid step. Revised a sixth time (D4 revision 6, 2026-12-07)
+after the round-8 reviews of c86dadd by Omnai, Grok Bot, Manus, Perplexity (GLM 5.3) and Antigravity (Gemini): the
+journal cannot be left half-written, a restart that needs no `--reconcile` has a time rule, every halt names its next
+step, and a suspect clock or a machine crash stops recovery before `--reconcile` runs._
 
 **What `<keys>` means.** The env file passed with `--env-file`: the five provider keys for paid steps, and
 `BLOB_READ_WRITE_TOKEN` and `PRIVATE_BLOB_READ_WRITE_TOKEN` (the shared ledger) for both paid steps and `--reconcile`.
@@ -36,8 +39,11 @@ the checks the harness now makes, so that a mistake stops the run before money i
 - **One late-day rule (revision 5; Grok Bot K2, Manus C1).** `--reconcile` waits 30 minutes before it can say
   NOT-RESERVED. The time that counts is **when `--reconcile` gives its answer**: if that answer (RESERVED,
   ALREADY-RECORDED or NOT-RESERVED) comes after 23:00 UTC (18:00 Eastern), record it only, and start no paid step that
-  day. Contact the curator: a later day needs a dated deviation and a fresh yes. Every instruction below to start a
-  paid step again is subject to this rule. Starting by 22:00 UTC leaves room for one such wait.
+  day. Contact the curator: a later day needs a dated deviation and a fresh yes. **A restart that needs no
+  `--reconcile`** (for example after removing a left-over lock with no pending file) counts from the moment you would
+  restart: after 23:00 UTC, record it only and contact the curator (revision 6; Grok Bot K3, Manus N1). Every
+  instruction below to start a paid step again is subject to this rule. Starting by 22:00 UTC leaves room for one such
+  wait.
 - The operator's (xz's) yes is given on the study day itself, as the registration requires. If there is no yes dated
   13 Dec UTC, stop. If a stage crosses midnight UTC, note the dates and get a fresh yes before the next paid command.
 
@@ -51,8 +57,8 @@ the checks the harness now makes, so that a mistake stops the run before money i
    `git diff --name-only X HEAD` exits 0 and prints only `docs/freshness-001/RUN-DAY.md`. Otherwise stop. Do not edit any file on the day, do not switch checkouts or machines between stages, and do not start a
    second checkout to get past a guard: each attempt's ledger amount is unique only within this checkout's log.
 2. `shasum -a 256 docs/freshness-001/D4-HASHES.txt` must print
-   **`0a9823b9ec0fbd0a71c540a2efcbaa06462166bfaac9736eb6c22c22da27f86e`** (D4 revision 5, recorded in the registration's
-   "Revision 5" entry). Every paid mode also prints it, with the commit. If it differs, stop; never regenerate the
+   **`67e6934f8b1263c7dfa374bc755f95b6d34a163cd99ebf92df4b2d854f69a4e1`** (D4 revision 6, recorded in the registration's
+   "Revision 6" entry). Every paid mode also prints it, with the commit. If it differs, stop; never regenerate the
    manifest.
 3. None of these may exist before the first paid step: `analysis/freshness-001/STUDY.lock`,
    `analysis/freshness-001/STUDY-RESERVATION.pending.json`, or `.lock` in the run directory. If one does, go to
@@ -69,8 +75,11 @@ the checks the harness now makes, so that a mistake stops the run before money i
    changed, record a dated deviation and ask the curator before spending; do not edit the pinned prices.
 7. **The machine's clock is right (revision 5; Omnai, Dot).** `date -u` and the `date:` line of
    `curl -sI https://engine.omnarai.org/` must agree within 60 seconds. If not, stop and fix the clock before any paid
-   step. If the clock is found wrong, reset or jumped at any point during the study, do not trust a NOT-RESERVED
-   answer: keep the pending file and contact the curator.
+   step. **If the clock is found wrong, reset or jumped at any point during the study, or the machine itself crashed or
+   lost power (anything other than a process stopping), do not run `--reconcile` and start nothing**: keep every
+   file as it is and contact the curator. If `--reconcile` had already answered NOT-RESERVED (which removes the pending
+   file), start nothing, do not recreate or edit the pending file, keep the reservation log and the terminal output,
+   and contact the curator (revision 6; Omnai, Manus N2, Perplexity/GLM).
 8. Set the keys file once, as an absolute path, without showing its contents: `KEYS=/absolute/path/to/keys.env`.
    Every paid step below is `node scripts/freshness-001.mjs <step> --yes --env-file "$KEYS"`, run from the checkout's
    top folder. The default run directory is `analysis/freshness-001/run`. If the curator approves another
@@ -132,7 +141,8 @@ incomplete run gets no confirmatory verdict (§4).
     tell, leave the lock and contact the curator; do not wait on it indefinitely.
   - `ps exit 0` and `grep exit 1` (nothing listed): note that in the run log and delete only the lock file the
     refusal named. Then, if `STUDY-RESERVATION.pending.json` exists, go to the next item (`--reconcile`), not to a
-    paid step. Otherwise start the same step again, in the same checkout, with the same run directory.
+    paid step. Otherwise, subject to the late-day rule (a restart with no `--reconcile` counts from the restart time),
+    start the same step again, in the same checkout, with the same run directory.
 - **A reservation's outcome is unknown** (`STUDY-RESERVATION.pending.json` exists; the refusal says so). Do not delete
   or edit the file, and do not retry the paid step. Run, in the same checkout:
 
@@ -168,9 +178,12 @@ incomplete run gets no confirmatory verdict (§4).
 
   **A call in flight when the run stopped (revision 5).** Each call's worst-case cost is written to
   `<run dir>/spend-journal.jsonl` before the call is sent. On restart, a call that never settled is charged at that
-  worst case and the harness prints `RESTORED: …`; a recorded overrun prints `HALT (restored)` and the run stays
-  halted. This can stop the study a little before its true spend would; that is the intended direction. Never edit or
-  delete `spend-journal.jsonl`; push it with the transcripts.
+  worst case and the harness prints `RESTORED: …`. An overrun the journal holds and spend.json did not prints
+  `HALT (restored)`; every recorded halt, printed or not, stays enforced (Manus N3). On any halt, stop and contact the
+  curator (Grok Bot K4). This can stop the study a little before its true spend would; that is the intended direction.
+  Two more stops (revision 6): "the hold journal could not be written" (the run halted; nothing more was sent), and
+  "the journal is incomplete or damaged" (spend.json records more than the journal). For either, change nothing and
+  contact the curator. Never edit, delete or recreate `spend-journal.jsonl`; push it with the transcripts.
 
   Never add `--second-run` during recovery, never change the run directory, never edit or repair a JSON file by hand,
   and never treat a missing message as NOT-RESERVED. Every `--reconcile` result, including NONE and an unexpected

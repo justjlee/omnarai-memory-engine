@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as core from "./lib/freshness-001-core.mjs";
 import { createRunner, loadQuestions, readJsonl, judgesFile } from "./lib/freshness-001-run.mjs";
 import { checkCodeFiles, parseManifest } from "./lib/freshness-001-d3.mjs";
-import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, checkPendingReservation, reserveWithPending, reconcilePending, parseLedgerPath, newLedgerAmount, usedLedgerAmounts, runDaysD4, d4RunDaysLine, openJournal, readJournal, restoreCustody } from "./lib/freshness-001-d4.mjs";
+import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, checkPendingReservation, reserveWithPending, reconcilePending, parseLedgerPath, newLedgerAmount, usedLedgerAmounts, runDaysD4, d4RunDaysLine, openJournal, readJournal, restoreCustody, createJournal, JournalError } from "./lib/freshness-001-d4.mjs";
 import { embedPairs } from "./lib/freshness-001-similarity.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -552,8 +552,71 @@ test("[D4-16] Omnai: the similarity step journals each embedding batch, so a bat
   const pairs = [{ qid: "q1", model_id: "m", old: "a", new: "b" }];
   await assert.rejects(embedPairs(pairs, { key: "o", guard: r.guard, journal: r.journal, transport: async () => { throw new Error("killed in flight"); } }), /killed in flight/);
   const j = readJournal(path.join(runDir, "spend-journal.jsonl"));
-  assert.equal(j.orphans.length, 1, "the batch's hold was written before its request");
-  const r2 = createRunner({ runDir, keys: {}, now: DAY_NOW, transport: async () => OK_REPLY });
-  assert.ok(r2.guard.spentUsd >= j.orphans[0].usd - 1e-12);
+  assert.equal(j.holds, 1, "the batch's hold was written before its request");
+  // revision 6 (Antigravity): a thrown request is an unknown outcome, settled at once at its worst case
+  assert.equal(j.orphans.length, 0);
+  assert.ok(r.guard.spentUsd > 0 && Math.abs(r.guard.spentUsd - j.settledUsd) < 1e-9, "charged at the hold");
+  // and a batch whose process dies in flight (hold, no settlement) is charged on restart
+  const d = tmp(); const jd = openJournal(path.join(d, "spend-journal.jsonl")); const hu = 0.0004; jd.hold(hu, "text-embedding-3-small");
+  const r2 = createRunner({ runDir: d, keys: {}, now: DAY_NOW, transport: async () => OK_REPLY });
+  assert.ok(Math.abs(r2.guard.spentUsd - hu) < 1e-12);
   assert.match(SRC, /embedPairs\(pairs, \{ key: KEYS\.OPENAI_API_KEY, guard: runner\.guard, journal: runner\.journal \}\)/, "the CLI passes the journal");
+});
+
+// ── D4 revision 6 (Omnai, round 8, two replays that still crossed $30 at c86dadd) ─────────────────────────────────
+test("[D4-17] Omnai: a crash while the journal's base is being written leaves no journal, never a torn base; and a journal that holds less than spend.json stops the restart", () => {
+  // (a) the base is written to a private file and linked into place: kill the writer mid-base and no journal exists,
+  //     so the next start writes a whole base. At c86dadd the torn base stayed and later charges were masked.
+  const runDir = tmp(); const bill = path.join(runDir, "bill.log"); const jf = path.join(runDir, "spend-journal.jsonl");
+  fs.writeFileSync(path.join(runDir, "spend.json"), JSON.stringify({ spent_usd: 29.988671 }));
+  const runURL = JSON.stringify(pathToFileURL(path.join(ROOT, "scripts/lib/freshness-001-run.mjs")).href);
+  const tornBase = `import fs from "node:fs"; const w = fs.writeSync;
+fs.writeSync = (fd, b, ...a) => { const t = Buffer.isBuffer(b) ? b.toString() : String(b); if (t.includes('"t":"base"')) { w(fd, Buffer.from(t.slice(0, 10))); fs.fsyncSync(fd); process.kill(process.pid, "SIGKILL"); } return w(fd, b, ...a); };
+const { createRunner } = await import(${runURL});
+createRunner({ runDir: ${JSON.stringify(runDir)}, keys: {}, now: () => new Date("2026-12-13T23:59:59.999Z") });`;
+  const c1 = path.join(tmp(), "c1.mjs"); fs.writeFileSync(c1, tornBase);
+  const r1 = spawnSync(process.execPath, [c1], { encoding: "utf8" });
+  assert.equal(r1.signal, "SIGKILL", r1.stderr);
+  assert.equal(fs.existsSync(jf), false, "no journal is left behind by a crash during its creation");
+  // then Omnai's original replay on the same directory: killed after billing, restart must refuse
+  const killAfterBill = `import fs from "node:fs"; const { createRunner } = await import(${runURL});
+const r = createRunner({ runDir: ${JSON.stringify(runDir)}, keys: { OPENAI_API_KEY: "fake" }, now: () => new Date("2026-12-13T23:59:59.999Z"), transport: async () => { fs.appendFileSync(${JSON.stringify(bill)}, "0.0102\\n"); process.kill(process.pid, "SIGKILL"); } });
+await r.callModel({ model_id: "gpt-6.1-sol", provider: "openai" }, { system: "s", user: "u", cap: 1000, tries: 1 });`;
+  const c2 = path.join(tmp(), "c2.mjs"); fs.writeFileSync(c2, killAfterBill);
+  spawnSync(process.execPath, [c2], { encoding: "utf8" });
+  let sent = 0;
+  const r = createRunner({ runDir, keys: { OPENAI_API_KEY: "fake" }, now: DAY_NOW, transport: async () => { sent++; return OK_REPLY; } });
+  assert.ok(r.guard.spentUsd >= 29.999999 - 1e-9, `restored ${r.guard.spentUsd}`);
+  return assert.rejects(r.callModel(SOL, ONE), (e) => e instanceof core.HaltError).then(() => {
+    assert.equal(sent, 0);
+    // (b) a journal that accounts for less than spend.json (e.g. damaged by hand, or a torn base left by c86dadd's code)
+    //     stops the restart: nothing is trusted, nothing is sent.
+    const d = tmp(); fs.writeFileSync(path.join(d, "spend.json"), JSON.stringify({ spent_usd: 29.988671 }));
+    fs.writeFileSync(path.join(d, "spend-journal.jsonl"), '{"t":"bas' + "\n" + JSON.stringify({ t: "hold", id: "h", usd: 0.011328, model: "gpt-6.1-sol" }) + "\n");
+    assert.throws(() => createRunner({ runDir: d, keys: {}, now: DAY_NOW }), (e) => e instanceof JournalError && /incomplete or damaged/.test(e.message));
+  });
+});
+
+test("[D4-18] Omnai: a short journal write is completed or stops the run before anything is sent", async () => {
+  const orig = fs.writeSync;
+  try {
+    // (a) the OS writes only part of a hold: the rest is written before the request leaves
+    let shortOnce = true;
+    fs.writeSync = (fd, b, off, len, ...a) => { if (shortOnce && Buffer.isBuffer(b) && b.toString().includes('"t":"hold"')) { shortOnce = false; return orig(fd, b, off, 10); } return orig(fd, b, off, len, ...a); };
+    const a = tmp(); const ra = createRunner({ runDir: a, keys: { OPENAI_API_KEY: "o" }, now: DAY_NOW, transport: async () => OK_REPLY });
+    assert.equal((await ra.callModel(SOL, ONE)).ok, true);
+    const ja = readJournal(path.join(a, "spend-journal.jsonl"));
+    assert.equal(ja.holds, 1, "the hold line is whole"); assert.equal(ja.orphans.length, 0);
+    // (b) a write that makes no progress: the run halts, nothing is sent, the halt is saved
+    fs.writeSync = (fd, b, off, len, ...a2) => (Buffer.isBuffer(b) && b.toString().includes('"t":"hold"') ? 0 : orig(fd, b, off, len, ...a2));
+    const b = tmp(); let sent = 0;
+    const rb = createRunner({ runDir: b, keys: { OPENAI_API_KEY: "o" }, now: DAY_NOW, transport: async () => { sent++; return OK_REPLY; } });
+    await assert.rejects(rb.callModel(SOL, ONE), (e) => e instanceof core.HaltError && /hold journal could not be written/.test(e.message));
+    assert.equal(sent, 0); assert.equal(rb.guard.halted, true); assert.equal(rb.guard.reservedUsd, 0);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(b, "spend.json"), "utf8")).halted, true);
+  } finally { fs.writeSync = orig; }
+  // (c) orphan charges are attributed to their model in spend.json (Grok Bot's note)
+  const c = tmp(); const jc = openJournal(path.join(c, "spend-journal.jsonl")); jc.hold(0.011328, "gpt-6.1-sol");
+  const rc = createRunner({ runDir: c, keys: {}, now: DAY_NOW });
+  assert.ok(Math.abs(rc.guard.byModel["gpt-6.1-sol"].usd - 0.011328) < 1e-9);
 });

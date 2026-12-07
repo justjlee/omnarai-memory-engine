@@ -39,7 +39,10 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
     .map((o) => ({ model_id: o.model, reserved_usd: +o.hold_usd.toFixed(6), billed_usd: +o.billed_usd.toFixed(6), usage: null, source: "journal" }));
   const guard = new SpendGuard({ spentUsd: custody.spentUsd, byModel: prior?.by_model || {}, calls: prior?.calls || 0, noUsage: prior?.no_usage || 0, overruns: [...priorOverruns, ...journalOverruns], isoDate: isoDate() });
   if (custody.halted) guard.halted = true;
+  for (const o of custody.orphans) { const m = (guard.byModel[o.model] ||= { calls: 0, in: 0, out: 0, usd: 0 }); m.usd += Number(o.usd) || 0; } // rev 6 (Grok Bot)
   const journal = openJournal(journalFile);
+  // Revision 6: a journal write that fails stops the run: nothing more is sent, the halt is saved.
+  const journalFailed = (e, sent) => { guard.halted = true; saveSpend(); return new HaltError(`the hold journal could not be written (${e?.message || e}); ${sent ? "the reply was received and is counted in spend.json" : "nothing was sent"}. The run is halted: stop and contact the curator (D4 revision 6).`); };
   const limiters = {};
   const limiterFor = (p) => (limiters[p] ||= makeLimiter(perProviderConcurrency));
   const saveSpend = () => writeJson(spendFile, { ...guard.snapshot(), updated: now().toISOString() });
@@ -59,11 +62,15 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
       for (let t = 0; t < tries; t++) {
         const req = buildRequest(member, { system, user, cap, keys, peer });
         const reserved = guard.reserve(worstCaseUsd(member, req, isoDate()), member.model_id);
-        const hold = journal.hold(reserved, member.model_id);            // D4 revision 5: durable before the request leaves
+        let hold;                                                          // D4 revision 5: durable before the request leaves
+        try { hold = journal.hold(reserved, member.model_id); }
+        catch (e) { guard.reservedUsd = Math.max(0, guard.reservedUsd - reserved); throw journalFailed(e, false); }
         const settle = (usage, opt) => {
           const usd = guard.settle(reserved, member.model_id, usage, opt);
-          journal.settle(hold, usd, opt?.outcome || "ok");
-          if (usd > reserved + 1e-12) journal.overrun(hold, member.model_id, reserved, usd);
+          try {
+            journal.settle(hold, usd, opt?.outcome || "ok");
+            if (usd > reserved + 1e-12) journal.overrun(hold, member.model_id, reserved, usd);
+          } catch (e) { throw journalFailed(e, true); }
           saveSpend();
           return usd;
         };
