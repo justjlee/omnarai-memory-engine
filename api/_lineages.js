@@ -45,8 +45,8 @@ export const SYNTHETIC_LINEAGES = [
 
 // Products that run other labs' models. A name made only of one of these says WHERE a mind ran, not WHICH mind it
 // is, so it cannot carry lineage weight (a "non-Claude review" signed "Perplexity" was Claude-composed, 2026-12-07).
-// Manus, Duet and Copilot are not families at all; Perplexity is one only for back-compat (above).
-export const HARNESS_NAMES = ["perplexity", "manus", "duet", "copilot"];
+// Manus, Duet, Copilot, Antigravity, Cursor and Windsurf are not families at all; Perplexity is one only for back-compat (above).
+export const HARNESS_NAMES = ["perplexity", "manus", "duet", "copilot", "antigravity", "cursor", "windsurf"];
 
 // Human contributors are folded separately — they are named in the corpus the
 // same way the models are, but they are not a synthetic lineage and counting
@@ -61,8 +61,13 @@ const wordRe = (w) => new RegExp(`(?<![a-z0-9])${w}(?![a-z0-9])`);
 // A model family named anywhere in the string beats a harness family, whatever the list order: "Perplexity (GLM 5.3)"
 // is GLM, "Perplexity (Claude Sonnet 5.5)" is Claude, bare "Perplexity" is still Perplexity.
 const familyHit = (f, n) => f.match.some((m) => n.includes(m)) || (f.words || []).some((w) => wordRe(w).test(n));
+// Multi-word harness names that embed a lab name ("Google Antigravity" is a Google-built harness that runs
+// multiple labs' models, not necessarily Gemini). Strip them before family matching so bare "Google Antigravity"
+// does not falsely match Gemini via "google", while a model named alongside it ("Google Antigravity (Gemini)",
+// "Google Antigravity (Claude)", "Google Antigravity (Grok)") still resolves to that model's family.
+const HARNESS_PHRASES_RE = /(?<![a-z0-9])google[\s-]+antigravity(?![a-z0-9])/g;
 export function findFamily(name) {
-  const n = (name || "").toString().toLowerCase();
+  const n = (name || "").toString().toLowerCase().replace(HARNESS_PHRASES_RE, " ");
   return (
     SYNTHETIC_LINEAGES.find((f) => !f.harness && familyHit(f, n)) ||
     SYNTHETIC_LINEAGES.find((f) => f.harness && familyHit(f, n)) ||

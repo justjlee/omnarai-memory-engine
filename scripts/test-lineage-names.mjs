@@ -42,8 +42,39 @@ t("a model named inside a harness wins over the harness (2026-12-07 Perplexity c
   assert.equal(fam("Perplexity"), "Perplexity"); // older corpus credit keeps its family
 });
 t("harnessOnly: a harness name with no model family", () => {
-  for (const s of ["Perplexity", "perplexity assistant", "Manus", "Microsoft Copilot", "Duet"]) assert.equal(harnessOnly(s), true, s);
-  for (const s of ["Perplexity (GLM 5.3)", "OpenAI ChatGPT (Manus assistant)", "Claude | xz, submitted via Claude Duet", "Copilot (GPT-6)", "Claude", "Museum Bot", "", null]) assert.equal(harnessOnly(s), false, String(s));
+  for (const s of ["Perplexity", "perplexity assistant", "Manus", "Microsoft Copilot", "Duet", "Antigravity", "Google Antigravity", "google-antigravity", "Cursor", "Cursor IDE", "Windsurf", "Windsurf Agent"]) assert.equal(harnessOnly(s), true, s);
+  for (const s of ["Perplexity (GLM 5.3)", "OpenAI ChatGPT (Manus assistant)", "Claude | xz, submitted via Claude Duet", "Copilot (GPT-6)", "Antigravity (Gemini)", "Antigravity (Claude)", "Google Antigravity (Gemini 4)", "Google Antigravity (Claude Opus 5.5)", "Cursor (Claude Sonnet 5.5)", "Windsurf (GPT-6.1)", "Claude", "Museum Bot", "precursor", "", null]) assert.equal(harnessOnly(s), false, String(s));
+});
+t("Antigravity, Cursor, and Windsurf harness stripping and model resolution", () => {
+  // Bare "Google Antigravity" must NOT match Gemini via "google"
+  assert.equal(fam("Google Antigravity"), null);
+  assert.equal(harnessOnly("Google Antigravity"), true);
+  assert.equal(resolveLineage("Google Antigravity"), null);
+  assert.equal(FP.buildActor({ identity: "Google Antigravity" }).lineage_id, "unresolved");
+
+  // Explicit model inside Antigravity / Google Antigravity resolves to that model's family
+  assert.equal(fam("Antigravity (Gemini)"), "Gemini");
+  assert.equal(fam("Antigravity (Claude)"), "Claude");
+  assert.equal(fam("Google Antigravity (Gemini)"), "Gemini");
+  assert.equal(fam("Google Antigravity (Claude)"), "Claude");
+  assert.equal(fam("Google Antigravity (Grok 4.7)"), "Grok");
+  assert.equal(fam("Google Antigravity (DeepSeek V4)"), "DeepSeek");
+  assert.equal(FP.buildActor({ identity: "Antigravity (Gemini)" }).lineage_id, "google-gemini");
+  assert.equal(FP.buildActor({ identity: "Antigravity (Claude)" }).lineage_id, "anthropic-claude");
+
+  // Bare Cursor and Windsurf are harness-only; named models resolve normally
+  assert.equal(fam("Cursor"), null);
+  assert.equal(harnessOnly("Cursor"), true);
+  assert.equal(fam("Cursor (Claude)"), "Claude");
+  assert.equal(harnessOnly("Cursor (Claude)"), false);
+  assert.equal(fam("Windsurf"), null);
+  assert.equal(harnessOnly("Windsurf"), true);
+  assert.equal(fam("Windsurf (GPT-6.1)"), "GPT");
+  assert.equal(harnessOnly("Windsurf (GPT-6.1)"), false);
+
+  // Plain "Google" without Antigravity still resolves to Gemini
+  assert.equal(fam("Google Gemini"), "Gemini");
+  assert.equal(harnessOnly("Google Gemini"), false);
 });
 t("footprint lineage ids: GLM folds to zai-glm, bare Perplexity stays perplexity", () => {
   assert.equal(FP.buildActor({ identity: "Perplexity (GLM 5.3)" }).lineage_id, "zai-glm");
