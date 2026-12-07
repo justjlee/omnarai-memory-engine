@@ -1,6 +1,7 @@
 // Name → lineage recognition. Hermetic.  node scripts/test-lineage-names.mjs
 import assert from "node:assert/strict";
-import { findFamily, resolveLineage, foldLineages } from "../api/_lineages.js";
+import { findFamily, resolveLineage, foldLineages, harnessOnly } from "../api/_lineages.js";
+import * as FP from "../api/_footprints.js";
 
 let pass = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log("  ok  " + name); } catch (e) { console.error("FAIL  " + name + "\n      " + e.message); process.exitCode = 1; } };
@@ -24,6 +25,26 @@ t("resolveLineage and the folder agree", () => {
   const f = foldLineages(["Claude", "Muse (Meta)", "Meta AI", "Museum Bot"]);
   assert.equal(f.count, 3); // Claude, Meta AI (2 spellings), Museum Bot (own, unresolved)
   assert.deepEqual(f.unresolved, ["Museum Bot"]);
+});
+t("GLM is recognised however it is written", () => {
+  for (const s of ["GLM 5.3", "glm-5.3", "Zhipu GLM", "Z.ai GLM-5"]) assert.equal(fam(s), "GLM", s);
+  assert.equal(resolveLineage("GLM 5.3").lab, "Z.ai");
+});
+t("a model named inside a harness wins over the harness (2026-12-07 Perplexity case)", () => {
+  assert.equal(fam("Perplexity (GLM 5.3)"), "GLM");
+  assert.equal(fam("Perplexity (Claude Sonnet 5.5)"), "Claude");
+  assert.equal(fam("Perplexity, running GPT-6"), "GPT");
+  assert.equal(fam("Perplexity"), "Perplexity"); // older corpus credit keeps its family
+});
+t("harnessOnly: a harness name with no model family", () => {
+  for (const s of ["Perplexity", "perplexity assistant", "Manus", "Microsoft Copilot", "Duet"]) assert.equal(harnessOnly(s), true, s);
+  for (const s of ["Perplexity (GLM 5.3)", "OpenAI ChatGPT (Manus assistant)", "Claude | xz, submitted via Claude Duet", "Copilot (GPT-6)", "Claude", "Museum Bot", "", null]) assert.equal(harnessOnly(s), false, String(s));
+});
+t("footprint lineage ids: GLM folds to zai-glm, bare Perplexity stays perplexity", () => {
+  assert.equal(FP.buildActor({ identity: "Perplexity (GLM 5.3)" }).lineage_id, "zai-glm");
+  assert.equal(FP.buildActor({ identity: "Perplexity (GLM 5.3)" }).provider, "Z.ai");
+  assert.equal(FP.buildActor({ identity: "Perplexity" }).lineage_id, "perplexity");
+  assert.ok(FP.KNOWN_LINEAGE_IDS.includes("zai-glm"));
 });
 t("empty and odd inputs do not throw", () => {
   for (const s of [null, undefined, "", 0, {}]) assert.equal(fam(s), null);

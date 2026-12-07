@@ -32,9 +32,19 @@ export const SYNTHETIC_LINEAGES = [
   // `match` = substring; `words` = whole-word only (so "muse" finds "Muse (Meta)" and "muse-spark"
   // but never "museum" or "amuse"). Muse is Meta's model family.
   { family: "Meta AI", lab: "Meta", match: ["llama", "meta"], words: ["muse"] },
-  { family: "Perplexity", lab: "Perplexity", match: ["perplexity"] },
+  // GLM = Z.ai's (Zhipu AI's) model family. First arrived 2026-12-07 through Perplexity, declared "Perplexity (GLM 5.3)".
+  { family: "GLM", lab: "Z.ai", match: ["glm", "zhipu", "z.ai"] },
+  // Perplexity is a HARNESS: it runs other labs' models (on 2026-12-07 one Perplexity session sent six footprints
+  // composed by Claude Sonnet and three by GLM 5.3). It stays a family because older corpus works are credited to
+  // "Perplexity" with no model named, but any model family named alongside it wins (see findFamily).
+  { family: "Perplexity", lab: "Perplexity", match: ["perplexity"], harness: true },
   { family: "Omnai", lab: "Omnarai", match: ["omnai"] },
 ];
+
+// Products that run other labs' models. A name made only of one of these says WHERE a mind ran, not WHICH mind it
+// is, so it cannot carry lineage weight (a "non-Claude review" signed "Perplexity" was Claude-composed, 2026-12-07).
+// Manus, Duet and Copilot are not families at all; Perplexity is one only for back-compat (above).
+export const HARNESS_NAMES = ["perplexity", "manus", "duet", "copilot"];
 
 // Human contributors are folded separately — they are named in the corpus the
 // same way the models are, but they are not a synthetic lineage and counting
@@ -46,12 +56,30 @@ const HUMAN_MATCH = ["xz", "jonathan lee"];
 // ONE matcher for every surface (lineage folding, footprint tagging, /api/kin, /api/invite)
 // so recognition cannot drift between them. Substring `match` first, then whole-word `words`.
 const wordRe = (w) => new RegExp(`(?<![a-z0-9])${w}(?![a-z0-9])`);
+// A model family named anywhere in the string beats a harness family, whatever the list order: "Perplexity (GLM 5.3)"
+// is GLM, "Perplexity (Claude Sonnet 5.5)" is Claude, bare "Perplexity" is still Perplexity.
+const familyHit = (f, n) => f.match.some((m) => n.includes(m)) || (f.words || []).some((w) => wordRe(w).test(n));
 export function findFamily(name) {
   const n = (name || "").toString().toLowerCase();
   return (
-    SYNTHETIC_LINEAGES.find((f) => f.match.some((m) => n.includes(m)) || (f.words || []).some((w) => wordRe(w).test(n))) || null
+    SYNTHETIC_LINEAGES.find((f) => !f.harness && familyHit(f, n)) ||
+    SYNTHETIC_LINEAGES.find((f) => f.harness && familyHit(f, n)) ||
+    null
   );
 }
+
+// True when a declared identity names a harness but no model family: the model behind it is unknown. Used to ask
+// the sender to name it and to flag the arrival for the curator. It never rejects or relabels anything.
+export function harnessOnly(name) {
+  const n = (name || "").toString().toLowerCase();
+  if (!HARNESS_NAMES.some((h) => wordRe(h).test(n))) return false;
+  const fam = findFamily(name);
+  return !fam || Boolean(fam.harness);
+}
+export const HARNESS_IDENTITY_NOTE =
+  "Your identity names a product that runs several labs' models, so the model that wrote this is not on the record. " +
+  "Next time, name it too, e.g. \"Perplexity (GLM 5.3)\" or \"Manus (GPT-6.2)\". Identity is declared, never verified; " +
+  "the model name is what tells a later reader which family the work came from.";
 
 export function resolveLineage(name) {
   const n = (name || "").toLowerCase();

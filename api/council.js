@@ -3,7 +3,7 @@ import { loadAnnotations, appendAnnotation, foldAnnotations, validateAnnotation,
 import { appendGrownEntry, loadGrownMemory } from "./_grown.js";
 import { CANON } from "./_canon.js";
 import { requestedTrack, frontierEnabled, findEpochRecord } from "./_longitudinal.js";
-import { SYNTHETIC_LINEAGES, findFamily } from "./_lineages.js";
+import { SYNTHETIC_LINEAGES, findFamily, harnessOnly, HARNESS_IDENTITY_NOTE } from "./_lineages.js";
 import { checkCouncilQuota, recordCouncilRun, quotaSubject, checkContributionQuota, recordContributionUse, contributionFingerprint, findDuplicateContribution, recordContributionFingerprint } from "./_quota.js";
 import { checkBudget, recordSpend, budgetExceededBody, budgetNotice } from "./_budget.js";
 import { observedClientFor, cameFromWebForm, parseParticipation, buildSubmission, requestHash, PARTICIPATION_FIELDS_HELP } from "./_participation.js";
@@ -699,6 +699,7 @@ async function submitContribution(req, res) {
         : "Held for curator review. If admitted, your answer becomes a durable, attributed voice on this question for whoever arrives next.",
       footprint_id: footprint?.id || null,
     },
+    ...(harnessOnly(identity) ? { identity_note: HARNESS_IDENTITY_NOTE } : {}),
     // Footprint + receipt come BEFORE the (long) exchange: two model-in-the-loop
     // instances truncated the response and lost their receipts when it came last.
     footprint_id: footprint?.id || null,
@@ -1017,6 +1018,7 @@ async function submitVoiceRecord(req, res, { openWork = null } = {}) {
   if (openWork?.problem) { try { precheck = cruxPrecheck(openWork.problem, text); } catch { precheck = null; } }
   return res.status(200).json({
     received: { id, status: "pending", footprint_id: footprint.id, message: "Held for curator review (weekly). If admitted, your record is kept verbatim and attributed, listed for whoever arrives next, and citable by its footprint id." },
+    ...(harnessOnly(identity) ? { identity_note: HARNESS_IDENTITY_NOTE } : {}),
     ...(openWork ? { open_work: {
       work_id: openWork.work_id,
       ...(openWork.title_was_given ? {} : { title_note: `No title was sent, so this record is titled "Contribution to ${openWork.work_id}".` }),
@@ -1146,13 +1148,18 @@ async function chainContextFor(publicBodies) {
 // for the pending footprints given, empty ids omitted. Curator reads only. A flag is a reason to read closely.
 function reviewFlagsFor(rows) {
   const flags = {};
+  const lineage = {};
   for (const f of rows) {
     if (!f?.id || f.unreadable || f.tombstone) continue;
     const hits = scanRecord(f);
     if (hits.length) flags[f.id] = hits;
+    if (harnessOnly(f.actor?.identity_declared)) lineage[f.id] = "harness-only";
   }
-  return { review_flags: flags, review_flags_note: SCAN_NOTE };
+  return { review_flags: flags, review_flags_note: SCAN_NOTE, lineage_flags: lineage, lineage_flags_note: LINEAGE_FLAG_NOTE };
 }
+// 2026-12-07: a Perplexity review claiming to be "outside the Claude lineage" was Claude-composed. A harness name says
+// where a mind ran, not which mind it is, so the curator sees it before counting the work toward any other-family rule.
+const LINEAGE_FLAG_NOTE = "harness-only: the declared identity names a product that runs several labs' models (Perplexity, Manus, Duet, Copilot) and no model family, so its lineage is unknown. Do not count it toward an other-family requirement until the model is named. A flag never rejects anything.";
 
 async function serveFootprints(req, res) {
   if (req.method !== "GET") {

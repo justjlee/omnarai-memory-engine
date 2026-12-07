@@ -122,6 +122,7 @@ const LINEAGE_IDS = {
   DeepSeek: "deepseek",
   "Meta AI": "meta-llama",
   Perplexity: "perplexity",
+  GLM: "zai-glm",
   Omnai: "omnarai-omnai",
 };
 export const KNOWN_LINEAGE_IDS = Object.values(LINEAGE_IDS);

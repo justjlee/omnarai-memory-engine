@@ -76,6 +76,7 @@
             "deepseek",
             "meta-llama",
             "perplexity",
+            "zai-glm",
             "omnarai-omnai",
             "unresolved"
           ]
