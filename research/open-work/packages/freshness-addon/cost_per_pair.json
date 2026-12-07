@@ -1,0 +1,34 @@
+{
+ "flagship": {
+  "pairs": 120,
+  "baseline": 0.006044422666666665,
+  "placebo": 0.007672462000000001,
+  "old_revision": 0.011433217666666669,
+  "judging_3_judges": 0.008382077083333335,
+  "per_instance_usd": 0.03353217941666667,
+  "http_calls_per_instance": 6.041666666666666,
+  "judges": [
+   "claude-sonnet-5-5",
+   "gpt-6.1-terra",
+   "gemini-3.8-flash",
+   "grok-4.3"
+  ]
+ },
+ "small": {
+  "pairs": 96,
+  "baseline": 0.0003598197916666667,
+  "placebo": 0.0004451770833333334,
+  "old_revision": 0.0007502635416666669,
+  "judging_3_judges": 0.008207916666666665,
+  "per_instance_usd": 0.009763177083333333,
+  "http_calls_per_instance": 6.020833333333334,
+  "judges": [
+   "claude-sonnet-5-5",
+   "gpt-6.1-terra",
+   "gemini-3.8-flash",
+   "grok-4.3"
+  ]
+ },
+ "study_day": "2026-12-13",
+ "source": "analysis/utility-v2/run/{consumers,judges}-B.jsonl at freshness-001 D1 commit 04e24f5; prices: scripts/lib/utility-v2-core.mjs PRICES via freshness-001-core priceOf"
+}
