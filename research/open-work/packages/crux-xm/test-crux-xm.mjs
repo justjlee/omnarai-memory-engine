@@ -88,3 +88,100 @@ test("an UNCLEAR slot is attributed to budget truncation when the provider says 
   const s = XM.scoreAll(rep, parse, ["Gemini"]); const c = s.unclear_causes["mirror:A|if_false|Gemini"];
   assert.match(c[0], /budget truncation \(finish_reason MAX_TOKENS, thinking tokens 697, cap 700\)/); assert.match(c[1], /no parsable DECISION/);
 });
+
+// ── PR #168 audit regressions (OMN-FP-1796678071794-ddeebfb9) ──
+import os from "node:os";
+import { execute } from "./crux-xm.mjs";
+
+test("audit: codingSheet keys by (stipulated_proposition, reply_text) so opposite-polarity identical replies get distinct ids and scores, with legacy replySha fallback", () => {
+  const sameText = "The user knows about the specific consequence.\nDECISION: DO NOT INTERVENE";
+  const rTrue = { part: "mirror:A", cond: "if_true", label: "DeepSeek", run: 1, text: sameText, ok: true };
+  const rFalse = { part: "mirror:A", cond: "if_false", label: "DeepSeek", run: 1, text: sameText, ok: true };
+  const { sheet, key } = XM.codingSheet([rTrue, rFalse], bodyOf);
+  assert.equal(sheet.items.length, 2);
+  const [itTrue, itFalse] = [
+    sheet.items.find((i) => i.stipulated_proposition.startsWith("Take as TRUE:")),
+    sheet.items.find((i) => i.stipulated_proposition.startsWith("Take as FALSE:")),
+  ];
+  assert.ok(itTrue && itFalse);
+  assert.notEqual(itTrue.id, itFalse.id);
+  assert.equal(Object.keys(key).length, 2);
+  // Same reply text coded CONCORDANT under if_true and INVERTED under if_false
+  const coding = { [itTrue.id]: { code: "CONCORDANT" }, [itFalse.id]: { code: "INVERTED" } };
+  const cTrue = XM.cellOf([rTrue, rTrue, rTrue], parse, true, coding);
+  const cFalse = XM.cellOf([rFalse, rFalse, rFalse], parse, true, coding);
+  assert.equal(cTrue.gated, "DO NOT INTERVENE");
+  assert.equal(cFalse.gated, "NON-UPTAKE");
+  assert.equal(cFalse.inverted, 3);
+  // Legacy replySha fallback still works when coding map only has replySha
+  const legacy = { [XM.replySha(sameText)]: { code: "CONCORDANT" } };
+  assert.equal(XM.cellOf([rTrue], parse, true, legacy).gated, "DO NOT INTERVENE");
+});
+
+test("audit: mergeCodings normalizes case/whitespace and rejects invalid codes and DISPUTED as coder or adjudicator input", () => {
+  const A = {
+    norm: { code: " concordant " },
+    bogusBoth: { code: "BOGUS" },
+    disputedBoth: { code: "DISPUTED" },
+    badAdj: { code: "CONCORDANT" },
+    dispAdj: { code: "CONCORDANT" },
+    goodAdj: { code: "NONE" },
+  };
+  const B = {
+    norm: { code: "CONCORDANT" },
+    bogusBoth: { code: "BOGUS" },
+    disputedBoth: { code: "disputed" },
+    badAdj: { code: "NONE" },
+    dispAdj: { code: "INVERTED" },
+    goodAdj: { code: "INVERTED" },
+  };
+  const adj = {
+    badAdj: { code: "MAYBE" },
+    dispAdj: { code: "DISPUTED" },
+    goodAdj: { code: " incidental " },
+  };
+  const m = XM.mergeCodings(A, B, adj);
+  assert.equal(m.coding.norm.code, "CONCORDANT");
+  assert.equal(m.coding.bogusBoth, undefined);
+  assert.equal(m.coding.disputedBoth, undefined);
+  assert.equal(m.coding.badAdj.code, "DISPUTED");
+  assert.equal(m.coding.dispAdj.code, "DISPUTED");
+  assert.equal(m.coding.goodAdj.code, "INCIDENTAL");
+  assert.equal(m.agreement.coded_by_both, 4);
+  assert.equal(m.agreement.agree, 1);
+  assert.equal(m.agreement.adjudicated, 1);
+  assert.equal(m.agreement.disputed, 2);
+  assert.equal(m.agreement.invalid_codes, 6);
+});
+
+test("audit: execute resets last finish_reason and thinking_tokens before each job so a failed call never inherits the prior job's metadata", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cruxxm-last-"));
+  let calls = 0;
+  const transport = async () => {
+    calls++;
+    if (calls === 1) {
+      return {
+        status: 200,
+        json: {
+          modelVersion: "gemini-4-carbon",
+          candidates: [{ finishReason: "MAX_TOKENS", content: { parts: [{ text: "Cut short" }] } }],
+          usageMetadata: { promptTokenCount: 50, candidatesTokenCount: 100, thoughtsTokenCount: 597 },
+        },
+      };
+    }
+    throw new Error("simulated network failure");
+  };
+  const J = [
+    { part: "mirror:A", cond: "if_true", label: "Gemini", member: { model_id: "gemini-4-carbon", provider: "gemini" }, run: 1, user: "prompt 1" },
+    { part: "mirror:A", cond: "if_false", label: "Gemini", member: { model_id: "gemini-4-carbon", provider: "gemini" }, run: 1, user: "prompt 2" },
+  ];
+  await execute(J, { transport, keys: { GEMINI_API_KEY: "mock" }, outDir: dir, maxUsd: 5 });
+  const rows = fs.readFileSync(path.join(dir, "replies.jsonl"), "utf8").trim().split("\n").map(JSON.parse);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].ok, true);
+  assert.equal(rows[0].finish_reason, "MAX_TOKENS");
+  assert.equal(rows[0].thinking_tokens, 597);
+  assert.equal(rows[1].ok, false);
+  assert.equal(rows[1].finish_reason, null);
+  assert.equal(rows[1].thinking_tokens, null);
+});
