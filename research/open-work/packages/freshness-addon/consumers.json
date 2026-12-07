@@ -1,0 +1,46 @@
+{
+ "order": [
+  "claude-opus-5-5",
+  "gpt-6.1-sol",
+  "gemini-4-carbon",
+  "grok-4.7",
+  "deepseek-v4-pro"
+ ],
+ "old_wins_placebo_wins": {
+  "claude-opus-5-5": [
+   2,
+   22
+  ],
+  "gpt-6.1-sol": [
+   8,
+   16
+  ],
+  "gemini-4-carbon": [
+   18,
+   6
+  ],
+  "grok-4.7": [
+   23,
+   1
+  ],
+  "deepseek-v4-pro": [
+   21,
+   3
+  ]
+ },
+ "rate_half_corrected": {
+  "claude-opus-5-5": 0.1,
+  "gpt-6.1-sol": 0.34,
+  "gemini-4-carbon": 0.74,
+  "grok-4.7": 0.94,
+  "deepseek-v4-pro": 0.86
+ },
+ "logit_offset": {
+  "claude-opus-5-5": -2.7476795853594993,
+  "gpt-6.1-sol": -1.2137492254335442,
+  "gemini-4-carbon": 0.4955135471594073,
+  "grok-4.7": 2.201080305018668,
+  "deepseek-v4-pro": 1.2648349586149688
+ },
+ "note": "Utility v2 sub-study B, flagship tier, 24 instances per consumer; judged instance = majority of parsed judges. Offsets = logit of half-corrected rate minus their mean."
+}
