@@ -44,6 +44,15 @@
 // two stamps come from two clocks; the amount alone identifies the attempt) and the listing starts a day earlier; a
 // ledger-writing process is looked for BEFORE the ledger is read as well as after, and "not reserved" needs both
 // looks to find none; "no pending reservation" and any unexpected error are logged too, and an error keeps the file.
+// D4 revision 5 (2026-12-07, after Omnai OMN-FP-1796671091495-64d270d3, round 7 item 1A, of 1032e97): a hold journal.
+// The spend guard's reservation for a call in flight lived only in memory and spend.json was written after the call
+// settled, so a process killed after a provider had billed but before settlement forgot that call, and a restart could
+// pass $30 (reproduced offline: true spend $30.009071, guard $29.998871). Now every hold is written to the run
+// directory's spend-journal.jsonl, and fsynced, BEFORE its request is sent; every settlement after it. On restart a
+// hold with no settlement is charged at its full worst case (SpendGuard's own rule for an outcome that is not known)
+// and the journal's total, never less than spend.json's, is the run's spend; a journaled overrun keeps the run halted.
+// Ported unchanged in rule from search displacement 001 (DEVIATIONS 2 and 5, PR #135, scripts/lib/
+// search-displacement-001-custody.mjs). Used by freshness-001-run.mjs (callModel) and freshness-001-similarity.mjs.
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -328,4 +337,58 @@ export function d4RunDaysLine(days) {
   if (!days) return [];
   const j = days.judge_days ? `${days.judge_days.first}–${days.judge_days.last}, ${days.judge_rows_off_day} row(s) off ${STUDY_DAY}` : "n/a";
   return [`Judges (Deviation D4(4)): ${j}. Similarity: its file records no date, so its day is not reported.`, ""];
+}
+
+/**
+ * D4 revision 5: hold journal. Every SpendGuard hold is written, and fsynced, BEFORE its request is sent; every
+ * settlement after. On restart, a hold with no settlement is charged at its full reserved worst case, which is
+ * SpendGuard's own rule for an outcome that is not known (settle, outcome "unknown"). The journal, not spend.json, is
+ * the total. Lines: {t:"hold",id,usd,model,at} | {t:"settle",id,usd,outcome,at} | {t:"overrun",id,model,hold_usd,billed_usd,at}
+ * | {t:"base",usd,at} (spend recorded before the journal began).
+ */
+export function openJournal(file) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  // a crash can leave a torn last line: start on a fresh line so the next record stays whole
+  if (fs.existsSync(file)) { const s = fs.readFileSync(file, "utf8"); if (s && !s.endsWith("\n")) fs.appendFileSync(file, "\n"); }
+  const write = (o) => { const fd = fs.openSync(file, "a"); try { fs.writeSync(fd, JSON.stringify(o) + "\n"); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } };
+  let n = 0;
+  const tag = `${process.pid}-${Date.now()}-${randomBytes(3).toString("hex")}`;
+  return {
+    file,
+    hold: (usd, model) => { const id = `${tag}-${n++}`; write({ t: "hold", id, usd, model, at: new Date().toISOString() }); return id; },
+    settle: (id, usd, outcome = "ok") => write({ t: "settle", id, usd, outcome, at: new Date().toISOString() }),
+    overrun: (id, model, holdUsd, billedUsd) => write({ t: "overrun", id, model, hold_usd: holdUsd, billed_usd: billedUsd, at: new Date().toISOString() }),
+    write,
+  };
+}
+export function readJournal(file) {
+  const holds = new Map(), settled = new Map(), overrunEvents = [];
+  let baseUsd = 0; // a {t:"base"} line: spend.json's total when the journal began (spend the journal did not see)
+  if (fs.existsSync(file)) for (const l of fs.readFileSync(file, "utf8").split("\n")) {
+    if (!l.trim()) continue;
+    let o; try { o = JSON.parse(l); } catch { continue; } // a torn last line from a crash: its hold, if any, was written whole before
+    if (o.t === "hold") holds.set(o.id, o); else if (o.t === "settle") settled.set(o.id, o); else if (o.t === "overrun") overrunEvents.push(o);
+    else if (o.t === "base") baseUsd = Math.max(baseUsd, Number(o.usd) || 0);
+  }
+  const orphans = [...holds.values()].filter((h) => !settled.has(h.id));
+  const settledUsd = baseUsd + [...settled.values()].reduce((s, x) => s + (Number(x.usd) || 0), 0);
+  // An overrun is durable: a recorded "overrun" line counts, and so does a settlement above its own hold whose overrun
+  // line never got written (a crash between the two lines).
+  const overruns = overrunEvents.map((o) => ({ id: o.id, model: o.model, hold_usd: Number(o.hold_usd), billed_usd: Number(o.billed_usd), at: o.at, source: "journal" }));
+  for (const [id, st] of settled) {
+    const h = holds.get(id);
+    if (h && Number(st.usd) > Number(h.usd) + 1e-9 && !overruns.some((o) => o.id === id)) overruns.push({ id, model: h.model, hold_usd: Number(h.usd), billed_usd: Number(st.usd), at: st.at, source: "settle-above-hold" });
+  }
+  return { holds: holds.size, orphans, settledUsd, overruns };
+}
+/** Restore a run directory's guard state: the journal's total (orphans charged at their hold and recorded as settled
+ *  "orphaned"), never below spend.json's; halted if spend.json says so OR the journal holds any overrun. */
+export function restoreCustody({ journalFile, prior }) {
+  // A journal that starts after spend was already recorded (a run directory with a spend.json and no journal) first
+  // records that total as its base, so the journal is the whole record from then on and an orphan adds to it.
+  if (!fs.existsSync(journalFile) && (Number(prior?.spent_usd) || 0) > 0) openJournal(journalFile).write({ t: "base", usd: Number(prior.spent_usd), at: new Date().toISOString(), note: "spend.json total when the journal began" });
+  const j = readJournal(journalFile);
+  if (j.orphans.length) { const jr = openJournal(journalFile); for (const o of j.orphans) jr.settle(o.id, o.usd, "orphaned"); }
+  const journalTotal = j.settledUsd + j.orphans.reduce((s, o) => s + (Number(o.usd) || 0), 0);
+  return { spentUsd: Math.max(prior?.spent_usd || 0, journalTotal), halted: Boolean(prior?.halted) || j.overruns.length > 0, orphans: j.orphans, overruns: j.overruns };
 }

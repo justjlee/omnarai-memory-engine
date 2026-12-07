@@ -37,7 +37,8 @@ const before = (a, b) => { const ia = SRC.indexOf(a), ib = SRC.indexOf(b); asser
 const cli = (t, args, env = {}) => spawnSync(process.execPath, [path.join(t, "scripts/freshness-001.mjs"), ...args], { encoding: "utf8", cwd: t, env: { ...process.env, I_ACCEPT_SPEND: "", ...env } });
 
 // Files Deviation D4 changed after D3-HASHES.txt was recorded (the CLI checks D4-HASHES.txt since then).
-const D4_CHANGED = ["scripts/freshness-001.mjs", "scripts/test-freshness-001-d3.mjs"];
+// D4 revision 5 (2026-12-07) adds the hold journal to the runner and the similarity step.
+const D4_CHANGED = ["scripts/freshness-001.mjs", "scripts/lib/freshness-001-run.mjs", "scripts/lib/freshness-001-similarity.mjs", "scripts/test-freshness-001-d3.mjs"];
 test("[D3-1] the checkout matches D3-HASHES.txt except the files Deviation D4 changed, and the manifest lists every code file", () => {
   // Since Deviation D4 (2026-12-06) the CLI checks docs/freshness-001/D4-HASHES.txt instead (test-freshness-001-d4.mjs,
   // D4-1). D3's manifest stays as recorded in the D3 text; only the harness and this test file differ from it.

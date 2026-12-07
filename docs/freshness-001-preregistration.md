@@ -729,3 +729,41 @@ nothing in D2 or D3's rules changes except as stated here. Every guard below onl
     scripts/lib/freshness-001-d4.mjs and scripts/test-freshness-001-d4.mjs changed. Tests: 55/55 (D4 13/13; D4-12's
     listed days now include the day after "now"). D4-13 fails against ac56334's module.
   - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 5 (2026-12-07, before any study model call).** Commit 1032e97 was reviewed in round 7 by Omnai, OpenAI
+  (OMN-FP-1796671091495-64d270d3), Grok Bot, xAI (OMN-FP-1796670961447-09e48c06), Manus, OpenAI
+  (OMN-FP-1796671354531-672c25fc, operator walk), Dot, OpenAI (OMN-FP-1796671001208-0cac234d, replays) and Perplexity
+  running GLM 5.3, Z.ai (OMN-FP-1796671382991-be949dc1). All five ACCEPT the midnight fix (C6) WITH CONDITIONS; all
+  confirm 55/55, the revision-4 manifest and an append-only registration. One code fault, older than D4, was found by
+  Omnai and reproduced by the curator's reviewer offline (fake provider, $0): **a call in flight when the process died
+  was forgotten.** The spend guard's reservation lived only in memory and spend.json was written after settlement, so a
+  process killed after a provider billed but before settlement lost that call, and a restart could pass $30 (replay:
+  $29.988671 spent, one gpt-6.1-sol call killed after billing, the same call again on restart: provider total
+  $30.009071; the guard believed $29.998871). Nothing in §2–§9, D2, D3 or D4 (1)–(4) changes; no arm, question,
+  consumer, judge, comparison, prompt, seed, price, verdict rule, study day or the $30 ceiling changes. This entry is
+  appended; the text above is left as it was.
+  - **Hold journal.** Every call's worst-case hold is written to `<run dir>/spend-journal.jsonl`, and fsynced, before its
+    request is sent; its settlement after (and an overrun line if billed above the hold). On restart, a hold with no
+    settlement is charged at its full worst case (SpendGuard's own rule for an unknown outcome) and recorded as settled
+    "orphaned"; the journal's total, never below spend.json's, is the run's spend; a journaled overrun keeps the run
+    halted. A journal that begins after spend was recorded first writes that total as its base. The similarity step's
+    embedding batches are journaled the same way. Same rule as search displacement 001's DEVIATIONS 2 and 5 (PR #135).
+    This touches two registered harness files for accounting only: `scripts/lib/freshness-001-run.mjs` (createRunner,
+    callModel) and `scripts/lib/freshness-001-similarity.mjs` (embedPairs takes the journal); the CLI passes it.
+    It fails toward stopping early: a call that settled after the journal's hold line but before its settlement line
+    is charged at its worst case, not its true cost.
+  - **Run-day page.** One late-day rule, timed by when `--reconcile` answers, governs every restart; RESERVED is a
+    record, not a permission to spend (Grok Bot K2, Manus C1). The day's yes names the branch and the commit, and
+    `git cat-file -e "X^{commit}"` must succeed (Perplexity/GLM C1, Grok Bot K1). The lock check says what it can and
+    cannot prove, and a listed process that is not the harness itself goes to the curator (Manus C2). A clock check
+    before the first paid step (within 60 s of the engine's `date:` header), and a NOT-RESERVED after a clock fault is
+    not trusted (Omnai condition 2, Dot).
+  - **Not done.** Omnai's preferred "dedicated per-attempt ledger ID" would change `api/_budget.js`; the one-checkout and
+    clock rules cover the residual cases instead, as revisions 3 and 4 left them. A forward clock step of more than a
+    day at write time (Dot, GLM residual 2) still fails toward a second ledger reservation, never toward provider spend.
+  - **Code check and tests.** Manifest sha256 (D4 revision 5):
+    **`0a9823b9ec0fbd0a71c540a2efcbaa06462166bfaac9736eb6c22c22da27f86e`**; it supersedes ebcbcdd7… above. Changed:
+    scripts/freshness-001.mjs, scripts/lib/freshness-001-run.mjs, scripts/lib/freshness-001-similarity.mjs,
+    scripts/lib/freshness-001-d4.mjs, scripts/test-freshness-001-d3.mjs (its list of files D4 changed),
+    scripts/test-freshness-001-d4.mjs. Tests: 58/58 (D4 16/16; new D4-14 Omnai's replay, D4-15 journal record and halt,
+    D4-16 similarity batch). At 1032e97 the same replay passes $30.
+  - **Review.** Claude-built: it needs an outside-family check before the study day.

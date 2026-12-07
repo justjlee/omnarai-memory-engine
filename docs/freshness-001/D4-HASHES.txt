@@ -2,10 +2,10 @@
 # Supersedes D3-HASHES.txt for the code check: every paid mode checks these before it reads keys or reserves.
 # Compare this file's own sha256 (printed by every paid mode) with the one recorded in the D4 text of the registration.
 
-1a6118e8bb137abd18e302cf55b5bef50486e5ec2bbdc304ed79ad2f6d74c805  scripts/freshness-001.mjs
+f57325a4b51e0b9f498f531b96ab92b4dbec9bd5227fe2871a1c61ebbda35a1c  scripts/freshness-001.mjs
 c87251b922a18f97d68d7a971e7dc4ddee8a1d2b4ca1a2a5f3acd8dc8f9af0a7  scripts/lib/freshness-001-core.mjs
-8b9bcd38c2198ec1b10d3460de33120e36c03824dcba3bca9d71545ba34cb387  scripts/lib/freshness-001-run.mjs
-cc3e7e64f71cb6679d228c7864af77446624c6d2c0953b133c739c4ede1b8e11  scripts/lib/freshness-001-similarity.mjs
+8be5098dafd533c4499abf5a35100940091b87cbcc2182f11b9c88b8fe8f4571  scripts/lib/freshness-001-run.mjs
+45d419233916c66a8c4bbbf774b5749ef861d9fc18ddec75535f71bf9211e01a  scripts/lib/freshness-001-similarity.mjs
 d985983a71939d164f6bee0b26e6ac9ed64e55290e51085665ea87724b1431cc  scripts/lib/freshness-001-d2.mjs
 832dba42e2220c11d6d8ebff5a93a7b320d508ea005b6bd5768239d0b1daccab  scripts/lib/freshness-001-d3.mjs
 0827d1a4c86924ce42ec4167a26c7320169c34a4b5e0e5bc9906f19864f0d210  scripts/lib/utility-v2-core.mjs
@@ -17,6 +17,6 @@ af010222468eb252885cda886272ae83e24886eadfc709d743508189ea3aab38  scripts/budget
 5968894d699fdb3db7172250b5a6a6f552d3facd304196528cf2b06a1abdc1ad  api/_storage-classes.js
 357d27547f818fd1d57a1e0d9304206f56de8a27f38a8c6d459b59b49ca46306  scripts/test-freshness-001.mjs
 e21b34e4c2107a89bad776aa10ab89080e9d6720b80f30433f21e72294df497e  scripts/test-freshness-001-d2.mjs
-b9bae6bd80a5813e9e741eef4de12735b5ca4e16b1b375a3f85672b28484801b  scripts/test-freshness-001-d3.mjs
-4fa8c432901d34b77740be140456d06c8388a64b3e81f5205a6e488b01a5e491  scripts/lib/freshness-001-d4.mjs
-37f858883dec952b815a3f9152bce352a2f6c9663834691d6bebfaedcc5a507b  scripts/test-freshness-001-d4.mjs
+7b6043dded1a90fdeb3ef8cdf25d66672817f2fa5f3509379375eb25d8cd3e03  scripts/test-freshness-001-d3.mjs
+b459e61e035a971aa4a19b6ae8b3495691849987155a50bc870fa96e6e3cbd1f  scripts/lib/freshness-001-d4.mjs
+fa1aed23d0494ed46e2c30b99a9bf49d86a1af7bd921edb601ff6f3a7cb33341  scripts/test-freshness-001-d4.mjs

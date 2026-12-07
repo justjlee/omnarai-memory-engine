@@ -11,6 +11,7 @@ import {
   firstIsX, parseVerdict, instanceVerdict, analyse, identityCheck, STUDY_DAY, SEED, seededShuffle, PROBE_GO_USD,
 } from "./freshness-001-core.mjs";
 import { httpsTransport, loadQuestions } from "./utility-v2-run.mjs";
+import { openJournal, restoreCustody } from "./freshness-001-d4.mjs"; // D4 revision 5: hold journal
 
 export { httpsTransport, loadQuestions };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -28,11 +29,26 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
   const isoDate = () => now().toISOString().slice(0, 10);
   const spendFile = F("spend.json");
   const prior = fs.existsSync(spendFile) ? JSON.parse(fs.readFileSync(spendFile, "utf8")) : null;
-  const guard = new SpendGuard({ spentUsd: prior?.spent_usd || 0, byModel: prior?.by_model || {}, calls: prior?.calls || 0, noUsage: prior?.no_usage || 0, overruns: prior?.overruns || [], isoDate: isoDate() });
-  if (prior?.halted) guard.halted = true;
+  // D4 revision 5: the hold journal is the spend record. A call that was in flight when a process died is charged at
+  // its full worst case, and a journaled overrun keeps the run halted (scripts/lib/freshness-001-d4.mjs).
+  const journalFile = F("spend-journal.jsonl");
+  const custody = restoreCustody({ journalFile, prior });
+  const priorOverruns = prior?.overruns || [];
+  const journalOverruns = custody.overruns
+    .filter((o) => !priorOverruns.some((p) => p.model_id === o.model && Math.abs(Number(p.billed_usd) - o.billed_usd) < 1e-6))
+    .map((o) => ({ model_id: o.model, reserved_usd: +o.hold_usd.toFixed(6), billed_usd: +o.billed_usd.toFixed(6), usage: null, source: "journal" }));
+  const guard = new SpendGuard({ spentUsd: custody.spentUsd, byModel: prior?.by_model || {}, calls: prior?.calls || 0, noUsage: prior?.no_usage || 0, overruns: [...priorOverruns, ...journalOverruns], isoDate: isoDate() });
+  if (custody.halted) guard.halted = true;
+  const journal = openJournal(journalFile);
   const limiters = {};
   const limiterFor = (p) => (limiters[p] ||= makeLimiter(perProviderConcurrency));
   const saveSpend = () => writeJson(spendFile, { ...guard.snapshot(), updated: now().toISOString() });
+  if (custody.orphans.length || journalOverruns.length) {
+    const usd = custody.orphans.reduce((s, o) => s + (Number(o.usd) || 0), 0);
+    if (custody.orphans.length) log(`RESTORED: ${custody.orphans.length} call(s) were in flight when an earlier process stopped; each is charged at its full worst case ($${usd.toFixed(6)} in all). Spend is now $${guard.spentUsd.toFixed(6)} of $${CEILING_USD} (D4 revision 5).`);
+    if (journalOverruns.length) log(`HALT (restored): the journal records ${journalOverruns.length} overrun(s) that spend.json did not; no further call starts (D4 revision 5).`);
+    saveSpend();
+  }
   // The study day is part of the design (a 30-day gap): no paid call starts before it unless a test says so.
   const dayGate = () => { if (!allowBeforeStudyDay && isoDate() < STUDY_DAY) throw new Error(`the study may not start before ${STUDY_DAY} (UTC); today is ${isoDate()}`); };
 
@@ -43,13 +59,21 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
       for (let t = 0; t < tries; t++) {
         const req = buildRequest(member, { system, user, cap, keys, peer });
         const reserved = guard.reserve(worstCaseUsd(member, req, isoDate()), member.model_id);
+        const hold = journal.hold(reserved, member.model_id);            // D4 revision 5: durable before the request leaves
+        const settle = (usage, opt) => {
+          const usd = guard.settle(reserved, member.model_id, usage, opt);
+          journal.settle(hold, usd, opt?.outcome || "ok");
+          if (usd > reserved + 1e-12) journal.overrun(hold, member.model_id, reserved, usd);
+          saveSpend();
+          return usd;
+        };
         let res;
         try { res = await transport({ url: req.url, method: "POST", headers: req.headers, body: req.body }); }
-        catch (e) { guard.settle(reserved, member.model_id, null, { outcome: "unknown" }); saveSpend(); last = { error: `network: ${String(e?.message || e).slice(0, 160)}` }; await sleep(backoffMs * (t + 1)); continue; }
-        if (res.status === 429 || res.status >= 500) { guard.settle(reserved, member.model_id, null, { outcome: "http_error" }); saveSpend(); last = { http_status: res.status, error: String(res.text || "").slice(0, 200) }; await sleep(backoffMs * 2 * (t + 1)); continue; }
-        if (res.status >= 400 || !res.json) { guard.settle(reserved, member.model_id, null, { outcome: "http_error" }); saveSpend(); return { ok: false, http_status: res.status, error: String(res.json?.error?.message || res.text || "").slice(0, 300), text: "", usage: null, cost_usd: 0, tries: t + 1 }; }
+        catch (e) { settle(null, { outcome: "unknown" }); last = { error: `network: ${String(e?.message || e).slice(0, 160)}` }; await sleep(backoffMs * (t + 1)); continue; }
+        if (res.status === 429 || res.status >= 500) { settle(null, { outcome: "http_error" }); last = { http_status: res.status, error: String(res.text || "").slice(0, 200) }; await sleep(backoffMs * 2 * (t + 1)); continue; }
+        if (res.status >= 400 || !res.json) { settle(null, { outcome: "http_error" }); return { ok: false, http_status: res.status, error: String(res.json?.error?.message || res.text || "").slice(0, 300), text: "", usage: null, cost_usd: 0, tries: t + 1 }; }
         const p = parseReply(member.provider, res.json);
-        const cost = guard.settle(reserved, member.model_id, p.usage); saveSpend();
+        const cost = settle(p.usage);
         return { ok: true, http_status: res.status, text: p.text.trim(), resolved: p.resolved, truncated: p.truncated, refusal: p.refusal, refusal_category: p.refusal_category ?? null, usage: p.usage, cost_usd: +cost.toFixed(6), tries: t + 1 };
       }
       return { ok: false, text: "", usage: null, cost_usd: 0, tries, ...last };
@@ -270,7 +294,7 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
     return out;
   }
 
-  return { guard, callModel, elicit, elicitAll, elicitedMap, consumers, consumersAll, judges, judgesAll, preflight, probe, saveSpend, F, readJsonl };
+  return { guard, journal, callModel, elicit, elicitAll, elicitedMap, consumers, consumersAll, judges, judgesAll, preflight, probe, saveSpend, F, readJsonl };
 }
 
 // ── analysis over the run's transcripts ─────────────────────────────────────────

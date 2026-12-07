@@ -320,7 +320,7 @@ try {
     const pairs = [];
     for (const [qid, byModel] of Object.entries(OLD.answers)) for (const [m, a] of Object.entries(byModel)) if (em[qid]?.[m]?.text) pairs.push({ qid, model_id: m, old: a.text, new: em[qid][m].text });
     const { embedPairs } = await import("./lib/freshness-001-similarity.mjs");
-    const out = await embedPairs(pairs, { key: KEYS.OPENAI_API_KEY, guard: runner.guard });
+    const out = await embedPairs(pairs, { key: KEYS.OPENAI_API_KEY, guard: runner.guard, journal: runner.journal }); // D4 revision 5
     fs.writeFileSync(runner.F("similarity.json"), JSON.stringify(out, null, 1) + "\n"); runner.saveSpend();
     console.log(`similarity: mean ${out.summary.mean.toFixed(3)} over ${out.summary.n} pairs; spent $${runner.guard.spentUsd.toFixed(4)}`);
   } else { console.error("unknown mode; see --help"); process.exit(2); }

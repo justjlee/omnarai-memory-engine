@@ -10,7 +10,12 @@ ledger match, a ledger process is looked for before the read as well as after, a
 (OMN-FP-1796606219855-9b1f7607) and Dot's (OMN-FP-1796606166939-7c1ef37f) reviews of ac56334: the approved commit is
 given in the curator's yes (a commit cannot name itself), the lock check matches only a running harness, the room check
 names where it is read, there is a latest time after which a stopped reservation ends the day's attempt, and
-`--reconcile` handles a midnight UTC crossing._
+`--reconcile` handles a midnight UTC crossing. Revised a fifth time (D4 revision 5, 2026-12-07) after the round-7 reviews
+of 1032e97 by Omnai (OMN-FP-1796671091495-64d270d3), Grok Bot (OMN-FP-1796670961447-09e48c06), Manus
+(OMN-FP-1796671354531-672c25fc), Dot (OMN-FP-1796671001208-0cac234d) and Perplexity running GLM 5.3
+(OMN-FP-1796671382991-be949dc1): a call in flight when a process dies is now charged on restart (the hold journal), one
+late-day rule governs every restart, the commit check fails on an unknown commit, the lock check is honest about what
+it can prove, and a clock check comes before the first paid step._
 
 **What `<keys>` means.** The env file passed with `--env-file`: the five provider keys for paid steps, and
 `BLOB_READ_WRITE_TOKEN` and `PRIVATE_BLOB_READ_WRITE_TOKEN` (the shared ledger) for both paid steps and `--reconcile`.
@@ -28,24 +33,26 @@ the checks the harness now makes, so that a mistake stops the run before money i
   deviation before any registered statement that says "30 days old" is cited.
 - Aim to start before 17:00 Eastern (22:00 UTC); the harness warns after 22:30 UTC. 18:00 Eastern is the latest
   recommended start, not a promise that the run finishes before midnight UTC.
-- **A stopped reservation late in the day ends the day's attempt.** `--reconcile` waits 30 minutes before it can say
-  NOT-RESERVED, so if any paid step stops after 23:00 UTC (18:00 Eastern) with a reservation of unknown outcome, run
-  `--reconcile` as below to record the outcome, but start no paid step that day. Contact the curator: a later day needs
-  a dated deviation and a fresh yes. Starting by 22:00 UTC leaves room for one such wait.
+- **One late-day rule (revision 5; Grok Bot K2, Manus C1).** `--reconcile` waits 30 minutes before it can say
+  NOT-RESERVED. The time that counts is **when `--reconcile` gives its answer**: if that answer (RESERVED,
+  ALREADY-RECORDED or NOT-RESERVED) comes after 23:00 UTC (18:00 Eastern), record it only, and start no paid step that
+  day. Contact the curator: a later day needs a dated deviation and a fresh yes. Every instruction below to start a
+  paid step again is subject to this rule. Starting by 22:00 UTC leaves room for one such wait.
 - The operator's (xz's) yes is given on the study day itself, as the registration requires. If there is no yes dated
   13 Dec UTC, stop. If a stage crosses midnight UTC, note the dates and get a fresh yes before the next paid command.
 
 ## Before the first paid step
 
-1. **One checkout, on one machine, for the whole study.** Use a clean checkout of branch `freshness-001` at the
-   approved commit, which the curator gives in the day's yes (it is not written on this page: a commit cannot contain
-   its own hash, and editing this page makes a new commit). Call it X. Before the first paid step,
-   `git status --porcelain` must print nothing, and either `git rev-parse HEAD` prints X, or
-   `git diff --name-only X HEAD` prints only `docs/freshness-001/RUN-DAY.md`; otherwise stop. Do not edit any file on the day, do not switch checkouts or machines between stages, and do not start a
+1. **One checkout, on one machine, for the whole study.** The curator's yes on the day names **the branch and the
+   commit** to run (Perplexity/GLM C1; the commit is not written on this page: a commit cannot contain its own hash,
+   and editing this page makes a new commit). Call the commit X. Use a clean checkout of that branch. Before the first
+   paid step: `git cat-file -e "X^{commit}"` must exit 0 (any error, or X not found in this clone, is a stop: Grok Bot
+   K1); `git status --porcelain` must print nothing; and either `git rev-parse HEAD` prints X, or
+   `git diff --name-only X HEAD` exits 0 and prints only `docs/freshness-001/RUN-DAY.md`. Otherwise stop. Do not edit any file on the day, do not switch checkouts or machines between stages, and do not start a
    second checkout to get past a guard: each attempt's ledger amount is unique only within this checkout's log.
 2. `shasum -a 256 docs/freshness-001/D4-HASHES.txt` must print
-   **`ebcbcdd7fd1a57fcdaf22c28829dc21dac833b78b32563f1b02f9492205e79d8`** (D4 revision 4, recorded in the registration's
-   "Revision 4" entry). Every paid mode also prints it, with the commit. If it differs, stop; never regenerate the
+   **`0a9823b9ec0fbd0a71c540a2efcbaa06462166bfaac9736eb6c22c22da27f86e`** (D4 revision 5, recorded in the registration's
+   "Revision 5" entry). Every paid mode also prints it, with the commit. If it differs, stop; never regenerate the
    manifest.
 3. None of these may exist before the first paid step: `analysis/freshness-001/STUDY.lock`,
    `analysis/freshness-001/STUDY-RESERVATION.pending.json`, or `.lock` in the run directory. If one does, go to
@@ -60,7 +67,11 @@ the checks the harness now makes, so that a mistake stops the run before money i
 6. `node scripts/freshness-001.mjs --plan` ($0) prints the projected cost at the prices pinned in the code (it does
    not look up live prices, and it is not a go signal). Note the estimate. If a provider's price is known to have
    changed, record a dated deviation and ask the curator before spending; do not edit the pinned prices.
-7. Set the keys file once, as an absolute path, without showing its contents: `KEYS=/absolute/path/to/keys.env`.
+7. **The machine's clock is right (revision 5; Omnai, Dot).** `date -u` and the `date:` line of
+   `curl -sI https://engine.omnarai.org/` must agree within 60 seconds. If not, stop and fix the clock before any paid
+   step. If the clock is found wrong, reset or jumped at any point during the study, do not trust a NOT-RESERVED
+   answer: keep the pending file and contact the curator.
+8. Set the keys file once, as an absolute path, without showing its contents: `KEYS=/absolute/path/to/keys.env`.
    Every paid step below is `node scripts/freshness-001.mjs <step> --yes --env-file "$KEYS"`, run from the checkout's
    top folder. The default run directory is `analysis/freshness-001/run`. If the curator approves another
    `--run-dir`, use the same absolute path in every stage.
@@ -112,11 +123,13 @@ incomplete run gets no confirmatory verdict (§4).
 
   `ps -ax -o pid=,command= > /tmp/fresh-ps.txt; echo "ps exit $?"; grep -E '[n]ode .*scripts/freshness-001\.mjs' /tmp/fresh-ps.txt; echo "grep exit $?"`
 
-  It lists only a running harness (a `node` command running `scripts/freshness-001.mjs`), not a log viewer or an editor
-  that has a freshness-001 file open.
+  It lists `node` processes whose command line mentions `scripts/freshness-001.mjs`. A log viewer or editor is not
+  listed, but a `node` program given the harness path as an argument would be (Manus C2), so read each line it prints.
 
   - `ps exit` is not 0, or `grep exit` is 2: the check failed. Leave the lock and contact the curator.
-  - `grep exit 0` (it lists a process): a run is still going. Wait for it; do not delete the lock.
+  - `grep exit 0` (it lists a process): if a listed line is `node scripts/freshness-001.mjs …` (the harness itself), a
+    run is still going: wait for it, and do not delete the lock. If no listed line is the harness itself, or you cannot
+    tell, leave the lock and contact the curator; do not wait on it indefinitely.
   - `ps exit 0` and `grep exit 1` (nothing listed): note that in the run log and delete only the lock file the
     refusal named. Then, if `STUDY-RESERVATION.pending.json` exists, go to the next item (`--reconcile`), not to a
     paid step. Otherwise start the same step again, in the same checkout, with the same run directory.
@@ -131,13 +144,15 @@ incomplete run gets no confirmatory verdict (§4).
   from any other. It prints one of:
   - **RESERVED**: the ledger holds this attempt's reservation (matched by its exact amount, at any time stamp, since
     the ledger's clock may differ from this machine's). It is now recorded. Check that the run directory it names is
-    the one you were using; if not, stop. Start the same paid step again, with the same run directory; it will not
-    reserve a second time.
+    the one you were using; if not, stop. Subject to the late-day rule, start the same paid step again, with the same
+    run directory; it will not reserve a second time. RESERVED is a record, not a permission to spend.
   - **ALREADY-RECORDED**: the harness had recorded it and stopped before tidying up (any missing record is repaired).
-    Check the run directory as above, then start the same paid step again; it will not reserve a second time.
+    Check the run directory as above, then, subject to the late-day rule, start the same paid step again; it will not
+    reserve a second time.
   - **NOT-RESERVED**: at least 30 minutes have passed, no ledger process was running on this machine just before the
-    ledger was read nor just after, and the ledger holds no entry for this attempt, so nothing was reserved. Start the
-    same paid step again only if the curator confirms at least $30.001 of room and the day's yes still stands. If the
+    ledger was read nor just after, and the ledger holds no entry for this attempt, so nothing was reserved. Subject to
+    the late-day rule and the clock rule (item 7 above), start the same paid step again only if the curator confirms at
+    least $30.001 of room and the day's yes still stands. If the
     room cannot be confirmed, stop: a refusal at the ceiling will repeat.
   - **NONE**: there was nothing to reconcile. Do not start a paid step on that alone: read the original refusal again
     and ask the curator.
@@ -146,10 +161,16 @@ incomplete run gets no confirmatory verdict (§4).
     - a ledger process is (or was) running: wait until `ps -ax -o pid=,command= | grep -E '[n]ode .*budget-preflight\.mjs'`
       lists nothing, then run `--reconcile` again. If it still lists one after 15 minutes, contact the curator. (An
       editor with budget-preflight.mjs open can also make `--reconcile` stop; close it.);
-    - the UTC day changed during the check: run `--reconcile` again (and see "A stopped reservation late in the day");
+    - the UTC day changed during the check: run `--reconcile` again (and see "One late-day rule" under When);
     - the ledger could not be read: run `--reconcile` once more; if it stops again, contact the curator;
     - anything else (two entries with this amount, a record that cannot be read or names another attempt, "failed
       unexpectedly"), or the same STOP twice: contact the curator.
+
+  **A call in flight when the run stopped (revision 5).** Each call's worst-case cost is written to
+  `<run dir>/spend-journal.jsonl` before the call is sent. On restart, a call that never settled is charged at that
+  worst case and the harness prints `RESTORED: …`; a recorded overrun prints `HALT (restored)` and the run stays
+  halted. This can stop the study a little before its true spend would; that is the intended direction. Never edit or
+  delete `spend-journal.jsonl`; push it with the transcripts.
 
   Never add `--second-run` during recovery, never change the run directory, never edit or repair a JSON file by hand,
   and never treat a missing message as NOT-RESERVED. Every `--reconcile` result, including NONE and an unexpected
