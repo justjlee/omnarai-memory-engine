@@ -116,3 +116,83 @@ test("call log: every stored consumer and judge attempt gets the provider's stop
   const out = execFileSync(process.execPath, [path.join(here, "freshness-001-addon.mjs"), "--harness", HARNESS, "--dry-run", "--replicates", "1", "--questions", "2"]).toString();
   const m = out.match(/call log \(stop reason \+ echoed alias\): (\{.*\})/); assert.ok(m); const s = JSON.parse(m[1]); assert.ok(s.attempts > 0); assert.equal(s.unmatched, 0);
 });
+
+// ── PR #168 audit regressions (OMN-FP-1796678067729-26244a57) ──
+import { checkAddonPending, checkAllGuards, PENDING_RESERVATION_FILE } from "./addon-guards.mjs";
+import { execute, mockTransport, reserveAddonLedger } from "./freshness-001-addon.mjs";
+import { EventEmitter } from "node:events";
+const d4 = await import(path.join(HARNESS, "scripts/lib/freshness-001-d4.mjs"));
+
+test("audit: execute does not crash when transport is undefined (live --run transport?.count fix) and caps runner.guard.ceilingUsd at --ceiling", async () => {
+  const d1 = fs.mkdtempSync(path.join(os.tmpdir(), "live-undef-"));
+  const r1 = await execute({ runDir: d1, keys: {}, transport: undefined, questions: [], allowEarly: true, ceiling: 20, replicates: 1 });
+  assert.equal(r1.ceiling, 20);
+  const spend1 = JSON.parse(fs.readFileSync(path.join(d1, "spend.json"), "utf8"));
+  assert.equal(spend1.ceiling_usd, 20);
+
+  const d2 = fs.mkdtempSync(path.join(os.tmpdir(), "live-cap-"));
+  const t = mockTransport(0.6, 11);
+  const Q = run.loadQuestions(HARNESS).B.slice(0, 1);
+  await assert.rejects(
+    () => execute({ runDir: d2, keys: { ANTHROPIC_API_KEY: "m", OPENAI_API_KEY: "m", GEMINI_API_KEY: "m", XAI_API_KEY: "m", DEEPSEEK_API_KEY: "m" }, transport: t, questions: Q, allowEarly: true, ceiling: 0.0001, replicates: 1 }),
+    (e) => e instanceof core.HaltError && /\$0\.0001/.test(e.message)
+  );
+  assert.equal(t.count(), 0);
+});
+
+test("audit: addon-guards refuses to start when PENDING-RESERVATION.json exists in the add-on run directory", () => {
+  const m = fakeMain();
+  const addonDir = path.join(m.root, "analysis/freshness-001-addon/run");
+  fs.mkdirSync(addonDir, { recursive: true });
+  assert.equal(checkAddonPending(addonDir).ok, true);
+  fs.writeFileSync(path.join(addonDir, PENDING_RESERVATION_FILE), JSON.stringify({ at: "2026-12-13T00:00:00Z", ledger_usd: 20.000123, reserved_usd: 20 }) + "\n");
+  const p = checkAddonPending(addonDir);
+  assert.equal(p.ok, false);
+  assert.match(p.problem, /PENDING-RESERVATION\.json exists/);
+  const all = checkAllGuards({ todayUtc: "2026-12-13", studyDay: "2026-12-13", goAhead: "2026-12-13", harnessRoot: HARNESS, mainRunDir: m.runDir, addonRunDir: addonDir, comparisons: CMP });
+  assert.equal(all.ok, false);
+  assert.equal(all.pending_reservation, true);
+  assert.match(all.problems.join(" "), /PENDING-RESERVATION\.json/);
+});
+
+test("audit: reserveAddonLedger keeps PENDING-RESERVATION.json on unknown/non-zero exit and clears it on exit 0", () => {
+  const dirFail = fs.mkdtempSync(path.join(os.tmpdir(), "res-fail-"));
+  const outFail = reserveAddonLedger({ dir: dirFail, ceiling: 20, keys: {}, ask: () => ({ status: 1, signal: null, error: null }) });
+  assert.equal(outFail.ok, false);
+  const pendingPath = path.join(dirFail, PENDING_RESERVATION_FILE);
+  assert.equal(fs.existsSync(pendingPath), true);
+  const pend = JSON.parse(fs.readFileSync(pendingPath, "utf8"));
+  assert.equal(pend.ledger_exit.status, 1);
+  assert.equal(fs.existsSync(path.join(dirFail, "ledger.json")), false);
+  // Second attempt is refused while PENDING-RESERVATION.json remains
+  let calledAgain = 0;
+  const blocked = reserveAddonLedger({ dir: dirFail, ceiling: 20, keys: {}, ask: () => { calledAgain++; return { status: 0 }; } });
+  assert.equal(blocked.ok, false);
+  assert.equal(calledAgain, 0);
+
+  const dirOk = fs.mkdtempSync(path.join(os.tmpdir(), "res-ok-"));
+  const outOk = reserveAddonLedger({ dir: dirOk, ceiling: 20, keys: {}, ask: () => ({ status: 0, signal: null, error: null }) });
+  assert.equal(outOk.ok, true);
+  assert.equal(fs.existsSync(path.join(dirOk, PENDING_RESERVATION_FILE)), false);
+  assert.equal(fs.existsSync(path.join(dirOk, "ledger.json")), true);
+  assert.equal(fs.existsSync(path.join(dirOk, "ADDON-RESERVATION.json")), true);
+});
+
+test("audit: freshness-001-addon uses D4 atomic lock and signal cleanup (SIGINT/SIGTERM/SIGHUP)", () => {
+  const src = fs.readFileSync(path.join(here, "freshness-001-addon.mjs"), "utf8");
+  assert.match(src, /d4\.acquireLockD4\(/);
+  assert.match(src, /d4\.releaseOnExit\(/);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "d4lk-"));
+  const lockFile = path.join(dir, ".run.lock");
+  const releases = [];
+  const fakeProc = new EventEmitter();
+  let exitCode = null;
+  fakeProc.exit = (c) => { exitCode = c; };
+  d4.releaseOnExit(releases, fakeProc);
+  releases.push(d4.acquireLockD4(lockFile, { what: "addon test" }));
+  assert.equal(fs.existsSync(lockFile), true);
+  assert.throws(() => d4.acquireLockD4(lockFile), /is held by process/);
+  fakeProc.emit("SIGTERM");
+  assert.equal(fs.existsSync(lockFile), false);
+  assert.equal(exitCode, 143);
+});

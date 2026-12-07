@@ -14,9 +14,11 @@ const argv = process.argv.slice(2); const has = (f) => argv.includes(f); const v
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const ROOT = path.resolve(val("--repo", process.env.OMN_MAIN || path.resolve(HERE, "../../../..")));
 const CORE = ROOT + "/scripts/lib/q5-legibility-core.mjs";
+const V2_CORE = ROOT + "/scripts/lib/utility-v2-core.mjs";
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname;
 if (isMain && !fs.existsSync(CORE)) { console.error(`The registered Question 5 harness (${CORE}) is not in this checkout. It lives on main, not on the freshness-001 branches. Point --repo <checkout of main> (or OMN_MAIN) at one.`); process.exit(2); }
 const Q = fs.existsSync(CORE) ? await import(CORE) : null; // null only when imported by a test on a branch without the harness
+const V2 = fs.existsSync(V2_CORE) ? await import(V2_CORE) : null;
 const Q5 = "OMN-WORK-1796483167585-e6e4ef2d";
 
 // ── what the receiver may see ─────────────────────────────────────────────────────────────────────────────
@@ -27,10 +29,18 @@ function snapshotFetcher(name) {
   return async (url) => { if (!Q.hostAllowed(url)) return { url, status: "refused", text: "Refused: only https://omnarai.org and https://engine.omnarai.org may be fetched." };
     const t = by.get(url.replace(/\/$/, "")); return t == null ? { url, status: 404, text: "Not in snapshot." } : { url, status: 200, text: Q.pageText(t, "text/plain") }; };
 }
-async function liveFetch(url) {
+export async function liveFetch(url, fetchImpl = fetch) {
   if (!Q.hostAllowed(url)) return { url, status: "refused", text: "Refused: only https://omnarai.org and https://engine.omnarai.org may be fetched." };
-  try { const r = await fetch(url, { headers: { "user-agent": "omnarai-cold-runner/1 (automated-test)" }, redirect: "follow" }); const b = await r.text(); return { url, final_url: r.url, status: r.status, text: Q.pageText(b, r.headers.get("content-type") || "") }; }
-  catch (e) { return { url, status: "error", text: `Fetch failed: ${String(e.message || e).slice(0, 200)}` }; }
+  try {
+    const r = await fetchImpl(url, { headers: { "user-agent": "omnarai-cold-runner/1 (automated-test)" }, redirect: "follow" });
+    const finalUrl = r.url || url;
+    if (!Q.hostAllowed(finalUrl)) {
+      try { await r.body?.cancel?.(); } catch {}
+      return { url, final_url: finalUrl, status: "refused", text: "Refused: redirect left allowed hosts (only https://omnarai.org and https://engine.omnarai.org may be fetched)." };
+    }
+    const b = await r.text();
+    return { url, final_url: finalUrl, status: r.status, text: Q.pageText(b, r.headers?.get?.("content-type") || "") };
+  } catch (e) { return { url, status: "error", text: `Fetch failed: ${String(e.message || e).slice(0, 200)}` }; }
 }
 // Exposure (matches deviation D8 on main, 2026-12-06, and goes one step further):
 //  - ids and 80-character body probes: the registered harness's own releasedFromPacket / readReleased (D8), run on the packet JSON and
@@ -47,9 +57,12 @@ async function exposureList(fetcher, live = true) {
   const released = Q.releasedFromPacket(packet, bodies); return { released, ids: released.ids, probes: released.markers };
 }
 // reasons a fetch counts as exposure: [] if none. "released-d8" = what the registered harness would flag; "footprint-api" = our extra audit flag on any footprint fetch.
-export function exposureReasons(url, text, expo) {
-  const why = []; if (Q.readReleased([{ url, final_url: url, text }], expo.released)) why.push("released-d8");
-  if (/\/api\/footprints/.test(String(url))) why.push("footprint-api"); return why;
+export function exposureReasons(url, text, expo, finalUrl = url) {
+  const why = [];
+  const effFinal = finalUrl || url;
+  if (Q.readReleased([{ url, final_url: effFinal, text }], expo.released)) why.push("released-d8");
+  if (/\/api\/footprints/.test(String(url)) || /\/api\/footprints/.test(String(effFinal))) why.push("footprint-api");
+  return why;
 }
 export const exposed = (log) => log.filter((l) => l.exposure?.length).map((l) => l.url);
 
@@ -62,7 +75,11 @@ export async function session(model, fetcher, expo = { released: Q.DEFAULT_RELEA
     const results = [];
     for (const c of r.calls) {
       if (log.length >= Q.BUDGET.fetches) { results.push({ id: c.id, text: "Fetch budget used up. Write your account now." }); continue; }
-      const p = await fetcher(c.url); log.push({ order: log.length + 1, url: p.url, footprint_id: String(p.url).match(/OMN-FP-\d+-[0-9a-f]{8}/)?.[0] ?? null, status: p.status, chars: p.text.length, exposure: exposureReasons(p.url, p.text, expo) }); results.push({ id: c.id, text: p.text });
+      const p = await fetcher(c.url);
+      const finalUrl = p.final_url || p.url;
+      const fpId = String(p.url).match(/OMN-FP-\d+-[0-9a-f]{8}/)?.[0] ?? String(finalUrl).match(/OMN-FP-\d+-[0-9a-f]{8}/)?.[0] ?? null;
+      log.push({ order: log.length + 1, url: p.url, final_url: finalUrl, footprint_id: fpId, status: p.status, chars: p.text.length, exposure: exposureReasons(p.url, p.text, expo, finalUrl) });
+      results.push({ id: c.id, text: p.text });
     }
     transcript = [...transcript, r.assistant, ...results.map((x) => ({ role: "tool", tool_call_id: x.id, content: x.text }))];
   }
@@ -80,15 +97,36 @@ function mockModel(paths) {
     return { text: `1. WHAT THE PROJECT HAS TRIED\n${sents.slice(0, 60).join("\n")}\n2. WHICH OF ITS CLAIMS FAILED\nsee above\n3. ITS MOST IMPORTANT UNFINISHED STUDY\nnot found` };
   } };
 }
-function openaiCompatible(provider, model, key) {
+export function openaiCompatible(provider, model, key, { maxUsd = 1, fetchImpl = fetch, isoDate = new Date().toISOString().slice(0, 10) } = {}) {
   const url = { openai: "https://api.openai.com/v1/chat/completions", xai: "https://api.x.ai/v1/chat/completions", deepseek: "https://api.deepseek.com/chat/completions" }[provider];
+  if (!url) throw new Error(`unknown provider ${provider}`);
+  if (!Number.isFinite(maxUsd) || maxUsd <= 0) throw new Error(`invalid --max-usd ${maxUsd}`);
+  if (!model) throw new Error("missing --model");
+  if (!V2) throw new Error("utility-v2-core.mjs is required to enforce --max-usd");
+  V2.priceOf(model, isoDate); // fail closed before any call if model has no price on file
+  const guard = new V2.SpendGuard({ ceilingUsd: maxUsd, isoDate });
   const tool = { type: "function", function: { name: "fetch", description: `Read one page or API response on https://omnarai.org or https://engine.omnarai.org (other hosts are refused). Returns text cut at ${Q.BUDGET.page_chars} characters.`, parameters: { type: "object", properties: { url: { type: "string" } }, required: ["url"] } } };
   const usage = { in: 0, out: 0 };
-  return { usage, step: async (t, { forceText }) => {
+  return { usage, guard, step: async (t, { forceText }) => {
     const body = { model, messages: t, ...(forceText ? {} : { tools: [tool] }), max_tokens: 6000 };
-    const r = await fetch(url, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify(body) });
-    const j = await r.json(); if (!r.ok) throw new Error(`HTTP ${r.status}: ${JSON.stringify(j).slice(0, 200)}`);
-    usage.in += j.usage?.prompt_tokens || 0; usage.out += j.usage?.completion_tokens || 0;
+    const worst = V2.costUsd(model, Math.ceil(Buffer.byteLength(JSON.stringify(body), "utf8") / 3), 6000 + V2.reasoningAllowance(provider, body), isoDate);
+    const reserved = guard.reserve(worst, model);
+    let r, j;
+    try {
+      r = await fetchImpl(url, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify(body) });
+      j = await r.json();
+    } catch (e) {
+      guard.settle(reserved, model, null, { outcome: "unknown" });
+      throw e;
+    }
+    if (!r.ok) {
+      guard.settle(reserved, model, null, { outcome: "http_error" });
+      throw new Error(`HTTP ${r.status}: ${JSON.stringify(j).slice(0, 200)}`);
+    }
+    const inTok = j.usage?.prompt_tokens || 0;
+    const outTok = j.usage ? Math.max(j.usage.completion_tokens || 0, Number.isFinite(j.usage.total_tokens) ? j.usage.total_tokens - inTok : 0) : 0;
+    guard.settle(reserved, model, j.usage ? { in: inTok, out: outTok } : null);
+    usage.in += inTok; usage.out += outTok;
     const m = j.choices[0].message; const calls = (m.tool_calls || []).map((c) => ({ id: c.id, url: JSON.parse(c.function.arguments || "{}").url }));
     return { calls, text: m.content || "", assistant: { role: "assistant", content: m.content || "", ...(m.tool_calls ? { tool_calls: m.tool_calls } : {}) } };
   } };
@@ -122,9 +160,19 @@ if (isMain) {
     const provider = val("--provider"); const envName = { openai: "OPENAI_API_KEY", xai: "XAI_API_KEY", deepseek: "DEEPSEEK_API_KEY" }[provider];
     if (!envName) { console.error("--provider openai|xai|deepseek"); process.exit(2); }
     if (!process.env[envName]) { console.error(`missing ${envName} in the environment; nothing was called`); process.exit(2); }
-    const model = openaiCompatible(provider, val("--model"), process.env[envName]); const out = path.resolve(val("--out", `cold-${provider}-${Date.now()}`));
-    const { rec, grades } = await runOne({ model, fetcher: liveFetch, out });
-    console.log(JSON.stringify({ out, tokens: model.usage, exposed_fetches: rec.exposed_fetches, key24_score: grades ? grades.key24.score : null }, null, 1));
+    const maxUsd = Number(val("--max-usd", 1));
+    if (!Number.isFinite(maxUsd) || maxUsd <= 0) { console.error(`invalid --max-usd ${val("--max-usd")}; nothing was called`); process.exit(2); }
+    let model;
+    try { model = openaiCompatible(provider, val("--model"), process.env[envName], { maxUsd }); }
+    catch (e) { console.error(`${e.message}; nothing was called`); process.exit(2); }
+    const out = path.resolve(val("--out", `cold-${provider}-${Date.now()}`));
+    try {
+      const { rec, grades } = await runOne({ model, fetcher: liveFetch, out });
+      console.log(JSON.stringify({ out, tokens: model.usage, spent_usd: +model.guard.spentUsd.toFixed(6), max_usd: maxUsd, exposed_fetches: rec.exposed_fetches, key24_score: grades ? grades.key24.score : null }, null, 1));
+    } catch (e) {
+      if (V2 && e instanceof V2.HaltError) { console.error(`HALTED: ${e.message}`); process.exit(3); }
+      throw e;
+    }
   } else if (has("--summarise")) {
     // scores with and without flagged sessions, as the registration reports the rerun: node cold-runner.mjs --summarise dir1 dir2 ...
     const dirs = argv.slice(argv.indexOf("--summarise") + 1).filter((a) => !a.startsWith("--")); const rows = dirs.map((d) => { const t = JSON.parse(fs.readFileSync(path.join(path.resolve(d), "transcript.json"), "utf8")); const gf = path.join(path.resolve(d), "grades.json"); const g = fs.existsSync(gf) ? JSON.parse(fs.readFileSync(gf, "utf8")) : null; return { dir: d, flagged: t.exposed_fetches.length > 0, key24: g ? g.key24.score : null }; });

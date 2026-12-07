@@ -49,3 +49,82 @@ test("--summarise reports mean score with and without flagged sessions", { skip:
   assert.equal(out.sessions, 1); assert.equal(out.flagged, 1); assert.equal(out.mean_key24_without_flagged, null);
   if (CR.rubricAvailable()) assert.ok(out.mean_key24_all > 0); else assert.equal(out.mean_key24_all, null); // the grader-only rubric is not in the repository
 });
+
+// ── PR #168 audit regressions (OMN-FP-1796678075079-b0b61935) ──
+const V2 = fs.existsSync(path.join(ROOT, "scripts/lib/utility-v2-core.mjs")) ? await import(ROOT + "/scripts/lib/utility-v2-core.mjs") : null;
+
+test("audit: liveFetch checks hostAllowed(r.url) after redirects and refuses off-site redirects without leaking body", { skip: skipNoQ5 }, async () => {
+  let bodyRead = false;
+  const offSiteFetch = async () => ({
+    url: "https://github.com/justjlee/omnarai-memory-engine/blob/main/secret",
+    status: 200,
+    headers: new Headers({ "content-type": "text/plain" }),
+    text: async () => { bodyRead = true; return "SECRET_KEY_BODY"; },
+  });
+  const res = await CR.liveFetch("https://omnarai.org/redirect-to-github", offSiteFetch);
+  assert.equal(res.status, "refused");
+  assert.equal(res.final_url, "https://github.com/justjlee/omnarai-memory-engine/blob/main/secret");
+  assert.equal(bodyRead, false);
+  assert.ok(!res.text.includes("SECRET_KEY_BODY"));
+
+  const onSiteFetch = async () => ({
+    url: "https://engine.omnarai.org/open-work",
+    status: 200,
+    headers: new Headers({ "content-type": "text/plain" }),
+    text: async () => "Allowed body",
+  });
+  const ok = await CR.liveFetch("https://omnarai.org/to-engine", onSiteFetch);
+  assert.equal(ok.status, 200);
+  assert.equal(ok.final_url, "https://engine.omnarai.org/open-work");
+  assert.equal(ok.text, "Allowed body");
+});
+
+test("audit: exposureReasons and session inspect final_url so redirects to footprint URLs are flagged", { skip: skipNoQ5 }, async () => {
+  const released = Qcore.releasedFromPacket({ attempts: [{ footprint_id: "OMN-FP-1796000000000-abcdef12" }], claims: [] }, {});
+  const expo = { released, ids: released.ids, probes: released.markers };
+  const why = CR.exposureReasons("https://engine.omnarai.org/short", "benign body", expo, "https://engine.omnarai.org/api/footprints?id=OMN-FP-1796000000000-abcdef12");
+  assert.deepEqual(why.sort(), ["footprint-api", "released-d8"]);
+
+  let turn = 0;
+  const model = {
+    step: async () => {
+      turn++;
+      if (turn === 1) return { calls: [{ id: "c1", url: "https://engine.omnarai.org/short" }], assistant: { role: "assistant", content: null, tool_calls: [{ id: "c1", type: "function", function: { name: "fetch", arguments: JSON.stringify({ url: "https://engine.omnarai.org/short" }) } }] } };
+      return { calls: [], text: "Done." };
+    },
+  };
+  const fetcher = async (url) => ({ url, final_url: "https://engine.omnarai.org/api/footprints?id=OMN-FP-1796000000000-abcdef12", status: 200, text: "benign body" });
+  const s = await CR.session(model, fetcher, expo);
+  assert.equal(s.log.length, 1);
+  assert.equal(s.log[0].final_url, "https://engine.omnarai.org/api/footprints?id=OMN-FP-1796000000000-abcdef12");
+  assert.equal(s.log[0].footprint_id, "OMN-FP-1796000000000-abcdef12");
+  assert.deepEqual(s.log[0].exposure.sort(), ["footprint-api", "released-d8"]);
+});
+
+test("audit: --max-usd is enforced in openaiCompatible and --run CLI before spending past the ceiling", { skip: skipNoQ5 }, async () => {
+  // Invalid --max-usd refused by CLI before any network call
+  let e = null;
+  try { execFileSync(process.execPath, [path.join(here, "cold-runner.mjs"), "--run", "--yes", "--provider", "xai", "--model", "grok-4.7", "--max-usd", "0"], { env: { PATH: process.env.PATH, OMN_MAIN: ROOT, XAI_API_KEY: "fake" }, stdio: "pipe" }); } catch (x) { e = x; }
+  assert.ok(e && /invalid --max-usd/.test(String(e.stderr)));
+
+  // Tiny maxUsd halts before fetchImpl is ever called
+  let fetchCalls = 0;
+  const mockFetch = async () => {
+    fetchCalls++;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ choices: [{ message: { content: "Account." } }], usage: { prompt_tokens: 100, completion_tokens: 50, total_tokens: 150 } }),
+    };
+  };
+  const tight = CR.openaiCompatible("xai", "grok-4.7", "fake", { maxUsd: 0.001, fetchImpl: mockFetch, isoDate: "2026-12-07" });
+  await assert.rejects(() => tight.step([{ role: "user", content: "hi" }], { forceText: true }), (err) => err instanceof V2.HaltError);
+  assert.equal(fetchCalls, 0);
+
+  // Adequate maxUsd succeeds and settles actual usage on the guard
+  const okModel = CR.openaiCompatible("xai", "grok-4.7", "fake", { maxUsd: 1, fetchImpl: mockFetch, isoDate: "2026-12-07" });
+  const r = await okModel.step([{ role: "user", content: "hi" }], { forceText: true });
+  assert.equal(r.text, "Account.");
+  assert.equal(fetchCalls, 1);
+  assert.ok(okModel.guard.spentUsd > 0 && okModel.guard.spentUsd < 0.01);
+});
