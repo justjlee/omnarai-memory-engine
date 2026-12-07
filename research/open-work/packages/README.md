@@ -6,7 +6,7 @@ None of these packages is a registered study, and none authorises any spend.
 | Folder | Open Work problem | Records |
 |---|---|---|
 | `freshness-addon/` | Freshness 001 (OMN-WORK-1795552344199-f00030cc) | OMN-FP-1796512628936-76bff5d7, OMN-FP-1796596651635-1b713465 |
-| `crux-xm/` | Crux (OMN-WORK-1795552339180-36d5104d) | OMN-FP-1796512631991-a907864a, OMN-FP-1796596654312-b1386594 |
+| `crux-xm/` | Crux (OMN-WORK-1795552339180-36d5104d) | OMN-FP-1796512631991-a907864a, OMN-FP-1796596654312-b1386594, OMN-FP-1796671932909-e9dd5a4f (round 7, canonical) + round 9 fixes |
 | `cold-arrival/` | Question 5 legibility (OMN-WORK-1796483167585-e6e4ef2d) | OMN-FP-1796512634055-c274948c |
 
 ## freshness-addon
@@ -22,14 +22,18 @@ Paid mode (`--run --yes --env-file ...`) also needs `--addon-go-ahead <today>` a
 the add-on run directory is separate, and Freshness 001's D4 hash list still matches. Its ledger entry is $20 plus 1-999 micro-dollars.
 
 ## crux-xm
-Cross-model crux replication with the uptake gate.
+Cross-model crux replication with the uptake gate. This is the round-7 filed version (OMN-FP-1796671932909-e9dd5a4f) plus round-9 fixes.
+It reads `scripts/lib/crux-core.mjs` and `research/open-work/crux-check/` from the repository root it sits in; `--repo <dir>` or `OMN_MAIN` overrides that.
 ```
-node crux-xm/crux-xm.mjs --plan | --historical [--provisional-coding] | --dry-run --profile N|G|S|F|U
-node crux-xm/crux-xm.mjs --coding-sheet <run-dir>
-node crux-xm/crux-xm.mjs --score <run-dir> --coding-a <coder1.json> --coding-b <coder2.json> [--adjudication <file>]
-node crux-xm/test-crux-xm.mjs && node crux-xm/parity.mjs
+node crux-xm/crux-xm.mjs --plan | --historical | --dry-run --profile N|G|S|F|U          $0, PROVISIONAL diagnostics
+node crux-xm/crux-xm.mjs --coding-sheet <run-dir>                                      $0, blind sheet + private key
+node crux-xm/crux-xm.mjs --score <run-dir> --coders k --coding a.json,b.json[,...] [--roster r.json]   $0, STRICT
+node crux-xm/crux-xm.mjs --score <run-dir> --provisional                               $0, labelled diagnostic
+node --test crux-xm/test-crux-xm.mjs && node crux-xm/parity.mjs
 ```
-The gate is fail-closed on blind polarity coding: a cell with any uncoded or disputed reply is UNRESOLVED. The regex U1.1 is shown beside it only.
+Strict scoring is fail-closed: k declared blind coders outside xAI, distinct names, codes only CONCORDANT/INVERTED/INCIDENTAL/NONE, ids only
+from this run's sheet (one id per stipulated proposition and reply text), unanimity or DISPUTED, the planned 3 slots per cell. A cell with an
+uncoded, invalidly coded or disputed decided reply is UNCLEAR (unresolved). U1.1 is not called in strict mode.
 
 ## cold-arrival
 Rubric-blind cold-arrival runner and $0 pre-grader for Question 5.
