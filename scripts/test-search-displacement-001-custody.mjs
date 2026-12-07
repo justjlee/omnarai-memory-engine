@@ -280,7 +280,7 @@ test("custody revision 3: no clock bound on the match; a writer is looked for be
   // Cleo: the ledger's clock is 10 minutes behind, so the entry is stamped on the previous UTC day. Found.
   put(); let asked;
   let r = await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: min(40), writerRunning: () => false, listLedger: async (days) => { asked = days; return [name("2026-12-12T23:53:00.000Z", OWN)]; } });
-  assert.deepEqual(asked, ["2026-12-12", "2026-12-13"]); assert.equal(r.decision, "reserved"); fs.unlinkSync(led);
+  assert.deepEqual(asked, ["2026-12-12", "2026-12-13", "2026-12-14"]); assert.equal(r.decision, "reserved"); fs.unlinkSync(led); // revision 4: one day past now
   // Dot: an empty read taken while a writer ran, which then exits before the after-read look: stop, file kept.
   put(); const seq = (...v) => { let i = 0; return () => v[i++]; };
   r = await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: min(40), writerRunning: seq(true, false), listLedger: async () => [] });
@@ -294,4 +294,58 @@ test("custody revision 3: no clock bound on the match; a writer is looked for be
   assert.equal(r.decision, "stop"); assert.equal(r.error, true); assert.ok(fs.existsSync(pend));
   assert.deepEqual(fs.readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l).decision), ["reserved", "stop", "not-reserved", "none", "stop"]);
   assert.deepEqual(C.findStudyEntries([name("2026-12-13T01:00:00.000Z", 10), name("2026-12-13T01:00:00.000Z", 10.000999), name("2026-12-13T01:00:01.000Z", 10.001), name("2026-12-13T01:00:02.000Z", 30.000137)], 10).map((x) => x.micros), [10000999]);
+});
+
+// ── DEVIATIONS 5 (Dot, OMN-FP-1796606218808-0552cd9b) ───────────────────────────────────────────────────────────────
+test("DEVIATIONS 5a: an overrun in the journal halts a restart even when spend.json was saved before it (Dot's crash fixture)", () => {
+  for (const withEvent of [true, false]) {
+    const T = tree();
+    fs.mkdirSync(T.OUT, { recursive: true });
+    // A crash after the journal lines were fsynced but before spend.json was rewritten: spend.json still says not halted.
+    const id = "999-1-0";
+    const lines = [{ t: "hold", id, usd: 0.10, model: "fixture", at: "2026-12-13T12:00:00.000Z" },
+      { t: "settle", id, usd: 0.20, outcome: "ok", at: "2026-12-13T12:00:01.000Z" }];
+    if (withEvent) lines.push({ t: "overrun", id, model: "fixture", hold_usd: 0.10, billed_usd: 0.20, at: "2026-12-13T12:00:01.000Z" });
+    fs.writeFileSync(path.join(T.OUT, "spend-journal.jsonl"), lines.map((o) => JSON.stringify(o)).join("\n") + "\n");
+    fs.writeFileSync(path.join(T.OUT, "spend.json"), JSON.stringify({ ceiling_usd: 10, spent_usd: 0, calls: 0, no_usage: 0, halted: false, by_model: {} }));
+    T.setMode({ transport: "fail400" });
+    const r = T.run();
+    assert.equal(T.count("call"), 0, `model calls after restarting (overrun event written: ${withEvent}): ${T.count("call")}`);
+    assert.notEqual(r.status, 0, `the restart stops (overrun event written: ${withEvent})`);
+  }
+});
+
+test("DEVIATIONS 5b: restoreCustody reads overruns from the journal; an ordinary settlement is not one", async () => {
+  const C = await import(pathToFileURL(path.join(ROOT, "scripts/lib/search-displacement-001-custody.mjs")).href);
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "sd001d5-"));
+  const jf = path.join(d, "j.jsonl");
+  fs.writeFileSync(jf, [{ t: "hold", id: "a", usd: 0.1, model: "m" }, { t: "settle", id: "a", usd: 0.05 }, { t: "hold", id: "b", usd: 0.1, model: "m" }, { t: "settle", id: "b", usd: 0.1 }].map((o) => JSON.stringify(o)).join("\n") + "\n");
+  let c = C.restoreCustody({ journalFile: jf, prior: { spent_usd: 0, halted: false } });
+  assert.equal(c.halted, false); assert.equal(c.overruns.length, 0);
+  fs.appendFileSync(jf, JSON.stringify({ t: "hold", id: "c", usd: 0.1, model: "m" }) + "\n" + JSON.stringify({ t: "settle", id: "c", usd: 0.3 }) + "\n");
+  c = C.restoreCustody({ journalFile: jf, prior: { spent_usd: 0, halted: false } });
+  assert.equal(c.halted, true); assert.equal(c.overruns.length, 1); assert.equal(c.overruns[0].source, "settle-above-hold");
+  assert.equal(C.restoreCustody({ journalFile: path.join(d, "none.jsonl"), prior: { halted: true } }).halted, true, "a saved halt stays a halt");
+  fs.rmSync(d, { recursive: true, force: true });
+});
+
+test("custody revision 4: a write stamped just past midnight UTC is listed; a day change during the check stops", async () => {
+  const C = await import(pathToFileURL(path.join(ROOT, "scripts/lib/search-displacement-001-custody.mjs")).href);
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "sd001r4-"));
+  const pend = path.join(d, "p.json"), led = path.join(d, "ledger.json"), log = path.join(d, "log.jsonl");
+  const put = () => fs.writeFileSync(pend, JSON.stringify({ reserved_usd: 10, ledger_usd: 10.000137, at: "2026-12-13T23:00:00.000Z" }));
+  const KEY = "budget/spend/2026-12-14/2026-12-14T00-00-00-000Z__abcdef__10000137.json";
+  // Dot's replay: now reads 23:59:59.999; an orphan writer commits a Dec 14 entry during the first look; then 00:00:00.001.
+  put(); let clock = Date.parse("2026-12-13T23:59:59.999Z"), committed = false, asked;
+  let r = await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: () => new Date(clock),
+    writerRunning: () => { if (!committed) { committed = true; clock = Date.parse("2026-12-14T00:00:00.001Z"); } return false; },
+    listLedger: async (days) => { asked = days; return committed && days.includes("2026-12-14") ? [KEY] : []; } });
+  assert.ok(asked.includes("2026-12-14"), asked.join(",")); assert.equal(r.decision, "reserved", r.message);
+  fs.unlinkSync(led);
+  // The UTC day moves past every listed day before the last look: stop, pending kept.
+  put(); clock = Date.parse("2026-12-13T23:59:59.000Z"); let looks = 0;
+  r = await C.reconcilePending({ pendingFile: pend, ledgerFile: led, logFile: log, now: () => new Date(clock),
+    writerRunning: () => { looks++; if (looks === 2) clock = Date.parse("2026-12-15T00:00:01.000Z"); return false; }, listLedger: async () => [] });
+  assert.equal(r.decision, "stop", r.message); assert.match(r.message, /UTC day changed/); assert.ok(fs.existsSync(pend));
+  fs.rmSync(d, { recursive: true, force: true });
 });

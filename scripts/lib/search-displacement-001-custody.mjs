@@ -130,6 +130,7 @@ export function ledgerWriterRunning() {
 }
 export const RECONCILE_MIN_AGE_MS = 30 * 60 * 1000;
 export const RECONCILE_DAYS_BEFORE = 1;
+export const RECONCILE_DAYS_AFTER = 1; // revision 4: the listing runs one UTC day past "now"
 
 /** K4 (Grok Bot): ledger entries that can only be this study's reservations: base plus 1 to 999 micro-dollars. No other
  *  script reserves such an amount (they reserve whole cents). Returns the parsed entries, oldest first. */
@@ -173,9 +174,14 @@ async function reconcileOnce({ pendingFile, ledgerFile, logFile, listLedger, now
     fs.unlinkSync(pendingFile);
     return done("already-recorded", `Already recorded in ${ledgerFile}. Pending file removed. Start the run again: it will not reserve a second time.`);
   }
-  const days = [];
-  for (let t = Date.parse(new Date(at - RECONCILE_DAYS_BEFORE * 86_400_000).toISOString().slice(0, 10)); t <= now().getTime(); t += 86_400_000) days.push(new Date(t).toISOString().slice(0, 10));
   const writerBefore = writerRunning(); // revision 3: looked for BEFORE the read, so an empty read cannot race a writer
+  // Revision 4 (Dot, OMN-FP-1796606218808-0552cd9b; same fix as Freshness D4 revision 4): the days are fixed AFTER that
+  // look and run one UTC day past now, so a write stamped just past midnight UTC is listed. A day change past the listed
+  // days before the last look is a stop (checked below), never "not reserved".
+  const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const days = [];
+  const lastDay = Date.parse(utcDay(now().getTime() + RECONCILE_DAYS_AFTER * 86_400_000));
+  for (let t = Date.parse(utcDay(at - RECONCILE_DAYS_BEFORE * 86_400_000)); t <= lastDay; t += 86_400_000) days.push(utcDay(t));
   let names;
   try { names = await listLedger(days); } catch (e) { return done("stop", `The shared ledger could not be read (${e?.message || e}). ${pendingFile} is kept. Try again later; do not start a paid step.`); }
   const matches = [...new Map(names.map(parseLedgerPath).filter(Boolean)
@@ -194,6 +200,8 @@ async function reconcileOnce({ pendingFile, ledgerFile, logFile, listLedger, now
   if (writerBefore !== false) return done("stop", `No ledger entry carries this attempt's amount, but when the ledger was read ${why(writerBefore)}, so a write could have landed after the read. ${pendingFile} is kept.`);
   const writerAfter = writerRunning();
   if (writerAfter !== false) return done("stop", `No ledger entry carries this attempt's amount, but ${why(writerAfter)} after the read, so a late write cannot be ruled out. ${pendingFile} is kept.`);
+  const today = utcDay(now().getTime());
+  if (!days.includes(today)) return done("stop", `The UTC day changed to ${today} while the ledger was being checked, past the days that were listed (${days[0]} to ${days[days.length - 1]}). ${pendingFile} is kept. Run --reconcile again.`, { listed_days: days });
   fs.unlinkSync(pendingFile);
   return done("not-reserved", `No ledger entry carries this attempt's amount ($${p.ledger_usd}), the attempt is ${Math.round(age / 60_000)} min old, and no ledger-writing process is running: nothing was reserved. Pending file removed. A new attempt will use a different amount.`);
 }
@@ -225,21 +233,30 @@ export function openJournal(file) {
   };
 }
 export function readJournal(file) {
-  const holds = new Map(), settled = new Map();
+  const holds = new Map(), settled = new Map(), overrunEvents = [];
   if (fs.existsSync(file)) for (const l of fs.readFileSync(file, "utf8").split("\n")) {
     if (!l.trim()) continue;
     let o; try { o = JSON.parse(l); } catch { continue; } // a torn last line from a crash: its hold, if any, was written whole before
-    if (o.t === "hold") holds.set(o.id, o); else if (o.t === "settle") settled.set(o.id, o);
+    if (o.t === "hold") holds.set(o.id, o); else if (o.t === "settle") settled.set(o.id, o); else if (o.t === "overrun") overrunEvents.push(o);
   }
   const orphans = [...holds.values()].filter((h) => !settled.has(h.id));
   const settledUsd = [...settled.values()].reduce((s, x) => s + (Number(x.usd) || 0), 0);
-  return { holds: holds.size, orphans, settledUsd };
+  // DEVIATIONS 5 (Dot, round 6): an overrun is durable in the journal. A recorded "overrun" event counts, and so does a
+  // settlement billed above its own hold whose overrun event never got written (a crash between the two lines).
+  const overruns = overrunEvents.map((o) => ({ id: o.id, model: o.model, hold_usd: Number(o.hold_usd), billed_usd: Number(o.billed_usd), at: o.at, source: "journal" }));
+  for (const [id, st] of settled) {
+    const h = holds.get(id);
+    if (h && Number(st.usd) > Number(h.usd) + 1e-9 && !overruns.some((o) => o.id === id)) overruns.push({ id, model: h.model, hold_usd: Number(h.usd), billed_usd: Number(st.usd), at: st.at, source: "settle-above-hold" });
+  }
+  return { holds: holds.size, orphans, settledUsd, overruns };
 }
 /** Restore the study's guard state: journal total (orphans charged and recorded as settled "orphaned"), never below
- *  spend.json's, and a saved halt stays a halt. Returns { spentUsd, halted, orphans }. */
+ *  spend.json's. The run is halted if spend.json says so OR the journal holds any overrun (DEVIATIONS 5: spend.json is
+ *  written after the journal, so a crash between them must not forget a halt). Returns { spentUsd, halted, orphans,
+ *  overruns }. */
 export function restoreCustody({ journalFile, prior }) {
   const j = readJournal(journalFile);
   if (j.orphans.length) { const jr = openJournal(journalFile); for (const o of j.orphans) jr.settle(o.id, o.usd, "orphaned"); }
   const journalTotal = j.settledUsd + j.orphans.reduce((s, o) => s + (Number(o.usd) || 0), 0);
-  return { spentUsd: Math.max(prior?.spent_usd || 0, journalTotal), halted: Boolean(prior?.halted), orphans: j.orphans };
+  return { spentUsd: Math.max(prior?.spent_usd || 0, journalTotal), halted: Boolean(prior?.halted) || j.overruns.length > 0, orphans: j.orphans, overruns: j.overruns };
 }

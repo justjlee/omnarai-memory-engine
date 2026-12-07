@@ -189,7 +189,11 @@ async function run(operatorYes) {
   if (custody.orphans.length) console.error(`restart: ${custody.orphans.length} unsettled hold(s) from an earlier process charged at worst case ($${custody.orphans.reduce((s, o) => s + o.usd, 0).toFixed(4)}).`);
   const guard = new SpendGuard({ ceilingUsd: CEILING_USD, spentUsd: custody.spentUsd, byModel: prior?.by_model || {}, calls: prior?.calls || 0, noUsage: prior?.no_usage || 0, isoDate: today });
   guard.halted = custody.halted;
-  guard.overruns = prior?.overruns || [];
+  // DEVIATIONS 5: overruns come back from the journal too (spend.json may predate the last one); spend.json's own list
+  // is kept, and a journal overrun it lacks (same model and billed amount) is added.
+  const priorOverruns = prior?.overruns || [];
+  guard.overruns = [...priorOverruns, ...custody.overruns.filter((o) => !priorOverruns.some((p) => p.model === o.model && Math.abs(Number(p.billed_usd) - o.billed_usd) < 1e-6))];
+  if (custody.overruns.length && !prior?.halted) console.error(`HALT (restored): the journal records ${custody.overruns.length} overrun(s) that spend.json did not; no further call starts (DEVIATIONS 5).`);
   const saveSpend = () => fs.writeFileSync(spendFile, JSON.stringify({ ...guard.snapshot(), overruns: guard.overruns, updated: new Date().toISOString() }, null, 1) + "\n");
   saveSpend();
   const call = makeCaller(keys, guard, saveSpend, openJournal(JOURNAL));

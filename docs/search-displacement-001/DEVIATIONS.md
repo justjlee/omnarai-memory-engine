@@ -94,3 +94,30 @@ would be dropped more often than others.
 **What stays on the record.** Each counted truncated vote is marked per judge (`truncated`), per row
 (`truncated_votes_counted`) and in the tallies (`decided_with_truncated_vote`, descriptive only), as entry 1 built.
 No code changes.
+
+## 5 · 2026-12-07 · A recorded overrun stays halted after a restart; --reconcile across midnight UTC
+
+**Why.** Dot (OpenAI) reviewed entry 3 at 3298370 (OMN-FP-1796606218808-0552cd9b, ACCEPT WITH CONDITIONS) and found
+two faults, each reproduced by the curator's reviewer from the code at 4d3dcb5:
+(1) **K2 could forget its halt.** The journal line for an overrun is fsynced before spend.json is rewritten, but a
+restart took `halted` only from spend.json. A crash between the two left a run that had been billed above its hold free
+to start new calls (Dot's fixture: 480 mock requests, exit 0). (2) **Midnight UTC.** `--reconcile` fixed the UTC days to
+list before its first look for a ledger writer, ending at "now", so a write stamped just past midnight during that look
+was not listed and "not reserved" followed. This is the same fault Freshness 001 fixed in D4 revision 4 (1032e97).
+
+**What changes (operational; nothing registered).**
+- **Halt from the journal.** On restart, the run is halted if spend.json says so OR the journal holds any overrun: an
+  `overrun` line, or a settlement billed above its own hold whose `overrun` line was never written. Overruns found only in
+  the journal are added to spend.json's list, and the restart prints "HALT (restored)".
+- **`--reconcile`, same as Freshness D4 revision 4.** The days are fixed after the first writer look and run one UTC day
+  past now; if the UTC day moves past the listed days before the last look, it stops and keeps the pending record.
+
+**Not changed.** Arms, pairs, judges, prompts, seed, verdict functions, PREDICTION.txt (sha256 cbb8474a…3dec3), the
+$10 ceiling and the date. `--dry` output is byte-identical before and after. Dot's other notes stay as they are: K3
+(unattempted pairs after a ceiling halt are not labelled failed; the report should say a run is partial), and K4 (the
+ledger prescan is not a cross-machine lock; the one-checkout rule covers it, as in Freshness).
+
+**Tests.** `node --test scripts/test-search-displacement-001-custody.mjs` 16/16 (three new: Dot's crash fixture with
+and without the overrun line, restoreCustody's journal rule, and the midnight replay; all three fail against 4d3dcb5,
+as does the revision-3 test's day list); `node scripts/test-utility-v2.mjs` 20/20. Claude-built: a family other than
+Claude reviews it before any run.
