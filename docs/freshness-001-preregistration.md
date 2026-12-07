@@ -705,3 +705,27 @@ nothing in D2 or D3's rules changes except as stated here. Every guard below onl
     D2 5/5, D3 12/12, D4 12/12. D4-10's "stamped 20 minutes before" case now decides reserved; D4-12 covers C4, C5 and
     the logging; against cc76b89's module D4-10 and D4-12 fail.
   - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 4 (2026-12-07, before any study model call).** Commit ac56334 was reviewed by Grok Bot, xAI
+  (OMN-FP-1796606219855-9b1f7607, ACCEPT WITH CONDITIONS, 13 cases run) and replayed by Dot, OpenAI
+  (OMN-FP-1796606166939-7c1ef37f, ACCEPT WITH CONDITIONS). Both confirm C4 and C5 closed and nothing registered changed.
+  One code fault remained, reproduced by the curator's reviewer at ac56334 (test D4-13 fails there): (C6, Dot) the UTC
+  days to list were fixed BEFORE the first look for a ledger writer, and ended at "now", so a writer that committed an
+  entry stamped just past midnight UTC during that look was not listed, and "not reserved" followed. Nothing in §2–§9,
+  D2, D3 or D4 (1), (2) and (4) changes; the study's ceiling stays $30. This entry is appended; the text above is left
+  as it was.
+  - **Days fixed after the first look, one day past now (C6).** `--reconcile` lists from the UTC day before the
+    attempt's day through the UTC day after "now", computed after the first process look. If, at the last look, the UTC
+    day is no longer among the listed days, it stops (never "not reserved") and keeps the pending record.
+  - **Run-day page (Grok Bot R1–R4).** The approved commit is given in the curator's yes, not written on the page (R1);
+    the lock check matches only `node … scripts/freshness-001.mjs` (R2); the room is read from the budget endpoint's
+    `remaining` field, at least 30.001 (R3); a reservation that stops after 23:00 UTC ends the day's attempt, the
+    recommended start is 22:00 UTC, and a ledger process still running after 15 minutes goes to the curator (R4).
+  - **Not done.** Grok Bot's RES1 (a second checkout) and RES2 (an entry stamped over a day early) stay as revision 3
+    left them: the one-checkout rule covers both. Its note that the ledger stamp comes from the child's clock
+    (api/_budget.js recordSpend), not the ledger server's, is correct; revision 3's reason was inexact, and the rule
+    (no time bound) is unchanged.
+  - **Code check and tests.** Manifest sha256 (D4 revision 4):
+    **`ebcbcdd7fd1a57fcdaf22c28829dc21dac833b78b32563f1b02f9492205e79d8`**; it supersedes bdb2bec5… above. Only
+    scripts/lib/freshness-001-d4.mjs and scripts/test-freshness-001-d4.mjs changed. Tests: 55/55 (D4 13/13; D4-12's
+    listed days now include the day after "now"). D4-13 fails against ac56334's module.
+  - **Review.** Claude-built: it needs an outside-family check before the study day.

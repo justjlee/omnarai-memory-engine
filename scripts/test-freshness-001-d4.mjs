@@ -412,7 +412,7 @@ test("[D4-12] revision 3 (Cleo; Dot): --reconcile neither misses its own entry a
   let asked = null;
   let r = await reconcilePending({ pendingFile, studyMarker, logFile, now: at0(40), writerRunning: () => false,
     listLedger: async (days) => { asked = days; return [name("2026-12-12T23:53:00.000Z", OWN)]; } });
-  assert.deepEqual(asked, ["2026-12-12", "2026-12-13"]);
+  assert.deepEqual(asked, ["2026-12-12", "2026-12-13", "2026-12-14"]); // revision 4 lists one UTC day past "now" too
   assert.equal(r.decision, "reserved", r.message); assert.ok(!fs.existsSync(pendingFile));
   assert.match(JSON.parse(fs.readFileSync(path.join(runDir, "ledger.json"), "utf8")).ledger_entry, /2026-12-12T23-53-00-000Z__abc123__30000137\.json$/);
   clear();
@@ -446,5 +446,36 @@ test("[D4-12] revision 3 (Cleo; Dot): --reconcile neither misses its own entry a
   assert.equal(r.decision, "stop"); assert.equal(r.error, true); assert.match(r.message, /failed unexpectedly \(boom\)/); assert.ok(fs.existsSync(pendingFile));
   const log = fs.readFileSync(logFile, "utf8").trim().split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(log.map((x) => x.decision), ["reserved", "stop", "stop", "stop", "stop", "not-reserved", "none", "stop"]);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("[D4-13] revision 4 (Dot, round 6): a write stamped just past midnight UTC is listed, and a day change during the check stops instead of deciding \"not reserved\"", async () => {
+  const dir = tmp(); const runDir = path.join(dir, "runA");
+  const pendingFile = path.join(dir, "STUDY-RESERVATION.pending.json"), studyMarker = path.join(dir, "STUDY-RESERVATION.json"), logFile = path.join(dir, "RESERVATION-LOG.jsonl");
+  const at = "2026-12-13T23:00:00.000Z", OWN = 30.000137;
+  const put = () => fs.writeFileSync(pendingFile, JSON.stringify({ reserved_usd: 30, ledger_usd: OWN, at, run_dir: runDir, pid: 1, ledger_exit: { status: null, signal: "SIGKILL" } }));
+  const KEY = "budget/spend/2026-12-14/2026-12-14T00-00-00-000Z__aaaaaa__30000137.json";
+  // (a) Dot's replay: "now" reads 23:59:59.999 when the check starts; an orphan writer commits a Dec 14 entry during the
+  // first process look and exits; the clock then reads 00:00:00.001. Revision 3 fixed the days first (Dec 12-13) and
+  // said "not reserved". Revision 4 fixes the days after that look and one day past now, so the entry is found.
+  put();
+  let clock = Date.parse("2026-12-13T23:59:59.999Z"); let committed = false; let asked = null;
+  let r = await reconcilePending({ pendingFile, studyMarker, logFile, now: () => new Date(clock),
+    writerRunning: () => { if (!committed) { committed = true; clock = Date.parse("2026-12-14T00:00:00.001Z"); } return false; },
+    listLedger: async (days) => { asked = days; return committed && days.includes("2026-12-14") ? [KEY] : []; } });
+  assert.ok(asked.includes("2026-12-14"), asked.join(","));
+  assert.equal(r.decision, "reserved", r.message);
+  // (b) The UTC day moves past every listed day between the read and the last look: stop, pending kept.
+  fs.rmSync(path.join(runDir, "ledger.json"), { force: true }); fs.rmSync(studyMarker, { force: true });
+  put();
+  clock = Date.parse("2026-12-13T23:59:59.000Z"); let looks = 0;
+  r = await reconcilePending({ pendingFile, studyMarker, logFile, now: () => new Date(clock),
+    writerRunning: () => { looks++; if (looks === 2) clock = Date.parse("2026-12-15T00:00:01.000Z"); return false; },
+    listLedger: async () => [] });
+  assert.equal(r.decision, "stop", r.message); assert.match(r.message, /UTC day changed/); assert.ok(fs.existsSync(pendingFile));
+  // (c) No day change, nothing listed, 30+ minutes, no writer: still "not reserved", as in revision 3.
+  clock = Date.parse("2026-12-13T23:45:00.000Z");
+  r = await reconcilePending({ pendingFile, studyMarker, logFile, now: () => new Date(clock), writerRunning: () => false, listLedger: async () => [] });
+  assert.equal(r.decision, "not-reserved", r.message);
   fs.rmSync(dir, { recursive: true, force: true });
 });

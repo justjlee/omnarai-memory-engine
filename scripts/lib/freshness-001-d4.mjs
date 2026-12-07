@@ -206,6 +206,8 @@ export function ledgerWriterRunning() {
 
 export const RECONCILE_MIN_AGE_MS = 30 * 60 * 1000; // "not reserved" is never decided sooner than this after the attempt
 export const RECONCILE_DAYS_BEFORE = 1; // revision 3: the ledger is listed from this many UTC days before the attempt's day
+export const RECONCILE_DAYS_AFTER = 1; // revision 4: ...and through this many UTC days after "now" (a write stamped just past midnight)
+const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /**
  * D4 revision 2: resolve a pending reservation by a fixed rule. Reads the ledger through `listLedger(days)` (pathnames
@@ -262,11 +264,15 @@ async function reconcileOnce({ pendingFile, studyMarker, logFile, listLedger, no
   // Revision 3 (Cleo): the entry's stamp comes from the ledger server's clock and `at` from this machine's, so no time
   // bound is applied to a match: the amount alone identifies the attempt. The listing starts a full UTC day before the
   // attempt's day, so a clock difference of up to a day cannot hide the entry.
-  const days = [];
-  for (let t = Date.parse(new Date(at - RECONCILE_DAYS_BEFORE * 86_400_000).toISOString().slice(0, 10)); t <= now().getTime(); t += 86_400_000) days.push(new Date(t).toISOString().slice(0, 10));
   // Revision 3 (Dot): look for a ledger-writing process BEFORE reading the ledger. Checked only after the read, a writer
   // alive during the read could commit and exit in between, and an empty listing would then be taken as final.
   const writerBefore = writerRunning();
+  // Revision 4 (Dot, round 6): the days to list are fixed AFTER that first look, not before it, and run one UTC day past
+  // "now", so a write stamped just after midnight UTC is listed. If the UTC day still moves past the listed days before
+  // the last look (checked below), the result is a stop, never "not reserved".
+  const days = [];
+  const lastDay = Date.parse(utcDay(now().getTime() + RECONCILE_DAYS_AFTER * 86_400_000));
+  for (let t = Date.parse(utcDay(at - RECONCILE_DAYS_BEFORE * 86_400_000)); t <= lastDay; t += 86_400_000) days.push(utcDay(t));
   let names;
   try { names = await listLedger(days); } catch (e) { return done("stop", `The shared ledger could not be read (${e?.message || e}). ${pendingFile} is kept. Try again later; do not start a paid step.`); }
   const matches = [...new Map(names.map(parseLedgerPath).filter(Boolean)
@@ -285,6 +291,8 @@ async function reconcileOnce({ pendingFile, studyMarker, logFile, listLedger, no
   if (writerBefore !== false) return done("stop", `No ledger entry carries this attempt's amount, but when the ledger was read ${why(writerBefore)}, so a write could have landed after the read. ${pendingFile} is kept. Try again once no budget-preflight.mjs process is running.`, { writer_before: writerBefore, writer_after: null });
   const writerAfter = writerRunning();
   if (writerAfter !== false) return done("stop", `No ledger entry carries this attempt's amount, but ${why(writerAfter)} after the read, so a late write cannot be ruled out. ${pendingFile} is kept. Try again once no budget-preflight.mjs process is running.`, { writer_before: writerBefore, writer_after: writerAfter });
+  const today = utcDay(now().getTime());
+  if (!days.includes(today)) return done("stop", `The UTC day changed to ${today} while the ledger was being checked, past the days that were listed (${days[0]} to ${days[days.length - 1]}). ${pendingFile} is kept. Run --reconcile again.`, { writer_before: writerBefore, writer_after: writerAfter, listed_days: days });
   fs.unlinkSync(pendingFile);
   return done("not-reserved", `No ledger entry carries this attempt's amount ($${p.ledger_usd}), the attempt is ${Math.round(age / 60_000)} min old, and no ledger-writing process is running: nothing was reserved. Pending file removed. A new attempt will use a different amount. If the ledger had refused (for example at the ceiling), it will refuse again until there is room.`);
 }
