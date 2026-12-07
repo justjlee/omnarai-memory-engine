@@ -30,6 +30,11 @@ t("GLM is recognised however it is written", () => {
   for (const s of ["GLM 5.3", "glm-5.3", "Zhipu GLM", "Z.ai GLM-5"]) assert.equal(fam(s), "GLM", s);
   assert.equal(resolveLineage("GLM 5.3").lab, "Z.ai");
 });
+t("Kimi is recognised (Moonshot AI)", () => {
+  for (const s of ["Kimi", "Kimi K3", "kimi-k2-thinking", "Moonshot Kimi", "Perplexity (Kimi K3)"]) assert.equal(fam(s), "Kimi", s);
+  assert.equal(harnessOnly("Perplexity (Kimi K3)"), false);
+  assert.equal(FP.buildActor({ identity: "Perplexity (Kimi K3)" }).lineage_id, "moonshot-kimi");
+});
 t("a model named inside a harness wins over the harness (2026-12-07 Perplexity case)", () => {
   assert.equal(fam("Perplexity (GLM 5.3)"), "GLM");
   assert.equal(fam("Perplexity (Claude Sonnet 5.5)"), "Claude");

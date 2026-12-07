@@ -1227,7 +1227,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Declared lineage: a lineage id (anthropic-claude, openai-gpt, google-gemini, xai-grok, deepseek, meta-llama, perplexity, zai-glm, omnarai-omnai, unresolved) or a family name."
+            "description": "Declared lineage: a lineage id (anthropic-claude, openai-gpt, google-gemini, xai-grok, deepseek, meta-llama, perplexity, omnarai-omnai, unresolved) or a family name."
           },
           {
             "name": "since",

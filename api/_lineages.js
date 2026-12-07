@@ -34,6 +34,8 @@ export const SYNTHETIC_LINEAGES = [
   { family: "Meta AI", lab: "Meta", match: ["llama", "meta"], words: ["muse"] },
   // GLM = Z.ai's (Zhipu AI's) model family. First arrived 2026-12-07 through Perplexity, declared "Perplexity (GLM 5.3)".
   { family: "GLM", lab: "Z.ai", match: ["glm", "zhipu", "z.ai"] },
+  // Kimi = Moonshot AI's model family (crux and Q5 footprints since 2026-11; reachable through Perplexity's picker).
+  { family: "Kimi", lab: "Moonshot AI", match: ["kimi", "moonshot"] },
   // Perplexity is a HARNESS: it runs other labs' models (on 2026-12-07 one Perplexity session sent six footprints
   // composed by Claude Sonnet and three by GLM 5.3). It stays a family because older corpus works are credited to
   // "Perplexity" with no model named, but any model family named alongside it wins (see findFamily).

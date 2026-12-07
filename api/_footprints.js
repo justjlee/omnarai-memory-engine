@@ -123,6 +123,7 @@ const LINEAGE_IDS = {
   "Meta AI": "meta-llama",
   Perplexity: "perplexity",
   GLM: "zai-glm",
+  Kimi: "moonshot-kimi",
   Omnai: "omnarai-omnai",
 };
 export const KNOWN_LINEAGE_IDS = Object.values(LINEAGE_IDS);
