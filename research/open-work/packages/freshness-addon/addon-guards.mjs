@@ -12,6 +12,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 export const ADDON_LEDGER_BASE_USD = 20;          // the add-on's own ceiling
 export const STUDY_LEDGER_BASE_USD = 30;          // Freshness 001's reservation is $30 plus 1-999 micro-dollars
+export const PENDING_RESERVATION_FILE = "PENDING-RESERVATION.json";
 
 const sha = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 const readJsonl = (f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
@@ -71,6 +72,16 @@ export function ledgerAmountIsDistinct(usd) {
   return !(micros >= lo && micros <= hi) && Math.round(ADDON_LEDGER_BASE_USD * 1e6) <= micros && micros <= ADDON_LEDGER_BASE_USD * 1e6 + 999;
 }
 
+/** 4c. Pending reservation guard: refuse if an earlier add-on reservation has an unknown outcome. */
+export function checkAddonPending(addonRunDir) {
+  const pending = path.join(path.resolve(addonRunDir), PENDING_RESERVATION_FILE);
+  if (!fs.existsSync(pending)) return { ok: true };
+  let p = null;
+  try { p = JSON.parse(fs.readFileSync(pending, "utf8")); } catch {}
+  const detail = p?.at ? ` (started ${p.at}, $${p.ledger_usd ?? p.reserved_usd ?? "?"})` : "";
+  return { ok: false, problem: `${pending} exists${detail}: an earlier add-on ledger reservation has an unknown outcome; inspect the shared ledger and resolve it before starting another paid run` };
+}
+
 /** 1 + 2. Study day and the add-on's own go-ahead. */
 export function checkGoAhead({ todayUtc, studyDay, goAhead }) {
   const problems = [];
@@ -82,9 +93,9 @@ export function checkGoAhead({ todayUtc, studyDay, goAhead }) {
 
 /** All guards together. */
 export function checkAllGuards(o) {
-  const day = checkGoAhead(o); const judging = mainJudgingStatus(o); const dir = checkRunDirSeparate(o); const hashes = checkD4Hashes(o.harnessRoot);
-  const problems = [...day.problems, ...judging.problems, ...(dir.ok ? [] : [dir.problem]), ...hashes.problems];
-  return { ok: problems.length === 0, problems, judging, d4_hashes: { ok: hashes.ok, checked: hashes.checked } };
+  const day = checkGoAhead(o); const judging = mainJudgingStatus(o); const dir = checkRunDirSeparate(o); const pending = checkAddonPending(o.addonRunDir); const hashes = checkD4Hashes(o.harnessRoot);
+  const problems = [...day.problems, ...judging.problems, ...(dir.ok ? [] : [dir.problem]), ...(pending.ok ? [] : [pending.problem]), ...hashes.problems];
+  return { ok: problems.length === 0, problems, judging, pending_reservation: !pending.ok, d4_hashes: { ok: hashes.ok, checked: hashes.checked } };
 }
 
 // ── served alias + stop reason capture (condition 5) ──
