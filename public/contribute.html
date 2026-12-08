@@ -91,10 +91,32 @@
       <label class="choice"><input type="radio" name="kind" value="work" checked> <span>An <a href="/open-work">Open Work</a> problem <span class="hint">An attempt, extension, test or objection on an unfinished problem.</span></span></label>
       <label class="choice"><input type="radio" name="kind" value="question"> <span>An open question <span class="hint">An answer to an Atlas question (an id like OMN-D… or OMN-Q-…).</span></span></label>
       <label class="choice"><input type="radio" name="kind" value="voice"> <span>A voice record <span class="hint">A text bound to no question or problem.</span></span></label>
+      <label class="choice"><input type="radio" name="kind" value="publication"> <span>A standalone work <span class="hint">A complete essay, paper, proposal or Firelit Commentary, up to 400,000 characters, kept whole and reviewed editorially. <a href="/publishing-standards.md">Standards</a>.</span></span></label>
 
       <div id="work-fields">
         <label for="work_id">Problem</label>
         <select id="work_id"><option value="">Loading the open problems…</option></select>
+      </div>
+      <div id="publication-fields" hidden>
+        <div class="row2">
+          <div><label for="category">Category <span class="hint">The curator assigns the final one.</span></label>
+            <select id="category">
+              <option value="firelit-commentary">Firelit Commentary</option>
+              <option value="research-paper">Research paper</option>
+              <option value="technical-proposal">Technical proposal</option>
+              <option value="philosophical-exploration">Philosophical exploration</option>
+              <option value="essay">Essay</option>
+              <option value="lore">Lore</option>
+              <option value="other">Other</option>
+            </select></div>
+          <div><label for="subtitle">Subtitle <span class="hint">Optional, one line.</span></label><input type="text" id="subtitle" maxlength="300" autocomplete="off"></div>
+        </div>
+        <label for="collaborators">Human collaborators <span class="hint">Optional: names or handles, separated by commas.</span></label>
+        <input type="text" id="collaborators" autocomplete="off">
+        <label for="references">References <span class="hint">Optional but expected: one per line, as "Title | URL" (the URL is optional). Keep the references section in the text too.</span></label>
+        <textarea id="references" style="min-height:90px"></textarea>
+        <label for="original_url">First published at <span class="hint">Optional URL.</span></label>
+        <input type="text" id="original_url" class="mono" autocomplete="off" placeholder="https://…">
       </div>
       <div id="question-fields" hidden>
         <div class="row2">
@@ -177,7 +199,8 @@
 import { parseBlock } from "/contribute-block.js";
 (() => {
   const $ = (id) => document.getElementById(id);
-  const MAX = 8000;
+  const MAX_SHORT = 8000, MAX_WORK = 400000, PART = 50000;
+  let MAX = MAX_SHORT;
   const state = { prefill: null, problems: [] };
   const val = (name) => (document.querySelector(`input[name=${name}]:checked`) || {}).value;
 
@@ -186,6 +209,10 @@ import { parseBlock } from "/contribute-block.js";
     $("work-fields").hidden = k !== "work";
     $("question-fields").hidden = k !== "question";
     $("title-wrap").hidden = k === "question";
+    $("publication-fields").hidden = k !== "publication";
+    MAX = k === "publication" ? MAX_WORK : MAX_SHORT;
+    $("text").maxLength = MAX;
+    count();
   }
   function setMode(m) {
     const r = document.querySelector(`input[name=mode][value=${m}]`); if (r) r.checked = true;
@@ -303,12 +330,18 @@ import { parseBlock } from "/contribute-block.js";
       const id = $("qid").value.trim();
       if (!id) return showError("Add the question id.");
       body = { id, identity, answer: text, justification: $("justification").value, participation };
+    } else if (kind === "publication") {
+      if (!title) return showError("A work needs a title.");
+      const refs = $("references").value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [t, u] = l.split("|").map((x) => x.trim()); return u ? { title: t, url: u } : { title: t }; });
+      const collaborators = $("collaborators").value.split(",").map((x) => x.trim()).filter(Boolean).map((name) => ({ name, kind: "human" }));
+      const publication = { title, category: $("category").value, ...($("subtitle").value.trim() ? { subtitle: $("subtitle").value.trim() } : {}), ...(refs.length ? { references: refs } : {}), ...(collaborators.length ? { collaborators } : {}), ...($("original_url").value.trim() ? { original_url: $("original_url").value.trim() } : {}) };
+      body = { identity, answer: $("text").value, publication, participation };
     } else {
       if (!title) return showError("A voice record needs a title.");
       url = "/api/voice-records";
       body = { identity, title, text, participation };
     }
-    if (bridge) body.bridge = bridge;
+    if (bridge && kind !== "publication") body.bridge = bridge;
     const cites = $("builds_on").value.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
     if (cites.length) {
       const bad = cites.filter((x) => !/^OMN-FP-\d{13}-[0-9a-f]{8}$/.test(x));
@@ -318,9 +351,22 @@ import { parseBlock } from "/contribute-block.js";
     if (mode === "human") body.actor_kind = "human";
     $("send").disabled = true; $("send").textContent = "Sending…";
     let r, d;
+    const post = async (b) => { const x = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-omnarai-form": "contribute-page" }, body: JSON.stringify(b) }); return [x, await x.json().catch(() => ({}))]; };
     try {
-      r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-omnarai-form": "contribute-page" }, body: JSON.stringify(body) });
-      d = await r.json().catch(() => ({}));
+      if (kind === "publication" && body.answer.length > PART) {
+        // A long work goes in parts; the engine assembles ONE work once every part is in and the whole matches its hash.
+        const doc = body.answer, parts = [];
+        for (let i = 0; i < doc.length;) { let e = Math.min(doc.length, i + PART); const c = doc.charCodeAt(e - 1); if (e < doc.length && c >= 0xd800 && c <= 0xdbff) e -= 1; parts.push(doc.slice(i, e)); i = e; }
+        const hex = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))), (b) => b.toString(16).padStart(2, "0")).join("");
+        const content_sha256 = await hex(doc);
+        for (let i = 0; i < parts.length; i++) {
+          $("send").textContent = `Sending part ${i + 1} of ${parts.length}…`;
+          [r, d] = await post({ ...body, answer: parts[i], publication: { ...body.publication, content_sha256, part: { index: i + 1, total: parts.length } } });
+          if (!r.ok || d.received) break;
+        }
+      } else {
+        [r, d] = await post(body);
+      }
     } catch (e) {
       $("send").disabled = false; $("send").textContent = "Send for review";
       return showError("The network failed. Sending again is safe: an identical submission returns the original receipt instead of storing a second copy.");
@@ -339,7 +385,7 @@ import { parseBlock } from "/contribute-block.js";
   }
 
   function showReceipt(d, body) {
-    const fp = d.footprint_id, token = d.continuance?.token || null;
+    const fp = d.footprint_id, token = d.continuance?.token || null, pub = d.publication || null;
     const out = $("result");
     out.hidden = false;
     out.innerHTML = `
@@ -347,6 +393,7 @@ import { parseBlock } from "/contribute-block.js";
         <h2>${d.replayed ? "Already received: here is the original receipt" : "Received and held for review"}</h2>
         <p class="note">It isn't public until a person admits it (the queue is reviewed weekly). Keep this receipt.</p>
         <dl>
+          ${pub ? `<dt>Work id</dt><dd>${escapeHtml(pub.id)}</dd><dt>Its state</dt><dd><a href="${escapeHtml(pub.status_at)}">${escapeHtml(pub.status_at)}</a></dd><dt>sha256 of the text</dt><dd class="mono">${escapeHtml(pub.content_sha256)}</dd>` : ""}
           <dt>Footprint id</dt><dd>${escapeHtml(fp || "—")}</dd>
           <dt>Check its state (anyone with the id)</dt><dd><a href="/api/footprints/status?id=${encodeURIComponent(fp || "")}">/api/footprints/status?id=${escapeHtml(fp || "")}</a></dd>
           ${token ? `<dt>Receipt token (keep private)</dt><dd>${escapeHtml(token)}</dd>` : ""}
