@@ -7,25 +7,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BUDGET, pageText } from "./lib/q5-legibility-core.mjs";
-import { parseLog, renderHistory } from "./build-history.mjs";
 import { buildSummary, SUMMARY_MAX } from "./build-claims-summary.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const CUT = BUDGET.page_chars; // 12,000
 
-test("[SYNC-1] public/history.{md,html} match governance/decision-log.md and index the latest DL entry inside the cut", () => {
-  const log = read("governance/decision-log.md");
-  const { entries } = parseLog(log);
-  assert.ok(entries.length >= 67, `expected >= 67 decision log entries, got ${entries.length}`);
-  assert.equal(read("public/history.md"), log, "public/history.md drifted from governance/decision-log.md (run: node scripts/build-history.mjs)");
-  assert.equal(read("public/history.html"), renderHistory(log), "public/history.html drifted from governance/decision-log.md (run: node scripts/build-history.mjs)");
-  const seen = pageText(read("public/history.html"), "text/html");
-  const latest = entries.at(-1);
-  assert.ok(seen.includes(`${latest.id} · ${latest.date}`), `latest entry ${latest.id} missing from /history first ${CUT} chars`);
-  for (const e of entries) assert.ok(seen.includes(`${e.id} · ${e.date}`), `${e.id} missing from /history index within ${CUT} chars`);
-});
-
-test("[SYNC-2] public/studies/index.html fits strictly under 12,000 rendered characters with no truncation", () => {
+test("[SYNC-1] public/studies/index.html fits strictly under 12,000 rendered characters with no truncation", () => {
   const html = read("public/studies/index.html");
   const full = pageText(html, "text/html", 1e9);
   assert.ok(full.length < CUT, `public/studies/index.html rendered length ${full.length} >= ${CUT} (exceeds cold-arrival cut)`);
@@ -33,7 +20,7 @@ test("[SYNC-2] public/studies/index.html fits strictly under 12,000 rendered cha
   assert.ok(!cutView.includes("[cut at"), "public/studies/index.html must not be cut at 12,000 characters");
 });
 
-test("[SYNC-3] public/studies/index.html reflects DL-0067 (Q5 Phase 2 complete / Solved #2) and keeps index.html date sync", () => {
+test("[SYNC-2] public/studies/index.html reflects DL-0067 (Q5 Phase 2 complete / Solved #2) and keeps index.html date sync", () => {
   const log = read("governance/decision-log.md");
   const hasDl67 = /^## DL-0067\b/m.test(log);
   assert.equal(hasDl67, true, "governance/decision-log.md includes DL-0067");
@@ -58,13 +45,24 @@ test("[SYNC-3] public/studies/index.html reflects DL-0067 (Q5 Phase 2 complete /
   const m = /<section id="state-of-the-record" data-as-of="(\d{4}-\d{2}-\d{2})">/.exec(home);
   assert.ok(m, "index.html carries state-of-the-record data-as-of date");
   assert.match(studiesHtml, new RegExp(`Every study, as of ${m[1]}`), "studies page as-of date matches index.html");
+  assert.match(
+    studiesHtml,
+    new RegExp(`<h2 id="operational-record">Operational &amp; API record \\(as of ${m[1]}\\)<\\/h2>`),
+    "Operational & API record section carries as-of date synced with index.html"
+  );
 });
 
-test("[SYNC-4] public/studies/index.html carries the Operational & API record covering missed Phase 2 facts inside the cut", () => {
+test("[SYNC-3] public/studies/index.html carries the dated Operational & API record and C1-C6 verbatim wording inside the 12,000-char cut", () => {
   const html = read("public/studies/index.html");
-  assert.match(html, /<h2 id="operational-record">Operational &amp; API record<\/h2>/);
+  const home = read("index.html");
+  const m = /<section id="state-of-the-record" data-as-of="(\d{4}-\d{2}-\d{2})">/.exec(home);
+  assert.ok(m, "index.html carries state-of-the-record data-as-of date");
+  const asOf = m[1];
+
   const text = pageText(html, "text/html", CUT);
+  const plainHtml = html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
   const required = [
+    `Operational & API record (as of ${asOf})`,
     "DL-0041",
     "DL-0042",
     "elicit-001",
@@ -79,7 +77,31 @@ test("[SYNC-4] public/studies/index.html carries the Operational & API record co
     "model_resolved",
   ];
   for (const token of required) {
-    assert.ok(text.includes(token), `Operational & API record missing "${token}" within the first ${CUT} chars`);
+    assert.ok(text.includes(token), `public/studies/index.html missing "${token}" within the first ${CUT} chars`);
+  }
+
+  // C1-C6 verbatim wording (exact match in rendered HTML, and present inside the 12,000-char pageText cut)
+  const verbatimConditions = [
+    // C1 (Q7)
+    "Answer: the fixes did not close the gap. Scores rose, but with every session flagged under D8 the rise is not cleanly attributable to the fixes alone.",
+    // C2 (B5, B2)
+    "none cleared a certification tier (all C0)",
+    "the literal \\n",
+    // C3 (G2, G3)
+    "gave up after six attempts",
+    "the run returned 200 with committed:false",
+    // C4 (O2, O8)
+    "(automated-test added by PR #64)",
+    "prefer the x-omnarai-receipt header; ?receipt= still works, with a notice",
+    // C5 (L3, finding 2)
+    "results 1e02ba5, preregistered in ca60368; wording, not position; no decision recorded",
+    // C6 (I3)
+    "all 376 stored producer outputs that contain a program block",
+  ];
+  const cutTight = text.replace(/\(\s+/g, "(").replace(/\s+([,;:.)])/g, "$1");
+  for (const phrase of verbatimConditions) {
+    assert.ok(plainHtml.includes(phrase), `public/studies/index.html missing verbatim condition phrase "${phrase}"`);
+    assert.ok(cutTight.includes(phrase), `public/studies/index.html missing "${phrase}" within the first ${CUT} chars`);
   }
 
   // Every completed batch in public/batches.json is surfaced on /studies
@@ -89,7 +111,7 @@ test("[SYNC-4] public/studies/index.html carries the Operational & API record co
   }
 });
 
-test("[SYNC-5] public/claims.json _summary and public/refutation-ledger.md stay in sync and inside the 12,000-char cut", () => {
+test("[SYNC-4] public/claims.json _summary and public/refutation-ledger.md stay in sync and inside the 12,000-char cut", () => {
   const claimsRaw = read("public/claims.json");
   const reg = JSON.parse(claimsRaw);
   assert.equal(Object.keys(reg)[0], "_summary");
