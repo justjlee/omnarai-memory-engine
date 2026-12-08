@@ -63,6 +63,21 @@ export const WORK_UPDATE_VERIFIED = Object.freeze({
     "files_matched": 1,
     "bytes": 47088
   },
+  "freshness-001-d3-reviewed": {
+    "status": "verified",
+    "registration_commit": "b1ad9f32dd699cc70ad516c243cf13a4fb074f67",
+    "registration_committed_at": "2026-12-08T14:14:22Z",
+    "document": "docs/freshness-001-preregistration.md",
+    "document_sha256": "53fc2599b18bbae36f8f3f5f5ff3d6a4e0feab7ae7c6b4bba031e61e054a8d9c",
+    "anchor": {
+      "work_id": "OMN-WORK-1795552344199-f00030cc",
+      "footprint": "OMN-FP-1796580292620-d80546c9",
+      "names_work_id": true,
+      "names_footprint": true
+    },
+    "files_matched": 1,
+    "bytes": 47088
+  },
   "crux-reconcile-v1": {
     "status": "verified",
     "registration_commit": "1c3c95b706f9647a52f95d55b0488e3a2f0c32af",
