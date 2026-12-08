@@ -1,0 +1,16 @@
+{
+ "assignment_sha256": null,
+ "final_template_sha256": null,
+ "h_chars": null,
+ "l_tol_pct": null,
+ "miss": null,
+ "order": null,
+ "over_h": null,
+ "rel1": null,
+ "rel2": null,
+ "schema": "correction-relay-score-inputs/0.1",
+ "set_at": null,
+ "set_by": null,
+ "t1_pp": null,
+ "t2_pp": null
+}
