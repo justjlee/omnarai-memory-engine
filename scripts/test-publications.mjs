@@ -239,6 +239,7 @@ test("[P6] editorial review, then a public, verbatim, attributed work", async ()
   assert.equal(p.participation.declared.human_approval, "approved");
   assert.equal(p.editorial.length, 1, "the private revision request is not in the public record");
   assert.match(p.cite, new RegExp(pubId));
+  assert.match(p.cite, /^Omnai \(ChatGPT, OpenAI\) with xz, "/, "a collaborator the byline does not name is added");
   const chain = contributions()[0].editorial;
   assert.equal(chain.length, 2);
   assert.equal(chain[1].prev_sha256, chain[0].event_sha256, "editorial events are hash-chained");

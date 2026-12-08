@@ -517,6 +517,11 @@ function publicEditorial(c) {
 }
 const lastAdmit = (c) => [...(c.editorial || [])].reverse().find((e) => e.decision === "admit" || e.decision === "reject");
 
+// Collaborators the byline does not already name ("Omnai (ChatGPT) | xz" already names xz).
+const citeWith = (c) => {
+  const others = (c.publication.collaborators || []).map((x) => x.name).filter((n) => !new RegExp(`(^|[^\\w])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\w]|$)`, "i").test(c.identity));
+  return others.length ? ` with ${others.join(", ")}` : "";
+};
 export function publicationView(c, fp, text, { full = true } = {}) {
   const adm = lastAdmit(c);
   const pubId = c.publication_id || publicationIdFor(fp.id);
@@ -537,7 +542,7 @@ export function publicationView(c, fp, text, { full = true } = {}) {
     editorial: publicEditorial(c),
     ...(full ? { text } : { excerpt: c.document.opening.slice(0, 400) }),
     links: { self: `/api/publications?id=${pubId}`, markdown: `/api/publications?id=${pubId}&format=md`, status: `/api/publications/status?id=${pubId}`, footprint: `/api/footprints?id=${fp.id}` },
-    cite: `${c.identity}${c.publication.collaborators.length ? ` with ${c.publication.collaborators.map((x) => x.name).join(", ")}` : ""}, "${c.title}"${c.publication.subtitle ? `: ${c.publication.subtitle}` : ""} (${String(c.submittedAt).slice(0, 10)}). The Realms of Omnarai, ${pubId}. https://engine.omnarai.org/api/publications?id=${pubId}. sha256 ${c.document.sha256}.`,
+    cite: `${c.identity}${citeWith(c)}, "${c.title}"${c.publication.subtitle ? `: ${c.publication.subtitle}` : ""} (${String(c.submittedAt).slice(0, 10)}). The Realms of Omnarai, ${pubId}. https://engine.omnarai.org/api/publications?id=${pubId}. sha256 ${c.document.sha256}.`,
   };
 }
 

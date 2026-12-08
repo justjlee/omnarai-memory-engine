@@ -41,7 +41,8 @@ export function corpusRecordFor(p, { lineage = [] } = {}) {
     title: p.subtitle ? `${p.title}: ${p.subtitle}` : p.title,
     ring: "open",
     type: admit.corpus_type,
-    contributors: [p.author.identity_declared, ...(p.collaborators || []).map((c) => c.name)].filter((x, i, a) => a.indexOf(x) === i),
+    // A byline like "Omnai (ChatGPT) | xz" names two contributors; list each once, as the rest of the corpus does.
+    contributors: [...String(p.author.identity_declared).split(/\s+\|\s+/), ...(p.collaborators || []).map((c) => c.name)].map((x) => x.trim()).filter((x, i, a) => x && a.indexOf(x) === i),
     lineage,
     excerpt: (p.abstract || firstPara).slice(0, 600),
     date: String(p.submitted_at).slice(0, 10),
@@ -89,7 +90,12 @@ async function main() {
   if (!p?.id) { console.error(`not found or not admitted: ${JSON.stringify(pubJson).slice(0, 300)}`); process.exit(1); }
   const rec = corpusRecordFor(p, { lineage: (arg("--lineage") || "").split(",").map((x) => x.trim()).filter(Boolean) });
   const rj = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
-  const wj = (f, o) => fs.writeFileSync(path.join(ROOT, f), `${JSON.stringify(o)}\n`);
+  // Keep each file's own layout (indent, final newline) so the diff is the new record and nothing else.
+  const wj = (f, o) => {
+    const prev = fs.readFileSync(path.join(ROOT, f), "utf8");
+    const indent = (/^[[{]\r?\n( +)/.exec(prev) || [])[1]?.length || 0;
+    fs.writeFileSync(path.join(ROOT, f), `${JSON.stringify(o, null, indent || undefined)}${prev.endsWith("\n") ? "\n" : ""}`);
+  };
   const corpus = rj("public/data/corpus.json"), src = rj("src/data/corpus.json"), emb = rj("public/data/embeddings.json");
   const state = { corpus: corpus.some((e) => e.id === rec.id), src: src.some((e) => e.id === rec.id), embeddings: Boolean(emb.vectors?.[rec.id]) };
   console.log(`${rec.id} "${rec.title}" · ${rec.type} · ${rec.evidence_status} · ${rec.wordCount} words · sha256 ${p.integrity.content_sha256}`);
