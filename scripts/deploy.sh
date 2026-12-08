@@ -163,6 +163,7 @@ if [[ "${1:-}" == "--promote" ]]; then
   [[ "$ok" == "y" || "$ok" == "Y" ]] || { echo "aborted."; exit 1; }
   npm run build
   vercel build --prod --yes
+  node scripts/bake-open-work-static.mjs .vercel/output/static/open-work.html
   DEPLOY_OUT=$(vercel deploy --prebuilt --prod --yes 2>&1)
   echo "$DEPLOY_OUT"
   PROD_URL=$(echo "$DEPLOY_OUT" | grep -oE 'https://[a-z0-9-]+\.vercel\.app' | tail -1)
@@ -277,6 +278,7 @@ npm run build
 
 echo ">> 2/4  vercel build (Build Output API → .vercel/output/)"
 vercel build --yes
+node scripts/bake-open-work-static.mjs .vercel/output/static/open-work.html
 
 echo ">> 3/4  Shipping PREVIEW (not production)"
 DEPLOY_LOG=$(vercel deploy --prebuilt --yes 2>&1)

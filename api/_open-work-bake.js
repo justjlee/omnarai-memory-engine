@@ -150,9 +150,51 @@ function countsHtml(k) {
   return [one(k.open, "open"), one(k.stalled, "stalled"), one(k.closed, "closed"), one(k.live_claims, "live claims"), one(k.refuted_claims, "refuted"), one(k.awaiting_review, "awaiting review")].join("");
 }
 
+// ── The deploy-time copy (2026-12-08) ───────────────────────────────────────────────────────────────────────
+// Middleware fills the page within a time budget and, if /api/open-work is slow (a cold start after a deploy or an
+// idle spell), serves the page as deployed. That used to be an EMPTY list for readers that do not run scripts. The
+// deploy now writes the list in at build time (bakeOpenWorkStatic), dated and marked, so the fallback is the list as
+// of the deploy, never nothing. Middleware restores the empty slots first (unbakeStatic) and bakes the live list, so
+// a fast index still wins, exactly as before.
+export const STATIC_MARK = { start: "<!--open-work:static-->", end: "<!--/open-work:static-->", cstart: "<!--open-work:static-counts-->", cend: "<!--/open-work:static-counts-->" };
+export const EMPTY_SLOT = `<p id="status">Loading the problems from <span class="mono">/api/open-work</span>…</p>\n  <div id="problems"></div>`;
+export const EMPTY_COUNTS = `<div class="counts" id="counts" aria-live="polite"></div>`;
+const STATIC_RE = /<!--open-work:static-->[\s\S]*?<!--\/open-work:static-->/;
+const STATIC_COUNTS_RE = /<!--open-work:static-counts-->[\s\S]*?<!--\/open-work:static-counts-->/;
+export function unbakeStatic(html) {
+  return String(html ?? "").replace(STATIC_RE, () => EMPTY_SLOT).replace(STATIC_COUNTS_RE, () => EMPTY_COUNTS);
+}
+// The page with the list as of `asOf` (ISO time), inside markers; null when the page or index is not the known shape.
+export function bakeOpenWorkStatic(html, index, asOf) {
+  const plain = unbakeStatic(html);
+  const live = bakeOpenWork(plain, index);
+  if (live == null) return null;
+  const n = index.problems.length;
+  const when = esc(String(asOf).slice(0, 16).replace("T", " "));
+  const statusLive = /<p id="status" data-baked="open-work">[\s\S]*?<\/p>/;
+  let out = live.replace(statusLive, () => `<p id="status" data-baked="open-work-static">${esc(plural(n, "public problem"))} as of ${when} UTC, when this page was deployed. The live list is at <a href="/api/open-work">/api/open-work</a>.</p>`);
+  // Wrap the baked region (status, at-a-glance table, list) and the counts in markers, so the live bake can find them.
+  const a = out.indexOf('<p id="status" data-baked="open-work-static">');
+  const start = out.indexOf('<div id="problems" data-baked="open-work">');
+  if (a < 0 || start < 0) return null;
+  // #problems holds nested divs: the marker closes after ITS matching </div>.
+  let depth = 0, end = -1;
+  const tag = /<\/?div\b[^>]*>/g;
+  tag.lastIndex = start;
+  for (let m; (m = tag.exec(out));) {
+    depth += m[0].startsWith("</") ? -1 : 1;
+    if (depth === 0) { end = m.index + m[0].length; break; }
+  }
+  if (end < 0) return null;
+  out = `${out.slice(0, a)}${STATIC_MARK.start}${out.slice(a, end)}${STATIC_MARK.end}${out.slice(end)}`;
+  out = out.replace(/<div class="counts" id="counts" aria-live="polite" data-baked="open-work">[\s\S]*?<\/div>/, (m) => `${STATIC_MARK.cstart}${m}${STATIC_MARK.cend}`);
+  return out;
+}
+
 // Returns the page with the problems written in, or null when the page or the index is not what this module knows.
+// A deploy-time copy (bakeOpenWorkStatic) is restored to the empty slots first, so the live list replaces it.
 export function bakeOpenWork(html, index) {
-  const text = String(html ?? "");
+  const text = unbakeStatic(html);
   if (!STATUS_RE.test(text) || !index || !Array.isArray(index.problems)) return null;
   if (!index.problems.every((r) => r && ID_RE.test(r.id || "") && typeof r.title === "string")) return null;
   const k = index.counts || {};
