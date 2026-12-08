@@ -55,3 +55,46 @@ Not a verifier, review quorum, semantic grader or dispatcher. It never admits, b
 merges, deploys or spends. Its schedule is an estimate over a declared model, not a claim that a route is fastest in
 reality; the round-10 replay comparison is structural (which items target an unmet step of the formal record), not a
 measure of time to closure.
+
+## Shadow-mode recommendation (public packets only)
+
+Added 2026-12-08 for the Omnarai Autonomy Program handoff v2 (Omnai, curator-prompted; first increment). Code:
+`scripts/lib/open-work-recommend.mjs` (pure), the `snapshot`, `recommend` and `replay` commands of
+`scripts/open-work-advance.mjs`, tests `scripts/test-open-work-recommend.mjs` (R1–R10).
+
+The planner above needs the curator's private context and plans a whole round. `recommend` needs nothing private: from
+the public index and packets alone it returns ONE next step across the board, bound to the exact snapshot, with its
+reasons, and renders a DRY-RUN hand-off.
+
+```
+snapshot (index + packets + fetch time) → validate each packet (shape; recomputed snapshot_sha256; as_of ≤ fetch time;
+index agrees) → per problem, the step the ENGINE serves (a registered update only when bound to this packet's hash,
+else the first agent-doable entry of next_actions) → classify (agent | operator | curator | blocked | closed |
+unrecognised) → rank (step tier, fewest unmet milestones, waiting longest, id) → recommend | escalate | abstain
+```
+
+- It never re-decides a milestone or a next step: per problem it takes the engine's own (api/_work.js next_actions,
+  api/_continuance-views.js overlay) and only ranks across problems.
+- Fail closed: a stale snapshot (default 60 minutes), an unknown or future fetch time, a packet whose bytes do not hash
+  to its snapshot_sha256, an index that disagrees with a packet, conflicting duplicates, an unrecognised action, a
+  priced or operator step: none of these is ever recommended.
+- Closed problems are never recommended; a reopened one is, with its earlier closings noted.
+- A milestone only the curator can meet is escalated to him, never handed to an agent.
+- The hand-off carries the full packet hash ("if it differs, stop"), the family exclusions (live claims' authors,
+  families already counted), the permission it needs (the review queue only, $0) and the curator-prompted label.
+  `checkHandoff` refuses text without its DRY RUN label or hash, or implying an authorization.
+- `replay` re-derives from the same snapshot and must reproduce the recommendation byte for byte; against a newer
+  snapshot it names the packets that moved.
+
+```sh
+node scripts/open-work-advance.mjs snapshot  --out <private-dir>
+node scripts/open-work-advance.mjs recommend --snapshot <private-dir> [--now <ISO>] [--max-age-minutes 60] [--out <dir>]
+node scripts/open-work-advance.mjs replay    --recommendation <dir>/recommendation.json --snapshot <private-dir>
+node --test scripts/test-open-work-recommend.mjs
+```
+
+Not in this increment, by design: no provider call, dispatch, admission, binding, registration, write, deploy or spend;
+no resident agent; nothing scheduled. Known limits: it sees only public state, so it cannot know work already in flight
+in a relay round or a decision not yet reflected in a served next step; it does not parse the prose of a curated step
+(a family exclusion stated only in that text is passed through, not enforced); its ranking rule is a declared heuristic,
+not a measured one (measuring it against the curator's own choices is the proposed AUT-1).
