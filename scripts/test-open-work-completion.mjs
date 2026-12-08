@@ -151,6 +151,23 @@ test("[C7] the closing record", () => {
   assert.deepEqual(reopened.closings.map((c) => [c.record_sha256, c.current]), [[rec.record_sha256, false]], "an earlier closing stays listed by hash");
 });
 
+test("[C8b] several review milestones: the earliest unmet one is the first next step, the rest follow in order", () => {
+  const P2 = problem({ id: "OMN-WORK-1790000000000-0000000d", acceptance_criteria: ["a reviewed task", "a funded registration", "a reproduced verdict"], completion: { milestones: [
+    { requires: [{ kind: "accepted_by_reviewers", reviews_required: 1 }, { kind: "curator_act", act: "the curator records the hashes" }] },
+    { requires: [{ kind: "curator_act", act: "the curator registers the run" }, { kind: "accepted_by_reviewers", reviews_required: 1 }] },
+    { requires: [{ kind: "accepted_by_reviewers", reviews_required: 1 }, { kind: "curator_act", act: "the curator records the verdict" }] },
+  ] } });
+  const c = ev("advance_claimed", src(DESIGN), P2);
+  const r = derive([c], P2);
+  const steps = r.next_actions.filter((a) => a.action === "review-for-milestone").map((a) => a.milestone);
+  assert.deepEqual(steps, [1, 2, 3]);
+  assert.equal(r.next_actions[0].milestone, 1);
+  const review = ev("advance_reviewed", { claim_event_id: c.id, review: { reviewer: GPT, decision: "accept", criteria_met: [0], limitations: ["read the task only"], basis: "the task text" } }, P2);
+  const after = derive([c, review], P2);
+  assert.equal(after.milestones[0].requirements[0].met, true, "the review counted toward milestone 1");
+  assert.equal(after.next_actions[0].milestone, 2, "once milestone 1's review is in, the next review step is milestone 2");
+});
+
 test("[C8] the checklist and next step", () => {
   const c = ev("advance_claimed", src(DESIGN));
   const r = derive([c, rev(c, GPT)]);

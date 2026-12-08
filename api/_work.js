@@ -569,7 +569,9 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
   if (liveClaims.length > 1) next.push({ action: "compare-claims", detail: `${liveClaims.length} live claims coexist; they are listed separately and never averaged.` });
   // A milestone that asks for accepted review: when a live claim is there, independent review is the step that moves it.
   if (open) {
-    for (const m of milestones) {
+    // Reversed because each step is unshifted: the EARLIEST milestone that needs a review must end up first
+    // (2026-12-08: problem 6, with review milestones 1, 2 and 4, showed milestone 4 first).
+    for (const m of [...milestones].reverse()) {
       const r = m.requirements.find((x) => x.kind === "accepted_by_reviewers" && !x.met);
       if (r && liveClaims.length) next.unshift({ action: "review-for-milestone", milestone: m.index + 1, detail: `Milestone ${m.index + 1} is met by accepted review, no test needed: ${r.have} of ${r.need} accepting reviews from different families so far (none may be the author's). Review a live claim against the milestone's own wording, accept or refute, and state your limitations. Leave the review as a contribution citing the claim.`, claims: liveClaims.map((c) => c.claim_event_id) });
     }
