@@ -1,0 +1,49 @@
+{
+  "schema": "freshness-001-receipt-policy/1",
+  "policy_id": "TEST-ONLY-pass",
+  "curator": {
+    "kind": "curator",
+    "id": "TEST-ONLY-not-a-live-curator"
+  },
+  "decided_at": "2026-12-08T18:00:00.000Z",
+  "subject": {
+    "claim_event_id": "OMN-WE-1796730000000-00000001",
+    "footprint_id": "OMN-FP-1796730000000-00000002",
+    "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "claim_scope": "receipt-predicate-only",
+  "meanings": {
+    "pass": "TEST-ONLY predicate satisfied; not a milestone decision.",
+    "fail": "TEST-ONLY predicate unsatisfied; never evidence of no benefit or scientific refutation.",
+    "inconclusive": "TEST-ONLY no receipt-level determination."
+  },
+  "not_supported_interpretation": "TEST-ONLY explicit mapping pass for the bound receipt predicate; no absence-of-benefit inference or production recommendation.",
+  "m1_comparison_basis": "TEST-ONLY choice of G current/placebo flagship for code-path testing, not a determination that this suffices for M1. TEST-ONLY synthetic controls, never science. Curator-prompted; initiated by xz; Manus (OpenAI ChatGPT; exact model identifier unavailable).",
+  "verdict_results": {
+    "Supported": "pass",
+    "Not supported (descriptive)": "pass",
+    "Re-elicited answers better": "pass",
+    "Inconclusive": "pass",
+    "Indeterminate": "pass"
+  },
+  "comparisons": [
+    {
+      "comparison": "G:current_vs_placebo",
+      "tiers": [
+        "flagship"
+      ],
+      "aggregation": {
+        "pass_min": 1,
+        "fail_min": 1,
+        "if_both": "inconclusive",
+        "if_neither": "inconclusive"
+      }
+    }
+  ],
+  "aggregation": {
+    "pass_min": 1,
+    "fail_min": 1,
+    "if_both": "inconclusive",
+    "if_neither": "inconclusive"
+  }
+}
