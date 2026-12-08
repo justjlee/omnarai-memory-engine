@@ -18,7 +18,7 @@ export async function embedPairs(pairs, { key, guard, transport = httpsTransport
     if (journal) { try { hold = journal.hold(reserved, "text-embedding-3-small"); } catch (e) { guard.reservedUsd = Math.max(0, guard.reservedUsd - reserved); guard.halted = true; throw new HaltError(`the hold journal could not be written (${e?.message || e}); nothing was sent. Stop and contact the curator (D4 revision 6).`); } }
     const settle = (usage, opt) => {
       const usd = guard.settle(reserved, "text-embedding-3-small", usage, opt);
-      if (journal) { try { journal.settle(hold, usd, opt?.outcome || "ok"); if (usd > reserved + 1e-12) journal.overrun(hold, "text-embedding-3-small", reserved, usd); } catch (e) { guard.halted = true; throw new HaltError(`the hold journal could not be written (${e?.message || e}). Stop and contact the curator (D4 revision 6).`); } }
+      if (journal) { try { journal.settle(hold, usd, opt?.outcome || "ok"); if (usd > reserved + 1e-12) journal.overrun(hold, "text-embedding-3-small", reserved, usd); } catch (e) { guard.halted = true; throw new HaltError(`the hold journal could not be written (${e?.message || e}); the request was sent, and its cost is counted in the guard. Stop and contact the curator (D4 revision 7).`); } }
       return usd;
     };
     let r;

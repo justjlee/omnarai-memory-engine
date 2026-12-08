@@ -42,7 +42,7 @@ export function createRunner({ runDir, keys = {}, transport = httpsTransport, lo
   for (const o of custody.orphans) { const m = (guard.byModel[o.model] ||= { calls: 0, in: 0, out: 0, usd: 0 }); m.usd += Number(o.usd) || 0; } // rev 6 (Grok Bot)
   const journal = openJournal(journalFile);
   // Revision 6: a journal write that fails stops the run: nothing more is sent, the halt is saved.
-  const journalFailed = (e, sent) => { guard.halted = true; saveSpend(); return new HaltError(`the hold journal could not be written (${e?.message || e}); ${sent ? "the reply was received and is counted in spend.json" : "nothing was sent"}. The run is halted: stop and contact the curator (D4 revision 6).`); };
+  const journalFailed = (e, sent) => { guard.halted = true; saveSpend(); return new HaltError(`the hold journal could not be written (${e?.message || e}); ${sent ? "the request was sent, and its cost (its full worst case if the outcome is unknown) is counted in spend.json" : "nothing was sent"}. The run is halted: stop and contact the curator (D4 revision 7).`); };
   const limiters = {};
   const limiterFor = (p) => (limiters[p] ||= makeLimiter(perProviderConcurrency));
   const saveSpend = () => writeJson(spendFile, { ...guard.snapshot(), updated: now().toISOString() });

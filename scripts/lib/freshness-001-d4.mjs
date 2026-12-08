@@ -362,17 +362,29 @@ export function writeAll(fd, text) {
     off += n;
   }
 }
-function fsyncDir(dir) { const fd = fs.openSync(dir, "r"); try { fs.fsyncSync(fd); } catch {} finally { fs.closeSync(fd); } }
-/** Revision 6: create the journal atomically with its first lines (the base, if any). Returns false if it exists. */
+// Revision 7 (Omnai R6.1, round 9): a folder fsync that fails is an error, never ignored. Until one succeeds, the
+// journal's directory entry is not known to be on disk, so nothing may be sent.
+export function fsyncDir(dir) {
+  let fd;
+  try { fd = fs.openSync(dir, "r"); fs.fsyncSync(fd); }
+  catch (e) { throw new JournalError(`the run folder ${dir} could not be synced to disk (${e?.code || e?.message || e}), so the hold journal is not known to be saved. Nothing was sent. Stop: do not edit, delete or recreate any file; contact the curator (D4 revision 7).`); }
+  finally { if (fd !== undefined) { try { fs.closeSync(fd); } catch {} } }
+}
+/** Revision 6: create the journal atomically with its first lines (the base, if any). Returns false if it exists.
+ *  Revision 7: the folder is fsynced on EVERY call, including when the journal already exists, so a restart after a
+ *  failed folder sync re-establishes it (or refuses again) before anything is sent; a failed write removes its tmp. */
 export function createJournal(file, lines = []) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  if (fs.existsSync(file)) return false;
+  const dir = path.dirname(file);
+  fs.mkdirSync(dir, { recursive: true });
+  if (fs.existsSync(file)) { fsyncDir(dir); return false; }
   const tmp = `${file}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`;
   const fd = fs.openSync(tmp, "wx");
-  try { writeAll(fd, lines.map((o) => JSON.stringify(o) + "\n").join("")); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  try { writeAll(fd, lines.map((o) => JSON.stringify(o) + "\n").join("")); fs.fsyncSync(fd); }
+  catch (e) { try { fs.closeSync(fd); } catch {} try { fs.unlinkSync(tmp); } catch {} throw e; }
+  fs.closeSync(fd);
   let made = true;
   try { fs.linkSync(tmp, file); } catch (e) { if (e.code !== "EEXIST") throw e; made = false; } finally { try { fs.unlinkSync(tmp); } catch {} }
-  fsyncDir(path.dirname(file));
+  fsyncDir(dir);
   return made;
 }
 export function openJournal(file) {

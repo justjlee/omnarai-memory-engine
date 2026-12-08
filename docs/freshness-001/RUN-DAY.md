@@ -41,7 +41,7 @@ the checks the harness now makes, so that a mistake stops the run before money i
   ALREADY-RECORDED or NOT-RESERVED) comes after 23:00 UTC (18:00 Eastern), record it only, and start no paid step that
   day. Contact the curator: a later day needs a dated deviation and a fresh yes. **A restart that needs no
   `--reconcile`** (for example after removing a left-over lock with no pending file) counts from the moment you would
-  restart: after 23:00 UTC, record it only and contact the curator (revision 6; Grok Bot K3, Manus N1). Every
+  restart: after 23:00 UTC, record what happened and contact the curator (revision 6; Grok Bot K3, Manus N1). Every
   instruction below to start a paid step again is subject to this rule. Starting by 22:00 UTC leaves room for one such
   wait.
 - The operator's (xz's) yes is given on the study day itself, as the registration requires. If there is no yes dated
@@ -57,8 +57,8 @@ the checks the harness now makes, so that a mistake stops the run before money i
    `git diff --name-only X HEAD` exits 0 and prints only `docs/freshness-001/RUN-DAY.md`. Otherwise stop. Do not edit any file on the day, do not switch checkouts or machines between stages, and do not start a
    second checkout to get past a guard: each attempt's ledger amount is unique only within this checkout's log.
 2. `shasum -a 256 docs/freshness-001/D4-HASHES.txt` must print
-   **`67e6934f8b1263c7dfa374bc755f95b6d34a163cd99ebf92df4b2d854f69a4e1`** (D4 revision 6, recorded in the registration's
-   "Revision 6" entry). Every paid mode also prints it, with the commit. If it differs, stop; never regenerate the
+   **`e0dcb4d443491066f590fa2bbfb803eda6d3756e91520b596355bd7d9a50a6dc`** (D4 revision 7, recorded in the registration's
+   "Revision 7" entry). Every paid mode also prints it, with the commit. If it differs, stop; never regenerate the
    manifest.
 3. None of these may exist before the first paid step: `analysis/freshness-001/STUDY.lock`,
    `analysis/freshness-001/STUDY-RESERVATION.pending.json`, or `.lock` in the run directory. If one does, go to
@@ -127,8 +127,10 @@ and the exact message, then follow the matching step below. If none matches, or 
 curator before anything else runs. A halt by the spend guard is permanent for the run directory (registration §9); an
 incomplete run gets no confirmatory verdict (§4).
 
-- **A lock file is left over** (`STUDY.lock`, or `.lock` in the run directory), for example after the machine
-  restarted. Ctrl-C releases locks by itself; only a hard kill or a crash leaves one. On this machine, run:
+- **A lock file is left over** (`STUDY.lock`, or `.lock` in the run directory), for example after the harness process
+  was hard-killed. Ctrl-C releases locks by itself; only a hard kill or a crash leaves one. **If the machine itself
+  restarted, crashed or lost power, do not delete the lock and do not run the check below: item 7 applies (stop, keep
+  every file, contact the curator)** (revision 7; Grok Bot K5, Manus). Otherwise, on this machine, run:
 
   `ps -ax -o pid=,command= > /tmp/fresh-ps.txt; echo "ps exit $?"; grep -E '[n]ode .*scripts/freshness-001\.mjs' /tmp/fresh-ps.txt; echo "grep exit $?"`
 
@@ -181,10 +183,15 @@ incomplete run gets no confirmatory verdict (§4).
   worst case and the harness prints `RESTORED: …`. An overrun the journal holds and spend.json did not prints
   `HALT (restored)`; every recorded halt, printed or not, stays enforced (Manus N3). On any halt, stop and contact the
   curator (Grok Bot K4). This can stop the study a little before its true spend would; that is the intended direction.
-  Two more stops (revision 6): "the hold journal could not be written" (the run halted; nothing more was sent), and
-  "the journal is incomplete or damaged" (spend.json records more than the journal). For either, change nothing and
-  contact the curator. Never edit, delete or recreate `spend-journal.jsonl`; push it with the transcripts.
+  Three more stops: "the hold journal could not be written" (revision 6: the run halted; the message says whether the
+  last request was sent), "the journal is incomplete or damaged" (revision 6: spend.json records more than the
+  journal), and "the run folder … could not be synced to disk" (revision 7, Omnai: the journal is not known to be
+  saved, and nothing was sent). For any of them, change nothing and contact the curator; do not start the step again,
+  even if a later attempt might succeed. Never edit, delete or recreate `spend-journal.jsonl`; push it with the transcripts.
 
   Never add `--second-run` during recovery, never change the run directory, never edit or repair a JSON file by hand,
-  and never treat a missing message as NOT-RESERVED. Every `--reconcile` result, including NONE and an unexpected
-  error, is appended to `analysis/freshness-001/RESERVATION-LOG.jsonl`. Push it with the transcripts.
+  and never treat a missing message as NOT-RESERVED. Decisions returned by the reconciler, including NONE, are appended
+  to `analysis/freshness-001/RESERVATION-LOG.jsonl`; logging an unexpected error there is best effort. A refusal before
+  the reconciler starts (a lock, an input or code check, or a keys-file error) is not appended: keep its terminal
+  output, exit status and time in the run log, and contact the curator if logging fails (revision 7, Manus N3). Push
+  the reservation log with the transcripts.

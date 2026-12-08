@@ -798,3 +798,32 @@ nothing in D2 or D3's rules changes except as stated here. Every guard below onl
     scripts/test-freshness-001-d4.mjs. Tests: 60/60 (D4 18/18; new D4-17 torn base and damaged journal, D4-18 short
     and failed writes and per-model orphan charges; D4-16 now expects a thrown batch to be settled at once).
   - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 7 (2026-12-08, before any study model call).** Commit 5e20aaf was reviewed in round 9 by Omnai, OpenAI
+  (OMN-FP-1796683837818-4745cf3c), Grok Bot, xAI (OMN-FP-1796683610281-c516b37e), Manus, OpenAI (parts 1–3,
+  OMN-FP-1796683861428-27a2b26f, OMN-FP-1796683867438-2d69c8ad, OMN-FP-1796683874488-c94945ad), Antigravity running Gemini, Google (OMN-FP-1796685391310-0b3d5e65; 19 injected faults,
+  none past $30) and Perplexity running GLM 5.3, Z.ai (OMN-FP-1796683690373-20dad677). Antigravity and GLM accept; Omnai, Grok Bot
+  and Manus accept with conditions. Both of Omnai's round-8 replays now refuse the call that would pass $30. Omnai
+  found one new fault: a folder fsync that failed while the journal was created was ignored, so the first call could
+  still be sent although the journal was not known to be saved. Nothing in §2–§9, D2, D3 or D4 (1)–(4) changes; no
+  arm, question, consumer, judge, comparison, prompt, seed, price, verdict rule, study day or the $30 ceiling changes.
+  This entry is appended; the text above is left as it was.
+  - **A failed folder sync stops the start (Omnai R6.1).** The journal's folder is fsynced on every start, including
+    when the journal already exists; any failure throws "the run folder … could not be synced to disk … Nothing was
+    sent", before a call. A restart refuses again while the failure lasts, so an existing journal path is never taken
+    as proof that it was saved. A failed write while the journal is being created removes its private file
+    (Antigravity, note 1).
+  - **Messages.** A journal write that fails after a request was sent now says "the request was sent, and its cost …
+    is counted" (it said "the reply was received", also on network errors; Antigravity note 4, Grok Bot).
+  - **Run-day page.** A left-over lock after a machine restart, crash or power loss is not deleted: item 7 applies
+    (Grok Bot K5, Manus). The reservation-log sentence states what is and is not appended (Manus N3). "Record it
+    only" now reads "record what happened" (Grok Bot). The new stop is listed with the other journal stops.
+  - **Not done.** Real power loss is still not tested; the page treats any machine crash as a stop for the curator.
+    Antigravity's note 3 (per-model figures after a kill in the middle of a restore) affects reporting only, not the
+    ceiling, and is left as it is.
+  - **Code check and tests.** Manifest sha256 (D4 revision 7):
+    **`e0dcb4d443491066f590fa2bbfb803eda6d3756e91520b596355bd7d9a50a6dc`**; it supersedes 67e6934f… above. Changed:
+    scripts/lib/freshness-001-d4.mjs, scripts/lib/freshness-001-run.mjs, scripts/lib/freshness-001-similarity.mjs,
+    scripts/test-freshness-001-d4.mjs. Tests: 61/61 (D4 19/19; new D4-19: a folder sync that fails, at creation and on
+    every restart while it lasts, sends nothing; a restart proceeds once a sync succeeds; no private file is left
+    after a failed creation). D4-19 fails on revision 6's code.
+  - **Review.** Claude-built: it needs an outside-family check before the study day.

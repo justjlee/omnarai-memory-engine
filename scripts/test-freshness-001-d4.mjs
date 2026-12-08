@@ -620,3 +620,36 @@ test("[D4-18] Omnai: a short journal write is completed or stops the run before 
   const rc = createRunner({ runDir: c, keys: {}, now: DAY_NOW });
   assert.ok(Math.abs(rc.guard.byModel["gpt-6.1-sol"].usd - 0.011328) < 1e-9);
 });
+
+// ── D4 revision 7 (Omnai R6.1, round 9: a failed folder fsync was ignored, so the first call could still go out) ────
+test("[D4-19] Omnai R6.1: a run folder that cannot be synced stops the start before anything is sent, on every restart until a sync succeeds", async () => {
+  const origSync = fs.fsyncSync, origWrite = fs.writeSync;
+  const dirEIO = () => { fs.fsyncSync = (fd) => { if (fs.fstatSync(fd).isDirectory()) throw Object.assign(new Error("injected directory fsync EIO"), { code: "EIO" }); return origSync(fd); }; };
+  let sent = 0; const tr = async () => { sent++; return OK_REPLY; };
+  try {
+    // (a) Omnai's replay: fresh run directory, prior spend, directory fsync fails at journal creation -> refuse, 0 sent
+    const a = tmp(); fs.writeFileSync(path.join(a, "spend.json"), JSON.stringify({ spent_usd: 29.988671 }));
+    dirEIO();
+    assert.throws(() => createRunner({ runDir: a, keys: { OPENAI_API_KEY: "o" }, now: DAY_NOW, transport: tr }),
+      (e) => e instanceof JournalError && /could not be synced to disk/.test(e.message) && /Nothing was sent/.test(e.message));
+    // (b) the journal path now exists, but its folder was never synced: a plain restart refuses again while the error persists
+    assert.equal(fs.existsSync(path.join(a, "spend-journal.jsonl")), true);
+    assert.throws(() => createRunner({ runDir: a, keys: { OPENAI_API_KEY: "o" }, now: DAY_NOW, transport: tr }), (e) => e instanceof JournalError);
+    // (c) the same on a run directory whose journal was made earlier with a good sync
+    fs.fsyncSync = origSync;
+    const c = tmp(); createRunner({ runDir: c, keys: {}, now: DAY_NOW });
+    dirEIO();
+    assert.throws(() => createRunner({ runDir: c, keys: { OPENAI_API_KEY: "o" }, now: DAY_NOW, transport: tr }), (e) => e instanceof JournalError);
+    assert.equal(sent, 0, "nothing is sent while the folder cannot be synced");
+    // (d) once a folder sync succeeds, the restart proceeds with the recorded total
+    fs.fsyncSync = origSync;
+    const r = createRunner({ runDir: a, keys: { OPENAI_API_KEY: "o" }, now: DAY_NOW, transport: tr });
+    assert.ok(Math.abs(r.guard.spentUsd - 29.988671) < 1e-9, `restored ${r.guard.spentUsd}`);
+    // (e) a failed write while the journal is being created leaves no private .tmp file behind (Antigravity, note 1)
+    const e = tmp(); fs.writeFileSync(path.join(e, "spend.json"), JSON.stringify({ spent_usd: 1 }));
+    fs.writeSync = (fd, b, ...x) => { if ((Buffer.isBuffer(b) ? b.toString() : String(b)).includes('"t":"base"')) throw Object.assign(new Error("injected ENOSPC"), { code: "ENOSPC" }); return origWrite(fd, b, ...x); };
+    assert.throws(() => createRunner({ runDir: e, keys: {}, now: DAY_NOW }), /ENOSPC/);
+    assert.deepEqual(fs.readdirSync(e).filter((f) => f.endsWith(".tmp")), []);
+    assert.equal(fs.existsSync(path.join(e, "spend-journal.jsonl")), false);
+  } finally { fs.fsyncSync = origSync; fs.writeSync = origWrite; }
+});
