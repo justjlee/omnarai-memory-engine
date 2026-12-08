@@ -63,7 +63,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { STUDY_DAY } from "./freshness-001-core.mjs";
-import { D3_CODE_FILES, runDaysD3 } from "./freshness-001-d3.mjs";
+import { D3_CODE_FILES, runDaysD3, checkGate, labOfLabel } from "./freshness-001-d3.mjs";
 
 export const D4_MANIFEST = "docs/freshness-001/D4-HASHES.txt";
 // D3's list, plus the D4 module and its tests. D4-HASHES.txt supersedes D3-HASHES.txt for the code check.
@@ -89,9 +89,9 @@ export function acquireLockD4(lockFile, { pid = process.pid, what = "this run", 
     let holder = null;
     try { holder = JSON.parse(fs.readFileSync(lockFile, "utf8")); } catch {}
     if (!holder || !Number.isInteger(holder.pid)) {
-      throw new Error(`${lockFile} is held by an owner whose record cannot be read, so no process id can be given. Refused, so that two processes cannot bill under two guards (Deviation D4(1)). Run \`ps -ax -o pid=,command= | grep '[f]reshness-001'\` on this machine. If it lists any process, wait and do not delete the lock. If it prints nothing, delete this file by hand and start the same step again. If the command fails, leave the lock and contact the curator. The harness never removes a lock itself.`);
+      throw new Error(`${lockFile} is held by an owner whose record cannot be read, so no process id can be given. Refused, so that two processes cannot bill under two guards (Deviation D4(1)). If this machine restarted, crashed or lost power since the lock was taken, do not delete it and start nothing: RUN-DAY.md item 7 applies. Otherwise follow the lock item in docs/freshness-001/RUN-DAY.md (its process check, \`ps -ax -o pid=,command=\` then \`grep -E '[n]ode .*scripts/freshness-001\\.mjs'\`): if it lists any process, wait and do not delete the lock; if it prints nothing, delete this file by hand and start the same step again; if the check fails, leave the lock and contact the curator. The harness never removes a lock itself.`);
     }
-    throw new Error(`${lockFile} is held by process ${holder.pid} (${holder.what || "unknown"}, since ${holder.at}). Refused, so that two processes cannot bill under two guards (Deviation D4(1)). If that process is still running, wait for it. If it is not (\`ps -p ${holder.pid} -o pid=,args=\` prints nothing, or prints a process that is not freshness-001), delete this file by hand and start again. The harness never removes a lock itself.`);
+    throw new Error(`${lockFile} is held by process ${holder.pid} (${holder.what || "unknown"}, since ${holder.at}). Refused, so that two processes cannot bill under two guards (Deviation D4(1)). If this machine restarted, crashed or lost power since then, do not delete it and start nothing: RUN-DAY.md item 7 applies. Otherwise, if that process is still running, wait for it. If it is not (\`ps -p ${holder.pid} -o pid=,args=\` prints nothing, or prints a process that is not freshness-001), delete this file by hand and start again. The harness never removes a lock itself.`);
   } finally {
     try { fs.unlinkSync(tmp); } catch {}
   }
@@ -438,4 +438,47 @@ export function restoreCustody({ journalFile, prior }) {
   if (priorUsd > journalTotal + 1e-5) throw new JournalError(`spend.json records $${priorUsd.toFixed(6)} but ${journalFile} accounts for only $${journalTotal.toFixed(6)}: the journal is incomplete or damaged. Nothing was sent. Stop: do not edit, delete or recreate either file; contact the curator (D4 revision 6).`);
   if (j.orphans.length) { const jr = openJournal(journalFile); for (const o of j.orphans) jr.settle(o.id, o.usd, "orphaned"); }
   return { spentUsd: Math.max(prior?.spent_usd || 0, journalTotal), halted: Boolean(prior?.halted) || j.overruns.length > 0, orphans: j.orphans, overruns: j.overruns };
+}
+
+// ─── Revision 8 (2026-12-08): two D3 findings by Kimi K3.1 (OMN-FP-1796720680115-60f911b7), reproduced by Claude Code on
+// 5fe1e99. The D3 module is registered and stays byte-identical (D3-HASHES.txt); the paid path calls these instead.
+
+/** The probe's money figures that the GO gate does arithmetic on. */
+export const PROBE_MONEY_FIELDS = Object.freeze(["spent_so_far_usd", "projected_remaining_usd", "projected_total_usd"]);
+
+/**
+ * F3: D3's checkGate turned a missing or non-numeric figure into 0 (Number(null) is 0) and accepted negative figures,
+ * so a probe.json saying GO with blank or negative dollars passed the GO gate. This runs D3's check unchanged, then,
+ * for probe.json, requires every money figure to be a finite number of dollars, zero or more. Other gates: unchanged.
+ */
+export function checkGateD4(runDir, name) {
+  const err = checkGate(runDir, name);
+  if (err || name !== "probe.json") return err;
+  const g = JSON.parse(fs.readFileSync(path.join(runDir, name), "utf8"));
+  const bad = PROBE_MONEY_FIELDS.filter((k) => !(typeof g[k] === "number" && Number.isFinite(g[k]) && g[k] >= 0));
+  if (bad.length) return `probe.json's ${bad.map((k) => `${k} (${JSON.stringify(g[k] ?? null)})`).join(", ")} must each be a finite number of dollars, zero or more. Re-run --probe; do not edit the file (Deviation D4, revision 8).`;
+  return null;
+}
+
+/**
+ * F2: D3(6) reports "planned raw labels that differ" between the two arms, but D3's describeExposure skipped an
+ * instance whose peer arms were never requested (a baseline failure) before comparing its labels, so a planned
+ * difference went uncounted. Here the raw-label comparison counts every PLANNED instance; requested instances and the
+ * lab comparison (with its unknown-label count) are exactly as in D3. Descriptive only: no verdict uses these counts.
+ */
+export function describeExposureD4(rows, treatments) {
+  const [t1, t2] = treatments;
+  let planned = 0, exposed = 0, rawDiffer = 0, labsDiffer = 0, unknownLabels = 0;
+  for (const r of rows) {
+    if (!r.peers_shown) continue;
+    planned++;
+    const a = r.peers_shown[t1] || [], b = r.peers_shown[t2] || [];
+    if ([...a].sort().join("|") !== [...b].sort().join("|")) rawDiffer++;
+    const requested = r.status === "ok" || (r.status === "failed" && r.failed_arm && r.failed_arm !== "baseline");
+    if (!requested) continue;
+    exposed++;
+    const labs = (xs) => xs.map((l) => { const lab = labOfLabel(l); if (!lab) unknownLabels++; return lab ?? `?${l}`; }).sort().join("|");
+    if (labs(a) !== labs(b)) labsDiffer++;
+  }
+  return { planned_instances: planned, instances_with_peer_requests: exposed, planned_raw_labels_differ: rawDiffer, labs_differ: labsDiffer, unknown_labels: unknownLabels };
 }

@@ -827,3 +827,34 @@ nothing in D2 or D3's rules changes except as stated here. Every guard below onl
     every restart while it lasts, sends nothing; a restart proceeds once a sync succeeds; no private file is left
     after a failed creation). D4-19 fails on revision 6's code.
   - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 8 (2026-12-08, before any study model call).** Commit 5fe1e99 (revision 7) was reviewed in round 10 by
+  Omnai, OpenAI (OMN-FP-1796693133402-63e3f35f, accept), Grok Bot, xAI (OMN-FP-1796692843374-9d196277, accept with
+  conditions K6, K7), Antigravity running Gemini, Google (OMN-FP-1796693298674-3ccd85ae, accept), Perplexity running GLM
+  5.3, Z.ai (OMN-FP-1796692327638-c07a008b, 61/61, three new fault cases fail closed) and Manus, OpenAI, whose fake-provider
+  rehearsal of the whole run day completed (OMN-FP-1796692707579-9d550558 and two more parts; condition C1). Kimi K3.1,
+  Moonshot AI (OMN-FP-1796720680115-60f911b7), reviewing D3, found two D3 faults still reached by revision 7's paid
+  path; Claude Code reproduced both on 5fe1e99, offline. All of these were pending curator review when this was written.
+  Nothing in §2–§9, D2, D3 or D4 (1)–(4) changes; no arm, question, consumer, judge, comparison, prompt, seed, price,
+  verdict rule, study day, the $25 probe rule or the $30 ceiling changes. The registered D3 module
+  (scripts/lib/freshness-001-d3.mjs) is left byte-identical; the paid path now calls two D4 functions in its place.
+  This entry is appended; the text above is left as it was.
+  - **The probe GO gate checks its dollar figures (Kimi F3).** D3's check turned a missing or non-numeric figure into 0
+    and accepted negative ones, so a probe.json saying GO with blank or negative dollars passed. `checkGateD4` runs D3's
+    check unchanged, then refuses unless spent_so_far_usd, projected_remaining_usd and projected_total_usd are each a
+    finite number, zero or more. It guards against malformed local files; the separate $30 reservation guard was not
+    affected.
+  - **Planned raw-label differences are all counted (Kimi F2).** D3's describeExposure skipped an instance whose peer
+    arms were never requested (a baseline failure) before comparing its planned labels. `describeExposureD4` compares
+    the raw labels of every planned instance, as D3(6) says; requested instances and the lab comparison are exactly as
+    in D3. Descriptive only: no verdict uses these counts.
+  - **A machine restart overrides the harness's own advice (Grok Bot K6, K7).** The lock refusals now say that after a
+    machine restart, crash or power loss the lock is not deleted and item 7 applies, and the unreadable-lock refusal
+    points to the page's process check instead of an older grep. RUN-DAY.md says item 7 applies to every recovery item,
+    including `--reconcile`, and between two steps that both exited 0.
+  - **A direct kill with no refusal printed (Manus C1).** RUN-DAY.md names the only two lock files the process check
+    may clear in that case: analysis/freshness-001/STUDY.lock and `.lock` in the run directory.
+  - **Code check and tests.** Manifest sha256 (D4 revision 8): **`f1512b4ee50e32af03b36af9a010dbc4e6cfcd61ee077b7b1641b1b870ac2ca1`**; it supersedes
+    e0dcb4d4… above. Changed: scripts/freshness-001.mjs, scripts/lib/freshness-001-d4.mjs,
+    scripts/test-freshness-001-d4.mjs. Tests: 64/64 (new D4-20, D4-21, D4-22; each keeps the original finding as an
+    assertion on D3's unchanged functions, and none can pass on revision 7's code).
+  - **Review.** Claude-built: it needs an outside-family check before the study day.

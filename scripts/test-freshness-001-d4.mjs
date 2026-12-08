@@ -12,8 +12,8 @@ import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as core from "./lib/freshness-001-core.mjs";
 import { createRunner, loadQuestions, readJsonl, judgesFile } from "./lib/freshness-001-run.mjs";
-import { checkCodeFiles, parseManifest } from "./lib/freshness-001-d3.mjs";
-import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, checkPendingReservation, reserveWithPending, reconcilePending, parseLedgerPath, newLedgerAmount, usedLedgerAmounts, runDaysD4, d4RunDaysLine, openJournal, readJournal, restoreCustody, createJournal, JournalError } from "./lib/freshness-001-d4.mjs";
+import { checkCodeFiles, parseManifest, recordGate, checkGate, describeExposure, D3_CODE_FILES } from "./lib/freshness-001-d3.mjs";
+import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, checkPendingReservation, reserveWithPending, reconcilePending, parseLedgerPath, newLedgerAmount, usedLedgerAmounts, runDaysD4, d4RunDaysLine, openJournal, readJournal, restoreCustody, createJournal, JournalError, checkGateD4, describeExposureD4, PROBE_MONEY_FIELDS } from "./lib/freshness-001-d4.mjs";
 import { embedPairs } from "./lib/freshness-001-similarity.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -131,7 +131,7 @@ test("[D4-3] Omnai: an existing lock is never removed by the harness (live, dead
   fs.writeFileSync(lock, "");
   // D4 revision (Manus): an unreadable record has no pid to check, so the message says so and does not send the
   // operator to `ps -p <pid>`; it stops for the curator instead.
-  assert.throws(() => acquireLockD4(lock, { pid: 333 }), /owner whose record cannot be read, so no process id can be given.*grep '\[f\]reshness-001'.*If it prints nothing, delete this file by hand.*If the command fails, leave the lock/s);
+  assert.throws(() => acquireLockD4(lock, { pid: 333 }), /owner whose record cannot be read, so no process id can be given.*restarted, crashed or lost power.*item 7 applies.*\[n\]ode \.\*scripts\/freshness-001.*if it prints nothing, delete this file by hand.*if the check fails, leave the lock/s);
   fs.writeFileSync(lock, JSON.stringify({ token: "t", at: "x" }));
   assert.throws(() => acquireLockD4(lock, { pid: 333 }), /no process id can be given/, "a record without a pid counts as unreadable");
   fs.writeFileSync(lock, "");
@@ -652,4 +652,57 @@ test("[D4-19] Omnai R6.1: a run folder that cannot be synced stops the start bef
     assert.deepEqual(fs.readdirSync(e).filter((f) => f.endsWith(".tmp")), []);
     assert.equal(fs.existsSync(path.join(e, "spend-journal.jsonl")), false);
   } finally { fs.fsyncSync = origSync; fs.writeSync = origWrite; }
+});
+
+test("[D4-20] revision 8, Kimi F3: the probe GO gate refuses missing, non-numeric, non-finite or negative dollar figures", () => {
+  const good = { date: "2026-12-13T10:05:00Z", decision: "GO", incomplete: [], spent_so_far_usd: 0.6, projected_remaining_usd: 18.4, projected_total_usd: 19 };
+  const put = (g, gate = checkGateD4) => { const d = tmp(); fs.writeFileSync(path.join(d, "probe.json"), JSON.stringify(g)); recordGate(d, "probe.json"); return gate(d, "probe.json"); };
+  assert.equal(put(good), null, "a well-formed GO probe still passes");
+  const kimiNulls = { ...good, spent_so_far_usd: null, projected_remaining_usd: null, projected_total_usd: null };
+  const kimiNegative = { ...good, spent_so_far_usd: -200, projected_remaining_usd: 100, projected_total_usd: -100 };
+  // the finding, preserved: D3's unchanged check says GO to both (this is why the paid path no longer calls it alone)
+  assert.equal(put(kimiNulls, checkGate), null);
+  assert.equal(put(kimiNegative, checkGate), null);
+  assert.match(put(kimiNulls), /spent_so_far_usd \(null\).*projected_total_usd \(null\).*finite number of dollars, zero or more/);
+  assert.match(put(kimiNegative), /spent_so_far_usd \(-200\), projected_total_usd \(-100\)/);
+  for (const k of PROBE_MONEY_FIELDS) {
+    const { [k]: _, ...missing } = good;
+    assert.ok(put(missing), `${k} missing is refused`);
+    assert.ok(put({ ...good, [k]: "1" }), `${k} as a string is refused`);
+  }
+  // D3's own refusals still come first and unchanged (above $25; total not spent + remaining; hand-written file)
+  assert.match(put({ ...good, projected_total_usd: 26, projected_remaining_usd: 25.4 }), /above the \$25 GO rule/);
+  assert.match(put({ ...good, projected_total_usd: 10 }), /does not equal its own spent \+ remaining/);
+  const d = tmp(); fs.writeFileSync(path.join(d, "probe.json"), JSON.stringify(good));
+  assert.match(checkGateD4(d, "probe.json"), /not recorded by the harness/);
+});
+
+test("[D4-21] revision 8, Kimi F2: a planned raw-label difference is counted even when the baseline failed and no peer arm was requested", () => {
+  const kimiRow = { status: "failed", failed_arm: "baseline", peers_shown: { stored: ["GPT-4o"], current: ["GPT"] } };
+  assert.equal(describeExposure([kimiRow], ["stored", "current"]).planned_raw_labels_differ, 0, "the finding, preserved: D3 undercounts");
+  const x = describeExposureD4([kimiRow], ["stored", "current"]);
+  assert.deepEqual(x, { planned_instances: 1, instances_with_peer_requests: 0, planned_raw_labels_differ: 1, labs_differ: 0, unknown_labels: 0 });
+  // requested instances: identical to D3 in every count
+  const rows = [
+    { status: "ok", peers_shown: { old: ["GPT-4o", "Claude"], new: ["Claude", "GPT-4o"] } },
+    { status: "ok", peers_shown: { old: ["GPT-4o"], new: ["Gemini"] } },
+    { status: "failed", failed_arm: "revision", peers_shown: { old: ["Nobody-Known"], new: ["Nobody-Known"] } },
+    { status: "ok" },
+  ];
+  assert.deepEqual(describeExposureD4(rows, ["old", "new"]), describeExposure(rows, ["old", "new"]));
+});
+
+test("[D4-22] revision 8: the paid path calls the revision-8 checks, the D3 module stays byte-identical, and a lock refusal says a machine restart means item 7", () => {
+  const cli = fs.readFileSync(path.join(ROOT, "scripts/freshness-001.mjs"), "utf8");
+  assert.match(cli, /const gate = \(name\) => \{ const err = checkGateD4\(RUN_DIR, name\);/);
+  assert.match(cli, /F: describeExposureD4\(/);
+  assert.doesNotMatch(cli, /[^D4]checkGate\(RUN_DIR|describeExposure\(rd\(/);
+  const d3 = parseManifest(fs.readFileSync(path.join(ROOT, "docs/freshness-001/D3-HASHES.txt"), "utf8"));
+  const d4 = parseManifest(fs.readFileSync(path.join(ROOT, D4_MANIFEST), "utf8"));
+  assert.equal(d4["scripts/lib/freshness-001-d3.mjs"], d3["scripts/lib/freshness-001-d3.mjs"], "D3's registered module is unchanged");
+  assert.ok(d3["scripts/lib/freshness-001-d3.mjs"]);
+  assert.ok(D3_CODE_FILES.includes("scripts/lib/freshness-001-d3.mjs"));
+  const lock = path.join(tmp(), "STUDY.lock");
+  fs.writeFileSync(lock, JSON.stringify({ pid: 999999, what: "a crashed run", at: "2026-12-13T10:00:00Z", token: "t" }));
+  assert.throws(() => acquireLockD4(lock, { pid: 333 }), /restarted, crashed or lost power since then, do not delete it and start nothing: RUN-DAY\.md item 7 applies/);
 });

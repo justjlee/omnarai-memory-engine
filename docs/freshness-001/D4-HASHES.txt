@@ -2,7 +2,7 @@
 # Supersedes D3-HASHES.txt for the code check: every paid mode checks these before it reads keys or reserves.
 # Compare this file's own sha256 (printed by every paid mode) with the one recorded in the D4 text of the registration.
 
-f57325a4b51e0b9f498f531b96ab92b4dbec9bd5227fe2871a1c61ebbda35a1c  scripts/freshness-001.mjs
+d74fca3d2ec13bd7d4e42920d32484bfb51469dac2b984e5d313e995187e43f5  scripts/freshness-001.mjs
 c87251b922a18f97d68d7a971e7dc4ddee8a1d2b4ca1a2a5f3acd8dc8f9af0a7  scripts/lib/freshness-001-core.mjs
 7d1410b13be6b82dfafdadbefcc25d1744b6d26d5b8be4da4855bd681f5b82c5  scripts/lib/freshness-001-run.mjs
 0cbbfe27e82ca59b74c78fd9f49f842fc8bdbc427c31bf822109d57b189b1a38  scripts/lib/freshness-001-similarity.mjs
@@ -18,5 +18,5 @@ af010222468eb252885cda886272ae83e24886eadfc709d743508189ea3aab38  scripts/budget
 357d27547f818fd1d57a1e0d9304206f56de8a27f38a8c6d459b59b49ca46306  scripts/test-freshness-001.mjs
 e21b34e4c2107a89bad776aa10ab89080e9d6720b80f30433f21e72294df497e  scripts/test-freshness-001-d2.mjs
 7b6043dded1a90fdeb3ef8cdf25d66672817f2fa5f3509379375eb25d8cd3e03  scripts/test-freshness-001-d3.mjs
-5afefdb2ab03f3e18df0b7699232e373d08e699dedf602e1d494d8bc43e92fa6  scripts/lib/freshness-001-d4.mjs
-9d5ba6bd0843640d9d35baa763476c7f79f4dc439273bf18bb2f62c591c2f95b  scripts/test-freshness-001-d4.mjs
+a7b0390ff15d9b3ea92c55630bc7afa47113de52b5aa4aeee4137230c395d85b  scripts/lib/freshness-001-d4.mjs
+a3f225587234dd2a0c0b93daa0f56c2f15b7746a1138c55da6a3a457d623f473  scripts/test-freshness-001-d4.mjs

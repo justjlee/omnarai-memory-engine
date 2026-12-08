@@ -57,8 +57,8 @@ the checks the harness now makes, so that a mistake stops the run before money i
    `git diff --name-only X HEAD` exits 0 and prints only `docs/freshness-001/RUN-DAY.md`. Otherwise stop. Do not edit any file on the day, do not switch checkouts or machines between stages, and do not start a
    second checkout to get past a guard: each attempt's ledger amount is unique only within this checkout's log.
 2. `shasum -a 256 docs/freshness-001/D4-HASHES.txt` must print
-   **`e0dcb4d443491066f590fa2bbfb803eda6d3756e91520b596355bd7d9a50a6dc`** (D4 revision 7, recorded in the registration's
-   "Revision 7" entry). Every paid mode also prints it, with the commit. If it differs, stop; never regenerate the
+   **`f1512b4ee50e32af03b36af9a010dbc4e6cfcd61ee077b7b1641b1b870ac2ca1`** (D4 revision 8, recorded in the registration's
+   "Revision 8" entry). Every paid mode also prints it, with the commit. If it differs, stop; never regenerate the
    manifest.
 3. None of these may exist before the first paid step: `analysis/freshness-001/STUDY.lock`,
    `analysis/freshness-001/STUDY-RESERVATION.pending.json`, or `.lock` in the run directory. If one does, go to
@@ -98,7 +98,8 @@ the checks the harness now makes, so that a mistake stops the run before money i
 | 7 | `--analyse` ($0) | spends nothing. A missing or repeated slot does not stop it: it removes the confirmatory verdict, as §4 requires. A damaged transcript file (one that cannot be read as JSON lines) does stop it with an error: do not repair it by hand; record it and decide with the curator |
 
 Run one paid step at a time, in one terminal: the harness admits only one paid process per study (Deviation D4(2)).
-Every paid step must exit 0 before the next starts. Push the run directory's transcripts after each stage
+Every paid step must exit 0 before the next starts. If the machine restarted, crashed or lost power at any point,
+also between two steps that both exited 0, item 7 applies before anything else runs (revision 8; Grok Bot K7). Push the run directory's transcripts after each stage
 (registration §8): check the list of files first, and never push the keys file, a lock, or the pending file. Push
 `analysis/freshness-001/RESERVATION-LOG.jsonl` with them. If a push fails, stop and ask the curator before the next
 stage. `--analyse` takes no `--yes` and no keys (add the same `--run-dir` if one was used).
@@ -127,6 +128,10 @@ and the exact message, then follow the matching step below. If none matches, or 
 curator before anything else runs. A halt by the spend guard is permanent for the run directory (registration §9); an
 incomplete run gets no confirmatory verdict (§4).
 
+**If the machine itself restarted, crashed or lost power at any point, item 7 applies to every item below, including
+`--reconcile`, and overrides any instruction printed by the harness** (for example "delete this file by hand and start
+again"): keep every file, start nothing, contact the curator (revision 8; Grok Bot K6, K7).
+
 - **A lock file is left over** (`STUDY.lock`, or `.lock` in the run directory), for example after the harness process
   was hard-killed. Ctrl-C releases locks by itself; only a hard kill or a crash leaves one. **If the machine itself
   restarted, crashed or lost power, do not delete the lock and do not run the check below: item 7 applies (stop, keep
@@ -142,7 +147,9 @@ incomplete run gets no confirmatory verdict (§4).
     run is still going: wait for it, and do not delete the lock. If no listed line is the harness itself, or you cannot
     tell, leave the lock and contact the curator; do not wait on it indefinitely.
   - `ps exit 0` and `grep exit 1` (nothing listed): note that in the run log and delete only the lock file the
-    refusal named. Then, if `STUDY-RESERVATION.pending.json` exists, go to the next item (`--reconcile`), not to a
+    refusal named. **If the process was killed directly and no refusal naming a lock was printed** (Manus C1), the
+    lock files are exactly two: `analysis/freshness-001/STUDY.lock` and `.lock` in the run directory; delete each of
+    those two that exists, nothing else, and note both paths in the run log (revision 8). Then, if `STUDY-RESERVATION.pending.json` exists, go to the next item (`--reconcile`), not to a
     paid step. Otherwise, subject to the late-day rule (a restart with no `--reconcile` counts from the restart time),
     start the same step again, in the same checkout, with the same run directory.
 - **A reservation's outcome is unknown** (`STUDY-RESERVATION.pending.json` exists; the refusal says so). Do not delete

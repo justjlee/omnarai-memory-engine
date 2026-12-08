@@ -40,8 +40,8 @@ import { envValue } from "./lib/env-value.mjs";
 import { B_PEERS, CEILING_USD, N_QUESTIONS, COMPARISONS, CONSUMERS, HaltError, peersForA, peersForB, peersOld, freezeOldAnswers, checkFrozen, sha256, costUsd, STUDY_DAY } from "./lib/freshness-001-core.mjs";
 import { createRunner, loadQuestions, analyseRun, readJsonl, judgesFile } from "./lib/freshness-001-run.mjs";
 import { checkPinnedInputs, checkOldKeys, d2Descriptives, runDayCheck, d2Markdown } from "./lib/freshness-001-d2.mjs";
-import { checkCodeFiles, studyDayGate, reservationEnv, checkStudyMarker, recordGate, checkGate, auditRun, auditSlots, elicitationKeys, describeExposure, servedIds, d3Markdown } from "./lib/freshness-001-d3.mjs";
-import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, releaseOnExit, checkPendingReservation, reserveWithPending, writeReservationRecords, reconcilePending, newLedgerAmount, usedLedgerAmounts, runDaysD4, d4RunDaysLine } from "./lib/freshness-001-d4.mjs";
+import { checkCodeFiles, studyDayGate, reservationEnv, checkStudyMarker, recordGate, auditRun, auditSlots, elicitationKeys, servedIds, d3Markdown } from "./lib/freshness-001-d3.mjs";
+import { D4_CODE_FILES, D4_MANIFEST, acquireLockD4, releaseOnExit, checkPendingReservation, reserveWithPending, writeReservationRecords, reconcilePending, newLedgerAmount, usedLedgerAmounts, runDaysD4, d4RunDaysLine, checkGateD4, describeExposureD4 } from "./lib/freshness-001-d4.mjs";
 import { analyse } from "./lib/freshness-001-core.mjs";
 import { assembleInstances } from "./lib/freshness-001-run.mjs";
 
@@ -135,7 +135,8 @@ function reserveLedgerOnce(keys) {
   return out.rec;
 }
 const RECONCILE_LOG = path.join(ROOT, "analysis/freshness-001/RESERVATION-LOG.jsonl");
-const gate = (name) => { const err = checkGate(RUN_DIR, name); if (err) { console.error(err); process.exit(1); } };
+// Revision 8: D3's gate check, plus finite, non-negative probe dollars (Kimi F3).
+const gate = (name) => { const err = checkGateD4(RUN_DIR, name); if (err) { console.error(err); process.exit(1); } };
 
 function resultsMarkdown(res, spend, top = []) {
   const L = [];
@@ -186,7 +187,7 @@ if (has("--analyse")) {
   // Deviation D4(4): the judge stage is part of the run's days.
   const judgeRows = COMPARISONS.flatMap((c) => rd(judgesFile(c.id)));
   const days = runDaysD4({ preflight: rj("preflight.json"), probe: rj("probe.json"), elicF: rd("elicitation-F-new.jsonl"), elicG: rd("elicitation-G-current.jsonl"), consumers: consumerRows, judges: judgeRows });
-  const exposure = consumerRows.length ? { F: describeExposure(rd("consumers-F.jsonl"), ["old", "new"]), G: describeExposure(rd("consumers-G.jsonl"), ["stored", "current"]) } : null;
+  const exposure = consumerRows.length ? { F: describeExposureD4(rd("consumers-F.jsonl"), ["old", "new"]), G: describeExposureD4(rd("consumers-G.jsonl"), ["stored", "current"]) } : null;
   const served = consumerRows.length ? servedIds({ consumers: consumerRows, judges: judgeRows }) : null;
   const v2 = (n) => readJsonl(path.join(V2_RUN, n));
   const served13Nov = served && fs.existsSync(V2_RUN) ? servedIds({ consumers: [...v2("consumers-A.jsonl"), ...v2("consumers-B.jsonl")], judges: [...v2("judges-A.jsonl"), ...v2("judges-B.jsonl")] }) : null;
