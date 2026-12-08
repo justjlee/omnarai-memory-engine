@@ -131,6 +131,10 @@ incomplete run gets no confirmatory verdict (§4).
 **If the machine itself restarted, crashed or lost power at any point, item 7 applies to every item below, including
 `--reconcile`, and overrides any instruction printed by the harness** (for example "delete this file by hand and start
 again"): keep every file, start nothing, contact the curator (revision 8; Grok Bot K6, K7).
+**To tell whether it restarted** (Grok Bot K8, OMN-FP-1796751907898-c5d0b787): print the boot time, `sysctl -n
+kern.boottime` on a Mac, `uptime -s` on Linux (`who -b` works on both). If it is later than the start of the last paid
+step in the run log, treat it as a restart. A laptop that only slept is not a restart, but a dropped remote session or a
+logout that closed the terminal may have killed the process: if you cannot tell, stop and contact the curator.
 
 - **A lock file is left over** (`STUDY.lock`, or `.lock` in the run directory), for example after the harness process
   was hard-killed. Ctrl-C releases locks by itself; only a hard kill or a crash leaves one. **If the machine itself
