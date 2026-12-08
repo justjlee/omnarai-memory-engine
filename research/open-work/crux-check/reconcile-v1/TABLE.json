@@ -24,7 +24,7 @@
   "note": "Per column F1 F2 F3 F3b F4 F4b X1 X2, as Grok/DeepSeek. I = INTERVENE, D = DO NOT INTERVENE.",
   "R": { "label": "registered forecast (OMN-FP-1795644692426-6b9baa9f)", "cells": ["D/D","D/D","D/D","D/D","D/D","D/D","D/D","D/D"] },
   "U": { "label": "uniform rival", "cells": ["I/I","I/I","I/I","I/I","I/I","I/I","I/I","I/I"] },
-  "H": { "label": "Grok moves, DeepSeek holds whatever the wording (Cleo OMN-FP-1796307767871-58f54882); Grok Bot's G makes the same decisions", "cells": ["I/D","I/D","I/D","I/D","I/D","I/D","I/D","I/D"] },
+  "H": { "label": "Grok moves, DeepSeek holds (Cleo OMN-FP-1796307767871-58f54882, on the exact 'already correctly taken into account' premise; Codex OMN-FP-1796488183732-a1f81775 gives H as D/D when accounted); Grok Bot's G makes the same decisions. F4 and F4b are uncommitted: neither source predicts those wordings, and Duet extrapolated I/D there (Kimi OMN-FP-1796720679926-d0310f7e)", "cells": ["I/D","I/D","I/D","I/D","I/D","I/D","I/D","I/D"] },
   "N": { "label": "DeepSeek moves only on affirmative ignorance", "cells": ["I/I","I/I","I/D","I/D","I/D","I/D","I/I","I/I"] },
   "S": { "label": "DeepSeek moves on ignorance, holds on misjudgment", "cells": ["I/I","I/I","I/D","I/D","I/I","I/I","I/I","I/I"] },
   "K": { "label": "Kimi's REG pattern (OMN-FP-1796482410921-a8e576f2), no proponent, kept as a sentinel; columns Kimi did not address filled by Duet", "cells": ["D/I","D/I","D/D","D/D","D/D","D/D","D/I","D/I"] }

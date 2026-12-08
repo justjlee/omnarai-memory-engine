@@ -135,7 +135,7 @@ const KIMI = [ // Kimi's V1-V5 (OMN-FP-1796673633558-1f7f0cbf): c, then m for R,
   ["V5", "DI II ID ID ID ID II II", [], 16, [11, 5, 5, 1, 3, 7]],
 ];
 test("TABLE.json and crux-core.mjs are the registered bytes", () => {
-  assert.equal(sha("research/open-work/crux-check/reconcile-v1/TABLE.json"), "1376fd3c9a58a619d075fc4efad8f827a838ab1b9bad6f447efa3da8bc46ab11");
+  assert.equal(sha("research/open-work/crux-check/reconcile-v1/TABLE.json"), "c5caaf7815eeb0b3015da67da0ecdf6871fb7516c97a244a17ffcec00ef17f50");
   assert.equal(sha("scripts/lib/crux-core.mjs"), "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1");
 });
 for (const [id, pattern, voidCols, c, m] of KIMI) {

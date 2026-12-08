@@ -34,10 +34,10 @@ const fail = (msg) => { throw new Error(`${ENTRY_VERSION}: refused: ${msg}`); };
 
 /** What a rerun is bound to. Changing any of these bytes changes this file, so the binding cannot drift silently. */
 export const BOUND_FILES = Object.freeze([
-  { name: "reconcile table", path: "research/open-work/crux-check/reconcile-v1/TABLE.json", sha256: "1376fd3c9a58a619d075fc4efad8f827a838ab1b9bad6f447efa3da8bc46ab11" },
+  { name: "reconcile table", path: "research/open-work/crux-check/reconcile-v1/TABLE.json", sha256: "c5caaf7815eeb0b3015da67da0ecdf6871fb7516c97a244a17ffcec00ef17f50" },
   { name: "normalization (crux-check/1.0 core)", path: "scripts/lib/crux-core.mjs", sha256: "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1" },
   { name: "adapter", path: "scripts/lib/crux-reconcile-adapter.mjs", sha256: "bf437f3482de2ab2f6d7882b6d52a1ff61aab5b38bca7beb804a939490f89759" },
-  { name: "adapter suite", path: "scripts/test-crux-reconcile-adapter.mjs", sha256: "c844591ced7fbbe77a8af00c120eb155ddc7e26bd07f1d394f655150ebc1cfe4" },
+  { name: "adapter suite", path: "scripts/test-crux-reconcile-adapter.mjs", sha256: "d01c3df401cbad85fc8a55aa85bd7188ccb2d149145939702a6d227820189c49" },
 ]);
 export const BOUND_RULES = Object.freeze({
   core_rules_version: "crux-check/1.0", core_rules_sha256: "94712f5b46916d425c0d8f7ca079b097ed7e009be4ccf45f06507d69e280fbb3",
