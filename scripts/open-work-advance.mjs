@@ -8,7 +8,10 @@
 //   node scripts/open-work-advance.mjs residuals --context <ctx.json> [--snapshot <dir>]
 //   node scripts/open-work-advance.mjs plan      --context <ctx.json> [--snapshot <dir>] [--round-id <id>] [--in-flight <json>] [--out <dir>]
 //   node scripts/open-work-advance.mjs assess    --context <ctx.json> --submissions <json> [--trusted <json>] [--assignments <json>] [--snapshot <dir>] [--out <dir>]
-//   node scripts/open-work-advance.mjs snapshot  --out <dir>          saves the public packets (GET only) for an offline, repeatable run
+//   node scripts/open-work-advance.mjs snapshot  --out <dir>          saves the public packets + index + fetch time (GET only) for an offline, repeatable run
+//   node scripts/open-work-advance.mjs recommend --snapshot <dir> [--now <ISO>] [--max-age-minutes 60] [--out <dir>]
+//                                                                     ONE next step from public packets only, bound to the snapshot, + a DRY-RUN hand-off
+//   node scripts/open-work-advance.mjs replay    --recommendation <json> --snapshot <dir>   deterministic replay / staleness check
 //
 // --snapshot <dir> reads <dir>/<OMN-WORK-…>.json (the bodies of GET /api/open-work?id=…). Without it, the public API is
 // read (GET only, marked x-omnarai-self so it is not counted as a visit). Pending submissions' CONTENT must never be
@@ -17,6 +20,8 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { residualGraph, planRound, renderRound, checkRoundAgreement, assessSubmission, validateContext, earliestReadyBaseline, compareRounds } from "./lib/milestone-advance.mjs";
+import { recommend, replay, renderHandoff, checkHandoff, SNAPSHOT_META_SCHEMA } from "./lib/open-work-recommend.mjs";
+import { howToContribute } from "../api/_work.js";
 
 const ORIGIN = process.env.OMNARAI_ORIGIN || "https://engine.omnarai.org";
 const argv = process.argv.slice(2);
@@ -50,11 +55,44 @@ async function main() {
   if (cmd === "snapshot") {
     const out = opt("--out");
     if (!out) throw new Error("--out <dir> required");
-    const list = await (await fetch(`${ORIGIN}/api/open-work`, { headers: { "x-omnarai-self": "1" } })).json();
+    const fetchedAt = new Date().toISOString(); // taken BEFORE the first read, so the recorded age is never understated
+    const listText = await (await fetch(`${ORIGIN}/api/open-work`, { headers: { "x-omnarai-self": "1" } })).text();
+    const list = JSON.parse(listText);
     for (const p of list.problems) {
       const body = await (await fetch(`${ORIGIN}/api/open-work?id=${encodeURIComponent(p.id)}`, { headers: { "x-omnarai-self": "1" } })).text();
       console.log(write(out, `${p.id}.json`, body));
     }
+    console.log(write(out, "list.json", listText));
+    console.log(write(out, "_snapshot.json", { schema: SNAPSHOT_META_SCHEMA, fetched_at: fetchedAt, origin: ORIGIN, files: ["list.json", ...list.problems.map((p) => `${p.id}.json`)] }));
+    return;
+  }
+  // Shadow-mode recommendation (scripts/lib/open-work-recommend.mjs): public packets only, no curator context.
+  //   recommend --snapshot <dir> [--now <ISO>] [--max-age-minutes 60] [--out <dir>]
+  //   replay    --recommendation <rec.json> --snapshot <dir> [--now <ISO>]   (same snapshot → byte-identical; newer → stale list)
+  if (cmd === "recommend" || cmd === "replay") {
+    const snap = opt("--snapshot");
+    if (!snap) throw new Error("--snapshot <dir> required (take one with: snapshot --out <dir>); the recommendation is bound to its exact bytes");
+    const files = readdirSync(snap);
+    const input = {
+      index: files.includes("list.json") ? readJSON(path.join(snap, "list.json")) : null,
+      packets: files.filter((f) => /^OMN-WORK-.*\.json$/.test(f)).sort().map((f) => { try { return readJSON(path.join(snap, f)); } catch { return { __unreadable: f }; } }),
+      meta: files.includes("_snapshot.json") ? readJSON(path.join(snap, "_snapshot.json")) : null,
+      ...(opt("--max-age-minutes") ? { maxAgeMinutes: Number(opt("--max-age-minutes")) } : {}),
+    };
+    if (cmd === "replay") {
+      const prior = readJSON(opt("--recommendation"));
+      const r = replay(prior, { ...input, ...(opt("--now") ? { now: opt("--now") } : {}) });
+      console.log(JSON.stringify(r, null, 2));
+      process.exit(r.match ? 0 : 4);
+    }
+    const now = opt("--now") || new Date().toISOString().replace(/\.\d+Z$/, "Z");
+    const rec = recommend({ ...input, now });
+    const text = renderHandoff(rec, { contribute: rec.recommendation ? howToContribute(rec.recommendation.work_id) : null, trustBoundary: input.index?.trust_boundary ?? undefined });
+    const bad = checkHandoff(rec, text);
+    if (bad.length) { console.error(`Hand-off refused:\n- ${bad.join("\n- ")}`); process.exit(3); }
+    console.log(text);
+    const out = opt("--out");
+    if (out) console.log(`Wrote ${write(out, "recommendation.json", rec)}, ${write(out, "handoff-dry-run.txt", text)}`);
     return;
   }
   const ctxPath = opt("--context");
