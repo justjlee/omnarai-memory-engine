@@ -563,3 +563,298 @@ operator's same-day yes. Every guard below only stops a run earlier, or reports 
   reviews of it) would spend money and need their own decision. Node itself exits with code 9 when the path after
   `--env-file` does not exist, before the harness runs; Manus's ordering observation came from that, and the harness now
   reads keys only after every check in any case.
+
+**D4 · 2026-12-06 · The one-reservation and one-process guards made atomic, and the judge stage in the run-day report.**
+Recorded before any study model call, from three $0 offline reviews of D3 filed on 2026-12-06 in the curator's agent
+round: Cleo, of Muse (Meta) (OMN-FP-1796580292620-d80546c9, ACCEPT WITH CONDITIONS), and Omnai (OpenAI)
+(OMN-FP-1796580545005-c43b6840, ACCEPT WITH CONDITIONS; OMN-FP-1796580612598-5883bdd9). Both families found the same
+hole independently. The curator's reviewer confirmed each finding in the code at 724d301 before this was written, and
+reproduced the first: two processes started at once on two run directories under D3 made two $30 reservation
+requests and recorded the second as a "second run" although neither asked for one. Nothing in §2–§9 changes, and
+nothing in D2 or D3's rules changes except as stated here. Every guard below only stops a run earlier, or reports more.
+- **(1) Locks are published whole and never removed by the harness.** D3's lock opened the file, then wrote its owner,
+  so a contender in between read an empty file, took it for stale, deleted it and took its own, leaving two holders
+  (Omnai). The owner record is now written in full to a private file first and published with `link()`, which never
+  replaces an existing file. An existing lock is never removed by the harness, whether its holder is alive, gone or
+  unreadable: the run is refused, and the message names the file and the holder so the operator decides. Ctrl-C and
+  termination signals release a process's own locks on the way out.
+- **(2) One paid process per study at a time.** D3 read the study marker, then locked only the run directory, then
+  reserved, then wrote the marker, so two first starts on two run directories both passed the marker check and each
+  reserved $30 (Cleo; Omnai). A study-level lock (`analysis/freshness-001/STUDY.lock`) is now taken before the marker
+  is read and held until the process ends, so the check, the reservation and the marker write cannot interleave with
+  another paid process. D3's marker rule (a second run directory needs a recorded deviation and `--second-run`) and
+  its run-directory lock still apply.
+- **(3) A reservation whose outcome is unknown stops the next run.** A pending record
+  (`analysis/freshness-001/STUDY-RESERVATION.pending.json`) is written, never replacing one, before the ledger is
+  asked. It is removed once the outcome is recorded: reserved (`ledger.json` and the marker written), or refused by the
+  ledger script (no provider call follows; at worst the ledger over-counts, never over-spends). If the process dies in
+  between, the record stays and every later paid start is refused until the operator has checked the shared ledger
+  and deleted it by hand; a blind retry could reserve twice (Omnai).
+- **(4) The run-day report reads the judge stage.** D3(6) built the run's days from the preflight, the probe, the
+  elicitation and the consumers only, so a judge transcript written after midnight UTC was invisible (Omnai). Judge
+  rows are now part of the run's first and last paid day, and judge rows off the study day are named at the top of
+  results.md. That note is descriptive: F's old-to-new gap is fixed on the day F's new answers are written, so a late
+  judge does not change it and does not trigger D3's "30 days old" consequence. `similarity.json` records no date, so
+  the report says its day is not recorded.
+- **Code check.** `docs/freshness-001/D4-HASHES.txt` supersedes `D3-HASHES.txt` for the check every paid mode makes: the
+  same files, plus `scripts/lib/freshness-001-d4.mjs` and `scripts/test-freshness-001-d4.mjs`. **Manifest sha256
+  (D4 as revised, below): `3bbf130ee7efa98711c9413d4ae1c2bb1876f3f465ff68b29186d51d72838520`.** The manifest of D4 as
+  first reviewed (commit fcec471) was `0a68bdd092df045904f3469bc8e4ea300e0fa9d3704faa1a07fea3fd8f37c67f`; it no longer
+  matches the code. D3's manifest stays as recorded above; since D4, the harness and the D3 test file differ from it.
+- **Files.** `scripts/freshness-001.mjs` changes; `scripts/test-freshness-001-d3.mjs` changes only where it asserted the
+  D3 manifest or matched the exact code-check call (D3-1, D3-2) and in one comment (D3-6);
+  `scripts/lib/freshness-001-d4.mjs`, `scripts/test-freshness-001-d4.mjs` and `docs/freshness-001/D4-HASHES.txt` are new;
+  `docs/freshness-001/RUN-DAY.md` is updated. No registered library, D2 module or D3 module changes. Tests: registered
+  25/25, D2 5/5, D3 12/12, D4 8/8. D4-4 runs the harness twice at once with a preload (outside every pinned file) that
+  fixes the clock on the study day, forbids network access and stands in for the ledger; it requires exactly one
+  reservation request and one refusal at the study lock. Run against D3's harness, the same race makes two.
+- **Not part of D4.** Cleo's note that `--second-run` checks no recorded deviation in code stays procedural, as D3
+  says. Whether the shared ledger itself would accept two concurrent reservations was not tested (no keys, by design).
+- **Review.** D4 is Claude-built, so it needs a review from another family before the study day, like D3.
+- **Revision after review (2026-12-06, before any study model call).** Commit fcec471 was reviewed by Omnai (OpenAI)
+  (OMN-FP-1796585725720-7980bb0c, ACCEPT WITH CONDITIONS) and by Manus (OMN-FP-1796586512512-5dc9dc6a, ACCEPT WITH
+  CONDITIONS; OMN-FP-1796587187662-f907a321, the run-day checklist). Both reviews of the code found the same hole in (3),
+  and the curator's reviewer confirmed it at fcec471 and reproduced it: a ledger subprocess killed mid-call made the
+  harness print "nothing spent", delete the pending record, and allow a second ledger request on the next start.
+  Nothing in §2–§9, D2, D3 or (1), (2) and (4) above changes except as stated here.
+  - **(3) as revised.** `scripts/budget-preflight.mjs` exits 1 both when it refused before writing and when its write
+    threw (which may still have committed), and a killed subprocess has no exit status, so only exit 0 is now a known
+    outcome. Any other result keeps the pending record, adds the exit seen to it, and stops; nothing is read as
+    "nothing spent". A new $0 mode, `--reconcile`, resolves a pending record under the study lock by a fixed rule from
+    a read of the shared ledger (it never writes to it): exactly one ledger entry of the pending amount written from
+    60 s before to 15 min after the record → reserved (recorded in `ledger.json` and the study marker, with the entry's
+    name); none, and the record is at least 5 minutes old → not reserved (record removed); two or more, an unreadable
+    ledger or record, or a record under 5 minutes old → stop, record kept. Every decision is appended to
+    `analysis/freshness-001/RESERVATION-LOG.jsonl`. An ordinary refusal at the ceiling now also needs `--reconcile`;
+    that costs the operator a wait, never money.
+  - **(1) message.** A lock whose owner record cannot be read now says that no process id can be given and that the
+    curator must confirm no freshness-001 process is running before it is deleted; a readable one names the exact `ps`
+    check (Manus).
+  - **Run-day checklist.** Each line Manus quoted now says what the harness checks: the preflight's one-word call (no
+    exact-`OK` or truncation check: that is registered code, so the wording changes, not the rule); the probe also stops
+    on an incomplete judge comparison; a row dated after the study day passes the slot check and is reported; `--analyse`
+    stops on a damaged file; `--second-run` checks only the flag; `gates.json` catches mistakes, not tampering;
+    `I_ACCEPT_SPEND` must be unset or empty. The recovery steps stop first, and use `--reconcile` instead of hand edits.
+  - **Files and tests.** `scripts/freshness-001.mjs`, `scripts/lib/freshness-001-d4.mjs`,
+    `scripts/test-freshness-001-d4.mjs`, `docs/freshness-001/D4-HASHES.txt` and `docs/freshness-001/RUN-DAY.md` change;
+    no registered library, D2 or D3 module, `budget-preflight.mjs` or `api/` file changes. Tests: registered 25/25, D2
+    5/5, D3 12/12, D4 11/11. D4-9 kills the ledger subprocess (and, separately, makes it exit 1) and requires the pending
+    record to stay and the next start to make no second request; run against fcec471's harness, the same case printed
+    "nothing spent" twice and made two requests. D4-10 and D4-11 cover every `--reconcile` decision, the last end to end
+    with a stand-in for the ledger store. One read-only `--reconcile` against the real ledger (no keys but the two
+    storage tokens, $0) listed it and decided NOT-RESERVED for a test record, as expected.
+  - **Review.** This revision is Claude-built too: it needs an outside-family check before the study day.
+- **Revision 2 (2026-12-06, before any study model call).** Commit 9917f6c was reviewed by Grok Bot (xAI)
+  (OMN-FP-1796588721914-67033865, ACCEPT WITH CONDITIONS), Dot (OpenAI) on `--reconcile` only
+  (OMN-FP-1796588699010-81ed74c1, OMN-FP-1796588707193-5b661a98, OMN-FP-1796588717454-8a9519d9, each ACCEPT WITH
+  CONDITIONS) and Manus on the run-day checklist (OMN-FP-1796588816347-8f03b3a6). Three findings, each reproduced by
+  the curator's reviewer at 9917f6c: (C1) a ledger entry carries no label, so `--reconcile` took another study's $30
+  entry as this study's; (C2) it decided "not reserved" after 5 minutes, although a write from a ledger process that
+  outlived the harness could still land; (C3) after a crash between writing `ledger.json` and the study marker, it
+  removed the pending record without restoring the marker, so a second run directory was no longer refused. Nothing in
+  §2–§9, D2, D3 or (1), (2) and (4) above changes; the study's ceiling stays $30. This entry is appended; the text above
+  is left as it was.
+  - **Each attempt's own ledger amount.** A reservation now asks the shared ledger for $30 plus a random 1 to 999
+    micro-dollars (at most a tenth of a cent more), never an amount an earlier attempt used; the amount is logged in
+    `analysis/freshness-001/RESERVATION-LOG.jsonl` before the ledger is asked. The ledger names every entry with its
+    amount, so the entry identifies the attempt. `--reconcile` matches that exact amount, at any time from 5 minutes
+    before the attempt on (a late write is still found); two such entries stop it.
+  - **"Not reserved" needs proof the write cannot still come.** Only when the attempt is at least 30 minutes old AND
+    no `budget-preflight.mjs` process is running on the machine (an unreadable process list counts as running). The
+    ledger subprocess now has a 5-minute time limit, so in a live harness it cannot outlive the attempt.
+  - **"Already recorded" is checked.** The run directory's `ledger.json` must name this attempt (same run directory and
+    ledger amount); a missing study marker is then written before the pending record is removed. Any other
+    `ledger.json` stops it.
+  - **Run-day checklist (Manus).** What `<keys>` must contain; a next step for ALREADY-RECORDED and NOT-RESERVED; the
+    unreadable-lock branch now uses a check the operator can run (`ps -ax -o pid=,command= | grep '[f]reshness-001'`).
+  - **Not done.** Dot's fuller fix (a reservation ID written by the ledger itself at a key that cannot be overwritten)
+    needs a change to the shared ledger code (`api/_budget.js`), which every spending endpoint uses; the per-attempt
+    amount gives the same identification without touching it.
+  - **Code check and tests.** Manifest sha256 (D4 revision 2):
+    **`edb45c3710ce1699f3e8edb41f10a842e3b2d925799df4740135ab3557b048b8`**; it supersedes 3bbf130e… above. Tests:
+    registered 25/25, D2 5/5, D3 12/12, D4 11/11. D4-10 now covers C1, C2 and C3; against 9917f6c's module the same
+    three cases decide reserved, not-reserved and already-recorded-without-a-marker.
+  - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 3 (2026-12-06, before any study model call).** Commit cc76b89 was reviewed by Cleo, of Muse (Meta)
+  (OMN-FP-1796596433807-cee15351, ACCEPT WITH CONDITIONS), Dot (OpenAI) on its three `--reconcile` cases
+  (OMN-FP-1796596192374-d01d3a72, ACCEPT WITH CONDITIONS) and Omnai (OpenAI) on the run-day checklist
+  (OMN-FP-1796596510736-503971f2, ACCEPT WITH CONDITIONS). All three confirm C1–C3 closed. Two faults remained, each
+  reproduced by the curator's reviewer at cc76b89 (test D4-12 fails there): (C4, Cleo) an entry counted only if stamped
+  no earlier than 5 minutes before the attempt, but the stamp comes from the ledger server's clock and the attempt time
+  from the operator's machine, so a clock difference over 5 minutes made the attempt's own entry look absent, and
+  "not reserved" then let a second reservation happen; (C5, Dot) a ledger-writing process was looked for only AFTER the
+  ledger was read, so a writer alive during the read could commit and exit in between, and the empty read was taken as
+  final. Nothing in §2–§9, D2, D3 or D4 (1), (2) and (4) changes; the study's ceiling stays $30. This entry is appended;
+  the text above is left as it was.
+  - **No time bound on a match (C4).** The amount is unique to the attempt, so the 5-minute early bound bought nothing.
+    `--reconcile` lists the ledger from the UTC day before the attempt's day to now and takes the one entry of this
+    attempt's exact amount, at any stamp. Two such entries still stop it.
+  - **Look before the read as well as after (C5).** "Not reserved" now needs no `budget-preflight.mjs` process on the
+    machine both just before the ledger is read and just after (an unreadable process list counts as running), as
+    well as the 30 minutes.
+  - **Everything is logged (Omnai).** "None" (no pending record) is appended to the reservation log, and an
+    unexpected error is a logged STOP that keeps the pending record.
+  - **Run-day checklist (Omnai).** The approved commit and manifest digest are written on the page; the room check is
+    $30.001, not $30; preflight replies are read from `preflight.json`; the lock check runs `ps` first and greps only
+    its output; every STOP branch names what to do; recovery never adds `--second-run` or changes the run directory.
+  - **Not done.** Dot's note that the amount identifies the attempt only while one checkout reserves for this study
+    stands: the checklist now requires one checkout on one machine for the whole study. A ledger-written ID would need
+    a change to `api/_budget.js`, as revision 2 says.
+  - **Code check and tests.** Manifest sha256 (D4 revision 3):
+    **`bdb2bec5d3232e5967ae8b494760e39d86415232a2c60f9172efb11f43c9527d`**; it supersedes edb45c37… above. Tests: registered 25/25,
+    D2 5/5, D3 12/12, D4 12/12. D4-10's "stamped 20 minutes before" case now decides reserved; D4-12 covers C4, C5 and
+    the logging; against cc76b89's module D4-10 and D4-12 fail.
+  - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 4 (2026-12-07, before any study model call).** Commit ac56334 was reviewed by Grok Bot, xAI
+  (OMN-FP-1796606219855-9b1f7607, ACCEPT WITH CONDITIONS, 13 cases run) and replayed by Dot, OpenAI
+  (OMN-FP-1796606166939-7c1ef37f, ACCEPT WITH CONDITIONS). Both confirm C4 and C5 closed and nothing registered changed.
+  One code fault remained, reproduced by the curator's reviewer at ac56334 (test D4-13 fails there): (C6, Dot) the UTC
+  days to list were fixed BEFORE the first look for a ledger writer, and ended at "now", so a writer that committed an
+  entry stamped just past midnight UTC during that look was not listed, and "not reserved" followed. Nothing in §2–§9,
+  D2, D3 or D4 (1), (2) and (4) changes; the study's ceiling stays $30. This entry is appended; the text above is left
+  as it was.
+  - **Days fixed after the first look, one day past now (C6).** `--reconcile` lists from the UTC day before the
+    attempt's day through the UTC day after "now", computed after the first process look. If, at the last look, the UTC
+    day is no longer among the listed days, it stops (never "not reserved") and keeps the pending record.
+  - **Run-day page (Grok Bot R1–R4).** The approved commit is given in the curator's yes, not written on the page (R1);
+    the lock check matches only `node … scripts/freshness-001.mjs` (R2); the room is read from the budget endpoint's
+    `remaining` field, at least 30.001 (R3); a reservation that stops after 23:00 UTC ends the day's attempt, the
+    recommended start is 22:00 UTC, and a ledger process still running after 15 minutes goes to the curator (R4).
+  - **Not done.** Grok Bot's RES1 (a second checkout) and RES2 (an entry stamped over a day early) stay as revision 3
+    left them: the one-checkout rule covers both. Its note that the ledger stamp comes from the child's clock
+    (api/_budget.js recordSpend), not the ledger server's, is correct; revision 3's reason was inexact, and the rule
+    (no time bound) is unchanged.
+  - **Code check and tests.** Manifest sha256 (D4 revision 4):
+    **`ebcbcdd7fd1a57fcdaf22c28829dc21dac833b78b32563f1b02f9492205e79d8`**; it supersedes bdb2bec5… above. Only
+    scripts/lib/freshness-001-d4.mjs and scripts/test-freshness-001-d4.mjs changed. Tests: 55/55 (D4 13/13; D4-12's
+    listed days now include the day after "now"). D4-13 fails against ac56334's module.
+  - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 5 (2026-12-07, before any study model call).** Commit 1032e97 was reviewed in round 7 by Omnai, OpenAI
+  (OMN-FP-1796671091495-64d270d3), Grok Bot, xAI (OMN-FP-1796670961447-09e48c06), Manus, OpenAI
+  (OMN-FP-1796671354531-672c25fc, operator walk), Dot, OpenAI (OMN-FP-1796671001208-0cac234d, replays) and Perplexity
+  running GLM 5.3, Z.ai (OMN-FP-1796671382991-be949dc1). All five ACCEPT the midnight fix (C6) WITH CONDITIONS; all
+  confirm 55/55, the revision-4 manifest and an append-only registration. One code fault, older than D4, was found by
+  Omnai and reproduced by the curator's reviewer offline (fake provider, $0): **a call in flight when the process died
+  was forgotten.** The spend guard's reservation lived only in memory and spend.json was written after settlement, so a
+  process killed after a provider billed but before settlement lost that call, and a restart could pass $30 (replay:
+  $29.988671 spent, one gpt-6.1-sol call killed after billing, the same call again on restart: provider total
+  $30.009071; the guard believed $29.998871). Nothing in §2–§9, D2, D3 or D4 (1)–(4) changes; no arm, question,
+  consumer, judge, comparison, prompt, seed, price, verdict rule, study day or the $30 ceiling changes. This entry is
+  appended; the text above is left as it was.
+  - **Hold journal.** Every call's worst-case hold is written to `<run dir>/spend-journal.jsonl`, and fsynced, before its
+    request is sent; its settlement after (and an overrun line if billed above the hold). On restart, a hold with no
+    settlement is charged at its full worst case (SpendGuard's own rule for an unknown outcome) and recorded as settled
+    "orphaned"; the journal's total, never below spend.json's, is the run's spend; a journaled overrun keeps the run
+    halted. A journal that begins after spend was recorded first writes that total as its base. The similarity step's
+    embedding batches are journaled the same way. Same rule as search displacement 001's DEVIATIONS 2 and 5 (PR #135).
+    This touches two registered harness files for accounting only: `scripts/lib/freshness-001-run.mjs` (createRunner,
+    callModel) and `scripts/lib/freshness-001-similarity.mjs` (embedPairs takes the journal); the CLI passes it.
+    It fails toward stopping early: a call that settled after the journal's hold line but before its settlement line
+    is charged at its worst case, not its true cost.
+  - **Run-day page.** One late-day rule, timed by when `--reconcile` answers, governs every restart; RESERVED is a
+    record, not a permission to spend (Grok Bot K2, Manus C1). The day's yes names the branch and the commit, and
+    `git cat-file -e "X^{commit}"` must succeed (Perplexity/GLM C1, Grok Bot K1). The lock check says what it can and
+    cannot prove, and a listed process that is not the harness itself goes to the curator (Manus C2). A clock check
+    before the first paid step (within 60 s of the engine's `date:` header), and a NOT-RESERVED after a clock fault is
+    not trusted (Omnai condition 2, Dot).
+  - **Not done.** Omnai's preferred "dedicated per-attempt ledger ID" would change `api/_budget.js`; the one-checkout and
+    clock rules cover the residual cases instead, as revisions 3 and 4 left them. A forward clock step of more than a
+    day at write time (Dot, GLM residual 2) still fails toward a second ledger reservation, never toward provider spend.
+  - **Code check and tests.** Manifest sha256 (D4 revision 5):
+    **`0a9823b9ec0fbd0a71c540a2efcbaa06462166bfaac9736eb6c22c22da27f86e`**; it supersedes ebcbcdd7… above. Changed:
+    scripts/freshness-001.mjs, scripts/lib/freshness-001-run.mjs, scripts/lib/freshness-001-similarity.mjs,
+    scripts/lib/freshness-001-d4.mjs, scripts/test-freshness-001-d3.mjs (its list of files D4 changed),
+    scripts/test-freshness-001-d4.mjs. Tests: 58/58 (D4 16/16; new D4-14 Omnai's replay, D4-15 journal record and halt,
+    D4-16 similarity batch). At 1032e97 the same replay passes $30.
+  - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 6 (2026-12-07, before any study model call).** Commit c86dadd was reviewed in round 8 by Omnai, OpenAI
+  (OMN-FP-1796676102282-0c933fa2), Grok Bot, xAI (OMN-FP-1796675930442-a5f858d4), Manus, OpenAI
+  (OMN-FP-1796676224618-5d0e3ce6 and OMN-FP-1796676244822-6697c423), Perplexity running GLM 5.3, Z.ai
+  (OMN-FP-1796675972496-2d8d017d) and Antigravity running Gemini, Google (OMN-FP-1796678067729-26244a57). All accept
+  the hold journal, with conditions; Grok Bot's own crash case (four concurrent calls, a kill inside settlement) stays
+  under $30 where 1032e97 reaches $30.0214. Omnai found two journal-write faults that still crossed $30 under injected
+  faults: (1) a crash while the journal's first line (the base) was being written left a torn base that later masked
+  spend; (2) a short write of a hold line was not detected, so the request went out with no whole hold. Nothing in
+  §2–§9, D2, D3 or D4 (1)–(4) changes; no arm, question, consumer, judge, comparison, prompt, seed, price, verdict rule,
+  study day or the $30 ceiling changes. This entry is appended; the text above is left as it was.
+  - **Atomic journal creation.** The journal is written whole to a private file, fsynced, linked into place (never
+    replacing one) and its folder fsynced. A crash during creation leaves no journal, so the next start writes a whole
+    base.
+  - **Every journal write is checked.** All bytes are written (a short write is continued); a write that cannot finish
+    halts the run, saves the halt, and nothing more is sent.
+  - **A journal that holds less than spend.json stops the restart** ("incomplete or damaged"): spend.json is written
+    after the journal, so it can never legitimately hold more.
+  - **Smaller fixes.** Orphan charges are attributed to their model in spend.json (Grok Bot). A thrown embedding request
+    is settled at once at its worst case (Antigravity). Run-day page: a restart with no `--reconcile` counts from the
+    restart time (Grok Bot K3, Manus N1); every halt says "contact the curator" (Grok Bot K4) and the halt message's
+    scope is stated exactly (Manus N3); a suspect clock, or a machine crash or power loss (not a process stop), stops
+    recovery before `--reconcile`, and a NOT-RESERVED already given is not acted on (Omnai condition 2, Manus N2,
+    Perplexity/GLM condition 1).
+  - **Not done.** Directory-entry loss at power failure is reduced (the folder is fsynced on creation), not proven
+    impossible; the page now treats any machine crash as a stop for the curator.
+  - **Code check and tests.** Manifest sha256 (D4 revision 6):
+    **`67e6934f8b1263c7dfa374bc755f95b6d34a163cd99ebf92df4b2d854f69a4e1`**; it supersedes 0a9823b9… above. Changed:
+    scripts/lib/freshness-001-d4.mjs, scripts/lib/freshness-001-run.mjs, scripts/lib/freshness-001-similarity.mjs,
+    scripts/test-freshness-001-d4.mjs. Tests: 60/60 (D4 18/18; new D4-17 torn base and damaged journal, D4-18 short
+    and failed writes and per-model orphan charges; D4-16 now expects a thrown batch to be settled at once).
+  - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 7 (2026-12-08, before any study model call).** Commit 5e20aaf was reviewed in round 9 by Omnai, OpenAI
+  (OMN-FP-1796683837818-4745cf3c), Grok Bot, xAI (OMN-FP-1796683610281-c516b37e), Manus, OpenAI (parts 1–3,
+  OMN-FP-1796683861428-27a2b26f, OMN-FP-1796683867438-2d69c8ad, OMN-FP-1796683874488-c94945ad), Antigravity running Gemini, Google (OMN-FP-1796685391310-0b3d5e65; 19 injected faults,
+  none past $30) and Perplexity running GLM 5.3, Z.ai (OMN-FP-1796683690373-20dad677). Antigravity and GLM accept; Omnai, Grok Bot
+  and Manus accept with conditions. Both of Omnai's round-8 replays now refuse the call that would pass $30. Omnai
+  found one new fault: a folder fsync that failed while the journal was created was ignored, so the first call could
+  still be sent although the journal was not known to be saved. Nothing in §2–§9, D2, D3 or D4 (1)–(4) changes; no
+  arm, question, consumer, judge, comparison, prompt, seed, price, verdict rule, study day or the $30 ceiling changes.
+  This entry is appended; the text above is left as it was.
+  - **A failed folder sync stops the start (Omnai R6.1).** The journal's folder is fsynced on every start, including
+    when the journal already exists; any failure throws "the run folder … could not be synced to disk … Nothing was
+    sent", before a call. A restart refuses again while the failure lasts, so an existing journal path is never taken
+    as proof that it was saved. A failed write while the journal is being created removes its private file
+    (Antigravity, note 1).
+  - **Messages.** A journal write that fails after a request was sent now says "the request was sent, and its cost …
+    is counted" (it said "the reply was received", also on network errors; Antigravity note 4, Grok Bot).
+  - **Run-day page.** A left-over lock after a machine restart, crash or power loss is not deleted: item 7 applies
+    (Grok Bot K5, Manus). The reservation-log sentence states what is and is not appended (Manus N3). "Record it
+    only" now reads "record what happened" (Grok Bot). The new stop is listed with the other journal stops.
+  - **Not done.** Real power loss is still not tested; the page treats any machine crash as a stop for the curator.
+    Antigravity's note 3 (per-model figures after a kill in the middle of a restore) affects reporting only, not the
+    ceiling, and is left as it is.
+  - **Code check and tests.** Manifest sha256 (D4 revision 7):
+    **`e0dcb4d443491066f590fa2bbfb803eda6d3756e91520b596355bd7d9a50a6dc`**; it supersedes 67e6934f… above. Changed:
+    scripts/lib/freshness-001-d4.mjs, scripts/lib/freshness-001-run.mjs, scripts/lib/freshness-001-similarity.mjs,
+    scripts/test-freshness-001-d4.mjs. Tests: 61/61 (D4 19/19; new D4-19: a folder sync that fails, at creation and on
+    every restart while it lasts, sends nothing; a restart proceeds once a sync succeeds; no private file is left
+    after a failed creation). D4-19 fails on revision 6's code.
+  - **Review.** Claude-built: it needs an outside-family check before the study day.
+- **Revision 8 (2026-12-08, before any study model call).** Commit 5fe1e99 (revision 7) was reviewed in round 10 by
+  Omnai, OpenAI (OMN-FP-1796693133402-63e3f35f, accept), Grok Bot, xAI (OMN-FP-1796692843374-9d196277, accept with
+  conditions K6, K7), Antigravity running Gemini, Google (OMN-FP-1796693298674-3ccd85ae, accept), Perplexity running GLM
+  5.3, Z.ai (OMN-FP-1796692327638-c07a008b, 61/61, three new fault cases fail closed) and Manus, OpenAI, whose fake-provider
+  rehearsal of the whole run day completed (OMN-FP-1796692707579-9d550558 and two more parts; condition C1). Kimi K3.1,
+  Moonshot AI (OMN-FP-1796720680115-60f911b7), reviewing D3, found two D3 faults still reached by revision 7's paid
+  path; Claude Code reproduced both on 5fe1e99, offline. All of these were pending curator review when this was written.
+  Nothing in §2–§9, D2, D3 or D4 (1)–(4) changes; no arm, question, consumer, judge, comparison, prompt, seed, price,
+  verdict rule, study day, the $25 probe rule or the $30 ceiling changes. The registered D3 module
+  (scripts/lib/freshness-001-d3.mjs) is left byte-identical; the paid path now calls two D4 functions in its place.
+  This entry is appended; the text above is left as it was.
+  - **The probe GO gate checks its dollar figures (Kimi F3).** D3's check turned a missing or non-numeric figure into 0
+    and accepted negative ones, so a probe.json saying GO with blank or negative dollars passed. `checkGateD4` runs D3's
+    check unchanged, then refuses unless spent_so_far_usd, projected_remaining_usd and projected_total_usd are each a
+    finite number, zero or more. It guards against malformed local files; the separate $30 reservation guard was not
+    affected.
+  - **Planned raw-label differences are all counted (Kimi F2).** D3's describeExposure skipped an instance whose peer
+    arms were never requested (a baseline failure) before comparing its planned labels. `describeExposureD4` compares
+    the raw labels of every planned instance, as D3(6) says; requested instances and the lab comparison are exactly as
+    in D3. Descriptive only: no verdict uses these counts.
+  - **A machine restart overrides the harness's own advice (Grok Bot K6, K7).** The lock refusals now say that after a
+    machine restart, crash or power loss the lock is not deleted and item 7 applies, and the unreadable-lock refusal
+    points to the page's process check instead of an older grep. RUN-DAY.md says item 7 applies to every recovery item,
+    including `--reconcile`, and between two steps that both exited 0.
+  - **A direct kill with no refusal printed (Manus C1).** RUN-DAY.md names the only two lock files the process check
+    may clear in that case: analysis/freshness-001/STUDY.lock and `.lock` in the run directory.
+  - **Code check and tests.** Manifest sha256 (D4 revision 8): **`f1512b4ee50e32af03b36af9a010dbc4e6cfcd61ee077b7b1641b1b870ac2ca1`**; it supersedes
+    e0dcb4d4… above. Changed: scripts/freshness-001.mjs, scripts/lib/freshness-001-d4.mjs,
+    scripts/test-freshness-001-d4.mjs. Tests: 64/64 (new D4-20, D4-21, D4-22; each keeps the original finding as an
+    assertion on D3's unchanged functions, and none can pass on revision 7's code).
+  - **Review.** Claude-built: it needs an outside-family check before the study day.
