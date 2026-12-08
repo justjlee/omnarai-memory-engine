@@ -136,9 +136,9 @@ test("A27 every required evidence node is present per kind; missing dependencies
   const completion = { milestones: [{ requires: [{ kind: "tested_result", reviews_required: 1 }] }, { requires: [{ kind: "curator_act", act: "funds the run" }] }, { requires: [{ kind: "answered_by_run", verifier_id: "v-run", reviews_required: 1 }] }] };
   const g = residualGraph(packet({ criteria: ["a", "b", "c"], completion }), ctxOf({ verifiers: { "v-check": { registered: true }, "v-run": { registered: true } }, problems: { [W1]: { milestones: { 0: { verifier: "v-check" } } } } }));
   const steps = (m) => g.nodes.filter((n) => n.milestone === m).map((n) => n.step).sort();
-  assert.deepEqual(steps(1), ["claim", "receipt", "review", "verifier"]);
+  assert.deepEqual(steps(1), ["claim", "prep", "receipt", "review", "verifier"]); // prep: identify the claim to bind
   assert.deepEqual(steps(2), ["act"]);
-  assert.deepEqual(steps(3), ["claim", "receipt", "review", "verifier"]);
+  assert.deepEqual(steps(3), ["claim", "prep", "receipt", "review", "verifier"]);
   assert.equal(g.nodes.find((n) => n.milestone === 3 && n.step === "verifier").done, true); // v-run parsed from the packet's own unit
   // missing dependency and a cycle
   const bad = ctxOf({ problems: { [W1]: { milestones: { 0: { routes: [{ id: "r", nodes: [{ id: "a", role: "builder", title: "a", deps: ["b"], feeds: "claim" }, { id: "b", role: "builder", title: "b", deps: ["a"] }, { id: "c", role: "builder", title: "c", deps: ["nope"] }] }] } } } } });
@@ -150,7 +150,7 @@ test("A27 every required evidence node is present per kind; missing dependencies
   assert.notEqual(status.get(`${W1.slice(-8)}:M1:claim`), "ready", "nothing that needs a blocked step is ready");
   const plan = planRound({ graphs: [gb], ctx: bad, nowIso: NOW });
   assert.equal(plan.problems[0].milestones[0].status, "blocked");
-  assert.equal(plan.assignments.length, 0);
+  assert.ok(!plan.assignments.some((a) => /:(a|b|c)$/.test(a.milestone.node)), "nothing on the cycle or the missing dependency is assigned");
 });
 
 // ─── A28 directness ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -192,7 +192,7 @@ test("A29 independence, capability, curator and paid/date gates are respected; f
 // ─── A30 parallelism ────────────────────────────────────────────────────────────────────────────────────────────────
 test("A30 independent problems run in the same round; a builder on a slot excludes a concurrent review of that slot", () => {
   const ops = { routes: [{ id: "r", nodes: [{ id: "fix", role: "builder", title: "fix", slot: "pr1", feeds: "claim" }, { id: "rev-old", role: "reviewer", title: "review current pr1", slot: "pr1", pin: { repo: "r", commit: "aaaaaaa" }, excluded_families: ["anthropic-claude"], feeds: "claim" }] }] };
-  const ctx = ctxOf({ problems: { [W1]: { milestones: { 0: ops } }, [W2]: { milestones: { 0: { verifier: "v-check" } } } } });
+  const ctx = ctxOf({ problems: { [W1]: { milestones: { 0: { ...ops, verifier: "v-check", claim_source: "OMN-FP-1700000000000-0000aaaa" } } }, [W2]: { milestones: { 0: { verifier: "v-check" } } } } });
   const g1 = residualGraph(packet({ criteria: ["C1"] }), ctx);
   const g2 = residualGraph(packet({ id: W2, criteria: ["C1"], claims: [claim({ state: "tested", tests: [pass()] })] }), ctx);
   const plan = planRound({ graphs: [g1, g2], ctx, nowIso: NOW });
@@ -204,15 +204,46 @@ test("A30 independent problems run in the same round; a builder on a slot exclud
 });
 
 // ─── A31 blocked frontier ───────────────────────────────────────────────────────────────────────────────────────────
-test("A31 with no workable step the plan is decisions + explicit idle, never filler", () => {
-  const ctx = ctxOf(); // no verifier named for W1's legacy milestone
-  const g = residualGraph(packet({ criteria: ["C1"] }), { ...ctx, problems: { [W1]: { encoding: "legacy-default" } } });
+test("A31 when everything left is the curator's (prep done) the plan is decisions + explicit idle, never filler", () => {
+  const prep = { verifier: { build: { done: true, done_evidence: "PR #1 at abc1234", built_by_family: "google-gemini" }, review: { done: true, done_evidence: "review X" } } };
+  const ctx = ctxOf({ verifiers: {}, problems: { [W1]: { encoding: "legacy-default", milestones: { 0: { verifier: "v-new", claim_source: "OMN-FP-1700000000000-0000aaaa", prep } } } } });
+  ctx.verifiers["v-new"] = { registered: false };
+  const g = residualGraph(packet({ criteria: ["C1"] }), ctx);
   const plan = planRound({ graphs: [g], ctx, nowIso: NOW });
   assert.equal(plan.assignments.length, 0);
-  assert.ok(plan.decisions.some((d) => /claim/.test(d.what)));
+  assert.ok(plan.decisions.some((d) => /register-verifier/.test(d.what)), "one prepared command waits on the curator");
+  assert.ok(plan.decisions.some((d) => /one bind command, prepared/.test(d.what)));
   assert.equal(plan.idle.length, ctx.workers.length);
   assert.ok(plan.idle.every((i) => /no filler/.test(i.why)));
   assert.ok(g.advisories.some((a) => a.kind === "legacy-encoding"));
+});
+
+test("PREP (xz 2026-12-08): a missing verifier, claim or completion decision becomes agent work automatically; the curator step is never assigned", () => {
+  const ctx = ctxOf({ verifiers: { "v-new": { registered: false } }, problems: { [W1]: { encoding: "legacy-default", milestones: { 0: { verifier: "v-new", needs_completion_decision: true } } } } });
+  const g = residualGraph(packet({ criteria: ["C1"] }), ctx);
+  const ids = g.nodes.map((n) => n.id.split(":").slice(1).join(":"));
+  for (const x of ["M1:claim-build", "completion:draft-build", "completion:draft-review", "completion:decision", "M1:verifier-build", "M1:verifier-review", "M1:verifier"]) assert.ok(ids.includes(x), x);
+  const v = g.nodes.find((n) => n.id.endsWith("M1:verifier"));
+  assert.ok(v.deps.some((d) => d.endsWith("verifier-review")));
+  assert.ok(!g.nodes.find((n) => n.id.endsWith("verifier-build")).deps.length, "a NAMED verifier is needed whatever the completion decision: built in parallel, not after it");
+  const plan = planRound({ graphs: [g], ctx, nowIso: NOW });
+  const got = plan.assignments.map((a) => a.milestone.node.split(":").slice(1).join(":")).sort();
+  assert.deepEqual(got, ["M1:claim-build", "M1:verifier-build", "completion:draft-build"]);
+  // an UNNAMED verifier under a pending completion decision waits for it; nothing speculative is built
+  const un = ctxOf({ problems: { [W1]: { encoding: "legacy-default", milestones: { 0: { needs_completion_decision: true } } } } });
+  const gu = residualGraph(packet({ criteria: ["C1"] }), un);
+  assert.ok(!gu.nodes.some((n) => n.id.endsWith("verifier-build")));
+  assert.ok(gu.nodes.find((n) => n.id.endsWith("M1:verifier")).deps.some((d) => d.endsWith("completion:decision")));
+  // milestones the curator does not target are listed, not planned
+  const tgt = ctxOf({ verifiers: { "v-new": { registered: false } }, problems: { [W1]: { target_order: [0], milestones: { 0: { verifier: "v-new" } } } } });
+  const pt = planRound({ graphs: [residualGraph(packet({ criteria: ["C1", "C2"] }), tgt)], ctx: tgt, nowIso: NOW });
+  assert.ok(pt.assignments.every((a) => a.milestone.number === 1));
+  assert.ok(!plan.assignments.some((a) => ["curator", "operator-run"].includes(g.nodes.find((n) => n.id === a.milestone.node).role)));
+  // the review of a prep build excludes the family that built it
+  const done = ctxOf({ workers: [worker("build-g", "google-gemini", ["repo-write", "local-execution", "read-public-record", "repo-read"]), worker("rev-code", "xai-grok", ["read-public-record", "repo-read", "local-execution"])], verifiers: { "v-new": { registered: false } }, problems: { [W1]: { milestones: { 0: { verifier: "v-new", claim_source: "OMN-FP-1700000000000-0000aaaa", prep: { verifier: { build: { done: true, done_evidence: "PR", built_by_family: "google-gemini", pin: { repo: "r", commit: "abc1234" } } } } } } } } });
+  const p2 = planRound({ graphs: [residualGraph(packet({ criteria: ["C1"] }), done)], ctx: done, nowIso: NOW });
+  const rv = p2.assignments.find((a) => a.milestone.node.endsWith("verifier-review"));
+  assert.ok(rv && rv.independence.excluded_families.includes("google-gemini") && !rv.proposed_workers.includes("build-g"));
 });
 
 // ─── A32 planning honesty ───────────────────────────────────────────────────────────────────────────────────────────
@@ -285,7 +316,7 @@ test("A35 return → private assessment → curator record → residual → plan
   let g = residualGraph(packet({ criteria: ["design accepted"], completion }), ctx);
   let plan = planRound({ graphs: [g], ctx, nowIso: NOW });
   log.push(["plan-1", plan.assignments.map((a) => a.milestone.node)]);
-  assert.deepEqual(plan.assignments.map((a) => a.milestone.node.split(":").pop()), ["fix"]);
+  assert.deepEqual(plan.assignments.map((a) => a.milestone.node.split(":").pop()).sort(), ["claim-build", "fix"], "the claim to bind is prepared in parallel with the fix (automatic prep)");
   // step 2: the builder returns; Claude reproduces its tests; private assessment says the build step is satisfied
   const ret = { footprint_id: fp(), content_sha256: H("e"), work_id: W1, declared: { role: "build", family: "google-gemini" }, artifact: { repo: "r", commit: "1111111abc" }, targets: [`${W1.slice(-8)}:fix`] };
   const as = assessSubmission(ret, { graph: g, all: [ret], trusted: [{ commit: "1111111abc", command: "node --test", exit: 0, output_sha256: H("f") }] });
@@ -294,6 +325,7 @@ test("A35 return → private assessment → curator record → residual → plan
   // step 3: the curator accepts the build (an operational record: the merge commit) → context updated, not by the tool
   ctx.problems[W1].milestones[0].routes[0].nodes[0].done = true;
   ctx.problems[W1].milestones[0].routes[0].nodes[0].done_evidence = "commit 1111111";
+  ctx.problems[W1].milestones[0].claim_source = "OMN-FP-1700000000000-0000aaaa"; // the claim prep returned too
   assert.deepEqual(validateContext(ctx), []);
   g = residualGraph(packet({ criteria: ["design accepted"], completion }), ctx);
   plan = planRound({ graphs: [g], ctx, nowIso: NOW });
@@ -338,7 +370,7 @@ test("directness: only the last worker step is direct; a worker who may not revi
   const g = residualGraph(packet({ criteria: ["C1"], claims: [claim({ state: "claimed" })] }), ctx);
   const plan = planRound({ graphs: [g], ctx, nowIso: NOW });
   assert.ok(!plan.decisions.some((d) => d.direct), "binding or a paid run with a review still to come is not direct");
-  const ops = { routes: [{ id: "r", nodes: [{ id: "rev", role: "reviewer", title: "review the guard", pin: { repo: "r", commit: "abc1234" }, excluded_families: ["anthropic-claude"], feeds: "claim", need: 2 }] }] };
+  const ops = { claim_source: "OMN-FP-1700000000000-0000aaaa", routes: [{ id: "r", nodes: [{ id: "rev", role: "reviewer", title: "review the guard", pin: { repo: "r", commit: "abc1234" }, excluded_families: ["anthropic-claude"], feeds: "claim", need: 2 }] }] };
   const solo = { ...ctxOf({ problems: { [W1]: { milestones: { 0: ops } } } }), workers: [{ ...worker("desk", "google-gemini"), not_sole_reviewer: true }] };
   const p1 = planRound({ graphs: [residualGraph(packet({ criteria: ["C1"] }), solo)], ctx: solo, nowIso: NOW });
   assert.equal(p1.assignments.length, 0);

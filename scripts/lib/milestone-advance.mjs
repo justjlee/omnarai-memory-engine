@@ -157,6 +157,31 @@ function closedAdvisory(p) {
   return { kind: "closed", status: p.status, text: `${p.status === "solved" ? "Solved" : "Retired"} as defined: every milestone's own evidence kind (${kinds.join(", ")}) is met. That is not proof of the hypothesis behind it; an answered-by-run milestone is met by a FAIL as well as a pass, and an accepted design is not a tested mechanism. No new work is assigned on a closed problem; its follow-ups are separate.` };
 }
 
+// PREP CHAINS (xz, 2026-12-08: "if it's known that an agent could complete them, that kind of thing should be automatic").
+// A curator step is a DECISION on something. When that something does not exist yet, the planner puts the work that
+// produces it in front of the decision, as agent steps: a builder makes it, an outside family reviews it, and the
+// curator is left with one yes or no. The curator step itself is never assigned. State comes from the context
+// (mc.prep[key]: {build: {done, done_evidence, built_by_family, pin}, review: {done, done_evidence}}).
+function prepNodes(R, key, { pid, M, route, spec, state = {}, review = true }) {
+  const b = state.build || {}, r = state.review || {};
+  const build = {
+    id: `${R}:${key}-build`, work_id: pid, milestone: M, route: route.id, step: "prep", role: "builder", title: spec.title,
+    deps: spec.deps || [], done: b.done === true, done_evidence: b.done_evidence ?? null, pin: b.pin ?? null,
+    requires: spec.requires || ["repo-write", "local-execution"], ...(spec.only_workers ? { only_workers: spec.only_workers } : {}),
+    ...(spec.only_families ? { only_families: spec.only_families } : {}), deliverable: spec.deliverable ?? null,
+    accept: spec.accept || [], why: spec.why, source: "prep", prep_for: spec.prep_for,
+  };
+  if (!review) return [build];
+  const rev = {
+    id: `${R}:${key}-review`, work_id: pid, milestone: M, route: route.id, step: "prep", role: "reviewer", title: spec.review_title,
+    deps: [build.id], done: r.done === true, done_evidence: r.done_evidence ?? null, pin: b.pin ?? null,
+    requires: spec.review_requires || ["read-public-record", "repo-read", "local-execution"],
+    excluded_families: uniq([...(b.built_by_family ? [b.built_by_family] : []), ...(spec.review_excluded || [])]), independence_required: true,
+    why: "an outside family checks what the curator will be asked to approve", source: "prep", prep_for: spec.prep_for,
+  };
+  return [build, rev];
+}
+
 // One milestone, one route → nodes. Node ids are stable: `${short}:M${n}:${step}` (+ route-specific op ids).
 function chainMilestone(m, mc, route, { pid, liveClaims, authorFamilies, ctx, multi }) {
   const short = pid.slice(-8);
@@ -193,6 +218,20 @@ function chainMilestone(m, mc, route, { pid, liveClaims, authorFamilies, ctx, mu
       terminal = `${R}:act`;
       continue;
     }
+    if (!claimNode.done) {
+      // Prep: the curator can bind only an admitted contribution that states the claim. If the context names none,
+      // someone must identify it (or file it) first, with the exact pinned artifact it will be tested on.
+      const src = mc.claim_source ?? null;
+      const [cp] = prepNodes(R, "claim", { pid, M, route, review: false, state: src ? { build: { done: true, done_evidence: `claim source ${src} (curator context)` } } : (mc.prep?.claim || {}), spec: {
+        title: `Identify, or file, the one admitted contribution that states the ${wantKind ?? "advance"} claim milestone ${M} will be judged on, pinned to its exact artifact (commit or footprint hashes), and draft the curator's bind command (dry run)`,
+        requires: ["read-public-record"], only_workers: mc.claim_prep_workers ?? ctx?.defaults?.claim_prep_workers ?? undefined, prep_for: claimNode.id,
+        deliverable: "the footprint id and content hash to bind, what it claims in one sentence, the artifact it pins, and the dry-run output of open-work-curator.mjs bind; or a new claim-ready filing if none exists",
+        why: "the bind is the curator's; finding or filing the exact contribution to bind is not",
+      } });
+      nodes.push(cp);
+      claimNode.deps = [...claimNode.deps, cp.id];
+      claimNode.title += ": one bind command, prepared";
+    }
     nodes.push(claimNode);
     const deps = [claimNode.id];
     if (req.kind === "tested_result" || req.kind === "answered_by_run") {
@@ -205,7 +244,44 @@ function chainMilestone(m, mc, route, { pid, liveClaims, authorFamilies, ctx, mu
         requires: ["curator-authority"], blocked_reason: vid ? (!v ? `verifier "${vid}" is not in the context's verifier list` : !v.registered ? `"${vid}" is not registered as an Open Work verifier: its run cannot be recorded as a receipt until the curator registers it (register-verifier) or revises the problem's completion kinds` : null) : "no registered verifier is named for this milestone: the curator must register one (register-verifier) or revise the problem's completion kinds",
         why: "a tested result / run answer needs a receipt from a REGISTERED verifier", source: vid ? "context" : "packet",
       };
-      nodes.push(verifierNode);
+      const pre = [];
+      if (!verifierNode.done) {
+        if (mc.needs_completion_decision) {
+          // The curator has said the encoded rule may not fit this milestone's wording: the completion decision comes
+          // first (it may remove the need for a verifier altogether), and it gets its own prep.
+          const C = `${short}:completion`;
+          const [cb, cr] = prepNodes(C, "draft", { pid, M, route, state: ctx?.problems?.[pid]?.prep?.completion || {}, spec: {
+            title: "Draft, for the curator, a completion block for this problem (one entry per milestone, from tested_result, accepted_by_reviewers, answered_by_run, curator_act), each criterion's wording quoted unchanged, both options where the wording fits two kinds, no recommendation",
+            requires: ["read-public-record"], prep_for: `${C}:decision`,
+            review_title: "Outside-family check of the completion draft: every criterion quoted exactly, every kind fits the wording, nothing changed or recommended",
+            review_requires: ["read-public-record"], why: "the completion decision is the curator's; drafting and checking its options is not",
+          } });
+          const cd = { id: `${C}:decision`, work_id: pid, milestone: M, route: route.id, step: "decision", role: "curator", title: "Curator decides the problem's completion kinds (a revision; one command: open-work-curator.mjs revise --criteria-change)", deps: [cr.id], done: ctx?.problems?.[pid]?.prep?.completion?.decided === true, done_evidence: ctx?.problems?.[pid]?.prep?.completion?.decision_evidence ?? null, requires: ["curator-authority"], why: "only a curator revision changes how a milestone is completed", source: "prep" };
+          nodes.push(cb, cr, cd);
+          pre.push(cd.id);
+        }
+        if (!vid) {
+          // Nothing named to build. If a completion decision is pending it decides whether any verifier is needed.
+          if (pre.length) { verifierNode.deps = [...verifierNode.deps, ...pre]; verifierNode.blocked_reason = null; verifierNode.title = `A verifier for milestone ${M}, if the curator's completion decision still needs one (none is named)`; }
+          nodes.push(verifierNode);
+        }
+        const [vb, vr] = !vid ? [null, null] : prepNodes(R, "verifier", { pid, M, route, state: mc.prep?.verifier || {}, spec: {
+          title: `Build the verifier milestone ${M} needs${vid ? ` ("${vid}")` : ""}: its definition (id, kind, method/version, as CRUX_VERIFIER in scripts/lib/crux-core.mjs) and the step that turns the registered run's output into a verifier receipt (validateReceipt in api/_work.js); every choice the registered protocol does not settle is a named curator input with no default; tested on fixtures and any rehearsal output`,
+          deps: [], prep_for: verifierNode.id, only_workers: mc.prep?.verifier?.only_workers, only_families: mc.prep?.verifier?.only_families,
+          deliverable: "a draft pull request from main (never a paid run's branch), the mapping table from registered verdicts to receipt results, file sha256 values, test results",
+          review_title: `Outside-family review of the verifier for milestone ${M}: the mapping follows the registered protocol rule by rule; no curator choice is defaulted; its tests pass`,
+          why: "registering the verifier is the curator's; building and checking it is not",
+        } });
+        if (vid) {
+        // A named verifier is needed whatever the completion decision (tested_result and answered_by_run both name
+        // one), so it is built in parallel with that decision, not after it.
+        nodes.push(vb, vr);
+        verifierNode.deps = [...verifierNode.deps, vr.id];
+        verifierNode.blocked_reason = null;
+        verifierNode.title = `Curator registers the reviewed verifier "${vid}" for milestone ${M} (one command: open-work-curator.mjs register-verifier)`;
+        nodes.push(verifierNode);
+        }
+      } else nodes.push(verifierNode);
       const answers = req.kind === "answered_by_run" ? (/: ([a-z ]+(?: or [a-z]+)?)\)/.exec(req.unit || "")?.[1] ?? "pass or fail") : "pass";
       // A receipt the curator's recorded decision says does not meet THIS milestone (e.g. "not an independent repeat")
       // is not counted here; the context can only exclude evidence, never add it.
@@ -215,7 +291,9 @@ function chainMilestone(m, mc, route, { pid, liveClaims, authorFamilies, ctx, mu
       const receiptNode = {
         id: `${R}:receipt`, work_id: pid, milestone: M, route: route.id, step: "receipt", role: "operator-run",
         title: `A ${answers} receipt from ${vid ?? "the registered verifier"} on the claim's exact bytes, recorded by the curator (record-receipt)`,
-        deps: [claimNode.id, verifierNode.id, ...opFeeding("receipt")], done: tested.length > 0, done_evidence: tested.flatMap((c) => c.tests.filter(counts).map((t) => t.receipt_id)).join(", ") || null,
+        // A pending completion decision comes before the run's result is recorded: it decides what that result means
+        // for the milestone (a FAIL answers an answered_by_run milestone; it refutes a tested_result claim).
+        deps: [claimNode.id, verifierNode.id, ...pre, ...opFeeding("receipt")], done: tested.length > 0, done_evidence: tested.flatMap((c) => c.tests.filter(counts).map((t) => t.receipt_id)).join(", ") || null,
         ...(excludedReceipts.size ? { excluded_receipts: [...excludedReceipts], excluded_basis: mc.excluded_basis ?? "curator context" } : {}),
         gate: v?.gate ?? null, requires: ["operator-run"], why: req.kind === "tested_result" ? "tested_result needs a PASS receipt; a FAIL refutes the claim and does not meet this milestone under the encoded rule" : "answered_by_run is met by the registered run's answer (pass or fail); inconclusive and error never answer",
         source: "packet",
@@ -445,7 +523,8 @@ export function planRound({ graphs, ctx, nowIso, capacity = 2, inFlight = [] }) 
   for (const g of graphs) {
     if (g.status !== "open") { problems.push({ work_id: g.work_id, title: g.title, status: g.status, note: g.advisories?.[0]?.text ?? null }); continue; }
     const { status, reasons } = nodeStatuses(g, { nowIso, workers, seats: (ctx?.workers || []).filter((w) => w.available === false) });
-    const order = g.milestones.filter((m) => !m.met).sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99));
+    // Only the milestones the curator targets (context target_order); the others are listed, not planned.
+    const order = g.milestones.filter((m) => !m.met && m.priority != null).sort((a, b) => a.priority - b.priority);
     const msOut = [];
     for (const m of order) {
       const routes = (m.routes || []).map((r) => {
@@ -487,7 +566,7 @@ export function planRound({ graphs, ctx, nowIso, capacity = 2, inFlight = [] }) 
     const need = c.node.role === "reviewer" ? Math.max(1, (c.node.need ?? 1) - (c.node.have ?? 0)) : 1;
     // A worker that may not be the only reviewer (e.g. desktop-only, PROCESS.md) is ranked last and kept only beside another.
     const ws = workers.filter((w) => eligible(w, c.node) && (load.get(w.id) || 0) < capacity)
-      .sort((a, b) => (c.node.role === "reviewer" ? Number(Boolean(a.not_sole_reviewer)) - Number(Boolean(b.not_sole_reviewer)) : 0) || (load.get(a.id) || 0) - (load.get(b.id) || 0) || a.id.localeCompare(b.id));
+      .sort((a, b) => (c.node.role === "reviewer" ? Number(Boolean(a.not_sole_reviewer)) - Number(Boolean(b.not_sole_reviewer)) : 0) || (load.get(a.id) || 0) - (load.get(b.id) || 0) || Number(Boolean(b.must_name)) - Number(Boolean(a.must_name)) || a.id.localeCompare(b.id));
     let chosenWs = [];
     const famUsed = new Set();
     for (const w of ws) {
