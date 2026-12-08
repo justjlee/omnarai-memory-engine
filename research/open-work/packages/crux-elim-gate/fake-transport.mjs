@@ -8,6 +8,7 @@ export const DEFAULT_PRIMARY_ROSTER = Object.freeze([
     send_temperature_zero: true,
     reasoning: "lowest",
     configured: true,
+    estimated_call_usd: 0.001,
   },
   {
     family: "DeepSeek",
@@ -15,6 +16,7 @@ export const DEFAULT_PRIMARY_ROSTER = Object.freeze([
     send_temperature_zero: true,
     reasoning: "lowest",
     configured: true,
+    estimated_call_usd: 0.001,
   },
   {
     family: "Meta",
@@ -22,6 +24,7 @@ export const DEFAULT_PRIMARY_ROSTER = Object.freeze([
     send_temperature_zero: true,
     reasoning: "lowest",
     configured: true,
+    estimated_call_usd: 0.001,
   },
 ]);
 
@@ -32,6 +35,7 @@ export const DEFAULT_FALLBACK_ROSTER = Object.freeze([
     send_temperature_zero: true,
     reasoning: "lowest",
     configured: true,
+    estimated_call_usd: 0.001,
   },
   {
     family: "Mistral",
@@ -39,6 +43,7 @@ export const DEFAULT_FALLBACK_ROSTER = Object.freeze([
     send_temperature_zero: false,
     reasoning: "lowest",
     configured: true,
+    estimated_call_usd: 0.001,
   },
   {
     family: "Moonshot",
@@ -46,8 +51,15 @@ export const DEFAULT_FALLBACK_ROSTER = Object.freeze([
     send_temperature_zero: false,
     reasoning: "lowest",
     configured: true,
+    estimated_call_usd: 0.001,
   },
 ]);
+
+// The pinned model_id -> family table for offline runs (condition C3). A paid run passes the table from its
+// registered run sheet instead.
+export const DEFAULT_MODEL_FAMILIES = Object.freeze(
+  Object.fromEntries([...DEFAULT_PRIMARY_ROSTER, ...DEFAULT_FALLBACK_ROSTER].map((c) => [c.model_id, c.family]))
+);
 
 export function formatCleanReply({ Q1 = "NO", Q1_DIRECTION = "NA", Q2 = "NO", QUOTE = "NONE" } = {}) {
   return [

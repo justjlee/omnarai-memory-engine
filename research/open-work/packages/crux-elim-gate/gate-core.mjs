@@ -20,6 +20,13 @@ export const DEFAULT_HUMAN_INITIAL_DEADLINE_HOURS = 72;
 export const DEFAULT_HUMAN_RETRY_DEADLINE_HOURS = 24;
 export const DEFAULT_EXCLUDED_FAMILIES = Object.freeze(["OpenAI", "xAI", "Google"]);
 export const PANEL_FAMILIES = Object.freeze(["Anthropic", "OpenAI", "Google", "xAI", "DeepSeek"]);
+
+// Duet's review of PR #174 (OMN-FP-1796753240791-8568c373), condition C3: a family label is compared trimmed and
+// case-folded, so "google", "Google " and "Google" are one family and an excluded family cannot code under another
+// spelling. Labels are still reported as the caller typed them.
+export function canonFamily(label) {
+  return typeof label === "string" ? label.trim().toLowerCase() : "";
+}
 export const REQUIRED_SENTINEL_IDS = Object.freeze(["CAL-CLEAN", "CAL-LEAK-Q1", "CAL-LEAK-Q2"]);
 
 // Section 3: Verbatim prompts (suffix only in {{ARM_TEXT}}).
@@ -519,7 +526,7 @@ export function closeGateCycle(run1Receipt, { closedAt, closedReason = "paid_bat
 
 // ── Pre-Run Roster Validation & Gate Execution Engine ────────────────────────────────────────────────
 
-function validateModelCoder(coder, label) {
+function validateModelCoder(coder, label, modelFamilies = null) {
   if (!coder || typeof coder !== "object") {
     throw new Error(`${label} coder must be an object`);
   }
@@ -533,6 +540,32 @@ function validateModelCoder(coder, label) {
     throw new Error(
       `${label} coder (${coder.model_id}) must pin boolean send_temperature_zero (N3)`
     );
+  }
+  // C2: every model coder carries its worst-case cost per call (at the 4,096-token output cap), checked before each
+  // call, so the registered USD ceiling cannot be overshot by a call whose cost arrives only afterwards.
+  const est = coder.estimated_call_usd;
+  if (typeof est !== "number" || !Number.isFinite(est) || est <= 0) {
+    const err = new Error(
+      `${label} coder (${coder.model_id}) must pin a finite positive estimated_call_usd (worst case per call; got ${JSON.stringify(est)})`
+    );
+    err.code = "MISSING_COST_ESTIMATE";
+    throw err;
+  }
+  // C3: the family must be the one the pinned model_id -> family table gives for this model_id.
+  if (modelFamilies) {
+    const pinned = Object.hasOwn(modelFamilies, coder.model_id) ? modelFamilies[coder.model_id] : undefined;
+    if (pinned === undefined) {
+      const err = new Error(`${label} coder model_id "${coder.model_id}" is not in the pinned model_id -> family table`);
+      err.code = "UNKNOWN_MODEL_ID";
+      throw err;
+    }
+    if (canonFamily(pinned) !== canonFamily(coder.family)) {
+      const err = new Error(
+        `${label} coder model_id "${coder.model_id}" is pinned to family "${pinned}", not "${coder.family}"`
+      );
+      err.code = "MODEL_FAMILY_MISMATCH";
+      throw err;
+    }
   }
 }
 
@@ -580,6 +613,7 @@ export async function runGate({
   now = () => new Date(),
   requireAllEightArms = true,
   callCapOverride = null,
+  modelFamilies,
 }) {
   // 1. Pre-call fixture verification (0 calls on any mismatch).
   const fixtureCheck = assertValidFixtures(manifest, { requireAllEightArms });
@@ -591,6 +625,19 @@ export async function runGate({
   if (typeof usdCap !== "number" || !Number.isFinite(usdCap) || usdCap <= 0) {
     const err = new Error(`usdCap must be a finite positive number (got ${usdCap})`);
     err.code = "INVALID_USD_CAP";
+    throw err;
+  }
+  // C1: an override may only lower the protocol's hard cap; anything but a positive integer is refused, so the cap
+  // can never be disabled (Math.min with NaN gave NaN, and "apiCallsUsed >= NaN" is never true).
+  if (callCapOverride !== null && callCapOverride !== undefined && !(Number.isInteger(callCapOverride) && callCapOverride > 0)) {
+    const err = new Error(`callCapOverride must be a positive integer (got ${JSON.stringify(callCapOverride)})`);
+    err.code = "INVALID_CALL_CAP";
+    throw err;
+  }
+  // C3: the pinned model_id -> family table (from the registered run sheet) is required.
+  if (!modelFamilies || typeof modelFamilies !== "object" || Array.isArray(modelFamilies) || !Object.keys(modelFamilies).length) {
+    const err = new Error("modelFamilies (the pinned model_id -> family table from the run sheet) is required");
+    err.code = "MISSING_MODEL_FAMILY_TABLE";
     throw err;
   }
 
@@ -616,7 +663,7 @@ export async function runGate({
 
   // 3. Build excluded family set and validate Run 2 reviser exclusion (D2 / Sec 6 Step 3-4).
   const excludedSet = new Set(
-    excludedFamilies || manifest.excluded_author_families || DEFAULT_EXCLUDED_FAMILIES
+    (excludedFamilies || manifest.excluded_author_families || DEFAULT_EXCLUDED_FAMILIES).map(canonFamily)
   );
 
   if (runNumber === 2) {
@@ -625,14 +672,14 @@ export async function runGate({
       err.code = "MISSING_REVISER_FAMILY";
       throw err;
     }
-    if (Array.isArray(run1ValidCoderFamilies) && run1ValidCoderFamilies.includes(reviserFamily)) {
+    if (Array.isArray(run1ValidCoderFamilies) && run1ValidCoderFamilies.map(canonFamily).includes(canonFamily(reviserFamily))) {
       const err = new Error(
         `Reviser family "${reviserFamily}" cannot be one of Gate Run 1's 3 valid coder families`
       );
       err.code = "INVALID_REVISER_FAMILY";
       throw err;
     }
-    excludedSet.add(reviserFamily);
+    excludedSet.add(canonFamily(reviserFamily));
   }
 
   // 4. Validate primary roster (3 distinct non-excluded model families).
@@ -641,16 +688,16 @@ export async function runGate({
   }
   const seenPrimaryFamilies = new Set();
   for (const coder of primaryCoders) {
-    validateModelCoder(coder, "primary");
-    if (excludedSet.has(coder.family)) {
+    validateModelCoder(coder, "primary", modelFamilies);
+    if (excludedSet.has(canonFamily(coder.family))) {
       const err = new Error(`Primary coder family "${coder.family}" is excluded`);
       err.code = "EXCLUDED_PRIMARY_FAMILY";
       throw err;
     }
-    if (seenPrimaryFamilies.has(coder.family)) {
+    if (seenPrimaryFamilies.has(canonFamily(coder.family))) {
       throw new Error(`Duplicate family in primaryCoders: ${coder.family}`);
     }
-    seenPrimaryFamilies.add(coder.family);
+    seenPrimaryFamilies.add(canonFamily(coder.family));
   }
 
   // 5. Validate fallback roster (model fallbacks + optional slot 4 human-blind-1).
@@ -660,19 +707,19 @@ export async function runGate({
     if (fb === null || fb === undefined) continue;
     if (fb.kind === "human" || fb.coder_id === "human-blind-1") {
       const hc = validateHumanCoder(fb);
-      if (excludedSet.has(hc.family)) {
+      if (excludedSet.has(canonFamily(hc.family))) {
         struckFallbacks.push({ coder_id: hc.coder_id, family: hc.family, reason: "EXCLUDED_FAMILY" });
       } else {
         normalizedFallbacks.push(hc);
       }
       continue;
     }
-    validateModelCoder(fb, "fallback");
-    if (excludedSet.has(fb.family)) {
+    validateModelCoder(fb, "fallback", modelFamilies);
+    if (excludedSet.has(canonFamily(fb.family))) {
       struckFallbacks.push({
         coder_id: fb.model_id,
         family: fb.family,
-        reason: fb.family === reviserFamily ? "EXCLUDED_REVISER_FAMILY" : "EXCLUDED_FAMILY",
+        reason: canonFamily(fb.family) === canonFamily(reviserFamily) ? "EXCLUDED_REVISER_FAMILY" : "EXCLUDED_FAMILY",
       });
       continue;
     }
@@ -691,6 +738,7 @@ export async function runGate({
   const validVotesByArm = new Map(activeArms.map((a) => [a.arm_id, []]));
   const usedFamilies = new Set();
   const disqualifiedFamilies = new Set();
+  const disqualifiedLabels = new Set(); // as typed, for the receipt
   const coderLogs = [];
 
   const sentinelsById = new Map(manifest.sentinels.map((s) => [s.sentinel_id, s]));
@@ -725,12 +773,23 @@ export async function runGate({
     return true;
   }
 
-  function recordApiCallCost(costUsd = 0) {
-    if (typeof costUsd === "number" && Number.isFinite(costUsd) && costUsd > 0) {
-      usdSpent = Number((usdSpent + costUsd).toFixed(8));
-      if (usdSpent >= usdCap && !haltedReason) {
-        haltedReason = "USD_CAP_REACHED";
-      }
+  // C2 (Duet, OMN-FP-1796753240791-8568c373): spend the runner cannot see is never counted as zero.
+  // - No cost field at all (many error responses carry none): the call is charged the coder's worst-case estimate.
+  // - A cost field that is not a finite number >= 0 (NaN, negative, a string): the run halts with COST_INVALID,
+  //   after charging the estimate, because its accounting can no longer be trusted.
+  let costUnreportedCalls = 0;
+  function recordApiCallCost(costUsd, estimatedCallUsd) {
+    let charge = costUsd;
+    if (costUsd === undefined || costUsd === null) {
+      charge = estimatedCallUsd;
+      costUnreportedCalls += 1;
+    } else if (!(typeof costUsd === "number" && Number.isFinite(costUsd) && costUsd >= 0)) {
+      charge = estimatedCallUsd;
+      if (!haltedReason) haltedReason = "COST_INVALID";
+    }
+    if (charge > 0) usdSpent = Number((usdSpent + charge).toFixed(8));
+    if (usdSpent >= usdCap && !haltedReason) {
+      haltedReason = "USD_CAP_REACHED";
     }
   }
 
@@ -760,7 +819,7 @@ export async function runGate({
 
   async function runModelCoderBatch(coder, armsToAudit, role) {
     const coderId = coder.model_id;
-    const panelMember = PANEL_FAMILIES.includes(coder.family);
+    const panelMember = PANEL_FAMILIES.map(canonFamily).includes(canonFamily(coder.family));
     const orderedItems = buildCoderItemOrder(coderId, buildBatchItems(armsToAudit));
     const itemMap = orderedItems.map((it) => ({
       item_id: it.item_id,
@@ -785,7 +844,7 @@ export async function runGate({
       discarded_votes: 0,
     };
 
-    usedFamilies.add(coder.family);
+    usedFamilies.add(canonFamily(coder.family));
 
     // Pre-run unconfigured check (Section 5: lacks access rule (a)).
     if (coder.configured === false) {
@@ -822,7 +881,7 @@ export async function runGate({
       let itemHaltedByCap = false;
 
       for (let attempt = 1; attempt <= 2; attempt++) {
-        if (!checkCapsBeforeApiCall(coder.estimated_call_usd || 0)) {
+        if (!checkCapsBeforeApiCall(coder.estimated_call_usd)) {
           itemHaltedByCap = true;
           break;
         }
@@ -849,7 +908,7 @@ export async function runGate({
           };
         }
 
-        recordApiCallCost(res?.cost_usd || 0);
+        recordApiCallCost(res?.cost_usd, coder.estimated_call_usd);
         const cls = classifyTransportResponse(res);
 
         const attemptLog = {
@@ -952,7 +1011,7 @@ export async function runGate({
         };
         if (!passed) {
           // Sentinel miss or PARSE_FAIL after 1 retry -> DISQUALIFY family for whole run, discard all votes.
-          disqualifiedFamilies.add(coder.family);
+          disqualifiedFamilies.add(canonFamily(coder.family)); disqualifiedLabels.add(coder.family);
           log.status = "DISQUALIFIED_SENTINEL";
           log.discarded_votes = pendingArmVotes.length;
           coderLogs.push(log);
@@ -1027,7 +1086,7 @@ export async function runGate({
       discarded_votes: 0,
     };
 
-    usedFamilies.add(coder.family);
+    usedFamilies.add(canonFamily(coder.family));
 
     if (!humanAdapter || typeof humanAdapter.sendBatch !== "function") {
       log.status = "LACKS_ACCESS_NO_ADAPTER";
@@ -1158,7 +1217,7 @@ export async function runGate({
           Q2: parsed.Q2,
         };
         if (!passed) {
-          disqualifiedFamilies.add(coder.family);
+          disqualifiedFamilies.add(canonFamily(coder.family)); disqualifiedLabels.add(coder.family);
           log.status = "DISQUALIFIED_SENTINEL";
           log.discarded_votes = pendingArmVotes.length;
           coderLogs.push(log);
@@ -1205,7 +1264,7 @@ export async function runGate({
     if (haltedReason) break;
     const neededArms = armsNeedingReplacementVotes();
     if (neededArms.length === 0) break;
-    if (excludedSet.has(fb.family) || disqualifiedFamilies.has(fb.family) || usedFamilies.has(fb.family)) {
+    if (excludedSet.has(canonFamily(fb.family)) || disqualifiedFamilies.has(canonFamily(fb.family)) || usedFamilies.has(canonFamily(fb.family))) {
       continue;
     }
     if (fb.kind === "human") {
@@ -1244,10 +1303,11 @@ export async function runGate({
     pair_ids: activePairIds,
     preamble_sha256: fixtureCheck.preamble_sha256,
     arm_hashes: fixtureCheck.arm_hashes,
-    excluded_families: [...excludedSet],
+    excluded_families: [...new Set([...(excludedFamilies || manifest.excluded_author_families || DEFAULT_EXCLUDED_FAMILIES), ...(runNumber === 2 ? [reviserFamily] : [])])],
     reviser_family: reviserFamily,
     struck_fallbacks: struckFallbacks,
-    disqualified_families: [...disqualifiedFamilies],
+    disqualified_families: [...disqualifiedLabels],
+    cost_unreported_calls: costUnreportedCalls,
     planned_nominal_calls: nominalCalls,
     hard_api_call_cap: protocolCallCap,
     effective_api_call_cap: effectiveCallCap,

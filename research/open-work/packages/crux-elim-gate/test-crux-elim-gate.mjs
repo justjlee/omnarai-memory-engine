@@ -25,10 +25,14 @@ import {
 import {
   DEFAULT_PRIMARY_ROSTER,
   DEFAULT_FALLBACK_ROSTER,
+  DEFAULT_MODEL_FAMILIES,
   createFakeTransport,
   formatCleanReply,
   defaultSentinelReply,
 } from "./fake-transport.mjs";
+
+// Offline table for the tests: the fake rosters plus the extra coders some tests build.
+const TEST_MODEL_FAMILIES = { ...DEFAULT_MODEL_FAMILIES, "command-r-pinned-offline": "Cohere", "llama-4-backup": "Meta", "gpt-6.1-sol": "OpenAI" };
 
 function cloneFixtures() {
   return structuredClone(loadDefaultFixtures());
@@ -82,7 +86,7 @@ test("pre-call verification aborts with 0 transport calls on preamble or arm tam
     m.preamble += " ";
     const transport = createFakeTransport();
     await assert.rejects(
-      () => runGate({ manifest: m, usdCap: 1, primaryCoders, fallbackCoders, transport }),
+      () => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest: m, usdCap: 1, primaryCoders, fallbackCoders, transport }),
       (err) => err.code === "FIXTURE_VERIFICATION_FAILED"
     );
     assert.equal(transport.calls.length, 0);
@@ -95,7 +99,7 @@ test("pre-call verification aborts with 0 transport calls on preamble or arm tam
     const transport = createFakeTransport();
     await assert.rejects(
       () =>
-        runGate({
+        runGate({ modelFamilies: TEST_MODEL_FAMILIES,
           manifest: m,
           pairIds: ["c0"],
           usdCap: 1,
@@ -114,7 +118,7 @@ test("pre-call verification aborts with 0 transport calls on preamble or arm tam
     m.arms[0].arm_sha256 = "0".repeat(64);
     const transport = createFakeTransport();
     await assert.rejects(
-      () => runGate({ manifest: m, usdCap: 1, primaryCoders, fallbackCoders, transport }),
+      () => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest: m, usdCap: 1, primaryCoders, fallbackCoders, transport }),
       (err) => err.code === "FIXTURE_VERIFICATION_FAILED"
     );
     assert.equal(transport.calls.length, 0);
@@ -127,7 +131,7 @@ test("pre-call verification aborts with 0 transport calls on preamble or arm tam
     m.arms[0].arm_sha256 = computeArmSha256(m.preamble, m.arms[0].suffix);
     const transport = createFakeTransport();
     await assert.rejects(
-      () => runGate({ manifest: m, usdCap: 1, primaryCoders, fallbackCoders, transport }),
+      () => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest: m, usdCap: 1, primaryCoders, fallbackCoders, transport }),
       (err) => err.code === "FIXTURE_VERIFICATION_FAILED"
     );
     assert.equal(transport.calls.length, 0);
@@ -141,7 +145,7 @@ test("deterministic per-coder item ordering and verbatim Section 3 prompts (suff
   const { primaryCoders, fallbackCoders } = cloneRosters();
   const transport = createFakeTransport();
 
-  const receipt = await runGate({
+  const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
     manifest,
     usdCap: 5,
     primaryCoders,
@@ -317,7 +321,7 @@ test("transient 429/5xx/timeout waits 60 s before single retry; format failure r
     },
   });
 
-  const receipt = await runGate({
+  const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
     manifest,
     pairIds: ["c0"],
     usdCap: 5,
@@ -367,7 +371,7 @@ test("sentinel miss/PARSE_FAIL disqualifies coder's family for whole run, discar
     },
   });
 
-  const receipt = await runGate({
+  const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
     manifest,
     pairIds: ["c0"],
     usdCap: 5,
@@ -416,7 +420,7 @@ test("single-pass fallback batching: arm PARSE_FAIL voids that arm only, Pass 1 
     },
   });
 
-  const receipt = await runGate({
+  const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
     manifest,
     pairIds: ["c0", "c1"],
     usdCap: 5,
@@ -456,7 +460,7 @@ test("N3: send_temperature_zero pinned boolean omits temperature when false and 
     delete badPrimaries[1].send_temperature_zero;
     const transport = createFakeTransport();
     await assert.rejects(
-      () => runGate({ manifest, pairIds: ["c0"], usdCap: 1, primaryCoders: badPrimaries, fallbackCoders, transport }),
+      () => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders: badPrimaries, fallbackCoders, transport }),
       /send_temperature_zero/
     );
     assert.equal(transport.calls.length, 0);
@@ -468,7 +472,7 @@ test("N3: send_temperature_zero pinned boolean omits temperature when false and 
     primaryCoders[1].send_temperature_zero = false;
     primaryCoders[2].send_temperature_zero = false;
     const transport = createFakeTransport();
-    const receipt = await runGate({
+    const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds: ["c0"],
       usdCap: 5,
@@ -505,7 +509,7 @@ test("N3: HTTP 400/422 naming a request parameter/setting on ITEM-01 is lacks-ac
     },
   });
 
-  const receipt = await runGate({
+  const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
     manifest,
     pairIds: ["c0"],
     usdCap: 5,
@@ -542,6 +546,7 @@ test("N3: HTTP 400/422 on ITEM-02+ keeps already-parsed votes ONLY if all 3 sent
     const ord = buildCoderItemOrder(cid, rawItems);
     if (ord[ord.length - 1].kind === "arm" && ord.slice(0, -1).filter((x) => x.kind === "arm").length >= 1) {
       keptCoderId = cid;
+      TEST_MODEL_FAMILIES[cid] = "Meta";
       break;
     }
   }
@@ -554,6 +559,7 @@ test("N3: HTTP 400/422 on ITEM-02+ keeps already-parsed votes ONLY if all 3 sent
     const ord = buildCoderItemOrder(cid, rawItems);
     if (ord[0].kind === "arm" && ord.slice(2).some((x) => x.kind === "sentinel")) {
       discardCoderId = cid;
+      TEST_MODEL_FAMILIES[cid] = "Meta";
       break;
     }
   }
@@ -571,7 +577,7 @@ test("N3: HTTP 400/422 on ITEM-02+ keeps already-parsed votes ONLY if all 3 sent
         return undefined;
       },
     });
-    const receipt = await runGate({
+    const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds,
       usdCap: 5,
@@ -602,7 +608,7 @@ test("N3: HTTP 400/422 on ITEM-02+ keeps already-parsed votes ONLY if all 3 sent
         return undefined;
       },
     });
-    const receipt = await runGate({
+    const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds,
       usdCap: 5,
@@ -658,7 +664,7 @@ test("N5: human-blind-1 UTC initial (default 72 h) and retry (default 24 h) dead
         return { returned_at: "2026-12-11T00:00:01.000Z", responses };
       },
     };
-    const receipt = await runGate({
+    const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds: ["c0"],
       usdCap: 5,
@@ -701,7 +707,7 @@ test("N5: human-blind-1 UTC initial (default 72 h) and retry (default 24 h) dead
         return { text: formatCleanReply(), returned_at: "2026-12-11T00:00:00.000Z" }; // exactly at 24 h deadline
       },
     };
-    const receipt = await runGate({
+    const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds: ["c0"],
       usdCap: 5,
@@ -743,7 +749,7 @@ test("N5: human-blind-1 UTC initial (default 72 h) and retry (default 24 h) dead
         return { text: formatCleanReply(), returned_at: "2026-12-09T12:00:01.000Z" }; // 1 s late -> PARSE_FAIL
       },
     };
-    const receipt = await runGate({
+    const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds: ["c0"],
       usdCap: 5,
@@ -823,7 +829,7 @@ test("Section 6 end states & Claude chat N1 case: FAIL supersedes exhaustion/cap
     },
   });
 
-  const receipt = await runGate({
+  const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
     manifest,
     pairIds: ["c0", "c1"],
     runNumber: 1,
@@ -878,6 +884,7 @@ test("N6 & Section 7: P=1..4 call cap formula (60/84/108/132) and runtime cap en
       family: "Cohere",
       model_id: "command-r-pinned-offline",
       send_temperature_zero: true,
+      estimated_call_usd: 0.001,
       reasoning: "lowest",
       configured: true,
     });
@@ -901,7 +908,7 @@ test("N6 & Section 7: P=1..4 call cap formula (60/84/108/132) and runtime cap en
       },
     });
 
-    const receipt = await runGate({
+    const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds,
       usdCap: 100,
@@ -927,7 +934,7 @@ test("Section 7: required positive USD cap rejects invalid caps (0 calls) and ha
   for (const badCap of [undefined, null, 0, -1, NaN, Infinity, "1.0"]) {
     const transport = createFakeTransport();
     await assert.rejects(
-      () => runGate({ manifest, pairIds: ["c0"], usdCap: badCap, primaryCoders, fallbackCoders, transport }),
+      () => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: badCap, primaryCoders, fallbackCoders, transport }),
       (err) => err.code === "INVALID_USD_CAP"
     );
     assert.equal(transport.calls.length, 0);
@@ -951,7 +958,7 @@ test("Section 7: required positive USD cap rejects invalid caps (0 calls) and ha
         return undefined;
       },
     });
-    const receipt = await runGate({
+    const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds: ["c0"],
       runNumber: 1,
@@ -969,7 +976,7 @@ test("Section 7: required positive USD cap rejects invalid caps (0 calls) and ha
   // Runtime USD cap with 0 YES: halts before 3rd coder completes -> GATE_UNAVAILABLE.
   {
     const transport = createFakeTransport({ defaultCostUsd: 0.1 });
-    const receipt = await runGate({
+    const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds: ["c0"],
       runNumber: 1,
@@ -994,7 +1001,7 @@ test("Run 2 reviser exclusion: rejects Run 1 coder as reviser, strikes reviser f
   {
     const transport = createFakeTransport();
     await assert.rejects(
-      () => runGate({ manifest, pairIds: ["c0"], runNumber: 2, usdCap: 5, primaryCoders, fallbackCoders, transport }),
+      () => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], runNumber: 2, usdCap: 5, primaryCoders, fallbackCoders, transport }),
       (err) => err.code === "MISSING_REVISER_FAMILY"
     );
     assert.equal(transport.calls.length, 0);
@@ -1005,7 +1012,7 @@ test("Run 2 reviser exclusion: rejects Run 1 coder as reviser, strikes reviser f
     const transport = createFakeTransport();
     await assert.rejects(
       () =>
-        runGate({
+        runGate({ modelFamilies: TEST_MODEL_FAMILIES,
           manifest,
           pairIds: ["c0"],
           runNumber: 2,
@@ -1024,10 +1031,10 @@ test("Run 2 reviser exclusion: rejects Run 1 coder as reviser, strikes reviser f
   // Rejects excluded author family (e.g. OpenAI) in primaryCoders (0 calls).
   {
     const badPrimaries = primaryCoders.map((c) => ({ ...c }));
-    badPrimaries[2] = { family: "OpenAI", model_id: "gpt-6.1-sol", send_temperature_zero: true };
+    badPrimaries[2] = { family: "OpenAI", model_id: "gpt-6.1-sol", send_temperature_zero: true, estimated_call_usd: 0.001 };
     const transport = createFakeTransport();
     await assert.rejects(
-      () => runGate({ manifest, pairIds: ["c0"], runNumber: 1, usdCap: 5, primaryCoders: badPrimaries, fallbackCoders, transport }),
+      () => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], runNumber: 1, usdCap: 5, primaryCoders: badPrimaries, fallbackCoders, transport }),
       (err) => err.code === "EXCLUDED_PRIMARY_FAMILY"
     );
     assert.equal(transport.calls.length, 0);
@@ -1051,7 +1058,7 @@ test("Run 2 reviser exclusion: rejects Run 1 coder as reviser, strikes reviser f
         return undefined;
       },
     });
-    const receipt = await runGate({
+    const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds: ["c0"],
       runNumber: 2,
@@ -1094,6 +1101,7 @@ test("Section 7 & 8(3c): batch cap halt preserves completed 3/3 NO/NO pairs as G
     const last = ord[ord.length - 1];
     if (last.kind === "arm" && last.pair_id === "c1") {
       splitCoderId = cid;
+      TEST_MODEL_FAMILIES[cid] = "Meta";
       break;
     }
   }
@@ -1105,7 +1113,7 @@ test("Section 7 & 8(3c): batch cap halt preserves completed 3/3 NO/NO pairs as G
   primaryCoders[2].model_id = splitCoderId;
   const transport = createFakeTransport({ defaultCostUsd: 0.1 });
 
-  const receipt = await runGate({
+  const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
     manifest,
     pairIds,
     runNumber: 1,
@@ -1129,7 +1137,7 @@ test("Section 7 & 8(3c): batch cap halt preserves completed 3/3 NO/NO pairs as G
     const p2 = DEFAULT_PRIMARY_ROSTER.map((c) => ({ ...c }));
     p2[2].configured = false;
     const t2 = createFakeTransport();
-    const rNull = await runGate({
+    const rNull = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds: ["c0"],
       usdCap: 5,
@@ -1140,7 +1148,7 @@ test("Section 7 & 8(3c): batch cap halt preserves completed 3/3 NO/NO pairs as G
     assert.equal(rNull.pairs.c0.state, "GATE_UNAVAILABLE");
     assert.deepEqual(rNull.disqualified_families, []);
 
-    const rDeclined = await runGate({
+    const rDeclined = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
       manifest,
       pairIds: ["c0"],
       usdCap: 5,
@@ -1155,3 +1163,96 @@ test("Section 7 & 8(3c): batch cap halt preserves completed 3/3 NO/NO pairs as G
   }
 });
 
+
+// ── Duet's conditions C1-C3 on PR #174 (OMN-FP-1796753240791-8568c373): fail closed on caps and family labels ──
+
+test("C1: callCapOverride must be a positive integer; NaN, strings, 0, -1, 1.5 are refused with 0 calls", async () => {
+  const manifest = loadDefaultFixtures();
+  for (const bad of [NaN, "abc", 0, -1, 1.5, Infinity]) {
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    const transport = createFakeTransport();
+    await assert.rejects(
+      () => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport, callCapOverride: bad }),
+      (e) => e.code === "INVALID_CALL_CAP",
+      `callCapOverride ${String(bad)}`
+    );
+    assert.equal(transport.calls.length, 0);
+  }
+  const { primaryCoders, fallbackCoders } = cloneRosters();
+  const r = await runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport: createFakeTransport(), callCapOverride: 30 });
+  assert.equal(r.api_calls_used <= 30, true);
+});
+
+test("C2: an estimate is required; unreported cost is charged the estimate; an invalid cost halts COST_INVALID", async () => {
+  const manifest = loadDefaultFixtures();
+  { // no estimate: refused before any call
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    delete primaryCoders[0].estimated_call_usd;
+    const transport = createFakeTransport();
+    await assert.rejects(() => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport }), (e) => e.code === "MISSING_COST_ESTIMATE");
+    assert.equal(transport.calls.length, 0);
+  }
+  { // Duet's F2: cost missing, usdCap 0.01, estimate 0.005 -> charged, halts at the cap instead of running free
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    for (const c of [...primaryCoders, ...fallbackCoders]) c.estimated_call_usd = 0.005;
+    const transport = createFakeTransport({ handler: () => ({ http_status: 200, stop_reason: "end_turn", text: formatCleanReply() }) });
+    const r = await runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 0.01, primaryCoders, fallbackCoders, transport });
+    assert.equal(transport.calls.length, 2);
+    assert.equal(r.usd_spent, 0.01);
+    assert.equal(r.cost_unreported_calls, 2);
+    assert.notEqual(r.pairs.c0.state, "GATE_PASS");
+  }
+  for (const bad of [NaN, -1, "5"]) { // Duet's F2: a cost that is present but not a finite number >= 0
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    const transport = createFakeTransport({ handler: () => ({ http_status: 200, stop_reason: "end_turn", cost_usd: bad, text: formatCleanReply() }) });
+    const r = await runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport });
+    assert.equal(transport.calls.length, 1, `cost ${JSON.stringify(bad)}`);
+    assert.equal(r.halted_reason, "COST_INVALID");
+    assert.notEqual(r.pairs.c0.state, "GATE_PASS");
+  }
+  { // Duet's F3: usdCap 1.00, each call costs 0.70 with a 0.70 estimate -> one call, never 1.40
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    for (const c of [...primaryCoders, ...fallbackCoders]) c.estimated_call_usd = 0.7;
+    const transport = createFakeTransport({ defaultCostUsd: 0.7 });
+    const r = await runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport });
+    assert.equal(transport.calls.length, 1);
+    assert.equal(r.usd_spent <= 1, true);
+  }
+});
+
+test("C3: family labels compare trimmed and case-folded; model_id must match the pinned table", async () => {
+  const manifest = loadDefaultFixtures();
+  for (const spelled of ["google", "Google ", " GOOGLE"]) { // Duet's F4: an excluded family under another spelling
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    primaryCoders[2] = { family: spelled, model_id: "gemini-x", send_temperature_zero: true, estimated_call_usd: 0.001 };
+    const transport = createFakeTransport();
+    await assert.rejects(
+      () => runGate({ modelFamilies: { ...TEST_MODEL_FAMILIES, "gemini-x": "Google" }, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport }),
+      (e) => e.code === "EXCLUDED_PRIMARY_FAMILY",
+      JSON.stringify(spelled)
+    );
+    assert.equal(transport.calls.length, 0);
+  }
+  { // Duet's F4: "Meta" typed for a Gemini model
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    primaryCoders[2] = { family: "Meta", model_id: "gemini-3-pro", send_temperature_zero: true, estimated_call_usd: 0.001 };
+    const transport = createFakeTransport();
+    await assert.rejects(
+      () => runGate({ modelFamilies: { ...TEST_MODEL_FAMILIES, "gemini-3-pro": "Google" }, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport }),
+      (e) => e.code === "MODEL_FAMILY_MISMATCH"
+    );
+    assert.equal(transport.calls.length, 0);
+  }
+  { // a model_id that is not in the table, and no table at all
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    primaryCoders[2] = { ...primaryCoders[2], model_id: "unlisted-model" };
+    await assert.rejects(() => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport: createFakeTransport() }), (e) => e.code === "UNKNOWN_MODEL_ID");
+    const r2 = cloneRosters();
+    await assert.rejects(() => runGate({ modelFamilies: undefined, manifest, pairIds: ["c0"], usdCap: 1, ...r2, transport: createFakeTransport() }), (e) => e.code === "MISSING_MODEL_FAMILY_TABLE");
+  }
+  { // duplicate primary family under two spellings
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    primaryCoders[2] = { family: "anthropic ", model_id: "claude-x", send_temperature_zero: true, estimated_call_usd: 0.001 };
+    await assert.rejects(() => runGate({ modelFamilies: { ...TEST_MODEL_FAMILIES, "claude-x": "Anthropic" }, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport: createFakeTransport() }), /Duplicate family/);
+  }
+});
