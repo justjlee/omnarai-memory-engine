@@ -17,7 +17,7 @@ import * as mem from "./lib/mem-blob.mjs";
 import { call } from "./lib/invoke.mjs";
 import { GROWN } from "./lib/fixtures.mjs";
 import { registerProblem, moderateWorkRecord } from "../api/_work-store.js";
-import { bakeOpenWork, reviewsLine } from "../api/_open-work-bake.js";
+import { bakeOpenWork, reviewsLine, bakeOpenWorkStatic, unbakeStatic, STATIC_MARK } from "../api/_open-work-bake.js";
 import { claimDigest } from "../api/_work.js";
 import { openWorkReadableProblems } from "./lib/open-work-readable.mjs";
 import middleware, { BYPASS } from "../middleware.js";
@@ -184,4 +184,32 @@ test("[R6] the digest names every test receipt and what each review credits (202
   const one = claimDigest({ ...c, tests: [test1], reviews: [] , state: "tested" }, null).join("\n");
   assert.doesNotMatch(one, /All \d+ tests/, "a single test needs no list");
   assert.match(one, /Reviews: none yet/);
+});
+
+test("[R9] the deploy-time copy: every problem, dated; the live bake still replaces it; removing it restores the page exactly", async () => {
+  const { a, b, hidden, index } = await seed();
+  const asOf = "2026-12-08T18:30:00.000Z";
+  const stat = bakeOpenWorkStatic(PAGE, index, asOf);
+  assert.ok(stat, "baked");
+  // A reader without scripts, served the page as deployed (the cold-start fallback), sees every problem.
+  assert.deepEqual(openWorkReadableProblems(stat, index), []);
+  assert.match(stat, /2 public problems as of 2026-12-08 18:30 UTC, when this page was deployed/);
+  assert.ok(!stat.includes(hidden.id) && !stat.includes("PENDING-SENTINEL"), "no pending problem");
+  assert.equal(stat.split(STATIC_MARK.start).length, 2, "one marked region");
+  assert.ok(stat.includes(STATIC_MARK.cstart), "counts marked");
+  // Removing the copy gives back the page as written, byte for byte.
+  assert.equal(unbakeStatic(stat), PAGE);
+  // The live bake on top of the copy: the live list, once, with no deploy-time sentence left.
+  const later = { ...index, problems: index.problems.slice(0, 1), counts: { ...index.counts, open: 1 } };
+  const live = bakeOpenWork(stat, later);
+  assert.ok(live);
+  assert.ok(live.includes(a.id) && !live.includes(b.id), "the live index wins");
+  assert.doesNotMatch(live, /when this page was deployed/);
+  assert.equal(live.split('<div id="problems"').length, 2, "one list");
+  assert.match(live, /1 public problem, read from/);
+  assert.equal(live, bakeOpenWork(PAGE, later), "same as baking the original page");
+  // Baking a second deploy-time copy over the first replaces it (idempotent shape).
+  const again = bakeOpenWorkStatic(stat, later, "2026-12-09T00:00:00.000Z");
+  assert.equal(again.split(STATIC_MARK.start).length, 2);
+  assert.ok(!again.includes(b.id));
 });
