@@ -940,7 +940,9 @@ test("Section 7: required positive USD cap rejects invalid caps (0 calls) and ha
     assert.equal(transport.calls.length, 0);
   }
 
-  // Runtime USD cap: $0.10 per call, usdCap = $1.20 -> 12 calls max.
+  // Runtime USD cap: $0.10 per call, usdCap = $1.20 -> 12 calls max. Each coder's pinned worst case is the $0.10 it is
+  // billed (a bill above the estimate halts COST_ESTIMATE_EXCEEDED; Dot's C2 residual, round 13).
+  for (const c of [...primaryCoders, ...fallbackCoders]) c.estimated_call_usd = 0.1;
   // With pairIds=["c0"] (5 items per coder), Coder 1 finishes (5 calls, $0.50), Coder 2 finishes (10 calls, $1.00) with Q1=YES on c0B,
   // Coder 3 gets halted after 2 calls ($1.20) -> c0 still classifies strictly as GATE_FAIL_1 (FAIL supersedes USD cap!).
   {
@@ -1111,6 +1113,7 @@ test("Section 7 & 8(3c): batch cap halt preserves completed 3/3 NO/NO pairs as G
   // then USD cap = $2.00 ($0.10/call) halts right before Coder 3's 7th item (the remaining c1 arm).
   const { primaryCoders } = cloneRosters();
   primaryCoders[2].model_id = splitCoderId;
+  for (const c of primaryCoders) c.estimated_call_usd = 0.1; // the pinned worst case equals the $0.10 billed
   const transport = createFakeTransport({ defaultCostUsd: 0.1 });
 
   const receipt = await runGate({ modelFamilies: TEST_MODEL_FAMILIES,
@@ -1254,5 +1257,61 @@ test("C3: family labels compare trimmed and case-folded; model_id must match the
     const { primaryCoders, fallbackCoders } = cloneRosters();
     primaryCoders[2] = { family: "anthropic ", model_id: "claude-x", send_temperature_zero: true, estimated_call_usd: 0.001 };
     await assert.rejects(() => runGate({ modelFamilies: { ...TEST_MODEL_FAMILIES, "claude-x": "Anthropic" }, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport: createFakeTransport() }), /Duplicate family/);
+  }
+});
+
+
+// ── Dot's C2 residual (round 13 item 5A, OMN-FP-1796757682433-5cf93860): a bill above the pinned estimate, and spend
+// that rounds to zero ──
+test("C2 residual: a bill above the pinned estimate halts before the next call; tiny charges never round to zero; null cost is invalid", async () => {
+  const manifest = loadDefaultFixtures();
+  const clean = (q) => ({ http_status: 200, stop_reason: "end_turn", text: q._meta.kind === "sentinel" ? defaultSentinelReply(q._meta.sentinel_id) : formatCleanReply() });
+  { // Dot case 1: estimate 0.1, every response billed 0.7, usdCap 1 -> one call, charged 0.7, COST_ESTIMATE_EXCEEDED
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    for (const c of [...primaryCoders, ...fallbackCoders]) c.estimated_call_usd = 0.1;
+    const transport = createFakeTransport({ handler: (q) => ({ ...clean(q), cost_usd: 0.7 }) });
+    const r = await runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport });
+    assert.equal(transport.calls.length, 1);
+    assert.equal(r.usd_spent, 0.7);
+    assert.equal(r.halted_reason, "COST_ESTIMATE_EXCEEDED");
+    assert.notEqual(r.pairs.c0.state, "GATE_PASS");
+    const attempt = r.coders.flatMap((c) => c.attempts || [])[0];
+    assert.equal(attempt.cost_usd, 0.7);
+    assert.equal(attempt.charged_usd, 0.7);
+  }
+  { // Dot case 2: estimate 4e-9, usdCap 1e-8, no cost field -> each call is charged at least one 1e-8 unit; one call
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    for (const c of [...primaryCoders, ...fallbackCoders]) c.estimated_call_usd = 4e-9;
+    const transport = createFakeTransport({ handler: (q) => clean(q) });
+    const r = await runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 1e-8, primaryCoders, fallbackCoders, transport });
+    assert.equal(transport.calls.length, 1);
+    assert.equal(r.usd_spent, 1e-8);
+    assert.equal(r.cost_unreported_calls, 1);
+    assert.equal(r.halted_reason, "USD_CAP_REACHED");
+    assert.notEqual(r.pairs.c0.state, "GATE_PASS");
+    const attempt = r.coders.flatMap((c) => c.attempts || [])[0];
+    assert.equal(attempt.cost_usd, null); // shown as unreported, not as $0
+    assert.equal(attempt.charged_usd, 1e-8);
+  }
+  { // an explicit null cost is present and invalid: COST_INVALID after one call
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    const transport = createFakeTransport({ handler: (q) => ({ ...clean(q), cost_usd: null }) });
+    const r = await runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 1, primaryCoders, fallbackCoders, transport });
+    assert.equal(transport.calls.length, 1);
+    assert.equal(r.halted_reason, "COST_INVALID");
+  }
+  { // a cap below one unit is refused before any call
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    const transport = createFakeTransport();
+    await assert.rejects(() => runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 5e-9, primaryCoders, fallbackCoders, transport }), (e) => e.code === "INVALID_USD_CAP");
+    assert.equal(transport.calls.length, 0);
+  }
+  { // exact cent amounts are not bumped by binary noise: 0.07 billed against a 0.07 estimate is not "exceeded"
+    const { primaryCoders, fallbackCoders } = cloneRosters();
+    for (const c of [...primaryCoders, ...fallbackCoders]) c.estimated_call_usd = 0.07;
+    const transport = createFakeTransport({ handler: (q) => ({ ...clean(q), cost_usd: 0.07 }) });
+    const r = await runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 10, primaryCoders, fallbackCoders, transport });
+    assert.notEqual(r.halted_reason, "COST_ESTIMATE_EXCEEDED");
+    assert.equal(r.usd_spent, Number((transport.calls.length * 0.07).toFixed(8)));
   }
 });

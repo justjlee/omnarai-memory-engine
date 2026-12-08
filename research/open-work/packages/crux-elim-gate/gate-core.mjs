@@ -24,6 +24,24 @@ export const PANEL_FAMILIES = Object.freeze(["Anthropic", "OpenAI", "Google", "x
 // Duet's review of PR #174 (OMN-FP-1796753240791-8568c373), condition C3: a family label is compared trimmed and
 // case-folded, so "google", "Google " and "Google" are one family and an excluded family cannot code under another
 // spelling. Labels are still reported as the caller typed them.
+// Money is counted in whole units of 1e-8 USD (Dot's C2 residual, round 13). Conversions are conservative: a charge or
+// an estimate rounds UP to the next unit, the cap rounds DOWN. toPrecision(15) first removes binary noise such as
+// 0.07 * 1e8 = 7000000.000000001, so an exact cent amount is not bumped a unit. Returns null for anything that is not a
+// finite number >= 0 (> 0 unless allowZero) or that does not fit a safe integer.
+export const USD_UNITS = 1e8;
+function usdToUnits(usd, round, allowZero) {
+  if (typeof usd !== "number" || !Number.isFinite(usd) || usd < 0 || (!allowZero && usd === 0)) return null;
+  const units = round(Number((usd * USD_UNITS).toPrecision(15)));
+  return Number.isSafeInteger(units) ? units : null;
+}
+export function usdToUnitsCeil(usd, { allowZero = false } = {}) {
+  const u = usdToUnits(usd, Math.ceil, allowZero);
+  return u === null ? null : allowZero ? u : Math.max(u, 1);
+}
+export function usdToUnitsFloor(usd) {
+  return usdToUnits(usd, Math.floor, false);
+}
+
 export function canonFamily(label) {
   return typeof label === "string" ? label.trim().toLowerCase() : "";
 }
@@ -544,7 +562,7 @@ function validateModelCoder(coder, label, modelFamilies = null) {
   // C2: every model coder carries its worst-case cost per call (at the 4,096-token output cap), checked before each
   // call, so the registered USD ceiling cannot be overshot by a call whose cost arrives only afterwards.
   const est = coder.estimated_call_usd;
-  if (typeof est !== "number" || !Number.isFinite(est) || est <= 0) {
+  if (typeof est !== "number" || !Number.isFinite(est) || est <= 0 || usdToUnitsCeil(est) === null) {
     const err = new Error(
       `${label} coder (${coder.model_id}) must pin a finite positive estimated_call_usd (worst case per call; got ${JSON.stringify(est)})`
     );
@@ -624,6 +642,11 @@ export async function runGate({
   }
   if (typeof usdCap !== "number" || !Number.isFinite(usdCap) || usdCap <= 0) {
     const err = new Error(`usdCap must be a finite positive number (got ${usdCap})`);
+    err.code = "INVALID_USD_CAP";
+    throw err;
+  }
+  if (!(usdToUnitsFloor(usdCap) >= 1)) {
+    const err = new Error(`usdCap must be at least 1e-8 USD and fit a safe integer count of 1e-8 units (got ${usdCap})`);
     err.code = "INVALID_USD_CAP";
     throw err;
   }
@@ -732,8 +755,13 @@ export async function runGate({
 
   // ── Runtime State ────────────────────────────────────────────────────────────────────────────────
   let apiCallsUsed = 0;
+  // Dot's C2 residual (round 13 5A, OMN-FP-1796757682433-5cf93860): money is counted in whole units of 1e-8 USD.
+  // Every charge and estimate rounds UP to a unit, the cap rounds DOWN, so accumulated spend can never round to less
+  // than what was charged. usdSpent (dollars) is derived from the units for the receipt.
+  let unitsSpent = 0;
   let usdSpent = 0;
   let haltedReason = null;
+  const capUnits = usdToUnitsFloor(usdCap);
 
   const validVotesByArm = new Map(activeArms.map((a) => [a.arm_id, []]));
   const usedFamilies = new Set();
@@ -766,7 +794,7 @@ export async function runGate({
       haltedReason = "CALL_CAP_REACHED";
       return false;
     }
-    if (usdSpent >= usdCap || (estimatedCallUsd > 0 && usdSpent + estimatedCallUsd > usdCap)) {
+    if (unitsSpent >= capUnits || unitsSpent + usdToUnitsCeil(estimatedCallUsd) > capUnits) {
       haltedReason = "USD_CAP_REACHED";
       return false;
     }
@@ -774,23 +802,43 @@ export async function runGate({
   }
 
   // C2 (Duet, OMN-FP-1796753240791-8568c373): spend the runner cannot see is never counted as zero.
-  // - No cost field at all (many error responses carry none): the call is charged the coder's worst-case estimate.
-  // - A cost field that is not a finite number >= 0 (NaN, negative, a string): the run halts with COST_INVALID,
-  //   after charging the estimate, because its accounting can no longer be trusted.
+  // - No cost field at all (the key is absent; many error responses carry none): the call is charged the coder's
+  //   worst-case estimate and counted in cost_unreported_calls.
+  // - A cost field that is present but not a finite number >= 0 (null, NaN, negative, a string): the run halts with
+  //   COST_INVALID, after charging the estimate, because its accounting can no longer be trusted. (Dot, round 13: an
+  //   explicit null is present and invalid.)
+  // - A reported cost ABOVE the coder's pinned worst-case estimate (Dot's C2 residual): the actual cost is charged and
+  //   the run halts with COST_ESTIMATE_EXCEEDED before any further call, because the bound every pre-call check relies
+  //   on has been shown wrong.
+  // Returns { reported, charged_usd } for the attempt log.
   let costUnreportedCalls = 0;
-  function recordApiCallCost(costUsd, estimatedCallUsd) {
-    let charge = costUsd;
-    if (costUsd === undefined || costUsd === null) {
-      charge = estimatedCallUsd;
+  function recordApiCallCost(res, estimatedCallUsd) {
+    const hasField = res !== null && typeof res === "object" && Object.hasOwn(res, "cost_usd");
+    const costUsd = hasField ? res.cost_usd : undefined;
+    const estUnits = usdToUnitsCeil(estimatedCallUsd);
+    let chargeUnits;
+    if (!hasField || costUsd === undefined) {
+      chargeUnits = estUnits;
       costUnreportedCalls += 1;
     } else if (!(typeof costUsd === "number" && Number.isFinite(costUsd) && costUsd >= 0)) {
-      charge = estimatedCallUsd;
+      chargeUnits = estUnits;
       if (!haltedReason) haltedReason = "COST_INVALID";
+    } else {
+      const actualUnits = usdToUnitsCeil(costUsd, { allowZero: true });
+      if (actualUnits === null) {
+        chargeUnits = estUnits;
+        if (!haltedReason) haltedReason = "COST_INVALID";
+      } else {
+        chargeUnits = actualUnits;
+        if (actualUnits > estUnits && !haltedReason) haltedReason = "COST_ESTIMATE_EXCEEDED";
+      }
     }
-    if (charge > 0) usdSpent = Number((usdSpent + charge).toFixed(8));
-    if (usdSpent >= usdCap && !haltedReason) {
+    unitsSpent += chargeUnits;
+    usdSpent = unitsSpent / USD_UNITS;
+    if (unitsSpent >= capUnits && !haltedReason) {
       haltedReason = "USD_CAP_REACHED";
     }
+    return { reported: hasField ? costUsd ?? null : null, charged_usd: chargeUnits / USD_UNITS };
   }
 
   function buildBatchItems(armsToAudit) {
@@ -908,7 +956,7 @@ export async function runGate({
           };
         }
 
-        recordApiCallCost(res?.cost_usd, coder.estimated_call_usd);
+        const costRec = recordApiCallCost(res, coder.estimated_call_usd);
         const cls = classifyTransportResponse(res);
 
         const attemptLog = {
@@ -920,7 +968,8 @@ export async function runGate({
           input_tokens: res?.input_tokens ?? null,
           output_tokens: res?.output_tokens ?? null,
           reasoning_tokens: res?.reasoning_tokens ?? null,
-          cost_usd: res?.cost_usd ?? 0,
+          cost_usd: costRec.reported, // as the provider reported it (null if absent or not a number)
+          charged_usd: costRec.charged_usd, // what the runner counted against the cap
           classification: cls.kind,
           error_code: cls.error_code,
         };
