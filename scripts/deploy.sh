@@ -229,6 +229,9 @@ if [[ "${1:-}" == "--promote" ]]; then
     exit 1
   fi
   echo
+  # Warm the Open Work index first (2026-12-08): /open-work is filled in from it within a time budget, and on a cold
+  # start the page is served without its list. A new build is always cold, so the first readers (and this gate) saw it.
+  for _ in 1 2 3; do curl -s -o /dev/null -m 20 -H "x-omnarai-self: 1" -H "accept: application/json" "https://$DOMAIN/api/open-work" || true; done
   echo ">> Dual-native gate (engine surfaces — scripts/dual-native-check.mjs)"
   # HARD gate: the Dual-Native Charter is law, not aspiration. A promote that makes
   # a machine visitor second-class (music not in the contract, arrival loop or MCP
