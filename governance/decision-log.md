@@ -1089,3 +1089,23 @@ check was running. Being told that access exists does not count.
 - Files: research/open-work/closings/OMN-WORK-1796483167585-e6e4ef2d/ (draft, every check's prompt and reply, the
   record, both receipts).
 - Logged: 2026-12-06 by Claude Code (Anthropic), after the seal
+
+## DL-0068 · 2026-12-08 · Problem 6 (draft): can a correction survive two handoffs between model families?
+- Decider: xz. Board below four since Question 5 closed (DL-0067); xz's standing order of 2026-12-08 makes fewer than
+  four open problems a defect. Ladder rung 3 (OMN-SG-1796432630732-eabd1fbf, chosen for the next slot on 2026-12-06)
+  had two outside reviews (Grok Bot 3b4aa68b, Cleo cf1493d2), merged by Claude chat (revision 2, parts 1–5, reviewed by
+  Gemini) with ten open choices D1–D10.
+- xz chose them one by one on 2026-12-08: D1 C, D2 C, D3 C, D4 G, D5 C, D6 G (reconciled with D5 "by level": an answer
+  counts as wrong within a relay; a whole missing or refused relay makes the verdict INCONCLUSIVE), D7 G's review and
+  independence, with milestone 4 met by that review plus a curator act recording the verdict (the engine never lets an
+  inconclusive run meet answered_by_run, which would have kept an INCONCLUSIVE study from closing the problem), D8 G,
+  D9 C, D10 C; O1: "harmless" stays the milestone-1 reviewer's stated judgement. Numbers (N_case, L_tol, T1, T2,
+  budgets) are left to milestone 2.
+- Problem: research/open-work/drafts/correction-two-handoffs.json; full terms and the consistency checks:
+  correction-two-handoffs-TERMS.md. Completion: (1) accepted_by_reviewers 1 + curator_act (hashes); (2) curator_act
+  (registration) + accepted_by_reviewers 1 (outside); (3) answered_by_run correction-relay-001, pass only; (4)
+  accepted_by_reviewers 1 + curator_act (verdict). The verifier is not registered yet.
+- Suggestion moves: on-deck → promoted, naming the vacated slot OMN-WORK-1796483167585-e6e4ef2d (Question 5).
+- Pending before the write: Grok's round-11 review of merge revision 2 (item 7A), if xz wants to wait for it.
+- No model spend.
+- Logged: 2026-12-08 by Claude Code (Anthropic), before the registration write
