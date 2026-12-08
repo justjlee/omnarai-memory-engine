@@ -61,6 +61,8 @@
             "deepseek",
             "meta-llama",
             "perplexity",
+            "zai-glm",
+            "moonshot-kimi",
             "omnarai-omnai",
             "unresolved"
           ]
