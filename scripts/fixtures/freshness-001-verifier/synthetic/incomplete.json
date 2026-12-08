@@ -1,0 +1,222 @@
+{
+  "fixture_provenance": "TEST-ONLY synthetic controls, never science. Curator-prompted; initiated by xz; Manus (OpenAI ChatGPT; exact model identifier unavailable).",
+  "generated": "2026-12-13T12:00:00.000Z",
+  "cells": [
+    {
+      "cell": "F:old_vs_placebo|flagship",
+      "comparison": "F:old_vs_placebo",
+      "tier": "flagship",
+      "instances": 120,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 120,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Not confirmatory (incomplete run)",
+      "verdict_if_complete": "Supported"
+    },
+    {
+      "cell": "F:old_vs_placebo|small",
+      "comparison": "F:old_vs_placebo",
+      "tier": "small",
+      "instances": 96,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 96,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Not confirmatory (incomplete run)",
+      "verdict_if_complete": "Supported"
+    },
+    {
+      "cell": "F:new_vs_old|flagship",
+      "comparison": "F:new_vs_old",
+      "tier": "flagship",
+      "instances": 120,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 120,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Re-elicited answers better",
+      "verdict_if_failed_second": "Re-elicited answers better",
+      "verdict": "Not confirmatory (incomplete run)",
+      "verdict_if_complete": "Re-elicited answers better"
+    },
+    {
+      "cell": "F:new_vs_old|small",
+      "comparison": "F:new_vs_old",
+      "tier": "small",
+      "instances": 96,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 96,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Re-elicited answers better",
+      "verdict_if_failed_second": "Re-elicited answers better",
+      "verdict": "Not confirmatory (incomplete run)",
+      "verdict_if_complete": "Re-elicited answers better"
+    },
+    {
+      "cell": "G:current_vs_placebo|flagship",
+      "comparison": "G:current_vs_placebo",
+      "tier": "flagship",
+      "instances": 120,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 120,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Not confirmatory (incomplete run)",
+      "verdict_if_complete": "Supported"
+    },
+    {
+      "cell": "G:current_vs_placebo|small",
+      "comparison": "G:current_vs_placebo",
+      "tier": "small",
+      "instances": 96,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 96,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Not confirmatory (incomplete run)",
+      "verdict_if_complete": "Supported"
+    },
+    {
+      "cell": "G:current_vs_stored|flagship",
+      "comparison": "G:current_vs_stored",
+      "tier": "flagship",
+      "instances": 120,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 120,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Not confirmatory (incomplete run)",
+      "verdict_if_complete": "Supported"
+    },
+    {
+      "cell": "G:current_vs_stored|small",
+      "comparison": "G:current_vs_stored",
+      "tier": "small",
+      "instances": 96,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 96,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Not confirmatory (incomplete run)",
+      "verdict_if_complete": "Supported"
+    }
+  ],
+  "complete": false,
+  "completeness": {
+    "complete": false,
+    "halted": true,
+    "missing": []
+  },
+  "spend": {
+    "halted": true,
+    "overruns": []
+  },
+  "statements": null,
+  "tiers": {
+    "flagship": {
+      "F:old_vs_placebo": "Not confirmatory (incomplete run)",
+      "F:new_vs_old": "Not confirmatory (incomplete run)",
+      "G:current_vs_placebo": "Not confirmatory (incomplete run)",
+      "G:current_vs_stored": "Not confirmatory (incomplete run)"
+    },
+    "small": {
+      "F:old_vs_placebo": "Not confirmatory (incomplete run)",
+      "F:new_vs_old": "Not confirmatory (incomplete run)",
+      "G:current_vs_placebo": "Not confirmatory (incomplete run)",
+      "G:current_vs_stored": "Not confirmatory (incomplete run)"
+    }
+  },
+  "instrument_check": {
+    "positive_control": "F:old_vs_placebo|small",
+    "verdict": "Not confirmatory (incomplete run)",
+    "suspect": true,
+    "consequence": "Every estimate is still reported, but no registry claim is changed from this run."
+  },
+  "instances_total": 864
+}

@@ -1,0 +1,217 @@
+{
+  "fixture_provenance": "TEST-ONLY synthetic controls, never science. Curator-prompted; initiated by xz; Manus (OpenAI ChatGPT; exact model identifier unavailable).",
+  "generated": "2026-12-13T12:00:00.000Z",
+  "cells": [
+    {
+      "cell": "F:old_vs_placebo|flagship",
+      "comparison": "F:old_vs_placebo",
+      "tier": "flagship",
+      "instances": 120,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 120,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Supported"
+    },
+    {
+      "cell": "F:old_vs_placebo|small",
+      "comparison": "F:old_vs_placebo",
+      "tier": "small",
+      "instances": 96,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 96,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Supported"
+    },
+    {
+      "cell": "F:new_vs_old|flagship",
+      "comparison": "F:new_vs_old",
+      "tier": "flagship",
+      "instances": 120,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 120,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Re-elicited answers better",
+      "verdict_if_failed_second": "Re-elicited answers better",
+      "verdict": "Re-elicited answers better"
+    },
+    {
+      "cell": "F:new_vs_old|small",
+      "comparison": "F:new_vs_old",
+      "tier": "small",
+      "instances": 96,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 96,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Re-elicited answers better",
+      "verdict_if_failed_second": "Re-elicited answers better",
+      "verdict": "Re-elicited answers better"
+    },
+    {
+      "cell": "G:current_vs_placebo|flagship",
+      "comparison": "G:current_vs_placebo",
+      "tier": "flagship",
+      "instances": 120,
+      "failed": 1,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 119,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Supported"
+    },
+    {
+      "cell": "G:current_vs_placebo|small",
+      "comparison": "G:current_vs_placebo",
+      "tier": "small",
+      "instances": 96,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 96,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Supported"
+    },
+    {
+      "cell": "G:current_vs_stored|flagship",
+      "comparison": "G:current_vs_stored",
+      "tier": "flagship",
+      "instances": 120,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 120,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Supported"
+    },
+    {
+      "cell": "G:current_vs_stored|small",
+      "comparison": "G:current_vs_stored",
+      "tier": "small",
+      "instances": 96,
+      "failed": 0,
+      "questions_with_data": 24,
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "instance_verdicts": {
+        "first": 96,
+        "second": 0,
+        "tie": 0
+      },
+      "agreement": 1,
+      "p_one_sided": 5.960464477539063e-8,
+      "p_holm": 4.76837158203125e-7,
+      "verdict_if_failed_first": "Supported",
+      "verdict_if_failed_second": "Supported",
+      "verdict": "Supported"
+    }
+  ],
+  "complete": true,
+  "completeness": {
+    "complete": true,
+    "halted": false,
+    "missing": []
+  },
+  "spend": {
+    "halted": false,
+    "overruns": []
+  },
+  "statements": {
+    "flagship": [],
+    "small": []
+  },
+  "tiers": {
+    "flagship": {
+      "F:old_vs_placebo": "Supported",
+      "F:new_vs_old": "Re-elicited answers better",
+      "G:current_vs_placebo": "Supported",
+      "G:current_vs_stored": "Supported"
+    },
+    "small": {
+      "F:old_vs_placebo": "Supported",
+      "F:new_vs_old": "Re-elicited answers better",
+      "G:current_vs_placebo": "Supported",
+      "G:current_vs_stored": "Supported"
+    }
+  },
+  "instrument_check": {
+    "positive_control": "F:old_vs_placebo|small",
+    "verdict": "Supported",
+    "suspect": false,
+    "consequence": null
+  },
+  "instances_total": 864
+}

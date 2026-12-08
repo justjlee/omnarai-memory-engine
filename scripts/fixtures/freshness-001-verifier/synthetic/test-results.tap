@@ -1,0 +1,526 @@
+TAP version 13
+# Subtest: original round-10 rehearsal is byte-identical, complete, all Inconclusive and suspect; never science
+ok 1 - original round-10 rehearsal is byte-identical, complete, all Inconclusive and suspect; never science
+  ---
+  duration_ms: 13.944422
+  type: 'test'
+  ...
+# Subtest: §4 fixture supported: registered verdict recomputed
+ok 2 - §4 fixture supported: registered verdict recomputed
+  ---
+  duration_ms: 1.08404
+  type: 'test'
+  ...
+# Subtest: §4 fixture not-supported: registered verdict recomputed
+ok 3 - §4 fixture not-supported: registered verdict recomputed
+  ---
+  duration_ms: 0.70897
+  type: 'test'
+  ...
+# Subtest: §4 fixture reelicited-better: registered verdict recomputed
+ok 4 - §4 fixture reelicited-better: registered verdict recomputed
+  ---
+  duration_ms: 0.491638
+  type: 'test'
+  ...
+# Subtest: §4 fixture inconclusive: registered verdict recomputed
+ok 5 - §4 fixture inconclusive: registered verdict recomputed
+  ---
+  duration_ms: 0.457866
+  type: 'test'
+  ...
+# Subtest: §4 fixture indeterminate: registered verdict recomputed
+ok 6 - §4 fixture indeterminate: registered verdict recomputed
+  ---
+  duration_ms: 2.321571
+  type: 'test'
+  ...
+# Subtest: all tied is Inconclusive, not Not supported, with p=1
+ok 7 - all tied is Inconclusive, not Not supported, with p=1
+  ---
+  duration_ms: 0.574926
+  type: 'test'
+  ...
+# Subtest: no nonfailed instances has null agreement and Indeterminate even after imputation
+ok 8 - no nonfailed instances has null agreement and Indeterminate even after imputation
+  ---
+  duration_ms: 1.40381
+  type: 'test'
+  ...
+# Subtest: failed-instance instability is recomputed from two full Holm families
+ok 9 - failed-instance instability is recomputed from two full Holm families
+  ---
+  duration_ms: 2.560751
+  type: 'test'
+  ...
+# Subtest: stable failed instance accepts explicitly bound sensitivity evidence
+ok 10 - stable failed instance accepts explicitly bound sensitivity evidence
+  ---
+  duration_ms: 1.837038
+  type: 'test'
+  ...
+# Subtest: incomplete run forces inconclusive before policy semantics
+ok 11 - incomplete run forces inconclusive before policy semantics
+  ---
+  duration_ms: 1.051984
+  type: 'test'
+  ...
+# Subtest: instrument failure blocks an otherwise Supported selection
+ok 12 - instrument failure blocks an otherwise Supported selection
+  ---
+  duration_ms: 1.027337
+  type: 'test'
+  ...
+# Subtest: TEST-ONLY explicit policy reaches sealed pass receipt
+ok 13 - TEST-ONLY explicit policy reaches sealed pass receipt
+  ---
+  duration_ms: 1.368013
+  type: 'test'
+  ...
+# Subtest: TEST-ONLY explicit policy reaches sealed fail receipt
+ok 14 - TEST-ONLY explicit policy reaches sealed fail receipt
+  ---
+  duration_ms: 1.236783
+  type: 'test'
+  ...
+# Subtest: TEST-ONLY explicit policy reaches sealed inconclusive receipt
+ok 15 - TEST-ONLY explicit policy reaches sealed inconclusive receipt
+  ---
+  duration_ms: 0.987838
+  type: 'test'
+  ...
+# Subtest: definition plus mock curator registration metadata validates and seals; it is not a live registration
+ok 16 - definition plus mock curator registration metadata validates and seals; it is not a live registration
+  ---
+  duration_ms: 1.732549
+  type: 'test'
+  ...
+# Subtest: body+wrapper follows precisely seal(body), without extra fields
+ok 17 - body+wrapper follows precisely seal(body), without extra fields
+  ---
+  duration_ms: 1.337999
+  type: 'test'
+  ...
+# Subtest: not-supported honors each explicit curator mapping without upgrading its scientific verdict
+ok 18 - not-supported honors each explicit curator mapping without upgrading its scientific verdict
+  ---
+  duration_ms: 2.039945
+  type: 'test'
+  ...
+# Subtest: inconclusive honors each explicit curator mapping without upgrading its scientific verdict
+ok 19 - inconclusive honors each explicit curator mapping without upgrading its scientific verdict
+  ---
+  duration_ms: 1.7548
+  type: 'test'
+  ...
+# Subtest: indeterminate honors each explicit curator mapping without upgrading its scientific verdict
+ok 20 - indeterminate honors each explicit curator mapping without upgrading its scientific verdict
+  ---
+  duration_ms: 2.482132
+  type: 'test'
+  ...
+# Subtest: re-elicitation selection and tiers are explicit, with no dependency on old/placebo flagship
+ok 21 - re-elicitation selection and tiers are explicit, with no dependency on old/placebo flagship
+  ---
+  duration_ms: 0.942268
+  type: 'test'
+  ...
+# Subtest: explicit tier thresholds, conflict outcome and comparison thresholds change receipt semantics
+ok 22 - explicit tier thresholds, conflict outcome and comparison thresholds change receipt semantics
+  ---
+  duration_ms: 1.655529
+  type: 'test'
+  ...
+# Subtest: a descriptive tier uses its explicit mapping; curator chooses conflict and tier thresholds
+ok 23 - a descriptive tier uses its explicit mapping; curator chooses conflict and tier thresholds
+  ---
+  duration_ms: 1.690687
+  type: 'test'
+  ...
+# Subtest: explicit descriptive mapping controls receipt predicate rather than a built-in inconclusive default
+ok 24 - explicit descriptive mapping controls receipt predicate rather than a built-in inconclusive default
+  ---
+  duration_ms: 1.370211
+  type: 'test'
+  ...
+# Subtest: positive evidence does not certify a cause, fixed weights, no benefit, operations or M1
+ok 25 - positive evidence does not certify a cause, fixed weights, no benefit, operations or M1
+  ---
+  duration_ms: 0.74133
+  type: 'test'
+  ...
+# Subtest: exact sign test and eight-cell Holm arithmetic agree with independent pinned values
+ok 26 - exact sign test and eight-cell Holm arithmetic agree with independent pinned values
+  ---
+  duration_ms: 0.200126
+  type: 'test'
+  ...
+# Subtest: thresholds are strict and agreement is checked first
+ok 27 - thresholds are strict and agreement is checked first
+  ---
+  duration_ms: 0.176553
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: missing cell
+ok 28 - refuses results input fault: missing cell
+  ---
+  duration_ms: 0.978124
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: extra cell
+ok 29 - refuses results input fault: extra cell
+  ---
+  duration_ms: 0.529832
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: duplicate cell
+ok 30 - refuses results input fault: duplicate cell
+  ---
+  duration_ms: 0.577822
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: unknown cell
+ok 31 - refuses results input fault: unknown cell
+  ---
+  duration_ms: 0.540375
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: identity mismatch
+ok 32 - refuses results input fault: identity mismatch
+  ---
+  duration_ms: 0.63867
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: fractional count
+ok 33 - refuses results input fault: fractional count
+  ---
+  duration_ms: 0.596423
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: question total
+ok 34 - refuses results input fault: question total
+  ---
+  duration_ms: 0.573203
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: instance count
+ok 35 - refuses results input fault: instance count
+  ---
+  duration_ms: 0.699953
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: failed exceeds instances
+ok 36 - refuses results input fault: failed exceeds instances
+  ---
+  duration_ms: 0.624599
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: instance tally
+ok 37 - refuses results input fault: instance tally
+  ---
+  duration_ms: 0.627388
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: null agreement with data
+ok 38 - refuses results input fault: null agreement with data
+  ---
+  duration_ms: 0.578003
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: agreement range
+ok 39 - refuses results input fault: agreement range
+  ---
+  duration_ms: 0.546144
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: forged raw p
+ok 40 - refuses results input fault: forged raw p
+  ---
+  duration_ms: 0.595939
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: forged Holm p
+ok 41 - refuses results input fault: forged Holm p
+  ---
+  duration_ms: 1.367389
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: forged observed verdict
+ok 42 - refuses results input fault: forged observed verdict
+  ---
+  duration_ms: 0.673927
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: forged sensitivity label
+ok 43 - refuses results input fault: forged sensitivity label
+  ---
+  duration_ms: 0.681147
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: stale summary
+ok 44 - refuses results input fault: stale summary
+  ---
+  duration_ms: 0.738984
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: missing summary
+ok 45 - refuses results input fault: missing summary
+  ---
+  duration_ms: 0.683305
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: complete string
+ok 46 - refuses results input fault: complete string
+  ---
+  duration_ms: 0.595635
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: completeness disagreement
+ok 47 - refuses results input fault: completeness disagreement
+  ---
+  duration_ms: 0.52655
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: complete but missing
+ok 48 - refuses results input fault: complete but missing
+  ---
+  duration_ms: 0.562652
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: spend halt mismatch
+ok 49 - refuses results input fault: spend halt mismatch
+  ---
+  duration_ms: 0.535091
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: overrun without halt
+ok 50 - refuses results input fault: overrun without halt
+  ---
+  duration_ms: 0.52925
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: instances_total mismatch
+ok 51 - refuses results input fault: instances_total mismatch
+  ---
+  duration_ms: 1.502991
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: instrument flag mismatch
+ok 52 - refuses results input fault: instrument flag mismatch
+  ---
+  duration_ms: 0.640819
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: instrument verdict mismatch
+ok 53 - refuses results input fault: instrument verdict mismatch
+  ---
+  duration_ms: 0.60105
+  type: 'test'
+  ...
+# Subtest: refuses results input fault: unexpected observed override
+ok 54 - refuses results input fault: unexpected observed override
+  ---
+  duration_ms: 0.683165
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: unknown field
+ok 55 - refuses policy input fault: unknown field
+  ---
+  duration_ms: 0.449875
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: missing meanings
+ok 56 - refuses policy input fault: missing meanings
+  ---
+  duration_ms: 2.036688
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: missing fail meaning
+ok 57 - refuses policy input fault: missing fail meaning
+  ---
+  duration_ms: 0.443402
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: missing Not supported interpretation
+ok 58 - refuses policy input fault: missing Not supported interpretation
+  ---
+  duration_ms: 0.37078
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: missing claim scope
+ok 59 - refuses policy input fault: missing claim scope
+  ---
+  duration_ms: 0.504684
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: causal interpretation
+ok 60 - refuses policy input fault: causal interpretation
+  ---
+  duration_ms: 0.366234
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: missing M1 basis
+ok 61 - refuses policy input fault: missing M1 basis
+  ---
+  duration_ms: 0.40346
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: missing verdict mapping
+ok 62 - refuses policy input fault: missing verdict mapping
+  ---
+  duration_ms: 0.583919
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: bad result
+ok 63 - refuses policy input fault: bad result
+  ---
+  duration_ms: 0.466261
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: no comparisons
+ok 64 - refuses policy input fault: no comparisons
+  ---
+  duration_ms: 0.380634
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: unknown comparison
+ok 65 - refuses policy input fault: unknown comparison
+  ---
+  duration_ms: 0.40867
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: duplicate comparison
+ok 66 - refuses policy input fault: duplicate comparison
+  ---
+  duration_ms: 0.397709
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: duplicate tier
+ok 67 - refuses policy input fault: duplicate tier
+  ---
+  duration_ms: 0.399488
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: empty tier
+ok 68 - refuses policy input fault: empty tier
+  ---
+  duration_ms: 0.380044
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: unknown tier
+ok 69 - refuses policy input fault: unknown tier
+  ---
+  duration_ms: 0.378919
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: missing tier aggregation
+ok 70 - refuses policy input fault: missing tier aggregation
+  ---
+  duration_ms: 0.414422
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: missing global aggregation
+ok 71 - refuses policy input fault: missing global aggregation
+  ---
+  duration_ms: 0.359169
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: missing conflict mapping
+ok 72 - refuses policy input fault: missing conflict mapping
+  ---
+  duration_ms: 0.420428
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: impossible threshold
+ok 73 - refuses policy input fault: impossible threshold
+  ---
+  duration_ms: 0.373971
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: subject mismatch
+ok 74 - refuses policy input fault: subject mismatch
+  ---
+  duration_ms: 0.381127
+  type: 'test'
+  ...
+# Subtest: refuses policy input fault: missing curator
+ok 75 - refuses policy input fault: missing curator
+  ---
+  duration_ms: 0.365627
+  type: 'test'
+  ...
+# Subtest: missing policy refuses receipt even when fixed scientific gates would force inconclusive
+ok 76 - missing policy refuses receipt even when fixed scientific gates would force inconclusive
+  ---
+  duration_ms: 0.370739
+  type: 'test'
+  ...
+# Subtest: policy bytes, archive reference and digest are required, not silently substituted
+ok 77 - policy bytes, archive reference and digest are required, not silently substituted
+  ---
+  duration_ms: 0.440366
+  type: 'test'
+  ...
+# Subtest: malformed or invalid UTF-8 JSON refuses receipt
+ok 78 - malformed or invalid UTF-8 JSON refuses receipt
+  ---
+  duration_ms: 1.10004
+  type: 'test'
+  ...
+# Subtest: caller id, subject and timestamp are never generated or defaulted
+ok 79 - caller id, subject and timestamp are never generated or defaulted
+  ---
+  duration_ms: 0.621399
+  type: 'test'
+  ...
+# Subtest: any failed-instance analysis needs sensitivity counts, not trusted verdict strings
+ok 80 - any failed-instance analysis needs sensitivity counts, not trusted verdict strings
+  ---
+  duration_ms: 1.195824
+  type: 'test'
+  ...
+# Subtest: sensitivity must bind exact results bytes and contain both complete families
+ok 81 - sensitivity must bind exact results bytes and contain both complete families
+  ---
+  duration_ms: 1.082367
+  type: 'test'
+  ...
+# Subtest: forged or nonmonotone extreme counts are refused
+ok 82 - forged or nonmonotone extreme counts are refused
+  ---
+  duration_ms: 1.376054
+  type: 'test'
+  ...
+# Subtest: incomplete summaries and statements cannot retain affirmative labels
+ok 83 - incomplete summaries and statements cannot retain affirmative labels
+  ---
+  duration_ms: 1.368636
+  type: 'test'
+  ...
+# Subtest: ordering of the eight cells is not a hidden aggregation policy
+ok 84 - ordering of the eight cells is not a hidden aggregation policy
+  ---
+  duration_ms: 0.988617
+  type: 'test'
+  ...
+# Subtest: conversion is deterministic, does not mutate inputs and needs no model modules
+ok 85 - conversion is deterministic, does not mutate inputs and needs no model modules
+  ---
+  duration_ms: 3.269385
+  type: 'test'
+  ...
+# Subtest: offline bootstrap blocks network rather than relying on missing credentials
+ok 86 - offline bootstrap blocks network rather than relying on missing credentials
+  ---
+  duration_ms: 0.476155
+  type: 'test'
+  ...
+1..86
+# tests 86
+# suites 0
+# pass 86
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 327.900844
