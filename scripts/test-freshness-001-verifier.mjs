@@ -13,15 +13,37 @@ const json = name => JSON.parse(read(name));
 const encode = x => Buffer.from(JSON.stringify(x));
 const target = "G:current_vs_placebo|flagship";
 const cell = (r, id = target) => r.cells.find(c => c.cell === id);
-const getSensitivity = name => read(`${name}.sensitivity.json`);
+const getSensitivity = (name, resultsBytes) => {
+  const raw = read(`${name}.sensitivity.json`);
+  if (resultsBytes === undefined) return raw;
+  return encode({ ...JSON.parse(raw), results_sha256: sha256(resultsBytes) });
+};
+// TEST-ONLY construction of fresh synthetic objects for the strict receipt API.
+// Raw fixture files and their markers remain unchanged; no production bypass exists.
+function bindSyntheticResults(o) {
+  const p = JSON.parse(o.policyBytes);
+  o.runBindingBytes = encode({ schema: "freshness-001-run-binding/1",
+    results_sha256: sha256(o.resultsBytes), pin: p.run_pin });
+  o.runBindingArchive = { sha256: sha256(o.runBindingBytes), reference: "TEST-ONLY-synthetic-binding" };
+  return o;
+}
 const options = (fixture = "supported", outcome = "pass") => {
-  const policyBytes = read(`TEST-ONLY-policy-${outcome}.json`), policy = JSON.parse(policyBytes);
-  return { resultsBytes: read(`${fixture}.json`), policyBytes,
+  const policy = json(`TEST-ONLY-policy-${outcome}.json`);
+  policy.policy_id = `unit-test-${outcome}`;
+  policy.curator.id = "unit-test-declared-curator";
+  policy.run_pin = { kind: "run-log-sha256", value: "1".repeat(64) };
+  policy.decision_timing = "before-study-day";
+  const policyBytes = encode(policy), r = json(`${fixture}.json`);
+  delete r.fixture_provenance;
+  r.spend = { ...r.spend, ceiling_usd: 30, spent_usd: 0 };
+  r.run_day = { run_day: "2026-12-13", off_day: false };
+  r.d3 = { audit: [] }; r.identity = {};
+  return bindSyntheticResults({ resultsBytes: encode(r), policyBytes,
     policyArchive: { sha256: sha256(policyBytes), reference: `TEST-ONLY-policy-${outcome}.json` },
-    subject: policy.subject, id: "OMN-VR-1796730000000-00000003", executedAt: "2026-12-08T18:00:00.000Z" };
+    subject: policy.subject, id: "OMN-VR-1796730000000-00000003", executedAt: "2026-12-13T18:00:00.000Z" });
 };
 function changedResults(fixture, change) {
-  const o = options(fixture), r = JSON.parse(o.resultsBytes); change(r); o.resultsBytes = encode(r); return o;
+  const o = options(fixture), r = JSON.parse(o.resultsBytes); change(r); o.resultsBytes = encode(r); return bindSyntheticResults(o);
 }
 function changedPolicy(change) {
   const o = options(), p = JSON.parse(o.policyBytes); change(p); o.policyBytes = encode(p);
@@ -52,6 +74,10 @@ for (const [name, expected, id] of [
 ]) test(`§4 fixture ${name}: registered verdict recomputed`, () => {
   const a = inspectResults(read(`${name}.json`));
   assert.equal(a.cells.find(c => c.cell === id).final, expected);
+  if (name === "reelicited-better") {
+    assert.equal(read(`${name}.json`).equals(read("supported.json")), false);
+    assert.equal(a.cells.find(c => c.cell === "G:current_vs_stored|small").final, NOT_SUPPORTED);
+  }
 });
 test("all tied is Inconclusive, not Not supported, with p=1", () => {
   const c = cell(json("inconclusive.json"));
@@ -65,15 +91,15 @@ test("no nonfailed instances has null agreement and Indeterminate even after imp
 test("failed-instance instability is recomputed from two full Holm families", () => {
   const a = inspectResults(read("unstable.json"), { sensitivityBytes: getSensitivity("unstable") });
   assert.equal(a.cells.find(c => c.cell === target).final, UNSTABLE);
-  const o = options("unstable"); o.sensitivityBytes = getSensitivity("unstable");
+  const o = options("unstable"); o.sensitivityBytes = getSensitivity("unstable", o.resultsBytes);
   const { receipt, audit } = sealedFreshnessReceipt(o);
   assert.equal(receipt.result, "inconclusive"); assert.ok(audit.gates.includes(`unstable:${target}`));
 });
 test("stable failed instance accepts explicitly bound sensitivity evidence", () => {
-  const o = options("stable-failed"); o.sensitivityBytes = getSensitivity("stable-failed");
+  const o = options("stable-failed"); o.sensitivityBytes = getSensitivity("stable-failed", o.resultsBytes);
   const { receipt, audit } = sealedFreshnessReceipt(o);
   assert.equal(receipt.result, "pass"); assert.equal(audit.sensitivity_sha256, sha256(o.sensitivityBytes));
-  assert.ok(receipt.scope_note.includes(sha256(o.sensitivityBytes)));
+  assert.ok(JSON.stringify(receipt).includes(sha256(o.sensitivityBytes)));
 });
 test("incomplete run forces inconclusive before policy semantics", () => {
   const { receipt, audit } = sealedFreshnessReceipt(options("incomplete"));
@@ -236,10 +262,10 @@ test("sensitivity must bind exact results bytes and contain both complete famili
   s.results_sha256 = sha256(o.resultsBytes); s.failed_first.pop(); o.sensitivityBytes = encode(s); assert.throws(() => sealedFreshnessReceipt(o), /eight cells/);
 });
 test("forged or nonmonotone extreme counts are refused", () => {
-  const o = options("stable-failed"), s = JSON.parse(getSensitivity("stable-failed"));
+  const o = options("stable-failed"), s = JSON.parse(getSensitivity("stable-failed", o.resultsBytes));
   s.failed_first[0].firstQs--; s.failed_first[0].secondQs++;
   o.sensitivityBytes = encode(s); assert.throws(() => sealedFreshnessReceipt(o), /no-failure sensitivity changed/);
-  const unstable = options("unstable"), u = JSON.parse(getSensitivity("unstable"));
+  const unstable = options("unstable"), u = JSON.parse(getSensitivity("unstable", unstable.resultsBytes));
   const c = u.failed_first.find(c => c.cell === target); c.firstQs = 0; c.secondQs = 24;
   unstable.sensitivityBytes = encode(u); assert.throws(() => sealedFreshnessReceipt(unstable), /nonmonotone first/);
 });

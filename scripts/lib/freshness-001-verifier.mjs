@@ -1,9 +1,9 @@
-// Round 12 item 3B: curator-prompted; initiated by xz.
+// Round 13 item 3B revision of round 12: curator-prompted; initiated by xz.
 // Manus (OpenAI ChatGPT; exact model identifier unavailable). DRAFT, not registered.
 // Additive, data-only adapter. No study imports, I/O, clock, keys, model or network calls.
 import { createHash } from "node:crypto";
 
-export const VERSION = "freshness-001-verifier-draft/0.1";
+export const VERSION = "freshness-001-verifier-draft/0.2";
 export const FRESHNESS_VERIFIER = Object.freeze({
   id: "freshness-001",
   kind: "deterministic-test",
@@ -28,6 +28,8 @@ const INSTRUMENT_CONSEQUENCE = "Every estimate is still reported, but no registr
 const HEX64 = /^[0-9a-f]{64}$/;
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 export const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
+const PIN_KINDS = ["d4-code-manifest-sha256", "frozen-old-answers-sha256", "harness-commit", "run-log-sha256"];
+const TIMING_MODES = ["before-study-day", "before-results-generated", "disclose-only"];
 const check = (yes, message) => { if (!yes) throw new Error(`FRESHNESS_INPUT: ${message}`); };
 const object = x => x !== null && typeof x === "object" && !Array.isArray(x);
 const integer = (x, lo, hi) => Number.isSafeInteger(x) && x >= lo && x <= hi;
@@ -45,6 +47,41 @@ function decode(bytes, where) {
   try { value = JSON.parse(s); } catch { throw new Error(`FRESHNESS_INPUT: ${where} is not JSON`); }
   check(object(value), `${where} must contain an object`);
   return value;
+}
+// Date.parse alone normalizes impossible dates (e.g. February 30). Require a UTC round trip.
+function utcTime(value, where) {
+  check(typeof value === "string" && UTC.test(value), `${where} must be a real UTC timestamp`);
+  const ms = Date.parse(value), [whole, fraction = ""] = value.slice(0, -1).split(".");
+  check(Number.isFinite(ms) && new Date(ms).toISOString() === `${whole}.${fraction.padEnd(3, "0")}Z`, `${where} must be a real UTC timestamp`);
+  return ms;
+}
+function archive(bytes, value, where) {
+  keys(value, ["sha256", "reference"], where);
+  check(HEX64.test(value.sha256) && value.sha256 === sha256(bytes), `${where} archive digest mismatch`);
+  check(text(value.reference, 100) && !/[\r\n]/.test(value.reference), `${where} archive reference required, <=100 chars`);
+}
+function runPin(pin, where) {
+  keys(pin, ["kind", "value"], where);
+  check(PIN_KINDS.includes(pin.kind), `${where}.kind invalid`);
+  check(typeof pin.value === "string" && (pin.kind === "harness-commit" ? /^[0-9a-f]{40}$/i : /^[0-9a-f]{64}$/i).test(pin.value), `${where}.value invalid`);
+}
+function receiptResults(r) {
+  check(!Object.hasOwn(r, "fixture_provenance"), "receipt results must not have fixture_provenance");
+  check(object(r.spend) && r.spend.ceiling_usd === 30 && typeof r.spend.spent_usd === "number" && Number.isFinite(r.spend.spent_usd) && r.spend.spent_usd >= 0 && r.spend.spent_usd <= 30, "receipt spend requires ceiling_usd=30 and finite spent_usd in 0..30");
+  check(object(r.run_day) && r.run_day.run_day === "2026-12-13" && r.run_day.off_day === false, "receipt run_day requires 2026-12-13 and off_day=false");
+  check(object(r.d3) && Array.isArray(r.d3.audit) && (r.complete !== true || r.d3.audit.length === 0), "receipt d3.audit must be an array, empty for a complete run");
+  check(object(r.identity), "receipt identity must be an object");
+  return utcTime(r.generated, "results.generated");
+}
+function parseRunBinding(runBindingBytes, runBindingArchive, resultsHash, pin) {
+  check(runBindingBytes !== undefined, "runBindingBytes required; no binding default exists");
+  const b = decode(runBindingBytes, "run binding");
+  keys(b, ["schema", "results_sha256", "pin"], "run binding");
+  check(b.schema === "freshness-001-run-binding/1" && b.results_sha256 === resultsHash, "run binding must bind exact results bytes");
+  runPin(b.pin, "run binding.pin");
+  check(b.pin.kind === pin.kind && b.pin.value === pin.value, "run binding pin differs from policy.run_pin");
+  archive(runBindingBytes, runBindingArchive, "runBindingArchive");
+  return runBindingArchive.sha256;
 }
 function sameNumber(a, b, where) {
   check(typeof a === "number" && Number.isFinite(a) && Math.abs(a - b) <= 1e-12,
@@ -197,14 +234,16 @@ function reduce(values, p) {
   return pass && fail ? p.if_both : pass ? "pass" : fail ? "fail" : p.if_neither;
 }
 function parsePolicy(policyBytes, policyArchive, subject) {
-  keys(policyArchive, ["sha256", "reference"], "policyArchive");
-  check(HEX64.test(policyArchive.sha256) && policyArchive.sha256 === sha256(policyBytes), "policy archive digest mismatch");
-  check(text(policyArchive.reference, 100) && !/[\r\n]/.test(policyArchive.reference), "policy archive reference required, <=100 chars");
+  archive(policyBytes, policyArchive, "policyArchive");
   const p = decode(policyBytes, "policy");
-  keys(p, ["schema", "policy_id", "curator", "decided_at", "subject", "claim_scope", "meanings", "not_supported_interpretation", "m1_comparison_basis", "verdict_results", "comparisons", "aggregation"], "policy");
+  keys(p, ["schema", "policy_id", "curator", "decided_at", "decision_timing", "run_pin", "subject", "claim_scope", "meanings", "not_supported_interpretation", "m1_comparison_basis", "verdict_results", "comparisons", "aggregation"], "policy");
   check(p.schema === "freshness-001-receipt-policy/1" && text(p.policy_id, 80), "policy schema/id invalid");
   keys(p.curator, ["kind", "id"], "policy.curator");
-  check(p.curator.kind === "curator" && text(p.curator.id, 80) && UTC.test(p.decided_at), "policy curator/time required");
+  check(p.curator.kind === "curator" && text(p.curator.id, 80), "policy curator required");
+  check(![p.policy_id, p.curator.id].some(x => /^TEST-ONLY/i.test(x.trim())), "receipt policy_id/curator.id must not begin TEST-ONLY");
+  utcTime(p.decided_at, "policy.decided_at");
+  check(TIMING_MODES.includes(p.decision_timing), "policy.decision_timing must be explicit and known");
+  runPin(p.run_pin, "policy.run_pin");
   validSubject(p.subject);
   check(Object.keys(subject).every(k => p.subject[k] === subject[k]), "policy subject differs from receipt subject");
   check(["answer-set-comparison", "receipt-predicate-only"].includes(p.claim_scope), "claim_scope must be explicit and noncausal; separated-cause claims are unsupported");
@@ -227,13 +266,19 @@ function parsePolicy(policyBytes, policyArchive, subject) {
 }
 
 /** Body includes caller id; wrapper validates, seals with api/_work.js seal, then verifies integrity. */
-export function draftReceiptBody({ resultsBytes, sensitivityBytes, policyBytes, policyArchive, subject, id, executedAt }) {
+export function draftReceiptBody({ resultsBytes, sensitivityBytes, policyBytes, policyArchive, runBindingBytes, runBindingArchive, subject, id, executedAt }) {
   validSubject(subject);
   check(/^OMN-VR-\d{13}-[0-9a-f]{8}$/.test(id), "caller-supplied receipt id invalid");
-  check(UTC.test(executedAt), "caller-supplied executedAt required");
+  const executed = utcTime(executedAt, "caller-supplied executedAt");
   check(policyBytes !== undefined, "policyBytes required; no production policy/default exists");
   const p = parsePolicy(policyBytes, policyArchive, subject);
   const audit = inspectResults(resultsBytes, { sensitivityBytes });
+  check(audit.results_sha256 !== "9ad007070ad4f4680b294f25ca8bf36b31ef1c9d2ed063f042781d1717fff4c9", "known TEST-ONLY round-10 rehearsal bytes cannot produce a receipt");
+  const r = decode(resultsBytes, "results"), generated = receiptResults(r), decided = utcTime(p.decided_at, "policy.decided_at");
+  check(executed >= decided && executed >= generated, "executedAt must be >= policy.decided_at and results.generated");
+  if (p.decision_timing === "before-study-day") check(decided < Date.parse("2026-12-13T00:00:00Z"), "before-study-day requires decided_at < 2026-12-13T00:00:00Z");
+  if (p.decision_timing === "before-results-generated") check(decided <= generated, "before-results-generated requires decided_at <= results.generated");
+  const run_binding_sha256 = parseRunBinding(runBindingBytes, runBindingArchive, audit.results_sha256, p.run_pin);
   const selected = p.comparisons.flatMap(c => c.tiers.map(t => `${c.comparison}|${t}`));
   const gates = [];
   const global_gates = [];
@@ -250,13 +295,18 @@ export function draftReceiptBody({ resultsBytes, sensitivityBytes, policyBytes, 
     const inputs = c.tiers.map(t => {
       const cell = audit.cells.find(x => x.cell === `${c.comparison}|${t}`);
       return { cell: cell.cell, affirmative: cell.affirmative, stable: cell.stable,
+        observed: cell.observed,
         result: cell.stable ? p.verdict_results[cell.observed] : "inconclusive" };
     });
     return { comparison: c.comparison, inputs,
       result: reduce(inputs.map(x => x.result), c.aggregation) };
   });
   const result = global_gates.length ? "inconclusive" : reduce(perComparison.map(x => x.result), p.aggregation);
-  const scope_note = `Data-only ${VERSION}; results sha256=${audit.results_sha256}; policy sha256=${policyArchive.sha256}; archive=${policyArchive.reference}; sensitivity sha256=${audit.sensitivity_sha256 ?? "not-needed-no-failures"}. Selected ${selected.length}/8 cells; gates=${[...new Set(gates.map(g => g.split(":")[0]))].join(",") || "none"}; claim_scope=${p.claim_scope}. Result tests only the archived policy's claim-bound receipt predicate, not causes, absence of benefit, M1 sufficiency, completion or live registration.`;
+  // Comparison/tier aliases are fully defined here; verdicts and effective inputs stay literal.
+  const aliases = ["A", "B", "C", "D"];
+  const disclosures = perComparison.flatMap(c => c.inputs.map(x => `${aliases[COMPARISONS.indexOf(c.comparison)]}/${x.cell.endsWith("|flagship") ? "f" : "s"}=${x.observed}>${x.result}`));
+  const legend = COMPARISONS.map((c, i) => `${aliases[i]}=${c}`).join(",");
+  const scope_note = `Data-only ${VERSION}; results sha256=${audit.results_sha256}; policy sha256=${policyArchive.sha256}. Cells: ${legend}; f=flagship,s=small; cell=observed>effective: ${disclosures.join("; ")}. Selected ${selected.length}/8; gates=${[...new Set(gates.map(g => g.split(":" )[0]))].join(",") || "none"}; claim_scope=${p.claim_scope}; decided=${p.decided_at}; generated=${r.generated}. Predicate only; not causes, absence of benefit, M1 sufficiency, completion or live registration.`;
   check(scope_note.length <= 1000, "scope_note exceeds receipt size limit");
   const body = {
     schema: "verifier-receipt/1.0", id, verifier_id: FRESHNESS_VERIFIER.id,
@@ -268,10 +318,12 @@ export function draftReceiptBody({ resultsBytes, sensitivityBytes, policyBytes, 
       "F measures answer-set replacement; resampling, silent provider changes and elapsed time are not separated. Nominal ids do not prove unchanged weights or serving.",
       "G does not separate model generation, elicitation prompt and age. The study establishes no unique cause, live-relay policy, update schedule or operational trade-off.",
       "Sign-test validity assumes independent question outcomes. Descriptive net scores, t bounds, identity, similarity, D2-D4 audits, spend amounts and study-day authorization are not certified here.",
-      "Caller-supplied subject, time, policy archive and curator identity are syntax/digest checked, not authenticated. No completion block, M1 determination or registry write is made.",
+      "Caller-supplied subject, timestamps, archive references and curator identity are not authenticated. The curator-supplied post-run sidecar provides only syntactic/hash binding of results to the policy's selected pin, not origin authentication, proof of preregistration or run provenance; independent run-origin checking is required. It does not alter runner output. No completion block, M1 determination or registry write is made.",
       "Draft: curator-prompted; initiated by xz; Manus (OpenAI ChatGPT; exact model identifier unavailable). Synthetic tests are not study evidence.",
+      `Artifacts: sensitivity sha256=${audit.sensitivity_sha256 ?? "not-needed-no-failures"}; run binding sha256=${run_binding_sha256}; policy archive=${policyArchive.reference}; run binding archive=${runBindingArchive.reference}; run pin=${p.run_pin.kind}:${p.run_pin.value}. Digests bind exact raw artifact bytes; archive references are caller-supplied, not fetched or authenticated.`,
+      `Timing: results.generated=${r.generated}; policy.decided_at=${p.decided_at}; decision_timing=${p.decision_timing}. before-study-day requires decided_at < 2026-12-13T00:00:00Z; before-results-generated requires decided_at <= results.generated (equality allowed); disclose-only imposes no decided/generated ordering. Every mode requires executed_at >= both timestamps.`,
     ],
     executed_at: executedAt, cost: { usd: 0, model_tokens: 0 },
   };
-  return { body, audit: { ...audit, selected, gates, global_gates, per_comparison: perComparison, policy_sha256: policyArchive.sha256, result } };
+  return { body, audit: { ...audit, selected, gates, global_gates, per_comparison: perComparison, policy_sha256: policyArchive.sha256, run_binding_sha256, result } };
 }
