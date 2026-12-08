@@ -862,7 +862,9 @@ export default function OmnaraiMemoryEngine() {
       </div>
 
       {/* Self-hosted audio corpus — playback drives the constellation's breath */}
-      <OmnaraiPlayer autoplay={true} onPlayStateChange={setMusicPlaying} />
+      {/* First-visit autoplay OFF (xz, 2026-12-08, with the omnarai.org homepage redo; Omnai handoff spec: "no autoplay music").
+          Cross-page resume of music the visitor started still works (the shared omnarai_np cookie). */}
+      <OmnaraiPlayer autoplay={false} onPlayStateChange={setMusicPlaying} />
     </div>
   );
 }
