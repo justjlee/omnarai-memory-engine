@@ -389,6 +389,7 @@ export function eligible(w, n) {
   if (!w || w.available === false) return false;
   if (n.role === "curator" || n.role === "operator-run") return false; // never a visitor's or agent's to take
   if (!(n.requires || []).every((c) => (w.capabilities || []).includes(c))) return false;
+  if (Array.isArray(w.roles) && !w.roles.includes(n.role)) return false; // e.g. a worker who only builds
   if ((n.only_workers || []).length && !n.only_workers.includes(w.id)) return false; // e.g. the author confirms their own filing
   if ((n.only_families || []).length && !n.only_families.includes(w.family)) return false; // e.g. the author revises their own artifact
   if (n.independence_required || (n.excluded_families || []).length) {

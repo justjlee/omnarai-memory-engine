@@ -181,6 +181,9 @@ test("A29 independence, capability, curator and paid/date gates are respected; f
   const p2 = planRound({ graphs: [g2], ctx: ctx2, nowIso: NOW });
   assert.equal(p2.assignments.length, 0);
   assert.ok(p2.problems[0].milestones[0].routes[0].blocked.some((b) => /no declared worker is eligible/.test(b.reason)));
+  // a worker declared as builder-only is never given a review
+  const ctxB = ctxOf({ workers: [{ ...worker("builder-only", "xai-grok"), roles: ["builder"] }], problems: ctx.problems });
+  assert.equal(planRound({ graphs: [residualGraph(packet({ criteria: ["C1"], claims: [claim({ state: "tested", tests: [pass()] })] }), ctxB)], ctx: ctxB, nowIso: NOW }).assignments.length, 0);
   // unknown family never counts for independence
   const ctx3 = ctxOf({ workers: [worker("who", "unknown")], problems: ctx.problems });
   assert.equal(planRound({ graphs: [residualGraph(packet({ criteria: ["C1"], claims: [claim({ state: "tested", tests: [pass()] })] }), ctx3)], ctx: ctx3, nowIso: NOW }).assignments.length, 0);
