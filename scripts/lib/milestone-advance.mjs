@@ -697,13 +697,39 @@ export function checkRoundAgreement(plan, text) {
  * After new authoritative records: which released/draft assignments still stand. An assignment is invalidated when its
  * node is now done, gone, or its pin or packet revision changed; others are kept (no churn). Returns {kept, invalidated}.
  */
+/**
+ * Did the evidence an assignment was pinned to change? (Omnai, OMN-FP-1796740048937-c2b8a3af, 2026-12-08: the old test
+ * compared commits only, so an identical footprint pin was re-assigned, a withdrawn or newly required pin was kept, and
+ * the same SHA in a different repository passed.) Each supported form is compared on its own: no pin; a Git repository
+ * plus resolved revision; required footprint ids (ordered: the order is multipart order). Returns null when nothing
+ * changed, otherwise why.
+ */
+export function basisChange(assigned, current) {
+  const form = (p) => (p == null ? "none" : p.commit ? "git" : Array.isArray(p.footprints) ? "footprints" : "unknown");
+  const fa = form(assigned), fc = form(current);
+  if (fa === "none" && fc === "none") return null;
+  if (fa === "unknown" || fc === "unknown") return "evidence basis is in an unrecognised form; withheld until the curator re-pins it";
+  if (fa === "none") return `evidence newly required (${fc === "git" ? `${current.repo}@${shortC(current.commit)}` : `${current.footprints.length} footprint(s)`}); the assignment was scoped without it`;
+  if (fc === "none") return "evidence pin withdrawn; the assignment's basis no longer stands";
+  if (fa !== fc) return `evidence basis changed form (${fa} → ${fc})`;
+  if (fa === "git") {
+    if ((assigned.repo || "") !== (current.repo || "")) return `repository changed (${assigned.repo} → ${current.repo}); the same revision string in another repository is not the same evidence`;
+    if (!sameCommit(assigned.commit, current.commit)) return `pin moved (${shortC(assigned.commit)} → ${shortC(current.commit)})`;
+    if ((assigned.path ?? null) !== (current.path ?? null)) return `pinned path changed (${assigned.path ?? "none"} → ${current.path ?? "none"})`;
+    return null;
+  }
+  const a = assigned.footprints, c = current.footprints;
+  if (a.length === c.length && a.every((f, i) => f === c[i])) return null;
+  return `pinned footprints changed (${a.length} → ${c.length}; ${c.filter((f) => !a.includes(f)).length} new, ${a.filter((f) => !c.includes(f)).length} removed${a.length === c.length && a.every((f) => c.includes(f)) ? ", order changed" : ""})`;
+}
+
 export function revalidate(assignments, graphs) {
   const kept = [], invalidated = [];
   for (const a of assignments) {
     const g = graphs.find((x) => x.work_id === a.work_id);
     const n = g?.nodes?.find((x) => x.id === a.milestone.node);
-    const why = !g ? "problem no longer in the snapshot" : g.status !== "open" ? `problem is ${g.status}` : !n ? "its step is no longer a residual (met or removed)" : n.done ? "its step is now done on the record" : g.revision !== a.basis.problem_revision ? `problem revised (r${a.basis.problem_revision} → r${g.revision})` : (n.pin && a.basis.artifact && !sameCommit(n.pin.commit, a.basis.artifact.commit)) ? `pin moved (${shortC(a.basis.artifact.commit)} → ${shortC(n.pin.commit)})` : null;
-    (why ? invalidated : kept).push(why ? { assignment_id: a.assignment_id, why } : a);
+    const why = !g ? "problem no longer in the snapshot" : g.status !== "open" ? `problem is ${g.status}` : !n ? "its step is no longer a residual (met or removed)" : n.done ? "its step is now done on the record" : g.revision !== a.basis.problem_revision ? `problem revised (r${a.basis.problem_revision} → r${g.revision})` : basisChange(a.basis.artifact, n.pin);
+    (why ? invalidated : kept).push(why ? { assignment_id: a.assignment_id, why, ...(n && !n.done && g?.status === "open" && g.revision === a.basis.problem_revision ? { prior_basis: a.basis.artifact ?? null, current_basis: n.pin ?? null } : {}) } : a);
   }
   return { ...BASE, kept, invalidated };
 }

@@ -423,3 +423,33 @@ test("hostile and malformed input fails closed; prose is never executed or trust
   const cp = routeCriticalPath(g, null, {});
   assert.equal(cp.nodes.length, 0);
 });
+
+// ─── A37 evidence-basis comparison (Omnai, OMN-FP-1796740048937-c2b8a3af) ────────────────────────────────────────────
+test("A37 revalidate compares each pin form on its own: unchanged evidence keeps, any change to the basis withholds", () => {
+  const sha = "a".repeat(40);
+  const A = { footprints: ["OMN-FP-1796720680115-60f911b7"] };
+  const B = { footprints: ["OMN-FP-1796720680050-b96e95fc"] };
+  const G = { repo: "example/planner", commit: sha };
+  const AB = { footprints: [A.footprints[0], B.footprints[0]] }, BA = { footprints: [B.footprints[0], A.footprints[0]] };
+  const cases = [
+    ["same Git", G, G, 1, null],
+    ["new Git commit", G, { ...G, commit: "b".repeat(40) }, 0, /pin moved/],
+    ["same voice record", A, A, 1, null],
+    ["replacement voice record", A, B, 0, /footprints changed/],
+    ["withdrawn Git pin", G, null, 0, /withdrawn/],
+    ["newly required voice record", null, A, 0, /newly required/],
+    ["changed repository", G, { repo: "example/other", commit: sha }, 0, /repository changed/],
+    ["no pin either side", null, null, 1, null],
+    ["multipart order changed", AB, BA, 0, /order changed/],
+    ["form changed", G, A, 0, /changed form/],
+  ];
+  for (const [label, assigned, current, keep, re] of cases) {
+    const a = { assignment_id: "r1", work_id: "w", milestone: { node: "review" }, basis: { problem_revision: 1, artifact: assigned } };
+    const g = { work_id: "w", status: "open", revision: 1, nodes: [{ id: "review", done: false, pin: current }] };
+    const r = revalidate([a], [g]);
+    assert.equal(r.kept.length, keep, label);
+    if (re) { assert.match(r.invalidated[0].why, re, label); assert.deepEqual(r.invalidated[0].current_basis, current, label); }
+    // Idempotent: the same snapshot twice gives the same decision (no churn).
+    assert.deepEqual(revalidate([a], [g]), r, `${label} (idempotent)`);
+  }
+});
