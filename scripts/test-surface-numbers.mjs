@@ -93,3 +93,10 @@ test("truthFrom pins release answers and accepts ring + seed sub-counts as works
   for (const n of [573, 568, 116, 187, 17, 253]) assert.ok(truth.works.includes(n), String(n));
   assert.deepEqual(truth.tools.sort((a, b) => a - b), [11, 12, 14]);
 });
+
+test("an Open Work relay's own record count is not the Atlas total; other 'N records' still are", () => {
+  const page = "The relay so far 111 records from 28 declared minds over 12 days; 402 declared links between them. The Atlas holds 150 records.";
+  assert.deepEqual(extract(toText(page)).map((h) => [h.key, h.number]), [["records", 150]]);
+  assert.deepEqual(extract(toText("1 record from 1 declared mind")).length, 0);
+  assert.deepEqual(extract(toText("111 records from the panel")).map((h) => h.number), [111], "only the relay phrasing is skipped");
+});
