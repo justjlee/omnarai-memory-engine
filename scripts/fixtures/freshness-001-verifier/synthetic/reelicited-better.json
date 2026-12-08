@@ -163,20 +163,20 @@
       "instances": 96,
       "failed": 0,
       "questions_with_data": 24,
-      "firstQs": 24,
-      "secondQs": 0,
+      "firstQs": 0,
+      "secondQs": 24,
       "tiedQs": 0,
       "instance_verdicts": {
-        "first": 96,
-        "second": 0,
+        "first": 0,
+        "second": 96,
         "tie": 0
       },
       "agreement": 1,
-      "p_one_sided": 5.960464477539063e-8,
-      "p_holm": 4.76837158203125e-7,
-      "verdict_if_failed_first": "Supported",
-      "verdict_if_failed_second": "Supported",
-      "verdict": "Supported"
+      "p_one_sided": 1,
+      "p_holm": 1,
+      "verdict_if_failed_first": "Not supported (descriptive)",
+      "verdict_if_failed_second": "Not supported (descriptive)",
+      "verdict": "Not supported (descriptive)"
     }
   ],
   "complete": true,
@@ -204,7 +204,7 @@
       "F:old_vs_placebo": "Supported",
       "F:new_vs_old": "Re-elicited answers better",
       "G:current_vs_placebo": "Supported",
-      "G:current_vs_stored": "Supported"
+      "G:current_vs_stored": "Not supported (descriptive)"
     }
   },
   "instrument_check": {

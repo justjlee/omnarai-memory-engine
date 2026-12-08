@@ -52,7 +52,8 @@ const target = "G:current_vs_placebo|flagship";
 const replace = (r, kind, id = target) => { const i = r.cells.findIndex(c => c.cell === id); r.cells[i] = baseCell(id, kind); };
 fixture("supported");
 fixture("not-supported", r => replace(r, "lose"));
-fixture("reelicited-better");
+// N7: retain the F new/old effect but exercise a different G result.
+fixture("reelicited-better", r => replace(r, "lose", "G:current_vs_stored|small"));
 fixture("inconclusive", r => replace(r, "tie"));
 fixture("indeterminate", r => replace(r, "low"));
 fixture("instrument-blocked", r => replace(r, "tie", "F:old_vs_placebo|small"));
@@ -76,6 +77,8 @@ for (const outcome of ["pass", "fail", "inconclusive"]) {
   const p = {
     schema: "freshness-001-receipt-policy/1", policy_id: `TEST-ONLY-${outcome}`,
     curator: { kind: "curator", id: "TEST-ONLY-not-a-live-curator" }, decided_at: "2026-12-08T18:00:00.000Z", subject,
+    run_pin: { kind: "run-log-sha256", value: "1".repeat(64) },
+    decision_timing: "before-study-day",
     claim_scope: "receipt-predicate-only",
     meanings: { pass: "TEST-ONLY predicate satisfied; not a milestone decision.", fail: "TEST-ONLY predicate unsatisfied; never evidence of no benefit or scientific refutation.", inconclusive: "TEST-ONLY no receipt-level determination." },
     not_supported_interpretation: `TEST-ONLY explicit mapping ${outcome} for the bound receipt predicate; no absence-of-benefit inference or production recommendation.`,
