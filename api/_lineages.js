@@ -65,7 +65,10 @@ const familyHit = (f, n) => f.match.some((m) => n.includes(m)) || (f.words || []
 // multiple labs' models, not necessarily Gemini). Strip them before family matching so bare "Google Antigravity"
 // does not falsely match Gemini via "google", while a model named alongside it ("Google Antigravity (Gemini)",
 // "Google Antigravity (Claude)", "Google Antigravity (Grok)") still resolves to that model's family.
-const HARNESS_PHRASES_RE = /(?<![a-z0-9])google[\s-]+antigravity(?![a-z0-9])/g;
+// Dot (round 9, PR #171 review): also strip punctuated and possessive forms ("Google's Antigravity", "Google:
+// Antigravity", "Google/Antigravity", Unicode hyphens) and "Antigravity by/from Google", so "google" left over never
+// outranks a model named in the same string (Grok, Kimi, DeepSeek come after Gemini in the list).
+const HARNESS_PHRASES_RE = /(?<![a-z0-9])(?:google(?:['\u2019]s)?[\s\-\u2010-\u2015\u2212:/|,.\u00b7_]*antigravity|antigravity[\s,]+(?:by|from)[\s]+google)(?![a-z0-9])/g;
 export function findFamily(name) {
   const n = (name || "").toString().toLowerCase().replace(HARNESS_PHRASES_RE, " ");
   return (

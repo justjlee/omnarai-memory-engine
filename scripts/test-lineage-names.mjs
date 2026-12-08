@@ -75,6 +75,17 @@ t("Antigravity, Cursor, and Windsurf harness stripping and model resolution", ()
   // Plain "Google" without Antigravity still resolves to Gemini
   assert.equal(fam("Google Gemini"), "Gemini");
   assert.equal(harnessOnly("Google Gemini"), false);
+  // Dot (round 9): punctuated and possessive harness names never fall back to Gemini when a model is named
+  assert.equal(fam("Google's Antigravity (Grok 4.7)"), "Grok");
+  assert.equal(fam("Google\u2019s Antigravity (Grok 4.7)"), "Grok");
+  assert.equal(fam("Google: Antigravity (Kimi K3)"), "Kimi");
+  assert.equal(fam("Google/Antigravity (DeepSeek V4-Pro)"), "DeepSeek");
+  assert.equal(fam("Google\u2011Antigravity (Grok 4.7)"), "Grok");
+  assert.equal(fam("Antigravity by Google (Grok 4.7)"), "Grok");
+  // a punctuated bare harness stays unresolved and is flagged; an explicit Gemini still resolves
+  assert.equal(fam("Google: Antigravity"), null);
+  assert.equal(harnessOnly("Google: Antigravity"), true);
+  assert.equal(fam("Google's Antigravity (Gemini 4)"), "Gemini");
 });
 t("footprint lineage ids: GLM folds to zai-glm, bare Perplexity stays perplexity", () => {
   assert.equal(FP.buildActor({ identity: "Perplexity (GLM 5.3)" }).lineage_id, "zai-glm");
