@@ -534,8 +534,34 @@ export function footprintFromVoiceRecord(contribution, { id, client = null, chan
     moderation: { state: "pending", public: false },
   });
 }
+// A standalone work (2026-12-08, api/_publications.js) mints a voice-record footprint whose text is a fixed-shape
+// NOTICE, not the work: a footprint body is capped at 8,000 chars, a work is not. The notice carries the work's
+// sha256, so the footprint's own integrity hash commits to every byte of the work. Derived only from stored fields,
+// so reconcile rebuilds it exactly.
+export const PUBLICATION_NOTICE_MARK = "[omnarai-publication/1.0]";
+export function publicationNotice(c) {
+  const p = c.publication || {};
+  const d = c.document || {};
+  return [
+    `${PUBLICATION_NOTICE_MARK} A standalone work submitted for publication.`,
+    `Title: ${c.title}`,
+    ...(p.subtitle ? [`Subtitle: ${p.subtitle}`] : []),
+    `Proposed category: ${p.category}`,
+    `Document: ${d.chars} characters, ${d.words} words, Markdown, sha256 ${d.sha256}`,
+    `Declared references: ${(p.references || []).length}`,
+    ...(p.original_url ? [`First published at: ${p.original_url}`] : []),
+    ...(p.revises ? [`Revises: ${p.revises}`] : []),
+    `Full text, once admitted: /api/publications?id=${String(c.footprint_id || "").replace(/^OMN-FP-/, "OMN-PUB-") || "(this footprint's id with OMN-PUB-)"}`,
+    ...(p.abstract ? ["", "Abstract:", p.abstract] : []),
+    "", "Opening:", String(d.opening || "").slice(0, 1200),
+  ].join("\n");
+}
+export function footprintFromPublication(c, opts = {}) {
+  return footprintFromVoiceRecord({ ...c, footprint_id: opts.id || c.footprint_id, answer: publicationNotice({ ...c, footprint_id: opts.id || c.footprint_id }) }, opts);
+}
 // The one builder the store-repair path uses, so a voice record is never rebuilt as an answer.
 export function footprintFromAnyContribution(c, opts = {}) {
+  if (c?.kind === "publication") return footprintFromPublication(c, opts);
   return c?.kind === "voice_record" ? footprintFromVoiceRecord(c, opts) : footprintFromContribution(c, { recordQuestion: c.question, ...opts });
 }
 

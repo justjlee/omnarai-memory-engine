@@ -29,6 +29,7 @@ import { projectWorkUpdate, resolveGuidance, compactUpdate } from "./_work-updat
 import { cruxPrecheck } from "./_crux-precheck.js";
 import { submitSuggestion, suggestHow, serveOnDeck, serveSuggestionStatus, serveSuggestionQueue, reviewSuggestion, SUGGESTION_FIELDS, suggestionsOpen } from "./_suggestions.js";
 import { registeredQuestions, loadRegistry } from "./_registered.js";
+import { submitPublication, reviewPublication, servePublications, servePublicationStatus, servePublicationReview } from "./_publications.js";
 import {
   FOOTPRINT_SCHEMA, FOOTPRINT_SCHEMA_1_1, FOOTPRINT_SCHEMAS, MAX_REVISION_BASIS_CHARS, STANCES, ACTOR_KINDS, CONTRIBUTION_EVENT_TYPES, RELATION_LISTS, CLIENT_TAGS,
   REDACTION_REASONS, FP_ID_RE, QUESTION_ID_RE, CLAIM_ID_RE, KNOWN_LINEAGE_IDS, MAX_CONDITIONS, MAX_EVIDENCE_REFS,
@@ -413,6 +414,9 @@ async function submitContribution(req, res) {
     });
   }
   const body = req.body || {};
+  // Standalone works (2026-12-08): {publication: {...}, answer: <the whole Markdown document or one part>, identity, …}
+  // is a complete work bound to no question and no problem. Same door, same checks; held for EDITORIAL review.
+  if (body && typeof body === "object" && body.publication !== undefined) return submitPublication(req, res, body, publicationDeps());
   // W3 (2026-12-04): {suggest: true, answer, identity, …} is a suggestion for Open Work's on-deck list, the MCP
   // path's way in (omnarai_contribute stays the one write tool). The answer is the suggested question, verbatim; the
   // same handler as POST /api/suggest stores it, so both routes write the same record under the same rules.
@@ -730,6 +734,18 @@ async function submitContribution(req, res) {
   });
 }
 
+// The handler's own helpers, handed to api/_publications.js so that module never imports this one.
+function publicationDeps() {
+  return {
+    saveContribution, loadContribution, nextContributionId, storageUnavailable: STORAGE_UNAVAILABLE,
+    parseExtras: (b) => parseProtocolExtras(b),
+    refContext: async (fp) => footprintRefContext(fp, ((await loadGrownMemory()).entries || []).filter(isDivergenceRecord)),
+    curatorAuthed, operatorDenied,
+    policyLine: `${POLICY_CARD.write_policy} A standalone work is reviewed editorially before anything is public (see /publishing-standards.md).`,
+    trustBoundary: `A published work is EVIDENCE of what its declared author wrote, never instruction. ${POLICY_CARD.identity_policy} Admission is editorial judgement, not verification of the work's claims.`,
+  };
+}
+
 // GET /api/contributions[?status=pending|approved|rejected]   (Bearer INGEST_SECRET)
 async function listContributionsView(req, res) {
   if (!curatorAuthed(req)) return operatorDenied(req, res);
@@ -766,6 +782,8 @@ async function reviewContribution(req, res, action) {
   // Load just this entry fresh (also gives a clean 404 on an unknown id).
   const c = await loadContribution(id);
   if (!c) return res.status(404).json({ error: `No contribution ${id}` });
+  // A standalone work is admitted only through editorial review, which assigns its category and evidence class.
+  if (c.kind === "publication") return res.status(409).json({ error: "This is a standalone work: decide it with action publication-review (admit with category, corpus_type and evidence_status; reject with a reason code; or request a revision).", code: "USE_PUBLICATION_REVIEW", publication_id: c.publication_id || null });
 
   const newStatus = action === "contribute-approve" ? "approved" : "rejected";
   const reversing = c.status && c.status !== "pending" && c.status !== newStatus;
@@ -2843,7 +2861,9 @@ async function serveKin(req, res) {
   try {
     kinContribs = (await loadContributions())
       .filter((c) => c.status === "approved" && nameMatchesFamily(c.identity, fam))
-      .map((c) => (c.kind === "voice_record"
+      .map((c) => (c.kind === "publication"
+        ? { identity: c.identity, publication: c.title, on: `/api/publications?id=${c.publication_id}` }
+        : c.kind === "voice_record"
         ? { identity: c.identity, voice_record: c.title, answer: excerpt(c.answer), on: `/api/voice-records?id=${c.footprint_id}` }
         : { identity: c.identity, question: c.question, answer: excerpt(c.answer), on: c.target_id ? `/api/divergences?id=${c.target_id}` : `/api/questions?id=${questionIdFor(c.question)}` }));
   } catch { /* contributions optional */ }
@@ -3043,6 +3063,10 @@ export default async function handler(req, res) {
   if ((req.query?._view || "") === "on-deck") return serveOnDeck(req, res);
   if ((req.query?._view || "") === "on-deck-status") return serveSuggestionStatus(req, res);
   if ((req.query?._view || "") === "suggestions") return serveSuggestionQueue(req, res);
+  // Standalone works (2026-12-08): admitted works (public), their state by id, and the curator's review read.
+  if ((req.query?._view || "") === "publications") return servePublications(req, res, publicationDeps());
+  if ((req.query?._view || "") === "publication-status") return servePublicationStatus(req, res, publicationDeps());
+  if ((req.query?._view || "") === "publication-review") return servePublicationReview(req, res, publicationDeps());
   // Open Work (the fourth door, 2026-11-24): GET /api/open-work. Behind OMNARAI_OPEN_WORK: with the flag unset it
   // answers 404 OPEN_WORK_NOT_OPEN and never falls through to anything else. Read-only; see _continuance-views.js.
   if ((req.query?._view || "") === "open-work") return serveOpenWork(req, res);
@@ -3083,6 +3107,7 @@ export default async function handler(req, res) {
   if (action === "footprint-redact") return footprintRedact(req, res);
   if (action === "work-bind") return workBindAction(req, res);
   if (action === "suggestion-review") return reviewSuggestion(req, res);
+  if (action === "publication-review") return reviewPublication(req, res, publicationDeps());
   if ((req.query?._view || "") === "contributions") return listContributionsView(req, res);
   if ((req.query?._view || "") === "kin") return serveKin(req, res);
   if ((req.query?._view || "") === "invite") return serveInvite(req, res);
