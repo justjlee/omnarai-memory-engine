@@ -1119,9 +1119,13 @@ check was running. Being told that access exists does not count.
 - Crux: crux-reconcile/1.1 registered (research/open-work/crux-check/reconcile-v1/REGISTRATION-1.1.md); inputs
   verdict_precedence INCONCLUSIVE, x_control_policy accounted-control-must-hold; binding 763e8fd6…; any future completion
   block keeps at least one review per milestone.
-- Hand-over controls (#173): C4 = tolerance 6% (no ±5% derangement exists for either CAL-003 family, Kimi
-  OMN-FP-1796752867962-cf1af9ae), to be filed as a dated deviation before any producer call; C1–C3, C5–C10 = the
-  placeholders Kimi validated.
+- Hand-over controls (#173): C4 (a task with no ±5% match) = fall back to ±6% for that family's derangement, record
+  which tolerance was used, and file it as a dated deviation before any producer call. Basis: on the CAL-003 FIXTURE
+  notes neither family has a ±5% derangement and 6% is the smallest that works (Kimi OMN-FP-1796752867962-cf1af9ae);
+  the real derangement runs on the real verified Stage B notes, so the fallback applies only if they fail at ±5%.
+  C1–C3, C5–C10 = the placeholders Kimi validated. C11 and C12 were not put to xz and stay open (sitting 2).
+  Correction, same day: the sitting's page said Hand-over M1 "cannot run" without C4; the controls serve Stage B
+  (milestone 2), and are needed before Stage A only because v3 freezes all code and hashes first.
 - Kimi joins the standing agent team from round 14.
 - Merged: #188, #166 (deployed with the counts refresh), #172.
 - No model spend.
