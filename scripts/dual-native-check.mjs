@@ -32,6 +32,7 @@ const FRONT = flag("--front", "https://omnarai.org").replace(/\/$/, "");
 const SCOPE = flag("--scope", "all"); // engine | front | all
 const JSON_OUT = args.includes("--json");
 const H = { "x-omnarai-self": "1", "user-agent": "omnarai-dual-native-check" };
+const OPEN_WORK_TRIES = 3, OPEN_WORK_RETRY_MS = Number(process.env.DUAL_NATIVE_RETRY_MS || 5000);
 
 const results = [];
 function rec(article, name, ok, detail) {
@@ -75,10 +76,19 @@ async function engineChecks() {
   rec("4", "agent-entry packet complete", !!(aj && aj.you_are && aj.first_call && aj.main_endpoints),
     aj ? "" : "not JSON / missing fields");
   // Open Work readable without scripts (2026-11-29, F-02): the twin exists AND the HTML carries every problem.
-  const owHtml = await get(ENGINE + "/open-work", { accept: "text/html" });
-  const owJson = await get(ENGINE + "/api/open-work", { accept: "application/json" });
-  const owp = owHtml.status === 200 && owJson.status === 200 ? openWorkReadableProblems(owHtml.text, json(owJson.text)) : [`/open-work ${owHtml.status}, /api/open-work ${owJson.status}`];
-  rec("2", "/open-work lists every public problem without scripts", owp.length === 0, owp.join("; "));
+  // The page is filled in by middleware within a time budget and served as deployed if the index call is slow (fail-open).
+  // Right after a deploy that call cold-starts, so the FIRST fetch can miss the list: on 2026-12-08 this failed after
+  // three promotes in a row and passed on every rerun. Up to OPEN_WORK_TRIES fetches, 5 s apart; a pass after a miss
+  // says so, and a page that never carries the list still fails.
+  let owp = [], owTries = 0;
+  for (owTries = 1; owTries <= OPEN_WORK_TRIES; owTries++) {
+    const owHtml = await get(ENGINE + "/open-work", { accept: "text/html" });
+    const owJson = await get(ENGINE + "/api/open-work", { accept: "application/json" });
+    owp = owHtml.status === 200 && owJson.status === 200 ? openWorkReadableProblems(owHtml.text, json(owJson.text)) : [`/open-work ${owHtml.status}, /api/open-work ${owJson.status}`];
+    if (!owp.length || owTries === OPEN_WORK_TRIES) break;
+    await new Promise((r) => setTimeout(r, OPEN_WORK_RETRY_MS));
+  }
+  rec("2", "/open-work lists every public problem without scripts", owp.length === 0, owp.length ? `${owp.join("; ")} (after ${owTries} fetches)` : owTries > 1 ? `passed on fetch ${owTries} of ${OPEN_WORK_TRIES} (the first came back without the list: a cold start)` : "");
   // One first call (2026-11-29, F-04): first_call, greeting.start_here and recommended_first_visit[0] agree.
   const fc = firstCallProblems(aj);
   rec("4", "agent-entry names exactly one first call", fc.length === 0, fc.join("; "));
