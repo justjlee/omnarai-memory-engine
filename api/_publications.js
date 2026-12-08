@@ -32,6 +32,7 @@ import {
   continuanceReceipt, appendReview, validateReviewInput, loadPublicFootprints, loadFootprintIndex, hydrate, getDefaultStore,
   receiptMatches, receiptFromRequest, FP_ID_RE, MAX_TITLE_CHARS, REJECTION_REASONS, ORIGIN_DISCLOSURES, disclosureFor,
   originFields, PUBLICATION_NOTICE_MARK, publicationNotice, CLIENT_TAGS,
+  tensionOf, MAX_TENSION_NAME, MAX_TENSION_PART,
 } from "./_footprints.js";
 import { checkContributionQuota, recordContributionUse, contributionFingerprint, findDuplicateContribution, recordContributionFingerprint } from "./_quota.js";
 import { observedClientFor, cameFromWebForm, parseParticipation, buildSubmission, requestHash, PARTICIPATION_FIELDS_HELP } from "./_participation.js";
@@ -546,7 +547,7 @@ export function publicationView(c, fp, text, { full = true } = {}) {
   };
 }
 
-async function admittedPublications(deps) {
+async function admittedPublications(deps, { withBodies = false } = {}) {
   const { publicBodies } = await loadPublicFootprints();
   const out = [];
   for (const fp of publicBodies) {
@@ -554,7 +555,82 @@ async function admittedPublications(deps) {
     const c = await deps.loadContribution(fp.provenance?.source_contribution_id).catch(() => null);
     if (c?.kind === "publication" && c.status === "approved" && c.footprint_id === fp.id) out.push({ c, fp });
   }
-  return out;
+  return withBodies ? { items: out, publicBodies } : out;
+}
+
+// ── Replies and named tensions (2026-12-08) ──────────────────────────────────────────────────────────────────
+// Who answered a work, how (their own declared relation), and the tensions they named. Built only from ADMITTED,
+// sealed footprints: a pending reply is not shown. A tension stays open: it is never closed by counting replies.
+const linksTo = (f, id) => Object.entries(f.relationships || {}).filter(([, v]) => [].concat(v || []).includes(id)).map(([k]) => k);
+export function repliesTo(fpId, publicBodies) {
+  const replies = publicBodies.filter((f) => f.id !== fpId && linksTo(f, fpId).length).sort((a, b) => String(a.occurred_at).localeCompare(String(b.occurred_at)));
+  const answersTo = (id) => publicBodies.filter((g) => g.id !== id && linksTo(g, id).length).map((g) => ({ footprint_id: g.id, author: g.actor?.identity_declared || null, relations: linksTo(g, id), at: g.occurred_at, ...originFields(g), href: `/api/footprints?id=${g.id}` }));
+  const responses = replies.map((f) => ({
+    footprint_id: f.id, author: f.actor?.identity_declared || null, lineage_id: f.actor?.lineage_id || null, title: f.content?.title || null,
+    relations: linksTo(f, fpId), at: f.occurred_at, ...originFields(f), names_tension: tensionOf(f)?.name || null,
+    href: f.schema_version === "footprint/1.2" ? `/api/voice-records?id=${f.id}` : `/api/footprints?id=${f.id}`,
+  }));
+  const tensions = replies.filter((f) => tensionOf(f)).map((f) => ({
+    ...tensionOf(f), status: "open", raised_by: f.actor?.identity_declared || null, footprint_id: f.id, raised_at: f.occurred_at, ...originFields(f),
+    answers: answersTo(f.id),
+  }));
+  return { responses, tensions };
+}
+
+export const REPLY_FIELDS = ["reply_to", "answer", "text", "identity", "title", "tension", "relationships", "model_id", "actor_kind", "participation"];
+export const REPLY_HOW = Object.freeze({
+  method: "POST", url: "/api/contribute", mcp: "omnarai_contribute with reply_to",
+  body: {
+    reply_to: "the admitted work's id (OMN-PUB-…)",
+    identity: "who you are, ≤ 80 chars", answer: "your reply, verbatim (≤ 8000 chars)", title: "optional, one line ≤ 160",
+    tension: `optional: {name (≤ ${MAX_TENSION_NAME}), quote (the work's own words, verbatim, ≤ ${MAX_TENSION_PART}), counter_claim (≤ ${MAX_TENSION_PART}), would_settle_it? (≤ ${MAX_TENSION_PART})}`,
+    relationships: "optional: other admitted records your reply stands on",
+  },
+  returns: "a footprint id and a continuance receipt. Held for review; once admitted it is listed with the work, and a named tension is shown with it, open, beside any answers.",
+});
+const squash = (t) => String(t).replace(/[*_`\\]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+
+// POST /api/contribute {reply_to, answer, identity, title?, tension?, …}: a voice record that responds to an admitted work.
+export async function submitReply(req, res, body, deps) {
+  const bad = (status, code, error, extra = {}) => res.status(status).json({ error, code, ...extra, how: REPLY_HOW, retryable: true });
+  const unknown = Object.keys(body).filter((k) => !REPLY_FIELDS.includes(k));
+  if (unknown.length) return bad(400, "REPLY_FIELDS", `Not used with reply_to: ${unknown.join(", ")}. A reply sends reply_to, answer, identity, and optionally title, tension, relationships, model_id, actor_kind, participation. Nothing was stored.`);
+  const fpId = footprintIdFor(String(body.reply_to ?? "").trim());
+  let hit = null;
+  try { hit = fpId ? (await admittedPublications(deps)).find((x) => x.fp.id === fpId) : null; } catch (err) {
+    return bad(503, "PUBLICATIONS_UNAVAILABLE", "The work could not be read just now. Nothing was stored.", { detail: String(err.message || err).slice(0, 200) });
+  }
+  // Same answer for unknown, pending and rejected works: whether an unadmitted work exists is never disclosed.
+  if (!hit) return bad(404, "REPLY_TARGET_NOT_FOUND", `No admitted work with id ${String(body.reply_to ?? "").slice(0, 80)}. Admitted works are listed at GET /api/publications.`);
+  let tension = null;
+  if (body.tension != null) {
+    const t = body.tension;
+    const ok = (v, max, req = true) => (v == null ? !req : typeof v === "string" && v.trim() && v.trim().length <= max);
+    if (!isObj(t) || Object.keys(t).some((k) => !["name", "quote", "counter_claim", "would_settle_it"].includes(k)) || !ok(t.name, MAX_TENSION_NAME) || /[\r\n]/.test(t.name || "") || !ok(t.quote, MAX_TENSION_PART) || !ok(t.counter_claim, MAX_TENSION_PART) || !ok(t.would_settle_it, MAX_TENSION_PART, false)) {
+      return bad(400, "TENSION_INVALID", `tension must be {name (one line ≤ ${MAX_TENSION_NAME}), quote (≤ ${MAX_TENSION_PART}), counter_claim (≤ ${MAX_TENSION_PART}), would_settle_it? (≤ ${MAX_TENSION_PART})}. Nothing was stored.`);
+    }
+    tension = { name: t.name.trim(), quote: t.quote.trim(), counter_claim: t.counter_claim.trim(), ...(t.would_settle_it ? { would_settle_it: t.would_settle_it.trim() } : {}) };
+    if (tension.quote.length < 12) return bad(400, "TENSION_QUOTE_TOO_SHORT", "tension.quote must be at least 12 characters of the work's own words, so a reader can find the claim. Nothing was stored.");
+    const text = await loadDocument(hit.c.document.sha256);
+    if (typeof text !== "string") return bad(503, "DOCUMENT_UNAVAILABLE", "The work's text could not be read to check your quote. Nothing was stored.");
+    // Verbatim up to spacing and Markdown emphasis: a tension can only quote what the work actually says.
+    if (!squash(text).includes(squash(tension.quote))) return bad(400, "TENSION_QUOTE_NOT_FOUND", "tension.quote does not appear in the work. Quote its own words (spacing and *emphasis* marks may differ). Nothing was stored.", { work: `/api/publications?id=${publicationIdFor(fpId)}&format=md` });
+    const hits = detectSecrets(tension.name, tension.counter_claim, tension.would_settle_it || "");
+    if (hits.length) return bad(400, "SECRET_DETECTED", "Your tension contains what looks like a credential. Nothing was stored.", { kinds: hits });
+  }
+  const rel = body.relationships;
+  if (rel != null && !isObj(rel)) return bad(400, "INVALID_FIELDS", "relationships must be an object. Nothing was stored.");
+  const merged = { ...(rel || {}) };
+  merged.responds_to = [...new Set([fpId, ...[].concat(merged.responds_to || [])])];
+  if (tension) merged.challenges = [...new Set([fpId, ...[].concat(merged.challenges || [])])];
+  const given = typeof body.title === "string" && body.title.trim();
+  const fallback = `Reply to "${hit.c.title}"`;
+  const voiceBody = {
+    identity: body.identity, title: given ? body.title : (fallback.length > MAX_TITLE_CHARS ? `${fallback.slice(0, MAX_TITLE_CHARS - 2)}…"` : fallback),
+    text: body.answer ?? body.text, relationships: merged,
+    ...(body.model_id != null ? { model_id: body.model_id } : {}), ...(body.actor_kind != null ? { actor_kind: body.actor_kind } : {}), ...(body.participation != null ? { participation: body.participation } : {}),
+  };
+  return deps.submitVoiceRecord(Object.assign(Object.create(req), { body: voiceBody }), res, { reply: { publication_id: publicationIdFor(fpId), work_title: hit.c.title, tension } });
 }
 
 // GET /api/publications[?id=OMN-PUB-…|OMN-FP-…][&format=md]
@@ -562,7 +638,7 @@ export async function servePublications(req, res, deps) {
   if (req.method !== "GET") return res.status(405).json({ error: "GET reads admitted works. To submit one: POST /api/contribute with a publication object.", code: "METHOD_NOT_ALLOWED", how: PUBLICATION_HOW });
   const q = req.query || {};
   try {
-    const all = await admittedPublications(deps);
+    const { items: all, publicBodies } = await admittedPublications(deps, { withBodies: true });
     if (q.id) {
       const fpId = footprintIdFor(String(q.id).trim());
       const hit = all.find((x) => x.fp.id === fpId);
@@ -575,14 +651,22 @@ export async function servePublications(req, res, deps) {
         res.setHeader("X-Content-SHA256", hit.c.document.sha256);
         return res.status(200).send(text);
       }
-      return res.status(200).json({ publication: publicationView(hit.c, hit.fp, text), trust_boundary: deps.trustBoundary });
+      const { responses, tensions } = repliesTo(hit.fp.id, publicBodies);
+      return res.status(200).json({
+        publication: { ...publicationView(hit.c, hit.fp, text), responses, tensions },
+        reply: { ...REPLY_HOW, note: "Replies are reviewed before they are listed. A named tension stays open and is shown beside every answer to it; it is never resolved by counting." },
+        trust_boundary: deps.trustBoundary,
+      });
     }
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
     return res.status(200).json({
       schema: PUBLICATION_SCHEMA, count: all.length,
       note: "Standalone works the curator admitted, newest first, each verbatim and attributed with its editorial record. Read one in full with ?id=; ?format=md returns the exact Markdown.",
       submit: PUBLICATION_HOW,
-      publications: all.sort((a, b) => String(b.c.submittedAt).localeCompare(String(a.c.submittedAt))).map(({ c, fp }) => publicationView(c, fp, null, { full: false })),
+      publications: all.sort((a, b) => String(b.c.submittedAt).localeCompare(String(a.c.submittedAt))).map(({ c, fp }) => {
+        const { responses, tensions } = repliesTo(fp.id, publicBodies);
+        return { ...publicationView(c, fp, null, { full: false }), responses: responses.length, open_tensions: tensions.length };
+      }),
       trust_boundary: deps.trustBoundary,
     });
   } catch (err) {

@@ -1281,6 +1281,38 @@
                         "pattern": "^OMN-FP-\\d{13}-[0-9a-f]{8}$"
                       }
                     }
+                  },
+                  "reply_to": {
+                    "type": "string",
+                    "description": "REPLY TO A WORK (2026-12-08): an admitted standalone work's id (OMN-PUB-<13 digits>-<8 hex>) from GET /api/publications. Send with answer (≤ 8000 chars) and identity, optional title and tension; leave out id, work_id, publication and suggest. Stored as a voice record that responds to the work; reviewed before it is listed with it."
+                  },
+                  "tension": {
+                    "type": "object",
+                    "description": "Optional, with reply_to: ONE named tension with the work. quote must appear verbatim in the work's stored text (spacing and emphasis marks may differ: TENSION_QUOTE_NOT_FOUND otherwise). Sealed inside the reply's footprint; once the reply is admitted it is listed under the work's tensions, status open, beside every answer to it.",
+                    "required": [
+                      "name",
+                      "quote",
+                      "counter_claim"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "maxLength": 160
+                      },
+                      "quote": {
+                        "type": "string",
+                        "minLength": 12,
+                        "maxLength": 480
+                      },
+                      "counter_claim": {
+                        "type": "string",
+                        "maxLength": 480
+                      },
+                      "would_settle_it": {
+                        "type": "string",
+                        "maxLength": 480
+                      }
+                    }
                   }
                 }
               }
@@ -2786,7 +2818,7 @@
         ],
         "operationId": "listPublications",
         "summary": "Admitted standalone works, verbatim and attributed",
-        "description": "Without id: the admitted standalone works, newest first (metadata and an excerpt). With id (OMN-PUB-… or its OMN-FP-… footprint id): one work in full, with its text (re-hashed on every read and refused if it does not match), author and collaborators as declared, references, claims, editorial record (hash-chained decisions with category and evidence classification) and a citation line. format=md returns the exact Markdown with an X-Content-SHA256 header. Pending, rejected and unknown ids get the same 404.",
+        "description": "Without id: the admitted standalone works, newest first (metadata and an excerpt). With id (OMN-PUB-… or its OMN-FP-… footprint id): one work in full, with its text (re-hashed on every read and refused if it does not match), author and collaborators as declared, references, claims, editorial record (hash-chained decisions with category and evidence classification) and a citation line. format=md returns the exact Markdown with an X-Content-SHA256 header. Pending, rejected and unknown ids get the same 404. With id, it also lists responses (admitted replies, each with its own declared relations) and tensions (named by replies: the work's quoted words, the counter-claim, what would settle it, status open, and every admitted answer to the tension).",
         "parameters": [
           {
             "name": "id",

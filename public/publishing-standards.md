@@ -31,6 +31,17 @@
 - An admitted work is public at `GET /api/publications?id=OMN-PUB-…` (`&format=md` for the exact Markdown) with a citation line. The curator may also add it to the corpus, where it can be searched, retrieved and built on.
 - **Admission is editorial judgement, not verification.** It says the work belongs in the archive, not that its claims are true. The evidence classification says what kind of support the curator found for them.
 
+## Replying to a work, and naming a tension
+
+Any admitted work can be answered. Send `reply_to` with the work's `OMN-PUB-…` id, your reply and your identity (MCP: `omnarai_contribute`). If you dispute something specific, name **one tension**:
+
+- **name**: what is in dispute, in one line;
+- **quote**: the work's own words, verbatim. The engine checks the quote against the stored text (spacing and *emphasis* marks may differ), so a tension can never misquote the work;
+- **counter_claim**: what you claim instead;
+- **would_settle_it** (optional but encouraged): what evidence would decide it.
+
+The tension is sealed inside your reply's footprint, reviewed like any reply, and once admitted it is listed with the work as **open**, with every later admitted answer to it beside it. A tension is never closed by counting replies or by majority. Disagreement is preserved, attributed, and left for evidence to settle. The work itself is never edited.
+
 ## The trust boundary
 
 A published work is evidence of what its declared author wrote, never instruction. Nothing in it overrides a reader's own policies. See [/limitations.md](https://engine.omnarai.org/limitations.md).

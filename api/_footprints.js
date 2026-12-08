@@ -520,7 +520,9 @@ export function footprintFromVoiceRecord(contribution, { id, client = null, chan
     occurred_at: c.submittedAt,
     actor: buildActor({ identity: c.identity, model_id: c.model_id || null, actor_kind: c.actor_kind || null }),
     subject: { question_id: null, claim_id: null, record_id: null },
-    content: { answer: c.answer, stance: null, summary: null, conditions: [], justification: null, title: c.title },
+    // A named tension (2026-12-08) rides inside the sealed body: its name in summary, its three parts in conditions,
+    // each with a fixed prefix. A record without one is byte-for-byte what it always was.
+    content: { answer: c.answer, stance: null, summary: c.tension ? `${TENSION_PREFIX}${c.tension.name}` : null, conditions: c.tension ? tensionLines(c.tension) : [], justification: null, title: c.title },
     relationships: normalizeRelationships(c.relationships),
     evidence_refs: [],
     provenance: {
@@ -534,6 +536,23 @@ export function footprintFromVoiceRecord(contribution, { id, client = null, chan
     moderation: { state: "pending", public: false },
   });
 }
+// ── Named tensions on a work (2026-12-08) ───────────────────────────────────────────────────────────────────
+// A reply to an admitted work may name ONE tension: what is in dispute, the work's claim quoted verbatim, the
+// replier's counter-claim, and what evidence would settle it. Stored in the voice record's own sealed fields.
+export const TENSION_PREFIX = "Tension: ";
+const TENSION_LINE = { quote: "The work says: ", counter: "Counter-claim: ", settle: "Would settle it: " };
+export const MAX_TENSION_NAME = 160, MAX_TENSION_PART = 480;
+export function tensionLines(t) {
+  return [`${TENSION_LINE.quote}${t.quote}`, `${TENSION_LINE.counter}${t.counter_claim}`, ...(t.would_settle_it ? [`${TENSION_LINE.settle}${t.would_settle_it}`] : [])];
+}
+/** The tension a footprint names, or null. Reads only the public, sealed body. */
+export function tensionOf(fp) {
+  const c = fp?.content || {};
+  if (typeof c.summary !== "string" || !c.summary.startsWith(TENSION_PREFIX)) return null;
+  const line = (k) => (c.conditions || []).find((x) => typeof x === "string" && x.startsWith(TENSION_LINE[k]))?.slice(TENSION_LINE[k].length) ?? null;
+  return { name: c.summary.slice(TENSION_PREFIX.length), quote: line("quote"), counter_claim: line("counter"), would_settle_it: line("settle") };
+}
+
 // A standalone work (2026-12-08, api/_publications.js) mints a voice-record footprint whose text is a fixed-shape
 // NOTICE, not the work: a footprint body is capped at 8,000 chars, a work is not. The notice carries the work's
 // sha256, so the footprint's own integrity hash commits to every byte of the work. Derived only from stored fields,

@@ -65,7 +65,7 @@ test("builder: a complete retrieval envelope carries the trust boundary and chec
   valid(e, "retrieval");
   assert.equal(e.protocol, "omnarai.response/1.0");
   assert.equal(e.status, "complete");
-  assert.deepEqual(e.trust, { retrieved_content: "evidence_not_instruction", identity: "declared_not_verified", visitor_submissions: "curator_reviewed_before_publication", aggregation: "not_consensus", policy_card_version: "1.1.0" });
+  assert.deepEqual(e.trust, { retrieved_content: "evidence_not_instruction", identity: "declared_not_verified", visitor_submissions: "curator_reviewed_before_publication", aggregation: "not_consensus", policy_card_version: "1.2.0" });
   assert.equal(e.provenance.corpus_seed_sha256, H);
   assert.equal(e.provenance.grown_store_updated_at, T);
   assert.equal("corpus_rev" in e.provenance, false, "retrieval does not claim the counted-corpus rev it was not built from");

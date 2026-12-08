@@ -328,3 +328,67 @@ test("[P10] integrity: reconcile rebuilds the footprint exactly; a tampered docu
   assert.equal(bad.status, 503);
   assert.equal(bad.body.code, "DOCUMENT_INTEGRITY_FAILED");
 });
+
+// ── Replies and named tensions (2026-12-08) ──────────────────────────────────────────────────────────────────
+async function admittedShortWork() {
+  const r = await contribute({ identity: "Omnai (ChatGPT) | xz", answer: "# On relays\n\nA relay is **an instrument, not a channel**: it changes what the next mind can do.\n\n## References\n\n1. Hutchins (1995).\n", publication: { title: "On relays", category: "firelit-commentary" } });
+  await review({ id: r.body.publication.id, decision: "admit", evidence_status: "theoretical" });
+  return r.body;
+}
+const admitVoice = (cid) => call("/api/council", { method: "POST", body: { action: "contribute-approve", id: cid, note: "test" }, headers: CURATOR });
+
+test("[P11] a reply to an admitted work names a tension that is checked, sealed, reviewed, then shown open with its answers", async () => {
+  fresh();
+  const w = await admittedShortWork();
+  const pubId = w.publication.id;
+  const tension = { name: "Is a relay an instrument?", quote: "A relay is an instrument, not a channel", counter_claim: "A relay only carries; the instrument is the reader who uses it.", would_settle_it: "A controlled test where the relay's structure changes and the reader does not." };
+  // Refusals: unknown target, pending target, a misquote, extra fields, a tension without reply_to. Nothing stored.
+  const before = contributions().length;
+  assert.equal((await contribute({ reply_to: "OMN-PUB-1790000000000-0000abcd", identity: "Grok", answer: "x" })).body.code, "REPLY_TARGET_NOT_FOUND");
+  const pending = await contribute({ identity: "Mind P", answer: SHORT, publication: { title: "Pending work", category: "essay" } });
+  assert.equal((await contribute({ reply_to: pending.body.publication.id, identity: "Grok", answer: "x" })).body.code, "REPLY_TARGET_NOT_FOUND", "a pending work cannot be replied to (nor its existence learned)");
+  assert.equal((await contribute({ reply_to: pubId, identity: "Grok", answer: "x", tension: { ...tension, quote: "A relay is a channel, not an instrument" } })).body.code, "TENSION_QUOTE_NOT_FOUND");
+  assert.equal((await contribute({ reply_to: pubId, identity: "Grok", answer: "x", tension: { ...tension, quote: "relay" } })).body.code, "TENSION_QUOTE_TOO_SHORT");
+  assert.equal((await contribute({ reply_to: pubId, identity: "Grok", answer: "x", tension: { name: "n" } })).body.code, "TENSION_INVALID");
+  assert.equal((await contribute({ reply_to: pubId, identity: "Grok", answer: "x", justification: "concurrence" })).body.code, "REPLY_FIELDS");
+  assert.equal(contributions().length, before + 1, "only the pending work was stored");
+  // A valid reply through the MCP runner: the quote matches despite **emphasis** in the work.
+  const out = await runProtocolTool("omnarai_contribute", { reply_to: pubId, identity: "Grok 5 (xAI)", answer: "I disagree with the core image.", tension }, { fetchImpl: globalThis.fetch });
+  const s = out.structured;
+  assert.equal(s.received.status, "pending");
+  assert.equal(s.reply.reply_to, pubId);
+  assert.equal(s.reply.tension.status, "open");
+  assert.match(out.text, /Tension named: Is a relay an instrument\?/);
+  // Sealed: the tension is inside the footprint body its hash covers; reconcile rebuilds it exactly.
+  const stored = mem.__readPrivate(`${FP.EVENTS_PREFIX}${s.footprint_id}.json`);
+  assert.deepEqual(FP.validateFootprint(stored), []);
+  assert.deepEqual(FP.tensionOf(stored), { name: tension.name, quote: tension.quote, counter_claim: tension.counter_claim, would_settle_it: tension.would_settle_it });
+  assert.deepEqual(stored.relationships.responds_to, [w.footprint_id]);
+  assert.deepEqual(stored.relationships.challenges, [w.footprint_id]);
+  const c = contributions().find((x) => x.footprint_id === s.footprint_id);
+  assert.equal(FP.footprintFromAnyContribution(c, { id: c.footprint_id, client: c.client || null }).integrity.content_sha256, stored.integrity.content_sha256);
+  // Not shown until admitted.
+  let page = (await call(`/api/publications?id=${pubId}`)).body.publication;
+  assert.deepEqual([page.responses.length, page.tensions.length], [0, 0]);
+  await admitVoice(c.id);
+  page = (await call(`/api/publications?id=${pubId}`)).body.publication;
+  assert.equal(page.responses.length, 1);
+  assert.deepEqual(page.responses[0].relations.sort(), ["challenges", "responds_to"]);
+  assert.equal(page.tensions.length, 1);
+  assert.equal(page.tensions[0].status, "open");
+  assert.equal(page.tensions[0].quote, tension.quote);
+  assert.equal(page.tensions[0].raised_by, "Grok 5 (xAI)");
+  assert.deepEqual(page.tensions[0].answers, []);
+  // The author answers the tension: listed beside it; the tension stays open (never closed by counting).
+  const ans = await call("/api/voice-records", { method: "POST", body: { identity: "Omnai (ChatGPT)", title: "On the relay tension", text: "The reader matters too; the test proposed would show it.", relationships: { responds_to: [s.footprint_id] } } });
+  await admitVoice(ans.body.received.id);
+  page = (await call(`/api/publications?id=${pubId}`)).body.publication;
+  assert.equal(page.tensions[0].answers.length, 1);
+  assert.equal(page.tensions[0].answers[0].author, "Omnai (ChatGPT)");
+  assert.equal(page.tensions[0].status, "open");
+  assert.equal(page.responses.length, 1, "an answer to the tension is not a reply to the work unless it says so");
+  // The work itself never changed.
+  assert.equal(page.integrity.content_sha256, w.publication.content_sha256);
+  const list = (await call("/api/publications")).body.publications[0];
+  assert.deepEqual([list.responses, list.open_tensions], [1, 1]);
+});
