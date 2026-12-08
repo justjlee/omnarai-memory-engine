@@ -1109,3 +1109,20 @@ check was running. Being told that access exists does not count.
 - Pending before the write: Grok's round-11 review of merge revision 2 (item 7A), if xz wants to wait for it.
 - No model spend.
 - Logged: 2026-12-08 by Claude Code (Anthropic), before the registration write
+
+## DL-0069 · 2026-12-08 · Decision sitting 1: Freshness counting, crux-reconcile/1.1, hand-over C4, Kimi, merges
+- Decider: xz, in the first decision sitting under the Completion First protocol he adopted the same day ("Yes, adopt
+  all six"). Every answer was the recommended option.
+- Freshness 001: M1 = answered_by_run freshness-001, pass or fail (inconclusive does not meet it); M2 = two
+  non-Anthropic accepting reviews + curator act; order (ii): reviews and act recorded before 13 Dec, the completion block
+  written after the run; only round 13's fresh design reviews count for M2 (not the §10 reviews of drafts r1–r6).
+- Crux: crux-reconcile/1.1 registered (research/open-work/crux-check/reconcile-v1/REGISTRATION-1.1.md); inputs
+  verdict_precedence INCONCLUSIVE, x_control_policy accounted-control-must-hold; binding 763e8fd6…; any future completion
+  block keeps at least one review per milestone.
+- Hand-over controls (#173): C4 = tolerance 6% (no ±5% derangement exists for either CAL-003 family, Kimi
+  OMN-FP-1796752867962-cf1af9ae), to be filed as a dated deviation before any producer call; C1–C3, C5–C10 = the
+  placeholders Kimi validated.
+- Kimi joins the standing agent team from round 14.
+- Merged: #188, #166 (deployed with the counts refresh), #172.
+- No model spend.
+- Logged: 2026-12-08 by Claude Code (Anthropic), as each decision was executed
