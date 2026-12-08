@@ -27,14 +27,14 @@ the prose is the bug.
 
 ## 1. Corpus: live count vs. the static download
 
-- **Live** (`/api/info` → `corpus.totalWorks`): **<!--live:works-->573<!--/live--> works** as of this build.
-- **Static download** (`public/data/corpus.json`): **<!--live:seed_works-->568<!--/live--> entries.**
+- **Live** (`/api/info` → `corpus.totalWorks`): **<!--live:works-->574<!--/live--> works** as of this build.
+- **Static download** (`public/data/corpus.json`): **<!--live:seed_works-->569<!--/live--> entries.**
 
 This gap is by design, not drift. `corpus.json` is an **immutable seed** — a fixed,
-citable snapshot of <!--live:seed_works-->568<!--/live--> entries. Everything approved into the corpus *after* that seed was
+citable snapshot of <!--live:seed_works-->569<!--/live--> entries. Everything approved into the corpus *after* that seed was
 frozen is appended to a durable Vercel Blob (`memory/grown.json`) and merged at cold start,
 so growth never requires a redeploy or a rewrite of the seed. The live figure is therefore
-always **seed + grown ≥ <!--live:seed_works-->568<!--/live-->**; the download is the reproducible floor.
+always **seed + grown ≥ <!--live:seed_works-->569<!--/live-->**; the download is the reproducible floor.
 
 To reproduce the live number yourself: `curl -s https://engine.omnarai.org/api/info | jq
 .corpus.totalWorks`.
@@ -43,10 +43,10 @@ To reproduce the live number yourself: `curl -s https://engine.omnarai.org/api/i
 
 ## 2. Divergence Atlas: records vs. distinct questions
 
-- **Records** (`/api/divergences` → `count`): **<!--live:records-->216<!--/live-->.**
+- **Records** (`/api/divergences` → `count`): **<!--live:records-->220<!--/live-->.**
 - **Distinct questions** (`distinct_questions`): **<!--live:distinct_questions-->132<!--/live-->.**
 
-The difference — **<!--live:reelicitations-->84<!--/live--> records** — is **intentional re-elicitations**, not duplicates. A
+The difference — **<!--live:reelicitations-->88<!--/live--> records** — is **intentional re-elicitations**, not duplicates. A
 re-elicitation asks a question that an earlier record already asked, but *later, to the
 current models*: the pair is a **longitudinal probe** of whether a split persists as models
 change. A re-eliciting record carries `re_elicits: <original-id>`; `distinct_questions`
@@ -63,8 +63,8 @@ one (it survives perturbation). As of this build:
 | `certified_count` | <!--live:certified-->6<!--/live--> | cleared **some** certification tier |
 | `tier_distribution.C1` | <!--live:c1-->4<!--/live--> | paraphrase-robust only |
 | `tier_distribution.C3` | <!--live:c3-->2<!--/live--> | **paraphrase- AND pressure-robust** |
-| `tier_distribution.C0` | <!--live:c0-->210<!--/live--> | displayed, not yet certified |
-| untested | `count − tested_count` = <!--live:untested-->164<!--/live--> | never perturbation-tested |
+| `tier_distribution.C0` | <!--live:c0-->214<!--/live--> | displayed, not yet certified |
+| untested | `count − tested_count` = <!--live:untested-->168<!--/live--> | never perturbation-tested |
 
 **Only C3 earns the unqualified phrase "genuine divergence."** C1 is a weaker bar
 (paraphrase-robust, but not shown to survive adversarial pressure). Any surface that rounds
@@ -81,7 +81,7 @@ The Hugging Face datasets (`TheRealmsOfOmnarai/realms-of-omnarai` and the Diverg
 are **periodic snapshots**, so they lag the live engine by design:
 
 - The **text mirror** is built on a text-only basis, so its count reads lower than the live
-  total (`<!--live:works-->573<!--/live-->` works as of this build); it is a documented basis difference, not a
+  total (`<!--live:works-->574<!--/live-->` works as of this build); it is a documented basis difference, not a
   lost-records bug. Its card states its own count and refresh date.
 - The **Atlas dataset card** freezes counts at each version bump (e.g. tested/untested), so
   it can trail the live `tested_count`. The live engine is always ahead.
