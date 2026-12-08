@@ -64,6 +64,7 @@ export function checkInputs(inputs) {
   for (const k of ["set_by", "set_at"]) if (typeof inputs[k] !== "string" || !inputs[k].trim()) fail(`curator inputs: ${k} is not set`);
   for (const [k, opts] of Object.entries(CURATOR_INPUTS)) {
     if (inputs[k] == null || inputs[k] === "") fail(`curator input ${k} is not set; it has no default (one of: ${Object.keys(opts).join(", ")})`);
+    if (typeof inputs[k] !== "string") fail(`curator input ${k} = ${JSON.stringify(inputs[k])} is not a string; it must be one of: ${Object.keys(opts).join(", ")}`);
     if (!Object.hasOwn(opts, inputs[k])) fail(`curator input ${k} = ${JSON.stringify(inputs[k])} is not one of: ${Object.keys(opts).join(", ")}`);
   }
   return { schema: inputs.schema, set_by: inputs.set_by, set_at: inputs.set_at, verdict_precedence: inputs.verdict_precedence, x_control_policy: inputs.x_control_policy };

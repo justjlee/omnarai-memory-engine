@@ -38,6 +38,13 @@ test("each curator input is required and has no default", () => {
     assert.throws(() => S.checkInputs(inputs({ [k]: "" })), new RegExp(`${k} is not set`));
     assert.throws(() => S.checkInputs(inputs({ [k]: "default" })), new RegExp(`${k} = "default" is not one of`));
   }
+  // Dot (OMN-FP-1796732686969-f8c01455): a one-element array or other non-string must not pass as its option name.
+  for (const k of ["verdict_precedence", "x_control_policy"]) for (const v of Object.keys(S.CURATOR_INPUTS[k])) {
+    for (const bad of [[v], [[v]], { [v]: true }, 0, true]) {
+      assert.throws(() => S.checkInputs(inputs({ [k]: bad })), new RegExp(`curator input ${k} = .* is not a string`), `${k} ${JSON.stringify(bad)}`);
+      assert.throws(() => S.bind(inputs({ [k]: bad })), /is not a string/, `bind refuses ${k} ${JSON.stringify(bad)}`);
+    }
+  }
   assert.throws(() => S.checkInputs(null), /not an object/);
   assert.throws(() => S.checkInputs([]), /not an object/);
   assert.throws(() => S.checkInputs(inputs({ schema: "x" })), /schema must be/);
@@ -212,6 +219,9 @@ test("CLI: bind, then check reproduces both receipts; no run folder changes; --o
   const refused = (args, re) => assert.throws(() => node(args), (e) => re.test(e.stderr) && e.status === 1);
   refused(["bind", "--inputs", path.join(CC, "rerun/curator-inputs.TEMPLATE.json"), "--out", path.join(tmp, "b2")], /set_by is not set/);
   refused(["bind", "--inputs", path.join(tmp, "inputs.json"), "--out", path.join(tmp, "bound")], /is not empty/);
+  fs.writeFileSync(path.join(tmp, "array-input.json"), JSON.stringify(inputs({ x_control_policy: ["column-check-only"] })));
+  refused(["bind", "--inputs", path.join(tmp, "array-input.json"), "--out", path.join(tmp, "b3")], /x_control_policy = \["column-check-only"\] is not a string/);
+  assert.equal(fs.existsSync(path.join(tmp, "b3")), false, "an array-valued input is refused at bind, before any table run");
   refused(["check", "--binding", path.join(tmp, "bound/binding.json"), "--run", path.join(CC, RUNS[0]), "--baseline-replies", path.join(CC, "baseline-2026-11-24/replies.jsonl"), "--out", path.join(CC, RUNS[0])], /is not empty/);
   assert.equal(fs.existsSync(path.join(tmp, "b2")), false, "a refused bind writes nothing");
   assert.deepEqual(RUNS.map((r) => treeHash(path.join(CC, r))), before, "the run folders and their receipts are untouched");
