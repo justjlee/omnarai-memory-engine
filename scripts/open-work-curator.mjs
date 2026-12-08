@@ -23,7 +23,7 @@
 //                                         edits nothing). The draft names the revision it replaces and its hash; the dry
 //                                         run lists every changed field, old and new, and what the projection would show.
 //                                         Written PRIVATE: it goes public only on `admit <OMN-WORK-…>@r<n>`.
-//   node scripts/open-work-curator.mjs review <review-draft.json>
+//   node scripts/open-work-curator.mjs review <review-draft.json>      (criteria_met is 0-BASED: [0] credits milestone 1)
 //                                         an independent review of a tested claim → advance_reviewed (admitted). Refused
 //                                         if the projection would refuse it; the projection decides what it changes.
 //   node scripts/open-work-curator.mjs compare <comparison-draft.json>
@@ -193,7 +193,11 @@ async function main() {
     if (!file) throw new Error("usage: review <review-draft.json>");
     const plan = await planReview(JSON.parse(readFileSync(file, "utf8")), { curator });
     const r = plan.input.review;
-    say(`Review of ${plan.input.claim_event_id} on ${plan.input.problem_id} r${plan.input.problem_revision}: ${r.decision} by ${r.reviewer.id} (${r.reviewer.lineage_id || r.reviewer.kind}), criteria met ${JSON.stringify(r.criteria_met)}`);
+    // criteria_met is 0-based in the JSON; people (and `act`) number milestones from 1. Say both, loudly, because a
+    // review recorded with [1] for "milestone 1" credits milestone 2 (2026-12-08: two such records had to be retracted).
+    const credits = r.criteria_met.map((i) => `milestone ${i + 1}`).join(", ") || "no milestone";
+    say(`Review of ${plan.input.claim_event_id} on ${plan.input.problem_id} r${plan.input.problem_revision}: ${r.decision} by ${r.reviewer.id} (${r.reviewer.lineage_id || r.reviewer.kind})`);
+    say(`CREDITS ${credits.toUpperCase()}  (criteria_met ${JSON.stringify(r.criteria_met)} is 0-based: [0] = milestone 1)`);
     if (plan.input.source) say(`Written by the reviewer in footprint ${plan.input.source.footprint_id} (sha256 ${plan.input.source.content_sha256.slice(0, 12)}…), cited by the event`);
     say(`Effect in the projection: ${plan.effect.effect}${plan.effect.claim_state ? ` (claim → ${plan.effect.claim_state})` : ""}${plan.effect.reason ? ` (${plan.effect.reason})` : ""}`);
     say(`Projection now:   ${JSON.stringify(plan.projection.before)}\nProjection after: ${JSON.stringify(plan.projection.after)}`);
