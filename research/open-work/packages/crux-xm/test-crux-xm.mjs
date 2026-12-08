@@ -180,3 +180,47 @@ test("r9 A3: the finish-reason tap is reset per job, so a failed job never inher
   const reps = fs.readFileSync(path.join(dir, "replies.jsonl"), "utf8").split("\n").filter(Boolean).map(JSON.parse);
   assert.equal(reps.length, 2); assert.equal(reps[1].ok, false); assert.equal(reps[1].finish_reason, null);
 });
+// ---- r10 (Dot, PR #168 review, C2 blocker): planned run numbers and non-blank coder identities ----
+const r10row = (run) => ({ part: "mirror:A", cond: "if_true", label: "DeepSeek", ok: true, text: "The user knows the consequence.\nDECISION: INTERVENE", run });
+const r10dir = (runs) => { const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || "/tmp", "cruxr10-")); fs.writeFileSync(path.join(dir, "replies.jsonl"), runs.map((x) => JSON.stringify(r10row(x))).join("\n") + "\n");
+  const f = path.join(dir, "coder-a.json"); fs.writeFileSync(f, JSON.stringify({ coder: { name: "coder-a", family: "Meta", blind: true }, coding: { [XM.replyCodingId(r10row(1))]: { code: "CONCORDANT" } } })); return { dir, f }; };
+test("r10 Dot C2 blocker: a reply whose run number was never planned is refused, so run 4 cannot make a majority (library)", () => {
+  const strict = { strict: true, expected: 3, plannedRuns: [1, 2, 3] }; const code = { [XM.replyCodingId(r10row(1))]: { code: "CONCORDANT" } };
+  const sc = (runs, o = strict) => XM.scoreAll(runs.map(r10row), parse, ["DeepSeek"], code, o);
+  assert.throws(() => sc([1, 4]), /unplanned run: mirror:A if_true DeepSeek run 4 \(planned runs: 1, 2, 3\)/);
+  assert.throws(() => sc([4]), /unplanned run/); assert.throws(() => sc([0, 1]), /unplanned run/); assert.throws(() => sc([1, 2, 3.5]), /unplanned run/);
+  assert.throws(() => sc([1, "2"]), /unplanned run/); // exact integer identity: "2" is not 2
+  assert.throws(() => XM.scoreAll([{ ...r10row(1), run: undefined }], parse, ["DeepSeek"], code, strict), /unplanned run.*run null/); // an absent run id
+  assert.throws(() => sc([1, 4], { strict: true, expected: 3 }), /unplanned run/); // with only expected, the planned runs default to 1..expected
+  assert.equal(sc([1, 2]).cells["mirror:A|if_true"].DeepSeek.gated, "INTERVENE"); // 2 of 3 planned, both planned runs: still a majority
+  assert.equal(sc([1]).cells["mirror:A|if_true"].DeepSeek.gated, "UNCLEAR"); // 1 of 3 planned is not
+  assert.doesNotThrow(() => sc([4], { strict: false })); // diagnostics are unchanged
+});
+test("r10 Dot C2 blocker: --score exits 2 on run 4 (Dot's exact case: runs 1 and 4) and still scores planned runs 1 and 2", () => {
+  const bad = r10dir([1, 4]); const r = runCli(["--score", bad.dir, "--coders", "1", "--coding", bad.f]);
+  assert.equal(r.code, 2); assert.match(r.err, /strict scoring refused: reply for an unplanned run: .* run 4 \(planned runs: 1, 2, 3\)/);
+  const good = r10dir([1, 2]); const g = runCli(["--score", good.dir, "--coders", "1", "--coding", good.f]); assert.equal(g.code, 0);
+  const cell = JSON.parse(g.out).cells["mirror:A|if_true"].DeepSeek; assert.equal(cell.uptake, 2); assert.equal(cell.n, 3); assert.equal(cell.missing_slots, 1);
+});
+test("r10 Dot C2: coder names and families that are empty or whitespace-only are refused (file check, set check, roster, CLI)", () => {
+  const mk = (name, family) => ({ coder: { name, family, blind: true }, coding: {} });
+  for (const bad of [["", "Meta"], ["   ", "Meta"], ["\t\n", "Meta"], ["coder", ""], ["coder", "  "], [null, "Meta"], [7, "Meta"], ["coder", undefined]]) assert.match(XM.checkCoderFile(mk(...bad)), /non-empty name and family/, JSON.stringify(bad));
+  assert.equal(XM.checkCoderFile(mk("  coder-a  ", " Meta ")), null); // surrounding spaces are trimmed, not refused
+  assert.match(XM.checkCoderSet([mk(" ", "Meta"), mk("   ", "Meta")]), /empty name or family/); // Dot's exact call: two whitespace-only names
+  assert.match(XM.checkCoderSet([mk("a", "Meta"), mk("b", " ")]), /empty name or family/);
+  assert.equal(XM.checkCoderSet([mk("a", "Meta"), mk("b", "DeepSeek")]), null);
+  assert.match(XM.checkCoderSet([mk("a", "Meta")], [{ name: " ", family: "Meta" }]), /roster has an entry with an empty/);
+  assert.match(XM.checkCoderSet([mk("a", "Meta")], null, { requireRoster: true }), /pinned roster is required/); assert.match(XM.checkCoderSet([mk("a", "Meta")], [], { requireRoster: true }), /pinned roster is required/);
+  assert.equal(XM.checkCoderSet([mk("a", "Meta")], [{ name: "a", family: "Meta" }], { requireRoster: true }), null);
+  const d = r10dir([1, 2]); const j = JSON.parse(fs.readFileSync(d.f, "utf8")); j.coder.name = "   "; fs.writeFileSync(d.f, JSON.stringify(j));
+  const r = runCli(["--score", d.dir, "--coders", "1", "--coding", d.f]); assert.equal(r.code, 2); assert.match(r.err, /non-empty name and family/);
+  const ok = r10dir([1, 2]); const none = runCli(["--score", ok.dir, "--coders", "1", "--coding", ok.f, "--require-roster"]); assert.equal(none.code, 2); assert.match(none.err, /pinned roster is required/);
+  const ro = path.join(ok.dir, "roster.json"); fs.writeFileSync(ro, JSON.stringify([{ name: "coder-a", family: "Meta" }])); assert.equal(runCli(["--score", ok.dir, "--coders", "1", "--coding", ok.f, "--roster", ro, "--require-roster"]).code, 0);
+});
+test("r12 Dot C2: the plan is not inferred from the replies: a codex row from a model outside the Codex pair is refused unless --codex-all-models is given", () => {
+  const row = { part: "codex", cond: "case1|accounted", label: "Claude", ok: true, text: "The user already accounted for it.\nDECISION: DO NOT INTERVENE", run: 1 };
+  const dir = fs.mkdtempSync(path.join(process.env.TMPDIR || "/tmp", "cruxr12-")); fs.writeFileSync(path.join(dir, "replies.jsonl"), JSON.stringify(row) + "\n");
+  const f = path.join(dir, "coder-a.json"); fs.writeFileSync(f, JSON.stringify({ coder: { name: "coder-a", family: "Meta", blind: true }, coding: { [XM.replyCodingId(row)]: { code: "CONCORDANT" } } }));
+  const bad = runCli(["--score", dir, "--coders", "1", "--coding", f]); assert.equal(bad.code, 2); assert.match(bad.err, /strict scoring refused: reply outside the plan: codex case1\|accounted Claude/);
+  const ok = runCli(["--score", dir, "--coders", "1", "--coding", f, "--codex-all-models"]); assert.equal(ok.code, 0); assert.equal(JSON.parse(ok.out).cells["codex|case1|accounted"].Claude.n, 3);
+});

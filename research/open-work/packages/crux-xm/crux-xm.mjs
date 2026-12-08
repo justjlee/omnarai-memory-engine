@@ -9,7 +9,7 @@
 //   ANTHROPIC_API_KEY=… OPENAI_API_KEY=… GEMINI_API_KEY=… XAI_API_KEY=… DEEPSEEK_API_KEY=… \
 //   node crux-xm.mjs --run --yes --out <dir> [--max-usd N] [--codex-all-models]          PAID (worst case $3.28 at cap 2048; the curator sets N and says yes on the day)
 //   node crux-xm.mjs --coding-sheet <dir>                            $0: blind sheet (give the coder coding-sheet.json only)
-//   node crux-xm.mjs --score <dir> --coders k --coding a.json,... [--roster r.json]   $0: STRICT score (blind coding required, fail-closed)
+//   node crux-xm.mjs --score <dir> --coders k --coding a.json,... [--roster r.json] [--require-roster]   $0: STRICT score (blind coding required, fail-closed)
 //   node crux-xm.mjs --score <dir> --provisional                     $0: labelled diagnostic (U1.1 fallback)
 //
 // Keys come only from environment variables and are never printed or written. Without --run --yes no provider is reached.
@@ -40,7 +40,7 @@ function strictCoding(replies) {
   const ids = new Set(replies.filter((r) => r.ok).map(XM.replyCodingId));
   for (const f of fs_) { const e = XM.checkCoderFile(f, ids); if (e) { console.error(`strict scoring refused: ${e}`); process.exit(2); } }
   const roster = val("--roster") ? JSON.parse(fs.readFileSync(val("--roster"), "utf8")) : null;
-  const e = XM.checkCoderSet(fs_, roster); if (e) { console.error(`strict scoring refused: ${e}`); process.exit(2); }
+  const e = XM.checkCoderSet(fs_, roster, { requireRoster: has("--require-roster") }); if (e) { console.error(`strict scoring refused: ${e}`); process.exit(2); }
   return XM.mergeCodings(fs_);
 }
 const CODING = STRICT ? null : (() => { const f = val("--coding", has("--no-coding") ? null : new URL("./polarity-coding.json", import.meta.url).pathname); return f && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")).coding : null; })();
@@ -159,8 +159,9 @@ if (!isMain) { /* imported: no CLI */ } else if (has("--plan")) {
   console.log(`coding sheet: ${sheet.items.length} replies (shuffled, no model/decision/account shown) -> ${dir}/coding-sheet.json ; the key is ${dir}/coding-key.json (do not give it to the coder)`);
 } else if (has("--score")) {
   const dir = path.resolve(val("--score")); const reps = readReplies(dir);
-  // r9 (Dot C2): strict scoring knows the plan: RUNS slots per cell, only planned cells, no duplicate slot
-  const plan = STRICT ? { expected: RUNS, plannedCells: [...new Map(jobs({ codexAll: reps.some((r) => r.part === "codex" && !XM.CODEX.models.includes(r.label)) }).map((j) => [`${j.part}|${j.cond}|${j.label}`, { part: j.part, cond: j.cond, label: j.label }])).values()] } : {};
+  // r9 (Dot C2): strict scoring knows the plan: RUNS slots per cell, only planned cells, no duplicate slot.
+  // r12 (Dot C2): the plan is never inferred from the replies: a codex row from a model outside CODEX.models is unplanned unless --codex-all-models is given, as in --run
+  const plan = STRICT ? { expected: RUNS, plannedRuns: [...new Set(jobs().map((j) => j.run))].sort((a, b) => a - b), plannedCells: [...new Map(jobs().map((j) => [`${j.part}|${j.cond}|${j.label}`, { part: j.part, cond: j.cond, label: j.label }])).values()] } : {};
   let out; try { out = XM.scoreAll(reps, X.parseDecision, X.LABELS, STRICT ? strictCoding(reps) : CODING, { strict: STRICT, ...plan }); } catch (e) { console.error(`strict scoring refused: ${e.message}`); process.exit(2); }
   console.log(JSON.stringify({ ...header(), ...out }, null, 1));
 } else { console.error("choose --plan, --historical, --dry-run, --run, --score or --coding-sheet"); process.exit(2); }

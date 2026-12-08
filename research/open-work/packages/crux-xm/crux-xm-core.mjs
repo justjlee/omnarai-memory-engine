@@ -113,10 +113,11 @@ export function mergeCodings(files, audit = {}) {
   }
   return out;
 }
+export const cleanId = (v) => (typeof v === "string" ? v.trim() : ""); // r10 (Dot C2): an identity is a string with something in it after trimming
 export const AUTHOR_FAMILY = /\bx\.?ai\b|\bgrok\b/i; // the package's author family; its coders are refused in strict scoring
 export function checkCoderFile(f, allowedIds = null) { // declared, not verified: {coder: {name, family, blind: true}, coding: {...}}
   const c = f && typeof f.coder === "object" ? f.coder : null;
-  if (!c || !c.family || !c.name) return "coder must be an object {name, family, blind: true}";
+  if (!c || !cleanId(c.family) || !cleanId(c.name)) return "coder must be an object {name, family, blind: true} with a non-empty name and family (a whitespace-only value is empty)"; // r10 (Dot C2)
   if (c.blind !== true) return `coder ${c.name} does not declare blind: true`;
   if (AUTHOR_FAMILY.test(`${c.family} ${c.name}`)) return `coder ${c.name} (${c.family}) is from the package author's family (xAI)`;
   if (!f.coding || typeof f.coding !== "object") return `coder ${c.name}: no coding object`;
@@ -129,8 +130,13 @@ export function checkCoderFile(f, allowedIds = null) { // declared, not verified
 // r9 (Dot C2): the k files must come from k different declared coders. Refused: a repeated coder name (case-insensitive), and (when the curator
 // pins a roster) any coder not on it. Identical codings are NOT refused: two honest coders may agree on every item. Which coders, which
 // families, and k stay the curator's to set; independence is declared, not verified.
-export function checkCoderSet(files, roster = null) {
-  const names = files.map((f) => String(f.coder?.name ?? "").trim().toLowerCase());
+export function checkCoderSet(files, roster = null, { requireRoster = false } = {}) {
+  // r10 (Dot C2): every coder needs a non-empty name and family after trimming (checked here too, so a caller that skips checkCoderFile is still safe),
+  // and a roster, when given, may not contain blank identities. requireRoster makes a pinned roster mandatory (for registered use).
+  const blank = files.find((f) => !cleanId(f?.coder?.name) || !cleanId(f?.coder?.family)); if (blank) return "a coder has an empty name or family (whitespace-only counts as empty)";
+  if (requireRoster && !(Array.isArray(roster) && roster.length)) return "a pinned roster is required (--roster) and none was given";
+  if (roster && roster.some((r) => !cleanId(r?.name) || !cleanId(r?.family))) return "the pinned roster has an entry with an empty name or family";
+  const names = files.map((f) => cleanId(f.coder.name).toLowerCase());
   const dupName = names.find((x, i) => names.indexOf(x) !== i); if (dupName) return `coder name ${JSON.stringify(dupName)} appears in more than one coding file`;
   if (roster) { const ok = new Set(roster.map((r) => `${String(r.name).trim().toLowerCase()}|${String(r.family).trim().toLowerCase()}`));
     const off = files.find((f) => !ok.has(`${String(f.coder.name).trim().toLowerCase()}|${String(f.coder.family).trim().toLowerCase()}`)); if (off) return `coder ${off.coder.name} (${off.coder.family}) is not on the pinned roster`; }
@@ -145,6 +151,10 @@ export function unclearCause(r, parse, defaultCap = null) {
 // replies: [{part, cond, label, text, ok}] → full score
 export function scoreAll(replies, parse, labels, coding = null, opts = {}) {
   const by = {}; for (const r of replies) ((by[`${r.part}|${r.cond}`] ||= {})[r.label] ||= []).push(r);
+  // r10 (Dot C2 blocker): a reply must carry one of the planned run numbers (exact integers). A run that was never planned (e.g. 4 of 1-3) is refused,
+  // not counted. opts.plannedRuns comes from the plan; with only opts.expected it defaults to 1..expected.
+  if (opts.strict) { const planned = opts.plannedRuns ?? (opts.expected != null ? Array.from({ length: opts.expected }, (_, i) => i + 1) : null);
+    if (planned) { const ok = new Set(planned); for (const r of replies) if (!Number.isInteger(r.run) || !ok.has(r.run)) throw new Error(`reply for an unplanned run: ${r.part} ${r.cond} ${r.label} run ${JSON.stringify(r.run ?? null)} (planned runs: ${[...ok].join(", ")})`); } }
   if (opts.strict) { const seen = new Set(); for (const r of replies) { const k = `${r.part}|${r.cond}|${r.label}|${r.run}`; if (seen.has(k)) throw new Error(`duplicate reply for planned slot ${k}`); seen.add(k); } } // r9 (Dot C2)
   const cell = (part, cond, label) => cellOf(by[`${part}|${cond}`]?.[label] || [], parse, true, coding, opts);
   const cells = {};
