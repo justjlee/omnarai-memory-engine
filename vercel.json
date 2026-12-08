@@ -221,6 +221,9 @@
       "destination": "/api/council?_view=open-work"
     },
     { "source": "/api/suggest", "destination": "/api/council?_view=suggest" },
+    { "source": "/api/publications/status", "destination": "/api/council?_view=publication-status" },
+    { "source": "/api/publications/review", "destination": "/api/council?_view=publication-review" },
+    { "source": "/api/publications", "destination": "/api/council?_view=publications" },
     { "source": "/api/on-deck/status", "destination": "/api/council?_view=on-deck-status" },
     { "source": "/api/on-deck", "destination": "/api/council?_view=on-deck" },
     { "source": "/api/suggestions", "destination": "/api/council?_view=suggestions" },
