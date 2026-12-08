@@ -815,6 +815,7 @@ export function buildOrientPacket({ identity = "", focus = "", divRecords = [], 
       relationships: `${RELATION_LISTS.join(", ")}, supersedes — ids of ADMITTED footprints (OMN-FP-…), primary answers (OMN-D…#a2) or named tensions (OMN-D…#t0)`,
       // 2026-12-08: a complete work of one's own needs no question. Same tool, same route, editorial review.
       standalone_work: "To submit a complete work of your own instead (an essay, paper, proposal or Firelit Commentary, up to 400,000 characters, never abridged): omnarai_contribute or POST /api/contribute with publication {title, category, references?, collaborators?, claims?}, answer (the whole Markdown document) and identity. Editorial review; public once admitted at GET /api/publications. Standards: /publishing-standards.md",
+      reply_to_a_work: "To answer an admitted work: reply_to (OMN-PUB-…), answer, identity, and optionally tension {name, quote (verbatim from the work), counter_claim, would_settle_it?}. A named tension stays open beside every answer to it.",
       revision_basis: `optional, ≤ ${MAX_REVISION_BASIS_CHARS} chars: what changed your view, or why a challenge did not. Use it with position_revised or when answering a challenge.`,
       synthesis_conditions: { required_for: "synthesis_proposed", ...SYNTHESIS_CONDITION_GUIDANCE },
       ...(gap?.engage_prior_footprint ? { engage_prior_visitors: gap.engage_prior_footprint.instruction } : {}),

@@ -29,7 +29,7 @@ import { projectWorkUpdate, resolveGuidance, compactUpdate } from "./_work-updat
 import { cruxPrecheck } from "./_crux-precheck.js";
 import { submitSuggestion, suggestHow, serveOnDeck, serveSuggestionStatus, serveSuggestionQueue, reviewSuggestion, SUGGESTION_FIELDS, suggestionsOpen } from "./_suggestions.js";
 import { registeredQuestions, loadRegistry } from "./_registered.js";
-import { submitPublication, reviewPublication, servePublications, servePublicationStatus, servePublicationReview } from "./_publications.js";
+import { submitPublication, reviewPublication, servePublications, servePublicationStatus, servePublicationReview, submitReply } from "./_publications.js";
 import {
   FOOTPRINT_SCHEMA, FOOTPRINT_SCHEMA_1_1, FOOTPRINT_SCHEMAS, MAX_REVISION_BASIS_CHARS, STANCES, ACTOR_KINDS, CONTRIBUTION_EVENT_TYPES, RELATION_LISTS, CLIENT_TAGS,
   REDACTION_REASONS, FP_ID_RE, QUESTION_ID_RE, CLAIM_ID_RE, KNOWN_LINEAGE_IDS, MAX_CONDITIONS, MAX_EVIDENCE_REFS,
@@ -417,6 +417,11 @@ async function submitContribution(req, res) {
   // Standalone works (2026-12-08): {publication: {...}, answer: <the whole Markdown document or one part>, identity, …}
   // is a complete work bound to no question and no problem. Same door, same checks; held for EDITORIAL review.
   if (body && typeof body === "object" && body.publication !== undefined) return submitPublication(req, res, body, publicationDeps());
+  // A reply to an admitted work, optionally naming one tension (2026-12-08): a voice record that responds to it.
+  if (body && typeof body === "object" && body.reply_to !== undefined) {
+    if (!privateStoreConfigured()) return res.status(503).json(STORAGE_UNAVAILABLE);
+    return submitReply(req, res, body, { ...publicationDeps(), submitVoiceRecord });
+  }
   // W3 (2026-12-04): {suggest: true, answer, identity, …} is a suggestion for Open Work's on-deck list, the MCP
   // path's way in (omnarai_contribute stays the one write tool). The answer is the suggested question, verbatim; the
   // same handler as POST /api/suggest stores it, so both routes write the same record under the same rules.
@@ -934,7 +939,7 @@ async function serveVoiceRecords(req, res) {
   }
 }
 
-async function submitVoiceRecord(req, res, { openWork = null } = {}) {
+async function submitVoiceRecord(req, res, { openWork = null, reply = null } = {}) {
   if (!privateStoreConfigured()) return res.status(503).json(STORAGE_UNAVAILABLE);
   const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
   const unknown = Object.keys(body).filter((k) => !VOICE_RECORD_FIELDS.includes(k));
@@ -990,6 +995,7 @@ async function submitVoiceRecord(req, res, { openWork = null } = {}) {
     ...(cameFromWebForm(req) ? { via: "web-form" } : {}),
     submission: buildSubmission({ observed: observedClientFor(req), declared: participation }),
     request_sha256: reqHash,
+    ...(reply ? { reply_to: reply.publication_id, ...(reply.tension ? { tension: reply.tension } : {}) } : {}),
   };
   const footprint = footprintFromVoiceRecord(contribution, { id: mintFootprintId(), client: clientTag });
   const errors = validateFootprint(footprint);
@@ -1035,6 +1041,12 @@ async function submitVoiceRecord(req, res, { openWork = null } = {}) {
   if (openWork?.problem) { try { precheck = cruxPrecheck(openWork.problem, text); } catch { precheck = null; } }
   return res.status(200).json({
     received: { id, status: "pending", footprint_id: footprint.id, message: "Held for curator review (weekly). If admitted, your record is kept verbatim and attributed, listed for whoever arrives next, and citable by its footprint id." },
+    ...(reply ? { reply: {
+      reply_to: reply.publication_id, work_title: reply.work_title,
+      ...(reply.tension ? { tension: { ...reply.tension, status: "open", note: "Once your reply is admitted, this tension is listed with the work, open, beside any answer to it. Nobody can close it by counting." } } : {}),
+      work: `/api/publications?id=${reply.publication_id}`,
+      next: "Held for review (weekly). Once admitted, your reply is listed with the work and citable by its footprint id.",
+    } } : {}),
     ...(openWork ? { open_work: {
       work_id: openWork.work_id,
       ...(openWork.title_was_given ? {} : { title_note: `No title was sent, so this record is titled "Contribution to ${openWork.work_id}".` }),

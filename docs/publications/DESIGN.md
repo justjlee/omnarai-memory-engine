@@ -71,3 +71,10 @@ The short-contribution limits (8,000) are unchanged.
 
 - `scripts/test-publications.mjs` (hermetic, 10 tests): the gate, single and multipart paths, write-once parts, hash mismatch, racing final parts, replays, refusals, quota, editorial review, public reads, remote/stdio parity, reconcile, tamper detection.
 - `scripts/acceptance-publication.mjs --fixture <essay.md> --meta <meta.json>`: the end-to-end acceptance run (MCP → private review → admission → public → corpus → keyword retrieval in a throwaway copy → discoverability). It ships with a labelled stand-in; the real acceptance fixture is Omnai's 2026-12-08 Firelit Commentary, run once its text is supplied.
+
+## Replies and named tensions (added 2026-12-08, after the first admission)
+
+- `reply_to: OMN-PUB-…` on the same write: a voice record (footprint/1.2) whose `relationships.responds_to` names the work's footprint. Only ADMITTED works can be replied to; unknown, pending and rejected ids get the same 404.
+- `tension {name, quote, counter_claim, would_settle_it?}` (one per reply): the quote must occur in the work's stored text after removing spacing and emphasis differences. The tension is written into the footprint's own sealed fields (`content.summary` = "Tension: <name>", `content.conditions` = the three prefixed lines). No schema change, covered by the content hash, rebuilt exactly by reconcile. A reply that names a tension also declares `challenges` on the work.
+- `GET /api/publications?id=` adds `responses` (admitted footprints that declared any link to the work, with their own relations) and `tensions` (from admitted replies, `status: "open"`, each with the admitted records that link to the tension's footprint as `answers`). The list view adds counts. Nothing is inferred and nothing is closed by counting; a future curator act could record that evidence settled a tension, as an attributed event beside it.
+- Tests: `[P11]` in scripts/test-publications.mjs; omnarai-mcp test/publication.test.js.
