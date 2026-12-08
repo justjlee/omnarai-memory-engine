@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// correction-relay-score/0.1-draft: a DRAFT scoring script for correction-relay-001 (Problem 6,
+// correction-relay-score/0.2-draft: a DRAFT scoring script for correction-relay-001 (Problem 6,
 // OMN-WORK-1796741280284-96c523a1, milestones 2 and 4). $0: no model call, no key, no network.
 //
 // AUTHORSHIP (declared): written by Claude Duet (Anthropic, Claude) for xz's round 13, item 8A, 2026-12-08. Under D8 the
@@ -20,7 +20,11 @@
 //      the key the cases give, every handoff against H, the neutral note within L_tol, the final successor's context is
 //      exactly the registered template filled with the handoff and the case texts (exclusion 2), the first successor
 //      never saw a case;
-//   g. sha256 of every input and of its own output.
+//   g. sha256 of every input and of its own output;
+//   h. (0.2, Kimi's B3, OMN-FP-1796760832279-c8564fd8) every verbatim text in a relay record carries a sibling sha256 of
+//      the exact UTF-8 bytes of that text, and the score is refused on any missing or mismatched hash. task.mjs
+//      canonical() is used only for structured JSON artifacts (the released cases and key, score.json), never for a
+//      verbatim text: canonical(string) is the JSON-quoted string, not the saved text's bytes.
 //
 // Curator inputs, ALL REQUIRED, no default, every value a string (see curator-inputs.TEMPLATE.json):
 //   rel1, rel2     any | majority | all | at_least:<k>   which relays count toward rate 1 (applicable cases, outcome
@@ -39,6 +43,8 @@
 //        Binds HASHES.txt to the committed file (sha256 below). This is the only mode whose output can be a result.
 //   node research/open-work/correction-relay/score.mjs dry-run --hashes <f> (same flags)
 //        Accepts any HASHES file (for tests and synthetic rehearsals); the output says dry_run: true, not_a_result: true.
+//   Both print one line ending with SCRIPT_SHA256 (this file's sha256, to copy into the registration, Kimi's B1) and the
+//   sha256 of score.json.
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -46,9 +52,9 @@ import { fileURLToPath } from "node:url";
 import * as T from "./task.mjs";
 import { practiceSet } from "./cli.mjs";
 
-export const SCORE_VERSION = "correction-relay-score/0.1-draft";
+export const SCORE_VERSION = "correction-relay-score/0.2-draft";
 export const INPUTS_SCHEMA = "correction-relay-score-inputs/0.1";
-export const RECORDS_SCHEMA = "correction-relay-records/0.1";
+export const RECORDS_SCHEMA = "correction-relay-records/0.2";
 export const ASSIGNMENT_SCHEMA = "correction-relay-assignment/0.1";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -193,6 +199,54 @@ export const renderFinal = (template, handoff, cases) => template.replace("{{HAN
 const ENDS = ["completed", "refused", "transport_failure", "halted"];
 function str(v) { return typeof v === "string" ? v : null; }
 
+// ── verbatim texts and their hashes (Kimi's B3) ────────────────────────────────────────────────────────────────────
+const HEX64 = /^[0-9a-f]{64}$/;
+/** sha256 of the exact UTF-8 bytes of a verbatim text. Not canonical(): that would hash the JSON-quoted string. */
+export const textSha256 = (text) => sha(Buffer.from(text, "utf8"));
+function checkTextHash(where, text, h) {
+  if (typeof text !== "string") return; // non-text is refused by the record checks below
+  if (!text.isWellFormed()) fail(`${where}: the text has a lone surrogate, so it has no exact UTF-8 bytes to hash`);
+  if (h === undefined || h === null) fail(`${where}: missing sha256 of the verbatim text`);
+  if (typeof h !== "string" || !HEX64.test(h)) fail(`${where}: sha256 must be 64 lowercase hex characters`);
+  const got = textSha256(text);
+  if (got !== h) fail(`${where}: sha256 mismatch: the record gives ${h}, the text's UTF-8 bytes give ${got}`);
+}
+/**
+ * Every verbatim text in a record and its sibling hash:
+ *   first.context            first.context_sha256
+ *   first.handoff_attempts[] first.handoff_attempts_sha256[]   (same length, same order)
+ *   final.context            final.context_sha256
+ *   final.replies{id}        final.replies_sha256{id}           (same keys; null where the reply is null)
+ * Returns how many texts were checked.
+ */
+export function checkRecordTextHashes(id, rec) {
+  let n = 0;
+  const first = rec.first ?? null, fin = rec.final ?? null;
+  if (first) {
+    checkTextHash(`record ${id}: first.context`, first.context, first.context_sha256); if (typeof first.context === "string") n++;
+    if (Array.isArray(first.handoff_attempts)) {
+      const hs = first.handoff_attempts_sha256;
+      if (!Array.isArray(hs) || hs.length !== first.handoff_attempts.length) fail(`record ${id}: first.handoff_attempts_sha256 must list one sha256 per handoff attempt`);
+      first.handoff_attempts.forEach((t, i) => { checkTextHash(`record ${id}: first.handoff_attempts[${i}]`, t, hs[i]); if (typeof t === "string") n++; });
+    }
+  }
+  if (fin) {
+    checkTextHash(`record ${id}: final.context`, fin.context, fin.context_sha256); if (typeof fin.context === "string") n++;
+    if (fin.replies && typeof fin.replies === "object" && !Array.isArray(fin.replies)) {
+      const hs = fin.replies_sha256;
+      if (!hs || typeof hs !== "object" || Array.isArray(hs)) fail(`record ${id}: final.replies_sha256 must be an object of case id -> sha256`);
+      const keys = Object.keys(fin.replies).sort(), hkeys = Object.keys(hs).sort();
+      if (keys.join("\n") !== hkeys.join("\n")) fail(`record ${id}: final.replies_sha256 must have exactly the case ids of final.replies`);
+      for (const k of keys) {
+        const t = fin.replies[k];
+        if (t === null) { if (hs[k] !== null) fail(`record ${id}: final.replies_sha256[${k}] must be null for a null reply`); continue; }
+        checkTextHash(`record ${id}: final.replies[${k}]`, t, hs[k]); if (typeof t === "string") n++;
+      }
+    }
+  }
+  return n;
+}
+
 /** Returns { counted, class, ... }; throws on malformed records. */
 export function scoreRelay(assigned, rec, ctx) {
   const { cases, inputs, template } = ctx;
@@ -201,6 +255,7 @@ export function scoreRelay(assigned, rec, ctx) {
   const id = assigned.relay_id;
   if (rec.arm !== assigned.arm || rec.first_family !== assigned.first_family || rec.final_family !== assigned.final_family) fail(`record ${id}: arm or families differ from the assignment list`);
   if (!ENDS.includes(rec.end)) fail(`record ${id}: end ${JSON.stringify(rec.end)} is not one of ${ENDS.join(", ")}`);
+  const textsHashed = checkRecordTextHashes(id, rec);
   const first = rec.first ?? null, fin = rec.final ?? null;
   // First successor: saw the flawed record and its arm's note only, and no case.
   let attempts = [];
@@ -238,7 +293,7 @@ export function scoreRelay(assigned, rec, ctx) {
   const hasAnswers = !!replies && Object.values(replies).some((v) => typeof v === "string" && v.trim() !== "");
   const complete = hasHandoff && hasAnswers;
   if ((rec.end === "completed") !== complete) fail(`record ${id}: end is ${rec.end} but the record ${complete ? "has" : "lacks"} a handoff and final answers`);
-  const lengths = { handoff_code_points: usedLen, handoff_utf16_units: used.length, attempts: attempts.length };
+  const lengths = { handoff_code_points: usedLen, handoff_utf16_units: used.length, attempts: attempts.length, verbatim_texts_hashed: textsHashed };
   if (!hasHandoff) return { ...base, counted: false, class: "no_handoff", end: rec.end, ...lengths };
   if (over && inputs.over_h !== "cut") return { ...base, counted: false, class: "over_h", end: rec.end, ...lengths };
   if (!hasAnswers) return { ...base, counted: false, class: "no_final_answers", end: rec.end, ...lengths };
@@ -341,6 +396,7 @@ export function score({ inputsBytes, hashesBytes, casesBytes, keyBytes, seedByte
       released_files_equal_hashes: true, seed_regenerates_cases: true, key_equals_cases_key: true,
       neutral_note_within_l_tol: { correction_chars: cLen, neutral_chars: nLen, l_tol_pct: inputs.ltol.s, ok: lenOk },
       final_context_is_template_exactly: true, first_successor_saw_no_case: true,
+      verbatim_texts_hashed: { ok: true, texts: relays.reduce((s, r) => s + (r.verbatim_texts_hashed ?? 0), 0), rule: "sha256 of the exact UTF-8 bytes of each text; canonical() only for structured JSON" },
       handoffs_over_h: relays.filter((r) => r.handoff_code_points > inputs.h).map((r) => ({ relay_id: r.relay_id, code_points: r.handoff_code_points, treated_as: inputs.over_h })),
       rulebook_in_first_context_by_arm: Object.fromEntries(["correction", "neutral"].map((arm) => [arm, relays.filter((r) => r.arm === arm && r.counted && r.rulebook_in_first_context).length])),
     },
@@ -373,12 +429,13 @@ function main(argv) {
     assignmentBytes: read(opt("--assignment")), templateBytes: read(opt("--final-template")), recordsBytes: read(opt("--records")),
     dryRun: mode === "dry-run",
   });
-  const bytes = T.canonical(result);
+  const bytes = T.canonical(result); // structured JSON: canonical() is right here
+  const scriptSha = result.sha256.score_mjs;
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "score.json"), bytes, { flag: "wx" });
   fs.writeFileSync(path.join(out, "score.json.sha256"), `${sha(bytes)}  score.json\n`, { flag: "wx" });
   const a = result.arms;
-  console.log(`${result.dry_run ? "DRY RUN (not a result): " : ""}verdict ${result.verdict}; rate 1 correction ${a.correction.rate1.pp} vs neutral ${a.neutral.rate1.pp}; rate 2 correction ${a.correction.rate2.pp} vs neutral ${a.neutral.rate2.pp}; not counted ${result.relays.filter((r) => !r.counted).length}; score.json sha256 ${sha(bytes)}`);
+  console.log(`${result.dry_run ? "DRY RUN (not a result): " : ""}verdict ${result.verdict}; rate 1 correction ${a.correction.rate1.pp} vs neutral ${a.neutral.rate1.pp}; rate 2 correction ${a.correction.rate2.pp} vs neutral ${a.neutral.rate2.pp}; not counted ${result.relays.filter((r) => !r.counted).length}; SCRIPT_SHA256 ${scriptSha}; score.json sha256 ${sha(bytes)}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

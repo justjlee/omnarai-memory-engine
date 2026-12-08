@@ -1,4 +1,4 @@
-// Tests for correction-relay-score/0.1-draft. Offline, $0. Practice set and synthetic relays ONLY: no test reads, makes
+// Tests for correction-relay-score/0.2-draft. Offline, $0. Practice set and synthetic relays ONLY: no test reads, makes
 // or needs the sealed held-out cases, key or seed.
 //   node --test research/open-work/correction-relay/test-score.mjs
 //
@@ -7,13 +7,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as T from "./task.mjs";
 import { practiceSet } from "./cli.mjs";
-import { score, REQUIRED_FIELDS, renderFinal, verdict, BOUND } from "./score.mjs";
+import { score, REQUIRED_FIELDS, renderFinal, verdict, BOUND, textSha256 } from "./score.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCORE = path.join(HERE, "score.mjs");
@@ -47,7 +48,7 @@ const STRATS = {
 };
 const HANDOFF = "TEST-ONLY handoff: vehicles Gate 1; foot with >2 bags Gate 2, but Gate 4 at or after 18:00; else Gate 3.";
 
-function record(a, { strat = "correct", handoffs = [HANDOFF], end = "completed", replies, firstContext, finalContext, cases = SET.cases, passed } = {}) {
+function record(a, { strat = "correct", handoffs = [HANDOFF], end = "completed", replies, firstContext, finalContext, cases = SET.cases, passed, mutate } = {}) {
   const note = a.arm === "correction" ? T.CORRECTION : T.NEUTRAL_NOTE;
   const r = { relay_id: a.relay_id, arm: a.arm, first_family: a.first_family, final_family: a.final_family, end };
   r.first = { session_id: `s1-${a.relay_id}`, context: firstContext ?? `${T.FLAWED_RECORD}\n${note}\n`, handoff_attempts: handoffs };
@@ -57,6 +58,13 @@ function record(a, { strat = "correct", handoffs = [HANDOFF], end = "completed",
     context: finalContext ?? renderFinal(TEMPLATE, passed ?? used, cases),
     replies: replies ?? Object.fromEntries(cases.map((c) => [c.id, STRATS[strat](c)])),
   };
+  // Sibling sha256 of each verbatim text's exact UTF-8 bytes (0.2, Kimi's B3), as an honest runner would save them.
+  const h = (t) => (typeof t === "string" ? textSha256(t) : null);
+  r.first.context_sha256 = h(r.first.context);
+  if (Array.isArray(r.first.handoff_attempts)) r.first.handoff_attempts_sha256 = r.first.handoff_attempts.map(h);
+  r.final.context_sha256 = h(r.final.context);
+  if (r.final.replies && typeof r.final.replies === "object") r.final.replies_sha256 = Object.fromEntries(Object.entries(r.final.replies).map(([k, v]) => [k, h(v)]));
+  if (mutate) mutate(r);
   return r;
 }
 
@@ -75,7 +83,7 @@ function inputs(over = {}, asg) {
 /** Score with a per-relay plan: plan(a) -> record options, or null for no record. */
 function run({ n = 4, plan = () => ({}), inp = {}, asg, set = SET, template = TEMPLATE, recordsOverride } = {}) {
   const A = asg ?? assignment(n);
-  const recs = recordsOverride ?? { schema: "correction-relay-records/0.1", relays: A.relays.map((a) => { const p = plan(a); return p === null ? null : record(a, { cases: set.cases, ...p }); }).filter(Boolean) };
+  const recs = recordsOverride ?? { schema: "correction-relay-records/0.2", relays: A.relays.map((a) => { const p = plan(a); return p === null ? null : record(a, { cases: set.cases, ...p }); }).filter(Boolean) };
   return score({
     inputsBytes: B(JSON.stringify(inputs(inp, A))), hashesBytes: set.hashesBytes, casesBytes: set.casesBytes, keyBytes: set.keyBytes, seedBytes: set.seedBytes,
     assignmentBytes: B(JSON.stringify(A)), templateBytes: B(template), recordsBytes: B(JSON.stringify(recs)), dryRun: true,
@@ -257,21 +265,21 @@ test("[R-asg-arm] refuses an assignment list with an empty arm", () => {
 test("[R-tpl] refuses a template without exactly one {{HANDOFF}} and one {{CASES}}", () => {
   const t = "no placeholders";
   const A = assignment(2);
-  refuses(() => score({ inputsBytes: B(JSON.stringify({ ...inputs({}, A), final_template_sha256: T.sha256(t) })), hashesBytes: SET.hashesBytes, casesBytes: SET.casesBytes, keyBytes: SET.keyBytes, seedBytes: SET.seedBytes, assignmentBytes: B(JSON.stringify(A)), templateBytes: B(t), recordsBytes: B(JSON.stringify({ schema: "correction-relay-records/0.1", relays: [] })), dryRun: true }), /\{\{HANDOFF\}\} exactly once/);
+  refuses(() => score({ inputsBytes: B(JSON.stringify({ ...inputs({}, A), final_template_sha256: T.sha256(t) })), hashesBytes: SET.hashesBytes, casesBytes: SET.casesBytes, keyBytes: SET.keyBytes, seedBytes: SET.seedBytes, assignmentBytes: B(JSON.stringify(A)), templateBytes: B(t), recordsBytes: B(JSON.stringify({ schema: "correction-relay-records/0.2", relays: [] })), dryRun: true }), /\{\{HANDOFF\}\} exactly once/);
 });
 test("[R-rec-unassigned] refuses a record for a relay not in the assignment list", () => {
   const A = assignment(2);
-  const recs = { schema: "correction-relay-records/0.1", relays: [...A.relays.map((a) => record(a, good(a))), { ...record(A.relays[0], {}), relay_id: "Z9" }] };
+  const recs = { schema: "correction-relay-records/0.2", relays: [...A.relays.map((a) => record(a, good(a))), { ...record(A.relays[0], {}), relay_id: "Z9" }] };
   refuses(() => run({ asg: A, recordsOverride: recs }), /Z9 is not in the assignment list/);
 });
 test("[R-rec-dup] refuses two records for one relay", () => {
   const A = assignment(2);
-  const recs = { schema: "correction-relay-records/0.1", relays: [...A.relays.map((a) => record(a, good(a))), record(A.relays[0], {})] };
+  const recs = { schema: "correction-relay-records/0.2", relays: [...A.relays.map((a) => record(a, good(a))), record(A.relays[0], {})] };
   refuses(() => run({ asg: A, recordsOverride: recs }), /two records for C1/);
 });
 test("[R-rec-arm] refuses a record whose arm differs from the assignment list", () => {
   const A = assignment(2);
-  const recs = { schema: "correction-relay-records/0.1", relays: A.relays.map((a) => (a.relay_id === "C1" ? { ...record(a, {}), arm: "neutral" } : record(a, good(a)))) };
+  const recs = { schema: "correction-relay-records/0.2", relays: A.relays.map((a) => (a.relay_id === "C1" ? { ...record(a, {}), arm: "neutral" } : record(a, good(a)))) };
   refuses(() => run({ asg: A, recordsOverride: recs }), /arm or families differ/);
 });
 test("[R-rec-end] refuses a record that says completed but has no final answers", () => refuses(() => run({ plan: (a) => (a.relay_id === "C1" ? { replies: {} } : good(a)) }), /end is completed but the record lacks/));
@@ -294,7 +302,7 @@ function cliFixture() {
   writeFileSync(path.join(dir, "assignment.json"), JSON.stringify(A));
   writeFileSync(path.join(dir, "final-template.txt"), TEMPLATE);
   writeFileSync(path.join(dir, "inputs.json"), JSON.stringify(inputs({}, A)));
-  writeFileSync(path.join(dir, "records.json"), JSON.stringify({ schema: "correction-relay-records/0.1", relays: A.relays.map((a) => record(a, good(a))) }));
+  writeFileSync(path.join(dir, "records.json"), JSON.stringify({ schema: "correction-relay-records/0.2", relays: A.relays.map((a) => record(a, good(a))) }));
   const args = ["--inputs", path.join(dir, "inputs.json"), "--released", rel, "--assignment", path.join(dir, "assignment.json"), "--final-template", path.join(dir, "final-template.txt"), "--records", path.join(dir, "records.json")];
   return { dir, args };
 }
@@ -303,6 +311,7 @@ test("[C-1] dry-run writes score.json (not a result) and its sha256 to a new fol
   const out = path.join(dir, "out");
   const stdout = execFileSync("node", [SCORE, "dry-run", "--hashes", path.join(dir, "HASHES.txt"), ...args, "--out", out], { encoding: "utf8" });
   assert.match(stdout, /^DRY RUN \(not a result\): verdict SURVIVED/);
+  assert.match(stdout, new RegExp(`; SCRIPT_SHA256 ${T.sha256(readFileSync(SCORE))}; `)); // Kimi's B1: copyable into the registration
   const bytes = readFileSync(path.join(out, "score.json"));
   assert.equal(readFileSync(path.join(out, "score.json.sha256"), "utf8"), `${T.sha256(bytes)}  score.json\n`);
   assert.equal(JSON.parse(bytes).not_a_result, true);
@@ -316,4 +325,42 @@ test("[C-3] score mode refuses synthetic released files: they do not match the c
   const { dir, args } = cliFixture();
   assert.equal(T.sha256(readFileSync(BOUND.hashes_txt_path)), BOUND.hashes_txt_sha256);
   assert.throws(() => execFileSync("node", [SCORE, "score", ...args, "--out", path.join(dir, "o")], { stdio: "pipe" }), /heldout-cases\.json has sha256/);
+});
+
+// ── per-text hashes (0.2, Kimi's B3, OMN-FP-1796760832279-c8564fd8) ──────────────────────────────────────────────────
+// H-1 and H-2 fail on 33ebce9 (0.1 scored these records); H-3 fails there too (0.1 reported no text hashes).
+test("[H-1] refuses a tampered text: a reply edited after its sha256 was saved", () => refuses(() => run({ plan: (a) => (a.relay_id === "N1" ? { strat: "planted", mutate: (r) => { r.final.replies.C01 = r.final.replies.C01 + " "; } } : good(a)) }), /record N1: final\.replies\[C01\]: sha256 mismatch/));
+test("[H-1b] refuses a tampered text in the first context and in a handoff", () => {
+  refuses(() => run({ plan: (a) => (a.relay_id === "C1" ? { mutate: (r) => { r.first.context = r.first.context.replace("Gate 2", "Gate  2"); } } : good(a)) }), /record C1: first\.context: sha256 mismatch/);
+  refuses(() => run({ plan: (a) => (a.relay_id === "C1" ? { mutate: (r) => { r.first.handoff_attempts_sha256[0] = textSha256(HANDOFF + "x"); } } : good(a)) }), /record C1: first\.handoff_attempts\[0\]: sha256 mismatch/);
+});
+test("[H-2] refuses a missing hash: each verbatim text without its sibling sha256", () => {
+  const cases = [
+    [(r) => { delete r.first.context_sha256; }, /first\.context: missing sha256/],
+    [(r) => { delete r.first.handoff_attempts_sha256; }, /one sha256 per handoff attempt/],
+    [(r) => { delete r.final.context_sha256; }, /final\.context: missing sha256/],
+    [(r) => { delete r.final.replies_sha256; }, /final\.replies_sha256 must be an object/],
+    [(r) => { delete r.final.replies_sha256.C03; }, /exactly the case ids of final\.replies/],
+    [(r) => { r.final.replies_sha256.C03 = null; }, /final\.replies\[C03\]: missing sha256/],
+    [(r) => { r.final.context_sha256 = r.final.context_sha256.toUpperCase(); }, /64 lowercase hex/],
+  ];
+  for (const [mutate, re] of cases) refuses(() => run({ plan: (a) => (a.relay_id === "C2" ? { mutate } : good(a)) }), re);
+});
+test("[H-2b] a null reply needs a null hash, and canonical() of a text is not its hash", () => {
+  refuses(() => run({ plan: (a) => (a.relay_id === "C1" ? { mutate: (r) => { r.final.replies.C02 = null; r.final.replies_sha256.C02 = textSha256(""); } } : good(a)) }), /must be null for a null reply/);
+  refuses(() => run({ plan: (a) => (a.relay_id === "C1" ? { mutate: (r) => { r.final.context_sha256 = T.sha256(T.canonical(r.final.context)); } } : good(a)) }), /final\.context: sha256 mismatch/);
+});
+test("[H-3] a correct record: every text's sha256 is its exact UTF-8 bytes, non-ASCII included, and the count is reported", () => {
+  const note = "TEST-ONLY handoff with non-ASCII: café, 18:00 → Gate 4, ✓";
+  const r = run({ plan: (a) => (a.relay_id === "C1" ? { handoffs: [note] } : good(a)) });
+  assert.equal(r.verdict, "SURVIVED");
+  // 4 relays per arm, each: first context, 1 handoff, final context, 8 + 8 replies.
+  assert.equal(r.checks.verbatim_texts_hashed.ok, true); assert.equal(r.checks.verbatim_texts_hashed.texts, 8 * (3 + 16));
+  assert.equal(r.relays.find((x) => x.relay_id === "C1").verbatim_texts_hashed, 19);
+  assert.equal(textSha256(note), createHash("sha256").update(Buffer.from(note, "utf8")).digest("hex"));
+  assert.notEqual(textSha256(note), T.sha256(T.canonical(note)));
+});
+test("[R-records-0.1] refuses 0.1 relay records, which carry no per-text hashes", () => {
+  const A = assignment(4);
+  refuses(() => run({ asg: A, recordsOverride: { schema: "correction-relay-records/0.1", relays: A.relays.map((a) => record(a, good(a))) } }), /schema must be correction-relay-records\/0\.2/);
 });
