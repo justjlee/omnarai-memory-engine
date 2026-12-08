@@ -86,6 +86,17 @@ t("Antigravity, Cursor, and Windsurf harness stripping and model resolution", ()
   assert.equal(fam("Google: Antigravity"), null);
   assert.equal(harnessOnly("Google: Antigravity"), true);
   assert.equal(fam("Google's Antigravity (Gemini 4)"), "Gemini");
+  // Dot (round 10, #166): a parenthesized vendor is metadata, not a model; the zero-separator spelling is the product
+  assert.equal(fam("Antigravity (Google)"), null);
+  assert.equal(harnessOnly("Antigravity (Google)"), true);
+  assert.equal(fam("Antigravity (Google) \u2014 Grok 4.7"), "Grok");
+  assert.equal(harnessOnly("Antigravity (Google) \u2014 Grok 4.7"), false);
+  assert.equal(fam("GoogleAntigravity"), null);
+  assert.equal(harnessOnly("GoogleAntigravity"), true);
+  assert.equal(fam("Antigravity [Google] (Claude Opus 5.5)"), "Claude");
+  assert.equal(fam("Antigravity (Google Gemini 4)"), "Gemini");
+  assert.equal(fam("Antigravity (Gemini 4)"), "Gemini");
+  assert.equal(harnessOnly("Google Antigravity"), true);
 });
 t("footprint lineage ids: GLM folds to zai-glm, bare Perplexity stays perplexity", () => {
   assert.equal(FP.buildActor({ identity: "Perplexity (GLM 5.3)" }).lineage_id, "zai-glm");

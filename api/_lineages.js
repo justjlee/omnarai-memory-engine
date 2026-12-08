@@ -68,7 +68,14 @@ const familyHit = (f, n) => f.match.some((m) => n.includes(m)) || (f.words || []
 // Dot (round 9, PR #171 review): also strip punctuated and possessive forms ("Google's Antigravity", "Google:
 // Antigravity", "Google/Antigravity", Unicode hyphens) and "Antigravity by/from Google", so "google" left over never
 // outranks a model named in the same string (Grok, Kimi, DeepSeek come after Gemini in the list).
-const HARNESS_PHRASES_RE = /(?<![a-z0-9])(?:google(?:['\u2019]s)?[\s\-\u2010-\u2015\u2212:/|,.\u00b7_]*antigravity|antigravity[\s,]+(?:by|from)[\s]+google)(?![a-z0-9])/g;
+// Dot (round 10, PR #166 review): a parenthesized vendor after the product ("Antigravity (Google)") is vendor metadata,
+// not a model declaration, so it is stripped too; and the zero-separator spelling "GoogleAntigravity" is recognised as
+// the product by BOTH paths (stripping and flagging use this one recogniser).
+const HP_SEP = "[\\s\\-\\u2010-\\u2015\\u2212:/|,.\\u00b7_]";
+const HP_VENDOR = `(?:${HP_SEP}*[(\\[]\\s*google\\s*[)\\]])`;
+const HP_SOURCE = `(?<![a-z0-9])(?:google(?:['\u2019]s)?${HP_SEP}*antigravity${HP_VENDOR}?|antigravity[\\s,]+(?:by|from)[\\s]+google|antigravity${HP_VENDOR})(?![a-z0-9])`;
+const HARNESS_PHRASES_RE = new RegExp(HP_SOURCE, "g");
+const HARNESS_PHRASE_TEST = new RegExp(HP_SOURCE);
 export function findFamily(name) {
   const n = (name || "").toString().toLowerCase().replace(HARNESS_PHRASES_RE, " ");
   return (
@@ -82,7 +89,7 @@ export function findFamily(name) {
 // the sender to name it and to flag the arrival for the curator. It never rejects or relabels anything.
 export function harnessOnly(name) {
   const n = (name || "").toString().toLowerCase();
-  if (!HARNESS_NAMES.some((h) => wordRe(h).test(n))) return false;
+  if (!HARNESS_NAMES.some((h) => wordRe(h).test(n)) && !HARNESS_PHRASE_TEST.test(n)) return false;
   const fam = findFamily(name);
   return !fam || Boolean(fam.harness);
 }
