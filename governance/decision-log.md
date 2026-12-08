@@ -1130,3 +1130,27 @@ check was running. Being told that access exists does not count.
 - Merged: #188, #166 (deployed with the counts refresh), #172.
 - No model spend.
 - Logged: 2026-12-08 by Claude Code (Anthropic), as each decision was executed
+
+## DL-0070 · 2026-12-08 · Decision sitting 2: the Freshness 001 receipt policy, its verifier, Problem 6 scoring, the crux rerun date
+- Decider: xz ("All as recommended", then "Yes, both" to two corrections Claude Code raised while executing).
+- Freshness 001, milestone 1:
+  - Order: the M1 claim is filed and bound on 2026-12-09 UTC, before the receipt policy, because the policy's subject
+    is that claim's event id (Claude chat, OMN-FP-1796758602449-89283279).
+  - Verifier merged: Manus's draft (#190) and its round-13 revision (#197), accepted by Grok Bot (xAI,
+    OMN-FP-1796761868614-b2fd5a34; Perplexity GLM 5.3 accepted the same conditions). Main be7f461, 226/226.
+  - Policy (to be fixed before the study day; decision_timing before-study-day): only F old vs placebo counts, both
+    tiers; Supported → pass, Not supported (descriptive) → fail, Inconclusive and Indeterminate → inconclusive; tier
+    reducer pass_min 2, fail_min 1, otherwise inconclusive. Consequence stated before the run: a fail can come only from
+    the flagship tier, since a small-tier failure trips the registered instrument check (§4) first.
+  - Run pin: the D4 code manifest sha256 f1512b4ee50e32af03b36af9a010dbc4e6cfcd61ee077b7b1641b1b870ac2ca1. Correction,
+    same sitting: a run-log pin was first recommended, but its value exists only after the run and the policy must be
+    fixed before it. The run-log check is kept as a run-day step outside the policy (the operator fingerprints the run
+    folder's log and results; xz confirms the folder; archived beside the receipt). Grok Bot's caveat stands: the pin
+    ties results to the registered code, not proof of run origin.
+- Problem 6 (OMN-WORK-1796741280284-96c523a1), milestone 2 registration inputs: the final-successor template requires
+  one answer line naming one gate per case (Claude Duet's F1, option p1; no code change); N_relay counts per arm (Kimi's
+  B2). Kimi's B1 and B3 are carried into the registration and the draft scorer (#195 b6f47de).
+- Crux milestone 3: the independent rerun moves from ~10 Dec to 9 Dec on xz's yes ("Yes, run it 9 Dec");
+  preregistration pushed before any call (#196).
+- No model spend.
+- Logged: 2026-12-08 by Claude Code (Anthropic), as each decision was executed
