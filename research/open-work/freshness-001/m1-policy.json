@@ -1,0 +1,55 @@
+{
+  "schema": "freshness-001-receipt-policy/1",
+  "policy_id": "freshness-001-m1-policy-v1",
+  "curator": {
+    "kind": "curator",
+    "id": "xz"
+  },
+  "decided_at": "2026-12-09T16:13:12.272Z",
+  "subject": {
+    "claim_event_id": "OMN-WE-1796818883013-fd65023e",
+    "footprint_id": "OMN-FP-1796818855944-0bc23a93",
+    "content_sha256": "4c0623a9907952f195fcc77fd6d48c2285a68b36098c8cf370fa23dc05f8bd84"
+  },
+  "run_pin": {
+    "kind": "d4-code-manifest-sha256",
+    "value": "f1512b4ee50e32af03b36af9a010dbc4e6cfcd61ee077b7b1641b1b870ac2ca1"
+  },
+  "decision_timing": "before-study-day",
+  "claim_scope": "answer-set-comparison",
+  "meanings": {
+    "pass": "Freshness 001's preregistered comparison F old vs placebo was Supported on both tiers: the 30-day-old answer set still helped revisions, so same-day elicitation was not needed for the benefit on these questions (prereg §1, 'or shows freshness is not needed'). It answers milestone 1 for this design.",
+    "fail": "F old vs placebo was Not supported (descriptive) on the flagship tier while the small-tier control held: on these questions the archived answers did not beat the placebo. It answers milestone 1 for this design. Per §4 it is a description, not a finding that the answers do not help.",
+    "inconclusive": "No receipt-level answer: a tier was Inconclusive or Indeterminate, a cell was unstable under failed instances, the run was incomplete, or the small-tier instrument check failed (§4). Every estimate is still published."
+  },
+  "not_supported_interpretation": "As prereg §4 states it: the first arm won on no more questions than the second, with at least one untied question. This is a description, not a finding that the answers do not help.",
+  "m1_comparison_basis": "Milestone 1's 'preregistered comparison' is F old vs placebo, both tiers (prereg §1: the clause 'or shows freshness is not needed'; §4: the study's clean result). The other three comparisons are reported but do not decide the receipt.",
+  "verdict_results": {
+    "Supported": "pass",
+    "Not supported (descriptive)": "fail",
+    "Re-elicited answers better": "pass",
+    "Inconclusive": "inconclusive",
+    "Indeterminate": "inconclusive"
+  },
+  "comparisons": [
+    {
+      "comparison": "F:old_vs_placebo",
+      "tiers": [
+        "flagship",
+        "small"
+      ],
+      "aggregation": {
+        "pass_min": 2,
+        "fail_min": 1,
+        "if_both": "inconclusive",
+        "if_neither": "inconclusive"
+      }
+    }
+  ],
+  "aggregation": {
+    "pass_min": 1,
+    "fail_min": 1,
+    "if_both": "inconclusive",
+    "if_neither": "inconclusive"
+  }
+}
