@@ -32,20 +32,31 @@ import { checkLiveAuthorization, parseProviderResponse, redact, SpendRefusedErro
 import { capProblems, controlsFor } from "../inheritance-001/lib/caps.mjs";
 import { priceFor, costOf } from "../inheritance-001/lib/prices.mjs";
 import { OPENROUTER_BASE, isOpenRouter, openRouterEntry, openRouterControls, openRouterPrice, openRouterCapProblems } from "./live-caller-openrouter.mjs";
+import { thinkingChosen, thinkingProblems } from "./live-caller-thinking.mjs";
 
 // OpenRouter (added 2026-12-09, round 17, for the crux gate's third coder family): its models live in
 // live-caller-openrouter.mjs, so the copied caps.mjs and prices.mjs stay byte-identical. These three helpers read that
 // table first and fall back to the copies.
 const controlsOf = (modelId) => openRouterControls(modelId) ?? controlsFor(modelId);
 const priceOf = (modelId, onDate) => openRouterPrice(modelId, onDate) ?? priceFor(modelId, onDate);
-const capProblemsOf = (m) => (isOpenRouter(m?.provider) ? openRouterCapProblems(m) : capProblems(m));
+// THINKING ON (added 2026-12-09, xz "Yes, allow it"; scripts/lib/live-caller-thinking.mjs): a panel member that sends
+// exactly the THINKING ON controls is checked against that table; its route, host, provider and price checks still run
+// against the documented entry, with the documented controls put back for that check only.
+const documentedControlsOf = (m) => (isOpenRouter(m?.provider) ? openRouterControls(m?.model_id) : controlsFor(m?.model_id));
+function capProblemsOf(m) {
+  if (thinkingChosen(m)) {
+    const asDocumented = { ...m, controls: documentedControlsOf(m) };
+    return [...(isOpenRouter(m.provider) ? openRouterCapProblems(asDocumented) : capProblems(asDocumented)), ...thinkingProblems(m)];
+  }
+  return isOpenRouter(m?.provider) ? openRouterCapProblems(m) : capProblems(m);
+}
 function costOfAny(modelId, tin, tout, onDate) {
   const p = openRouterPrice(modelId, onDate);
   if (!p) return costOf(modelId, tin, tout, { onDate });
   return { usd: +((tin * p.in + tout * p.out) / 1e6).toFixed(6), status: "priced" };
 }
 
-export const LIVE_CALLER_VERSION = "live-caller-draft/0.2";
+export const LIVE_CALLER_VERSION = "live-caller-draft/0.3";
 export const STOPS = Object.freeze(["end", "truncated", "refused", "error"]);
 const sha256 = (s) => createHash("sha256").update(String(s), "utf8").digest("hex");
 
@@ -75,17 +86,21 @@ function checkMessages(messages) {
 /** The request each provider gets. For one user message it is byte-identical to adapters.mjs createHttpsTransport (a
  *  test checks that); the only change is that a chat or Anthropic request may carry several turns. Returns
  *  { url, headers, body } or { refused: code, detail } when the request cannot be sent as asked. */
-export function buildRequest({ provider, model_id, system, messages, temperature, max_tokens }, keys) {
+export function buildRequest({ provider, model_id, system, messages, temperature, max_tokens, controls: chosen }, keys) {
   const bad = checkMessages(messages);
   if (bad) return { refused: "BAD_MESSAGES", detail: bad };
-  const controls = controlsOf(model_id) || {};
+  // `controls` is the panel member's choice (the documented ones, or THINKING ON); left out, the documented ones.
+  const controls = (chosen === undefined ? controlsOf(model_id) : chosen) || {};
+  const thinking = thinkingChosen({ model_id, provider, controls: chosen === undefined ? undefined : chosen });
+  if (thinking?.refuse_temperature && temperature !== undefined && temperature !== null) return { refused: "TEMPERATURE_IGNORED_WHILE_THINKING", detail: `${model_id} ignores temperature in thinking mode, so none is sent` };
   const msgs = messages.map((m) => ({ role: m.role, content: m.content }));
   if (provider === "openrouter") {
-    // One pinned host, no fallback to another host, reasoning as recorded (switched off), max_tokens as the joint cap.
+    // One pinned host, no fallback to another host, reasoning as chosen (documented: off; THINKING ON: high), max_tokens
+    // as the joint cap.
     const e = openRouterEntry(model_id);
     if (!e) return { refused: "NO_OPENROUTER_ENTRY", detail: String(model_id) };
     return { url: `${OPENROUTER_BASE}/chat/completions`, headers: { authorization: `Bearer ${keys.OPENROUTER_API_KEY}`, "content-type": "application/json" },
-      body: JSON.stringify({ model: model_id, max_tokens, reasoning: e.controls.reasoning, provider: e.route, ...(temperature != null ? { temperature } : {}), messages: [...(system ? [{ role: "system", content: system }] : []), ...msgs] }) };
+      body: JSON.stringify({ model: model_id, max_tokens, reasoning: (controls.reasoning ?? e.controls.reasoning), provider: e.route, ...(temperature != null ? { temperature } : {}), messages: [...(system ? [{ role: "system", content: system }] : []), ...msgs] }) };
   }
   if (provider === "anthropic") {
     // adapters.mjs never sends a sampling field to Anthropic (API 2026-10-21 rejects them). Dropping one silently would
@@ -156,13 +171,18 @@ export function thinkingTokensOf(provider, json) {
 export function createLiveCaller({ authorization, panel, keys, post, priceDate, inputTokensPerChar, timeoutMs, onRecord, now } = {}) {
   // adapters.mjs's gate knows only caps.mjs and prices.mjs, so it checks the plan without the OpenRouter models, and
   // the same checks for those are made here: approval lists the model, a dated documented bound, a price.
+  // A THINKING ON model goes to that gate with its documented controls (so its provider, source and price checks run
+  // there) and its THINKING ON controls are checked here.
   const plan = authorization?.plan;
   const orModels = (plan?.models || []).filter((m) => isOpenRouter(m?.provider));
-  const missing = checkLiveAuthorization(authorization ? { ...authorization, plan: plan ? { ...plan, models: (plan.models || []).filter((m) => !isOpenRouter(m?.provider)) } : plan } : {});
+  const thinkingModels = (plan?.models || []).filter((m) => !isOpenRouter(m?.provider) && thinkingChosen(m));
+  const gateModels = (plan?.models || []).filter((m) => !isOpenRouter(m?.provider)).map((m) => (thinkingChosen(m) ? { ...m, controls: documentedControlsOf(m) } : m));
+  const missing = checkLiveAuthorization(authorization ? { ...authorization, plan: plan ? { ...plan, models: gateModels } : plan } : {});
+  for (const m of thinkingModels) missing.push(...thinkingProblems(m));
   for (const m of orModels) {
     if (!(authorization.approval?.models || []).includes(m.model_id)) missing.push(`approval does not list model ${m.model_id}`);
     if (!openRouterPrice(m.model_id, "9999-12-31")) missing.push(`no price on file for ${m.model_id}`);
-    missing.push(...openRouterCapProblems(m));
+    missing.push(...capProblemsOf(m));
   }
   if (missing.length) throw new SpendRefusedError(missing);
   const problems = [];
@@ -186,6 +206,21 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
   if (problems.length) throw new SpendRefusedError(problems);
   const byModel = new Map(panel.map((m) => [m.model_id, Object.freeze({ ...m })]));
   const secrets = Object.values(keys).filter((s) => typeof s === "string");
+  // A model whose billed output went above its cap once is stopped for the rest of this caller's life (any model; for a
+  // THINKING ON model with an after-call bound this is the rule that makes one overrun the most a run can see).
+  const stopped = new Map();
+  const controlsChosen = (m) => (Object.hasOwn(m, "controls") ? m.controls : controlsOf(m.model_id));
+
+  /** The most ONE overrun can cost for this model: $0 where the bound is documented, else its documented maximum
+   *  output at list price (a THINKING ON model with an after-call bound). */
+  function overrunExposureUsd(model_id) {
+    const m = byModel.get(model_id);
+    if (!m) return null;
+    const t = thinkingChosen(m);
+    if (!t || t.bound === "documented") return 0;
+    const p = priceOf(model_id, priceDate);
+    return p ? +((t.max_output_tokens * p.out) / 1e6).toFixed(6) : null;
+  }
 
   /** The most one call can cost: every prompt character at the allowance, plus the whole output cap, at list price. */
   function worstCaseUsd(model_id, promptChars, maxTokens) {
@@ -197,7 +232,7 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
   async function call({ model_id, system = null, messages, temperature, max_tokens, meta = null }) {
     const started_at = now();
     const m = byModel.get(model_id);
-    const rec = { schema: LIVE_CALLER_VERSION, model_id, provider: m?.provider ?? null, controls: m ? controlsOf(model_id) : null, max_tokens, meta, started_at, served_by: null, provider_reported_cost_usd: null,
+    const rec = { schema: LIVE_CALLER_VERSION, model_id, provider: m?.provider ?? null, controls: m ? controlsChosen(m) : null, bound: m ? (thinkingChosen(m)?.bound ?? "documented") : null, max_tokens, meta, started_at, served_by: null, provider_reported_cost_usd: null,
       request_sha256: null, request_body: null, http_status: null, request_id: null, returned_model_id: null, duration_ms: null,
       provider_stop: null, stop: "error", error_code: null, error_detail: null, text: "", reply_sha256: sha256(""),
       input_tokens: null, billed_output_tokens: null, output_tokens: 0, thinking_tokens: 0, thinking_reported: null,
@@ -205,8 +240,9 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
     const done = () => { rec.reply_sha256 = sha256(rec.text); rec.ended_at = now(); onRecord(structuredClone(rec)); return rec; };
     const refuse = (code, detail) => { rec.error_code = code; rec.error_detail = detail; return done(); };
     if (!m) return refuse("MODEL_NOT_ON_PANEL", String(model_id));
+    if (stopped.has(model_id)) return refuse("BOUND_BROKEN_EARLIER", stopped.get(model_id));
     if (!(Number.isSafeInteger(max_tokens) && max_tokens > 0)) return refuse("BAD_MAX_TOKENS", String(max_tokens));
-    const req = buildRequest({ provider: m.provider, model_id, system, messages, temperature, max_tokens }, keys);
+    const req = buildRequest({ provider: m.provider, model_id, system, messages, temperature, max_tokens, controls: controlsChosen(m) }, keys);
     if (req.refused) return refuse(req.refused, req.detail);
     const tools = toolKeysIn(JSON.parse(req.body));
     if (tools.length) return refuse("TOOL_OFFERED", tools.join(","));
@@ -266,14 +302,18 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
       if (typeof reported === "number" && Number.isFinite(reported)) { rec.provider_reported_cost_usd = reported; if (rec.cost_status === "priced" && reported > rec.cost_usd) rec.cost_usd = reported; }
       const e = openRouterEntry(model_id);
       if (rec.served_by !== e.host_name) { rec.stop = "error"; rec.error_code = "WRONG_HOST"; rec.error_detail = `served by ${rec.served_by}, pinned ${e.host_name}`; return done(); }
-      if (e.controls.reasoning?.effort === "none" && (th || 0) > 0) { rec.stop = "error"; rec.error_code = "REASONING_NOT_OFF"; rec.error_detail = `${th} reasoning tokens with reasoning switched off`; return done(); }
+      if (controlsChosen(m)?.reasoning?.effort === "none" && (th || 0) > 0) { rec.stop = "error"; rec.error_code = "REASONING_NOT_OFF"; rec.error_detail = `${th} reasoning tokens with reasoning switched off`; return done(); }
     }
     const tool = toolUseIn(m.provider, res.json);
     if (tool) { rec.stop = "error"; rec.error_code = "TOOL_USED"; rec.error_detail = tool; }
-    else if (r.usage.out > max_tokens) { rec.stop = "error"; rec.error_code = "OUTPUT_BOUND_EXCEEDED"; rec.error_detail = `billed ${r.usage.out} > cap ${max_tokens}`; }
+    if (r.usage.out > max_tokens) {
+      // Checked even when a tool was also used: an overrun must always stop the model.
+      if (!tool) { rec.stop = "error"; rec.error_code = "OUTPUT_BOUND_EXCEEDED"; rec.error_detail = `billed ${r.usage.out} > cap ${max_tokens}`; }
+      stopped.set(model_id, `billed ${r.usage.out} > cap ${max_tokens} at ${started_at}`);
+    }
     return done();
   }
-  return Object.freeze({ kind: "live", panel: [...byModel.values()], worstCaseUsd, call });
+  return Object.freeze({ kind: "live", panel: [...byModel.values()], worstCaseUsd, overrunExposureUsd, call });
 }
 
 // ── Adapter 1: the crux gate's transport ─────────────────────────────────────────────────────────────────────────────
@@ -299,6 +339,7 @@ export function gateTransport({ caller, coders, reasoningLabels, longestPromptCh
     const label = c.reasoning ?? "lowest";
     if (!Object.hasOwn(reasoningLabels || {}, c.model_id) || reasoningLabels[c.model_id] !== label) problems.push(`coder ${c.model_id}: reasoning "${label}" is not the label the run sheet gives its documented controls`);
     if (m.provider === "anthropic" && c.send_temperature_zero === true) problems.push(`coder ${c.model_id}: send_temperature_zero is true, but no temperature is ever sent to Anthropic`);
+    if (thinkingChosen(m)?.refuse_temperature && c.send_temperature_zero === true) problems.push(`coder ${c.model_id}: send_temperature_zero is true, but ${c.model_id} ignores temperature while thinking (THINKING ON)`);
     const worst = caller.worstCaseUsd(c.model_id, longestPromptChars, c.max_output_tokens ?? 4096);
     if (!(typeof c.estimated_call_usd === "number" && worst !== null && c.estimated_call_usd >= worst)) problems.push(`coder ${c.model_id}: estimated_call_usd ${c.estimated_call_usd} is below this caller's worst case ${worst}`);
   }

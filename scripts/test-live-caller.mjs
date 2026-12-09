@@ -10,6 +10,7 @@ import { createHttpsTransport, SpendRefusedError } from "./inheritance-001/lib/a
 import { controlsFor } from "./inheritance-001/lib/caps.mjs";
 import { priceFor } from "./inheritance-001/lib/prices.mjs";
 import { OPENROUTER_MODELS, openRouterControls } from "./lib/live-caller-openrouter.mjs";
+import { THINKING_ON } from "./lib/live-caller-thinking.mjs";
 
 const sha256 = (s) => createHash("sha256").update(s, "utf8").digest("hex");
 const KEYS = { ANTHROPIC_API_KEY: "sk-ant-x-0000000000", OPENAI_API_KEY: "sk-oai-x-0000000000", DEEPSEEK_API_KEY: "sk-ds-x-00000000000", GEMINI_API_KEY: "gm-x-00000000000000", XAI_API_KEY: "xai-x-0000000000000", OPENROUTER_API_KEY: "sk-or-x-000000000000" };
@@ -385,7 +386,8 @@ test("O4 construction refuses an OpenRouter model without its key, with other co
   assert.doesNotThrow(() => createLiveCaller(base));
   const bad = (patch, re) => assert.throws(() => createLiveCaller({ ...base, ...patch }), (e) => e instanceof SpendRefusedError && re.test(e.message), re.source);
   bad({ keys: { ANTHROPIC_API_KEY: KEYS.ANTHROPIC_API_KEY } }, /no key given for provider openrouter/);
-  const thinking = { ...KIMI, controls: { reasoning: { effort: "high" } } };
+  // effort "high" is the THINKING ON choice (live-caller-thinking.mjs, test T4); any other setting is still refused.
+  const thinking = { ...KIMI, controls: { reasoning: { effort: "low" } } };
   bad({ authorization: authFor([thinking]), panel: [thinking] }, /reasoning controls differ/);
   const a = authFor([KIMI]); a.approval = { ...a.approval, models: [] };
   bad({ authorization: a }, /approval does not list model moonshotai\/kimi-k3\.1-pro/);
@@ -428,4 +430,81 @@ test("G3 the crux gate, with its own family exclusions (OpenAI, xAI, Google), ru
   const or = post.sent.filter((x) => x.url.includes("openrouter"));
   assert.ok(or.length > 0 && or.every((x) => x.body.provider.allow_fallbacks === false && x.body.reasoning.effort === "none" && x.body.temperature === 0));
   assert.ok(records.filter((r) => r.provider === "openrouter").every((r) => r.served_by === "Moonshot AI"));
+});
+
+// ── THINKING ON (2026-12-09, xz "Yes, allow it"): every panel model may think at high effort; where the bound is not
+// documented (DeepSeek, Kimi through OpenRouter) an overrun is an error and stops that model for the rest of the run. ──
+const ON = (m) => ({ model_id: m.model_id, provider: m.provider, controls: THINKING_ON[m.model_id].controls });
+const SONNET_ON = ON(SONNET), DS_ON = ON(DS), KIMI_ON = ON(KIMI);
+const PANEL_ON = [SONNET_ON, DS_ON, KIMI_ON];
+const onCaller = (post, records = []) => ({ caller: createLiveCaller({ authorization: authFor(PANEL_ON), panel: PANEL_ON, keys: KEYS, post, priceDate: "2026-12-09", inputTokensPerChar: 0.5, timeoutMs: 60000, onRecord: (r) => records.push(r), now: clock() }), records });
+const dsReply = reply.chat("deepseek-v4-pro");
+
+test("T1 THINKING ON requests: Sonnet at effort high, DeepSeek with thinking enabled at effort high, Kimi with reasoning high; the rest unchanged", async () => {
+  const post = fakePost((url) => (url.includes("anthropic") ? reply.anthropic() : url.includes("openrouter") ? orReply() : dsReply()));
+  const { caller, records } = onCaller(post);
+  for (const m of PANEL_ON) await caller.call({ model_id: m.model_id, system: "SYS", messages: user("Hi"), max_tokens: 8192 });
+  const [a, d, k] = post.sent.map((x) => x.body);
+  assert.deepEqual(a.output_config, { effort: "high" });
+  assert.equal(a.max_tokens, 8192);
+  assert.deepEqual([d.reasoning_effort, d.thinking, d.max_tokens, d.temperature], ["high", { type: "enabled" }, 8192, undefined]);
+  assert.deepEqual([k.reasoning, k.provider.only, k.provider.allow_fallbacks, k.max_tokens], [{ effort: "high" }, ["moonshotai/mxfp4"], false, 8192]);
+  assert.deepEqual(records.map((r) => r.bound), ["documented", "enforced-after-call", "enforced-after-call"]);
+  assert.ok(post.sent.every((x) => toolKeysIn(x.body).length === 0));
+});
+
+test("T2 THINKING ON replies inside the cap are answers; Kimi's reasoning tokens are no longer an error; thinking is counted apart", async () => {
+  const { caller } = onCaller(fakePost((url) => (url.includes("openrouter") ? orReply({ outTok: 3000, reasoning: 2900 }) : dsReply({ outTok: 6000, reasoning: 5900 }))));
+  const k = await caller.call({ model_id: KIMI_ON.model_id, messages: user("x"), max_tokens: 8192 });
+  assert.deepEqual([k.stop, k.error_code, k.thinking_tokens, k.output_tokens], ["end", null, 2900, 100]);
+  const d = await caller.call({ model_id: DS_ON.model_id, messages: user("x"), max_tokens: 8192 });
+  assert.deepEqual([d.stop, d.error_code, d.thinking_tokens, d.output_tokens], ["end", null, 5900, 100]);
+});
+
+test("T3 an overrun is an error and STOPS that model: every later call to it is refused before anything is sent; other models go on", async () => {
+  let n = 0;
+  const post = fakePost((url) => { n++; return url.includes("openrouter") ? orReply({ outTok: 9000, reasoning: 8900 }) : url.includes("anthropic") ? reply.anthropic() : dsReply({ outTok: 20000, reasoning: 19900 }); });
+  const { caller, records } = onCaller(post);
+  const d1 = await caller.call({ model_id: DS_ON.model_id, messages: user("x"), max_tokens: 8192 });
+  assert.deepEqual([d1.stop, d1.error_code, d1.cost_status], ["error", "OUTPUT_BOUND_EXCEEDED", "priced"], "charged in full, never counted as an answer");
+  assert.ok(d1.cost_usd > d1.worst_case_usd, "the overrun cost more than the pre-call worst case, and the record shows it");
+  const d2 = await caller.call({ model_id: DS_ON.model_id, messages: user("y"), max_tokens: 8192 });
+  assert.deepEqual([d2.stop, d2.error_code, d2.cost_status, d2.cost_usd], ["error", "BOUND_BROKEN_EARLIER", "not-sent", 0]);
+  assert.match(d2.error_detail, /billed 20000 > cap 8192/);
+  const k1 = await caller.call({ model_id: KIMI_ON.model_id, messages: user("x"), max_tokens: 8192 });
+  const k2 = await caller.call({ model_id: KIMI_ON.model_id, messages: user("x"), max_tokens: 8192 });
+  assert.deepEqual([k1.error_code, k2.error_code], ["OUTPUT_BOUND_EXCEEDED", "BOUND_BROKEN_EARLIER"]);
+  const s = await caller.call({ model_id: SONNET_ON.model_id, messages: user("x"), max_tokens: 8192 });
+  assert.equal(s.stop, "end", "a stopped model does not stop the others");
+  assert.equal(n, 3, "the two refused calls never reached the network");
+  assert.equal(records.length, 5);
+});
+
+test("T4 construction: THINKING ON models are allowed with exactly the recorded controls, refused with any other; the exposure of one overrun is priced", () => {
+  const post = fakePost(() => { throw new Error("must not be called"); });
+  const { caller } = onCaller(post);
+  assert.equal(caller.overrunExposureUsd(SONNET_ON.model_id), 0, "documented bound: no overrun exposure");
+  assert.equal(caller.overrunExposureUsd(DS_ON.model_id), 1.557135, "393,216 tokens at $3.96/M");
+  assert.equal(caller.overrunExposureUsd(KIMI_ON.model_id), 9.43718, "943,718 tokens at $10/M");
+  const { caller: plain } = makeCaller(post, { panel: [DS] });
+  assert.equal(plain.overrunExposureUsd(DS.model_id), 0, "thinking off (documented controls): no exposure");
+  const base = { keys: KEYS, post, priceDate: "2026-12-09", inputTokensPerChar: 0.5, timeoutMs: 1000, onRecord: () => {}, now: clock() };
+  for (const m of [{ ...DS, controls: { reasoning_effort: "max", thinking: { type: "enabled" } } }, { ...DS, controls: { thinking: { type: "enabled" } } }, { ...SONNET, controls: { output_config: { effort: "max" } } }]) {
+    assert.throws(() => createLiveCaller({ ...base, authorization: authFor([m]), panel: [m] }), (e) => e instanceof SpendRefusedError && /reasoning controls differ/.test(e.message), JSON.stringify(m.controls));
+  }
+  assert.equal(post.sent.length, 0);
+});
+
+test("T5 DeepSeek ignores temperature while thinking, so a request with one is refused, and a gate coder that pins temperature 0 on it is refused", async () => {
+  const post = fakePost(() => dsReply());
+  const { caller } = onCaller(post);
+  const r = await caller.call({ model_id: DS_ON.model_id, messages: user("x"), temperature: 0, max_tokens: 8192 });
+  assert.deepEqual([r.stop, r.error_code], ["error", "TEMPERATURE_IGNORED_WHILE_THINKING"]);
+  assert.equal(post.sent.length, 0);
+  const k = await caller.call({ model_id: KIMI_ON.model_id, messages: user("x"), temperature: 0, max_tokens: 8192 });
+  assert.equal(post.sent.length, 1, "Kimi through OpenRouter still sends a temperature (no documented rule that it is ignored)");
+  assert.ok(k);
+  const coder = { family: "DeepSeek", model_id: DS_ON.model_id, send_temperature_zero: true, reasoning: "thinking-high", configured: true, estimated_call_usd: 1, max_output_tokens: 8192 };
+  assert.throws(() => gateTransport({ caller, coders: [coder], reasoningLabels: { [DS_ON.model_id]: "thinking-high" }, longestPromptChars: 2342 }), /ignores temperature while thinking/);
+  assert.doesNotThrow(() => gateTransport({ caller, coders: [{ ...coder, send_temperature_zero: false }], reasoningLabels: { [DS_ON.model_id]: "thinking-high" }, longestPromptChars: 2342 }));
 });
