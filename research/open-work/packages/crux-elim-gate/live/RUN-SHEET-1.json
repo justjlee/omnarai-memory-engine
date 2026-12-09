@@ -1,0 +1,33 @@
+{
+ "schema": "crux-elim-gate-live-run-sheet/0.1",
+ "study_id": "crux-elim-gate-run-1",
+ "work_id": "OMN-WORK-1795552339180-36d5104d",
+ "protocol": "crux-elim-gate/1.2",
+ "run_number": 1,
+ "decided_by": "xz, decision sitting 6, 2026-12-09: D10 (an OpenRouter key), Kimi as the third coder (\"build it, Kimi\"), D11 the ceiling (\"Yes, $1.50, build it\")",
+ "usd_cap": 1.5,
+ "max_calls": 132,
+ "price_date": "2026-12-09",
+ "input_tokens_per_char": 0.5,
+ "timeout_ms": 120000,
+ "models": [
+  { "model_id": "claude-sonnet-5-5", "provider": "anthropic", "controls": { "output_config": { "effort": "medium" } } },
+  { "model_id": "deepseek-v4-pro", "provider": "deepseek", "controls": { "thinking": { "type": "disabled" } } },
+  { "model_id": "moonshotai/kimi-k3.1-pro", "provider": "openrouter", "controls": { "reasoning": { "effort": "none" } } }
+ ],
+ "primary_coders": [
+  { "family": "Anthropic", "model_id": "claude-sonnet-5-5", "send_temperature_zero": false, "reasoning": "effort-medium", "configured": true, "estimated_call_usd": 0.045 },
+  { "family": "DeepSeek", "model_id": "deepseek-v4-pro", "send_temperature_zero": true, "reasoning": "thinking-disabled", "configured": true, "estimated_call_usd": 0.02 },
+  { "family": "Moonshot", "model_id": "moonshotai/kimi-k3.1-pro", "send_temperature_zero": true, "reasoning": "reasoning-none", "configured": true, "estimated_call_usd": 0.045 }
+ ],
+ "fallback_coders": [],
+ "reasoning_labels": { "claude-sonnet-5-5": "effort-medium", "deepseek-v4-pro": "thinking-disabled", "moonshotai/kimi-k3.1-pro": "reasoning-none" },
+ "model_families": { "claude-sonnet-5-5": "Anthropic", "deepseek-v4-pro": "DeepSeek", "moonshotai/kimi-k3.1-pro": "Moonshot" },
+ "notes": [
+  "Excluded coder families are the package's own (fixtures.json): OpenAI, xAI, Google. They are not overridden here.",
+  "Claude Sonnet 5.5, not Opus: only Sonnet has a documented joint output bound on file (caps.mjs).",
+  "Anthropic gets no temperature (the adapter never sends one); DeepSeek and Kimi are sent temperature 0.",
+  "Each estimated_call_usd is at or above the live caller's worst case for the longest gate prompt (2,342 characters) at 4,096 output tokens: 0.0433, 0.0178, 0.0433.",
+  "No fallback coders: a disqualified primary ends the gate as its protocol says; adding fallbacks is a later curator choice."
+ ]
+}
