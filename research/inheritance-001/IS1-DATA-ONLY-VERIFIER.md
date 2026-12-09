@@ -101,3 +101,18 @@ Wherever Hand-over v3 or Milestone 1's live text does not settle a choice, `eval
   "ruled_out_min_supported": "<integer in [floor(N/2)+1, N]>"
 }
 ```
+
+## C3 Parser Revision (`[needs registration]`)
+
+The C3 first-fence fix in `scripts/inheritance-001/lib/dsl.mjs` changes `extractProgram` so it locates the first ````program` fence and its first closing fence before checking the 2,000-character body limit and JSON syntax (including duplicate-key rejection), preventing an oversized or malformed first fence from silently falling through to a later valid block.
+
+Because `verify.mjs` derives `VERIFIER.code_sha256` from `verify.mjs` + `dsl.mjs`, this parser fix changes the interpreter digest and **must be explicitly registered** rather than silently replacing the historical baseline:
+
+| Artifact / Digest | Historical baseline (`b8ece90` / Commit 1) | Revised post-C3 (`[needs registration]`, Commit 2) |
+|---|---|---|
+| `scripts/inheritance-001/lib/dsl.mjs` SHA-256 | `f97ab4897b18ced22a602fdced49952c75da4f398682373d19ab965da60754ab` | `efe280f750d24b17e60aeec6037cdb30d2765e4c27396a6a3469456ff1bbb6e8` |
+| `scripts/inheritance-001/lib/verify.mjs` SHA-256 | `a9cf7bf6ff5d275edea7015f0a052d9a42f75e1a1159a47a706245a59012acda` | `a9cf7bf6ff5d275edea7015f0a052d9a42f75e1a1159a47a706245a59012acda` |
+| Combined `IS1_INTERPRETER_SHA256` | `245e4132b2dbee461883b6b36521cc38c00f3f9e7476b25cab5640b4b9f05ff1` | `07b442fa8bbd62f70f527b6157b8eab26ce729a73d9c927d922b0a9e74df9f0f` |
+
+`run_pin.expected_interpreter_sha256` enforces exact digest matching at runtime, so a run pinned to the historical digest cannot silently execute against the C3 parser (and vice versa).
+

@@ -82,13 +82,104 @@ export function runProgram(program, input, domain = "str") {
 export const formatValue = (v, domain = "str") => (domain === "num" ? v.join(",") : v);
 export const parseValue = (s, domain = "str") => (domain === "num" ? String(s).split(",").map((x) => Number(x.trim())) : String(s));
 
-// Pull the first ```program fenced JSON block out of free text (a model's answer or note). A model's text is untrusted:
-// return {program:null, error} on anything that does not validate.
+export const MAX_PROGRAM_BLOCK_CHARS = 2000;
+
+const PROG_STR_RE = /"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"/y;
+const PROG_LIT_RE = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|true|false|null/y;
+
+function parseProgramJsonNoDupKeys(text) {
+  let i = 0;
+  const n = text.length;
+  const ws = () => {
+    while (i < n) {
+      const c = text.charCodeAt(i);
+      if (c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d) i++;
+      else break;
+    }
+  };
+  const readStr = () => {
+    PROG_STR_RE.lastIndex = i;
+    const m = PROG_STR_RE.exec(text);
+    if (!m) throw new Error("NOT_JSON");
+    i = PROG_STR_RE.lastIndex;
+    return JSON.parse(m[0]);
+  };
+  const readVal = (depth) => {
+    if (depth > 64) throw new Error("NOT_JSON");
+    ws();
+    if (i >= n) throw new Error("NOT_JSON");
+    const ch = text[i];
+    if (ch === "{") {
+      i++;
+      const obj = {};
+      const seen = new Set();
+      ws();
+      if (text[i] === "}") { i++; return obj; }
+      for (;;) {
+        ws();
+        if (text[i] !== "\"") throw new Error("NOT_JSON");
+        const k = readStr();
+        if (k === "__proto__" || k === "constructor" || k === "prototype") throw new Error("NOT_JSON");
+        if (seen.has(k)) throw new Error("DUPLICATE_KEY");
+        seen.add(k);
+        ws();
+        if (text[i] !== ":") throw new Error("NOT_JSON");
+        i++;
+        const v = readVal(depth + 1);
+        Object.defineProperty(obj, k, { value: v, enumerable: true, writable: true, configurable: true });
+        ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "}") { i++; return obj; }
+        throw new Error("NOT_JSON");
+      }
+    }
+    if (ch === "[") {
+      i++;
+      const arr = [];
+      ws();
+      if (text[i] === "]") { i++; return arr; }
+      for (;;) {
+        arr.push(readVal(depth + 1));
+        ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "]") { i++; return arr; }
+        throw new Error("NOT_JSON");
+      }
+    }
+    if (ch === "\"") return readStr();
+    PROG_LIT_RE.lastIndex = i;
+    const m = PROG_LIT_RE.exec(text);
+    if (!m) throw new Error("NOT_JSON");
+    i = PROG_LIT_RE.lastIndex;
+    const val = JSON.parse(m[0]);
+    if (typeof val === "number" && !Number.isFinite(val)) throw new Error("NOT_JSON");
+    return val;
+  };
+  const out = readVal(0);
+  ws();
+  if (i !== n) throw new Error("NOT_JSON");
+  return out;
+}
+
+// Pull the FIRST ```program fenced JSON block out of free text (a model's answer or note).
+// Locates the first opening fence and its first closing fence BEFORE applying length/parse validation,
+// so an oversized or malformed first block is refused rather than skipped to a later valid block (C3).
 export function extractProgram(text, domain = "str") {
-  const m = /```program\s*\n([\s\S]{1,2000}?)\n```/.exec(String(text ?? ""));
-  if (!m) return { program: null, error: "NO_PROGRAM_BLOCK" };
+  const s = String(text ?? "");
+  const open = /```program[ \t]*\r?\n/.exec(s);
+  if (!open) return { program: null, error: "NO_PROGRAM_BLOCK" };
+  const rest = s.slice(open.index + open[0].length);
+  const close = /(?:^|\r?\n)[ \t]*```[ \t]*(?=\r?\n|$)/.exec(rest);
+  if (!close) return { program: null, error: "UNCLOSED_PROGRAM_BLOCK" };
+  const body = rest.slice(0, close.index);
+  if (body.length === 0) return { program: null, error: "EMPTY_PROGRAM_BLOCK" };
+  if (body.length > MAX_PROGRAM_BLOCK_CHARS) return { program: null, error: "PROGRAM_BLOCK_TOO_LONG" };
   let program;
-  try { program = JSON.parse(m[1]); } catch { return { program: null, error: "PROGRAM_NOT_JSON" }; }
+  try {
+    program = parseProgramJsonNoDupKeys(body);
+  } catch (err) {
+    return { program: null, error: err?.message === "DUPLICATE_KEY" ? "PROGRAM_DUPLICATE_KEY" : "PROGRAM_NOT_JSON" };
+  }
   const errors = validateProgram(program, domain);
   return errors.length ? { program: null, error: `INVALID_PROGRAM: ${errors[0]}` } : { program, error: null };
 }

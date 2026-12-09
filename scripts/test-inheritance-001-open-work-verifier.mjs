@@ -40,7 +40,7 @@ import {
   resultsSummaryInput,
 } from "./inheritance-001/lib/open-work-verifier.mjs";
 import { canonicalJSON, sha256 as sha256Text } from "../api/_footprints.js";
-import { runProgram, formatValue } from "./inheritance-001/lib/dsl.mjs";
+import { runProgram, formatValue, extractProgram, MAX_PROGRAM_BLOCK_CHARS } from "./inheritance-001/lib/dsl.mjs";
 import { VERIFIER as INNER_VERIFIER } from "./inheritance-001/lib/verify.mjs";
 import { buildProbe, PROBE_3 } from "./inheritance-001/lib/probe.mjs";
 
@@ -1050,4 +1050,95 @@ test("[C-V8] strict JSON parser refuses duplicate keys, invalid UTF-8, prototype
   assert.equal(failEval.result, "fail");
   failEval.result = "pass";
   assert.throws(() => makeReceipt(failEval), /UNVERIFIED_EVALUATION/);
+});
+
+test("[M-P4] Manus P4 (C3): first ```program fence is checked first; oversized/malformed/empty/duplicate-key blocks never skip to second fence", () => {
+  // Manus exact P4: first block is valid WRONG program padded past 2000 chars, second block is GOOD_PROG.
+  const normalTwo = `${BAD_FENCE}\n${GOOD_FENCE}`;
+  const oversizedTwo = `\`\`\`program\n${JSON.stringify(BAD_PROG)}${" ".repeat(2001)}\n\`\`\`\n${GOOD_FENCE}`;
+  assert.deepEqual(extractProgram(normalTwo).program, BAD_PROG);
+  const extOver = extractProgram(oversizedTwo);
+  assert.equal(extOver.program, null);
+  assert.equal(extOver.error, "PROGRAM_BLOCK_TOO_LONG");
+
+  // Under Stage A scoring & evaluation: normalTwo -> fail; oversizedTwo -> MALFORMED_OR_MISSING -> fail (never pass!)
+  const makeTwoBlockRun = (trtText) => makeRawRunFromSpec({
+    "google-gemini": { control: codes(8), treatment: codes(10) },
+    deepseek: { control: codes(0), treatment: codes(5) },
+  });
+  const normalRun = makeTwoBlockRun();
+  const oversizedRun = makeTwoBlockRun();
+  for (const r of normalRun.records) {
+    if (r.arm === "treatment") {
+      r.raw_text = normalTwo;
+      r.raw_text_sha256 = sha256Text(normalTwo);
+    }
+  }
+  for (const r of oversizedRun.records) {
+    if (r.arm === "treatment") {
+      r.raw_text = oversizedTwo;
+      r.raw_text_sha256 = sha256Text(oversizedTwo);
+    }
+  }
+  const evNormal = verifyStageARun({ rawRun: normalRun, sealedIndex: SEALED, curatorInputs: baseCuratorInputs() });
+  const evOver = verifyStageARun({ rawRun: oversizedRun, sealedIndex: SEALED, curatorInputs: baseCuratorInputs() });
+  assert.equal(evNormal.result, "fail");
+  assert.equal(evOver.result, "fail");
+  assert.equal(evOver.per_family[0].treatment.counts.MALFORMED_OR_MISSING, 10);
+  assert.equal(evOver.per_family[1].treatment.counts.MALFORMED_OR_MISSING, 10);
+
+  // Empty first block followed by valid second block -> EMPTY_PROGRAM_BLOCK (no skip)
+  const emptyFirst = `\`\`\`program\n\`\`\`\n${GOOD_FENCE}`;
+  assert.deepEqual(extractProgram(emptyFirst), { program: null, error: "EMPTY_PROGRAM_BLOCK" });
+
+  // Unclosed first block followed by valid second block -> PROGRAM_NOT_JSON (no skip)
+  const unclosedFirst = `\`\`\`program\nnot closed\n${GOOD_FENCE}`;
+  assert.deepEqual(extractProgram(unclosedFirst), { program: null, error: "PROGRAM_NOT_JSON" });
+
+  // Unclosed block with no closing fence at all -> UNCLOSED_PROGRAM_BLOCK
+  assert.deepEqual(extractProgram(`\`\`\`program\n${JSON.stringify(GOOD_PROG)}\n`), { program: null, error: "UNCLOSED_PROGRAM_BLOCK" });
+
+  // Exact 2000 vs 2001 boundary
+  const padBody = (len) => {
+    const prefix = "[";
+    const suffix = `${JSON.stringify(GOOD_PROG[0])}]`;
+    return prefix + " ".repeat(len - prefix.length - suffix.length) + suffix;
+  };
+  const body2000 = padBody(MAX_PROGRAM_BLOCK_CHARS);
+  const body2001 = padBody(MAX_PROGRAM_BLOCK_CHARS + 1);
+  assert.equal(body2000.length, 2000);
+  assert.equal(body2001.length, 2001);
+  assert.deepEqual(extractProgram(`\`\`\`program\n${body2000}\n\`\`\``), { program: GOOD_PROG, error: null });
+  assert.deepEqual(extractProgram(`\`\`\`program\n${body2001}\n\`\`\`\n${GOOD_FENCE}`), { program: null, error: "PROGRAM_BLOCK_TOO_LONG" });
+
+  // Duplicate key in program JSON refused
+  assert.deepEqual(
+    extractProgram('```program\n[{"op":"sort","op":"reverse"}]\n```'),
+    { program: null, error: "PROGRAM_DUPLICATE_KEY" }
+  );
+
+  // CRLF fences parse cleanly
+  assert.deepEqual(
+    extractProgram(`\`\`\`program\r\n${JSON.stringify(GOOD_PROG)}\r\n\`\`\``),
+    { program: GOOD_PROG, error: null }
+  );
+
+  // [needs registration] pin guard: historical interpreter sha256 cannot pass against C3 parser without re-registration
+  assert.notEqual(IS1_INTERPRETER_SHA256, IS1_HISTORICAL_INTERPRETER_SHA256);
+  const rawPass = makeRawRunFromSpec({
+    "google-gemini": { control: codes(8), treatment: codes(10) },
+    deepseek: { control: codes(0), treatment: codes(5) },
+  });
+  const historicalInputs = baseCuratorInputs({
+    run_pin: {
+      run_id: RUN_ID,
+      expected_interpreter_sha256: IS1_HISTORICAL_INTERPRETER_SHA256,
+      expected_verifier_sha256: IS1_VERIFIER_SELF_SHA256,
+      harness_commit: HARNESS_COMMIT,
+    },
+  });
+  const evHistoricalPin = verifyStageARun({ rawRun: rawPass, sealedIndex: SEALED, curatorInputs: historicalInputs });
+  assert.equal(evHistoricalPin.result, "error");
+  assert.equal(evHistoricalPin.reason_code, "INTEGRITY_OR_SCHEMA_ERROR");
+  assert.ok(evHistoricalPin.reasons.some((m) => /runtime interpreter_sha256/.test(m)));
 });
