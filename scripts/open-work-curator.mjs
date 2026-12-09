@@ -130,7 +130,7 @@ async function main() {
   }
   if (cmd === "register-verifier") {
     const [which] = args;
-    const verifier = KNOWN_VERIFIERS[which];
+    const verifier = Object.hasOwn(KNOWN_VERIFIERS, which) ? KNOWN_VERIFIERS[which] : null;
     if (!verifier) throw new Error(`known verifiers: ${Object.keys(KNOWN_VERIFIERS).join(", ")}`);
     if (!write) return dry(`register verifier ${which}, then admit it (verifier:${which})`, verifier);
     await registerVerifier(verifier, { curator });
