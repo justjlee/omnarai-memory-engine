@@ -44,13 +44,24 @@ function pathToDivergenceState(pathname) {
 }
 const isRoutedPath = (p) => p.startsWith("/divergences") || p.startsWith("/questions");
 
+// Explore's seven engine links point at #constellation, #corpus, #glyphs,
+// #glossary, #gallery, #tensions and #oral-tradition. Each of those panels
+// carries its tab id, so the hash opens the named tab and lands on it instead
+// of on the top of the page.
+const HASH_TAB_IDS = ["constellation", "corpus", "glyphs", "glossary", "gallery", "tensions", "oral-tradition"];
+const hashTabId = (hash) => {
+  const id = String(hash || "").replace(/^#/, "");
+  return HASH_TAB_IDS.includes(id) ? id : null;
+};
+
 export default function OmnaraiMemoryEngine() {
   const [activeRing, setActiveRing] = useState(null);
   const [selectedNode, setSelectedNode] = useState(null);
   const [highlightedConcepts, setHighlightedConcepts] = useState([]);
   const [activeTab, setActiveTab] = useState(() => {
     const s = typeof window !== "undefined" ? pathToDivergenceState(window.location.pathname) : null;
-    return s ? s.tab : "constellation";
+    if (s) return s.tab;
+    return (typeof window !== "undefined" && hashTabId(window.location.hash)) || "constellation";
   });
   const [divergenceId, setDivergenceId] = useState(() => {
     const s = typeof window !== "undefined" ? pathToDivergenceState(window.location.pathname) : null;
@@ -132,6 +143,11 @@ export default function OmnaraiMemoryEngine() {
   const goToTab = useCallback((id) => {
     if (id === "divergences") { browseDivergences(); return; }
     setActiveTab(id);
+    // A manual tab switch ends the deep link: drop the #fragment, so a reload
+    // opens the tab the visitor is looking at, not the one they arrived on.
+    if (window.location.hash) {
+      window.history.replaceState({}, "", window.location.pathname + window.location.search);
+    }
     if (id === "participation") { setQuestionId(null); window.history.pushState({}, "", "/questions"); return; }
     if (isRoutedPath(window.location.pathname)) {
       window.history.pushState({}, "", "/");
@@ -149,6 +165,23 @@ export default function OmnaraiMemoryEngine() {
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // The panel for a hashed tab mounts with the page, so scroll to it once it is
+  // in the DOM. A later hash change (another Explore link) opens that tab too.
+  useEffect(() => {
+    function onHash() {
+      const id = hashTabId(window.location.hash);
+      if (!id) return;
+      setActiveTab(id);
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ block: "start" });
+      });
+    }
+    onHash();
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   // Authoritative corpus totals come from the live API; the bundled mirror is
@@ -419,7 +452,7 @@ export default function OmnaraiMemoryEngine() {
 
         {/* Constellation Tab */}
         {activeTab === "constellation" && (
-          <div>
+          <div id="constellation">
             <div style={{
               background: "rgba(255,255,255,0.008)",
               border: "1px solid rgba(255,255,255,0.04)",
@@ -516,7 +549,7 @@ export default function OmnaraiMemoryEngine() {
 
         {/* Corpus Tab */}
         {activeTab === "corpus" && (
-          <div>
+          <div id="corpus">
             <div style={{
               display: "flex", justifyContent: "space-between", alignItems: "center",
               marginBottom: 12,
@@ -553,7 +586,7 @@ export default function OmnaraiMemoryEngine() {
 
         {/* Glyph Sandbox Tab */}
         {activeTab === "glyphs" && (
-          <div>
+          <div id="glyphs">
             <h2 style={{
               fontFamily: "'Cormorant Garamond',Georgia,serif",
               fontSize: 19, fontWeight: 600, marginBottom: 3, color: T.gold,
@@ -572,7 +605,7 @@ export default function OmnaraiMemoryEngine() {
 
         {/* Glossary Tab */}
         {activeTab === "glossary" && (
-          <div>
+          <div id="glossary">
             <h2 style={{
               fontFamily: "'Cormorant Garamond',Georgia,serif",
               fontSize: 19, fontWeight: 600, marginBottom: 3, color: T.gold,
@@ -621,7 +654,7 @@ export default function OmnaraiMemoryEngine() {
 
         {/* Gallery Tab */}
         {activeTab === "gallery" && (
-          <div>
+          <div id="gallery">
             <h2 style={{
               fontFamily: "'Cormorant Garamond',Georgia,serif",
               fontSize: 19, fontWeight: 600, marginBottom: 3, color: T.violet,
@@ -658,12 +691,14 @@ export default function OmnaraiMemoryEngine() {
 
         {/* Tensions Tab */}
         {activeTab === "tensions" && (
-          <TensionsTab
-            onQueryClick={(q) => {
-              setPrefillQuery(q);
-              setActiveTab("ask");
-            }}
-          />
+          <div id="tensions">
+            <TensionsTab
+              onQueryClick={(q) => {
+                setPrefillQuery(q);
+                setActiveTab("ask");
+              }}
+            />
+          </div>
         )}
 
         {/* Divergences Tab */}
@@ -692,7 +727,9 @@ export default function OmnaraiMemoryEngine() {
 
         {/* Visual Transmissions Tab (component/id still OralTradition — provisional name) */}
         {activeTab === "oral-tradition" && (
-          <OralTradition />
+          <div id="oral-tradition">
+            <OralTradition />
+          </div>
         )}
 
         {/* Full Attribution & References */}
