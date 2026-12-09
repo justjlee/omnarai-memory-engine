@@ -10,7 +10,8 @@
 //   node scripts/open-work-curator.mjs bind <OMN-WORK-…> <OMN-FP-…> attempt|claim [--kind advance|elimination] [--candidate <n>]
 //                                         binds an ADMITTED footprint to a problem (records the event and admits it);
 //                                         a claim may say which success-contract candidate it supports or eliminates
-//   node scripts/open-work-curator.mjs register-verifier crux-reask        the crux check (scripts/lib/crux-core.mjs)
+//   node scripts/open-work-curator.mjs register-verifier crux-reask|<freshness id>   the crux check (scripts/lib/crux-core.mjs) or the
+//                                         Freshness 001 verifier (scripts/lib/freshness-001-verifier.mjs)
 //   node scripts/open-work-curator.mjs publish-results <run-dir> [--repository-copy "<repo>: <path>"]
 //                                         a recorded receipt's FULL results (every file of the run, verbatim) plus a
 //                                         rule-built summary, so every surface links them (2026-11-25). Run it right
@@ -47,6 +48,10 @@ import { createHash } from "node:crypto";
 import { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord, loadPublicWork, pendingTowardWork, planBinding, bindFootprint, publishResults } from "../api/_work-store.js";
 import { WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, validateProblem, validateReceipt, isIntact, seal, WORK_PROBLEM_SCHEMA, deriveWorkPacket, openWorkRow } from "../api/_work.js";
 import { CRUX_VERIFIER, resultsSummaryInput } from "./lib/crux-core.mjs";
+import { FRESHNESS_VERIFIER } from "./lib/freshness-001-verifier.mjs";
+// Verifiers the curator tool can register (2026-12-09: Freshness 001 added; before, only crux-reask was known, which
+// blocked registering any new verifier).
+const KNOWN_VERIFIERS = Object.freeze({ [CRUX_VERIFIER.id]: CRUX_VERIFIER, [FRESHNESS_VERIFIER.id]: FRESHNESS_VERIFIER });
 import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison, planCompletionEvent, recordCompletionEvent } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
@@ -125,9 +130,10 @@ async function main() {
   }
   if (cmd === "register-verifier") {
     const [which] = args;
-    if (which !== CRUX_VERIFIER.id) throw new Error(`known verifiers: ${CRUX_VERIFIER.id}`);
-    if (!write) return dry(`register verifier ${which}, then admit it (verifier:${which})`, CRUX_VERIFIER);
-    await registerVerifier(CRUX_VERIFIER, { curator });
+    const verifier = KNOWN_VERIFIERS[which];
+    if (!verifier) throw new Error(`known verifiers: ${Object.keys(KNOWN_VERIFIERS).join(", ")}`);
+    if (!write) return dry(`register verifier ${which}, then admit it (verifier:${which})`, verifier);
+    await registerVerifier(verifier, { curator });
     await moderateWorkRecord({ record: `verifier:${which}`, action: "admit", curator, note: opt("--note") });
     say(`registered and admitted verifier:${which}`);
     return;
