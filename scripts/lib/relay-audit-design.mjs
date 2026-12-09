@@ -92,21 +92,25 @@ export function registrationProblems(r) {
 
 // ---------------------------------------------------------------- D6 A: the budget rule (phase 1)
 /** Walk the ladder upward on the practice module. At each budget the share is the mean, over the panel's single arm
- *  runs, of faults credited divided by K_practice. Too easy (share > high) at any step: halt. In the band: that
- *  budget is selected. Too hard: try the next. Ladder exhausted: halt. `scoreOf(id)` returns the recomputed practice
- *  score for an arm run id, or undefined if that arm run was not (yet) run.
- *  Returns { selected, halt, steps, needed } where `needed` lists the phase-1 ids the rule required. */
-export function selectBudget({ registration: r, practiceK, scoreOf }) {
+ *  runs, of faults credited divided by K_practice. A rung where any practice session was cut off by the token cap is
+ *  too hard whatever its share (a budget that truncates in practice would truncate in the scored run). Too easy
+ *  (share > high) at any step: halt. In the band: that budget is selected. Too hard: try the next. Ladder exhausted:
+ *  halt. `stateOf(id)` returns, for a practice arm run id: { score } (complete; recomputed by re-execution),
+ *  { truncated: true }, or undefined when that arm run has not finished (not run yet, or failed).
+ *  Returns { selected, halt, steps, needed, pending } where `needed` lists the phase-1 ids the rule required. */
+export function selectBudget({ registration: r, practiceK, stateOf }) {
   if (!posInt(practiceK)) throw new Error("selectBudget: practiceK is required");
+  if (typeof stateOf !== "function") throw new Error("selectBudget: stateOf(id) is required");
   const steps = [], needed = [];
   for (const budget of r.budget_ladder) {
     const ids = r.panel.map((f) => `${r.practice.module_id}|b${budget}|single|${f}`);
     needed.push(...ids);
-    const scores = ids.map(scoreOf);
-    if (scores.some((s) => !Number.isSafeInteger(s) || s < 0 || s > practiceK)) return { selected: null, halt: null, steps, needed, pending: budget };
-    const share = scores.reduce((a, b2) => a + b2, 0) / (practiceK * ids.length);
-    const where = share > r.budget_band.high ? "too-easy" : share >= r.budget_band.low ? "in-band" : "too-hard";
-    steps.push({ budget, share, where });
+    const states = ids.map(stateOf);
+    if (states.some((x) => !x || !(x.truncated === true || (Number.isSafeInteger(x.score) && x.score >= 0 && x.score <= practiceK)))) return { selected: null, halt: null, steps, needed, pending: budget };
+    const truncated = states.filter((x) => x.truncated === true).length;
+    const share = states.reduce((a, x) => a + (x.truncated === true ? 0 : x.score), 0) / (practiceK * ids.length);
+    const where = truncated ? "too-hard" : share > r.budget_band.high ? "too-easy" : share >= r.budget_band.low ? "in-band" : "too-hard";
+    steps.push({ budget, share, truncated, where });
     if (where === "in-band") return { selected: budget, halt: null, steps, needed };
     if (where === "too-easy") return { selected: null, halt: "no-usable-budget", steps, needed };
   }

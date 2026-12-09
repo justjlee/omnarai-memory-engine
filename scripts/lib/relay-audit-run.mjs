@@ -167,7 +167,12 @@ export function scorePractice({ registrationBytes, runLogBytes, practice }) {
   const reg = parseStrictJson(registrationBytes), log = parseStrictJson(runLogBytes);
   const m = checkedMaterial(reg.practice, practice, "practice module");
   const scores = {};
-  scoreRecords(log.phase1.records, m, reg.candidate_cap, reg.timeout_ms).forEach((x, j) => { scores[log.phase1.records[j].arm_run_id] = x.score; });
+  // Only an arm run's LAST attempt counts, and only if both sessions ended normally (a cut-off or failed attempt has
+  // no list to score; the run check decides what such an attempt means).
+  const lastOf = new Map();
+  for (const rec of log.phase1.records) lastOf.set(rec.arm_run_id, rec);
+  const done = [...lastOf.values()].filter((rec) => rec.sessions.length === 2 && rec.sessions.every((x) => x.stop === "end"));
+  scoreRecords(done, m, reg.candidate_cap, reg.timeout_ms).forEach((x, j) => { scores[done[j].arm_run_id] = x.score; });
   return { practiceScores: scores, practiceK: m.faultIds.length };
 }
 

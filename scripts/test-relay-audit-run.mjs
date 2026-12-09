@@ -58,7 +58,7 @@ test("G3 the assignment list: every arm in every block, unique ids, same seed sa
 // ---------------------------------------------------------------- the budget rule
 test("B1 the budget rule: too hard moves up, in the band selects, too easy halts, an exhausted ladder halts", () => {
   const ids = (b) => reg.panel.map((f) => `rehearsal-practice|b${b}|single|${f}`);
-  const at = (table) => selectBudget({ registration: reg, practiceK: 10, scoreOf: (id) => table[id] });
+  const at = (table) => selectBudget({ registration: reg, practiceK: 10, stateOf: (id) => (table[id] === "cut" ? { truncated: true } : table[id] === undefined ? undefined : { score: table[id] }) });
   const fill = (b, v) => Object.fromEntries(ids(b).map((id) => [id, v]));
   assert.equal(at({ ...fill(2000, 1), ...fill(4000, 5) }).selected, 4000);
   assert.equal(at(fill(2000, 3)).selected, 2000);                         // exactly on the lower edge is in the band
@@ -67,7 +67,16 @@ test("B1 the budget rule: too hard moves up, in the band selects, too easy halts
   assert.equal(at({ ...fill(2000, 1), ...fill(4000, 1), ...fill(8000, 2) }).halt, "no-usable-budget");
   assert.equal(at(fill(2000, 1)).pending, 4000);                          // unfinished: no decision yet
   assert.equal(at({ ...fill(2000, 1), [ids(4000)[0]]: 11 }).pending, 4000); // a score above K is not a score
-  assert.throws(() => selectBudget({ registration: reg, scoreOf: () => 1 }), /practiceK is required/);
+  assert.throws(() => selectBudget({ registration: reg, stateOf: () => ({ score: 1 }) }), /practiceK is required/);
+  assert.throws(() => selectBudget({ registration: reg, practiceK: 10 }), /stateOf\(id\) is required/);
+});
+
+test("B2 a rung where any practice session was cut off is too hard, whatever the others scored", () => {
+  const ids = (b) => reg.panel.map((f) => `rehearsal-practice|b${b}|single|${f}`);
+  const table = { [ids(2000)[0]]: "cut", [ids(2000)[1]]: 6, [ids(2000)[2]]: 6, ...Object.fromEntries(ids(4000).map((id) => [id, 5])) };
+  const pick = selectBudget({ registration: reg, practiceK: 10, stateOf: (id) => (table[id] === "cut" ? { truncated: true } : table[id] === undefined ? undefined : { score: table[id] }) });
+  assert.deepEqual(pick.steps.map((s) => [s.budget, s.where, s.truncated]), [[2000, "too-hard", 1], [4000, "in-band", 0]]);
+  assert.equal(pick.selected, 4000);
 });
 
 // ---------------------------------------------------------------- the verdict rule

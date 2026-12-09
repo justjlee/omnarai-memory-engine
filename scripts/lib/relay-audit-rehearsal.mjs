@@ -21,12 +21,9 @@ export function rehearsalModule(module_id, seed, K) {
   return { module_id, source, entry: manifest.entry, schema: manifest.input_schema, spec, key: p.key, delivered: p.delivered, singles: p.singles };
 }
 
-/** Build a whole TEST-ONLY run. `strength` is each family's chance of finding a fault in a full-budget single run at
- *  the selected budget; `relayBonus` is added for a relay's second session. `scenario`: complete | halt-ceiling |
- *  halt-retries | no-budget. Returns { registration, registrationBytes, runLog, runLogBytes, practice, modules }. */
-export function buildRehearsal({ seed, scenario, strength, relayBonus, K, repeats, moduleIds }) {
-  for (const [n, v] of [["seed", seed], ["scenario", scenario]]) if (typeof v !== "string" || !v) throw new Error(`buildRehearsal: ${n} is required`);
-  const panel = Object.keys(strength);
+/** The TEST-ONLY registration and materials a rehearsal or a dry run starts from (no run records yet). */
+export function rehearsalSetup({ seed, panel, K, repeats, moduleIds, overrides }) {
+  if (typeof seed !== "string" || !seed) throw new Error("rehearsalSetup: seed is required");
   const practice = rehearsalModule("rehearsal-practice", `${seed}|practice`, K);
   const modules = Object.fromEntries(moduleIds.map((id) => [id, rehearsalModule(id, `${seed}|${id}`, K)]));
   const base = {
@@ -34,10 +31,19 @@ export function buildRehearsal({ seed, scenario, strength, relayBonus, K, repeat
     harness_commit: sha256(`${seed}|harness`).slice(0, 40), manifest_sha256: sha256(canonical(moduleIds.map((id) => pinsOf(modules[id])))),
     modules: moduleIds.map((id) => pinsOf(modules[id])), practice: pinsOf(practice), panel, models: Object.fromEntries(panel.map((f) => [f, `sim-${f}`])),
     control_arm: true, repeats, K, budget_ladder: [2000, 4000, 8000], budget_band: { low: 0.3, high: 0.7 }, candidate_cap: 12, handoff_cap_chars: 4000,
-    seed, threshold_faults: 1, alpha: 0.05, ceiling_usd: 15, retry_limit: 1, timeout_ms: 5000,
+    seed, threshold_faults: 1, alpha: 0.05, ceiling_usd: 15, retry_limit: 1, timeout_ms: 5000, ...(overrides || {}),
   };
   const registration = { ...base, assignment_sha256: buildAssignment({ ...base, assignment_sha256: "0".repeat(64) }).sha256 };
-  const registrationBytes = JSON.stringify(registration, null, 1);
+  return { registration, registrationBytes: JSON.stringify(registration, null, 1), practice, modules };
+}
+
+/** Build a whole TEST-ONLY run. `strength` is each family's chance of finding a fault in a full-budget single run at
+ *  the selected budget; `relayBonus` is added for a relay's second session. `scenario`: complete | halt-ceiling |
+ *  halt-retries | no-budget. Returns { registration, registrationBytes, runLog, runLogBytes, practice, modules }. */
+export function buildRehearsal({ seed, scenario, strength, relayBonus, K, repeats, moduleIds }) {
+  for (const [n, v] of [["seed", seed], ["scenario", scenario]]) if (typeof v !== "string" || !v) throw new Error(`buildRehearsal: ${n} is required`);
+  const panel = Object.keys(strength);
+  const { registration, registrationBytes, practice, modules } = rehearsalSetup({ seed, panel, K, repeats, moduleIds });
   const plan = buildAssignment(registration);
   const rng = seededRandom(`${seed}|minds`);
   let clock = T0 + 60_000;
@@ -62,7 +68,7 @@ export function buildRehearsal({ seed, scenario, strength, relayBonus, K, repeat
     const p = Object.fromEntries(panel.map((f) => [f, ladderStrength[budget]]));
     for (const a of plan.practice.filter((x) => x.budget === budget)) phase1.push(armRun(a, practice, p, budget, 1, false));
     const { practiceScores, practiceK } = scorePractice({ registrationBytes, runLogBytes: JSON.stringify({ phase1: { records: phase1 } }), practice });
-    const pick = selectBudget({ registration, practiceK, scoreOf: (id) => practiceScores[id] });
+    const pick = selectBudget({ registration, practiceK, stateOf: (id) => (Number.isSafeInteger(practiceScores[id]) ? { score: practiceScores[id] } : undefined) });
     if (pick.selected !== null) { selected = pick.selected; break; }
     if (pick.halt) break;
   }

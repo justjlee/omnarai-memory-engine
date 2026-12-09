@@ -142,7 +142,7 @@ Looked at and set aside: PolicyEngine/policyengine-us (AGPL-3.0 and bound to its
 | A model under test never writes its own bars | T and the verdict rule are the curator's; Google writes no bar or material (D4) | Met under D4 A |
 | Verifier contract V1–V8 | `scripts/lib/relay-audit-verifier.mjs`; one or more tests per rule in `scripts/test-relay-audit-run.mjs` | Built 2026-12-09 (PR #210), not reviewed |
 | The curator tool can register the verifier | `register-verifier relay-audit-001` (dry run tested) | Built 2026-12-09 (PR #210), not reviewed |
-| Crediting rehearsal ≥ 3 days before the run | `node scripts/relay-audit.mjs rehearse`: registration → saved run → sealed receipt → scoring → verdict, on TEST-ONLY data | Built to the sealed receipt; binding the claim and recording the receipt in the store are not rehearsed yet |
+| Crediting rehearsal ≥ 3 days before the run | `node scripts/relay-audit.mjs dry-run`: the harness conducts a whole TEST-ONLY run against a fake provider, then the run check seals a receipt and the scorer gives a verdict | Built to the sealed receipt; binding the claim and recording the receipt in the store are not rehearsed yet |
 
 Verifier `relay-audit-001`, the build brief: V1 pin the manifest hash, the harness commit and each key hash; V2 score
 every candidate by re-execution from the raw saved replies, never from a supplied count; V3 bind the module manifest
@@ -182,3 +182,28 @@ panel is registered.
    decides how fragile the run is (the same weakness Problem 6 records).
 5. The reference is treated as correct when scoring. This is the design's main assumption and is stated as an open
    question in the draft.
+
+## 9. Choices the builder made that the outside reviews should check (Claude Code, 2026-12-09)
+
+None of these was among D1 to D11. Each is built and tested in pull request #210 and can be changed before milestone 2.
+
+1. **A practice session cut off by the token cap means that budget is too small.** The rung counts as too hard and
+   the ladder moves up; it is not retried and does not halt the run. Reason: a budget that truncates in practice
+   would truncate in the scored run, where a cut-off arm run makes the verdict INCONCLUSIVE.
+2. **The run halts at the first arm run that is still incomplete after its retries.** Reason: the verdict could then
+   only be INCONCLUSIVE, so further calls would spend money for nothing. Milestone 3 is then answered "fail".
+3. **The ceiling is checked before each arm run, against its worst case.** The run stops under the ceiling, never over.
+4. **What travels in a relay is the list, not the prose.** The second session gets the first session's valid
+   candidates, re-serialised, whole entries only, within the handoff cap. It never sees the first session's reasoning.
+5. **The three arms differ in exactly two things.** SINGLE is one conversation (its second turn sees its own first
+   turn, prose included). The same-family control is two fresh sessions of one family passing a list. RELAY is two
+   fresh sessions of two families passing a list. So single against control isolates the fresh second look, and
+   control against relay isolates the second family. The verdict uses relay against the better single (D2 A).
+6. **Each session's token cap is half the arm run's budget**, and the prompt tells the model its cap.
+7. **A provider failure counts as an error stop** (a thrown call, or an answer in the wrong shape) and is retried like
+   any other incomplete attempt.
+8. **The harness never receives the scored modules' keys.** It needs the practice key only, to apply the budget rule.
+
+Not built, stated plainly: the adapter that calls real providers. The existing provider code in this repository does
+not report stop reasons or thinking tokens, which this design depends on, and an adapter cannot be tested without a
+paid call. `node scripts/relay-audit.mjs run` refuses and says what the adapter must do.

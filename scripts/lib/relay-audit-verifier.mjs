@@ -67,9 +67,11 @@ function inspectRecord(rec, entry, reg, deliveredPin, budget) {
     tokens += s.output_tokens + s.thinking_tokens; cost += s.cost_usd; first = Math.min(first, a); last = Math.max(last, b);
     if (s.stop !== "end") why.push(`session ${j + 1} ${s.stop}`);
   });
+  const cutOff = rec.sessions.some((x) => x.stop === "truncated") || tokens > budget;
+  const failed = rec.sessions.some((x) => x.stop === "refused" || x.stop === "error") || (rec.sessions.length < 2 && rec.sessions[0].stop === "end");
   if (rec.sessions.length < 2) why.push("second session missing");
   if (tokens > budget) why.push(`${tokens} tokens over the budget of ${budget}`);
-  return { complete: why.length === 0, tokens, cost, first, last, why };
+  return { complete: why.length === 0, truncated: why.length > 0 && cutOff && !failed, tokens, cost, first, last, why };
 }
 
 /** Recompute everything milestone 3 depends on. `practiceScores` maps each phase-1 arm run id to its score, and MUST
@@ -97,21 +99,36 @@ export function inspectRun({ registrationBytes, runLogBytes, practiceScores, pra
   keys(log.phase1, ["records", "selected_budget"], "run log phase1");
   check(Array.isArray(log.phase1.records), "phase1.records must be a list");
   const practiceById = new Map(plan.practice.map((a) => [a.id, a]));
-  const seenP = new Set();
+  const pAttempts = new Map();
   let spend = 0, first = Infinity, last = -Infinity;
   for (const rec of log.phase1.records) {
     const entry = practiceById.get(rec && rec.arm_run_id);
     check(entry, `phase 1 record ${rec && rec.arm_run_id} is not on the assignment list`);
-    check(!seenP.has(rec.arm_run_id), `phase 1 record ${rec.arm_run_id} is repeated`);
-    seenP.add(rec.arm_run_id);
-    const x = inspectRecord(rec, entry, { ...reg, retry_limit: 0 }, reg.practice.delivered_sha256, entry.budget);
-    check(x.complete, `phase 1 record ${rec.arm_run_id} is incomplete (${x.why.join("; ")}): the practice phase has no retries`);
+    const x = inspectRecord(rec, entry, reg, reg.practice.delivered_sha256, entry.budget);
+    const list = pAttempts.get(rec.arm_run_id) || [];
+    check(rec.attempt === list.length + 1, `phase 1 record ${rec.arm_run_id}: attempts must be saved in order, none missing`);
+    // In the practice phase a session cut off by the token cap is an answer (that budget is too small), not a failure:
+    // only a refused, errored or half-finished arm run is retried.
+    check(!list.length || !(list[list.length - 1].complete || list[list.length - 1].truncated), `phase 1 record ${rec.arm_run_id}: a retry is allowed only after a failed attempt`);
+    list.push(x); pAttempts.set(rec.arm_run_id, list);
     spend += x.cost; first = Math.min(first, x.first); last = Math.max(last, x.last);
   }
-  const pick = selectBudget({ registration: reg, practiceK, scoreOf: (id) => (seenP.has(id) ? practiceScores[id] : undefined) });
-  check(pick.pending === undefined, `phase 1 is unfinished: budget ${pick.pending} has no complete practice records or recomputed scores`);
-  check(pick.needed.length === seenP.size && pick.needed.every((id) => seenP.has(id)), "phase 1 records are not exactly the ones the budget rule requires");
-  check(log.phase1.selected_budget === pick.selected, `run log says budget ${log.phase1.selected_budget}; the rule on the recomputed practice scores gives ${pick.selected} (V2)`);
+  const finalOf = (id) => { const l = pAttempts.get(id); return l ? l[l.length - 1] : null; };
+  const practiceFailed = [...pAttempts.keys()].filter((id) => { const f = finalOf(id); return !f.complete && !f.truncated; });
+  const pick = selectBudget({ registration: reg, practiceK, stateOf: (id) => { const f = finalOf(id); if (!f) return undefined; if (f.truncated) return { truncated: true }; return f.complete ? { score: practiceScores[id] } : undefined; } });
+  check([...pAttempts.keys()].every((id) => pick.needed.includes(id)), "phase 1 has records the budget rule did not require");
+  if (practiceFailed.length) {
+    // The practice phase itself failed: the only registered way to end is a halt, with no scored record.
+    check(practiceFailed.every((id) => pAttempts.get(id).length === reg.retry_limit + 1), `phase 1 arm run ${practiceFailed[0]} failed but did not use all its attempts`);
+    check(log.halt && log.halt.reason === "incomplete-after-retries" && log.phase1.selected_budget === null && Array.isArray(log.records) && !log.records.length, "a practice arm run failed after its retries: the run must halt as incomplete-after-retries with no budget and no scored record");
+  } else if (pick.pending !== undefined && log.halt && log.halt.reason === "ceiling-reached") {
+    // The dollar ceiling stopped the practice phase before the budget rule could decide.
+    check(log.phase1.selected_budget === null && Array.isArray(log.records) && !log.records.length, "the ceiling stopped the practice phase: there can be no budget and no scored record");
+  } else {
+    check(pick.pending === undefined, `phase 1 is unfinished: budget ${pick.pending} has no finished practice records or recomputed scores`);
+    check(pick.needed.length === pAttempts.size, "phase 1 records are not exactly the ones the budget rule requires");
+    check(log.phase1.selected_budget === pick.selected, `run log says budget ${log.phase1.selected_budget}; the rule on the recomputed practice scores gives ${pick.selected} (V2)`);
+  }
 
   // Phase 2: every assigned arm run.
   check(Array.isArray(log.records), "records must be a list");
@@ -145,9 +162,9 @@ export function inspectRun({ registrationBytes, runLogBytes, practiceScores, pra
     const haltAt = time(log.halt.at, "halt.at");
     check(!(last > haltAt), "a session ended after the halt");
     check(Array.isArray(log.halt.not_started) && [...log.halt.not_started].sort().join("\n") === [...notRun].sort().join("\n"), "halt.not_started is not exactly the assigned arm runs with no record (every record must be saved)");
-    if (log.halt.reason === "no-usable-budget") check(pick.selected === null && !log.records.length, "halt says no usable budget, but the rule selected one or scored records exist");
-    else check(pick.selected !== null, `halt says ${log.halt.reason}, but no budget was selected`);
-    if (log.halt.reason === "incomplete-after-retries") check(incomplete.some((id) => attempts.get(id).length === reg.retry_limit + 1), "halt says incomplete after retries, but no arm run used all its attempts");
+    if (log.halt.reason === "no-usable-budget") check(pick.selected === null && pick.halt === "no-usable-budget" && !log.records.length, "halt says no usable budget, but the rule selected one, is unfinished, or scored records exist");
+    else check(pick.selected !== null || practiceFailed.length > 0 || (log.halt.reason === "ceiling-reached" && pick.pending !== undefined), `halt says ${log.halt.reason}, but no budget was selected`);
+    if (log.halt.reason === "incomplete-after-retries") check(practiceFailed.length > 0 || incomplete.some((id) => attempts.get(id).length === reg.retry_limit + 1), "halt says incomplete after retries, but no arm run used all its attempts");
     if (log.halt.reason === "ceiling-reached") check(notRun.length > 0 || incomplete.length > 0, "halt says the ceiling was reached, but every arm run is complete");
     halt_reason = log.halt.reason; result = "fail";
   }
@@ -160,7 +177,7 @@ export function draftReceiptBody({ registrationBytes, runLogBytes, practiceScore
   const executed = time(executedAt, "executedAt");
   const audit = inspectRun({ registrationBytes, runLogBytes, practiceScores, practiceK, rehearsal });
   check(executed >= Date.parse(audit.reg.registered_at) && (audit.last_reply === null || executed >= Date.parse(audit.last_reply)), "executedAt must not be before the registration or the last reply (V5)");
-  const steps = audit.budget_steps.map((s) => `${s.budget}:${s.where}`).join(",");
+  const steps = audit.budget_steps.map((s) => `${s.budget}:${s.where}${s.truncated ? `(${s.truncated} cut off)` : ""}`).join(",");
   const scope_note = `${rehearsal ? "TEST-ONLY REHEARSAL, not study evidence. " : ""}Data-only ${VERSION}. Assigned ${audit.assigned} arm runs; complete ${audit.complete}; incomplete ${audit.incomplete.length}; no record ${audit.not_run.length}. Budget ladder ${steps || "none"} → ${audit.budget ?? "none"} tokens. Spend $${audit.spend_usd.toFixed(4)} of $${audit.reg.ceiling_usd}. Halt: ${audit.halt_reason ?? "none"}. Result ${audit.result}: ${audit.result === "pass" ? "every assigned arm run is complete within the budget and the ceiling" : "the run halted under its own registered rule with every record saved"}. registration sha256=${audit.registration_sha256}; run log sha256=${audit.run_log_sha256}; assignment sha256=${audit.assignment_sha256}.`;
   check(scope_note.length <= 1000, "scope_note exceeds the receipt size limit");
   const body = {

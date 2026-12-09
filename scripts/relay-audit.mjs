@@ -6,6 +6,11 @@
 //        the power sheet: what the registered design could detect ($0, a simulation under stated assumptions)
 //   node scripts/relay-audit.mjs rehearse [--scenario complete|halt-ceiling|halt-retries|no-budget]
 //        the whole crediting path on a TEST-ONLY run made without any model call
+//   node scripts/relay-audit.mjs dry-run [--ceiling <usd>] [--fail <arm_run_id#attempt#role>=error|refused|truncated]
+//        the HARNESS conducting a whole TEST-ONLY run against a fake provider (no network, $0), then the run check and
+//        the scoring on what it saved
+//   node scripts/relay-audit.mjs run
+//        the real run. Refuses: the real provider adapter is not built (see scripts/lib/relay-audit-fake-provider.mjs)
 // Plants K faults in the TEST-ONLY practice module, prints the key (it is an OPEN key: practice only), then scores a
 // demo candidate list built from the fault witnesses, so a reviewer can see every step and repeat it byte for byte.
 import { readFileSync } from "node:fs";
@@ -52,7 +57,40 @@ if (cmd === "rehearse") {
   process.exit(0);
 }
 
-if (cmd !== "practice") { console.error("usage: node scripts/relay-audit.mjs practice | power | rehearse   (see the comment at the top of this file)"); process.exit(2); }
+if (cmd === "run") {
+  const { realProviderNotBuilt } = await import("./lib/relay-audit-fake-provider.mjs");
+  try { realProviderNotBuilt().call(); } catch (err) { console.error(err.message); }
+  console.error("Also required before any real run: the problem registered, milestone 2 registered and reviewed, budget room on the day, and the operator's same-day yes.");
+  process.exit(1);
+}
+
+if (cmd === "dry-run") {
+  const { rehearsalSetup } = await import("./lib/relay-audit-rehearsal.mjs");
+  const { conductRun, HARNESS_VERSION } = await import("./lib/relay-audit-harness.mjs");
+  const { makeFakeProvider } = await import("./lib/relay-audit-fake-provider.mjs");
+  const { sealedRelayAuditReceipt } = await import("./lib/relay-audit-verifier-receipt.mjs");
+  const { scoreRun } = await import("./lib/relay-audit-run.mjs");
+  const ceiling = flag("ceiling");
+  const s = rehearsalSetup({ seed: flag("seed", "dry-run-1"), panel: ["alpha", "beta", "gamma"], K: 6, repeats: 3, moduleIds: ["rehearsal-a", "rehearsal-b"], overrides: ceiling === undefined ? {} : { ceiling_usd: Number(ceiling) } });
+  const script = {};
+  rest.forEach((x, j) => { if (x === "--fail") { const [k, v] = String(rest[j + 1]).split("="); script[k] = v; } });
+  const provider = makeFakeProvider({ materials: { "rehearsal-practice": s.practice, ...s.modules }, strength: { alpha: 0.7, beta: 0.5, gamma: 0.3 }, relayBonus: 0.3, fullTokens: 4000, minTokens: 300, seed: "minds-1", costPerCall: 0.01, worstCase: 0.02, script });
+  let t = Date.parse(s.registration.registered_at) + 60000, saves = 0;
+  const open = ({ delivered, spec, schema }) => ({ delivered, spec, schema });   // the scored modules' keys never reach the harness
+  const r = await conductRun({ registrationBytes: s.registrationBytes, materials: { practice: s.practice, modules: Object.fromEntries(Object.entries(s.modules).map(([k, v]) => [k, open(v)])) }, provider, now: () => new Date((t += 1000)).toISOString(), save: () => { saves++; } });
+  console.log(`relay-audit dry run (TEST-ONLY; fake provider; no network; $0) · ${HARNESS_VERSION}`);
+  console.log(`1. harness: ${r.calls} fake model calls, ${saves} saves · practice records ${r.runLog.phase1.records.length} → budget ${r.runLog.phase1.selected_budget ?? "none"} · scored records ${r.runLog.records.length} · halt ${r.runLog.halt ? `${r.runLog.halt.reason} (${r.runLog.halt.not_started.length} arm runs not started)` : "none"} · simulated spend $${r.runLog.spend_usd} of $${s.registration.ceiling_usd}`);
+  console.log(`   run log sha256 ${sha256(r.runLogBytes)}`);
+  const { receipt } = sealedRelayAuditReceipt({ registrationBytes: s.registrationBytes, runLogBytes: r.runLogBytes, practice: s.practice, rehearsal: true, id: "OMN-VR-0000000000000-00000000", executedAt: new Date(t + 5000).toISOString() });
+  console.log(`2. run check (verifier ${receipt.verifier_id}): ${receipt.result}`);
+  console.log(`   ${receipt.scope_note}`);
+  const sc = scoreRun({ registrationBytes: s.registrationBytes, runLogBytes: r.runLogBytes, practice: s.practice, modules: s.modules, rehearsal: true });
+  const v = sc.result.verdict;
+  console.log(`3. scoring: verdict ${v.verdict} (${v.reason})${v.mean_difference_per_relay_run !== undefined ? ` · mean difference ${v.mean_difference_per_relay_run.toFixed(3)} · p(no advantage) ${v.p_no_advantage}` : ""} · results sha256 ${sc.result_sha256}`);
+  process.exit(0);
+}
+
+if (cmd !== "practice") { console.error("usage: node scripts/relay-audit.mjs practice | power | rehearse | dry-run | run   (see the comment at the top of this file)"); process.exit(2); }
 
 const dir = new URL("./fixtures/relay-audit/practice-fare/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", dir), "utf8"));
