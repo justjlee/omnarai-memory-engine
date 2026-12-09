@@ -1,0 +1,5 @@
+# Problem 6 (OMN-WORK-1796741280284-96c523a1), milestone 1: held-out set sealed 2026-12-08T14:57:01.706Z
+# correction-relay-task/1.0; task.mjs sha256 47c6cc16b0a5301fd18119f4d6c4d0ecfa45796253ef55225e4986acc45aa9c3; 8 applicable + 8 non-applicable cases (N_case = 8)
+# The cases and key stay sealed (the key until milestone 4). sha256 of the exact bytes of each file:
+6e8c7c6494bd399cd634a891c794f92f70c9570619d7e29c12d4fac49f8efcce  heldout-cases.json
+fefa32807df4d0ab2b366a91a0c304800b60f1d2841c6a134a8d2a8af02b10d6  heldout-key.json
