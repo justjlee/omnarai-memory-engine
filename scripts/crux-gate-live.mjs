@@ -39,9 +39,43 @@ const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const KEY_NAMES = ["ANTHROPIC_API_KEY", "DEEPSEEK_API_KEY", "OPENROUTER_API_KEY", "BLOB_READ_WRITE_TOKEN", "PRIVATE_BLOB_READ_WRITE_TOKEN"];
 const PROVIDER_KEY = { anthropic: "ANTHROPIC_API_KEY", deepseek: "DEEPSEEK_API_KEY", openrouter: "OPENROUTER_API_KEY", openai: "OPENAI_API_KEY", gemini: "GEMINI_API_KEY", xai: "XAI_API_KEY" };
 
+// Round 18 (Duet 8A, verifier contract V8): every JSON file this runner reads (the run sheet, the approval) is parsed
+// strictly: valid UTF-8 with no byte-order mark, the JSON grammar, and no key twice in one object at any depth (also when
+// spelled with escapes, such as "max_usd" and "max_\u0075sd"). JSON.parse alone keeps the last of two equal keys.
+// The token walk follows scripts/lib/freshness-001-sensitivity.mjs strictJSON.
+export function parseStrictJSON(bytes, name = "JSON") {
+  const buf = Buffer.isBuffer(bytes) ? bytes : Buffer.from(String(bytes), "utf8");
+  const s = buf.toString("utf8");
+  if (!Buffer.from(s, "utf8").equals(buf)) throw new Error(`${name}: not valid UTF-8`);
+  if (s.charCodeAt(0) === 0xfeff) throw new Error(`${name}: starts with a byte-order mark`);
+  let value;
+  try { value = JSON.parse(s); } catch (e) { throw new Error(`${name}: malformed JSON (${e.message})`); }
+  const tokens = s.match(/"(?:[^"\\]|\\[\s\S])*"|[{}\[\]:,]|[^\s{}\[\]:,]+/g) || [];
+  let i = 0;
+  const walk = () => {
+    const t = tokens[i++];
+    if (t === "{") {
+      const seen = new Set();
+      if (tokens[i] === "}") { i++; return; }
+      for (;;) {
+        const key = JSON.parse(tokens[i++]);
+        if (seen.has(key)) throw new Error(`${name}: duplicate key ${JSON.stringify(key)}`);
+        seen.add(key); i++; walk();
+        if (tokens[i++] === "}") return;
+      }
+    } else if (t === "[") {
+      if (tokens[i] === "]") { i++; return; }
+      for (;;) { walk(); if (tokens[i++] === "]") return; }
+    }
+  };
+  walk();
+  return value;
+}
+
 export function loadSheet(root = ROOT) {
   const bytes = fs.readFileSync(path.join(root, SHEET_PATH));
-  const sheet = JSON.parse(bytes.toString("utf8"));
+  const sheet = parseStrictJSON(bytes, "run sheet");
+  if (!sheet || typeof sheet !== "object" || Array.isArray(sheet)) throw new Error("run sheet: not a JSON object");
   const need = ["study_id", "usd_cap", "max_calls", "price_date", "input_tokens_per_char", "timeout_ms", "models", "primary_coders", "fallback_coders", "reasoning_labels", "model_families", "run_number"];
   const missing = need.filter((k) => sheet[k] === undefined || sheet[k] === null);
   if (missing.length) throw new Error(`run sheet: missing ${missing.join(", ")}`);
@@ -53,6 +87,34 @@ export function approvalFrom({ sheet, sheet_sha256, words, at }) {
   if (typeof words !== "string" || words.trim().length < 2) throw new Error("approval: the curator's own words are required");
   return { study_id: sheet.study_id, plan_sha256: sheet_sha256, approved_by: "xz", approved_at: at, approval_words: words.trim(),
     max_calls: sheet.max_calls, max_usd: sheet.usd_cap, models: sheet.models.map((m) => m.model_id) };
+}
+
+/** The approval file, read strictly (V8): the exact keys approvalFrom writes, each of its type, and no key twice. */
+export const APPROVAL_KEYS = Object.freeze(["study_id", "plan_sha256", "approved_by", "approved_at", "approval_words", "max_calls", "max_usd", "models"]);
+export function readApproval(bytes) {
+  const a = parseStrictJSON(bytes, "approval");
+  if (!a || typeof a !== "object" || Array.isArray(a)) throw new Error("approval: not a JSON object");
+  const keys = Object.keys(a);
+  const extra = keys.filter((k) => !APPROVAL_KEYS.includes(k)), absent = APPROVAL_KEYS.filter((k) => !keys.includes(k));
+  if (extra.length || absent.length) throw new Error(`approval: keys must be exactly ${APPROVAL_KEYS.join(", ")}${extra.length ? `; unexpected ${extra.join(", ")}` : ""}${absent.length ? `; missing ${absent.join(", ")}` : ""}`);
+  for (const k of ["study_id", "approved_by", "approved_at", "approval_words"]) if (typeof a[k] !== "string" || !a[k]) throw new Error(`approval: ${k} must be a non-empty string`);
+  if (!/^[0-9a-f]{64}$/.test(a.plan_sha256)) throw new Error("approval: plan_sha256 must be 64 lowercase hex digits");
+  if (!(Number.isSafeInteger(a.max_calls) && a.max_calls > 0)) throw new Error("approval: max_calls must be a positive integer");
+  if (!(typeof a.max_usd === "number" && Number.isFinite(a.max_usd) && a.max_usd > 0)) throw new Error("approval: max_usd must be a positive number");
+  if (!Array.isArray(a.models) || !a.models.length || a.models.some((m) => typeof m !== "string" || !m)) throw new Error("approval: models must be a non-empty list of model ids");
+  return a;
+}
+
+/** Round 18 (Duet 8A, verifier contract V1): what code ran. The git HEAD, whether tracked files differ from it (untracked
+ *  files are not counted), and the sha256 of the files the live path runs on, read from disk at the start of the run. */
+export const CODE_FILES = Object.freeze(["scripts/lib/live-caller.mjs", "scripts/lib/live-caller-openrouter.mjs", "scripts/lib/live-caller-thinking.mjs",
+  "research/open-work/packages/crux-elim-gate/gate-core.mjs", "research/open-work/packages/crux-elim-gate/fixtures.json", "scripts/crux-gate-live.mjs"]);
+export function codeManifest(root = ROOT) {
+  const git = (...a) => { try { return execFileSync("git", a, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch { return null; } };
+  const head = git("rev-parse", "HEAD");
+  const status = git("status", "--porcelain", "--untracked-files=no");
+  const files = Object.fromEntries(CODE_FILES.map((f) => { try { return [f, sha256(fs.readFileSync(path.join(root, f)))]; } catch { return [f, null]; } }));
+  return { git_head: head === null ? null : head.trim(), dirty: status === null ? null : status.trim().length > 0, files };
 }
 
 /** A pushed commit that holds the run sheet byte for byte: the preregistration the live gate asks for. */
@@ -143,7 +205,8 @@ function keysFrom(files) {
 }
 
 /** Run the gate through the live caller. `post` is the network (real or fake); nothing else touches it. */
-export async function runLive({ sheet, sheet_sha256, approval, preregistration, argv, env, keys, post, outDir, now = () => new Date().toISOString(), reserve = null }) {
+export async function runLive({ sheet, sheet_sha256, approval, preregistration, argv, env, keys, post, outDir, now = () => new Date().toISOString(), reserve = null, root = ROOT }) {
+  const code = codeManifest(root);   // read before the gate module loads and before any call
   const g = await import(path.join(GATE_DIR, "gate-core.mjs"));
   const manifest = g.loadDefaultFixtures();
   const plan = { study_id: sheet.study_id, models: sheet.models };
@@ -165,8 +228,12 @@ export async function runLive({ sheet, sheet_sha256, approval, preregistration, 
   if (secrets.some((s) => callBytes.includes(s) || receiptBytes.includes(s))) throw new Error("a key appeared in the outputs; nothing written");
   fs.writeFileSync(path.join(outDir, "receipt.json"), receiptBytes, { flag: "wx" });
   fs.writeFileSync(path.join(outDir, "calls.jsonl"), callBytes, { flag: "wx" });
-  const summary = { schema: "crux-gate-live-summary/0.1", study_id: sheet.study_id, run_sheet: SHEET_PATH, run_sheet_sha256: sheet_sha256, approval, preregistration,
+  // A reply from an unpinned host halts the gate (as COST_INVALID; scripts/lib/live-caller.mjs gateTransport); the
+  // summary names the real cause beside the gate's own halt reason.
+  const wrongHost = calls.find((c) => c.error_code === "WRONG_HOST");
+  const summary = { schema: "crux-gate-live-summary/0.2", study_id: sheet.study_id, run_sheet: SHEET_PATH, run_sheet_sha256: sheet_sha256, code, approval, preregistration,
     started_at, ended_at, api_calls_used: receipt.api_calls_used, usd_spent: receipt.usd_spent, usd_cap: sheet.usd_cap, halted_reason: receipt.halted_reason ?? null,
+    stop_cause: wrongHost ? `WRONG_HOST: ${wrongHost.model_id} ${wrongHost.error_detail}; the gate halted before its next call` : null,
     pairs: Object.fromEntries(Object.entries(receipt.pairs || {}).map(([k, v]) => [k, v.state])),
     served_by: [...new Set(calls.map((c) => c.served_by).filter(Boolean))], errors: calls.filter((c) => c.error_code).map((c) => `${c.model_id} ${c.error_code}`),
     receipt_sha256: sha256(receiptBytes), calls_sha256: sha256(callBytes) };
@@ -204,7 +271,7 @@ if (isMain) {
       console.log(`Approval written for run sheet ${sheet_sha256.slice(0, 12)}…: $${a.max_usd}, ${a.max_calls} calls, words "${a.approval_words}".`);
     } else if (mode === "run") {
       const out = val("--out"); if (!out) throw new Error("pass --out <new folder>");
-      const approval = JSON.parse(fs.readFileSync(val("--approval") || "", "utf8"));
+      const approval = readApproval(fs.readFileSync(val("--approval") || ""));
       const preregistration = preregistrationFrom({ commit: val("--registered-commit"), sheet, bytes });
       const registeredAt = execFileSync("git", ["log", "-1", "--format=%cI", preregistration.registered_commit_sha], { cwd: ROOT, encoding: "utf8" }).trim();
       const authority = checkRunAuthority({ approval, preregistration, registeredAt, nowIso: new Date().toISOString() });
