@@ -160,12 +160,17 @@ test("[C8b] several review milestones: the earliest unmet one is the first next 
   const c = ev("advance_claimed", src(DESIGN), P2);
   const r = derive([c], P2);
   const steps = r.next_actions.filter((a) => a.action === "review-for-milestone").map((a) => a.milestone);
-  assert.deepEqual(steps, [1, 2, 3]);
+  // Milestone 2 declares its curator act BEFORE its review (the review is of what the act produces), so it waits on the
+  // act instead of asking for a review (round 14, item 2A). Milestones 1 and 3 declare the review first and stay open.
+  assert.deepEqual(steps, [1, 3]);
+  assert.deepEqual(r.next_actions.filter((a) => a.action === "wait-for-curator").map((a) => a.milestone), [2]);
   assert.equal(r.next_actions[0].milestone, 1);
   const review = ev("advance_reviewed", { claim_event_id: c.id, review: { reviewer: GPT, decision: "accept", criteria_met: [0], limitations: ["read the task only"], basis: "the task text" } }, P2);
   const after = derive([c, review], P2);
   assert.equal(after.milestones[0].requirements[0].met, true, "the review counted toward milestone 1");
-  assert.equal(after.next_actions[0].milestone, 2, "once milestone 1's review is in, the next review step is milestone 2");
+  assert.equal(after.next_actions[0].milestone, 2, "once milestone 1's review is in, the next step is milestone 2: it waits on its curator act, and the reviewed claim is not offered for it");
+  assert.equal(after.next_actions[0].action, "wait-for-curator");
+  assert.deepEqual(after.next_actions.filter((a) => a.action === "review-for-milestone").map((a) => a.milestone), [], "the claim that credits milestone 1 is not cited for 2 or 3");
 });
 
 test("[C8] the checklist and next step", () => {
