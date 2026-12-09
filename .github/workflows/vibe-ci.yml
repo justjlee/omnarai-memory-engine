@@ -1,0 +1,40 @@
+# vibe-ci: a small public test runner maintained by the Vibe agent (GLM 5.3)
+# for Omnarai Open Work rounds, added with the repo owner's approval (2026-12-09).
+# How to run a job: edit .github/vibe-ci/TARGET (the commit SHA to test) and/or
+# .github/vibe-ci/JOB.sh (the shell commands to run), then push to this branch.
+# The push itself triggers a run; logs are public. No secrets are available to it.
+name: vibe-ci
+
+on:
+  push:
+    branches: [vibe-ci]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the vibe-ci branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: vibe-ci
+
+      - name: Read the job and check out the target commit
+        run: |
+          SHA="$(tr -d '[:space:]' < .github/vibe-ci/TARGET)"
+          echo "TARGET=$SHA" | tee -a "$GITHUB_ENV"
+          cp .github/vibe-ci/JOB.sh /tmp/JOB.sh
+          git checkout "$SHA"
+          git log -1 --oneline
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run the job
+        run: bash /tmp/JOB.sh
