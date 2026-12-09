@@ -77,10 +77,33 @@ repeat: 3 SINGLE + 6 RELAY (+ 3 control) = 9 (12) arm runs. Three modules × two
 ($14.50), plus the practice phase. So $15 buys two repeats, not three. Milestone 2 must carry a **power sheet**: a $0
 simulation stating the smallest difference this design can detect, written before T is fixed.
 
-Verdict rule, proposed shape (values at milestone 2): WIN if the mean paired difference (relay minus its comparison
-arm, paired by module, family pair and repeat) is at least T and a one-sided paired permutation test gives p ≤ 0.05;
-NO WIN if the upper end of the 95% interval is below T; INCONCLUSIVE otherwise, or if any assigned arm run is
-incomplete after the registered retries, or the practice phase finds no usable budget.
+Verdict rule, as built (`scripts/lib/relay-audit-design.mjs`, `verdict`; the values T and alpha are milestone 2's):
+a block is one module and repeat. Within a block each relay run is compared with the single run of the better of its
+two members (better = higher mean single score over the whole run; a tie goes to the family listed first). The block
+statistic is the sum of those differences. **WIN** if the mean difference per relay run is at least T and an exact
+one-sided sign-flip test over the blocks of "no advantage" gives p ≤ alpha. **NO WIN** if the mean is below T and the
+same test of "the advantage is at least T" gives p ≤ alpha (the upper end of the one-sided interval falls below T).
+**INCONCLUSIVE** otherwise, or if any assigned arm run is incomplete, or the run halted. The same-family control is
+reported beside the verdict and never changes it. The test is exact (all 2^B sign patterns), so it needs no random
+seed; it supports up to 20 blocks.
+
+### Power sheet, 2026-12-09 (a $0 SIMULATION under stated assumptions; not data about any model)
+
+`node scripts/relay-audit.mjs power --modules 3 --repeats <n> --families 3 --K 12 --T 1`. Assumptions: the best family
+alone finds 50% of the faults (±10 points by module), the others 10 and 20 points fewer; scores are binomial; 2,000
+simulated runs per row; control arm on; alpha 0.05. "True advantage" is how many more faults a relay finds than its
+better member alone.
+
+| Design | Scored arm runs | Rough cost | No advantage: says NO WIN | 1 fault: says WIN | 1.5 faults: WIN | 2 faults: WIN | Says WIN wrongly |
+|---|---|---|---|---|---|---|---|
+| 3 modules × 2 repeats (the $15 design) | 72 | ~$14.50 | 38% | 31% | 59% | 84% | 1.9% |
+| 3 modules × 3 repeats | 108 | ~$22 | 57% | 44% | 82% | 97% | 1.5% |
+| 3 modules × 4 repeats | 144 | ~$29 | 70% | 50% | 89% | 99% | 0.8% |
+
+Reading: **at $15 the run mostly returns INCONCLUSIVE unless the relay's advantage is large (2 faults in 12 or more).**
+With no real advantage it says NO WIN only about four times in ten. With K = 20 instead of 12 the $15 design is weaker
+still (80% only at 3 faults). The binomial model is optimistic: real runs vary more, so real power is likely lower.
+Costs are estimates from list prices. Under D5 A this goes back to the curator before milestone 2 is registered.
 
 ## 5. Candidate pool and the selection rule
 
@@ -116,9 +139,9 @@ Looked at and set aside: PolicyEngine/policyengine-us (AGPL-3.0 and bound to its
 | Completion depends only on what we control | Reviews by the standing team; one run within the budget; no outside party | Met |
 | Inconclusive can close the problem | Milestone 3 accepts pass or fail; milestone 4 is review + act | Met under D7 A |
 | A model under test never writes its own bars | T and the verdict rule are the curator's; Google writes no bar or material (D4) | Met under D4 A |
-| Verifier contract V1–V8 | Written into the build brief for `relay-audit-001` (below) | To build |
-| The curator tool can register the verifier | `register-verifier` knows only crux-reask and freshness-001 today | **Gap: a code change before milestone 2** |
-| Crediting rehearsal ≥ 3 days before the run | Claim → bind → policy → register → receipt from practice data → record | To schedule at milestone 2 |
+| Verifier contract V1–V8 | `scripts/lib/relay-audit-verifier.mjs`; one or more tests per rule in `scripts/test-relay-audit-run.mjs` | Built 2026-12-09 (PR #210), not reviewed |
+| The curator tool can register the verifier | `register-verifier relay-audit-001` (dry run tested) | Built 2026-12-09 (PR #210), not reviewed |
+| Crediting rehearsal ≥ 3 days before the run | `node scripts/relay-audit.mjs rehearse`: registration → saved run → sealed receipt → scoring → verdict, on TEST-ONLY data | Built to the sealed receipt; binding the claim and recording the receipt in the store are not rehearsed yet |
 
 Verifier `relay-audit-001`, the build brief: V1 pin the manifest hash, the harness commit and each key hash; V2 score
 every candidate by re-execution from the raw saved replies, never from a supplied count; V3 bind the module manifest
