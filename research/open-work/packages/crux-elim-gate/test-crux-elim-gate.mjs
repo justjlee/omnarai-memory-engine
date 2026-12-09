@@ -20,6 +20,8 @@ import {
   classifyPairEndState,
   closeGateCycle,
   runGate,
+  usdToUnitsFloor,
+  usdToUnitsCeil,
 } from "./gate-core.mjs";
 
 import {
@@ -1314,4 +1316,31 @@ test("C2 residual: a bill above the pinned estimate halts before the next call; 
     assert.notEqual(r.halted_reason, "COST_ESTIMATE_EXCEEDED");
     assert.equal(r.usd_spent, Number((transport.calls.length * 0.07).toFixed(8)));
   }
+});
+
+
+// ── Dot's round-14 re-check (item 5A, OMN-FP-1796821320424-a8d2fe30): C2-4 and C2-5, both BLOCKING on 4dc46a9 ──
+test("C2-4: a bill above the estimate halts even when both round to the same 1e-8 unit", async () => {
+  const manifest = loadDefaultFixtures();
+  const clean = (q) => ({ http_status: 200, stop_reason: "end_turn", text: q._meta.kind === "sentinel" ? defaultSentinelReply(q._meta.sentinel_id) : formatCleanReply() });
+  const { primaryCoders, fallbackCoders } = cloneRosters();
+  for (const c of [...primaryCoders, ...fallbackCoders]) c.estimated_call_usd = 4e-9;
+  const transport = createFakeTransport({ handler: (q) => ({ ...clean(q), cost_usd: 8e-9 }) });
+  const r = await runGate({ modelFamilies: TEST_MODEL_FAMILIES, manifest, pairIds: ["c0"], usdCap: 2e-8, primaryCoders, fallbackCoders, transport });
+  assert.equal(transport.calls.length, 1);
+  assert.equal(r.halted_reason, "COST_ESTIMATE_EXCEEDED");
+  assert.notEqual(r.pairs.c0.state, "GATE_PASS");
+});
+test("C2-5: dollar-to-unit conversion is directional with no snapping across a unit boundary", () => {
+  assert.equal(usdToUnitsFloor(0.009999999999999998), 999999);
+  assert.equal(usdToUnitsCeil(0.010000000000000002), 1000001);
+  assert.equal(usdToUnitsFloor(0.01), 1000000);
+  assert.equal(usdToUnitsCeil(0.01), 1000000);
+  assert.equal(usdToUnitsCeil(0.07), 7000000);
+  assert.equal(usdToUnitsCeil(4e-9), 1);
+  assert.equal(usdToUnitsFloor(4e-9), 0);
+  assert.equal(usdToUnitsCeil(1e-8), 1);
+  assert.equal(usdToUnitsCeil(0, { allowZero: true }), 0);
+  assert.equal(usdToUnitsCeil(-1), null);
+  assert.equal(usdToUnitsCeil(1e300), null);
 });

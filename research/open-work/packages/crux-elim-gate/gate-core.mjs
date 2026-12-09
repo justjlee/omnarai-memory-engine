@@ -25,14 +25,28 @@ export const PANEL_FAMILIES = Object.freeze(["Anthropic", "OpenAI", "Google", "x
 // case-folded, so "google", "Google " and "Google" are one family and an excluded family cannot code under another
 // spelling. Labels are still reported as the caller typed them.
 // Money is counted in whole units of 1e-8 USD (Dot's C2 residual, round 13). Conversions are conservative: a charge or
-// an estimate rounds UP to the next unit, the cap rounds DOWN. toPrecision(15) first removes binary noise such as
-// 0.07 * 1e8 = 7000000.000000001, so an exact cent amount is not bumped a unit. Returns null for anything that is not a
-// finite number >= 0 (> 0 unless allowZero) or that does not fit a safe integer.
+// an estimate rounds UP to the next unit, the cap rounds DOWN. Round 14 (Dot C2-5): the conversion works on the number's
+// canonical decimal form (Number#toString, the shortest exact round-trip spelling) with integer arithmetic, so 0.07 is
+// exactly 7000000 units and no value is snapped across a unit boundary before the directional rounding. Returns null for
+// anything that is not a finite number >= 0 (> 0 unless allowZero) or that does not fit a safe integer.
 export const USD_UNITS = 1e8;
+const UNIT_DIGITS = 8;
 function usdToUnits(usd, round, allowZero) {
   if (typeof usd !== "number" || !Number.isFinite(usd) || usd < 0 || (!allowZero && usd === 0)) return null;
-  const units = round(Number((usd * USD_UNITS).toPrecision(15)));
-  return Number.isSafeInteger(units) ? units : null;
+  const m = /^(\d+)(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(usd));
+  if (!m) return null;
+  const frac = m[2] || "";
+  const digits = BigInt(m[1] + frac);
+  const shift = Number(m[3] || 0) - frac.length + UNIT_DIGITS; // value in units = digits × 10^shift
+  let units;
+  if (shift >= 0) units = digits * 10n ** BigInt(shift);
+  else {
+    const div = 10n ** BigInt(-shift);
+    units = digits / div;
+    if (round === Math.ceil && digits % div !== 0n) units += 1n;
+  }
+  if (units > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+  return Number(units);
 }
 export function usdToUnitsCeil(usd, { allowZero = false } = {}) {
   const u = usdToUnits(usd, Math.ceil, allowZero);
@@ -830,7 +844,9 @@ export async function runGate({
         if (!haltedReason) haltedReason = "COST_INVALID";
       } else {
         chargeUnits = actualUnits;
-        if (actualUnits > estUnits && !haltedReason) haltedReason = "COST_ESTIMATE_EXCEEDED";
+        // Compare the raw bill with the raw estimate BEFORE quantizing (Dot C2-4, round 14): two values in the same
+        // 1e-8 bucket still prove the estimate false when the bill is larger.
+        if ((costUsd > estimatedCallUsd || actualUnits > estUnits) && !haltedReason) haltedReason = "COST_ESTIMATE_EXCEEDED";
       }
     }
     unitsSpent += chargeUnits;
