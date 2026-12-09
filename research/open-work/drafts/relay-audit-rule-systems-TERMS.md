@@ -38,7 +38,9 @@ everything in sections 2 to 7 are Claude Code's draft.
 4. **Arms**, all at one equal budget of billed output plus thinking tokens, and one equal cap on candidates:
    - SINGLE(F): family F alone, one session with two turns (find, then audit and extend).
    - RELAY(F1→F2): F1 in a fresh session finds candidates; F2 in a fresh session gets the file, the rule text and F1's
-     candidate list, then audits and extends. Each session has half the budget.
+     candidate list, then audits and extends.
+   - Budget split, the same in every arm: each relay session, and each of SINGLE's two turns, is capped at half the arm
+     run's budget, so every arm spends the same total (Grok, round 16 7A, asked that this be explicit).
    - Control, if registered (D3): RELAY(F→F), the same family in two fresh sessions.
 5. **Scoring, by script only.** For each candidate the checker runs the pinned reference, the delivered file and each
    single-fault version on the stated input. The candidate is a verified discrepancy only if the delivered file's
