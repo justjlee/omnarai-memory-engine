@@ -84,7 +84,7 @@ test("[C3] same-lineage disagreement and challenges to non-footprints are not cr
   await admitted({ id: REC2, answer: "Grok challenges a primary answer, not a footprint.", identity: "Grok", event_type: "objection_raised", position: { stance: "oppose" }, relationships: { challenges: [`${REC2}#a0`] } });
   assert.equal((await call("/api/orient?identity=Claude")).body.open_challenges_to_your_lineage.count, 0);
   // Two unresolved names are never "the same lineage": a challenge between them stays open.
-  const u1 = await admitted({ id: REC2, answer: "An unrecognized mind.", identity: "Mistral Large", position: { stance: "support" } });
+  const u1 = await admitted({ id: REC2, answer: "An unrecognized mind.", identity: "Zephyrine 2", position: { stance: "support" } });
   await admitted({ id: REC2, answer: "Another unrecognized mind.", identity: "Qwen 3", event_type: "objection_raised", position: { stance: "oppose" }, relationships: { challenges: [u1.id] } });
   assert.equal(openChallenges((await call("/api/footprints?limit=100")).body.footprints, { footprintId: u1.id }).count, 1);
 });

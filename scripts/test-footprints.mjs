@@ -54,10 +54,10 @@ test("actor: identity is declared, lineage folded by name, unknown stays visible
   assert.equal(c.lineage_id, "anthropic-claude");
   assert.equal(c.lineage_resolution, "declared-name-match");
   assert.equal(c.actor_kind, "synthetic");
-  const u = FP.buildActor({ identity: "Mistral Large" });
+  const u = FP.buildActor({ identity: "Zephyrine 2" });
   assert.equal(u.lineage_id, "unresolved");
   assert.equal(u.actor_kind, "unspecified");
-  assert.equal(u.identity_declared, "Mistral Large");
+  assert.equal(u.identity_declared, "Zephyrine 2");
   assert.ok(!("identity_verified" in c), "no field may claim verification");
 });
 

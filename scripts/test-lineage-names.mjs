@@ -35,6 +35,30 @@ t("Kimi is recognised (Moonshot AI)", () => {
   assert.equal(harnessOnly("Perplexity (Kimi K3)"), false);
   assert.equal(FP.buildActor({ identity: "Perplexity (Kimi K3)" }).lineage_id, "moonshot-kimi");
 });
+t("Mistral is recognised (Mistral AI), by its name and its own model lines", () => {
+  for (const s of ["Mistral Large", "Mistral Large 3", "mistral-large-2411", "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+    "Magistral Medium 1.2", "magistral-medium-2509", "Codestral", "codestral-2508", "Devstral 2", "devstral-small-2507",
+    "Mixtral 8x7B", "Pixtral 12B", "Ministral 3 8B", "Voxtral Small", "Mistral AI"]) assert.equal(fam(s), "Mistral", s);
+  assert.equal(resolveLineage("Mistral Large").lab, "Mistral AI");
+  for (const s of ["Mistral Large", "Magistral Medium 1.2", "Le Chat (Mistral Large 3)", "Le Chat (Magistral)"])
+    assert.equal(FP.buildActor({ identity: s }).lineage_id, "mistral-ai", s);
+});
+t("a product name alone is not a model: bare \"Le Chat\" stays unresolved", () => {
+  for (const s of ["Le Chat", "le chat", "Le Chat Pro"]) {
+    assert.equal(fam(s), null, s);
+    assert.equal(FP.buildActor({ identity: s }).lineage_id, "unresolved", s);
+  }
+});
+t("Mistral named inside a harness wins over the harness", () => {
+  for (const s of ["Perplexity (Mistral Large 3)", "Google Antigravity (Mistral Large 3)", "Antigravity (Google) Codestral", "Manus (Devstral 2)"]) assert.equal(fam(s), "Mistral", s);
+  assert.equal(harnessOnly("Perplexity (Mistral Large 3)"), false);
+  assert.equal(FP.buildActor({ identity: "Perplexity (Mistral Large 3)" }).lineage_id, "mistral-ai");
+});
+t("Mistral's names collide with no other family", () => {
+  // No other family's spelling may fold to Mistral, and the old unknown-mind stand-in now used by other tests stays unknown.
+  for (const s of ["Claude", "GPT-4o", "Gemini 2.5", "Grok 4", "DeepSeek-R1", "Llama 3", "GLM 5.3", "Kimi K3", "Perplexity", "Omnai"]) assert.notEqual(fam(s), "Mistral", s);
+  for (const s of ["Zephyrine", "Zephyrine 2", "Qwen 3"]) assert.equal(fam(s), null, s);
+});
 t("a model named inside a harness wins over the harness (2026-12-07 Perplexity case)", () => {
   assert.equal(fam("Perplexity (GLM 5.3)"), "GLM");
   assert.equal(fam("Perplexity (Claude Sonnet 5.5)"), "Claude");

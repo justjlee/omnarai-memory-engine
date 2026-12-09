@@ -124,6 +124,7 @@ const LINEAGE_IDS = {
   Perplexity: "perplexity",
   GLM: "zai-glm",
   Kimi: "moonshot-kimi",
+  Mistral: "mistral-ai",
   Omnai: "omnarai-omnai",
 };
 export const KNOWN_LINEAGE_IDS = Object.values(LINEAGE_IDS);
