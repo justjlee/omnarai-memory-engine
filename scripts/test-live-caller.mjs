@@ -9,9 +9,10 @@ import { createLiveCaller, buildRequest, gateTransport, relayProvider, stopClass
 import { createHttpsTransport, SpendRefusedError } from "./inheritance-001/lib/adapters.mjs";
 import { controlsFor } from "./inheritance-001/lib/caps.mjs";
 import { priceFor } from "./inheritance-001/lib/prices.mjs";
+import { OPENROUTER_MODELS, openRouterControls } from "./lib/live-caller-openrouter.mjs";
 
 const sha256 = (s) => createHash("sha256").update(s, "utf8").digest("hex");
-const KEYS = { ANTHROPIC_API_KEY: "sk-ant-x-0000000000", OPENAI_API_KEY: "sk-oai-x-0000000000", DEEPSEEK_API_KEY: "sk-ds-x-00000000000", GEMINI_API_KEY: "gm-x-00000000000000", XAI_API_KEY: "xai-x-0000000000000" };
+const KEYS = { ANTHROPIC_API_KEY: "sk-ant-x-0000000000", OPENAI_API_KEY: "sk-oai-x-0000000000", DEEPSEEK_API_KEY: "sk-ds-x-00000000000", GEMINI_API_KEY: "gm-x-00000000000000", XAI_API_KEY: "xai-x-0000000000000", OPENROUTER_API_KEY: "sk-or-x-000000000000" };
 const entry = (model_id, provider) => ({ model_id, provider, controls: controlsFor(model_id) });
 const SONNET = entry("claude-sonnet-5-5", "anthropic"), DS = entry("deepseek-v4-pro", "deepseek"), GPT = entry("gpt-6.1-sol", "openai"), GEM = entry("gemini-4-carbon", "gemini");
 const PANEL = [SONNET, DS, GPT, GEM];
@@ -333,4 +334,98 @@ test("R2 relayProvider: a timeout is saved at its worst case (the harness saves 
   assert.throws(() => relayProvider({ caller, families: { gamma: GPT.model_id } }), /not on the caller's panel/);
   const S = rehearsalSetup({ seed: "dry-run-1", panel: ["alpha", "beta", "gamma"], K: 6, repeats: 3, moduleIds: ["rehearsal-a"] });
   await assert.rejects(conductRun({ registrationBytes: S.registrationBytes, materials: { practice: S.practice, modules: { "rehearsal-a": S.modules["rehearsal-a"] } }, provider: rp, now: () => "2030-01-01T00:00:00Z", save: () => {} }), /TEST-ONLY registration may not be run against a real provider/);
+});
+
+// ── OpenRouter (round 17: the crux gate's third coder family; xz chose OpenRouter and Kimi, D10) ────────────────────
+const KIMI = { model_id: "moonshotai/kimi-k3.1-pro", provider: "openrouter", controls: openRouterControls("moonshotai/kimi-k3.1-pro") };
+const orReply = ({ text = "ok", finish = "stop", inTok = 100, outTok = 20, reasoning = 0, host = "Moonshot AI", cost } = {}) => ({ status: 200, headers: {}, json: { id: "gen-1", model: KIMI.model_id, provider: host, choices: [{ finish_reason: finish, message: { content: text } }], usage: { prompt_tokens: inTok, completion_tokens: outTok, completion_tokens_details: { reasoning_tokens: reasoning }, ...(cost !== undefined ? { cost } : {}) } } });
+const orCaller = (post, records = []) => ({ caller: createLiveCaller({ authorization: authFor([KIMI]), panel: [KIMI], keys: KEYS, post, priceDate: "2026-12-09", inputTokensPerChar: 0.5, timeoutMs: 60000, onRecord: (r) => records.push(r), now: clock() }), records });
+
+test("O1 OpenRouter request: one pinned host, fallbacks off, reasoning switched off, max_tokens as the cap, no tool key, key only in the header", async () => {
+  const post = fakePost(() => orReply());
+  const { caller, records } = orCaller(post);
+  await caller.call({ model_id: KIMI.model_id, system: "SYS", messages: user("Hi"), temperature: 0, max_tokens: 4096 });
+  const s = post.sent[0];
+  assert.equal(s.url, "https://openrouter.ai/api/v1/chat/completions");
+  assert.equal(s.headers.authorization, "Bearer " + KEYS.OPENROUTER_API_KEY);
+  assert.deepEqual(s.body, { model: KIMI.model_id, max_tokens: 4096, reasoning: { effort: "none" }, provider: { order: ["moonshotai/mxfp4"], only: ["moonshotai/mxfp4"], allow_fallbacks: false, require_parameters: true }, temperature: 0, messages: [{ role: "system", content: "SYS" }, { role: "user", content: "Hi" }] });
+  assert.deepEqual(toolKeysIn(s.body), []);
+  assert.ok(!JSON.stringify(records).includes(KEYS.OPENROUTER_API_KEY), "the key is never recorded");
+});
+
+test("O2 OpenRouter reply: priced at the pinned host's list price; OpenRouter's own charge wins when higher; host recorded", async () => {
+  const { caller } = orCaller(fakePost(() => orReply({ inTok: 1000, outTok: 100 })));
+  const r = await caller.call({ model_id: KIMI.model_id, messages: user("x"), max_tokens: 4096 });
+  assert.deepEqual([r.stop, r.cost_status, r.cost_usd, r.served_by, r.output_tokens, r.thinking_tokens], ["end", "priced", 0.003, "Moonshot AI", 100, 0]); // 1000 x $2/M + 100 x $10/M
+  const { caller: c2 } = orCaller(fakePost(() => orReply({ inTok: 1000, outTok: 100, cost: 0.0045 })));
+  const r2 = await c2.call({ model_id: KIMI.model_id, messages: user("x"), max_tokens: 4096 });
+  assert.deepEqual([r2.cost_usd, r2.provider_reported_cost_usd], [0.0045, 0.0045]);
+  const { caller: c3 } = orCaller(fakePost(() => orReply({ inTok: 1000, outTok: 100, cost: 0.001 })));
+  assert.equal((await c3.call({ model_id: KIMI.model_id, messages: user("x"), max_tokens: 4096 })).cost_usd, 0.003, "a lower reported charge never lowers the list-price cost");
+});
+
+test("O3 OpenRouter faults are errors, never votes: another host, reasoning tokens with reasoning off, output above the cap, a tool call, a timeout at worst case", async () => {
+  const one = async (res) => (await orCaller(fakePost(() => res)).caller.call({ model_id: KIMI.model_id, messages: user("x"), max_tokens: 4096 }));
+  const host = await one(orReply({ host: "Together" }));
+  assert.deepEqual([host.stop, host.error_code, host.cost_status], ["error", "WRONG_HOST", "priced"], "charged, but not counted as an answer");
+  const noHost = await one({ ...orReply(), json: { ...orReply().json, provider: undefined } });
+  assert.equal(noHost.error_code, "WRONG_HOST", "a reply that does not say who served it fails closed");
+  assert.equal((await one(orReply({ reasoning: 5, outTok: 30 }))).error_code, "REASONING_NOT_OFF");
+  assert.equal((await one(orReply({ outTok: 5000 }))).error_code, "OUTPUT_BOUND_EXCEEDED");
+  assert.equal((await one({ ...orReply(), json: { ...orReply().json, choices: [{ finish_reason: "tool_calls", message: { content: "", tool_calls: [{ id: "t" }] } }] } })).error_code, "TOOL_USED");
+  assert.equal((await one(orReply({ finish: "length" }))).stop, "truncated");
+  const to = await one(Object.assign(new Error("slow"), { code: "TIMEOUT" }));
+  assert.deepEqual([to.error_code, to.cost_status], ["TIMEOUT", "assumed-worst-case"]);
+  assert.ok(to.cost_usd > 0.04, "4,096 output tokens at $10/M is the floor of the worst case");
+});
+
+test("O4 construction refuses an OpenRouter model without its key, with other controls, not approved, or not on file", () => {
+  const post = fakePost(() => { throw new Error("must not be called"); });
+  const base = { authorization: authFor([KIMI]), panel: [KIMI], keys: KEYS, post, priceDate: "2026-12-09", inputTokensPerChar: 0.5, timeoutMs: 1000, onRecord: () => {}, now: clock() };
+  assert.doesNotThrow(() => createLiveCaller(base));
+  const bad = (patch, re) => assert.throws(() => createLiveCaller({ ...base, ...patch }), (e) => e instanceof SpendRefusedError && re.test(e.message), re.source);
+  bad({ keys: { ANTHROPIC_API_KEY: KEYS.ANTHROPIC_API_KEY } }, /no key given for provider openrouter/);
+  const thinking = { ...KIMI, controls: { reasoning: { effort: "high" } } };
+  bad({ authorization: authFor([thinking]), panel: [thinking] }, /reasoning controls differ/);
+  const a = authFor([KIMI]); a.approval = { ...a.approval, models: [] };
+  bad({ authorization: a }, /approval does not list model moonshotai\/kimi-k3\.1-pro/);
+  const other = { model_id: "qwen/qwen4-max", provider: "openrouter", controls: null };
+  bad({ authorization: authFor([other]), panel: [other] }, /no documented, enforced output bound on file for qwen\/qwen4-max/);
+  bad({ priceDate: "2026-12-08" }, /no price on file for moonshotai\/kimi-k3\.1-pro on 2026-12-08/);
+  assert.equal(post.sent.length, 0);
+});
+
+test("G3 the crux gate, with its own family exclusions (OpenAI, xAI, Google), runs end to end on Claude Sonnet, DeepSeek and Kimi through OpenRouter (fake HTTP)", { skip: !haveGate && "gate package not on this branch" }, async () => {
+  const g = await import(`${GATE}gate-core.mjs`);
+  const ft = await import(`${GATE}fake-transport.mjs`);
+  const manifest = g.loadDefaultFixtures();
+  const sentinelOf = (u) => manifest.sentinels.find((x) => u.includes(x.text))?.sentinel_id;
+  const longest = Math.max(...[...manifest.sentinels.map((x) => x.text), ...manifest.arms.map((a) => a.suffix)].map((t) => g.renderUserPrompt("X".repeat(40), t, manifest.preamble).length)) + g.CODER_SYSTEM_PROMPT.length;
+  const post = fakePost((url, body) => {
+    const sid = sentinelOf(body.messages.at(-1).content);
+    const text = sid ? ft.defaultSentinelReply(sid) : ft.formatCleanReply();
+    if (url.includes("anthropic")) return reply.anthropic({ text, inTok: 600, outTok: 30 });
+    if (url.includes("openrouter")) return orReply({ text, inTok: 600, outTok: 30 });
+    return reply.chat(body.model)({ text, inTok: 600, outTok: 30 });
+  });
+  const panel = [SONNET, DS, KIMI];
+  const records = [];
+  const caller = createLiveCaller({ authorization: authFor(panel), panel, keys: KEYS, post, priceDate: "2026-12-09", inputTokensPerChar: 0.5, timeoutMs: 60000, onRecord: (r) => records.push(r), now: clock() });
+  // TEST-ONLY estimates and labels; the real run sheet pins its own (the curator's).
+  const coders = [
+    { family: "Anthropic", model_id: SONNET.model_id, send_temperature_zero: false, reasoning: "effort-medium", configured: true, estimated_call_usd: 0.05 },
+    { family: "DeepSeek", model_id: DS.model_id, send_temperature_zero: true, reasoning: "thinking-disabled", configured: true, estimated_call_usd: 0.05 },
+    { family: "Moonshot", model_id: KIMI.model_id, send_temperature_zero: true, reasoning: "reasoning-none", configured: true, estimated_call_usd: 0.05 },
+  ];
+  const labels = { [SONNET.model_id]: "effort-medium", [DS.model_id]: "thinking-disabled", [KIMI.model_id]: "reasoning-none" };
+  const transport = gateTransport({ caller, coders, reasoningLabels: labels, longestPromptChars: longest });
+  const receipt = await g.runGate({ manifest, pairIds: ["c0"], usdCap: 5, primaryCoders: coders, fallbackCoders: [], transport, modelFamilies: Object.fromEntries(coders.map((c) => [c.model_id, c.family])) });
+  const calls = post.sent.length;
+  assert.equal(calls, g.plannedNominalCalls(1));
+  assert.deepEqual([receipt.api_calls_used, receipt.cost_unreported_calls, receipt.halted_reason, receipt.pairs.c0.state], [calls, 0, null, "GATE_PASS"]);
+  assert.ok(Math.abs(receipt.usd_spent - records.reduce((t, r) => t + r.cost_usd, 0)) < 1e-6);
+  assert.ok(records.every((r) => r.stop === "end" && r.cost_status === "priced"));
+  const or = post.sent.filter((x) => x.url.includes("openrouter"));
+  assert.ok(or.length > 0 && or.every((x) => x.body.provider.allow_fallbacks === false && x.body.reasoning.effort === "none" && x.body.temperature === 0));
+  assert.ok(records.filter((r) => r.provider === "openrouter").every((r) => r.served_by === "Moonshot AI"));
 });

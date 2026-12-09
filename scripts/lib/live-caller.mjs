@@ -31,12 +31,25 @@ import { createHash } from "node:crypto";
 import { checkLiveAuthorization, parseProviderResponse, redact, SpendRefusedError } from "../inheritance-001/lib/adapters.mjs";
 import { capProblems, controlsFor } from "../inheritance-001/lib/caps.mjs";
 import { priceFor, costOf } from "../inheritance-001/lib/prices.mjs";
+import { OPENROUTER_BASE, isOpenRouter, openRouterEntry, openRouterControls, openRouterPrice, openRouterCapProblems } from "./live-caller-openrouter.mjs";
 
-export const LIVE_CALLER_VERSION = "live-caller-draft/0.1";
+// OpenRouter (added 2026-12-09, round 17, for the crux gate's third coder family): its models live in
+// live-caller-openrouter.mjs, so the copied caps.mjs and prices.mjs stay byte-identical. These three helpers read that
+// table first and fall back to the copies.
+const controlsOf = (modelId) => openRouterControls(modelId) ?? controlsFor(modelId);
+const priceOf = (modelId, onDate) => openRouterPrice(modelId, onDate) ?? priceFor(modelId, onDate);
+const capProblemsOf = (m) => (isOpenRouter(m?.provider) ? openRouterCapProblems(m) : capProblems(m));
+function costOfAny(modelId, tin, tout, onDate) {
+  const p = openRouterPrice(modelId, onDate);
+  if (!p) return costOf(modelId, tin, tout, { onDate });
+  return { usd: +((tin * p.in + tout * p.out) / 1e6).toFixed(6), status: "priced" };
+}
+
+export const LIVE_CALLER_VERSION = "live-caller-draft/0.2";
 export const STOPS = Object.freeze(["end", "truncated", "refused", "error"]);
 const sha256 = (s) => createHash("sha256").update(String(s), "utf8").digest("hex");
 
-const KEY_NAME = Object.freeze({ anthropic: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY", xai: "XAI_API_KEY", deepseek: "DEEPSEEK_API_KEY", gemini: "GEMINI_API_KEY" });
+const KEY_NAME = Object.freeze({ anthropic: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY", xai: "XAI_API_KEY", deepseek: "DEEPSEEK_API_KEY", gemini: "GEMINI_API_KEY", openrouter: "OPENROUTER_API_KEY" });
 const CHAT_BASE = Object.freeze({ openai: "https://api.openai.com/v1", xai: "https://api.x.ai/v1", deepseek: "https://api.deepseek.com" });
 
 // Keys that would offer a model a tool, in any provider's request shape. None may appear anywhere in a body.
@@ -65,8 +78,15 @@ function checkMessages(messages) {
 export function buildRequest({ provider, model_id, system, messages, temperature, max_tokens }, keys) {
   const bad = checkMessages(messages);
   if (bad) return { refused: "BAD_MESSAGES", detail: bad };
-  const controls = controlsFor(model_id) || {};
+  const controls = controlsOf(model_id) || {};
   const msgs = messages.map((m) => ({ role: m.role, content: m.content }));
+  if (provider === "openrouter") {
+    // One pinned host, no fallback to another host, reasoning as recorded (switched off), max_tokens as the joint cap.
+    const e = openRouterEntry(model_id);
+    if (!e) return { refused: "NO_OPENROUTER_ENTRY", detail: String(model_id) };
+    return { url: `${OPENROUTER_BASE}/chat/completions`, headers: { authorization: `Bearer ${keys.OPENROUTER_API_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ model: model_id, max_tokens, reasoning: e.controls.reasoning, provider: e.route, ...(temperature != null ? { temperature } : {}), messages: [...(system ? [{ role: "system", content: system }] : []), ...msgs] }) };
+  }
   if (provider === "anthropic") {
     // adapters.mjs never sends a sampling field to Anthropic (API 2026-10-21 rejects them). Dropping one silently would
     // misreport what was sent, so a request that asks for a temperature is refused instead.
@@ -134,7 +154,16 @@ export function thinkingTokensOf(provider, json) {
  *  onRecord       (record) => void, called once per call, before the call returns
  *  now            () => ISO-8601 time */
 export function createLiveCaller({ authorization, panel, keys, post, priceDate, inputTokensPerChar, timeoutMs, onRecord, now } = {}) {
-  const missing = checkLiveAuthorization(authorization || {});
+  // adapters.mjs's gate knows only caps.mjs and prices.mjs, so it checks the plan without the OpenRouter models, and
+  // the same checks for those are made here: approval lists the model, a dated documented bound, a price.
+  const plan = authorization?.plan;
+  const orModels = (plan?.models || []).filter((m) => isOpenRouter(m?.provider));
+  const missing = checkLiveAuthorization(authorization ? { ...authorization, plan: plan ? { ...plan, models: (plan.models || []).filter((m) => !isOpenRouter(m?.provider)) } : plan } : {});
+  for (const m of orModels) {
+    if (!(authorization.approval?.models || []).includes(m.model_id)) missing.push(`approval does not list model ${m.model_id}`);
+    if (!openRouterPrice(m.model_id, "9999-12-31")) missing.push(`no price on file for ${m.model_id}`);
+    missing.push(...openRouterCapProblems(m));
+  }
   if (missing.length) throw new SpendRefusedError(missing);
   const problems = [];
   if (!Array.isArray(panel) || panel.length === 0) problems.push("panel is required");
@@ -149,8 +178,8 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
   if (typeof onRecord !== "function") problems.push("onRecord is required");
   if (typeof now !== "function") problems.push("now is required");
   for (const m of panel || []) {
-    problems.push(...capProblems(m));
-    if (!priceFor(m.model_id, priceDate)) problems.push(`no price on file for ${m.model_id} on ${priceDate}`);
+    problems.push(...capProblemsOf(m));
+    if (!priceOf(m.model_id, priceDate)) problems.push(`no price on file for ${m.model_id} on ${priceDate}`);
     const k = KEY_NAME[m.provider];
     if (!k || typeof keys?.[k] !== "string" || keys[k].length < 8) problems.push(`no key given for provider ${m.provider}`);
   }
@@ -160,7 +189,7 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
 
   /** The most one call can cost: every prompt character at the allowance, plus the whole output cap, at list price. */
   function worstCaseUsd(model_id, promptChars, maxTokens) {
-    const p = priceFor(model_id, priceDate);
+    const p = priceOf(model_id, priceDate);
     if (!p || !byModel.has(model_id)) return null;
     return (Math.ceil(promptChars * inputTokensPerChar) * p.in + maxTokens * p.out) / 1e6;
   }
@@ -168,7 +197,7 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
   async function call({ model_id, system = null, messages, temperature, max_tokens, meta = null }) {
     const started_at = now();
     const m = byModel.get(model_id);
-    const rec = { schema: LIVE_CALLER_VERSION, model_id, provider: m?.provider ?? null, controls: m ? controlsFor(model_id) : null, max_tokens, meta, started_at,
+    const rec = { schema: LIVE_CALLER_VERSION, model_id, provider: m?.provider ?? null, controls: m ? controlsOf(model_id) : null, max_tokens, meta, started_at, served_by: null, provider_reported_cost_usd: null,
       request_sha256: null, request_body: null, http_status: null, request_id: null, returned_model_id: null, duration_ms: null,
       provider_stop: null, stop: "error", error_code: null, error_detail: null, text: "", reply_sha256: sha256(""),
       input_tokens: null, billed_output_tokens: null, output_tokens: 0, thinking_tokens: 0, thinking_reported: null,
@@ -220,14 +249,25 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
     rec.thinking_reported = th !== null;
     rec.thinking_tokens = th === null ? 0 : Math.min(th, r.usage.out);
     rec.output_tokens = r.usage.out - rec.thinking_tokens;
-    const basis = r.provider_returned_model_id && priceFor(r.provider_returned_model_id, priceDate) ? r.provider_returned_model_id : model_id;
-    const c = costOf(basis, r.usage.in, r.usage.out, { onDate: priceDate });
+    const basis = r.provider_returned_model_id && priceOf(r.provider_returned_model_id, priceDate) ? r.provider_returned_model_id : model_id;
+    const c = costOfAny(basis, r.usage.in, r.usage.out, priceDate);
     rec.cost_usd = c.usd;
     rec.cost_status = c.usd === null ? "unpriced" : "priced";
     if (c.usd === null) { rec.cost_usd = rec.worst_case_usd; rec.cost_status = "unpriced-charged-worst-case"; }
     // The pre-call worst case rests on the input-token allowance per character; a priced call above it is flagged so a
     // run sheet can see that the allowance was too low (the gate halts on its own when a cost exceeds the pinned estimate).
     rec.cost_over_worst_case = rec.cost_status === "priced" && rec.cost_usd > rec.worst_case_usd;
+    if (isOpenRouter(m.provider)) {
+      // OpenRouter reports which host served the call and what it charged. The higher of its charge and the list price
+      // is the cost (the safe direction for a cap). A reply from any host but the pinned one, or one that reports
+      // reasoning tokens although reasoning was switched off, is an error: its bound is not the one on file.
+      rec.served_by = typeof res.json?.provider === "string" ? res.json.provider : null;
+      const reported = res.json?.usage?.cost;
+      if (typeof reported === "number" && Number.isFinite(reported)) { rec.provider_reported_cost_usd = reported; if (rec.cost_status === "priced" && reported > rec.cost_usd) rec.cost_usd = reported; }
+      const e = openRouterEntry(model_id);
+      if (rec.served_by !== e.host_name) { rec.stop = "error"; rec.error_code = "WRONG_HOST"; rec.error_detail = `served by ${rec.served_by}, pinned ${e.host_name}`; return done(); }
+      if (e.controls.reasoning?.effort === "none" && (th || 0) > 0) { rec.stop = "error"; rec.error_code = "REASONING_NOT_OFF"; rec.error_detail = `${th} reasoning tokens with reasoning switched off`; return done(); }
+    }
     const tool = toolUseIn(m.provider, res.json);
     if (tool) { rec.stop = "error"; rec.error_code = "TOOL_USED"; rec.error_detail = tool; }
     else if (r.usage.out > max_tokens) { rec.stop = "error"; rec.error_code = "OUTPUT_BOUND_EXCEEDED"; rec.error_detail = `billed ${r.usage.out} > cap ${max_tokens}`; }
