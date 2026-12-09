@@ -20,7 +20,8 @@
 //     ?lineage= filter, cross-lineage challenge and "awaiting an outside response" checks, and Open Work milestones still
 //     read the sealed lineage_id. Letting credits feed those is a separate curator decision.
 //
-// Underscore module ⇒ not a deployed function (12-function Hobby cap). Writes fold into council.js
+// Storage class: under footprints/, so PRIVATE (api/_storage-classes.js), the same store as the footprints; readers see
+// credits only through the API. Underscore module ⇒ not a deployed function (12-function Hobby cap). Writes fold into council.js
 // POST {action:"lineage-credit"} (curator only); reads fold into GET /api/footprints.
 import { list, put, blobFetch } from "./_blob.js";
 import { resolveLineage, KNOWN_LINEAGE_IDS, FP_ID_RE } from "./_footprints.js";
@@ -55,17 +56,31 @@ async function appendCreditEvent(id, event) {
   const existing = (await loadCreditBlob(id)) || { footprint_id: id, events: [] };
   existing.events.push(event);
   await put(pathFor(id), JSON.stringify(existing), {
-    access: "public", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json",
+    access: "private", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json",
   });
+  creditListing = null; // this instance sees its own write at once
   return existing;
 }
+
+// The prefix listing is cached per instance for 60 s (the /api/footprints CDN window), so a footprint read costs no extra
+// storage list operations most of the time. Another instance may show a new credit up to 60 s late, never a wrong one:
+// every credit is still checked against its pin when shown.
+const LIST_TTL_MS = 60_000;
+let creditListing = null; // { at, blobs }
+async function listCredits() {
+  if (creditListing && Date.now() - creditListing.at < LIST_TTL_MS) return creditListing.blobs;
+  const { blobs } = await list({ prefix: CREDIT_PREFIX });
+  creditListing = { at: Date.now(), blobs };
+  return blobs;
+}
+export function __resetCreditCache() { creditListing = null; }
 
 // Credits for a set of footprint ids: one prefix list, then bodies only for ids that have a credit blob.
 export async function loadCreditsFor(ids = []) {
   const want = new Set(ids);
   if (!want.size) return new Map();
   let blobs = [];
-  try { ({ blobs } = await list({ prefix: CREDIT_PREFIX })); } catch { return new Map(); }
+  try { blobs = await listCredits(); } catch { return new Map(); }
   const hits = blobs
     .map((b) => ({ url: b.url, id: b.pathname.slice(CREDIT_PREFIX.length).replace(/\.json$/, "") }))
     .filter((b) => want.has(b.id));

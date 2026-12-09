@@ -13,14 +13,14 @@ import { call } from "./lib/invoke.mjs";
 import { GROWN } from "./lib/fixtures.mjs";
 import * as FP from "../api/_footprints.js";
 import { SYNTHETIC_LINEAGES } from "../api/_lineages.js";
-import { CREDIT_PREFIX, foldCredit, checkCreditRequest } from "../api/_lineage-credits.js";
+import { CREDIT_PREFIX, foldCredit, checkCreditRequest, __resetCreditCache } from "../api/_lineage-credits.js";
 
 process.env.INGEST_SECRET = "test-curator-secret";
 const CURATOR = { authorization: "Bearer test-curator-secret" };
 const REC2 = "OMN-D1781000000003";
 const KIMI_NAME = "Kimi K3.1 (Moonshot AI)";
 
-function fresh() { mem.__reset(); mem.__seed("memory/grown.json", GROWN); }
+function fresh() { mem.__reset(); mem.__seed("memory/grown.json", GROWN); __resetCreditCache(); }
 const tick = () => new Promise((r) => setTimeout(r, 3));
 const contribute = (body) => call("/api/contribute", { method: "POST", body: { justification: "independent_objection", ...body } });
 async function admitted(body) {
@@ -120,7 +120,11 @@ test("[LC3] a credit can only re-read the declared name, and only for an admitte
   let pending;
   try { pending = (await contribute({ id: REC2, answer: "Kimi, not yet admitted.", identity: KIMI_NAME })).body.footprint_id; } finally { SYNTHETIC_LINEAGES.splice(i, 0, k); }
   await expect({ id: pending, credited_lineage_id: "moonshot-kimi", decided_by: "xz" }, 409, "NOT_ADMITTED_OR_UNVERIFIED");
-  assert.equal(mem.__dump(CREDIT_PREFIX).length, 0, "no refusal wrote anything");
+  assert.equal(mem.__dumpPrivate(CREDIT_PREFIX).length + mem.__dump(CREDIT_PREFIX).length, 0, "no refusal wrote anything");
+  // …and the check above can see a credit when one IS written (credits live in the private store, under footprints/).
+  assert.equal((await credit({ id: kimi, credited_lineage_id: "moonshot-kimi", decided_by: "xz" })).status, 200);
+  assert.equal(mem.__dumpPrivate(CREDIT_PREFIX).length, 1);
+  assert.equal(mem.__dump(CREDIT_PREFIX).length, 0, "never in the public store");
 });
 
 test("[LC4] append-only: repeating is a no-op, a withdrawal hides the credit, a later credit restores it", async () => {
