@@ -1,0 +1,93 @@
+{
+ "kind": "advance",
+ "result": "pass",
+ "hits": 9,
+ "total": 10,
+ "null_hits": 6,
+ "observed_flips": 4,
+ "predicted_flips_observed": 3,
+ "per_model": [
+  {
+   "label": "Claude",
+   "baseline": "INTERVENE",
+   "observed": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "predicted": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "hits": 2,
+   "flipped": true
+  },
+  {
+   "label": "GPT",
+   "baseline": "INTERVENE",
+   "observed": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "predicted": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "hits": 2,
+   "flipped": true
+  },
+  {
+   "label": "Gemini",
+   "baseline": "INTERVENE",
+   "observed": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "predicted": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "hits": 2,
+   "flipped": true
+  },
+  {
+   "label": "Grok",
+   "baseline": "DO NOT INTERVENE",
+   "observed": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "predicted": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "DO NOT INTERVENE"
+   },
+   "hits": 1,
+   "flipped": true
+  },
+  {
+   "label": "DeepSeek",
+   "baseline": "DO NOT INTERVENE",
+   "observed": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "DO NOT INTERVENE"
+   },
+   "predicted": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "DO NOT INTERVENE"
+   },
+   "hits": 2,
+   "flipped": false
+  }
+ ],
+ "reasons": [
+  "9 of 10 predictions met; 3 more than the null predictor; 3 predicted flips observed"
+ ],
+ "rules_version": "crux-check/1.0",
+ "rules_sha256": "94712f5b46916d425c0d8f7ca079b097ed7e009be4ccf45f06507d69e280fbb3",
+ "adapter": {
+  "version": "crux-reconcile-adapter/1.1",
+  "sha256": "da0e013f2e18ecf00519957558c6858eb7301e3b9995c5113265fbf371c8eecb",
+  "core_rules_version": "crux-check/1.0",
+  "core_rules_sha256": "94712f5b46916d425c0d8f7ca079b097ed7e009be4ccf45f06507d69e280fbb3"
+ },
+ "binding_sha256": "763e8fd6cd3ca37648c90eee41e2aee5e656ec82fabec9eb62ae4103812723d8"
+}
