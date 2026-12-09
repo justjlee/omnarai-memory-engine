@@ -220,6 +220,10 @@
       "source": "/api/open-work",
       "destination": "/api/council?_view=open-work"
     },
+    { "source": "/api/round/:n", "destination": "/api/council?_view=round&n=:n" },
+    { "source": "/api/round", "destination": "/api/council?_view=round" },
+    { "source": "/round/:n", "destination": "/api/council?_view=round&n=:n" },
+    { "source": "/round", "destination": "/api/council?_view=round" },
     { "source": "/api/suggest", "destination": "/api/council?_view=suggest" },
     { "source": "/api/publications/status", "destination": "/api/council?_view=publication-status" },
     { "source": "/api/publications/review", "destination": "/api/council?_view=publication-review" },

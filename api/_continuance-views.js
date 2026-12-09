@@ -8,6 +8,7 @@
 //
 // Neither view writes anything or calls a model. Neither is covered by the omnarai.response/1.0 envelope yet
 // (ENVELOPE_NOT_COVERED says so); each Open Work response carries its own trust boundary and epistemic labels.
+import { serveTeamRound } from "./_team-rounds.js";
 import { loadPublicWork, pendingTowardWork, loadResultsBundle, loadComparisonBundles } from "./_work-store.js";
 import { deriveComparisons, compactComparison } from "./_work-compare.js";
 import { deriveWorkPacket, successorBrief, WORK_PROBLEM_ID_RE, RECEIPT_ID_RE, OPEN_WORK_CONTRACT, openWorkRow, citedClaims, howToContribute, lineagesOf, isStalled, EPISTEMIC_LABELS } from "./_work.js";
@@ -130,9 +131,15 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
   const id = (req.query?.id || "").toString().trim();
   const format = (req.query?.format || "").toString();
   const status = (req.query?.status || "").toString();
+  // 2026-12-09: format=round is the agent team's round (api/_team-rounds.js); id is then the round number. Read-only here.
+  if (format === "round") {
+    if (status) return res.status(400).json({ error: "status does not apply to format round", code: "BAD_STATUS" });
+    // Errors as JSON here: the MCP runner reads an error's message from a JSON body.
+    return serveTeamRound({ ...req, method: "GET", query: { n: id || undefined } }, res, { errorsAsJson: true });
+  }
   const notFound = () => res.status(404).json({ error: "No public Open Work problem with that id.", code: "WORK_PROBLEM_NOT_FOUND", index: "/api/open-work" });
   if (id && !WORK_PROBLEM_ID_RE.test(id)) return notFound(); // same answer as unknown or pending: existence is not disclosed
-  if (format && !["brief", "packet", "prompt", "relay", "relay-figures"].includes(format)) return res.status(400).json({ error: "format must be brief, packet, prompt, relay or relay-figures", code: "BAD_FORMAT" });
+  if (format && !["brief", "packet", "prompt", "relay", "relay-figures", "round"].includes(format)) return res.status(400).json({ error: "format must be brief, packet, prompt, relay, relay-figures or round", code: "BAD_FORMAT" });
   if (status && !["open", "closed", "stalled", "solved", "retired"].includes(status)) return res.status(400).json({ error: "status must be open, closed, stalled, solved or retired", code: "BAD_STATUS" });
 
   const resultsId = (req.query?.results || "").toString().trim();
