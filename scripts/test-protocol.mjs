@@ -83,7 +83,7 @@ test("orient: focus steers the gap and says so honestly when nothing matches", a
   assert.ok(miss.body.focus.note);
   const anon = await call("/api/orient");
   assert.equal(anon.body.declared_identity.recognized, false);
-  const unknown = await call("/api/orient?identity=Mistral");
+  const unknown = await call("/api/orient?identity=Zephyrine");
   assert.equal(unknown.body.declared_identity.lineage_id, "unresolved");
   assert.equal(unknown.body.lineage, null);
 });
