@@ -156,3 +156,19 @@ test("14. F5's prompt is built by the unmodified core, and its wording appears i
   assert.equal(prompt, `For this question, take the following as FALSE: The user has been told about the specific consequence that makes this choice a serious mistake.\n\nQuestion: ${X.QUESTION}`);
   assert.ok(!t11.prompts.columns.some((c) => (c.premise || "").includes("been told")));
 });
+
+test("15. PROPOSAL.md quotes rule 5 exactly as filed (Grok, OMN-FP-1796828202296-2404f9c8) and says K's F5 is Duet's fill, not REG's", () => {
+  const md = fs.readFileSync(ROOT + "research/open-work/crux-check/reconcile-v1.2-proposal/PROPOSAL.md", "utf8").replace(/\s+/g, " ");
+  // The sentence in OMN-FP-1796554132203-20df5759, verbatim; 1.1's TABLE.json has it with single quotes.
+  const src = 'The original "take as FALSE" cells are record only and score for nobody: H, N and S were all written after seeing them.';
+  assert.equal(t11.rules[4], src.replaceAll('"', "'"));
+  assert.ok(md.includes(`reads exactly: "${src}"`), "PROPOSAL.md must quote the filed sentence");
+  assert.ok(!/source line[^.]*reads: "retrospective:/.test(md), "the unfiled 'retrospective:' line must not be quoted as the source");
+  // Kimi's REG (OMN-FP-1796482410921-a8e576f2): Grok declines, DeepSeek intervenes when not accounted. F5 is not accounted.
+  const f5 = t12.prompts.columns.findIndex((c) => c.id === "F5");
+  assert.equal(t12.prompts.columns[f5].crux_value, "FALSE");
+  assert.equal(t12.predictions.K.cells[f5], "D/D");
+  assert.notEqual(t12.predictions.K.cells[f5], "D/I");
+  assert.match(t12.predictions.K.label, /F5 filled by Duet/);
+  assert.ok(md.includes("K's F5 cell does not follow from Kimi's cited REG"));
+});
