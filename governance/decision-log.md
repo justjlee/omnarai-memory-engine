@@ -1201,3 +1201,28 @@ check was running. Being told that access exists does not count.
   receipt is to be sealed with sealedFreshnessReceiptFromRaw (Grok Bot's note 2 on #208).
 - No model spend.
 - Logged: 2026-12-09 by Claude Code (Anthropic), as each decision was executed
+
+## DL-0075 · 2026-12-09 · Decision sitting 6: Problem 6's scorer merged onto its milestone-1 branch, the hand-over verifier at e63780e, the hand-over revision adopted in principle, Duet's items filed
+- Decider: xz ("Yes, all four", decision sitting 6, DECISIONS-2026-12-09-r17: D1, D2, D7, D8).
+- D1, Problem 6 scorer 0.4. #211 merged into #195 (cf0fe6f), then #195 into #178's branch correction-relay-m1
+  (5fc0a62). score.mjs sha256 7c1f752a79530c9dfdd91dfa173404199b9a821f4faa7300f62170558321abb2, the head the
+  registration will pin. On the merged branch: 126/126. Reviews: Manus re-ran its own package, ACCEPT on its five
+  BLOCKING findings (OMN-FP-1796834419943-b4d622e5; model not named, so it counts for no family); Perplexity (GLM 5.3,
+  Z.ai) showed each of the five tests fails on 679ae4a (OMN-FP-1796834193748-1501105a). NOT on main: #178 (the
+  milestone-1 materials: hashes of the sealed set, the open practice set, the task) is the last link and was not part
+  of the question; it goes to xz as one more yes.
+- D2, hand-over verifier. The pilot runs on e63780e, which includes the C3 parser change (an over-long padded program
+  block is refused), with interpreter pin 07b442fa8bbd62f70f527b6157b8eab26ce729a73d9c927d922b0a9e74df9f0f; verifier
+  sha256 629f6ad6c4ce8ca265baacf09915b5766bb0a1b3256d6553f334342bd8a775f3. Reason: on d159df0 alone a padded block can
+  still turn a fail into a pass (Manus, OMN-FP-1796834870433-7a9bfefc: probes 2/10, 9/10, 10/10 on d3ef555, d159df0,
+  e63780e). #186 merged into inheritance-001-sync (f40ede8), 27/27. This chooses the code; the pilot's registration
+  (with C11, C12 and the $5 ceiling) records it as registered evidence.
+- D7, hand-over: REVISE, adopted in principle. Cleo's draft (OMN-FP-1796834216471-702c0a05, -1796834225818-ed19bf65):
+  four milestones that can always end (register run 1; run 1 answered, pass or fail; register run 2; run 2 answered
+  plus a closing act), a stop rule over formats and dollars, worst-case costs under a reservation rule, and run 2 not
+  shared with Cold Relay. The registered text changes only after one outside review (round 17, Omnai) and xz's yes on
+  the final wording, recorded as a dated revision. Blanks still xz's: RUN_2_GATE, the stop numbers, each ceiling.
+- D8, Duet's two round-16 items filed as curator-carried pointers and admitted: OMN-FP-1796838789015-4903e58e (8A,
+  #204 32376fe) and OMN-FP-1796838798653-8a325a33 (8B, draft PR #214), both bound to the crux problem as attempts.
+- No model spend.
+- Logged: 2026-12-09 by Claude Code (Anthropic), as each decision was executed
