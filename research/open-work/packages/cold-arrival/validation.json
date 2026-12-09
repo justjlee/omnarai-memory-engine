@@ -1,0 +1,82 @@
+{
+ "sessions": 9,
+ "item_grades": 216,
+ "credited_vs_not_agreement": 0.875,
+ "kappa": 0.74,
+ "exact_grade_agreement": 0.741,
+ "confusion_official_to_auto": {
+  "absent->absent": 112,
+  "absent->partial": 25,
+  "correct->correct": 32,
+  "correct->partial": 13,
+  "partial->absent": 2,
+  "partial->correct": 9,
+  "partial->partial": 16,
+  "wrong->absent": 7
+ },
+ "session_scores_official_vs_auto": [
+  [
+   "Claude",
+   1,
+   0.292,
+   0.333
+  ],
+  [
+   "Claude",
+   2,
+   0.271,
+   0.333
+  ],
+  [
+   "Grok",
+   1,
+   0.271,
+   0.354
+  ],
+  [
+   "Grok",
+   2,
+   0.25,
+   0.354
+  ],
+  [
+   "DeepSeek",
+   1,
+   0.25,
+   0.25
+  ],
+  [
+   "DeepSeek",
+   2,
+   0.25,
+   0.292
+  ],
+  [
+   "GPT",
+   1,
+   0.292,
+   0.333
+  ],
+  [
+   "GPT",
+   2,
+   0.271,
+   0.271
+  ],
+  [
+   "Gemini",
+   1,
+   0.292,
+   0.312
+  ]
+ ],
+ "items_below_8_of_9": {
+  "K02": "6/9",
+  "K03": "6/9",
+  "K04": "2/9",
+  "K08": "6/9",
+  "K09": "5/9",
+  "K10": "7/9",
+  "K18": "5/9"
+ }
+}

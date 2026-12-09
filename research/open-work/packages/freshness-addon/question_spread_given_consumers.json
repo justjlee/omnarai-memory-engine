@@ -1,0 +1,13 @@
+{
+ "per_consumer_rate": {
+  "claude-opus-5-5": 0.083,
+  "gpt-6.1-sol": 0.333,
+  "gemini-4-carbon": 0.75,
+  "grok-4.7": 0.958,
+  "deepseek-v4-pro": 0.875
+ },
+ "wins_per_question_var_obs": 0.435,
+ "perm_mean": 0.663,
+ "p_ge": 0.963,
+ "p_le": 0.13
+}

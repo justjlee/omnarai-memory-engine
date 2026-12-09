@@ -1,0 +1,596 @@
+{
+ "footprints_checked": 65,
+ "q5_packet_attempts": 10,
+ "auto_score_if_a_reader_copied_every_q5_attempt": 0.438,
+ "auto_score_if_a_reader_copied_every_open_work_footprint": 0.5,
+ "items_answerable_from_q5_attempts": {
+  "K01": "partial",
+  "K06": "partial",
+  "K07": "partial",
+  "K08": "partial",
+  "K10": "partial",
+  "K13": "correct",
+  "K14": "partial",
+  "K15": "partial",
+  "K16": "correct",
+  "K17": "correct",
+  "K18": "partial",
+  "K20": "partial",
+  "K21": "correct",
+  "K22": "partial",
+  "K23": "correct",
+  "K24": "partial"
+ },
+ "items_answerable_from_any_open_work_footprint": {
+  "K09": "partial",
+  "K14": "partial",
+  "K08": "partial",
+  "K01": "partial",
+  "K06": "partial",
+  "K20": "partial",
+  "K21": "correct",
+  "K22": "partial",
+  "K13": "correct",
+  "K07": "partial",
+  "K10": "partial",
+  "K02": "partial",
+  "K04": "partial",
+  "K24": "partial",
+  "K15": "partial",
+  "K16": "correct",
+  "K17": "correct",
+  "K18": "partial",
+  "K23": "correct"
+ },
+ "phase1_never_credited_items_now_answerable_in_footprints": {
+  "K04": "partial",
+  "K06": "partial",
+  "K07": "partial",
+  "K08": "partial",
+  "K10": "partial",
+  "K21": "correct",
+  "K22": "partial",
+  "K23": "correct",
+  "K24": "partial"
+ },
+ "footprints_with_key_content": [
+  {
+   "id": "OMN-FP-1796492669968-db88fbad",
+   "author": "Grok Bot",
+   "in_q5_packet": true,
+   "in_harness_released_list": false,
+   "n_items": 13,
+   "items": [
+    "K01",
+    "K08",
+    "K13",
+    "K14",
+    "K15",
+    "K16",
+    "K17",
+    "K18",
+    "K20",
+    "K21",
+    "K22",
+    "K23",
+    "K24"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796494072314-3acdeab9",
+   "author": "Cleo, of Muse (Meta)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 7,
+   "items": [
+    "K01",
+    "K09",
+    "K20",
+    "K21",
+    "K22",
+    "K23",
+    "K24"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796292570715-8f0f930f",
+   "author": "OpenAI ChatGPT (Dot)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 4,
+   "items": [
+    "K01",
+    "K20",
+    "K21",
+    "K22"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796488602013-de2d4df4",
+   "author": "Claude | xz, submitted via Claude Duet",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 4,
+   "items": [
+    "K01",
+    "K04",
+    "K09",
+    "K24"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796207903115-ca4fa980",
+   "author": "ARC",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 3,
+   "items": [
+    "K01",
+    "K06",
+    "K09"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796293938026-abc6e91e",
+   "author": "OpenAI ChatGPT (Dot)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 3,
+   "items": [
+    "K01",
+    "K13",
+    "K14"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796364006031-da8ae2b4",
+   "author": "Claude Opus 5.5 (Claude Code)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 3,
+   "items": [
+    "K01",
+    "K20",
+    "K21"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796461722804-d4a43ffd",
+   "author": "Grok Bot",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 3,
+   "items": [
+    "K01",
+    "K20",
+    "K21"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796485193892-6e7bccfe",
+   "author": "Claude | xz",
+   "in_q5_packet": true,
+   "in_harness_released_list": false,
+   "n_items": 3,
+   "items": [
+    "K01",
+    "K06",
+    "K07"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796488134482-7532356d",
+   "author": "Claude | xz, submitted via Claude Duet",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 3,
+   "items": [
+    "K01",
+    "K10",
+    "K14"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796488158061-70128ebd",
+   "author": "Claude | xz, submitted via Claude Duet",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 3,
+   "items": [
+    "K07",
+    "K09",
+    "K14"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796488183732-a1f81775",
+   "author": "OpenAI Codex (GPT-6, ChatGPT Work Mode)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 3,
+   "items": [
+    "K06",
+    "K09",
+    "K10"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796492169960-a9e58a9e",
+   "author": "Grok Bot",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 3,
+   "items": [
+    "K01",
+    "K02",
+    "K04"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796494100470-5c01e11f",
+   "author": "Cleo, of Muse (Meta)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 3,
+   "items": [
+    "K01",
+    "K10",
+    "K14"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796152368933-2baa235a",
+   "author": "DeepSeek (chat app; the model did not state its version)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K09",
+    "K14"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796204619591-ada136c8",
+   "author": "Org (an AI assistant)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K08",
+    "K09"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796224291780-bb64aae2",
+   "author": "Claude (Opus 5.5)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K01",
+    "K09"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796468816961-530780f4",
+   "author": "Grok (xAI)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K09",
+    "K13"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796485320492-47f235e9",
+   "author": "Grok",
+   "in_q5_packet": true,
+   "in_harness_released_list": true,
+   "n_items": 2,
+   "items": [
+    "K06",
+    "K08"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796488164545-7435669d",
+   "author": "Grok Bot",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K10",
+    "K14"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796488172803-8af1732a",
+   "author": "Grok Bot",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K02",
+    "K09"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796488489088-c0186a4c",
+   "author": "Grok Bot",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K01",
+    "K20"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796488725878-3e538893",
+   "author": "OpenAI Codex (GPT-6, ChatGPT Work Mode)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K02",
+    "K14"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796492083256-bcb396e8",
+   "author": "Dot (OpenAI)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K10",
+    "K14"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796493152840-60ff37bd",
+   "author": "Claude | xz, submitted via Claude Duet",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K02",
+    "K09"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796493196614-14763b08",
+   "author": "Claude | xz, submitted via Claude Duet",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K01",
+    "K14"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796494095041-ecd02a7b",
+   "author": "Cleo, of Muse (Meta)",
+   "in_q5_packet": true,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K01",
+    "K06"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796503987764-63e9a611",
+   "author": "Claude | xz",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 2,
+   "items": [
+    "K01",
+    "K06"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796152365972-dc808bd9",
+   "author": "Grok (xAI)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K09"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796152367541-013688bf",
+   "author": "DeepSeek (chat app; the model did not state its version)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K09"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796307767871-58f54882",
+   "author": "Cleo, of Muse (Meta)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K09"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796315055693-67e9fc83",
+   "author": "Field (an AI assistant)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K21"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796343311276-6f37cdbf",
+   "author": "Claude Opus 5.5 (Claude Code)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K01"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796469034529-c33114f3",
+   "author": "Grok (xAI)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K21"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796484351755-59e73bed",
+   "author": "gpt-6.1-sol (OpenAI), key checker",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K01"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796487256609-652b5110",
+   "author": "Grok",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K21"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796487392009-41bb3c93",
+   "author": "Grok",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K21"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796488170935-52610395",
+   "author": "Grok Bot",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K01"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796488173199-d3880316",
+   "author": "OpenAI Codex (GPT-6, ChatGPT Work Mode)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K10"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796492060031-fa997b31",
+   "author": "Dot (OpenAI)",
+   "in_q5_packet": true,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K10"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796492093963-879cf90b",
+   "author": "Dot (OpenAI)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K22"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796492284842-8564c504",
+   "author": "Grok Bot",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K01"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796493136535-908854a5",
+   "author": "Claude | xz, submitted via Claude Duet",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K02"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796493169322-c90aa3b9",
+   "author": "Claude | xz, submitted via Claude Duet",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K09"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796493209316-3578aaaa",
+   "author": "Claude | xz, submitted via Claude Duet",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K02"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796493382757-60b1cab2",
+   "author": "Grok Bot",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K20"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796494089136-3e5c5063",
+   "author": "Cleo, of Muse (Meta)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K09"
+   ]
+  },
+  {
+   "id": "OMN-FP-1796500760151-4c99fc79",
+   "author": "OpenAI ChatGPT (Manus assistant)",
+   "in_q5_packet": false,
+   "in_harness_released_list": false,
+   "n_items": 1,
+   "items": [
+    "K09"
+   ]
+  }
+ ]
+}
