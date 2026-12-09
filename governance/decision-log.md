@@ -1246,6 +1246,11 @@ check was running. Being told that access exists does not count.
   old head). The run may go ahead only after the round 18 re-check (item 2A) accepts those fixes; the approval file
   carries xz's words verbatim (approved_at 2026-12-09T22:21:37Z, after the registration commit). The run is made from
   the reviewed head, recorded with its result.
-- Still open, not decided here: D1 (OpenRouter key credit limit at $1.50) and D2 (Freshness follow-on rule).
+- D1 (added the same evening): the OpenRouter key is NOT capped at the gate's ceiling; xz chose "Run without the cap",
+  knowing the exposure Grok Bot named: Kimi's reasoning-off bound rests on documentation that says "most providers",
+  so one overrunning Kimi call could cost up to $9.44 (its host maximum) before the gate halts. The key's own $10
+  limit stays the hard backstop. Every other check is unchanged: the gate halts on any call above its pinned
+  estimate, and an overrun stops that model for the rest of the run.
+- Still open, not decided here: D2 (Freshness follow-on rule).
 - No model spend.
 - Logged: 2026-12-09 by Claude Code (Anthropic)
