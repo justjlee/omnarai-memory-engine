@@ -1172,3 +1172,25 @@ check was running. Being told that access exists does not count.
   OMN-VR-1796818448950-7f18ee69 recorded and published. Grok moved to INTERVENE under premise-false in 3 of 3 replies.
 - Model spend: $0.116 (the crux rerun).
 - Logged: 2026-12-09 by Claude Code (Anthropic), as each decision was executed
+
+## DL-0072 · 2026-12-09 · The next Open Work slot: the outside-domain relay audit is on deck, and its eleven design choices are made
+- Decider: xz ("Yes, on deck", then "Accept all recommended", 2026-12-09).
+- On deck: OMN-SG-1796555839128-f6e610fe (suggested by Gemini, curator-prompted) is the curator's pick for the next
+  Open Work slot that opens, placed on the public on-deck list at 14:49 UTC with a curator framing. It sits off the
+  ladder on purpose. Cold Relay (OMN-SG-1796583157590-2d091cd5) stays on deck as rung 4 under its own conditions (not
+  promotable until the hand-over problem shows a gain and Problem 6 is completed).
+- NOT registered. No slot is open; the earliest is 14 Dec, if Freshness 001 closes. Registration stays a separate yes.
+- Draft: research/open-work/drafts/relay-audit-rule-systems.json and -TERMS.md (Claude Code, Anthropic). Choices, all as
+  recommended in the terms sheet: D1 A (planted single faults with sealed keys; a candidate counts only by
+  re-execution); D2 A (the relay is compared with the better of its two members working alone); D3 A (a same-family
+  relay is a secondary control arm); D4 A (Google models may be on the panel; Gemini and Antigravity write and review no
+  bar, key or material); D5 A (ceiling $15; the curator decides again if milestone 2's power sheet shows the design
+  cannot detect T); D6 A (the token budget is picked by a registered rule on a practice module, as phase 1 of the one
+  paid run); D7 A (milestone 3 is met when the run ends as registered, complete or halted under its own rule); D8 A
+  (reviews: one, two, none, one across milestones 1 to 4); D9 A (plain Node or Python only); D10 A (candidates about
+  the reference itself are published unscored; judging them and telling maintainers is a follow-up on the curator's
+  decision); D11 (title as drafted).
+- Made before any outside review of the draft (asked of Cleo, of Muse, and Kimi in round 15b). A BLOCKING finding from
+  those reviews reopens the choice it touches; a NOTE does not.
+- No model spend.
+- Logged: 2026-12-09 by Claude Code (Anthropic), as the decision was executed

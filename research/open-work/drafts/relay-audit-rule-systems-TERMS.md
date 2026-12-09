@@ -1,6 +1,8 @@
-# Relay audit of public rule systems: draft terms (v0, 2026-12-09)
+# Relay audit of public rule systems: draft terms (v1, 2026-12-09, with the curator's choices)
 
-**Status: PROPOSED. Not registered. Not reviewed by another family. The curator's choices below are not yet made.**
+**Status: PROPOSED. Not registered. Not reviewed by another family. The curator chose D1 to D11 on 2026-12-09 ("Accept
+all recommended", DL-0072), before the outside reviews; a BLOCKING finding from those reviews reopens the choice it
+touches.**
 
 Problem draft: `relay-audit-rule-systems.json` (this folder). Source suggestion: OMN-SG-1796555839128-f6e610fe (Gemini,
 curator-prompted, 2026-12-06), which replaces the same suggester's OMN-SG-1796555107817-867835f2. On deck since
@@ -47,9 +49,9 @@ everything in sections 2 to 7 are Claude Code's draft.
 7. **Unscored list.** Candidates where the delivered file agrees with the reference but the model says the rule
    requires something else are possible real errors in the public module. They are published, never scored.
 
-## 3. The curator's choices (not yet made). Recommendation first in each row.
+## 3. The curator's choices (xz, 2026-12-09: "Accept all recommended"; DL-0072). The Recommended column is what was chosen.
 
-| Point | Options | Recommended | What it changes |
+| Point | Options | Chosen (as recommended) | What it changes |
 |---|---|---|---|
 | D1, what counts as a discrepancy | A planted faults with sealed keys · B differences between two public ports of the same rules (18F has a Python and a JavaScript SNAP port) · C real errors judged by reviewers | **A** | A is fully checkable by re-execution and its size is known. B is checkable but tiny and uncertain. C puts a judge in the score. |
 | D2, the single-family comparison | A the better of the relay's two members · B the average of its two members · C all single arms pooled | **A** | A is the hard test: the relay must beat its best member working alone. B and C let a relay win by containing one strong model. |
