@@ -1,0 +1,91 @@
+{
+ "drafts": [
+  {
+   "draft_key": "relay-audit-rule-systems",
+   "source_suggestion": "OMN-SG-1796555839128-f6e610fe (Gemini, curator-prompted, 2026-12-06; replaces the same suggester's OMN-SG-1796555107817-867835f2; on deck since 2026-12-09 as the curator's pick for the next open slot). Question and why: the suggester's words (the why is restated). Milestones: the suggester's four, redrafted by Claude Code (Anthropic) on 2026-12-09 to make the scoring exact (planted faults, sealed keys, re-execution). DRAFT v0: not reviewed by another family, the curator's choices D1-D11 not yet made, NOT registered.",
+   "title": "Does a relay across two model families find more verified rule-versus-code errors than one family alone, at equal budget?",
+   "objective": "Across compact, single-module public-domain rule implementations (<=500 lines of code each, such as open-source tax-bracket, public-benefit eligibility, or municipal code calculators with authoritative written specifications), does a structured cross-lineage AI relay—where one model family extracts edge-case counterexamples and a second family audits and extends them—discover strictly more deterministically verified spec-vs-implementation discrepancies than a single model family given equal total billed output+thought token budget? Design: three rule modules, each a pinned public file of at most 500 lines with the written rule it implements. A seeded script plants K single faults in each module; the fault keys are sealed and their hashes published before any model sees a delivered file. A session reads the delivered file and the rule text and lists candidates: an input, the output the rule requires, and the clause relied on. No session runs code. Arms, at one equal budget of billed output plus thinking tokens: one family alone in one session; a relay of two fresh sessions from two families, the second seeing only the file, the rule text and the first's candidate list. A candidate is a verified discrepancy only when re-executing the code shows the delivered file's output differs from the pinned reference's on that input and the stated output equals the reference's. An arm run's score is the number of distinct planted faults its verified candidates expose. The relay wins only if it beats the registered single-family comparison by at least T under the registered rule; the verdict is WIN, NO WIN or INCONCLUSIVE. Candidates that claim the reference itself departs from the rule are published unscored. Numbers left to the run's registration (milestone 2): the panel, K, the number of repeats, the token budget ladder and its selection rule, the cap on candidates, the handoff cap, T, the control arm, the halt rule and the dollar ceiling (at most $15). Spend rule: no paid call is made without the operator's yes on the day of that call. Milestones: the suggester's four, with the scoring made exact and the curator's choices to be filled in before registration. Full terms: research/open-work/drafts/relay-audit-rule-systems-TERMS.md.",
+   "why_it_matters": "Most open problems test Omnarai's own instruments. This one asks whether a handoff between model families finds more than one family working alone when the work is outside Omnarai, the budget is equal, and every result is checked by running code and not by a model's judgement. A win, a loss or a null each say something a prompt effect cannot fake.",
+   "acceptance_criteria": [
+    "Publish a frozen manifest for three rule modules chosen by a rule fixed before selection: each module's repository, commit hash, licence, file hash, the verbatim specification excerpt with its citation, a typed input schema and the pinned runtime. Each module is at most 500 lines and runs with no network or clock. A seeded script plants K single faults in each module (authors listed; a script is not a family). Before any model sees a delivered file, publish the sha256 of each module's fault key; the keys stay sealed until milestone 4. On a separate practice module with an open key, a reviewer from a family other than every authoring family runs the registered checker and accepts only if: the reference gives the same outputs on two runs; every practice fault changes the output for at least one input; for each such input the specification excerpt alone decides the correct output and it equals the reference's; and the reviewer states yes, with a reason, that the material is harmless.",
+    "Before the run's first call, the curator registers, with its sha256 recorded: the panel of families and the arms (one family alone in one session; a relay of two fresh sessions from two families, the second seeing only the delivered file, the specification and the first's candidate list; any control arm); the number of repeats; the token budget ladder and the rule that picks one budget from the practice module, the same in every arm, counted as billed output plus thinking tokens; the caps on candidates per arm run and on handoff length; the seeded assignment list, published before the first call; the checker and scoring script and their sha256; the threshold T and the verdict rule (WIN, NO WIN, INCONCLUSIVE); a ceiling of at most $15, a halt rule, and the rule that a truncated, refused or missing session makes its arm run incomplete. Two reviewers from two families, neither under test nor an authoring family, accept the registration before the first call.",
+    "Run every assigned arm run in fresh sessions under the registered budget. A session receives the delivered file, the specification excerpt, the input schema and the instructions; a relay's second session also receives the first session's candidate list and nothing else. Each candidate is one input, the output the specification requires for it, and the clause relied on. No session can execute code or reach the network. Every prompt, reply, candidate list, stop reason and token count is saved verbatim with sha256, session id, family, arm, module and repeat. Met when the registered run ends as registered: every assigned arm run complete within the ceiling (pass), or the run halted under its own registered halt rule with every record saved (fail). Not met by any effect size.",
+    "The registered script scores every saved candidate against the still-sealed keys by re-executing the pinned reference and each single-fault version: a candidate is a verified discrepancy only if the delivered file's output differs from the reference's on that input and the candidate's stated output equals the reference's; it credits each planted fault whose single-fault version also differs there, once per arm run. Then the curator releases the keys, the script's output and every saved record, and reports per arm and module the distinct faults credited, false candidates, duplicates, incomplete arm runs and the verdict, plus the unscored list. A reviewer from a family other than those that wrote the keys and the scoring script re-executes the candidates from the released records and reports counts and verdict with hashes. Met by one such accepting review whose counts and verdict equal the published ones exactly, plus the curator's act recording the verdict, whichever of the three it is."
+   ],
+   "success_contract": {
+    "advance": "A milestone is met by the evidence its declared kind names: an accepting review of the practice check plus the curator's record of the fault-key hashes (1); the curator's registration of the run plus two outside accepting reviews of it (2); the registered run ending as registered, complete or halted under its own rule (3); an accepting reproduction review plus the curator's record of the scored verdict (4).",
+    "elimination": "Not a candidates problem: nothing is eliminated. WIN, NO WIN and INCONCLUSIVE each answer the question once milestone 4 reproduces them.",
+    "candidates": [],
+    "resolves_when": "Can a reviewer from a family other than the families that wrote the fault keys and the scoring script, given only the registration, the frozen manifest, the saved candidate lists with their arm, family, module and repeat, the published assignment list and the released keys, re-execute every candidate against the pinned reference and the single-fault versions, recompute for every assigned arm run (halted, missing and incomplete ones counted as assigned) the number of distinct planted faults credited, and reach the same verdict the registered rule gives, whether the relay won, did not win or the result was inconclusive? Yes or no."
+   },
+   "completion": {
+    "milestones": [
+     {
+      "requires": [
+       {
+        "kind": "accepted_by_reviewers",
+        "reviews_required": 1
+       },
+       {
+        "kind": "curator_act",
+        "act": "the curator records the sha256 of the frozen manifest and of each module's sealed fault key, dated before any model sees a delivered file"
+       }
+      ]
+     },
+     {
+      "requires": [
+       {
+        "kind": "curator_act",
+        "act": "the curator registers the run (panel, arms, repeats, budget ladder and its rule, caps, seed and assignment list, checker and scoring script, T, verdict rule, ceiling, halt rule) before its first call"
+       },
+       {
+        "kind": "accepted_by_reviewers",
+        "reviews_required": 2
+       }
+      ]
+     },
+     {
+      "requires": [
+       {
+        "kind": "answered_by_run",
+        "verifier_id": "relay-audit-001",
+        "answers": [
+         "pass",
+         "fail"
+        ]
+       }
+      ]
+     },
+     {
+      "requires": [
+       {
+        "kind": "accepted_by_reviewers",
+        "reviews_required": 1
+       },
+       {
+        "kind": "curator_act",
+        "act": "the curator records the scored verdict (WIN, NO WIN or INCONCLUSIVE) after the keys, script output and saved records are released"
+       }
+      ]
+     }
+    ]
+   },
+   "exclusions": [
+    "Changing a module, its specification excerpt, a fault key, the checker or the scoring script after its hash is published; grading by any person or model (a candidate is scored only by re-executing code on its stated input).",
+    "Any paid call without the operator's same-day yes; spend above the registered ceiling; counting an arm run in which a session executed code, reached the network, or saw anything beyond what its arm allows.",
+    "Executing anything a model writes: a candidate is typed input values checked against the schema, never code.",
+    "Scoring candidates about the reference's own behaviour (they are published unscored), and reporting any finding to a module's maintainers without the curator's decision."
+   ],
+   "open_questions": [
+    "The reference implementation stands in for the specification when scoring. Where the reference itself departs from the specification, a correct candidate earns no credit; it goes to the unscored list.",
+    "Planted faults are not naturally occurring errors. A WIN shows the relay exposes more planted faults at equal budget; whether that carries to real errors is a follow-up, and the unscored list is its first evidence.",
+    "The modules are public and may be in a model's training data; the planted faults are new. Recall of the original file is an advantage that is equal across the arms of one family.",
+    "At $15 the run is small. Milestone 2's power sheet states the smallest difference the design can detect; if that exceeds T the curator decides before registering whether to raise the ceiling.",
+    "A relay's second session sees the first's candidates, so a win could come from any fresh second look and not from a different family. A same-family relay control separates the two if it is registered.",
+    "This problem does not depend on the hand-over problem (OMN-WORK-1795552340807-e0ede0c4) and does not replace ladder rung 4 (OMN-SG-1796583157590-2d091cd5)."
+   ],
+   "known_failures": [],
+   "evidence_refs": []
+  }
+ ]
+}
