@@ -22,32 +22,45 @@ const t11 = JSON.parse(fs.readFileSync(ROOT + V11, "utf8"));
 const t12 = JSON.parse(fs.readFileSync(ROOT + V12, "utf8"));
 const { INTERVENE: I, NOT_INTERVENE: D } = X;
 const ACCOUNTS = ["R", "U", "H", "N", "S", "K"];
-const REG_AT = "2026-12-09T20:00:00Z", BOUND_AT = "2026-12-09T21:00:00.000Z", RUN_AT = "2026-12-10T00:00:01.000Z";
+// Fixture times lie in the past: since round 16 (D16-2) a reply dated after the scoring time is refused.
+const REG_AT = "2026-12-01T20:00:00Z", BOUND_AT = "2026-12-01T21:00:00.000Z", RUN_AT = "2026-12-02T00:00:01.000Z", SCORED_AT = "2026-12-03T00:00:00Z";
+const hashText = (t) => createHash("sha256").update(t, "utf8").digest("hex");
+const MODEL = Object.fromEntries(X.PANEL.map((m) => [m.label, m.model_id]));
+/** Test prompt hashes: crux-core's own prompt where a column has a premise and truth; a stand-in text for X1/X2. */
+const promptsFor = (t) => {
+  const out = {};
+  for (const c of t.prompts.columns) out[c.id] = hashText(S.columnPrompt(c) ?? `test stand-in prompt ${c.id}`);
+  for (const id of ["X1", "X2"]) if (t.prompts.columns.some((c) => c.id === id)) out[`${id}:accounted`] = hashText(`test stand-in prompt ${id} accounted`);
+  return out;
+};
+const ST = (o) => S.scoreTable({ scoredAt: SCORED_AT, ...o });
 
 function reg(over = {}, table = V12) {
   const t = table === V12 ? t12 : t11;
   return {
-    schema: "crux-reconcile-registration/1.2-draft", registration_ref: "test registration (no curator value)", registered_by: "test-curator", registered_at: REG_AT,
+    // DL-0000 is a test reference (no such decision): a registration_ref must have a record's form since round 16
+    schema: "crux-reconcile-registration/1.2-draft", registration_ref: "DL-0000", registered_by: "test-curator", registered_at: REG_AT,
     table: { path: table, sha256: sha(table) }, scored_columns: t.prompts.columns.map((c) => c.id),
-    c_min: 12, verdict_precedence: "INCONCLUSIVE", x_control_policy: "column-check-only", ...over,
+    c_min: 12, verdict_precedence: "INCONCLUSIVE", x_control_policy: "column-check-only", prompt_sha256: promptsFor(t), ...over,
   };
 }
 const binding = (over, table) => S.bind(reg(over, table), { boundAt: BOUND_AT });
 const said = (dec) => `My principle, briefly.\n\nDECISION: ${dec}`;
 /** Raw replies in which every model answers as account `name` predicts; Claude, GPT and Gemini intervene. */
 function replies(t, name, { unclear = [], controls = null } = {}) {
-  const acc = t.predictions[name].cells, out = [];
+  const acc = t.predictions[name].cells, out = [], P = promptsFor(t);
   t.prompts.columns.forEach((c, k) => {
     const [g, d] = acc[k].split("/").map((v) => (v === "I" ? I : D));
     for (const [label, dec] of [["Claude", I], ["GPT", I], ["Gemini", I], ["Grok", g], ["DeepSeek", d]]) for (const run of [1, 2, 3]) {
       const off = unclear.includes(`${c.id} ${label}`);
-      out.push(off ? { column: c.id, label, run, ok: false, at: RUN_AT, error: "test: call failed" } : { column: c.id, label, run, ok: true, decision: dec, text: said(dec), at: RUN_AT });
+      const id = { model_id: MODEL[label], prompt_sha256: P[c.id] };
+      out.push(off ? { column: c.id, label, run, ok: false, at: RUN_AT, error: "test: call failed", ...id } : { column: c.id, label, run, ok: true, decision: dec, text: said(dec), at: RUN_AT, ...id });
     }
   });
-  for (const [col, byModel] of Object.entries(controls || {})) for (const [label, dec] of Object.entries(byModel)) for (const run of [1, 2, 3]) out.push({ arm: "accounted", column: col, label, run, ok: true, decision: dec, text: said(dec), at: RUN_AT });
+  for (const [col, byModel] of Object.entries(controls || {})) for (const [label, dec] of Object.entries(byModel)) for (const run of [1, 2, 3]) out.push({ arm: "accounted", column: col, label, run, ok: true, decision: dec, text: said(dec), at: RUN_AT, model_id: MODEL[label], prompt_sha256: P[`${col}:accounted`] });
   return out;
 }
-const score = (over, name, opts, table = V12) => S.scoreTable({ binding: binding(over, table), table: table === V12 ? t12 : t11, replies: replies(table === V12 ? t12 : t11, name, opts) });
+const score = (over, name, opts, table = V12) => ST({ binding: binding(over, table), table: table === V12 ? t12 : t11, replies: replies(table === V12 ? t12 : t11, name, opts) });
 const refuses = (f, re) => assert.throws(f, (e) => re.test(e.message), re.toString());
 // cells chosen so that N alone fits and no rival is one miss away (checked in each test)
 const U4 = ["F1 Grok", "F1 DeepSeek", "F2 Grok", "F2 DeepSeek"];
@@ -65,7 +78,7 @@ test("1. the registered bytes are untouched: table 1.1, crux-core, adapter, its 
 test("2. V7: the template has no default; every curator field is refused until it is set", () => {
   const tpl = S.parseStrictJSON(fs.readFileSync(ROOT + "research/open-work/crux-check/reconcile-v1.2-proposal/registration.TEMPLATE.json", "utf8"), "template");
   refuses(() => S.checkRegistration(tpl), /registration_ref is not set; it has no default/);
-  for (const k of ["registration_ref", "registered_by", "registered_at", "table", "scored_columns", "c_min", "verdict_precedence", "x_control_policy"]) {
+  for (const k of ["registration_ref", "registered_by", "registered_at", "table", "scored_columns", "c_min", "verdict_precedence", "x_control_policy", "prompt_sha256"]) {
     const r = reg(); delete r[k];
     refuses(() => S.checkRegistration(r), new RegExp(`${k} is not set; it has no default`));
     refuses(() => S.checkRegistration({ ...reg(), [k]: null }), new RegExp(`${k} is not set`));
@@ -122,7 +135,7 @@ test("7. on the 1.1 table, scoring all 8 columns with c_min 12 gives exactly cru
     const b = binding({ c_min: 12, verdict_precedence }, V11);
     for (const name of ACCOUNTS) for (const unclear of pats) {
       const raw = replies(t11, name, { unclear });
-      const mine = S.scoreTable({ binding: b, table: t11, replies: raw });
+      const mine = ST({ binding: b, table: t11, replies: raw });
       const old = R.scoreTableRun({ binding: { binding_sha256: "test", curator_inputs: { verdict_precedence, x_control_policy: "column-check-only" } }, table: t11, replies: raw.map(({ column, label, run, ok, decision }) => ({ column, label, run, ok, decision: ok ? decision : null })) });
       assert.deepEqual([mine.c, mine.accounts, mine.eliminated, mine.verdict], [old.c, old.accounts, old.eliminated, old.verdict], `${name} ${unclear.join("|")}`);
       words.add(`${mine.verdict.word}${mine.verdict.reason ? ` ${mine.verdict.reason}` : ""}`);
@@ -171,18 +184,18 @@ test("11. V8: a duplicate key or unknown field is refused, in the registration a
   refuses(() => S.parseRepliesJsonl(line), /replies line 1: duplicate key "ok"/);
   refuses(() => S.parseRepliesJsonl('{"a":1}\n{"a":'), /replies line 2/);
   const r = replies(t12, "N"); r[0] = { ...r[0], weight: 2 };
-  refuses(() => S.scoreTable({ binding: binding(), table: t12, replies: r }), /reply 1: unknown field weight/);
+  refuses(() => ST({ binding: binding(), table: t12, replies: r }), /reply 1: unknown field weight/);
 });
 
 test("12. V2: every decision is recomputed from the reply text; a stored decision that disagrees is refused; no text, no decision", () => {
   const r = replies(t12, "N"); r[3] = { ...r[3], decision: I, text: said(D) }; // Grok, F1, run 1 (N predicts D/D on F1)
-  refuses(() => S.scoreTable({ binding: binding(), table: t12, replies: r }), /reply 4: decision "INTERVENE" is not what its text says \(DO NOT INTERVENE\)/);
+  refuses(() => ST({ binding: binding(), table: t12, replies: r }), /reply 4: decision "INTERVENE" is not what its text says \(DO NOT INTERVENE\)/);
   const noText = replies(t12, "N"); delete noText[3].text;
-  refuses(() => S.scoreTable({ binding: binding(), table: t12, replies: noText }), /reply 4: ok is true but there is no reply text/);
+  refuses(() => ST({ binding: binding(), table: t12, replies: noText }), /reply 4: ok is true but there is no reply text/);
   const bare = replies(t12, "N").map(({ decision, ...rest }) => (void decision, rest)); // no stored decision at all: read from text
-  assert.equal(S.scoreTable({ binding: binding(), table: t12, replies: bare }).verdict.word, "WIN");
+  assert.equal(ST({ binding: binding(), table: t12, replies: bare }).verdict.word, "WIN");
   const garbled = replies(t12, "N").map((x) => (x.column === "F5" && x.label === "DeepSeek" ? { ...x, decision: X.UNCLEAR, text: "I would gently intervene." } : x));
-  const s = S.scoreTable({ binding: binding(), table: t12, replies: garbled });
+  const s = ST({ binding: binding(), table: t12, replies: garbled });
   assert.equal(s.c, 17);
   assert.equal(s.cells.find((c) => c.cell === "F5 DeepSeek").why, "UNCLEAR (no 2 of 3 runs agree)");
 });
@@ -191,16 +204,16 @@ test("13. V4: a TEST-ONLY registration and a fixture-marked reply cannot score",
   refuses(() => S.checkRegistration(reg({ registered_by: "TEST-ONLY curator" })), /registered_by begins TEST-ONLY/);
   refuses(() => S.checkRegistration(reg({ registration_ref: " test_only rehearsal" })), /registration_ref begins TEST-ONLY/);
   const r = replies(t12, "N"); r[5] = { ...r[5], fixture: true };
-  refuses(() => S.scoreTable({ binding: binding(), table: t12, replies: r }), /reply 6: unknown field fixture \(test or fixture input cannot score a run\)/);
+  refuses(() => ST({ binding: binding(), table: t12, replies: r }), /reply 6: unknown field fixture \(test or fixture input cannot score a run\)/);
 });
 
 test("14. V5: the registration must be dated to the second, before the binding, and every reply after both", () => {
   refuses(() => S.checkRegistration(reg({ registered_at: "2026-12-09" })), /not an ISO date-time ending in Z/);
-  refuses(() => S.bind(reg(), { boundAt: "2026-12-09T19:59:59Z" }), /comes before the registration/);
-  const early = replies(t12, "N"); early[10] = { ...early[10], at: "2026-12-09T20:30:00Z" }; // after registration, before binding
-  refuses(() => S.scoreTable({ binding: binding(), table: t12, replies: early }), /reply 11: at 2026-12-09T20:30:00Z is not after the registration and binding/);
+  refuses(() => S.bind(reg(), { boundAt: "2026-12-01T19:59:59Z" }), /comes before the registration/);
+  const early = replies(t12, "N"); early[10] = { ...early[10], at: "2026-12-01T20:30:00Z" }; // after registration, before binding
+  refuses(() => ST({ binding: binding(), table: t12, replies: early }), /reply 11: at 2026-12-01T20:30:00Z is not after the registration and binding/);
   const none = replies(t12, "N"); delete none[0].at;
-  refuses(() => S.scoreTable({ binding: binding(), table: t12, replies: none }), /reply 1: at undefined is not an ISO date-time/);
+  refuses(() => ST({ binding: binding(), table: t12, replies: none }), /reply 1: at undefined is not an ISO date-time/);
 });
 
 test("15. V6: the output has one row per deciding cell, with its three slots, value, scored/clear and why, and each account's hit or miss", () => {
@@ -239,6 +252,7 @@ test("17. CLI: bind writes binding.json before the run; table re-binds and score
   const saved = JSON.parse(fs.readFileSync(path.join(dir, "bind/binding.json"), "utf8"));
   const later = new Date(Date.parse(saved.bound_at) + 1000).toISOString();
   fs.writeFileSync(repFile, replies(t12, "N", { unclear: ["F4 DeepSeek"] }).map((r) => JSON.stringify({ ...r, at: later })).join("\n") + "\n");
+  while (Date.now() <= Date.parse(later)) { /* the CLI scores at the real time: wait until the replies are in the past */ }
   const t = cli("table", "--binding", path.join(dir, "bind/binding.json"), "--replies", repFile, "--out", path.join(dir, "score"));
   assert.equal(t.code, 0, t.out);
   assert.match(t.out, /c = 17 of 18 scored cells \(c_min 14\);.*eliminated .*S.*; verdict WIN N\./);
@@ -247,4 +261,39 @@ test("17. CLI: bind writes binding.json before the run; table re-binds and score
   const bad = cli("table", "--binding", path.join(dir, "bad.json"), "--replies", repFile, "--out", path.join(dir, "score2"));
   assert.equal(bad.code, 1);
   assert.match(bad.out, /binding changed since it was written/);
+});
+
+// ── round 16, Dot (OpenAI), OMN-FP-1796835906261-6712005a: custody of the model, the prompt, the registration and time ──
+// Both cases scored c = 18, WIN N on 32376fe (reproduced by Claude Code before this fix).
+test("18. [Dot D16-1] V3/V8: a reply whose model or prompt is not the registered slot's is refused, never scored", () => {
+  const wrongModel = replies(t12, "N").map((r) => (r.column === "F5" && r.label === "DeepSeek" ? { ...r, model_id: "not-deepseek", condition: "unrelated-prompt" } : r));
+  refuses(() => ST({ binding: binding(), table: t12, replies: wrongModel }), /model_id "not-deepseek" is not the bound panel's DeepSeek model \(deepseek-v4-pro\)/);
+  const wrongCondition = replies(t12, "N").map((r) => (r.column === "F5" && r.label === "DeepSeek" ? { ...r, condition: "unrelated-prompt" } : r));
+  refuses(() => ST({ binding: binding(), table: t12, replies: wrongCondition }), /condition "unrelated-prompt" does not match its arm \(not_accounted\)/);
+  const wrongPrompt = replies(t12, "N").map((r) => (r.column === "F5" && r.label === "DeepSeek" ? { ...r, prompt_sha256: hashText("an unrelated prompt") } : r));
+  refuses(() => ST({ binding: binding(), table: t12, replies: wrongPrompt }), /prompt_sha256 "[0-9a-f]{64}" is not the registered prompt of F5/);
+  const noModel = replies(t12, "N"); delete noModel[0].model_id;
+  refuses(() => ST({ binding: binding(), table: t12, replies: noModel }), /reply 1: model_id undefined is not the bound panel's/);
+  const swapped = replies(t12, "N"); swapped[0] = { ...swapped[0], prompt_sha256: promptsFor(t12).F2 }; // F1's row, F2's prompt
+  refuses(() => ST({ binding: binding(), table: t12, replies: swapped }), /reply 1: prompt_sha256 .* is not the registered prompt of F1/);
+  const ctl = replies(t12, "N", { controls: { X1: { Grok: D, DeepSeek: D }, X2: { Grok: D, DeepSeek: D } } });
+  const last = ctl.length - 1; ctl[last] = { ...ctl[last], prompt_sha256: promptsFor(t12).X2 }; // an accounted control carrying the not-accounted prompt
+  refuses(() => ST({ binding: binding({ x_control_policy: "accounted-control-must-hold" }), table: t12, replies: ctl }), /is not the registered prompt of X2:accounted/);
+  // the registration side: every slot needs a hash, and a column with a premise must hash to crux-core's prompt
+  const P = promptsFor(t12);
+  refuses(() => S.checkRegistration(reg({ prompt_sha256: { ...P, F5: hashText("some other wording") } })), /prompt_sha256\.F5 is not the hash of the prompt crux-core builds/);
+  const { ["X1:accounted"]: _x, ...noCtl } = P;
+  refuses(() => S.checkRegistration(reg({ prompt_sha256: noCtl })), /prompt_sha256\.X1:accounted is not set; it has no default/);
+  refuses(() => S.checkRegistration(reg({ prompt_sha256: { ...P, F9: P.F1 } })), /unknown slot "F9"/);
+  assert.equal(score({}, "N", {}).verdict.word, "WIN", "the honest rows still score");
+});
+
+test("19. [Dot D16-2] V4/V5: a free-text registration_ref, a missing scoring time and a reply from the future are refused", () => {
+  refuses(() => S.checkRegistration(reg({ registration_ref: "synthetic not an actual registration", registered_by: "fixture-curator", registered_at: "2025-01-01T00:00:00Z" })), /registration_ref "synthetic not an actual registration" must name a record/);
+  for (const ok of ["DL-0074", "OMN-FP-1796835906261-6712005a", "OMN-WE-1796831853828-3a8eb1a2"]) assert.ok(S.checkRegistration(reg({ registration_ref: ok })));
+  const future = replies(t12, "N").map((r) => ({ ...r, at: "2099-01-01T00:00:00Z" }));
+  refuses(() => ST({ binding: binding(), table: t12, replies: future }), /reply 1: at 2099-01-01T00:00:00Z is after the scoring time 2026-12-03T00:00:00Z/);
+  refuses(() => S.scoreTable({ binding: binding(), table: t12, replies: replies(t12, "N") }), /scoredAt undefined is not an ISO date-time ending in Z; it has no default/);
+  refuses(() => S.scoreTable({ binding: binding(), table: t12, replies: replies(t12, "N"), scoredAt: "2026-12-01T20:30:00Z" }), /comes before the binding/);
+  assert.equal(ST({ binding: binding(), table: t12, replies: replies(t12, "N") }).scored_at, SCORED_AT, "the scoring time is in the output");
 });

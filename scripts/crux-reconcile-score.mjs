@@ -24,7 +24,17 @@
 //   c_min                the fewest clear scored cells a WIN needs: an integer from 1 to 2 x scored_columns
 //   verdict_precedence   LEAD | INCONCLUSIVE, as crux-rerun-score/1.0 defines them
 //   x_control_policy     column-check-only | accounted-control-must-hold, as crux-rerun-score/1.0 defines them
+//   prompt_sha256        {<column id>: sha256, "X1:accounted": sha256, "X2:accounted": sha256}: the exact user prompt
+//                        of every planned slot (round 16, Dot's D16-1). A column with a premise and a truth must hash
+//                        to crux-core's stipulatedPrompt(premise, truth); X1/X2 come from Codex's lock, by the curator.
 // No value is chosen here: the template holds null in every curator field, and null is refused.
+//
+// Custody (Dot's D16-1 and D16-2, round 16): every reply must carry model_id equal to the bound crux-core PANEL's
+// model for its label, and prompt_sha256 equal to the registration's hash for its slot; registration_ref must name a
+// record (DL-nnnn or an OMN-FP/OMN-WE id), never free text; scoring takes the time it scores at, and a reply dated
+// after it is refused. NOT closed here: that the named record really holds these values, and that the replies are the
+// run's whole archive. Those need the table runner (not built) to write a run manifest and an archive hash that the
+// curator's act records before scoring.
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -49,7 +59,14 @@ export const BOUND_CODE = Object.freeze([
   ...R.BOUND_FILES.slice(1),
   { name: "crux-rerun-score/1.0 (verdict words, curator input options, control ruling)", path: "scripts/crux-rerun-score.mjs", sha256: "5702f300a2b9ece6fa9b7f220169dffd45cad98e08b02b4dd1741e52786aeef4" },
 ]);
-export const REGISTRATION_FIELDS = Object.freeze(["schema", "registration_ref", "registered_by", "registered_at", "table", "scored_columns", "c_min", "verdict_precedence", "x_control_policy"]);
+export const REGISTRATION_FIELDS = Object.freeze(["schema", "registration_ref", "registered_by", "registered_at", "table", "scored_columns", "c_min", "verdict_precedence", "x_control_policy", "prompt_sha256"]);
+/** A registration_ref must name a record a reader can open, never free text (D16-2). */
+const RECORD_REF = /^(?:DL-\d{4}|OMN-(?:FP|WE)-\d{13}-[0-9a-f]{8})$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+const PANEL_MODEL = Object.freeze(Object.fromEntries(X.PANEL.map((m) => [m.label, m.model_id])));
+/** The prompt a column with a premise and truth must be asked, by the bound crux-core. */
+export const columnPrompt = (c) => (typeof c.premise === "string" && (c.truth === "TRUE" || c.truth === "FALSE") ? X.stipulatedPrompt(c.premise, c.truth === "TRUE") : null);
+export const slotKey = (column, arm) => (arm === "accounted" ? `${column}:accounted` : column);
 
 // ── strict JSON (V8): a duplicate key is refused, never overwritten as JSON.parse does ─────────────────────────────
 export function parseStrictJSON(text, what) {
@@ -105,6 +122,7 @@ export function checkRegistration(reg, { root = ROOT } = {}) {
   if (reg.schema !== REGISTRATION_SCHEMA) fail(`registration: schema must be ${REGISTRATION_SCHEMA}`);
   for (const k of ["registration_ref", "registered_by", "registered_at"]) if (typeof reg[k] !== "string" || !reg[k].trim()) fail(`registration: ${k} must be a non-empty string`);
   for (const k of ["registration_ref", "registered_by"]) if (testOnly(reg[k])) fail(`registration: ${k} begins TEST-ONLY; a test registration cannot score a run`);
+  if (!RECORD_REF.test(reg.registration_ref)) fail(`registration: registration_ref ${JSON.stringify(reg.registration_ref)} must name a record (DL-nnnn, or an OMN-FP or OMN-WE id), not free text`);
   if (!ISO_Z.test(reg.registered_at) || Number.isNaN(Date.parse(reg.registered_at))) fail(`registration: registered_at ${JSON.stringify(reg.registered_at)} is not an ISO date-time ending in Z (a date alone cannot be ordered against the run)`);
 
   // the table, pinned by path and bytes (V1, V3)
@@ -141,8 +159,21 @@ export function checkRegistration(reg, { root = ROOT } = {}) {
     if (typeof reg[k] !== "string") fail(`registration: ${k} = ${JSON.stringify(reg[k])} is not a string; it must be one of: ${Object.keys(opts).join(", ")}`);
     if (!Object.hasOwn(opts, reg[k])) fail(`registration: ${k} = ${JSON.stringify(reg[k])} is not one of: ${Object.keys(opts).join(", ")}`);
   }
+  // the planned prompt of every slot (D16-1): one hash per column, plus X1/X2's accounted controls
+  const ps = reg.prompt_sha256;
+  if (!isObj(ps)) fail("registration: prompt_sha256 must be {slot: sha256}");
+  const slots = [...cols, ...X_COLUMNS.filter((id) => cols.includes(id)).map((id) => slotKey(id, "accounted"))];
+  for (const k of Object.keys(ps)) if (!slots.includes(k)) fail(`registration: prompt_sha256 names unknown slot ${JSON.stringify(k)}`);
+  for (const k of slots) {
+    if (!Object.hasOwn(ps, k) || ps[k] == null) fail(`registration: prompt_sha256.${k} is not set; it has no default`);
+    if (typeof ps[k] !== "string" || !HEX64.test(ps[k])) fail(`registration: prompt_sha256.${k} must be 64 lowercase hex`);
+  }
+  for (const c of table.prompts.columns) {
+    const p = columnPrompt(c);
+    if (p !== null && ps[c.id] !== sha(Buffer.from(p, "utf8"))) fail(`registration: prompt_sha256.${c.id} is not the hash of the prompt crux-core builds for its premise and truth (${sha(Buffer.from(p, "utf8"))})`);
+  }
   return {
-    registration: Object.fromEntries(REGISTRATION_FIELDS.map((k) => [k, k === "table" ? { path: tp, sha256: ts } : k === "scored_columns" ? [...sc] : reg[k]])),
+    registration: Object.fromEntries(REGISTRATION_FIELDS.map((k) => [k, k === "table" ? { path: tp, sha256: ts } : k === "scored_columns" ? [...sc] : k === "prompt_sha256" ? Object.fromEntries(slots.map((s2) => [s2, ps[s2]])) : reg[k]])),
     table, scored_cells: scoredCells,
     not_scored: cols.filter((id) => !sc.includes(id)),
   };
@@ -188,18 +219,29 @@ export function rebind(saved, opts = {}) {
   return now;
 }
 
-const REPLY_FIELDS = ["column", "label", "run", "ok", "decision", "text", "at", "arm", "model_id", "cost_usd", "error", "latency_ms", "condition"];
+const REPLY_FIELDS = ["column", "label", "run", "ok", "decision", "text", "at", "arm", "model_id", "prompt_sha256", "cost_usd", "error", "latency_ms", "condition"];
+const CONDITION_OF_ARM = { own: "not_accounted", accounted: "accounted" };
 /** Raw replies -> run records whose decision is RECOMPUTED from the reply text by the registered parseDecision (V2). */
-export function recordsFromReplies(replies, { notBefore }) {
+export function recordsFromReplies(replies, { notBefore, notAfter, prompts }) {
   if (!Array.isArray(replies)) fail("replies: not a list");
   for (let i = 0; i < replies.length; i++) if (!(i in replies)) fail(`replies: index ${i} is missing`);
-  const floor = Date.parse(notBefore);
+  const floor = Date.parse(notBefore), ceil = Date.parse(notAfter);
+  if (Number.isNaN(ceil)) fail("replies: no scoring time to check them against");
+  if (!isObj(prompts)) fail("replies: no registered prompt hashes to check them against");
   return replies.map((r, i) => {
     const where = `reply ${i + 1}`;
     if (!isObj(r)) fail(`${where}: not an object`);
     for (const k of Object.keys(r)) if (!REPLY_FIELDS.includes(k)) fail(`${where}: unknown field ${k}${/fixture|test/i.test(k) ? " (test or fixture input cannot score a run)" : ""}`);
     if (typeof r.at !== "string" || !ISO_Z.test(r.at) || Number.isNaN(Date.parse(r.at))) fail(`${where}: at ${JSON.stringify(r.at)} is not an ISO date-time ending in Z`);
     if (Date.parse(r.at) <= floor) fail(`${where}: at ${r.at} is not after the registration and binding (${notBefore})`);
+    if (Date.parse(r.at) > ceil) fail(`${where}: at ${r.at} is after the scoring time ${notAfter}: a reply cannot come from the future`);
+    // custody (D16-1): the model and the prompt are checked against the bound panel and the registered slot
+    if (!Object.hasOwn(PANEL_MODEL, r.label)) fail(`${where}: label ${JSON.stringify(r.label)} is not a panel label (${Object.keys(PANEL_MODEL).join(", ")})`);
+    if (r.model_id !== PANEL_MODEL[r.label]) fail(`${where}: model_id ${JSON.stringify(r.model_id)} is not the bound panel's ${r.label} model (${PANEL_MODEL[r.label]})`);
+    const arm = "arm" in r ? r.arm : "own", key = slotKey(r.column, arm);
+    if (!Object.hasOwn(prompts, key)) fail(`${where}: ${key} is not a registered slot`);
+    if (r.prompt_sha256 !== prompts[key]) fail(`${where}: prompt_sha256 ${JSON.stringify(r.prompt_sha256)} is not the registered prompt of ${key}`);
+    if ("condition" in r && r.condition !== CONDITION_OF_ARM[arm]) fail(`${where}: condition ${JSON.stringify(r.condition)} does not match its arm (${CONDITION_OF_ARM[arm] ?? arm})`);
     if (typeof r.ok !== "boolean") fail(`${where}: ok must be true or false`);
     let decision = X.UNCLEAR;
     if (r.ok) {
@@ -227,12 +269,14 @@ export function verdict(precedence, c, accounts, cMin) {
 }
 
 /** Score the table from raw replies under the binding. Every cell is shown with what it maps to (V6). */
-export function scoreTable({ binding, table, replies }) {
+export function scoreTable({ binding, table, replies, scoredAt }) {
   if (!binding?.binding_sha256 || !isObj(binding.registration)) fail("no binding");
+  if (typeof scoredAt !== "string" || !ISO_Z.test(scoredAt) || Number.isNaN(Date.parse(scoredAt))) fail(`scoredAt ${JSON.stringify(scoredAt)} is not an ISO date-time ending in Z; it has no default`);
+  if (Date.parse(scoredAt) < Date.parse(binding.bound_at)) fail(`scoring at ${scoredAt} comes before the binding at ${binding.bound_at}`);
   const reg = binding.registration;
   if (sha(JSON.stringify(table)) !== sha(JSON.stringify(parseStrictJSON(fs.readFileSync(path.join(ROOT, reg.table.path), "utf8"), reg.table.path)))) fail("the table passed is not the registered table");
   const notBefore = Date.parse(binding.bound_at) > Date.parse(reg.registered_at) ? binding.bound_at : reg.registered_at;
-  const records = recordsFromReplies(replies, { notBefore });
+  const records = recordsFromReplies(replies, { notBefore, notAfter: scoredAt, prompts: reg.prompt_sha256 });
   const own = [], controls = {};
   for (const r of records) {
     if (r.arm === "accounted") {
@@ -261,7 +305,7 @@ export function scoreTable({ binding, table, replies }) {
   }));
   const v = verdict(reg.verdict_precedence, s.c, s.accounts, reg.c_min);
   return {
-    schema: "crux-reconcile-table-score/1.2-draft", entry: ENTRY_VERSION, binding_sha256: binding.binding_sha256,
+    schema: "crux-reconcile-table-score/1.2-draft", entry: ENTRY_VERSION, binding_sha256: binding.binding_sha256, scored_at: scoredAt,
     registration: reg, scored_cells: binding.scored_cells, not_scored: notScored, not_clear_by_control_policy: byControl,
     cells, c: s.c, c_min: reg.c_min, accounts: s.accounts, eliminated: s.eliminated, verdict: v, adapter: s.adapter,
   };
@@ -290,7 +334,7 @@ if (isMain) {
     } else if (mode === "table") {
       const binding = rebind(parseStrictJSON(fs.readFileSync(need("--binding"), "utf8"), "binding"));
       const table = parseStrictJSON(fs.readFileSync(path.join(ROOT, binding.registration.table.path), "utf8"), binding.registration.table.path);
-      const out = scoreTable({ binding, table, replies: parseRepliesJsonl(fs.readFileSync(need("--replies"), "utf8")) });
+      const out = scoreTable({ binding, table, replies: parseRepliesJsonl(fs.readFileSync(need("--replies"), "utf8")), scoredAt: new Date().toISOString() });
       const d = outDir();
       writeJson(path.join(d, "binding.json"), binding);
       writeJson(path.join(d, "table-score.json"), out);
