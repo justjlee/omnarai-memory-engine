@@ -1225,6 +1225,13 @@ check was running. Being told that access exists does not count.
 - D9 (added on xz's "Yes, merge #178", same sitting): #178 merged to main (64264f4), so Problem 6's milestone-1
   materials and scorer 0.4 (sha256 7c1f752a…) are on main. Only research/open-work/correction-relay/ changed; the
   sealed cases and key are not in it (their hashes are). On main: 126/126.
+- D10 and D11 (added the same evening): the crux gate's coders must come from families other than OpenAI, xAI and
+  Google (its registered exclusions); keys existed for only two (Anthropic, DeepSeek). xz created an OpenRouter key
+  (capped at $10, kept outside the repository) and chose Kimi as the third coder ("build it, Kimi"), then set the
+  gate's ceiling: "Yes, $1.50, build it". Built, both draft and unreviewed: #214 at bbecc17 (an OpenRouter route:
+  moonshotai/kimi-k3.1-pro, reasoning off, Moonshot's own host pinned with fallbacks off, $2/$10 per 1M read
+  2026-12-09) and #217 at c0e6f95 (the live entry point and RUN-SHEET-1: Claude Sonnet 5.5, DeepSeek V4 Pro, Kimi;
+  $1.50; at most 132 calls, 33 planned; worst case $1.15). The run still needs an outside review and xz's run-day yes.
 - D8, Duet's two round-16 items filed as curator-carried pointers and admitted: OMN-FP-1796838789015-4903e58e (8A,
   #204 32376fe) and OMN-FP-1796838798653-8a325a33 (8B, draft PR #214), both bound to the crux problem as attempts.
 - No model spend.
