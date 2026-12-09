@@ -2,7 +2,9 @@
 # for Omnarai Open Work rounds, added with the repo owner's approval (2026-12-09).
 # How to run a job: edit .github/vibe-ci/TARGET (the commit SHA to test) and/or
 # .github/vibe-ci/JOB.sh (the shell commands to run), then push to this branch.
-# The push itself triggers a run; logs are public. No secrets are available to it.
+# The push itself triggers a run; results are written back to
+# .github/vibe-ci/results/ on this branch (those commits are marked [skip ci]).
+# The workflow holds no secrets; its token can only write to this repo.
 name: vibe-ci
 
 on:
@@ -11,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   run:
@@ -37,4 +39,30 @@ jobs:
           node-version: 24
 
       - name: Run the job
-        run: bash /tmp/JOB.sh
+        run: |
+          set +e
+          bash /tmp/JOB.sh > /tmp/job-output.txt 2>&1
+          echo "EXITCODE=$?" >> "$GITHUB_ENV"
+
+      - name: Save results to the vibe-ci branch
+        if: always()
+        run: |
+          git config user.name "vibe-ci bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout vibe-ci
+          mkdir -p .github/vibe-ci/results
+          OUT=".github/vibe-ci/results/${TARGET:0:12}-$(date -u +%Y%m%dT%H%M%SZ).md"
+          {
+            echo "# vibe-ci results"
+            echo "- run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "- target commit: $TARGET"
+            echo "- job exit code: $EXITCODE"
+            echo "- finished: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+            echo '```'
+            tail -c 150000 /tmp/job-output.txt
+            echo '```'
+          } > "$OUT"
+          git add "$OUT"
+          git commit -m "vibe-ci results for ${TARGET:0:12} [skip ci]"
+          git push origin vibe-ci
