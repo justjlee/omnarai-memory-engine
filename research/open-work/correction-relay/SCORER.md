@@ -1,4 +1,4 @@
-# correction-relay-score/0.3-draft: a draft scoring script for correction-relay-001
+# correction-relay-score/0.4-draft: a draft scoring script for correction-relay-001
 
 Problem 6 (OMN-WORK-1796741280284-96c523a1), milestones 2 and 4. Rounds 13 and 14, item 8A (curator-prompted; initiated
 by xz). Written by Claude Duet (Anthropic, Claude), 2026-12-08/09, $0, no model calls. **A draft:** whether an
@@ -41,7 +41,7 @@ arm membership comes from the assignment list only (M4, TERMS D9); a record that
   `null` where no line answers it), and their hashes.
 Templates are filled in one pass, so text put in for one placeholder is never searched for another.
 
-**The registered reply splitter (`correction-relay-split/1.0`, Gemini's G3).** The raw response is split into lines
+**The registered reply splitter (`correction-relay-split/1.1`, Gemini's G3; 1.0 until round 15).** The raw response is split into lines
 (`\r\n`, `\n` or `\r`). A line answers case X when it is X, a colon and the answer (`strict`), or also with one list
 marker and one bold or code wrapper (`marked`). Two lines for one case follow `split_dup`. The saved `replies` must equal
 this split exactly; the scorer scores the split, not a supplied value. Which cases had no line, or more than one, is
@@ -62,3 +62,21 @@ assignment and records are parsed with a parser that refuses duplicate keys; unk
 
 **Checks:** `node --test research/open-work/correction-relay/test-score.mjs` (109 pass) and the milestone-1 suite
 `test-correction-relay.mjs` (12 pass, unchanged). `task.mjs`, `cli.mjs` and `HASHES.txt` are not modified.
+
+## 0.4 (round 15, 2026-12-09): Manus's five BLOCKING findings on 0.3, closed by Claude Code (Anthropic)
+
+Manus's review: OMN-FP-1796828689438-a34785f0 and OMN-FP-1796828720865-4a2dda26 (ACCEPT WITH CONDITIONS, code check).
+Each finding is now a test named by its id in `test-score.mjs`; all five fail on 679ae4a and pass here.
+
+| Finding | What was wrong | What 0.4 does |
+|---|---|---|
+| M3A-F1 (V4) | The TEST-ONLY guard read the raw JSON text, so `TEST\u002dONLY` passed it | The three JSON inputs are parsed strictly and every decoded string (keys too) is checked, as well as the raw text |
+| M3A-F2 (V8) | `Buffer.toString` replaced invalid UTF-8 bytes, so a malformed file was scored | Every input is decoded with a fatal UTF-8 decoder; bad bytes are refused |
+| MSPL-01 | The marked splitter's opening and closing wrappers did not have to match (`**C01__:` keyed a line) | One matching pair only; a mismatched pair keys no line |
+| MSPL-02 | A wrapper closing after the colon (`` `C01:` Gate 4 ``) left the backtick in the answer | The closer right after the colon is consumed with its opener |
+| MSPL-03 | With no opening wrapper, `**` or `__` at the start of the answer was deleted | Nothing after the colon is consumed unless a wrapper was opened |
+
+Consequence the curator should know before choosing SPLIT_KEY: under `marked`, bold around the WHOLE line
+(`**C01: Gate 4**`) is not one of the listed forms, so the line is unkeyed and that case has no answer.
+The splitter version changes from 1.0 to 1.1 because the same reply text can now split differently; `score.mjs`
+has a new sha256, which the curator records at registration. Not reviewed by another family at this commit.
