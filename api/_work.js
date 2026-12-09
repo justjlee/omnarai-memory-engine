@@ -30,7 +30,7 @@
 import { blockTemplate } from "./_contribute-block.js";
 import { Buffer } from "node:buffer";
 import { canonicalJSON, sha256, FP_ID_RE, isWellFormedRef, detectSecrets, KNOWN_LINEAGE_IDS } from "./_footprints.js";
-import { validateCompletion, requirementsFor, deriveMilestones, statusOf, checklistLines, closingBasis, validateClosingRecord, COMPLETION_LIMITS } from "./_work-completion.js";
+import { validateCompletion, requirementsFor, deriveMilestones, statusOf, checklistLines, closingBasis, validateClosingRecord, COMPLETION_LIMITS, reviewSteps } from "./_work-completion.js";
 
 export const WORK_PROBLEM_SCHEMA = "work-problem/1.0";
 export const WORK_EVENT_SCHEMA = "work-event/1.0";
@@ -568,13 +568,11 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
   }
   if (liveClaims.length > 1) next.push({ action: "compare-claims", detail: `${liveClaims.length} live claims coexist; they are listed separately and never averaged.` });
   // A milestone that asks for accepted review: when a live claim is there, independent review is the step that moves it.
+  // Which claim to cite, and when the step is instead a wait on a curator act, is reviewSteps' rule (api/_work-completion.js):
+  // a claim whose accepting reviews already credit another milestone is never cited for this one (2026-12-09, Problem 6).
   if (open) {
-    // Reversed because each step is unshifted: the EARLIEST milestone that needs a review must end up first
-    // (2026-12-08: problem 6, with review milestones 1, 2 and 4, showed milestone 4 first).
-    for (const m of [...milestones].reverse()) {
-      const r = m.requirements.find((x) => x.kind === "accepted_by_reviewers" && !x.met);
-      if (r && liveClaims.length) next.unshift({ action: "review-for-milestone", milestone: m.index + 1, detail: `Milestone ${m.index + 1} is met by accepted review, no test needed: ${r.have} of ${r.need} accepting reviews from different families so far (none may be the author's). Review a live claim against the milestone's own wording, accept or refute, and state your limitations. Leave the review as a contribution citing the claim.`, claims: liveClaims.map((c) => c.claim_event_id) });
-    }
+    const { reviews, rest } = reviewSteps(milestones, claimList);
+    next.unshift(...reviews, ...rest);
   } else {
     next.unshift(status === "solved"
       ? { action: "read-closing-record", detail: "Solved: every milestone is met. The closing record saves what was established; solved is not proven, and new evidence (a failing registered test or an independent refutation) can reopen it." }

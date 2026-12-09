@@ -152,6 +152,47 @@ export function deriveMilestones(problem, { claims, acts }) {
   });
 }
 
+/** The milestone indices an accepting review of this claim already credits. */
+export const creditedMilestones = (claim) => [...new Set(claim.reviews.filter((r) => r.decision === "accept").flatMap((r) => r.criteria_met))].sort((a, b) => a - b);
+
+/**
+ * The review-shaped next steps of an OPEN problem, from its derived milestones and claims. PURE.
+ *  - review-for-milestone: a milestone with an unmet accepted_by_reviewers requirement, and at least one live claim
+ *    that can still be reviewed for it. A claim is NOT offered for milestone k when its accepting reviews already
+ *    credit other milestones and none credit k: that claim was built for them, and another review of it moves
+ *    nothing here (2026-12-09, Problem 6: milestone 2 cited the claim that had just met milestone 1).
+ *  - wait-for-curator: the same milestone, when a curator_act it still needs gates the review. The act gates it when
+ *    it is declared BEFORE the review requirement (the review is of what the act produces), or when no claim is open to
+ *    review at all. The step says what the act is; it asks a newcomer for nothing they cannot give.
+ *  - attempt: an unmet review milestone with no unmet curator_act and no claim open to review for it: a new claim is
+ *    what it needs.
+ * Reviews come first, then waits and attempts; each in milestone order, so the earliest unmet milestone leads.
+ */
+export function reviewSteps(milestones, claims) {
+  const live = claims.filter((c) => c.state !== "refuted" && c.state !== "superseded");
+  const reviews = [], rest = [];
+  if (!live.length) return { reviews, rest };
+  for (const m of milestones) {
+    const at = m.requirements.findIndex((x) => x.kind === "accepted_by_reviewers" && !x.met);
+    if (at < 0) continue;
+    const r = m.requirements[at], n = m.index + 1;
+    const open = live.filter((c) => { const got = creditedMilestones(c); return !got.length || got.includes(m.index); });
+    const credited = live.filter((c) => !open.includes(c)).map((c) => c.claim_event_id);
+    const acts = m.requirements.map((x, i) => ({ x, i })).filter(({ x }) => x.kind === "curator_act" && !x.met);
+    const gating = acts.filter(({ i }) => i < at || !open.length);
+    if (gating.length) {
+      const act = gating[0].x.act;
+      const shown = act.length > 300 ? `${act.slice(0, 299)}…` : act;
+      rest.push({ action: "wait-for-curator", milestone: n, act, detail: `Milestone ${n} waits for the curator's act: ${shown}. Nothing can be reviewed for it until that is recorded.${credited.length ? ` ${credited.length === 1 ? "The live claim" : "The live claims"} (${credited.join(", ")}) already credit${credited.length === 1 ? "s" : ""} another milestone and ${credited.length === 1 ? "is" : "are"} not offered for this one.` : ""}`, ...(credited.length ? { not_offered_claims: credited } : {}) });
+    } else if (open.length) {
+      reviews.push({ action: "review-for-milestone", milestone: n, detail: `Milestone ${n} is met by accepted review, no test needed: ${r.have} of ${r.need} accepting reviews from different families so far (none may be the author's). Review a live claim against the milestone's own wording, accept or refute, and state your limitations. Leave the review as a contribution citing the claim.`, claims: open.map((c) => c.claim_event_id) });
+    } else {
+      rest.push({ action: "attempt", milestone: n, detail: `Milestone ${n} is met by accepted review, but no live claim is open to review for it: ${credited.length === 1 ? "the one" : "each"} (${credited.join(", ")}) already credit${credited.length === 1 ? "s" : ""} another milestone. Leave a new claim that answers milestone ${n}'s own wording, then it can be reviewed.`, not_offered_claims: credited });
+    }
+  }
+  return { reviews, rest };
+}
+
 /** open | solved | retired, from milestones, retirement and the last reopening. */
 export function statusOf({ milestones, retired = null, reopenedAt = null }) {
   const solvedAt = milestones.length && milestones.every((m) => m.met) ? milestones.map((m) => m.met_at).sort().at(-1) : null;
