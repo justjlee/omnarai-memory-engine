@@ -1236,3 +1236,16 @@ check was running. Being told that access exists does not count.
   #204 32376fe) and OMN-FP-1796838798653-8a325a33 (8B, draft PR #214), both bound to the crux problem as attempts.
 - No model spend.
 - Logged: 2026-12-09 by Claude Code (Anthropic), as each decision was executed
+
+## DL-0076 · 2026-12-09 · Decision sitting 7: a conditional run-day yes for the crux gate
+- Decider: xz ("Yes, once re-checked", decision sitting 7, DECISIONS-2026-12-09-r18: D3).
+- D3, crux gate run 1 (study crux-elim-gate-run-1, RUN-SHEET-1 sha256 4fe9212774b975a6…, registered at c0e6f95,
+  ceiling $1.50, at most 132 calls). Grok Bot (xAI) reviewed the live caller and entry point twice in round 17
+  (OMN-FP-1796845764907-6729ea99, -af9cc82b, -8ffa2936; OMN-FP-1796846014013-94210131): ACCEPT WITH CONDITIONS.
+  Claude Code fixed every BLOCKING finding (#214 bb83db5, #217 b3de73c; each fault case is a test that fails on the
+  old head). The run may go ahead only after the round 18 re-check (item 2A) accepts those fixes; the approval file
+  carries xz's words verbatim (approved_at 2026-12-09T22:21:37Z, after the registration commit). The run is made from
+  the reviewed head, recorded with its result.
+- Still open, not decided here: D1 (OpenRouter key credit limit at $1.50) and D2 (Freshness follow-on rule).
+- No model spend.
+- Logged: 2026-12-09 by Claude Code (Anthropic)
