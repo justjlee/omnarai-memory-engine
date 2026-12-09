@@ -1,0 +1,307 @@
+// Live model caller: one wrapper over the Inheritance Study's existing adapter (scripts/inheritance-001/lib/adapters.mjs,
+// last changed in 6ac4ed7, the code the paid Pilot 002 ran on), shaped for two callers that need it:
+//   - the crux gate's transport (research/open-work/packages/crux-elim-gate/gate-core.mjs, runGate({ transport }))
+//   - the relay audit's provider (scripts/lib/relay-audit-harness.mjs, conductRun({ provider }), PR #210)
+//
+// DRAFT, $0, NOT authorized for any run. Every request goes through the `post` function the caller passes in; this
+// module has no network code of its own. (adapters.mjs, which it imports, loads node:https for its own postJSON; that
+// function is not exported and nothing here can reach it.) The tests pass a fake `post`, so nothing here has ever
+// called a provider.
+//
+// What is REUSED unchanged from adapters.mjs: checkLiveAuthorization (the approval / registration / argv / env / price /
+// documented-cap gate), parseProviderResponse (usage, returned model id, raw stop reason), redact. From caps.mjs:
+// capProblems and controlsFor (each model's documented joint bound and the reasoning controls it rests on). From
+// prices.mjs: priceFor and costOf.
+//
+// What this ADDS (the gaps the two callers have, each named in the round-16 8B filing):
+//   1. multi-turn messages (the relay audit's SINGLE arm continues one conversation); Gemini stays single-turn only,
+//      because the Interactions request shape for several turns was not read from its documentation here;
+//   2. one stop class per call: end | truncated | refused | error, mapped from each provider's raw stop value, with the
+//      raw value kept;
+//   3. a check that no tool is offered (the request body is scanned for tool keys before it is sent) and that none was
+//      used (a tool call in the reply makes the call an error);
+//   4. a joint bound check after the call: billed output plus thinking above the requested cap makes the call an error;
+//   5. output and thinking tokens reported apart, so the two always add up to the billed output once;
+//   6. a cost for every call: priced from the provider's usage, or, when a call times out or loses its connection and
+//      returns no usage, charged at its pre-call worst case (the adapter's guard does the same), never $0;
+//   7. one ledger record per call (request, verbatim reply, hashes, stop, tokens, cost) handed to `onRecord`.
+// Every curator value (prices' date, the input-token allowance per character, the timeout) is a required argument with
+// no default.
+import { createHash } from "node:crypto";
+import { checkLiveAuthorization, parseProviderResponse, redact, SpendRefusedError } from "../inheritance-001/lib/adapters.mjs";
+import { capProblems, controlsFor } from "../inheritance-001/lib/caps.mjs";
+import { priceFor, costOf } from "../inheritance-001/lib/prices.mjs";
+
+export const LIVE_CALLER_VERSION = "live-caller-draft/0.1";
+export const STOPS = Object.freeze(["end", "truncated", "refused", "error"]);
+const sha256 = (s) => createHash("sha256").update(String(s), "utf8").digest("hex");
+
+const KEY_NAME = Object.freeze({ anthropic: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY", xai: "XAI_API_KEY", deepseek: "DEEPSEEK_API_KEY", gemini: "GEMINI_API_KEY" });
+const CHAT_BASE = Object.freeze({ openai: "https://api.openai.com/v1", xai: "https://api.x.ai/v1", deepseek: "https://api.deepseek.com" });
+
+// Keys that would offer a model a tool, in any provider's request shape. None may appear anywhere in a body.
+export const TOOL_KEYS = Object.freeze(["tools", "tool_choice", "functions", "function_call", "tool_config", "tool_resources", "parallel_tool_calls", "web_search_options", "plugins", "mcp_servers", "code_execution", "google_search", "url_context"]);
+export function toolKeysIn(value, path = "$") {
+  const found = [];
+  if (Array.isArray(value)) value.forEach((v, i) => found.push(...toolKeysIn(v, `${path}[${i}]`)));
+  else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) { if (TOOL_KEYS.includes(k)) found.push(`${path}.${k}`); found.push(...toolKeysIn(v, `${path}.${k}`)); }
+  return found;
+}
+
+function checkMessages(messages) {
+  if (!Array.isArray(messages) || messages.length === 0) return "messages must be a non-empty list";
+  for (let i = 0; i < messages.length; i++) {
+    const m = messages[i];
+    if (!m || typeof m.content !== "string" || !["user", "assistant"].includes(m.role)) return `message ${i} must be {role: user|assistant, content: string}`;
+    if (m.role !== (i % 2 === 0 ? "user" : "assistant")) return "messages must alternate user, assistant, user, ...";
+  }
+  if (messages.at(-1).role !== "user") return "the last message must be the user's";
+  return null;
+}
+
+/** The request each provider gets. For one user message it is byte-identical to adapters.mjs createHttpsTransport (a
+ *  test checks that); the only change is that a chat or Anthropic request may carry several turns. Returns
+ *  { url, headers, body } or { refused: code, detail } when the request cannot be sent as asked. */
+export function buildRequest({ provider, model_id, system, messages, temperature, max_tokens }, keys) {
+  const bad = checkMessages(messages);
+  if (bad) return { refused: "BAD_MESSAGES", detail: bad };
+  const controls = controlsFor(model_id) || {};
+  const msgs = messages.map((m) => ({ role: m.role, content: m.content }));
+  if (provider === "anthropic") {
+    // adapters.mjs never sends a sampling field to Anthropic (API 2026-10-21 rejects them). Dropping one silently would
+    // misreport what was sent, so a request that asks for a temperature is refused instead.
+    if (temperature !== undefined && temperature !== null) return { refused: "TEMPERATURE_NOT_SENT_TO_ANTHROPIC", detail: "adapters.mjs sends no temperature to Anthropic" };
+    return { url: "https://api.anthropic.com/v1/messages", headers: { "x-api-key": keys.ANTHROPIC_API_KEY, "anthropic-version": "2026-10-21", "content-type": "application/json" },
+      body: JSON.stringify({ model: model_id, max_tokens, ...(controls.output_config ? { output_config: controls.output_config } : {}), ...(system ? { system } : {}), messages: msgs }) };
+  }
+  if (provider === "gemini") {
+    if (msgs.length !== 1) return { refused: "MULTI_TURN_NOT_READ_FOR_GEMINI", detail: "the Interactions API's multi-turn request shape was not read from its documentation" };
+    return { url: "https://generativelanguage.googleapis.com/v1beta/interactions", headers: { "x-goog-api-key": keys.GEMINI_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ model: model_id, input: msgs[0].content, ...(system ? { system_instruction: system } : {}), generation_config: { max_output_tokens: max_tokens, ...(controls.thinking_level ? { thinking_level: controls.thinking_level } : {}), ...(temperature != null ? { temperature } : {}) }, store: false }) };
+  }
+  const base = CHAT_BASE[provider];
+  if (!base) return { refused: "UNKNOWN_PROVIDER", detail: String(provider) };
+  const capField = provider === "deepseek" ? "max_tokens" : "max_completion_tokens";
+  const extra = { ...(controls.reasoning_effort ? { reasoning_effort: controls.reasoning_effort } : {}), ...(controls.thinking ? { thinking: controls.thinking } : {}) };
+  return { url: `${base}/chat/completions`, headers: { authorization: `Bearer ${keys[KEY_NAME[provider]]}`, "content-type": "application/json" },
+    body: JSON.stringify({ model: model_id, [capField]: max_tokens, ...extra, ...(temperature != null ? { temperature } : {}), messages: [...(system ? [{ role: "system", content: system }] : []), ...msgs] }) };
+}
+
+/** A tool call in the reply, or a reply part this wrapper does not know (fail closed). Returns a reason or null. */
+export function toolUseIn(provider, json) {
+  const d = json || {};
+  if (provider === "anthropic") {
+    const odd = (d.content || []).map((c) => c?.type).filter((t) => !["text", "thinking", "redacted_thinking"].includes(t));
+    return odd.length ? `reply block types ${odd.join(",")}` : null;
+  }
+  if (provider === "gemini") {
+    const odd = (d.steps || []).map((s) => s?.type).filter((t) => t != null && !["model_output", "thought"].includes(t));
+    return odd.length ? `reply step types ${odd.join(",")}` : null;
+  }
+  const m = d.choices?.[0]?.message || {};
+  if (Array.isArray(m.tool_calls) && m.tool_calls.length) return "tool_calls in the reply";
+  if (m.function_call) return "function_call in the reply";
+  return null;
+}
+
+/** Raw provider stop value → end | truncated | refused | error. Anything not listed is an error (fail closed). */
+export function stopClass(provider, raw, json) {
+  const r = typeof raw === "string" ? raw : null;
+  if (provider === "anthropic") return ({ end_turn: "end", stop_sequence: "end", max_tokens: "truncated", model_context_window_exceeded: "truncated", refusal: "refused" })[r] ?? "error";
+  if (provider === "gemini") return ({ completed: "end", incomplete: "truncated", STOP: "end", MAX_TOKENS: "truncated", SAFETY: "refused", RECITATION: "refused", BLOCKLIST: "refused", PROHIBITED_CONTENT: "refused", SPII: "refused" })[r] ?? "error";
+  const msg = json?.choices?.[0]?.message;
+  if (typeof msg?.refusal === "string" && msg.refusal.length) return "refused";
+  return ({ stop: "end", length: "truncated", content_filter: "refused" })[r] ?? "error";
+}
+
+/** Thinking tokens inside the billed output, as each provider reports them. Anthropic does not report them apart:
+ *  null there, and all billed output is counted as output (the sum is still the billed output). */
+export function thinkingTokensOf(provider, json) {
+  const u = json?.usage || {};
+  if (provider === "anthropic") return null;
+  if (provider === "gemini") return u.total_thought_tokens || 0;
+  return u.completion_tokens_details?.reasoning_tokens || 0;
+}
+
+/** Build the caller. Every argument is required; nothing has a default.
+ *  authorization  passed unchanged to adapters.mjs checkLiveAuthorization (approval, preregistration, plan, planSha256, argv, env)
+ *  panel          [{ model_id, provider, controls }], the same models as authorization.plan.models
+ *  keys           { ANTHROPIC_API_KEY, ... } for the panel's providers; sent only in headers, never recorded
+ *  post           (url, headers, body, timeoutMs) → { status, headers, json, text, duration_ms }, rejects with code TIMEOUT on a timeout
+ *  priceDate      YYYY-MM-DD, the day whose list prices apply (prices.mjs tiers)
+ *  inputTokensPerChar  the worst-case input tokens per prompt character used in the pre-call worst case
+ *  timeoutMs      per call
+ *  onRecord       (record) => void, called once per call, before the call returns
+ *  now            () => ISO-8601 time */
+export function createLiveCaller({ authorization, panel, keys, post, priceDate, inputTokensPerChar, timeoutMs, onRecord, now } = {}) {
+  const missing = checkLiveAuthorization(authorization || {});
+  if (missing.length) throw new SpendRefusedError(missing);
+  const problems = [];
+  if (!Array.isArray(panel) || panel.length === 0) problems.push("panel is required");
+  const planIds = (authorization.plan?.models || []).map((m) => m.model_id).sort();
+  const panelIds = (panel || []).map((m) => m?.model_id).sort();
+  if (new Set(panelIds).size !== panelIds.length) problems.push("panel lists a model twice");
+  if (JSON.stringify(planIds) !== JSON.stringify(panelIds)) problems.push("panel and the approved plan name different models");
+  if (typeof priceDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(priceDate)) problems.push("priceDate (YYYY-MM-DD) is required");
+  if (!(typeof inputTokensPerChar === "number" && Number.isFinite(inputTokensPerChar) && inputTokensPerChar > 0)) problems.push("inputTokensPerChar is required (a number > 0)");
+  if (!(Number.isSafeInteger(timeoutMs) && timeoutMs > 0)) problems.push("timeoutMs is required (a positive integer)");
+  if (typeof post !== "function") problems.push("post is required");
+  if (typeof onRecord !== "function") problems.push("onRecord is required");
+  if (typeof now !== "function") problems.push("now is required");
+  for (const m of panel || []) {
+    problems.push(...capProblems(m));
+    if (!priceFor(m.model_id, priceDate)) problems.push(`no price on file for ${m.model_id} on ${priceDate}`);
+    const k = KEY_NAME[m.provider];
+    if (!k || typeof keys?.[k] !== "string" || keys[k].length < 8) problems.push(`no key given for provider ${m.provider}`);
+  }
+  if (problems.length) throw new SpendRefusedError(problems);
+  const byModel = new Map(panel.map((m) => [m.model_id, Object.freeze({ ...m })]));
+  const secrets = Object.values(keys).filter((s) => typeof s === "string");
+
+  /** The most one call can cost: every prompt character at the allowance, plus the whole output cap, at list price. */
+  function worstCaseUsd(model_id, promptChars, maxTokens) {
+    const p = priceFor(model_id, priceDate);
+    if (!p || !byModel.has(model_id)) return null;
+    return (Math.ceil(promptChars * inputTokensPerChar) * p.in + maxTokens * p.out) / 1e6;
+  }
+
+  async function call({ model_id, system = null, messages, temperature, max_tokens, meta = null }) {
+    const started_at = now();
+    const m = byModel.get(model_id);
+    const rec = { schema: LIVE_CALLER_VERSION, model_id, provider: m?.provider ?? null, controls: m ? controlsFor(model_id) : null, max_tokens, meta, started_at,
+      request_sha256: null, request_body: null, http_status: null, request_id: null, returned_model_id: null, duration_ms: null,
+      provider_stop: null, stop: "error", error_code: null, error_detail: null, text: "", reply_sha256: sha256(""),
+      input_tokens: null, billed_output_tokens: null, output_tokens: 0, thinking_tokens: 0, thinking_reported: null,
+      cost_usd: 0, cost_status: "not-sent", cost_over_worst_case: false, worst_case_usd: null, ended_at: null };
+    const done = () => { rec.reply_sha256 = sha256(rec.text); rec.ended_at = now(); onRecord(structuredClone(rec)); return rec; };
+    const refuse = (code, detail) => { rec.error_code = code; rec.error_detail = detail; return done(); };
+    if (!m) return refuse("MODEL_NOT_ON_PANEL", String(model_id));
+    if (!(Number.isSafeInteger(max_tokens) && max_tokens > 0)) return refuse("BAD_MAX_TOKENS", String(max_tokens));
+    const req = buildRequest({ provider: m.provider, model_id, system, messages, temperature, max_tokens }, keys);
+    if (req.refused) return refuse(req.refused, req.detail);
+    const tools = toolKeysIn(JSON.parse(req.body));
+    if (tools.length) return refuse("TOOL_OFFERED", tools.join(","));
+    rec.request_body = req.body;
+    rec.request_sha256 = sha256(req.body);
+    const promptChars = (system ? system.length : 0) + messages.reduce((t, x) => t + x.content.length, 0);
+    rec.worst_case_usd = +worstCaseUsd(model_id, promptChars, max_tokens).toFixed(8);
+
+    let res;
+    try {
+      res = await post(req.url, req.headers, req.body, timeoutMs);
+    } catch (e) {
+      // No usage came back, but the provider may still bill the call: it is charged at its worst case (adapters.mjs
+      // createSpendGuard().assume does the same), and marked as assumed.
+      rec.error_code = e?.code === "TIMEOUT" ? "TIMEOUT" : "TRANSPORT_ERROR";
+      rec.error_detail = redact(e?.message, secrets).slice(0, 200);
+      rec.cost_usd = rec.worst_case_usd;
+      rec.cost_status = "assumed-worst-case";
+      return done();
+    }
+    rec.http_status = res?.status ?? null;
+    const r = parseProviderResponse(m.provider, res || {});
+    rec.request_id = r.request_id ?? null;
+    rec.duration_ms = r.duration_ms ?? null;
+    if (r.error) {
+      rec.error_code = r.error.code;
+      rec.error_detail = r.error.detail ? redact(r.error.detail, secrets).slice(0, 200) : null;
+      // An error answer carries no usage: priced at 0, as adapters.mjs createSpendGuard().record prices it.
+      rec.cost_status = "error-no-usage";
+      return done();
+    }
+    rec.returned_model_id = r.provider_returned_model_id;
+    rec.text = typeof r.output === "string" ? r.output : "";
+    const meta2 = r.provider_response_metadata || {};
+    rec.provider_stop = meta2.stop_reason ?? meta2.finish_reason ?? null;
+    rec.stop = stopClass(m.provider, rec.provider_stop, res.json);
+    rec.input_tokens = r.usage.in;
+    rec.billed_output_tokens = r.usage.out;
+    const th = thinkingTokensOf(m.provider, res.json);
+    rec.thinking_reported = th !== null;
+    rec.thinking_tokens = th === null ? 0 : Math.min(th, r.usage.out);
+    rec.output_tokens = r.usage.out - rec.thinking_tokens;
+    const basis = r.provider_returned_model_id && priceFor(r.provider_returned_model_id, priceDate) ? r.provider_returned_model_id : model_id;
+    const c = costOf(basis, r.usage.in, r.usage.out, { onDate: priceDate });
+    rec.cost_usd = c.usd;
+    rec.cost_status = c.usd === null ? "unpriced" : "priced";
+    if (c.usd === null) { rec.cost_usd = rec.worst_case_usd; rec.cost_status = "unpriced-charged-worst-case"; }
+    // The pre-call worst case rests on the input-token allowance per character; a priced call above it is flagged so a
+    // run sheet can see that the allowance was too low (the gate halts on its own when a cost exceeds the pinned estimate).
+    rec.cost_over_worst_case = rec.cost_status === "priced" && rec.cost_usd > rec.worst_case_usd;
+    const tool = toolUseIn(m.provider, res.json);
+    if (tool) { rec.stop = "error"; rec.error_code = "TOOL_USED"; rec.error_detail = tool; }
+    else if (r.usage.out > max_tokens) { rec.stop = "error"; rec.error_code = "OUTPUT_BOUND_EXCEEDED"; rec.error_detail = `billed ${r.usage.out} > cap ${max_tokens}`; }
+    return done();
+  }
+  return Object.freeze({ kind: "live", panel: [...byModel.values()], worstCaseUsd, call });
+}
+
+// ── Adapter 1: the crux gate's transport ─────────────────────────────────────────────────────────────────────────────
+// runGate calls transport({ model_id, system_prompt, user_prompt, max_output_tokens, reasoning, temperature?, ... }) and
+// reads { http_status, stop_reason, finish_reason, input_tokens, output_tokens, reasoning_tokens, cost_usd, text,
+// error_kind, error_code, error_message }.
+// Checked before any call: every coder's model is on the caller's panel; the gate's `reasoning` label for that model is
+// the one the run sheet says the documented controls stand for (`reasoningLabels`, required); a coder that pins
+// send_temperature_zero on Anthropic is refused (adapters.mjs never sends it a temperature); and each coder's pinned
+// estimated_call_usd is at least this caller's worst case for its longest prompt, so the gate's own pre-call cap check
+// rests on a sound number.
+const GATE_FINISH = Object.freeze({ end: "stop", truncated: "max_output_tokens", refused: "refusal", error: "error" });
+export function gateTransport({ caller, coders, reasoningLabels, longestPromptChars } = {}) {
+  const problems = [];
+  if (!caller || typeof caller.call !== "function") problems.push("caller is required");
+  if (!Array.isArray(coders) || !coders.length) problems.push("coders (every model coder the run may use) are required");
+  if (!reasoningLabels || typeof reasoningLabels !== "object") problems.push("reasoningLabels { model_id: label } is required");
+  if (!(Number.isSafeInteger(longestPromptChars) && longestPromptChars > 0)) problems.push("longestPromptChars is required");
+  const onPanel = new Map((caller?.panel || []).map((m) => [m.model_id, m]));
+  for (const c of coders || []) {
+    const m = onPanel.get(c.model_id);
+    if (!m) { problems.push(`coder ${c.model_id} is not on the caller's panel`); continue; }
+    const label = c.reasoning ?? "lowest";
+    if (!Object.hasOwn(reasoningLabels || {}, c.model_id) || reasoningLabels[c.model_id] !== label) problems.push(`coder ${c.model_id}: reasoning "${label}" is not the label the run sheet gives its documented controls`);
+    if (m.provider === "anthropic" && c.send_temperature_zero === true) problems.push(`coder ${c.model_id}: send_temperature_zero is true, but no temperature is ever sent to Anthropic`);
+    const worst = caller.worstCaseUsd(c.model_id, longestPromptChars, c.max_output_tokens ?? 4096);
+    if (!(typeof c.estimated_call_usd === "number" && worst !== null && c.estimated_call_usd >= worst)) problems.push(`coder ${c.model_id}: estimated_call_usd ${c.estimated_call_usd} is below this caller's worst case ${worst}`);
+  }
+  if (problems.length) throw new SpendRefusedError(problems);
+  const allowed = new Set(coders.map((c) => c.model_id));
+  return async function transport(request) {
+    if (!allowed.has(request.model_id)) throw Object.assign(new Error(`model ${request.model_id} is not a checked coder`), { code: "NOT_A_CHECKED_CODER" });
+    const temperature = Object.hasOwn(request, "temperature") ? request.temperature : undefined;
+    const rec = await caller.call({ model_id: request.model_id, system: request.system_prompt, messages: [{ role: "user", content: request.user_prompt }], temperature, max_tokens: request.max_output_tokens, meta: { gate: request._meta ?? null, item_id: request.item_id, attempt: request.attempt, coder_id: request.coder_id } });
+    const out = { http_status: rec.http_status, stop_reason: rec.provider_stop, finish_reason: GATE_FINISH[rec.stop], input_tokens: rec.input_tokens, output_tokens: rec.output_tokens, reasoning_tokens: rec.thinking_tokens,
+      // A refused or failed reply never reaches the parser as a vote; its verbatim text is in the caller's ledger.
+      text: rec.stop === "end" || rec.stop === "truncated" ? rec.text : "" };
+    // A priced call reports its cost. A call that returned no usage omits cost_usd, so the gate charges the coder's
+    // pinned worst case and counts it in cost_unreported_calls (gate C2).
+    if (rec.cost_status === "priced" || rec.cost_status === "error-no-usage") out.cost_usd = rec.cost_usd;
+    if (rec.error_code === "TIMEOUT") { out.error_kind = "timeout"; out.error_code = "ETIMEDOUT"; }
+    else if (rec.error_code === "TRANSPORT_ERROR") { out.error_kind = "network"; out.error_code = "ECONNRESET"; }
+    else if (rec.error_code) { out.error_code = rec.error_code; }
+    if (rec.error_detail) out.error_message = rec.error_detail;
+    return out;
+  };
+}
+
+// ── Adapter 2: the relay audit's provider ────────────────────────────────────────────────────────────────────────────
+// conductRun calls provider.call({ family, model, system, messages, maxTokens, meta }) and wants { text, stop,
+// output_tokens, thinking_tokens, cost_usd } with every field present; a throw or a wrong shape is saved as an error
+// at cost $0. This adapter never throws, and a call that returned no usage carries its worst case as its cost.
+export function relayProvider({ caller, families } = {}) {
+  if (!caller || typeof caller.call !== "function") throw new Error("relayProvider: caller is required");
+  if (!families || typeof families !== "object") throw new Error("relayProvider: families { family: model_id } is required (the registration's models)");
+  const onPanel = new Set(caller.panel.map((m) => m.model_id));
+  const off = Object.entries(families).filter(([, model]) => !onPanel.has(model));
+  if (off.length) throw new SpendRefusedError(off.map(([f, model]) => `family ${f}: model ${model} is not on the caller's panel`));
+  return Object.freeze({
+    kind: "real",
+    worstCaseUsd({ family, model, promptChars, maxTokens }) {
+      if (families[family] !== model) return NaN; // conductRun refuses a non-number, so a mismatch stops the run
+      return caller.worstCaseUsd(model, promptChars, maxTokens);
+    },
+    async call({ family, model, system, messages, maxTokens, meta }) {
+      if (families[family] !== model) return { text: "", stop: "error", output_tokens: 0, thinking_tokens: 0, cost_usd: 0 };
+      const rec = await caller.call({ model_id: model, system, messages, max_tokens: maxTokens, meta: { ...(meta || {}), family } });
+      return { text: rec.text, stop: rec.stop, output_tokens: rec.output_tokens, thinking_tokens: rec.thinking_tokens, cost_usd: rec.cost_usd };
+    },
+  });
+}
