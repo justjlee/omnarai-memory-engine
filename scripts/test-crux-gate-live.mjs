@@ -6,7 +6,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { loadSheet, approvalFrom, preregistrationFrom, fakeNetwork, runLive, SHEET_PATH } from "./crux-gate-live.mjs";
+import { EventEmitter } from "node:events";
+import { loadSheet, approvalFrom, preregistrationFrom, fakeNetwork, runLive, SHEET_PATH, httpsPost, checkRunAuthority } from "./crux-gate-live.mjs";
 
 const { sheet, bytes, sheet_sha256 } = loadSheet();
 const AT = "2026-12-09T20:00:00.000Z";
@@ -85,4 +86,31 @@ test("C5 the approval is the curator's words bound to this run sheet's bytes; th
   assert.throws(() => preregistrationFrom({ commit: head, sheet, bytes, root: repo }), /not on any pushed branch/);
   assert.throws(() => preregistrationFrom({ commit: head, sheet, bytes: Buffer.concat([bytes, Buffer.from(" ")]), root: repo }), /differs from the one in commit/);
   assert.throws(() => preregistrationFrom({ commit: "not-a-sha", sheet, bytes, root: repo }), /must be a commit sha/);
+});
+
+// Round 17 2A (Grok Bot, xAI): V4/V5 and GB-F1. Each fails on a0ab143 (the functions did not exist or did not check).
+test("C6 run mode refuses a TEST-ONLY approval, the all-zero placeholder commit, and an approval dated in the future or before the registration", () => {
+  const ok = { approval: approvalFrom({ sheet, sheet_sha256, words: "Yes, run it", at: AT }), preregistration: prereg, registeredAt: "2026-12-09T19:37:31Z", nowIso: "2026-12-10T09:00:00Z" };
+  assert.deepEqual(checkRunAuthority(ok), []);
+  const bad = (patch, re) => { const p = checkRunAuthority({ ...ok, ...patch }); assert.ok(p.some((x) => re.test(x)), `${re} in ${JSON.stringify(p)}`); };
+  bad({ approval: approvalFrom({ sheet, sheet_sha256, words: "TEST-ONLY dry run, not an approval", at: AT }) }, /TEST-ONLY/);
+  bad({ preregistration: { ...prereg, registered_commit_sha: "0000000" } }, /all zeros/);
+  bad({ approval: approvalFrom({ sheet, sheet_sha256, words: "Yes", at: "2099-01-01T00:00:00Z" }) }, /in the future/);
+  bad({ approval: approvalFrom({ sheet, sheet_sha256, words: "Yes", at: "2026-12-01T00:00:00Z" }) }, /before the registration commit/);
+  bad({ registeredAt: "" }, /could not be read/);
+});
+
+test("C7 httpsPost's timeout is a total deadline: a reply trickled byte by byte is cut off with TIMEOUT (GB-F1)", async () => {
+  let timer;
+  const request = (opts, onRes) => {
+    const req = new EventEmitter();
+    req.setTimeout = () => {};                       // the idle timer never fires: a byte arrives every 20 ms
+    req.destroy = () => { clearInterval(timer); };
+    req.end = () => { const res = new EventEmitter(); res.statusCode = 200; res.headers = {}; onRes(res); timer = setInterval(() => res.emit("data", Buffer.from(" ")), 20); };
+    return req;
+  };
+  const t0 = Date.now();
+  await assert.rejects(httpsPost("https://example.invalid/x", {}, "{}", 300, { request }), (e) => e.code === "TIMEOUT");
+  assert.ok(Date.now() - t0 < 1000, "cut off near the deadline, not when the trickle ends");
+  clearInterval(timer);
 });

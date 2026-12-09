@@ -67,25 +67,49 @@ export function preregistrationFrom({ commit, sheet, bytes, root = ROOT }) {
   return { status: "registered", registered_commit_sha: commit, study_id: sheet.study_id };
 }
 
-/** The real network: one HTTPS POST, no retry (the gate retries), a TIMEOUT error after timeoutMs. */
-export function httpsPost(url, headers, body, timeoutMs) {
+/** The real network: one HTTPS POST, no retry (the gate retries), a TIMEOUT error after timeoutMs. timeoutMs is a TOTAL
+ *  deadline from the request's start (round 17 2A, Grok Bot GB-F1: req.setTimeout alone is an idle timer, so a reply
+ *  trickled one byte at a time was never cut off). `request` is injectable for tests only. */
+export function httpsPost(url, headers, body, timeoutMs, { request = https.request } = {}) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     if (u.protocol !== "https:") return reject(new Error(`refusing non-HTTPS ${u.protocol}`));
     const t0 = Date.now();
-    const req = https.request({ hostname: u.hostname, path: u.pathname + u.search, method: "POST", headers: { ...headers, "content-length": Buffer.byteLength(body) } }, (res) => {
+    let settled = false;
+    const finish = (fn, v) => { if (settled) return; settled = true; clearTimeout(deadline); fn(v); };
+    const timeoutError = () => Object.assign(new Error(`timeout after ${timeoutMs} ms`), { code: "TIMEOUT" });
+    const req = request({ hostname: u.hostname, path: u.pathname + u.search, method: "POST", headers: { ...headers, "content-length": Buffer.byteLength(body) } }, (res) => {
       const chunks = [];
       res.on("data", (c) => chunks.push(c));
+      res.on("error", (e) => finish(reject, e));
       res.on("end", () => {
         const text = Buffer.concat(chunks).toString("utf8");
-        let json = null; try { json = JSON.parse(text); } catch { /* left null; the parser sees text */ }
-        resolve({ status: res.statusCode, headers: res.headers, json, text, duration_ms: Date.now() - t0 });
+        let json = null; try { json = JSON.parse(text); } catch { /* left null; the caller treats a 2xx with no JSON as an error at worst case */ }
+        finish(resolve, { status: res.statusCode, headers: res.headers, json, text, duration_ms: Date.now() - t0 });
       });
     });
-    req.setTimeout(timeoutMs, () => req.destroy(Object.assign(new Error(`timeout after ${timeoutMs} ms`), { code: "TIMEOUT" })));
-    req.on("error", reject);
+    const deadline = setTimeout(() => { const e = timeoutError(); finish(reject, e); req.destroy(e); }, timeoutMs);
+    req.setTimeout(timeoutMs, () => { const e = timeoutError(); finish(reject, e); req.destroy(e); });
+    req.on("error", (e) => finish(reject, e));
     req.end(body);
   });
+}
+
+/** Run mode only (round 17 2A, Grok Bot V4 and V5): a real run refuses an approval or a preregistration that is a test
+ *  artefact, and an approval whose time is not after the registration commit and not before the run. */
+export function checkRunAuthority({ approval, preregistration, registeredAt, nowIso }) {
+  const problems = [];
+  if (/TEST-ONLY/i.test(String(approval?.approval_words ?? ""))) problems.push("the approval words say TEST-ONLY: a dry run's approval is never a run's");
+  if (/^0+$/.test(String(preregistration?.registered_commit_sha ?? ""))) problems.push("registered_commit_sha is all zeros (the dry run's placeholder)");
+  const at = Date.parse(approval?.approved_at ?? "");
+  if (!Number.isFinite(at)) problems.push("approval.approved_at is not a time");
+  else {
+    if (at > Date.parse(nowIso) + 60000) problems.push(`approval.approved_at ${approval.approved_at} is in the future`);
+    const reg = Date.parse(registeredAt ?? "");
+    if (!Number.isFinite(reg)) problems.push("the registration commit's time could not be read");
+    else if (at < reg) problems.push(`approval.approved_at ${approval.approved_at} is before the registration commit (${registeredAt})`);
+  }
+  return problems;
 }
 
 /** A fake network for dry-run: answers like each provider, with the gate's own clean and sentinel replies. */
@@ -182,6 +206,9 @@ if (isMain) {
       const out = val("--out"); if (!out) throw new Error("pass --out <new folder>");
       const approval = JSON.parse(fs.readFileSync(val("--approval") || "", "utf8"));
       const preregistration = preregistrationFrom({ commit: val("--registered-commit"), sheet, bytes });
+      const registeredAt = execFileSync("git", ["log", "-1", "--format=%cI", preregistration.registered_commit_sha], { cwd: ROOT, encoding: "utf8" }).trim();
+      const authority = checkRunAuthority({ approval, preregistration, registeredAt, nowIso: new Date().toISOString() });
+      if (authority.length) throw new Error(`refused before any reservation or call: ${authority.join("; ")}`);
       const envFiles = all("--env-file"); if (!envFiles.length) throw new Error("pass --env-file <file> (keys and Blob tokens)");
       const keys = keysFrom(envFiles);
       for (const k of ["BLOB_READ_WRITE_TOKEN", "PRIVATE_BLOB_READ_WRITE_TOKEN"]) if (!keys[k]) throw new Error(`${k} is needed to reserve on the budget ledger; nothing was spent`);
