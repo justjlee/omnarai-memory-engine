@@ -90,7 +90,7 @@ list; E8 a harmless domain with synthetic inputs only. The three modules come fr
 rule-making bodies. Order within the eligible pool is a seeded shuffle, seed published before the pool is checked.
 
 Checked on 2026-12-09 through the GitHub API (existence, licence file, default-branch head, file sizes). **Not
-checked: whether any module contains real errors. Nobody on the project should look before the keys are sealed.**
+checked: whether any module contains real errors, or whether it runs unchanged under a plain runtime (E2, E3, E7).**
 
 | Repository (head) | Licence | Language | Example modules (bytes) | Written rule | Notes |
 |---|---|---|---|---|---|
