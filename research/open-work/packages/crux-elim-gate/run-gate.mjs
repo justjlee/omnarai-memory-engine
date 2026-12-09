@@ -11,6 +11,7 @@ import {
 import {
   DEFAULT_PRIMARY_ROSTER,
   DEFAULT_FALLBACK_ROSTER,
+  DEFAULT_MODEL_FAMILIES,
   createFakeTransport,
   formatCleanReply,
   defaultSentinelReply,
@@ -125,6 +126,7 @@ async function main() {
     primaryCoders,
     fallbackCoders,
     transport,
+    modelFamilies: DEFAULT_MODEL_FAMILIES,
     sleep: async () => {},
   });
 
