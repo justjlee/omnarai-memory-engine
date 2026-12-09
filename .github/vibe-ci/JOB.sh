@@ -2,7 +2,7 @@
 # Round 18 item V.A (Vibe, Mistral Large 4): re-check of crux fixes at this TARGET. $0, fake network only.
 set -x
 npm install --no-audit --no-fund
-echo "=== HEAD under test: $(cat .github/vibe-ci/TARGET) ==="
+echo "=== HEAD under test: $(git rev-parse HEAD) ==="
 echo "=== live caller suite ==="
 node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-live-caller.mjs
 echo "=== crux-gate-live runner suite ==="
@@ -17,7 +17,7 @@ cat > probe-vibe.mjs <<'PROBE_EOF'
 import { createLiveCaller, stopClass, toolUseIn, toolKeysIn } from "./scripts/lib/live-caller.mjs";
 import { thinkingChosen } from "./scripts/lib/live-caller-thinking.mjs";
 import { openRouterCapProblems, openRouterEntry } from "./scripts/lib/live-caller-openrouter.mjs";
-import { controlsFor } from "./scripts/lib/inheritance-001/lib/caps.mjs";
+import { controlsFor } from "./scripts/inheritance-001/lib/caps.mjs";
 
 // FC-A (round 17 probe): near-miss THINKING ON controls must not select the table
 const exact = thinkingChosen({ model_id: "deepseek-v4-pro", provider: "deepseek", controls: { reasoning_effort: "high", thinking: { type: "enabled" } } });
