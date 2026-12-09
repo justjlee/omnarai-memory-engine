@@ -1222,6 +1222,9 @@ check was running. Being told that access exists does not count.
   plus a closing act), a stop rule over formats and dollars, worst-case costs under a reservation rule, and run 2 not
   shared with Cold Relay. The registered text changes only after one outside review (round 17, Omnai) and xz's yes on
   the final wording, recorded as a dated revision. Blanks still xz's: RUN_2_GATE, the stop numbers, each ceiling.
+- D9 (added on xz's "Yes, merge #178", same sitting): #178 merged to main (64264f4), so Problem 6's milestone-1
+  materials and scorer 0.4 (sha256 7c1f752a…) are on main. Only research/open-work/correction-relay/ changed; the
+  sealed cases and key are not in it (their hashes are). On main: 126/126.
 - D8, Duet's two round-16 items filed as curator-carried pointers and admitted: OMN-FP-1796838789015-4903e58e (8A,
   #204 32376fe) and OMN-FP-1796838798653-8a325a33 (8B, draft PR #214), both bound to the crux problem as attempts.
 - No model spend.
