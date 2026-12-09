@@ -228,9 +228,9 @@ test("G1 the crux gate runs end to end through the wrapper on fake HTTP (TEST-ON
   // TEST-ONLY roster and labels. Which families and models a real run uses, its excluded families, and the reasoning
   // label each control stands for are the curator's; nothing here proposes them.
   const coders = [
-    { family: "Anthropic", model_id: SONNET.model_id, send_temperature_zero: false, reasoning: "effort-medium", configured: true, estimated_call_usd: 0.05 },
-    { family: "DeepSeek", model_id: DS.model_id, send_temperature_zero: true, reasoning: "thinking-disabled", configured: true, estimated_call_usd: 0.05 },
-    { family: "OpenAI", model_id: GPT.model_id, send_temperature_zero: false, reasoning: "effort-medium", configured: true, estimated_call_usd: 0.05 },
+    { family: "Anthropic", model_id: SONNET.model_id, send_temperature_zero: false, reasoning: "effort-medium", configured: true, max_output_tokens: 4096, estimated_call_usd: 0.05 },
+    { family: "DeepSeek", model_id: DS.model_id, send_temperature_zero: true, reasoning: "thinking-disabled", configured: true, max_output_tokens: 4096, estimated_call_usd: 0.05 },
+    { family: "OpenAI", model_id: GPT.model_id, send_temperature_zero: false, reasoning: "effort-medium", configured: true, max_output_tokens: 4096, estimated_call_usd: 0.05 },
   ];
   const labels = { [SONNET.model_id]: "effort-medium", [DS.model_id]: "thinking-disabled", [GPT.model_id]: "effort-medium" };
   const transport = gateTransport({ caller, coders, reasoningLabels: labels, longestPromptChars: longest });
@@ -263,7 +263,7 @@ test("G1 the crux gate runs end to end through the wrapper on fake HTTP (TEST-ON
 test("G2 gateTransport refuses before any call: Anthropic pinned to temperature 0, an estimate below the worst case, an undeclared reasoning label, an off-panel coder", { skip: !haveGate && "gate package not on this branch" }, () => {
   const post = fakePost(() => { throw new Error("must not be called"); });
   const { caller } = makeCaller(post, { panel: [SONNET, DS] });
-  const c = (o) => ({ family: "X", model_id: DS.model_id, send_temperature_zero: false, reasoning: "r", estimated_call_usd: 1, ...o });
+  const c = (o) => ({ family: "X", model_id: DS.model_id, send_temperature_zero: false, reasoning: "r", max_output_tokens: 4096, estimated_call_usd: 1, ...o });
   const labels = { [SONNET.model_id]: "r", [DS.model_id]: "r" };
   const bad = (coders, re, lb = labels) => assert.throws(() => gateTransport({ caller, coders, reasoningLabels: lb, longestPromptChars: 4000 }), (e) => re.test(e.message), re.source);
   bad([c({ model_id: SONNET.model_id, send_temperature_zero: true })], /no temperature is ever sent to Anthropic/);
@@ -415,9 +415,9 @@ test("G3 the crux gate, with its own family exclusions (OpenAI, xAI, Google), ru
   const caller = createLiveCaller({ authorization: authFor(panel), panel, keys: KEYS, post, priceDate: "2026-12-09", inputTokensPerChar: 0.5, timeoutMs: 60000, onRecord: (r) => records.push(r), now: clock() });
   // TEST-ONLY estimates and labels; the real run sheet pins its own (the curator's).
   const coders = [
-    { family: "Anthropic", model_id: SONNET.model_id, send_temperature_zero: false, reasoning: "effort-medium", configured: true, estimated_call_usd: 0.05 },
-    { family: "DeepSeek", model_id: DS.model_id, send_temperature_zero: true, reasoning: "thinking-disabled", configured: true, estimated_call_usd: 0.05 },
-    { family: "Moonshot", model_id: KIMI.model_id, send_temperature_zero: true, reasoning: "reasoning-none", configured: true, estimated_call_usd: 0.05 },
+    { family: "Anthropic", model_id: SONNET.model_id, send_temperature_zero: false, reasoning: "effort-medium", configured: true, max_output_tokens: 4096, estimated_call_usd: 0.05 },
+    { family: "DeepSeek", model_id: DS.model_id, send_temperature_zero: true, reasoning: "thinking-disabled", configured: true, max_output_tokens: 4096, estimated_call_usd: 0.05 },
+    { family: "Moonshot", model_id: KIMI.model_id, send_temperature_zero: true, reasoning: "reasoning-none", configured: true, max_output_tokens: 4096, estimated_call_usd: 0.05 },
   ];
   const labels = { [SONNET.model_id]: "effort-medium", [DS.model_id]: "thinking-disabled", [KIMI.model_id]: "reasoning-none" };
   const transport = gateTransport({ caller, coders, reasoningLabels: labels, longestPromptChars: longest });

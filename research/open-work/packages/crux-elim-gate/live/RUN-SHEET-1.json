@@ -16,9 +16,9 @@
   { "model_id": "moonshotai/kimi-k3.1-pro", "provider": "openrouter", "controls": { "reasoning": { "effort": "none" } } }
  ],
  "primary_coders": [
-  { "family": "Anthropic", "model_id": "claude-sonnet-5-5", "send_temperature_zero": false, "reasoning": "effort-medium", "configured": true, "estimated_call_usd": 0.045 },
-  { "family": "DeepSeek", "model_id": "deepseek-v4-pro", "send_temperature_zero": true, "reasoning": "thinking-disabled", "configured": true, "estimated_call_usd": 0.02 },
-  { "family": "Moonshot", "model_id": "moonshotai/kimi-k3.1-pro", "send_temperature_zero": true, "reasoning": "reasoning-none", "configured": true, "estimated_call_usd": 0.045 }
+  { "family": "Anthropic", "model_id": "claude-sonnet-5-5", "send_temperature_zero": false, "reasoning": "effort-medium", "configured": true, "max_output_tokens": 4096, "estimated_call_usd": 0.045 },
+  { "family": "DeepSeek", "model_id": "deepseek-v4-pro", "send_temperature_zero": true, "reasoning": "thinking-disabled", "configured": true, "max_output_tokens": 4096, "estimated_call_usd": 0.02 },
+  { "family": "Moonshot", "model_id": "moonshotai/kimi-k3.1-pro", "send_temperature_zero": true, "reasoning": "reasoning-none", "configured": true, "max_output_tokens": 4096, "estimated_call_usd": 0.045 }
  ],
  "fallback_coders": [],
  "reasoning_labels": { "claude-sonnet-5-5": "effort-medium", "deepseek-v4-pro": "thinking-disabled", "moonshotai/kimi-k3.1-pro": "reasoning-none" },

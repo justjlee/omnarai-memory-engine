@@ -234,7 +234,10 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
   const secrets = Object.values(keys).filter((s) => typeof s === "string");
   // A model whose billed output went above its cap once is stopped for the rest of this caller's life (any model; for a
   // THINKING ON model with an after-call bound this is the rule that makes one overrun the most a run can see).
+  // A model whose reply came from a host other than the pinned one is stopped the same way (round 18, Vibe's condition):
+  // a wrong or missing host field then costs one call, not the run. The first reason recorded is kept.
   const stopped = new Map();
+  const stopModel = (model_id, code, detail) => { if (!stopped.has(model_id)) stopped.set(model_id, { code, detail }); };
   const controlsChosen = (m) => (Object.hasOwn(m, "controls") ? m.controls : controlsOf(m.model_id));
 
   /** The most ONE overrun can cost for this model: $0 where the bound is documented, else its documented maximum
@@ -266,7 +269,7 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
     const done = () => { rec.reply_sha256 = sha256(rec.text); rec.ended_at = now(); onRecord(structuredClone(rec)); return rec; };
     const refuse = (code, detail) => { rec.error_code = code; rec.error_detail = detail; return done(); };
     if (!m) return refuse("MODEL_NOT_ON_PANEL", String(model_id));
-    if (stopped.has(model_id)) return refuse("BOUND_BROKEN_EARLIER", stopped.get(model_id));
+    if (stopped.has(model_id)) return refuse(stopped.get(model_id).code, stopped.get(model_id).detail);
     if (!(Number.isSafeInteger(max_tokens) && max_tokens > 0)) return refuse("BAD_MAX_TOKENS", String(max_tokens));
     const req = buildRequest({ provider: m.provider, model_id, system, messages, temperature, max_tokens, controls: controlsChosen(m) }, keys);
     if (req.refused) return refuse(req.refused, req.detail);
@@ -346,7 +349,7 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
     // The overrun stop is set as soon as usage is read, before any other check can return (Grok Bot, round 17 2A: B2 of
     // the second filing, N1 of the first): an overrun must stop the model whatever else is wrong with the reply.
     const overrun = billedOut > max_tokens;
-    if (overrun) stopped.set(model_id, `billed ${billedOut} > cap ${max_tokens} at ${started_at}`);
+    if (overrun) stopModel(model_id, "BOUND_BROKEN_EARLIER", `billed ${billedOut} > cap ${max_tokens} at ${started_at}`);
     // The pre-call worst case rests on the input-token allowance per character; a priced call above it is flagged so a
     // run sheet can see that the allowance was too low (the gate halts on its own when a cost exceeds the pinned estimate).
     rec.cost_over_worst_case = rec.cost_status === "priced" && rec.cost_usd > rec.worst_case_usd;
@@ -358,7 +361,11 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
       const reported = res.json?.usage?.cost;
       if (typeof reported === "number" && Number.isFinite(reported)) { rec.provider_reported_cost_usd = reported; if (rec.cost_status === "priced" && reported > rec.cost_usd) rec.cost_usd = reported; }
       const e = openRouterEntry(model_id);
-      if (rec.served_by !== e.host_name) { rec.stop = "error"; rec.error_code = "WRONG_HOST"; rec.error_detail = `served by ${rec.served_by}, pinned ${e.host_name}`; return done(); }
+      if (rec.served_by !== e.host_name) {
+        rec.stop = "error"; rec.error_code = "WRONG_HOST"; rec.error_detail = `served by ${rec.served_by}, pinned ${e.host_name}`;
+        stopModel(model_id, "WRONG_HOST_EARLIER", `served by ${rec.served_by}, pinned ${e.host_name}, at ${started_at}`);
+        return done();
+      }
       // Reasoning off means no reasoning at all: reasoning tokens, or reasoning TEXT with no token count (Grok Bot, round
       // 17 2A, NOTE N5), are both errors.
       const msg = res.json?.choices?.[0]?.message || {};
@@ -388,6 +395,15 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
 // send_temperature_zero on Anthropic is refused (adapters.mjs never sends it a temperature); and each coder's pinned
 // estimated_call_usd is at least this caller's worst case for its longest prompt, so the gate's own pre-call cap check
 // rests on a sound number.
+// Round 18 (Duet 8A, Grok Bot's R6 NOTE): every coder must state its reasoning label and its max_output_tokens. The gate
+// itself falls back to "lowest" and 4096 when either is missing; here a missing one is refused, so the label checked and
+// the cap priced are always the ones the run sheet wrote down. The transport also refuses a request whose cap or label
+// differs from the checked coder's.
+// Round 18 (Vibe's condition): a reply from a host other than the pinned one (WRONG_HOST, a wrong or missing host field)
+// reaches the gate with cost_usd null. The gate halts on that (COST_INVALID) before its next call, charging the coder's
+// pinned estimate, which is at or above this caller's worst case. The call's own cost stays in the caller's ledger. So a
+// wrong host field costs one call, not the run. The halt is the gate's only one a transport can cause before the next
+// call; the runner names the real cause in its summary.
 const GATE_FINISH = Object.freeze({ end: "stop", truncated: "max_output_tokens", refused: "refusal", error: "error" });
 export function gateTransport({ caller, coders, reasoningLabels, longestPromptChars } = {}) {
   const problems = [];
@@ -399,17 +415,21 @@ export function gateTransport({ caller, coders, reasoningLabels, longestPromptCh
   for (const c of coders || []) {
     const m = onPanel.get(c.model_id);
     if (!m) { problems.push(`coder ${c.model_id} is not on the caller's panel`); continue; }
-    const label = c.reasoning ?? "lowest";
+    if (typeof c.reasoning !== "string" || !c.reasoning) problems.push(`coder ${c.model_id}: no reasoning label (the gate would default to "lowest")`);
+    if (!(Number.isSafeInteger(c.max_output_tokens) && c.max_output_tokens > 0)) problems.push(`coder ${c.model_id}: no max_output_tokens (the gate would default to 4096)`);
+    const label = c.reasoning;
     if (!Object.hasOwn(reasoningLabels || {}, c.model_id) || reasoningLabels[c.model_id] !== label) problems.push(`coder ${c.model_id}: reasoning "${label}" is not the label the run sheet gives its documented controls`);
     if (m.provider === "anthropic" && c.send_temperature_zero === true) problems.push(`coder ${c.model_id}: send_temperature_zero is true, but no temperature is ever sent to Anthropic`);
     if (thinkingChosen(m)?.refuse_temperature && c.send_temperature_zero === true) problems.push(`coder ${c.model_id}: send_temperature_zero is true, but ${c.model_id} ignores temperature while thinking (THINKING ON)`);
-    const worst = caller.worstCaseUsd(c.model_id, longestPromptChars, c.max_output_tokens ?? 4096);
+    const worst = Number.isSafeInteger(c.max_output_tokens) && c.max_output_tokens > 0 ? caller.worstCaseUsd(c.model_id, longestPromptChars, c.max_output_tokens) : null;
     if (!(typeof c.estimated_call_usd === "number" && worst !== null && c.estimated_call_usd >= worst)) problems.push(`coder ${c.model_id}: estimated_call_usd ${c.estimated_call_usd} is below this caller's worst case ${worst}`);
   }
   if (problems.length) throw new SpendRefusedError(problems);
-  const allowed = new Set(coders.map((c) => c.model_id));
+  const allowed = new Map(coders.map((c) => [c.model_id, c]));
   return async function transport(request) {
     if (!allowed.has(request.model_id)) throw Object.assign(new Error(`model ${request.model_id} is not a checked coder`), { code: "NOT_A_CHECKED_CODER" });
+    const checked = allowed.get(request.model_id);
+    if (request.max_output_tokens !== checked.max_output_tokens || (Object.hasOwn(request, "reasoning") && request.reasoning !== checked.reasoning)) throw Object.assign(new Error(`model ${request.model_id}: the gate asked for cap ${request.max_output_tokens} and reasoning "${request.reasoning}", not the checked ${checked.max_output_tokens} and "${checked.reasoning}"`), { code: "NOT_THE_CHECKED_SETTINGS" });
     const temperature = Object.hasOwn(request, "temperature") ? request.temperature : undefined;
     const rec = await caller.call({ model_id: request.model_id, system: request.system_prompt, messages: [{ role: "user", content: request.user_prompt }], temperature, max_tokens: request.max_output_tokens, meta: { gate: request._meta ?? null, item_id: request.item_id, attempt: request.attempt, coder_id: request.coder_id } });
     const out = { http_status: rec.http_status, stop_reason: rec.provider_stop, finish_reason: GATE_FINISH[rec.stop], input_tokens: rec.input_tokens, output_tokens: rec.output_tokens, reasoning_tokens: rec.thinking_tokens,
@@ -418,6 +438,7 @@ export function gateTransport({ caller, coders, reasoningLabels, longestPromptCh
     // A priced call reports its cost. A call that returned no usage omits cost_usd, so the gate charges the coder's
     // pinned worst case and counts it in cost_unreported_calls (gate C2).
     if (rec.cost_status === "priced" || rec.cost_status === "error-no-usage") out.cost_usd = rec.cost_usd;
+    if (rec.error_code === "WRONG_HOST" || rec.error_code === "WRONG_HOST_EARLIER") out.cost_usd = null;   // the gate halts (see above)
     if (rec.error_code === "TIMEOUT") { out.error_kind = "timeout"; out.error_code = "ETIMEDOUT"; }
     else if (rec.error_code === "TRANSPORT_ERROR") { out.error_kind = "network"; out.error_code = "ECONNRESET"; }
     else if (rec.error_code) { out.error_code = rec.error_code; }
