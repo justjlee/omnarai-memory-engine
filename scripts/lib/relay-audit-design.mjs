@@ -5,11 +5,14 @@
 //   D2 A  the relay is compared with the better of its two members working alone
 //   D3 A  a same-family relay is a secondary control arm (reported, never part of the verdict)
 //   D6 A  the token budget is picked from a registered ladder by a rule on the practice module, as phase 1 of the run
-//   D5 A  one ceiling in dollars; the power sheet says what the design can detect before T is fixed
+//   D5    one ceiling in dollars (at most $25, DL-0073); the power sheet says what the design can detect before T is fixed
 // Nothing here has a default for a registered value (verifier contract V7): a missing value is an error.
 import { canonical, sha256, seededRandom } from "./relay-audit-core.mjs";
 
 export const REGISTRATION_SCHEMA = "omnarai-relay-audit-registration/0.1";
+// The problem's dollar ceiling. $15 in the suggestion; raised to $25 by the curator on 2026-12-09 (DL-0073) after the
+// power sheet below showed the $15 design would mostly return INCONCLUSIVE. A registration may set less, never more.
+export const CEILING_USD_MAX = 25;
 export const HALT_REASONS = Object.freeze(["no-usable-budget", "ceiling-reached", "incomplete-after-retries"]);
 export const VERDICTS = Object.freeze(["WIN", "NO WIN", "INCONCLUSIVE"]);
 const HEX64 = /^[0-9a-f]{64}$/, HEX40 = /^[0-9a-f]{40}$/, SLUG = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -59,7 +62,7 @@ function shapeProblems(r) {
   if (typeof r.seed !== "string" || !r.seed) e.push("seed must be non-empty text");
   if (typeof r.threshold_faults !== "number" || !(r.threshold_faults > 0) || Math.abs(r.threshold_faults * 1000 - Math.round(r.threshold_faults * 1000)) > 1e-9) e.push("threshold_faults (T) must be a positive number with at most three decimals");
   if (typeof r.alpha !== "number" || !(r.alpha > 0 && r.alpha <= 0.1)) e.push("alpha must be a number in (0, 0.1]");
-  if (typeof r.ceiling_usd !== "number" || !(r.ceiling_usd > 0 && r.ceiling_usd <= 15)) e.push("ceiling_usd must be a number in (0, 15] (the problem's ceiling is $15)");
+  if (typeof r.ceiling_usd !== "number" || !(r.ceiling_usd > 0 && r.ceiling_usd <= CEILING_USD_MAX)) e.push(`ceiling_usd must be a number in (0, ${CEILING_USD_MAX}] (the problem's ceiling is $${CEILING_USD_MAX}; DL-0073)`);
   if (!HEX64.test(r.assignment_sha256 || "")) e.push("assignment_sha256 must be a sha256");
   return e;
 }

@@ -30,9 +30,10 @@ test("G1 a valid registration passes; every field is required; unknown fields ar
   assert.match(registrationProblems({ ...reg, extra: 1 })[0], /unknown field "extra"/);
 });
 
-test("G2 registration rules: three modules on the real path, $15 ceiling, practice kept apart, hashes and ladder", () => {
+test("G2 registration rules: three modules on the real path, $25 ceiling, practice kept apart, hashes and ladder", () => {
   assert.match(registrationProblems(rereg((r) => { r.test_only = false; }))[0], /exactly three modules/);
-  assert.match(registrationProblems(rereg((r) => { r.ceiling_usd = 15.01; }))[0], /ceiling_usd/);
+  assert.match(registrationProblems(rereg((r) => { r.ceiling_usd = 25.01; }))[0], /ceiling_usd must be a number in \(0, 25\]/);
+  assert.deepEqual(registrationProblems(rereg((r) => { r.ceiling_usd = 25; })), []);   // DL-0073: $25 is allowed, not more
   assert.match(registrationProblems(rereg((r) => { r.practice.module_id = "rehearsal-a"; }))[0], /practice module may not be one of the scored/);
   assert.match(registrationProblems(rereg((r) => { r.budget_ladder = [4000, 2000]; }))[0], /strictly rising/);
   assert.match(registrationProblems(rereg((r) => { r.budget_band = { low: 0.7, high: 0.3 }; }))[0], /budget_band/);

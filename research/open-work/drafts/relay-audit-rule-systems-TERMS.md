@@ -73,9 +73,9 @@ incomplete session, and the ceiling.
 
 Cost sketch (an estimate from list prices, not a measurement): one arm run is two sessions of about 10,000 input tokens
 each plus a shared budget of about 6,000 output and thinking tokens, roughly $0.20 on flagship models. Per module and
-repeat: 3 SINGLE + 6 RELAY (+ 3 control) = 9 (12) arm runs. Three modules × two repeats = 54 (72) arm runs, about $11
-($14.50), plus the practice phase. So $15 buys two repeats, not three. Milestone 2 must carry a **power sheet**: a $0
-simulation stating the smallest difference this design can detect, written before T is fixed.
+repeat: 3 SINGLE + 6 RELAY + 3 control = 12 arm runs. Three modules × three repeats = 108 arm runs, about $22, plus
+the practice phase: inside the $25 ceiling with little to spare. If measured costs come in higher, the registration
+must cut something (the control arm, or a repeat) before the first call, never after.
 
 Verdict rule, as built (`scripts/lib/relay-audit-design.mjs`, `verdict`; the values T and alpha are milestone 2's):
 a block is one module and repeat. Within a block each relay run is compared with the single run of the better of its
@@ -103,7 +103,8 @@ better member alone.
 Reading: **at $15 the run mostly returns INCONCLUSIVE unless the relay's advantage is large (2 faults in 12 or more).**
 With no real advantage it says NO WIN only about four times in ten. With K = 20 instead of 12 the $15 design is weaker
 still (80% only at 3 faults). The binomial model is optimistic: real runs vary more, so real power is likely lower.
-Costs are estimates from list prices. Under D5 A this goes back to the curator before milestone 2 is registered.
+Costs are estimates from list prices. **Decided 2026-12-09 (xz, DL-0073): the ceiling is $25, with three repeats
+planned.** The registration check refuses a ceiling above $25.
 
 ## 5. Candidate pool and the selection rule
 
