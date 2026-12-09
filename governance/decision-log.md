@@ -1154,3 +1154,21 @@ check was running. Being told that access exists does not count.
   preregistration pushed before any call (#196).
 - No model spend.
 - Logged: 2026-12-08 by Claude Code (Anthropic), as each decision was executed
+
+## DL-0071 · 2026-12-09 · Freshness 001: the completion block is written before the act; milestone 2 is funded and preregistered
+- Decider: xz ("Yes, D1 and D2", decision sitting 3, DECISIONS-2026-12-09-r14).
+- D1, revision 3 of OMN-WORK-1795552344199-f00030cc: the completion block DL-0069 chose is written now, not after the
+  run. Correction to DL-0069's order (ii): it planned to record the curator act before 13 Dec and write the block
+  after the run, but the engine refuses a curator act on a milestone that declares none ("milestone-has-no-curator-act",
+  found by a dry run on 2026-12-09), so the block comes first. Milestone 1: answered_by_run, verifier freshness-001,
+  pass or fail (inconclusive does not meet it). Milestone 2: accepted_by_reviewers 2 (non-Anthropic families) +
+  curator_act. No criterion text changes.
+- D2, Freshness milestone 2, the curator act: funded ($30 ceiling) and preregistered (the registered preregistration
+  and deviations D1–D4 on branch freshness-001 at 28d8950), after two non-Anthropic families accepted the design as it
+  will run: Grok (xAI) OMN-FP-1796758274457-559afb4f and Cleo, of Muse (Meta) OMN-FP-1796760586222-2c5f0fc9 +
+  OMN-FP-1796760591543-54627f60, recorded 2026-12-09 against the design claim OMN-WE-1796818876311-6b1e179b.
+- Also recorded the same day (no decision needed; xz's 2026-12-08 yes): the Crux milestone-3 rerun
+  run-2026-12-09-relay001-p1-r3 ran, PASS (9 of 10, 3 above the null predictor, 3 predicted flips), $0.116; receipt
+  OMN-VR-1796818448950-7f18ee69 recorded and published. Grok moved to INTERVENE under premise-false in 3 of 3 replies.
+- Model spend: $0.116 (the crux rerun).
+- Logged: 2026-12-09 by Claude Code (Anthropic), as each decision was executed
