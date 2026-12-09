@@ -508,3 +508,76 @@ test("T5 DeepSeek ignores temperature while thinking, so a request with one is r
   assert.throws(() => gateTransport({ caller, coders: [coder], reasoningLabels: { [DS_ON.model_id]: "thinking-high" }, longestPromptChars: 2342 }), /ignores temperature while thinking/);
   assert.doesNotThrow(() => gateTransport({ caller, coders: [{ ...coder, send_temperature_zero: false }], reasoningLabels: { [DS_ON.model_id]: "thinking-high" }, longestPromptChars: 2342 }));
 });
+
+// ── Round 17 2A fault cases (Grok Bot, xAI: OMN-FP-1796845764907-6729ea99 parts 1-3 and OMN-FP-1796846014013-94210131).
+// Each fails on 3bb939e and passes on the fix. Inputs are the reviewers' own, as filed.
+const dsPanel = [{ model_id: "deepseek-v4-pro", provider: "deepseek", controls: controlsFor("deepseek-v4-pro") }];
+const dsCaller = (post, records = []) => ({ caller: createLiveCaller({ authorization: authFor(dsPanel), panel: dsPanel, keys: KEYS, post, priceDate: "2026-12-09", inputTokensPerChar: 0.5, timeoutMs: 60000, onRecord: (r) => records.push(r), now: clock() }), records });
+
+test("GB-R17-F1 a 200 with no usage, or a body that is not JSON, is an error charged its worst case, never $0, and the gate is not told a cost", { skip: !haveGate && "gate package not on this branch" }, async () => {
+  const noUsage = { status: 200, headers: {}, json: { id: "c1", model: "deepseek-v4-pro", choices: [{ finish_reason: "stop", message: { content: "ANSWER" } }] } };
+  const { caller } = dsCaller(fakePost(() => noUsage));
+  const r = await caller.call({ model_id: "deepseek-v4-pro", messages: user("x".repeat(1000)), max_tokens: 4096 });
+  assert.deepEqual([r.stop, r.error_code, r.cost_status], ["error", "NO_USAGE", "assumed-worst-case"]);
+  assert.equal(r.cost_usd, r.worst_case_usd); assert.ok(r.cost_usd >= 0.01688016);
+  const t = gateTransport({ caller, coders: [{ model_id: "deepseek-v4-pro", reasoning: "lowest", estimated_call_usd: 0.05, max_output_tokens: 4096 }], reasoningLabels: { "deepseek-v4-pro": "lowest" }, longestPromptChars: 2400 });
+  const g = await t({ model_id: "deepseek-v4-pro", system_prompt: null, user_prompt: "x".repeat(1000), max_output_tokens: 4096 });
+  assert.equal(Object.hasOwn(g, "cost_usd"), false, "no cost_usd: the gate charges the pinned estimate (C2)");
+  assert.equal(g.finish_reason, "error"); assert.equal(g.text, "", "not a vote");
+  const { caller: c2 } = dsCaller(fakePost(() => ({ status: 200, headers: {}, json: null, text: '{"id":"c1","choices":[{"mess' })));
+  const cut = await c2.call({ model_id: "deepseek-v4-pro", messages: user("x".repeat(2000)), max_tokens: 4096 });
+  assert.deepEqual([cut.stop, cut.error_code, cut.cost_status], ["error", "NOT_JSON", "assumed-worst-case"]); assert.ok(cut.cost_usd > 0);
+  const { caller: c3 } = makeCaller(fakePost(() => ({ status: 200, headers: {}, json: { model: "claude-sonnet-5-5", stop_reason: "end_turn", content: [{ type: "text", text: "ok" }] } })));
+  const a = await c3.call({ model_id: SONNET.model_id, messages: user("Q"), max_tokens: 1000 });
+  assert.deepEqual([a.error_code, a.cost_status], ["NO_USAGE", "assumed-worst-case"], "Anthropic 200 with no usage (P5)");
+});
+
+test("GB-R17-P3 an error reply that carries usage is charged that usage; a 2xx error with none is charged its worst case; a 4xx with none stays $0", async () => {
+  const one = async (res) => (await orCaller(fakePost(() => res)).caller.call({ model_id: KIMI.model_id, messages: user("x"), max_tokens: 4096 }));
+  const withUsage = await one({ status: 200, headers: {}, json: { error: { message: "upstream" }, provider: "Moonshot AI", usage: { prompt_tokens: 100, completion_tokens: 3000 } } });
+  assert.deepEqual([withUsage.stop, withUsage.cost_status], ["error", "error-usage-charged"]);
+  assert.equal(withUsage.cost_usd, +((100 * 2 + 3000 * 10) / 1e6).toFixed(6));
+  const bare200 = await one({ status: 200, headers: {}, json: { error: { message: "upstream" } } });
+  assert.deepEqual([bare200.cost_status, bare200.cost_usd > 0], ["assumed-worst-case", true]);
+  const four = await one({ status: 400, headers: {}, json: { error: { message: "bad request" } } });
+  assert.deepEqual([four.cost_status, four.cost_usd], ["error-no-usage", 0]);
+});
+
+test("GB-R17-F2 a reply naming another model is an error, never a vote, and is charged at least the requested model's list price", async () => {
+  const { caller } = dsCaller(fakePost(() => ({ status: 200, headers: {}, json: { id: "c1", model: "deepseek-v4-flash", choices: [{ finish_reason: "stop", message: { content: "ANSWER" } }], usage: { prompt_tokens: 100, completion_tokens: 20, completion_tokens_details: { reasoning_tokens: 0 } } } })));
+  const r = await caller.call({ model_id: "deepseek-v4-pro", messages: user("x"), max_tokens: 4096 });
+  assert.deepEqual([r.stop, r.error_code, r.returned_model_id], ["error", "WRONG_MODEL", "deepseek-v4-flash"]);
+  const p = priceFor("deepseek-v4-pro", "2026-12-09");
+  assert.ok(r.cost_usd >= +((100 * p.in + 20 * p.out) / 1e6).toFixed(6) - 1e-12, `${r.cost_usd} below the requested model's list price`);
+  const { caller: c2 } = dsCaller(fakePost(() => ({ status: 200, headers: {}, json: { id: "c1", model: "deepseek-v4-pro-2026-12-01", choices: [{ finish_reason: "stop", message: { content: "ok" } }], usage: { prompt_tokens: 1, completion_tokens: 1 } } })));
+  assert.equal((await c2.call({ model_id: "deepseek-v4-pro", messages: user("x"), max_tokens: 4096 })).stop, "end", "a dated suffix is the same model");
+  const { caller: c3 } = dsCaller(fakePost(() => ({ status: 200, headers: {}, json: { id: "c1", choices: [{ finish_reason: "stop", message: { content: "ok" } }], usage: { prompt_tokens: 1, completion_tokens: 1 } } })));
+  assert.equal((await c3.call({ model_id: "deepseek-v4-pro", messages: user("x"), max_tokens: 4096 })).error_code, "WRONG_MODEL", "a reply that names no model fails closed");
+});
+
+test("GB-F2 an overrun stops the model even when the reply also fails the host or reasoning check", async () => {
+  let n = 0;
+  const post = fakePost(() => { n++; return { status: 200, headers: {}, json: { id: "g", model: KIMI.model_id, provider: n === 1 ? "Moonshot AI" : "Other Host", choices: [{ finish_reason: "stop", message: { content: "x" } }], usage: { prompt_tokens: 1000, completion_tokens: 60000, completion_tokens_details: { reasoning_tokens: 59000 } } } }; });
+  const { caller } = orCaller(post);
+  const first = await caller.call({ model_id: KIMI.model_id, messages: user("x"), max_tokens: 4096 });
+  assert.equal(first.error_code, "REASONING_NOT_OFF");
+  const second = await caller.call({ model_id: KIMI.model_id, messages: user("x"), max_tokens: 4096 });
+  assert.equal(second.error_code, "BOUND_BROKEN_EARLIER"); assert.equal(post.sent.length, 1);
+  const post2 = fakePost(() => orReply({ host: "Together", outTok: 9000 }));
+  const { caller: c2 } = orCaller(post2);
+  assert.equal((await c2.call({ model_id: KIMI.model_id, messages: user("x"), max_tokens: 4096 })).error_code, "WRONG_HOST");
+  assert.equal((await c2.call({ model_id: KIMI.model_id, messages: user("x"), max_tokens: 4096 })).error_code, "BOUND_BROKEN_EARLIER");
+  assert.equal(post2.sent.length, 1, "P1: the second call is never sent");
+});
+
+test("GB-N5 / N3 reasoning text with reasoning off is an error; thinking reported above the billed output is an error billed at the larger figure", async () => {
+  const one = async (res) => (await orCaller(fakePost(() => res)).caller.call({ model_id: KIMI.model_id, messages: user("x"), max_tokens: 4096 }));
+  const base = orReply();
+  assert.equal((await one({ ...base, json: { ...base.json, choices: [{ finish_reason: "stop", message: { content: "ok", reasoning: "thinking..." } }] } })).error_code, "REASONING_NOT_OFF");
+  assert.equal((await one({ ...base, json: { ...base.json, choices: [{ finish_reason: "stop", message: { content: "ok", reasoning_details: [{ type: "reasoning.text" }] } }] } })).error_code, "REASONING_NOT_OFF");
+  const { caller } = dsCaller(fakePost(() => ({ status: 200, headers: {}, json: { id: "c1", model: "deepseek-v4-pro", choices: [{ finish_reason: "stop", message: { content: "ok" } }], usage: { prompt_tokens: 100, completion_tokens: 2000, completion_tokens_details: { reasoning_tokens: 9000 } } } })));
+  const r = await caller.call({ model_id: "deepseek-v4-pro", messages: user("x"), max_tokens: 4096 });
+  assert.equal(r.stop, "error"); assert.ok(["THINKING_ABOVE_BILLED", "OUTPUT_BOUND_EXCEEDED"].includes(r.error_code), r.error_code);
+  const p = priceFor("deepseek-v4-pro", "2026-12-09");
+  assert.ok(r.cost_usd >= +((100 * p.in + 9000 * p.out) / 1e6).toFixed(6) - 1e-12, "billed at 9,000, not 2,000");
+});
