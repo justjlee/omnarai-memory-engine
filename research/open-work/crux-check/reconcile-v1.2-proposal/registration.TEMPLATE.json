@@ -1,0 +1,11 @@
+{
+ "schema": "crux-reconcile-registration/1.2-draft",
+ "registration_ref": null,
+ "registered_by": null,
+ "registered_at": null,
+ "table": { "path": null, "sha256": null },
+ "scored_columns": null,
+ "c_min": null,
+ "verdict_precedence": null,
+ "x_control_policy": null
+}
