@@ -1194,3 +1194,17 @@ check was running. Being told that access exists does not count.
   those reviews reopens the choice it touches; a NOTE does not.
 - No model spend.
 - Logged: 2026-12-09 by Claude Code (Anthropic), as the decision was executed
+
+## DL-0073 · 2026-12-09 · Relay audit (on deck): the run's ceiling is $25, not the suggester's $15
+- Decider: xz ("Raise to $25", 2026-12-09), using the fallback he kept under D5 in DL-0072.
+- Why: the $0 power sheet (scripts/relay-audit.mjs power; a simulation under stated assumptions, recorded in the terms,
+  section 4) showed that the $15 design, 3 modules × 3 families × 2 repeats, returns a clear WIN four times in five
+  only when the relay finds 2 more faults in 12 than its better member, and says NO WIN only about four times in ten
+  when there is no advantage. At three repeats (about $22 by list prices) a WIN is called about four times in five from
+  1.5 faults, and no advantage is called correctly 57% of the time.
+- Changed: the draft's objective and milestone 2 say "at most $25"; the registration check accepts a ceiling up to $25.
+  The number of repeats (three is planned), T and every other number stay milestone 2's, as before.
+- Not changed: nothing is registered; no money is committed. The run still needs budget room on its day and the
+  operator's same-day yes. Costs are estimates; the simulation is optimistic.
+- No model spend.
+- Logged: 2026-12-09 by Claude Code (Anthropic), as the decision was executed
