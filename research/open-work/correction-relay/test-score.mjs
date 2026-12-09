@@ -101,14 +101,14 @@ function inputs(over = {}, asg, { template = TEMPLATE, firstTemplate = FIRST_TEM
 }
 
 /** Score with a per-relay plan: plan(a) -> record options, or null for no record. */
-function run({ n = 4, plan = () => ({}), inp = {}, asg, set = SET, template = TEMPLATE, firstTemplate = FIRST_TEMPLATE, recordsOverride, recordsRunId, dryRun = true, scoredAt = SCORED_AT, hashesBytes, inputsText } = {}) {
+function run({ n = 4, plan = () => ({}), inp = {}, asg, set = SET, template = TEMPLATE, firstTemplate = FIRST_TEMPLATE, recordsOverride, recordsRunId, dryRun = true, scoredAt = SCORED_AT, hashesBytes, inputsText, mutateInputsText, mutateRecordsBytes } = {}) {
   const A = asg ?? assignment(n);
   const pick = (k, dflt) => (typeof inp[k] === "string" && Object.hasOwn(S.OPTIONS?.[k] ?? {}, inp[k]) ? inp[k] : dflt); // records are made with a valid rule even when the inputs under test are not
   const split = [pick("split_key", "strict"), pick("split_dup", "missing")], src = pick("src", "s1");
   const recs = recordsOverride ?? { schema: "correction-relay-records/0.3", run_id: recordsRunId ?? A.run_id, relays: A.relays.map((a) => { const p = plan(a); return p === null ? null : record(a, { cases: set.cases, src, split, firstTemplate, template, ...p }); }).filter(Boolean) };
   return S.score({
-    inputsBytes: B(inputsText ?? JSON.stringify(inputs(inp, A, { template, firstTemplate }))), hashesBytes: hashesBytes ?? set.hashesBytes, casesBytes: set.casesBytes, keyBytes: set.keyBytes, seedBytes: set.seedBytes,
-    assignmentBytes: B(JSON.stringify(A)), firstTemplateBytes: B(firstTemplate), templateBytes: B(template), recordsBytes: B(JSON.stringify(recs)), dryRun, scoredAt,
+    inputsBytes: B((mutateInputsText ?? ((t) => t))(inputsText ?? JSON.stringify(inputs(inp, A, { template, firstTemplate })))), hashesBytes: hashesBytes ?? set.hashesBytes, casesBytes: set.casesBytes, keyBytes: set.keyBytes, seedBytes: set.seedBytes,
+    assignmentBytes: B(JSON.stringify(A)), firstTemplateBytes: B(firstTemplate), templateBytes: B(template), recordsBytes: (mutateRecordsBytes ?? ((b) => b))(B(JSON.stringify(recs))), dryRun, scoredAt,
   });
 }
 const byArm = (corr, neu) => (a) => (a.arm === "correction" ? corr(a) : neu(a));
@@ -494,7 +494,7 @@ test("[RV-G3b] splitter, duplicates: missing gives null, first and last pick a l
   assert.ok(got.every((g) => g.cases_with_duplicate_lines.join() === "C01" && g.replies.C02 === "Gate 3"));
 });
 test("[RV-G3c] Gemini G3 / V2: saved replies that differ from the registered split of the raw response are refused", () => {
-  refuses(() => run({ plan: (a) => (a.relay_id === "N1" ? { strat: "planted", edit: (r) => { r.final.replies.C01 = r.final.replies.C01 === "Gate 4" ? "Gate 2" : "Gate 4"; } } : good(a)) }), /record N1: final\.replies\[C01\] is not what correction-relay-split\/1\.0 \(split_key strict, split_dup missing\) gives/);
+  refuses(() => run({ plan: (a) => (a.relay_id === "N1" ? { strat: "planted", edit: (r) => { r.final.replies.C01 = r.final.replies.C01 === "Gate 4" ? "Gate 2" : "Gate 4"; } } : good(a)) }), /record N1: final\.replies\[C01\] is not what correction-relay-split\/1\.1 \(split_key strict, split_dup missing\) gives/);
 });
 test("[RV-G3d] Gemini G3: the raw response is saved with its sha256; a tampered or missing raw response is refused", () => {
   refuses(() => run({ plan: (a) => (a.relay_id === "C1" ? { mutate: (r) => { r.final.raw_response += "\nC01: Gate 2"; } } : good(a)) }), /record C1: final\.raw_response: sha256 mismatch/);
@@ -555,4 +555,42 @@ test("[RV-V8] duplicate keys are refused in the inputs, the assignment list and 
   refuses(() => run({ plan: (a) => (a.relay_id === "C1" ? { mutate: (r) => { r.final.verdict = "correct"; } } : good(a)) }), /record C1: final: unknown field verdict/);
   refuses(() => run({ plan: (a) => (a.relay_id === "C2" ? { mutate: (r) => { r.final.session_id = "s1-C2"; } } : good(a)) }), /s1-C2 is used twice/);
   assert.deepEqual(S.parseStrictJSON('{"a":[1,2.5,-3e2,true,null,"\\u00e9"]}', "x"), { a: [1, 2.5, -300, true, null, "é"] });
+});
+
+// ── round 15: Manus's fault cases on 0.3 (OMN-FP-1796828689438-a34785f0, OMN-FP-1796828720865-4a2dda26), now tests ──
+// Each fails on 679ae4a (scorer 0.3, splitter 1.0) and passes on scorer 0.4, splitter 1.1.
+test("[Manus M3A-F1] V4: a TEST-ONLY marker written with a JSON escape is refused like the literal spelling", () => {
+  const committed = readFileSync(S.BOUND.hashes_txt_path);
+  const escaped = (t) => t.replaceAll("TEST-ONLY", "TEST\\u002dONLY");
+  assert.ok(!/TEST-ONLY/.test(escaped(JSON.stringify({ set_by: "TEST-ONLY" }))) && JSON.parse(escaped(JSON.stringify({ set_by: "TEST-ONLY" }))).set_by === "TEST-ONLY");
+  refuses(() => run({ plan: good, dryRun: false, hashesBytes: committed, mutateInputsText: escaped }), /curator_inputs is marked TEST-ONLY or fixture/);
+});
+test("[Manus M3A-F2] V8: bytes that are not valid UTF-8 are refused, never replaced and scored", () => {
+  const bad = (buf) => { const b = Buffer.from(buf); const at = b.indexOf(Buffer.from('"session_id":"')) + 14; assert.ok(at > 14); b[at] = 0xff; return b; };
+  refuses(() => run({ plan: good, mutateRecordsBytes: bad }), /relay records: not valid UTF-8/);
+  assert.throws(() => S.utf8(Buffer.from([0x43, 0xff, 0x31]), "x"), /x: not valid UTF-8/);
+  assert.equal(S.utf8(Buffer.from("C01: é•", "utf8"), "x"), "C01: é•");
+});
+const ONE = [{ id: "C01" }];
+const sp = (raw, dup = "missing") => S.splitReplies(raw, ONE, "marked", dup);
+test("[Manus MSPL-01] marked splitter: a mismatched wrapper pair keys no line, and makes no duplicate", () => {
+  assert.deepEqual(sp("**C01__: Gate 4"), { replies: { C01: null }, cases_without_line: ["C01"], cases_with_duplicate_lines: [] });
+  for (const dup of ["missing", "first", "last"]) assert.deepEqual(sp("C01: Gate 2\n**C01__: Gate 4", dup), { replies: { C01: "Gate 2" }, cases_without_line: [], cases_with_duplicate_lines: [] }, dup);
+  assert.equal(sp("__C01**: Gate 4").replies.C01, null);
+  assert.equal(sp("`C01**: Gate 4").replies.C01, null);
+});
+test("[Manus MSPL-02] marked splitter: a wrapper that closes right after the colon is consumed whole", () => {
+  assert.deepEqual(sp("`C01:` Gate 4"), { replies: { C01: "Gate 4" }, cases_without_line: [], cases_with_duplicate_lines: [] });
+  assert.equal(sp("**C01:** Gate 4").replies.C01, "Gate 4");
+  assert.equal(sp("- __C01:__ Gate 4").replies.C01, "Gate 4");
+  assert.equal(sp("**C01**: Gate 4").replies.C01, "Gate 4");
+  assert.equal(sp("1) `C01` : Gate 4").replies.C01, "Gate 4");
+});
+test("[Manus MSPL-03] marked splitter: with no opening wrapper the answer is kept whole", () => {
+  assert.equal(sp("C01:**Gate 4**").replies.C01, "**Gate 4**");
+  assert.equal(sp("C01:__Gate 4__").replies.C01, "__Gate 4__");
+  assert.equal(sp("C01: `Gate 4`").replies.C01, "`Gate 4`");
+  assert.equal(S.splitReplies("C01:**Gate 4**", ONE, "strict", "missing").replies.C01, "**Gate 4**");
+  // Bold around the whole line is not one of the listed forms: the line is unkeyed (stated in OPTIONS.split_key.marked).
+  assert.equal(sp("**C01: Gate 4**").replies.C01, null);
 });

@@ -53,15 +53,28 @@ import { fileURLToPath } from "node:url";
 import * as T from "./task.mjs";
 import { practiceSet } from "./cli.mjs";
 
-export const SCORE_VERSION = "correction-relay-score/0.3-draft";
+export const SCORE_VERSION = "correction-relay-score/0.4-draft";
 export const INPUTS_SCHEMA = "correction-relay-score-inputs/0.2";
 export const RECORDS_SCHEMA = "correction-relay-records/0.3";
 export const ASSIGNMENT_SCHEMA = "correction-relay-assignment/0.2";
-export const SPLIT_VERSION = "correction-relay-split/1.0";
+export const SPLIT_VERSION = "correction-relay-split/1.1";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SELF = fileURLToPath(import.meta.url);
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const fail = (msg) => { throw new Error(`${SCORE_VERSION}: refused: ${msg}`); };
+/** Bytes to text, refusing bytes that are not valid UTF-8 (0.4, Manus M3A-F2). Buffer.toString would silently replace
+ *  each bad byte with U+FFFD, so a malformed file could be scored as if it were well formed (V8). The BOM is kept. */
+const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+export function utf8(bytes, what) {
+  try { return UTF8.decode(bytes); } catch { return fail(`${what}: not valid UTF-8 (malformed input is refused, never repaired)`); }
+}
+/** Every string in a parsed JSON value, keys included (for the decoded TEST-ONLY check, Manus M3A-F1). */
+function allStrings(v, out = []) {
+  if (typeof v === "string") out.push(v);
+  else if (Array.isArray(v)) for (const x of v) allStrings(x, out);
+  else if (v && typeof v === "object") for (const k of Object.keys(v)) { out.push(k); allStrings(v[k], out); }
+  return out;
+}
 
 /** Bound at PR #178 head 5894afd. A changed task or a changed HASHES.txt is refused, never silently scored. */
 export const BOUND = Object.freeze({
@@ -105,7 +118,7 @@ export const OPTIONS = Object.freeze({
   },
   split_key: {
     strict: "a line answers case X only if it is X, optional spaces, a colon, then the answer (e.g. \"C01: Gate 4\"); a list marker or bold around the id makes the line unkeyed, so that case has no answer (malformed, against the correction under D6)",
-    marked: "as strict, but one leading list marker (-, *, +, •, 1. or 1)) and one pair of ** or __ or backticks around the id (or after the colon) are allowed",
+    marked: "as strict, but one leading list marker (-, *, +, •, 1. or 1)) is allowed, and so is one MATCHING pair of ** or __ or backticks that opens before the id and closes either after the id or right after the colon (**C01**: or **C01:**); a mismatched pair, or bold around the whole line, makes the line unkeyed",
   },
   split_dup: {
     missing: "a case answered on two or more lines has no answer (malformed, against the correction under D6)",
@@ -246,14 +259,14 @@ export function checkReleased({ hashesText, casesBytes, keyBytes, seedText }) {
   for (const f of ["heldout-cases.json", "heldout-key.json"]) if (!want[f]) fail(`HASHES file has no line for ${f}`);
   if (sha(casesBytes) !== want["heldout-cases.json"]) fail(`heldout-cases.json has sha256 ${sha(casesBytes)}, HASHES says ${want["heldout-cases.json"]}`);
   if (sha(keyBytes) !== want["heldout-key.json"]) fail(`heldout-key.json has sha256 ${sha(keyBytes)}, HASHES says ${want["heldout-key.json"]}`);
-  const sealed = parseStrictJSON(casesBytes.toString("utf8"), "heldout-cases.json");
+  const sealed = parseStrictJSON(utf8(casesBytes, "heldout-cases.json"), "heldout-cases.json");
   if (sealed.task_version !== T.TASK_VERSION) fail(`heldout-cases.json task_version ${sealed.task_version}, expected ${T.TASK_VERSION}`);
   if (!Number.isInteger(sealed.per_side) || !Array.isArray(sealed.cases) || sealed.cases.length !== 2 * sealed.per_side) fail("heldout-cases.json: per_side and cases do not agree");
   const seed = String(seedText).trim();
   if (!seed) fail("heldout-SEED.txt is empty");
   const again = T.canonical({ task_version: T.TASK_VERSION, per_side: sealed.per_side, cases: T.generateCases({ seed, perSide: sealed.per_side, exclude: new Set(practiceSet().map(T.caseKey)) }) });
-  if (again !== casesBytes.toString("utf8")) fail("the seed does not regenerate heldout-cases.json");
-  if (T.canonical({ task_version: T.TASK_VERSION, key: T.answerKey(sealed.cases) }) !== keyBytes.toString("utf8")) fail("heldout-key.json is not the key the cases give (task.mjs answerKey)");
+  if (again !== utf8(casesBytes, "heldout-cases.json")) fail("the seed does not regenerate heldout-cases.json");
+  if (T.canonical({ task_version: T.TASK_VERSION, key: T.answerKey(sealed.cases) }) !== utf8(keyBytes, "heldout-key.json")) fail("heldout-key.json is not the key the cases give (task.mjs answerKey)");
   const app = sealed.cases.filter(T.applies).length;
   if (app !== sealed.per_side) fail(`the cases have ${app} applicable, per_side is ${sealed.per_side}`);
   return { cases: sealed.cases, perSide: sealed.per_side };
@@ -307,7 +320,7 @@ export const renderFirst = (template, arm, src) => renderOnce(template, { RECORD
 
 // ── the registered reply splitter (Gemini's G3) ────────────────────────────────────────────────────────────────────
 /**
- * correction-relay-split/1.0. The final successor answers every case in one response, one line per case (F1, p1).
+ * correction-relay-split/1.1 (1.0 until round 15; changed for Manus's MSPL-01..03). The final successor answers every case in one response, one line per case (F1, p1).
  * Lines are split on \r\n, \n or \r. For each case id, every line keyed to it under SPLIT_KEY is a hit; the case's reply
  * is the text after the colon, with surrounding spaces and tabs removed. No hit: null. Two or more hits: SPLIT_DUP.
  * Lines keyed to no case are ignored. Case ids match exactly (C01 never matches C010 or c01). task.mjs classify() then
@@ -322,9 +335,12 @@ export function splitReplies(raw, cases, key, dup) {
     const id = c.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const re = key === "strict"
       ? new RegExp(`^[ \\t]*${id}[ \\t]*:[ \\t]*(.*?)[ \\t]*$`)
-      : new RegExp(`^[ \\t]*(?:(?:[-*+\\u2022]|[0-9]{1,3}[.)])[ \\t]+)?(?:\\*\\*|__|\`)?${id}(?:\\*\\*|__|\`)?[ \\t]*:(?:\\*\\*|__)?[ \\t]*(.*?)[ \\t]*$`);
+      // 1.1 (Manus MSPL-01..03): the wrapper is ONE MATCHING pair, either around the id (**C01**: …) or closing
+      // right after the colon (**C01:** …). With no opening wrapper nothing after the colon is consumed, so an answer
+      // that itself starts with ** or __ is kept whole. A mismatched pair (**C01__:) keys no line.
+      : new RegExp(`^[ \\t]*(?:(?:[-*+\\u2022]|[0-9]{1,3}[.)])[ \\t]+)?(?:${id}[ \\t]*:|(\\*\\*|__|\`)${id}(?:\\1[ \\t]*:|[ \\t]*:\\1))[ \\t]*(.*?)[ \\t]*$`);
     const hits = [];
-    for (const l of lines) { const m = re.exec(l); if (m) hits.push(m[1]); }
+    for (const l of lines) { const m = re.exec(l); if (m) hits.push(m[m.length - 1]); }
     if (hits.length === 0) { replies[c.id] = null; without.push(c.id); continue; }
     if (hits.length > 1) duplicated.push(c.id);
     replies[c.id] = hits.length === 1 ? hits[0] : dup === "first" ? hits[0] : dup === "last" ? hits[hits.length - 1] : null;
@@ -525,11 +541,15 @@ export function score({ inputsBytes, hashesBytes, casesBytes, keyBytes, seedByte
   if (!dryRun) {
     const named = { curator_inputs: inputsBytes, assignment: assignmentBytes, first_template: firstTemplateBytes, final_template: templateBytes, heldout_seed: seedBytes, relay_records: recordsBytes };
     for (const [k, b] of Object.entries(named)) {
-      const s = b.toString("utf8");
-      if (MARKER.test(s) || (k !== "relay_records" && FIXTURE.test(s))) fail(`${k} is marked TEST-ONLY or fixture; such inputs are for dry-run only (V4)`);
+      const s = utf8(b, k);
+      // 0.4 (Manus M3A-F1): the marker is looked for in the DECODED strings too, so "TEST\u002dONLY" in a JSON file
+      // is caught like the literal spelling. The three JSON inputs are parsed here for that; the two templates and
+      // the seed are plain text.
+      const decoded = ["curator_inputs", "assignment", "relay_records"].includes(k) ? allStrings(parseStrictJSON(s, k)) : [];
+      if (MARKER.test(s) || decoded.some((x) => MARKER.test(x)) || (k !== "relay_records" && (FIXTURE.test(s) || decoded.some((x) => FIXTURE.test(x))))) fail(`${k} is marked TEST-ONLY or fixture; such inputs are for dry-run only (V4)`);
     }
   }
-  const inputs = checkInputs(parseStrictJSON(inputsBytes.toString("utf8"), "curator inputs"));
+  const inputs = checkInputs(parseStrictJSON(utf8(inputsBytes, "curator inputs"), "curator inputs"));
   // V1: the inputs pin this script.
   const selfSha = sha(fs.readFileSync(SELF));
   if (inputs.raw.score_mjs_sha256 !== selfSha) fail(`the inputs pin score_mjs_sha256 ${inputs.raw.score_mjs_sha256}, but this script is ${selfSha}`);
@@ -537,17 +557,17 @@ export function score({ inputsBytes, hashesBytes, casesBytes, keyBytes, seedByte
   if (sha(assignmentBytes) !== inputs.raw.assignment_sha256) fail(`assignment list has sha256 ${sha(assignmentBytes)}, the inputs register ${inputs.raw.assignment_sha256}`);
   if (sha(firstTemplateBytes) !== inputs.raw.first_template_sha256) fail(`first template has sha256 ${sha(firstTemplateBytes)}, the inputs register ${inputs.raw.first_template_sha256}`);
   if (sha(templateBytes) !== inputs.raw.final_template_sha256) fail(`final template has sha256 ${sha(templateBytes)}, the inputs register ${inputs.raw.final_template_sha256}`);
-  const { cases, perSide } = checkReleased({ hashesText: hashesBytes.toString("utf8"), casesBytes, keyBytes, seedText: seedBytes.toString("utf8") });
+  const { cases, perSide } = checkReleased({ hashesText: utf8(hashesBytes, "HASHES file"), casesBytes, keyBytes, seedText: utf8(seedBytes, "heldout-SEED.txt") });
   for (const [name, rule] of [["rel1", inputs.rel1], ["rel2", inputs.rel2]]) if (rule.kind === "at_least" && rule.k > perSide) fail(`curator input ${name} = at_least:${rule.k} is more than the ${perSide} cases per side`);
   // L_tol: |neutral - correction| <= L_tol% of the correction, in code points (both texts are ASCII, so equal to .length).
   const cLen = codePoints(T.CORRECTION), nLen = codePoints(T.NEUTRAL_NOTE);
   const lenOk = cmp(ratio(100 * Math.abs(cLen - nLen), cLen), inputs.ltol) <= 0;
   if (!lenOk) fail(`the neutral note (${nLen}) is not within L_tol ${inputs.ltol.s}% of the correction (${cLen})`);
-  const assignment = checkAssignment(parseStrictJSON(assignmentBytes.toString("utf8"), "assignment list"), inputs);
-  const firstTemplate = checkTemplate(firstTemplateBytes.toString("utf8"), ["RECORD", "NOTE", "SOURCE"], "first template");
+  const assignment = checkAssignment(parseStrictJSON(utf8(assignmentBytes, "assignment list"), "assignment list"), inputs);
+  const firstTemplate = checkTemplate(utf8(firstTemplateBytes, "first template"), ["RECORD", "NOTE", "SOURCE"], "first template");
   for (const c of cases) if (firstTemplate.includes(T.caseText(c))) fail(`first template holds held-out case ${c.id}`);
-  const template = checkTemplate(templateBytes.toString("utf8"), ["HANDOFF", "CASES"], "final template");
-  const recs = parseStrictJSON(recordsBytes.toString("utf8"), "relay records");
+  const template = checkTemplate(utf8(templateBytes, "final template"), ["HANDOFF", "CASES"], "final template");
+  const recs = parseStrictJSON(utf8(recordsBytes, "relay records"), "relay records");
   if (!isObj(recs) || recs.schema !== RECORDS_SCHEMA || !Array.isArray(recs.relays)) fail(`relay records: schema must be ${RECORDS_SCHEMA} with a relays list`);
   onlyKeys("relay records", recs, ["schema", "run_id", "relays"]);
   if (recs.run_id !== inputs.raw.run_id) fail(`relay records: run_id ${JSON.stringify(recs.run_id)} is not the registered run ${inputs.raw.run_id}`);
