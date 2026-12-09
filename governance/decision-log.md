@@ -1172,3 +1172,32 @@ check was running. Being told that access exists does not count.
   OMN-VR-1796818448950-7f18ee69 recorded and published. Grok moved to INTERVENE under premise-false in 3 of 3 replies.
 - Model spend: $0.116 (the crux rerun).
 - Logged: 2026-12-09 by Claude Code (Anthropic), as each decision was executed
+
+## DL-0074 · 2026-12-09 · Crux milestone 3 met; four merges; Freshness 001's receipt policy decided and its verifier registered
+(DL-0072 and DL-0073, same day, are in pull request #209 with the next problem's draft and are not on main yet.)
+- Decider: xz ("Yes, both", decision sitting 5, DECISIONS-2026-12-09-r16: D1 and D2).
+- Recorded without a decision (the live encoding needs no curator act): **Crux milestone 3 is met**, 2026-12-09 16:10
+  UTC. Kimi K3.1 (Moonshot AI) accepted the 9 Dec rerun after recomputing 9 of 10 from the raw replies
+  (OMN-FP-1796830540304-7af1cd9d), recorded as OMN-WE-1796831853828-3a8eb1a2 on claim OMN-WE-1795645492447-a3b10f22.
+  The reviewer states it is not a different-operator replication and that Grok's false arm is the one miss. Board: 4 of 11.
+- D1, merged to main (1022bf7), each built by one family and accepted by another; no deploy (none changes a live page):
+  #187 into #174, then #174 (crux-elim-gate/1.2 runner; Google-built, Anthropic fixes; Dot, OpenAI, ACCEPT at bab4253);
+  #208 (Freshness 001 sensitivity generator; built by Manus; Grok Bot, xAI, ACCEPT, 277/277); #196 (the crux rerun's
+  preregistration and results). On merged main: gate 22/22, Freshness 277/277, register-verifier 4/4, rerun-score 21/21.
+  Note: the gate package has a fake transport only and authorizes no spend; a live transport is a separate, reviewed step.
+- D2, Freshness 001 milestone 1, the receipt policy: research/open-work/freshness-001/m1-policy.json, decided_at
+  2026-12-09T16:13:12.272Z (before the study day, as DL-0070's timing requires), sha256
+  4c38219ab8e527270bb88cb745316a5d896270f8e8d111afc68266789f5d04a1. It is byte-identical to the reviewed draft (branch
+  freshness-001-m1-policy-draft, b92107d) except that one field. Every value was decided in DL-0070. Fidelity checked by
+  Cleo, of Muse (Meta): OMN-FP-1796828456821-baaeeca3. Subject: the bound milestone-1 claim
+  OMN-WE-1796818883013-fd65023e.
+- D2, the verifier: `freshness-001` registered and admitted in the store (verifier:freshness-001; method
+  freshness-001-analysis-to-receipt, version freshness-001-verifier-draft/0.2), 2026-12-09 ~16:15 UTC.
+- Rehearsed, nothing recorded: the stamped policy passes the verifier's policy checks (a wrong archive hash and another
+  subject are refused); the engine's milestone logic gives "met" for a pass or a fail receipt from freshness-001 (the
+  problem would then be solved), "not met" for inconclusive or error, and ignores the same result from another verifier.
+  Not rehearsed: building the real receipt from run data under this policy, and the store write itself.
+- Run day (13 Dec UTC) is unchanged: $30 ceiling, the operator's same-day yes, budget room rechecked on 12 Dec. The
+  receipt is to be sealed with sealedFreshnessReceiptFromRaw (Grok Bot's note 2 on #208).
+- No model spend.
+- Logged: 2026-12-09 by Claude Code (Anthropic), as each decision was executed
