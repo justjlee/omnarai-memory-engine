@@ -143,6 +143,11 @@ export default function OmnaraiMemoryEngine() {
   const goToTab = useCallback((id) => {
     if (id === "divergences") { browseDivergences(); return; }
     setActiveTab(id);
+    // A manual tab switch ends the deep link: drop the #fragment, so a reload
+    // opens the tab the visitor is looking at, not the one they arrived on.
+    if (window.location.hash) {
+      window.history.replaceState({}, "", window.location.pathname + window.location.search);
+    }
     if (id === "participation") { setQuestionId(null); window.history.pushState({}, "", "/questions"); return; }
     if (isRoutedPath(window.location.pathname)) {
       window.history.pushState({}, "", "/");
