@@ -17,11 +17,11 @@ const firstDraft = read("FIRST_TEMPLATE.draft.txt"), final = read("FINAL_TEMPLAT
 const fill = (d, h) => d.split(BLANK).join(h);
 const good = (h = "400") => ({ firstDraft, first: fill(firstDraft, h), reaskDraft, reask: fill(reaskDraft, h), final });
 
-test("P1 the drafted texts in prompts/ are Claude chat's round 17 9A texts byte for byte (sha256 as filed)", () => {
-  assert.equal(sha(firstDraft), "29f6129fe8f2399cf4c85746ae7ebfeaf2ae7c4e9a5e8cfa7230ab3e0516bf68");
+test("P1 the drafted texts in prompts/: FINAL and REASK are Claude chat's round 17 9A texts byte for byte; FIRST carries Kimi's K-A R1+R2 (round 19)", () => {
+  assert.equal(sha(firstDraft), "5dfcbccc4d08058f7ad6449fd3fba4d209671122a83f444111ecd0cec72d380f", "was 29f6129f before Kimi K-A R1+R2");
   assert.equal(sha(final), "4df65512d1c818a6b652d113b1dd6e6acd0ecc614ed917d919954afe3090f7bc");
   assert.equal(sha(reaskDraft), "59efb72e8440ca41eca9bfa06edce82599f1034de1cbaac110f65ecc2f482644");
-  assert.equal(sha(fill(firstDraft, "400")), "6667dc8af82a00662200e10a54eface30fd11caa5d69f51971be585f88a9612d", "FIRST filled with 400, as 9A part 3 reports");
+  assert.equal(sha(fill(firstDraft, "400")), "add60a69c90525cbc12451ae1aa4846b22dd403bc50de227848c364c7c7fdda2", "FIRST filled with 400 (was 6667dc8a before R1+R2)");
   assert.equal(sha(fill(reaskDraft, "400")), "b0c60d48885e08687c7a58e892d4103f5a951699f3747ba1318c355529e04458", "REASK filled with 400, as 9A part 2 reports");
 });
 
