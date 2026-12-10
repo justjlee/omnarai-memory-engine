@@ -1304,3 +1304,16 @@ check was running. Being told that access exists does not count.
 - Path: Freshness 001 is now PATH OK (every ending reaches a pass, a fail or a closure by a stated date).
 - No model spend.
 - Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0079 · 2026-12-10 · The 30-day spending ceiling is raised $20 so milestone runs go on their ready dates
+- Decider: xz, in chat (~20:10 UTC): "Add $20 to the ceiling", after the money plan (MONEY-PLAN-2026-12-10, option C).
+- What the plan showed, from the private spend ledger (30-day total matched the live view, $157.63): background spend
+  ~$0.85 a day; room returns on 13 Dec (~$34.60), 20 Dec (~$51), 24 Dec (~$69), early January (~$135). At the old
+  ceiling ($161) the hand-over pilot ($5), the Problem 6 run (up to $15) and the next problem's audit (~$25) would
+  wait 5, 8 and 12 days for money after their work is ready. With +$20 each runs on its ready date (the audit 2 days
+  late). The optional search-displacement run ($10, no milestone) is held to January.
+- Act: cap override $166 → $186 (ceiling $181, margin $5) at 20:11:16 UTC; room $3.33 → $23.33. It adds no spending of
+  its own: the same runs spend the same money, earlier. Every paid run still needs its own registration, review and
+  run-day yes; the fail-closed reservation is unchanged.
+- No model spend.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
