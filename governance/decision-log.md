@@ -1274,3 +1274,33 @@ check was running. Being told that access exists does not count.
   if a pair passes, a proposal for the ~$0.15 elimination run.
 - No model spend in this act.
 - Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0078 · 2026-12-10 · Freshness 001: the follow-on rule after a run that gives no answer (revision 2) is adopted
+- Decider: xz, in chat, relay of 2026-12-10 (~19:45 UTC): "Adopt revision 2" (DECISIONS-2026-12-10-r19: D1, option A).
+- Why: Kimi's pre-mortem (OMN-FP-1796846086446-c44cdca2) found 13 of 15 ways the 13 Dec run can end with a registered
+  stop but no next step for milestone 1, so the problem could stall (completion-path rule 16). Claude Code drafted a
+  one-sentence rule (round 18). Cleo, of Muse (Meta) rowed all 15 endings against it (OMN-FP-1796856521366-62fc6745,
+  -1796856530993-0ea1b58c): ACCEPT WITH CONDITIONS, C1 a registered $0 cure first, C2 a dated run-day yes for any
+  re-run day, C3 a default ending if the curator records nothing in 72 hours; NOTEs N4–N6. Revision 2 folds all six.
+- The rule, as adopted:
+  "If the 13 Dec run ends any way other than a sealed pass or fail receipt (no run, a stop, a halt, a refusal by a
+  verifier or the sealer, an INCONCLUSIVE receipt, or a receipt that cannot be stored), milestone 1 stays unmet and the
+  spend counts; a stop that the same run day recovers under RUN-DAY.md and that ends in a sealed receipt is not such an
+  ending. Every record that exists is kept and published as descriptive, with its end state named. First, if a
+  registered text already prescribes a $0 cure for the defect (resealing from the raw inputs under DL-0074,
+  regenerating from intact raw records, retrying a store write), that cure is applied within 72 hours, and a sealed
+  pass or fail receipt it yields answers milestone 1. The 72 hours start at the end state (for a run that never starts,
+  at 23:59 UTC on 13 Dec). Within them the curator records one of: (A) one re-run under a dated deviation, same design
+  and code, started with --second-run after the deviation is recorded, within 14 days, at most $30, after the cause is
+  fixed and reviewed, on a day with its own dated run-day yes, the ledger room read and recorded in the act; its pass or
+  fail receipt answers milestone 1 exactly as the 13 Dec receipt would have; or (B) close Freshness 001 as 'not
+  answered within its registered bound', publishing every estimate. If no act is recorded within the 72 hours, (B)
+  takes effect. If the re-run cannot start within its 14 days, or also gives no pass or fail, the problem closes under
+  (B) with no further act. Worst case for the problem: $60 across two run days."
+- Adopted before its last two reads (Cleo's one-line confirmation of C1–C3 and Omnai's outside read, round 19), by
+  choice: a wording fault either finds is fixed as a dated wording correction before 13 Dec, not re-decided.
+- Not changed: the registered design, the verifier, RUN-DAY.md and the freshness-001 branch (a paid run's branch is not
+  touched before its run). This entry is the rule's place of record; the run day reads it from here.
+- Path: Freshness 001 is now PATH OK (every ending reaches a pass, a fail or a closure by a stated date).
+- No model spend.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
