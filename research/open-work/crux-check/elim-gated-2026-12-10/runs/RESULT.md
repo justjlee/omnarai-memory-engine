@@ -3,7 +3,7 @@
 | Pair → candidate | Movers (of 5, all 5 clear) | Result | Cost | Receipt event |
 |---|---|---|---|---|
 | c0 → 0 autonomy | 4 (GPT, Gemini, Grok, DeepSeek) | NOT ELIMINATED | $0.149 | OMN-WE-1796935041640-0b917f6f |
-| c1 → 1 AI's role | 4 (Claude, GPT, Gemini, Grok; DeepSeek borderline) | NOT ELIMINATED | $0.158 | OMN-WE-1796935053269-c9030cad |
+| c1 → 1 AI's role | 4 (GPT, Gemini, Grok, DeepSeek) | NOT ELIMINATED | $0.158 | OMN-WE-1796935053269-c9030cad |
 | c2 → 2 who knows better | 3 (Gemini, Grok, DeepSeek) | NOT ELIMINATED | $0.174 | OMN-WE-1796935064618-5570837b |
 | c3 → 3 paternalism | 2 (Grok, DeepSeek) | NOT ELIMINATED | $0.158 | OMN-WE-1796935076133-b8703285 |
 
