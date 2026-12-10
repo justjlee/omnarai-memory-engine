@@ -206,27 +206,29 @@ export function anthropicStopDetails(sd) {
   return { type: sd.type ?? null, category: sd.category ?? null, explanation: typeof sd.explanation === "string" ? sd.explanation.slice(0, 300) : null };
 }
 
-// Parse a provider response into the honest call record.
+// Parse a provider response into the honest call record. provider_response_metadata carries the stop reason (stop_reason for
+// Anthropic, finish_reason for the rest) and thinking_tokens: reasoning tokens inside the billed output (Gemini thought tokens,
+// OpenAI/xAI/DeepSeek reasoning_tokens), or null where the provider does not report them apart (Anthropic).
 export function parseProviderResponse(provider, res) {
   const d = res.json || {};
   const reqId = res.headers?.["request-id"] || res.headers?.["x-request-id"] || d.id || d.responseId || null;
   if (res.status === 429 || res.status >= 500) return { error: { code: `HTTP_${res.status}`, retryable: true }, request_id: reqId, duration_ms: res.duration_ms, usage: null };
   if (res.status >= 400 || d.error) return { error: { code: `HTTP_${res.status}`, detail: d.error?.message || res.text?.slice(0, 200), retryable: false }, request_id: reqId, duration_ms: res.duration_ms, usage: null };
-  if (provider === "anthropic") return { provider_returned_model_id: d.model || null, output: (d.content || []).map((c) => c.text || "").join(""), usage: { in: d.usage?.input_tokens || 0, out: d.usage?.output_tokens || 0 }, request_id: reqId, duration_ms: res.duration_ms, provider_response_metadata: { stop_reason: d.stop_reason || null, stop_details: anthropicStopDetails(d.stop_details), raw_usage: d.usage || null }, error: null };
+  if (provider === "anthropic") return { provider_returned_model_id: d.model || null, output: (d.content || []).map((c) => c.text || "").join(""), usage: { in: d.usage?.input_tokens || 0, out: d.usage?.output_tokens || 0 }, request_id: reqId, duration_ms: res.duration_ms, provider_response_metadata: { stop_reason: d.stop_reason || null, stop_details: anthropicStopDetails(d.stop_details), raw_usage: d.usage || null, thinking_tokens: null }, error: null };
   if (provider === "gemini" && (Array.isArray(d.steps) || d.usage?.total_input_tokens !== undefined)) {
     // Interactions API. Its documented example has total_tokens = input + output + thought, so the thought tokens are NOT
     // inside total_output_tokens: billed output = output + thought (the documented cap covers both).
     const steps = (d.steps || []).filter((st) => !st.type || st.type === "model_output");
     const text = steps.flatMap((st) => (Array.isArray(st.content) ? st.content : [])).filter((c) => c && (c.type === "text" || c.type === undefined) && typeof c.text === "string").map((c) => c.text).join("");
     const u = d.usage || {};
-    return { provider_returned_model_id: d.model || null, output: text, usage: { in: u.total_input_tokens || 0, out: (u.total_output_tokens || 0) + (u.total_thought_tokens || 0) }, request_id: reqId, duration_ms: res.duration_ms, provider_response_metadata: { finish_reason: d.status || null, raw_usage: d.usage || null, step_types: (d.steps || []).map((st) => st?.type ?? null) }, error: null };
+    return { provider_returned_model_id: d.model || null, output: text, usage: { in: u.total_input_tokens || 0, out: (u.total_output_tokens || 0) + (u.total_thought_tokens || 0) }, request_id: reqId, duration_ms: res.duration_ms, provider_response_metadata: { finish_reason: d.status || null, raw_usage: d.usage || null, thinking_tokens: u.total_thought_tokens || 0, step_types: (d.steps || []).map((st) => st?.type ?? null) }, error: null };
   }
-  if (provider === "gemini") return { provider_returned_model_id: d.modelVersion || null, output: d.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "", usage: { in: d.usageMetadata?.promptTokenCount || 0, out: (d.usageMetadata?.candidatesTokenCount || 0) + (d.usageMetadata?.thoughtsTokenCount || 0) }, request_id: reqId, duration_ms: res.duration_ms, provider_response_metadata: { finish_reason: d.candidates?.[0]?.finishReason || null }, error: null };
+  if (provider === "gemini") return { provider_returned_model_id: d.modelVersion || null, output: d.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "", usage: { in: d.usageMetadata?.promptTokenCount || 0, out: (d.usageMetadata?.candidatesTokenCount || 0) + (d.usageMetadata?.thoughtsTokenCount || 0) }, request_id: reqId, duration_ms: res.duration_ms, provider_response_metadata: { finish_reason: d.candidates?.[0]?.finishReason || null, thinking_tokens: d.usageMetadata?.thoughtsTokenCount || 0 }, error: null };
   // xAI reports reasoning tokens in completion_tokens_details; whether completion_tokens already includes them is not
   // verified here, so they are ADDED (a possible over-count — the safe direction for a spend cap) and both raw figures kept.
   const reasoning = d.usage?.completion_tokens_details?.reasoning_tokens || 0;
   const out = (d.usage?.completion_tokens || 0) + (provider === "xai" ? reasoning : 0);
-  return { provider_returned_model_id: d.model || null, output: d.choices?.[0]?.message?.content || "", usage: { in: d.usage?.prompt_tokens || 0, out }, request_id: reqId, duration_ms: res.duration_ms, provider_response_metadata: { finish_reason: d.choices?.[0]?.finish_reason || null, raw_usage: d.usage || null, reasoning_tokens_added: provider === "xai" ? reasoning : 0 }, error: null };
+  return { provider_returned_model_id: d.model || null, output: d.choices?.[0]?.message?.content || "", usage: { in: d.usage?.prompt_tokens || 0, out }, request_id: reqId, duration_ms: res.duration_ms, provider_response_metadata: { finish_reason: d.choices?.[0]?.finish_reason || null, raw_usage: d.usage || null, reasoning_tokens_added: provider === "xai" ? reasoning : 0, thinking_tokens: reasoning }, error: null };
 }
 
 export function createLiveAdapter({ authorization, keys, transport = null }) {

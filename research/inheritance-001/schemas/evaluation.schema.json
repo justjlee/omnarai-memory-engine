@@ -91,7 +91,8 @@
         "passed",
         "failed",
         "error",
-        "inconclusive"
+        "inconclusive",
+        "truncated"
       ]
     },
     "detail": {
