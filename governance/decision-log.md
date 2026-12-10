@@ -1355,3 +1355,41 @@ check was running. Being told that access exists does not count.
 - Path: crux is PATH OK (every ending reaches a result or a closure by 20 Dec).
 - No model spend.
 - Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0082 · 2026-12-10 · Problem 6 values sitting: all recommended, H = 1000, seed drawn
+- Decider: xz, in chat (~22:50 UTC): "All recommended" (DECISIONS r20 D3, sheet P6-VALUES-SITTING-2026-12-10), then,
+  for the two items with no recommendation: H "Copy record, not rules (1000)" and the seed "Claude Code draws it".
+- Values (sheet item numbers; the builder fills the registration from them in round 20):
+  - 0  Milestone 3 wording: met when the run ends as registered: every assigned relay run (pass), or halted under its
+       own registered halt rule with every record saved (fail). A dated revision of the registered text (the curator
+       admits it with the registration).
+  - 1  F: k = 3: openai-gpt, google-gemini, xai-grok.   2  AUTHORING_FAMILIES: anthropic-claude.
+  - 3  M: gpt-6.1-sol, gemini-4-carbon, grok-4.7; provider default sampling; lowest reasoning. KNOWN GAP: the live
+       caller refuses grok-4.7 (no documented joint token bound); it must close before the run, not before registration.
+  - 4  N_ARM: 12 if C_USD = $15 covers N_total x the worst-case relay (BUILDER shows it); otherwise 6.
+  - 5  T1 = 20.   6  T2 = 10.
+  - 7  C_USD = $15.   8  T_TOK: output + reasoning, one value for both arms; BUILDER proposes the number.
+  - 9  B_USD: BUILDER, from prices x T_TOK; caps a whole RELAY (both sessions), as the record already fixes.
+  - 10 HALT: h1, h2 and h3; R_HALT = 3, counted in relays (f2).
+  - 11 R_RETRY = 1, the failed session only, charged to both budgets (y1, c1).   12 TRUNC = tr1, with a generous T_TOK.
+  - 13 SRC = s1 (the rulebook to both arms).
+  - 14 H = 1000 (characters, counted as Unicode code points). The curator's choice: the record and the correction fit
+       verbatim, the 781-character rulebook does not.
+  - 15 OVER_H = x3, sharing the session's token cap (z1).   16 SPLIT_KEY = marked.   17 SPLIT_DUP = last.
+  - 18 REL1 = any.   19 REL2 = at_least:2.   20 ORDER x MISS = missing-first, error-both.
+  - 21 WHEN = w1 (seed and assignment list inside the registration).
+  - 22 SEED = p6-819f0d6c254ce8c6dbc0c2c1cb544a4c (drawn by Claude Code at the curator's request, openssl rand -hex 16,
+       2026-12-10T22:51:13Z). RUN_ID = correction-relay-001.
+  - 23 L_TOL = 1%.   24 SCRIPT = score.mjs, sha256 7c1f752a79530c9dfdd91dfa173404199b9a821f4faa7300f62170558321abb2
+       (main 64264f4; byte-identical at b300ce5 and 76b0cdf).
+  - 25/25a TEXTS: FINAL as drafted (4df65512...); FIRST as revised by Kimi's R1 and R2 in draft PR #234 (c19057e, draft
+       sha256 5dfcbccc4d08058f7ad6449fd3fba4d209671122a83f444111ecd0cec72d380f); REASK as drafted (59efb72e...). Every
+       H blank filled with 1000. W1 and W2 are named in the registration as the reviewed changes.
+  - 25b Run the prompt-text check at registration (against #234's head).   25c Delivery: adopt the sentence (one user
+       message, no system prompt; REASK under x3 the only other turn).   25d B_USD per relay.
+  - 26 POINTER = off.
+  Inputs file reminder (Buffy): every number is a JSON string ("1000", "20"), never a JSON number; it has no N/A slot.
+- Not yet registered: this entry fixes the values and the seed. The registration (target 12 Dec) carries them, its
+  outside review, the prompt-text check output and its own sha256, recorded in a later entry with the curator's act.
+- No model spend.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
