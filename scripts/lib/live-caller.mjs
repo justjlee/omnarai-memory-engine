@@ -165,18 +165,24 @@ export function thinkingTokensOf(provider, json) {
  *  parseProviderResponse turns a missing usage into 0/0; this reads the raw reply so the two can be told apart.
  *  Both the input and the billed-output figure must be numbers. */
 const num = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0;
+// Round 18 (Manus 3A, M18-3): a reply's own total above its input plus billed output means output the parts do not show
+// (reasoning reported only inside the total, for example). The output is then taken as total minus input, the
+// conservative reading, and the reply is marked inconsistent (an error, never a vote). Round 18 (Grok Bot, N-N1): a real
+// prompt is never 0 input tokens, so an input of 0 is treated as no usage at all (worst case).
+const reconcile = (inTok, outTok, total) => (num(total) && total - inTok > outTok ? { in: inTok, out: total - inTok, inconsistent: true, reported_out: outTok, total } : { in: inTok, out: outTok, inconsistent: false });
 export function usageReported(provider, json) {
   const d = json && typeof json === "object" ? json : null;
   if (!d) return null;
-  if (provider === "anthropic") return num(d.usage?.input_tokens) && num(d.usage?.output_tokens) ? { in: d.usage.input_tokens, out: d.usage.output_tokens } : null;
+  const pos = (x) => num(x) && x > 0;
+  if (provider === "anthropic") return pos(d.usage?.input_tokens) && num(d.usage?.output_tokens) ? reconcile(d.usage.input_tokens, d.usage.output_tokens, null) : null;
   if (provider === "gemini") {
-    if (d.usage && num(d.usage.total_input_tokens) && num(d.usage.total_output_tokens)) return { in: d.usage.total_input_tokens, out: d.usage.total_output_tokens + (num(d.usage.total_thought_tokens) ? d.usage.total_thought_tokens : 0) };
+    if (d.usage && pos(d.usage.total_input_tokens) && num(d.usage.total_output_tokens)) return reconcile(d.usage.total_input_tokens, d.usage.total_output_tokens + (num(d.usage.total_thought_tokens) ? d.usage.total_thought_tokens : 0), d.usage.total_tokens);
     const u = d.usageMetadata;
-    return u && num(u.promptTokenCount) ? { in: u.promptTokenCount, out: (num(u.candidatesTokenCount) ? u.candidatesTokenCount : 0) + (num(u.thoughtsTokenCount) ? u.thoughtsTokenCount : 0) } : null;
+    return u && pos(u.promptTokenCount) ? reconcile(u.promptTokenCount, (num(u.candidatesTokenCount) ? u.candidatesTokenCount : 0) + (num(u.thoughtsTokenCount) ? u.thoughtsTokenCount : 0), u.totalTokenCount) : null;
   }
-  if (!(num(d.usage?.prompt_tokens) && num(d.usage?.completion_tokens))) return null;
+  if (!(pos(d.usage?.prompt_tokens) && num(d.usage?.completion_tokens))) return null;
   const reasoning = num(d.usage.completion_tokens_details?.reasoning_tokens) ? d.usage.completion_tokens_details.reasoning_tokens : 0;
-  return { in: d.usage.prompt_tokens, out: d.usage.completion_tokens + (provider === "xai" ? reasoning : 0) };
+  return reconcile(d.usage.prompt_tokens, d.usage.completion_tokens + (provider === "xai" ? reasoning : 0), d.usage.total_tokens);
 }
 /** OpenRouter's own charge for a call, when it reports one. */
 const reportedCost = (provider, json) => (isOpenRouter(provider) && num(json?.usage?.cost) ? json.usage.cost : null);
@@ -304,13 +310,20 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
       // (at the requested model's list price, or the provider's own charge when higher), never $0. An error answer with
       // no usage is priced at 0, as adapters.mjs createSpendGuard().record prices it, except a 2xx one: a 200 that carries
       // an error object may still have been billed, so it is charged its worst case.
+      // Round 18 (Grok Bot, N-B1 / GB-R18-V2): an overrun reported on an error reply stops the model too.
+      // Round 18 (Manus 3A, M18-1b): a provider's own charge with no token counts is never discarded.
       const u = usageReported(m.provider, res?.json);
+      const reported = reportedCost(m.provider, res?.json);
       if (u) {
         const c = costOfAny(model_id, u.in, u.out, priceDate);
-        rec.cost_usd = c.usd === null ? rec.worst_case_usd : Math.max(c.usd, reportedCost(m.provider, res?.json) ?? 0);
+        rec.input_tokens = u.in; rec.billed_output_tokens = u.out;
+        rec.cost_usd = Math.max(c.usd === null ? rec.worst_case_usd : c.usd, reported ?? 0);
         rec.cost_status = c.usd === null ? "unpriced-charged-worst-case" : "error-usage-charged";
-      } else if (okStatus) { rec.cost_usd = rec.worst_case_usd; rec.cost_status = "assumed-worst-case"; }
+        if (u.out > max_tokens) stopModel(model_id, "BOUND_BROKEN_EARLIER", `billed ${u.out} > cap ${max_tokens} on an error reply at ${started_at}`);
+      } else if (reported !== null && reported > (okStatus ? rec.worst_case_usd : 0)) { rec.cost_usd = reported; rec.cost_status = "provider-reported-charged"; }
+      else if (okStatus) { rec.cost_usd = rec.worst_case_usd; rec.cost_status = "assumed-worst-case"; }
       else rec.cost_status = "error-no-usage";
+      if (reported !== null) rec.provider_reported_cost_usd = reported;
       return done();
     }
     // Round 17 2A (Grok Bot, GB-R17-F1, both reviewers' B1): a 2xx reply with no usage block, or a body that is not JSON,
@@ -323,26 +336,29 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
       rec.error_detail = "a 2xx reply with no usage: charged at its pre-call worst case";
       rec.cost_usd = rec.worst_case_usd;
       rec.cost_status = "assumed-worst-case";
+      const reported = reportedCost(m.provider, res?.json);
+      if (reported !== null) { rec.provider_reported_cost_usd = reported; if (reported > rec.cost_usd) { rec.cost_usd = reported; rec.cost_status = "provider-reported-charged"; } }
       return done();
     }
+    const ur = usageReported(m.provider, res.json);
     rec.returned_model_id = r.provider_returned_model_id;
     rec.text = typeof r.output === "string" ? r.output : "";
     const meta2 = r.provider_response_metadata || {};
     rec.provider_stop = meta2.stop_reason ?? meta2.finish_reason ?? null;
     rec.stop = stopClass(m.provider, rec.provider_stop, res.json);
-    rec.input_tokens = r.usage.in;
-    rec.billed_output_tokens = r.usage.out;
+    rec.input_tokens = Math.max(r.usage.in, ur.in);
+    rec.billed_output_tokens = Math.max(r.usage.out, ur.out);
     const th = thinkingTokensOf(m.provider, res.json);
     rec.thinking_reported = th !== null;
     rec.thinking_tokens = th === null ? 0 : Math.min(th, r.usage.out);
     rec.output_tokens = r.usage.out - rec.thinking_tokens;
     // Round 17 2A (Grok Bot, NOTE N3): thinking reported above the billed output means the provider's usage does not
     // add up the way the bound assumes; the larger figure is billed and checked against the cap.
-    const billedOut = Math.max(r.usage.out, th || 0);
+    const billedOut = Math.max(r.usage.out, ur.out, th || 0);
     // Round 17 2A (Grok Bot, GB-R17-F2): the cost is always taken at the REQUESTED model's list price (or the returned
     // model's, when that is higher), so a reply naming a cheaper model can never lower it.
-    const c = costOfAny(model_id, r.usage.in, billedOut, priceDate);
-    const cReturned = r.provider_returned_model_id && priceOf(r.provider_returned_model_id, priceDate) ? costOfAny(r.provider_returned_model_id, r.usage.in, billedOut, priceDate) : null;
+    const c = costOfAny(model_id, rec.input_tokens, billedOut, priceDate);
+    const cReturned = r.provider_returned_model_id && priceOf(r.provider_returned_model_id, priceDate) ? costOfAny(r.provider_returned_model_id, rec.input_tokens, billedOut, priceDate) : null;
     rec.cost_usd = c.usd === null ? null : Math.max(c.usd, cReturned?.usd ?? 0);
     rec.cost_status = c.usd === null ? "unpriced" : "priced";
     if (c.usd === null) { rec.cost_usd = rec.worst_case_usd; rec.cost_status = "unpriced-charged-worst-case"; }
@@ -381,6 +397,7 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
     if (tool) { rec.stop = "error"; rec.error_code = "TOOL_USED"; rec.error_detail = tool; }
     // Checked even when a tool was also used: an overrun is always an error (the stop was set above).
     if (overrun && !tool) { rec.stop = "error"; rec.error_code = "OUTPUT_BOUND_EXCEEDED"; rec.error_detail = `billed ${billedOut} > cap ${max_tokens}`; }
+    if (ur.inconsistent && !rec.error_code) { rec.stop = "error"; rec.error_code = "USAGE_INCONSISTENT"; rec.error_detail = `total ${ur.total} > input ${ur.in} + output ${ur.reported_out}: billed as ${ur.out} output`; }
     return done();
   }
   return Object.freeze({ kind: "live", panel: [...byModel.values()], worstCaseUsd, overrunExposureUsd, call });
@@ -437,7 +454,10 @@ export function gateTransport({ caller, coders, reasoningLabels, longestPromptCh
       text: rec.stop === "end" || rec.stop === "truncated" ? rec.text : "" };
     // A priced call reports its cost. A call that returned no usage omits cost_usd, so the gate charges the coder's
     // pinned worst case and counts it in cost_unreported_calls (gate C2).
-    if (rec.cost_status === "priced" || rec.cost_status === "error-no-usage") out.cost_usd = rec.cost_usd;
+    // Round 18 (Grok Bot N-B1 / GB-R18-V1, Manus M18-5): every cost the caller charged from the reply itself reaches the
+    // gate, so a cost above the coder's pinned estimate halts it (COST_ESTIMATE_EXCEEDED). Only "assumed-worst-case"
+    // (no usage and no provider charge) is omitted: the gate then charges the pinned estimate, which is at least that.
+    if (["priced", "error-no-usage", "error-usage-charged", "unpriced-charged-worst-case", "provider-reported-charged"].includes(rec.cost_status)) out.cost_usd = rec.cost_usd;
     if (rec.error_code === "WRONG_HOST" || rec.error_code === "WRONG_HOST_EARLIER") out.cost_usd = null;   // the gate halts (see above)
     if (rec.error_code === "TIMEOUT") { out.error_kind = "timeout"; out.error_code = "ETIMEDOUT"; }
     else if (rec.error_code === "TRANSPORT_ERROR") { out.error_kind = "network"; out.error_code = "ECONNRESET"; }
