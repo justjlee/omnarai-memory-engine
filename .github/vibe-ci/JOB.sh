@@ -1,21 +1,34 @@
 #!/usr/bin/env bash
-# Round 18 item V.B (Vibe, Mistral Large 4): review of PR #219 (team-round-feed) at this TARGET + omnarai-mcp PR #30 at 155ea62. $0.
-set -x
-npm install --no-audit --no-fund
-echo "=== HEAD under test: $(git rev-parse HEAD) ==="
-echo "=== engine: team-rounds suite (PR #219) ==="
-node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-team-rounds.mjs
-echo "=== engine: tool-contract suite ==="
-node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-tool-contract.mjs
-echo "=== omnarai-mcp package at 155ea62 (PR #30) ==="
-git clone --quiet https://github.com/justjlee/omnarai-mcp /tmp/omnarai-mcp
-cd /tmp/omnarai-mcp
-git checkout --quiet 155ea62fdcf10c7c787a1162f4133b7b6ae21647
-git rev-parse HEAD
-node -p "require('./package.json').version"
-npm install --no-audit --no-fund
-npm test
-echo "=== engine parity gate against that mcp checkout ==="
-cd /home/runner/work/omnarai-memory-engine/omnarai-memory-engine
-OMNARAI_MCP_DIR=/tmp/omnarai-mcp node scripts/check-tool-contract.mjs
-echo "ALL DONE"
+set -u
+cd "${GITHUB_WORKSPACE:-.}"
+echo "== vibe-ci round-18 re-check battery =="
+echo "TARGET: $(cat .github/vibe-ci/TARGET)"
+npm install --no-audit --no-fund >/dev/null 2>&1 || { echo "npm install FAILED"; exit 9; }
+echo "npm install ok"
+FAIL=0
+run() {
+  n="$1"; shift
+  out=$("$@" 2>&1); rc=$?
+  echo "=== $n (exit $rc) ==="
+  echo "$out" | grep -E '^# (tests|suites|pass|fail|cancelled|skipped|todo)' || true
+  echo "$out" | tail -n 3
+  [ "$rc" -eq 0 ] || FAIL=1
+}
+run "crux-r18-money" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-crux-r18-money.mjs
+run "live-caller-manus" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-live-caller-manus.mjs
+run "live-caller" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-live-caller.mjs
+run "crux-gate-live" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-crux-gate-live.mjs
+run "crux-gate-live-r18" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-crux-gate-live-r18.mjs
+run "crux-elim-gate" node --test research/open-work/packages/crux-elim-gate/test-crux-elim-gate.mjs
+echo "=== dry-run ==="
+D=$(mktemp -d)
+out=$(node --import ./scripts/lib/register-mem-blob.mjs scripts/crux-gate-live.mjs dry-run --out "$D/r18-dry" 2>&1); rc=$?
+echo "dry-run exit $rc"
+echo "$out" | tail -n 25
+[ "$rc" -eq 0 ] || FAIL=1
+echo "=== dry-run output files ==="
+find "$D" -type f | head -n 10
+for f in $(find "$D" -name 'summary.json' | head -n 3); do echo "--- $f"; head -c 1500 "$f"; echo; done
+grep -rhoE 'GATE_PASS|GATE_FAIL' "$D" 2>/dev/null | sort | uniq -c || true
+echo "OVERALL_FAIL=$FAIL"
+exit $FAIL
