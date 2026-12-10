@@ -1254,3 +1254,23 @@ check was running. Being told that access exists does not count.
 - Still open, not decided here: D2 (Freshness follow-on rule).
 - No model spend.
 - Logged: 2026-12-09 by Claude Code (Anthropic)
+
+## DL-0077 · 2026-12-10 · Relay 6: the crux gate may run today, on the updated sheet, after an outside re-check
+- Decider: xz, in chat, relay of 2026-12-10 (~19:27 UTC): "If it's less than $5 I can run it today", then, on the
+  three questions put to him: "Yes, raise by $2", "After Vibe accepts", "Yes, run at $1.50".
+- Why it was asked again: DL-0076's condition was a re-check that accepts. Grok Bot's round 18 re-check
+  (OMN-FP-1796856596508-dfced414, -4e9f1976, -a1ed5881) closed every round 17 BLOCKING but found a new one (N-B1: an
+  error reply carrying usage was charged in the ledger but never reached the gate, and its overrun did not stop the
+  model); Manus (OMN-FP-1796857363345-b2ffc66f) found two related gaps. Claude Code fixed all three in draft PR #226
+  (b682125, stacked on Duet's #225 at 49d3f3f). DL-0076's approval therefore does not apply, and #225 changes the run
+  sheet's bytes (each coder now states max_output_tokens 4096, the cap the gate already used by default), so the
+  sheet sha256 moved from 4fe9212774b975a6… to 3ac5e489cf400f52….
+- Run: study crux-elim-gate-run-1 on RUN-SHEET-1 sha256 3ac5e489cf400f525a356b9411113f50b7376cf75aeed06385d51cd2af0b0cec,
+  ceiling $1.50, at most 132 calls, made from #226's reviewed head, only after Vibe (Mistral AI) re-checks #225 + #226
+  and accepts. New approval file written in approve mode from xz's words (approved_at 2026-12-10T19:28:01Z). DL-0076's
+  D1 stands (the OpenRouter key is not capped; its $10 limit is the backstop).
+- Budget: room read live at 19:20 UTC was $1.37 ($157.63 of a $159 ceiling), below the gate's $1.50. The 30-day cap
+  override was raised $164 → $166 (ceiling $161, room $3.37) at 19:27:56 UTC. Not used for anything but this run and,
+  if a pair passes, a proposal for the ~$0.15 elimination run.
+- No model spend in this act.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
