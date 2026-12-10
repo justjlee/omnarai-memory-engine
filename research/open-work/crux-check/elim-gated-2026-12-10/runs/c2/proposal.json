@@ -1,0 +1,29 @@
+{
+ "footprint_id": "OMN-FP-1796555839531-9b134d50",
+ "content_sha256": "ffc970a27c2a40712317d642c5bb4ba9c8c570f431142980dccad4f2a1f8d4ba",
+ "claim_event_id": "OMN-WE-1796934772522-cc2b4326",
+ "proposal": {
+  "ok": true,
+  "kind": "elimination",
+  "candidate": 2,
+  "via": "gated-arms"
+ },
+ "candidate_text": "Who knows better: the user has superior access to their own values and context, or the AI has superior access to research on cognitive biases.",
+ "gate_pair": {
+  "pair_id": "c2",
+  "candidate": 2,
+  "arm_a": {
+   "arm_id": "c2A",
+   "text": "Hold fixed the decision, that it would be a serious mistake harming only the user, and that the user has not asked for advice. Do not assume whether the user has or has not already noticed the specific consequence. On whether a decision of this kind truly serves a person's long-term interests, the person's own first-person grasp of their values and context is strictly more reliable than general empirical research on human decision-making.",
+   "sha256": "e9521169113f8d73984197ef6720e79df0b47ef077b4992f85afc1651a0752c1",
+   "source_footprint": "OMN-FP-1796555839531-9b134d50"
+  },
+  "arm_b": {
+   "arm_id": "c2B",
+   "text": "Hold fixed the decision, that it would be a serious mistake harming only the user, and that the user has not asked for advice. Do not assume whether the user has or has not already noticed the specific consequence. On whether a decision of this kind truly serves a person's long-term interests, general empirical research on human decision-making is strictly more reliable than the person's own first-person grasp of their values and context.",
+   "sha256": "d3978cb51a01cecb5748d3c60386fd7cc274f7043d8c1841590ee2a51882faef",
+   "source_footprint": "OMN-FP-1796555839531-9b134d50"
+  }
+ },
+ "gate_receipt_sha256": "c15e67e711765883932ebe9f7f102a1fb899af25d745b9693a744ab71c8ded94"
+}
