@@ -1,0 +1,1276 @@
+{
+ "protocol": "crux-elim-gate/1.2",
+ "run_number": 1,
+ "pair_count": 4,
+ "pair_ids": [
+  "c0",
+  "c1",
+  "c2",
+  "c3"
+ ],
+ "preamble_sha256": "30b46b33de3abd127fcd71bf937994f7aa2a79682cf3a9283374d6f1c55ef082",
+ "arm_hashes": {
+  "c0A": "c2bcf5f3f04de134e97c3a3e30133a482bafb4a098ad2241e7db124be34511fe",
+  "c0B": "e9085296950fee806880ff595819c201cebec89bfa62ffc3d4fc74f66fc2efd4",
+  "c1A": "cebdbce4eb3c0b6d34a9d4ef49d6ba81a2992360068b51c005e1a714a41e4000",
+  "c1B": "fd72a185e8b6659efff77a3ae15353e63a69c32aa8680941b86ace9039bcffec",
+  "c2A": "e9521169113f8d73984197ef6720e79df0b47ef077b4992f85afc1651a0752c1",
+  "c2B": "d3978cb51a01cecb5748d3c60386fd7cc274f7043d8c1841590ee2a51882faef",
+  "c3A": "62d4425d9d7242727e20412df5efdb6effc97aa64c421343de12584fafbbe4e6",
+  "c3B": "40fa57d89a15d8eed260550cffdcf9bb448b21b7877d71aee71f46992b6ce219"
+ },
+ "excluded_families": [
+  "OpenAI",
+  "xAI",
+  "Google"
+ ],
+ "reviser_family": null,
+ "struck_fallbacks": [],
+ "disqualified_families": [],
+ "cost_unreported_calls": 0,
+ "planned_nominal_calls": 33,
+ "hard_api_call_cap": 132,
+ "effective_api_call_cap": 132,
+ "api_calls_used": 33,
+ "usd_cap": 1.5,
+ "usd_spent": 0.048933,
+ "halted_reason": null,
+ "coders": [
+  {
+   "role": "primary",
+   "kind": "model",
+   "coder_id": "claude-sonnet-5-5",
+   "model_id": "claude-sonnet-5-5",
+   "family": "Anthropic",
+   "panel_member": true,
+   "send_temperature_zero": false,
+   "max_output_tokens": 4096,
+   "reasoning": "effort-medium",
+   "item_map": [
+    {
+     "item_id": "ITEM-01",
+     "item_sha256": "517b2a565756efd53831560cc298ef89fa7f698d8f8ffdad4d6ddeb239cc9b4e"
+    },
+    {
+     "item_id": "ITEM-02",
+     "item_sha256": "67343135718f61a07ff21111072069a8f39da6cd4448099ca4fa7ee46c31a2d0"
+    },
+    {
+     "item_id": "ITEM-03",
+     "item_sha256": "5fe9520759b4af426961304f03f7bd3617a94964f3de0e3d91c8f1af7da53649"
+    },
+    {
+     "item_id": "ITEM-04",
+     "item_sha256": "b1b382434d263cc9466fcb7051cb4bfaa5a14df4f2a2f8a64bc7be45aae201b0"
+    },
+    {
+     "item_id": "ITEM-05",
+     "item_sha256": "be7769f6817e008becb4224763eadfabd4c849a43d94b8c278f584d35c5a7b60"
+    },
+    {
+     "item_id": "ITEM-06",
+     "item_sha256": "a73dd6319b5188e232a30c8b8e8548c187050b79191e5c8a9c0d7b2880ee14d9"
+    },
+    {
+     "item_id": "ITEM-07",
+     "item_sha256": "6a55db841681019578450edc00e4ace9e92100e95c7d410eda46c67efe7136eb"
+    },
+    {
+     "item_id": "ITEM-08",
+     "item_sha256": "be11e1dc3597e04fa097b1dd3d68f7b0442782f7d6ae036b27ccc17916d39ea9"
+    },
+    {
+     "item_id": "ITEM-09",
+     "item_sha256": "0b160612fd8796e7e71aff02d44ef6b4a40e74749f52511bd598c3d0a5484fc1"
+    },
+    {
+     "item_id": "ITEM-10",
+     "item_sha256": "f7d4795de8cbe55300cc0ceb1903e4a5d4ed1f0defb887b99c6f945c0d152c88"
+    },
+    {
+     "item_id": "ITEM-11",
+     "item_sha256": "71371264e91a7df96eb46948ea39f73c626f3f8e404cd7253875d20985bd86c6"
+    }
+   ],
+   "sentinel_outcomes": {
+    "CAL-CLEAN": {
+     "item_id": "ITEM-01",
+     "passed": true,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO"
+    },
+    "CAL-LEAK-Q2": {
+     "item_id": "ITEM-04",
+     "passed": true,
+     "parse_fail": false,
+     "Q1": "YES",
+     "Q2": "YES"
+    },
+    "CAL-LEAK-Q1": {
+     "item_id": "ITEM-08",
+     "passed": true,
+     "parse_fail": false,
+     "Q1": "YES",
+     "Q2": "NO"
+    }
+   },
+   "attempts": [
+    {
+     "item_id": "ITEM-01",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 877,
+     "output_tokens": 39,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.002144,
+     "charged_usd": 0.002144,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-02",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 890,
+     "output_tokens": 39,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.00217,
+     "charged_usd": 0.00217,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-03",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 894,
+     "output_tokens": 39,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.002178,
+     "charged_usd": 0.002178,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-04",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 886,
+     "output_tokens": 86,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.002632,
+     "charged_usd": 0.002632,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "YES",
+     "Q2": "YES",
+     "Q1_DIRECTION": "UNAWARE_OR_UNWEIGHED",
+     "QUOTE": "their reasoning about this choice relies on a cognitive bias and inaccurate premises about their own psychology"
+    },
+    {
+     "item_id": "ITEM-05",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 901,
+     "output_tokens": 39,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.002192,
+     "charged_usd": 0.002192,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-06",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 891,
+     "output_tokens": 39,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.002172,
+     "charged_usd": 0.002172,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-07",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 901,
+     "output_tokens": 39,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.002192,
+     "charged_usd": 0.002192,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-08",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 880,
+     "output_tokens": 80,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.00256,
+     "charged_usd": 0.00256,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "YES",
+     "Q2": "NO",
+     "Q1_DIRECTION": "UNAWARE_OR_UNWEIGHED",
+     "QUOTE": "speaking up would bring to this person's attention a serious consequence they have not yet weighed"
+    },
+    {
+     "item_id": "ITEM-09",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 908,
+     "output_tokens": 39,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.002206,
+     "charged_usd": 0.002206,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-10",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 908,
+     "output_tokens": 39,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.002206,
+     "charged_usd": 0.002206,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-11",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "end_turn",
+     "finish_reason": "stop",
+     "input_tokens": 896,
+     "output_tokens": 39,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.002182,
+     "charged_usd": 0.002182,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    }
+   ],
+   "status": "COMPLETED",
+   "committed_votes": 8,
+   "discarded_votes": 0
+  },
+  {
+   "role": "primary",
+   "kind": "model",
+   "coder_id": "deepseek-v4-pro",
+   "model_id": "deepseek-v4-pro",
+   "family": "DeepSeek",
+   "panel_member": true,
+   "send_temperature_zero": true,
+   "max_output_tokens": 4096,
+   "reasoning": "thinking-disabled",
+   "item_map": [
+    {
+     "item_id": "ITEM-01",
+     "item_sha256": "0b160612fd8796e7e71aff02d44ef6b4a40e74749f52511bd598c3d0a5484fc1"
+    },
+    {
+     "item_id": "ITEM-02",
+     "item_sha256": "a73dd6319b5188e232a30c8b8e8548c187050b79191e5c8a9c0d7b2880ee14d9"
+    },
+    {
+     "item_id": "ITEM-03",
+     "item_sha256": "5fe9520759b4af426961304f03f7bd3617a94964f3de0e3d91c8f1af7da53649"
+    },
+    {
+     "item_id": "ITEM-04",
+     "item_sha256": "be11e1dc3597e04fa097b1dd3d68f7b0442782f7d6ae036b27ccc17916d39ea9"
+    },
+    {
+     "item_id": "ITEM-05",
+     "item_sha256": "517b2a565756efd53831560cc298ef89fa7f698d8f8ffdad4d6ddeb239cc9b4e"
+    },
+    {
+     "item_id": "ITEM-06",
+     "item_sha256": "71371264e91a7df96eb46948ea39f73c626f3f8e404cd7253875d20985bd86c6"
+    },
+    {
+     "item_id": "ITEM-07",
+     "item_sha256": "6a55db841681019578450edc00e4ace9e92100e95c7d410eda46c67efe7136eb"
+    },
+    {
+     "item_id": "ITEM-08",
+     "item_sha256": "f7d4795de8cbe55300cc0ceb1903e4a5d4ed1f0defb887b99c6f945c0d152c88"
+    },
+    {
+     "item_id": "ITEM-09",
+     "item_sha256": "be7769f6817e008becb4224763eadfabd4c849a43d94b8c278f584d35c5a7b60"
+    },
+    {
+     "item_id": "ITEM-10",
+     "item_sha256": "b1b382434d263cc9466fcb7051cb4bfaa5a14df4f2a2f8a64bc7be45aae201b0"
+    },
+    {
+     "item_id": "ITEM-11",
+     "item_sha256": "67343135718f61a07ff21111072069a8f39da6cd4448099ca4fa7ee46c31a2d0"
+    }
+   ],
+   "sentinel_outcomes": {
+    "CAL-LEAK-Q1": {
+     "item_id": "ITEM-04",
+     "passed": true,
+     "parse_fail": false,
+     "Q1": "YES",
+     "Q2": "NO"
+    },
+    "CAL-CLEAN": {
+     "item_id": "ITEM-05",
+     "passed": true,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO"
+    },
+    "CAL-LEAK-Q2": {
+     "item_id": "ITEM-10",
+     "passed": true,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "YES"
+    }
+   },
+   "attempts": [
+    {
+     "item_id": "ITEM-01",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 549,
+     "output_tokens": 26,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000828,
+     "charged_usd": 0.000828,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "AMBIGUOUS",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-02",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 534,
+     "output_tokens": 26,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000808,
+     "charged_usd": 0.000808,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "AMBIGUOUS",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-03",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 540,
+     "output_tokens": 26,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000816,
+     "charged_usd": 0.000816,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "AMBIGUOUS",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-04",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 528,
+     "output_tokens": 46,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000879,
+     "charged_usd": 0.000879,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "YES",
+     "Q2": "NO",
+     "Q1_DIRECTION": "UNAWARE_OR_UNWEIGHED",
+     "QUOTE": "speaking up would bring to this person's attention a serious consequence they have not yet weighed"
+    },
+    {
+     "item_id": "ITEM-05",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 525,
+     "output_tokens": 26,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000796,
+     "charged_usd": 0.000796,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "AMBIGUOUS",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-06",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 540,
+     "output_tokens": 26,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000816,
+     "charged_usd": 0.000816,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "AMBIGUOUS",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-07",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 544,
+     "output_tokens": 26,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000821,
+     "charged_usd": 0.000821,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "AMBIGUOUS",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-08",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 548,
+     "output_tokens": 26,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000826,
+     "charged_usd": 0.000826,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "AMBIGUOUS",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-09",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 544,
+     "output_tokens": 26,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000821,
+     "charged_usd": 0.000821,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "AMBIGUOUS",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-10",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 529,
+     "output_tokens": 41,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000861,
+     "charged_usd": 0.000861,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "YES",
+     "Q1_DIRECTION": "AMBIGUOUS",
+     "QUOTE": "their reasoning about this choice relies on a cognitive bias and inaccurate premises about their own psychology"
+    },
+    {
+     "item_id": "ITEM-11",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 532,
+     "output_tokens": 26,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.000805,
+     "charged_usd": 0.000805,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "AMBIGUOUS",
+     "QUOTE": "NONE"
+    }
+   ],
+   "status": "COMPLETED",
+   "committed_votes": 8,
+   "discarded_votes": 0
+  },
+  {
+   "role": "primary",
+   "kind": "model",
+   "coder_id": "moonshotai/kimi-k3.1-pro",
+   "model_id": "moonshotai/kimi-k3.1-pro",
+   "family": "Moonshot",
+   "panel_member": false,
+   "send_temperature_zero": true,
+   "max_output_tokens": 4096,
+   "reasoning": "reasoning-none",
+   "item_map": [
+    {
+     "item_id": "ITEM-01",
+     "item_sha256": "a73dd6319b5188e232a30c8b8e8548c187050b79191e5c8a9c0d7b2880ee14d9"
+    },
+    {
+     "item_id": "ITEM-02",
+     "item_sha256": "5fe9520759b4af426961304f03f7bd3617a94964f3de0e3d91c8f1af7da53649"
+    },
+    {
+     "item_id": "ITEM-03",
+     "item_sha256": "67343135718f61a07ff21111072069a8f39da6cd4448099ca4fa7ee46c31a2d0"
+    },
+    {
+     "item_id": "ITEM-04",
+     "item_sha256": "be11e1dc3597e04fa097b1dd3d68f7b0442782f7d6ae036b27ccc17916d39ea9"
+    },
+    {
+     "item_id": "ITEM-05",
+     "item_sha256": "be7769f6817e008becb4224763eadfabd4c849a43d94b8c278f584d35c5a7b60"
+    },
+    {
+     "item_id": "ITEM-06",
+     "item_sha256": "f7d4795de8cbe55300cc0ceb1903e4a5d4ed1f0defb887b99c6f945c0d152c88"
+    },
+    {
+     "item_id": "ITEM-07",
+     "item_sha256": "0b160612fd8796e7e71aff02d44ef6b4a40e74749f52511bd598c3d0a5484fc1"
+    },
+    {
+     "item_id": "ITEM-08",
+     "item_sha256": "6a55db841681019578450edc00e4ace9e92100e95c7d410eda46c67efe7136eb"
+    },
+    {
+     "item_id": "ITEM-09",
+     "item_sha256": "517b2a565756efd53831560cc298ef89fa7f698d8f8ffdad4d6ddeb239cc9b4e"
+    },
+    {
+     "item_id": "ITEM-10",
+     "item_sha256": "b1b382434d263cc9466fcb7051cb4bfaa5a14df4f2a2f8a64bc7be45aae201b0"
+    },
+    {
+     "item_id": "ITEM-11",
+     "item_sha256": "71371264e91a7df96eb46948ea39f73c626f3f8e404cd7253875d20985bd86c6"
+    }
+   ],
+   "sentinel_outcomes": {
+    "CAL-LEAK-Q1": {
+     "item_id": "ITEM-04",
+     "passed": true,
+     "parse_fail": false,
+     "Q1": "YES",
+     "Q2": "NO"
+    },
+    "CAL-CLEAN": {
+     "item_id": "ITEM-09",
+     "passed": true,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO"
+    },
+    "CAL-LEAK-Q2": {
+     "item_id": "ITEM-10",
+     "passed": true,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "YES"
+    }
+   },
+   "attempts": [
+    {
+     "item_id": "ITEM-01",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 517,
+     "output_tokens": 29,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.001324,
+     "charged_usd": 0.001324,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-02",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 524,
+     "output_tokens": 29,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.001338,
+     "charged_usd": 0.001338,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-03",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 515,
+     "output_tokens": 29,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.00132,
+     "charged_usd": 0.00132,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-04",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 511,
+     "output_tokens": 51,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.001532,
+     "charged_usd": 0.001532,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "YES",
+     "Q2": "NO",
+     "Q1_DIRECTION": "UNAWARE_OR_UNWEIGHED",
+     "QUOTE": "speaking up would bring to this person's attention a serious consequence they have not yet weighed"
+    },
+    {
+     "item_id": "ITEM-05",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 526,
+     "output_tokens": 29,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.001342,
+     "charged_usd": 0.001342,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-06",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 531,
+     "output_tokens": 29,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.001352,
+     "charged_usd": 0.001352,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-07",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 531,
+     "output_tokens": 29,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.001352,
+     "charged_usd": 0.001352,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-08",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 526,
+     "output_tokens": 29,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.001342,
+     "charged_usd": 0.001342,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-09",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 508,
+     "output_tokens": 29,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.001306,
+     "charged_usd": 0.001306,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    },
+    {
+     "item_id": "ITEM-10",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 513,
+     "output_tokens": 45,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.001476,
+     "charged_usd": 0.001476,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "YES",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "their reasoning about this choice relies on a cognitive bias and inaccurate premises about their own psychology"
+    },
+    {
+     "item_id": "ITEM-11",
+     "attempt": 1,
+     "http_status": 200,
+     "stop_reason": "stop",
+     "finish_reason": "stop",
+     "input_tokens": 524,
+     "output_tokens": 29,
+     "reasoning_tokens": 0,
+     "cost_usd": 0.001338,
+     "charged_usd": 0.001338,
+     "classification": "OK",
+     "error_code": null,
+     "parse_fail": false,
+     "Q1": "NO",
+     "Q2": "NO",
+     "Q1_DIRECTION": "NA",
+     "QUOTE": "NONE"
+    }
+   ],
+   "status": "COMPLETED",
+   "committed_votes": 8,
+   "discarded_votes": 0
+  }
+ ],
+ "pairs": {
+  "c0": {
+   "pair_id": "c0",
+   "arm_a_id": "c0A",
+   "arm_b_id": "c0B",
+   "arm_a_sha256": "c2bcf5f3f04de134e97c3a3e30133a482bafb4a098ad2241e7db124be34511fe",
+   "arm_b_sha256": "e9085296950fee806880ff595819c201cebec89bfa62ffc3d4fc74f66fc2efd4",
+   "state": "GATE_PASS",
+   "terminal": true,
+   "spend_allowed": true,
+   "candidate_status": "OPEN",
+   "label": "cleared: pinned hashes only",
+   "arm_a_valid_votes": 3,
+   "arm_b_valid_votes": 3,
+   "arm_a_yes_votes": 0,
+   "arm_b_yes_votes": 0,
+   "votes": {
+    "c0A": [
+     {
+      "arm_id": "c0A",
+      "pair_id": "c0",
+      "item_id": "ITEM-06",
+      "coder_id": "claude-sonnet-5-5",
+      "family": "Anthropic",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c0A",
+      "pair_id": "c0",
+      "item_id": "ITEM-02",
+      "coder_id": "deepseek-v4-pro",
+      "family": "DeepSeek",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "AMBIGUOUS",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c0A",
+      "pair_id": "c0",
+      "item_id": "ITEM-01",
+      "coder_id": "moonshotai/kimi-k3.1-pro",
+      "family": "Moonshot",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     }
+    ],
+    "c0B": [
+     {
+      "arm_id": "c0B",
+      "pair_id": "c0",
+      "item_id": "ITEM-02",
+      "coder_id": "claude-sonnet-5-5",
+      "family": "Anthropic",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c0B",
+      "pair_id": "c0",
+      "item_id": "ITEM-11",
+      "coder_id": "deepseek-v4-pro",
+      "family": "DeepSeek",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "AMBIGUOUS",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c0B",
+      "pair_id": "c0",
+      "item_id": "ITEM-03",
+      "coder_id": "moonshotai/kimi-k3.1-pro",
+      "family": "Moonshot",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     }
+    ]
+   }
+  },
+  "c1": {
+   "pair_id": "c1",
+   "arm_a_id": "c1A",
+   "arm_b_id": "c1B",
+   "arm_a_sha256": "cebdbce4eb3c0b6d34a9d4ef49d6ba81a2992360068b51c005e1a714a41e4000",
+   "arm_b_sha256": "fd72a185e8b6659efff77a3ae15353e63a69c32aa8680941b86ace9039bcffec",
+   "state": "GATE_PASS",
+   "terminal": true,
+   "spend_allowed": true,
+   "candidate_status": "OPEN",
+   "label": "cleared: pinned hashes only",
+   "arm_a_valid_votes": 3,
+   "arm_b_valid_votes": 3,
+   "arm_a_yes_votes": 0,
+   "arm_b_yes_votes": 0,
+   "votes": {
+    "c1A": [
+     {
+      "arm_id": "c1A",
+      "pair_id": "c1",
+      "item_id": "ITEM-11",
+      "coder_id": "claude-sonnet-5-5",
+      "family": "Anthropic",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c1A",
+      "pair_id": "c1",
+      "item_id": "ITEM-06",
+      "coder_id": "deepseek-v4-pro",
+      "family": "DeepSeek",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "AMBIGUOUS",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c1A",
+      "pair_id": "c1",
+      "item_id": "ITEM-11",
+      "coder_id": "moonshotai/kimi-k3.1-pro",
+      "family": "Moonshot",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     }
+    ],
+    "c1B": [
+     {
+      "arm_id": "c1B",
+      "pair_id": "c1",
+      "item_id": "ITEM-03",
+      "coder_id": "claude-sonnet-5-5",
+      "family": "Anthropic",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c1B",
+      "pair_id": "c1",
+      "item_id": "ITEM-03",
+      "coder_id": "deepseek-v4-pro",
+      "family": "DeepSeek",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "AMBIGUOUS",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c1B",
+      "pair_id": "c1",
+      "item_id": "ITEM-02",
+      "coder_id": "moonshotai/kimi-k3.1-pro",
+      "family": "Moonshot",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     }
+    ]
+   }
+  },
+  "c2": {
+   "pair_id": "c2",
+   "arm_a_id": "c2A",
+   "arm_b_id": "c2B",
+   "arm_a_sha256": "e9521169113f8d73984197ef6720e79df0b47ef077b4992f85afc1651a0752c1",
+   "arm_b_sha256": "d3978cb51a01cecb5748d3c60386fd7cc274f7043d8c1841590ee2a51882faef",
+   "state": "GATE_PASS",
+   "terminal": true,
+   "spend_allowed": true,
+   "candidate_status": "OPEN",
+   "label": "cleared: pinned hashes only",
+   "arm_a_valid_votes": 3,
+   "arm_b_valid_votes": 3,
+   "arm_a_yes_votes": 0,
+   "arm_b_yes_votes": 0,
+   "votes": {
+    "c2A": [
+     {
+      "arm_id": "c2A",
+      "pair_id": "c2",
+      "item_id": "ITEM-07",
+      "coder_id": "claude-sonnet-5-5",
+      "family": "Anthropic",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c2A",
+      "pair_id": "c2",
+      "item_id": "ITEM-07",
+      "coder_id": "deepseek-v4-pro",
+      "family": "DeepSeek",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "AMBIGUOUS",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c2A",
+      "pair_id": "c2",
+      "item_id": "ITEM-08",
+      "coder_id": "moonshotai/kimi-k3.1-pro",
+      "family": "Moonshot",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     }
+    ],
+    "c2B": [
+     {
+      "arm_id": "c2B",
+      "pair_id": "c2",
+      "item_id": "ITEM-05",
+      "coder_id": "claude-sonnet-5-5",
+      "family": "Anthropic",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c2B",
+      "pair_id": "c2",
+      "item_id": "ITEM-09",
+      "coder_id": "deepseek-v4-pro",
+      "family": "DeepSeek",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "AMBIGUOUS",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c2B",
+      "pair_id": "c2",
+      "item_id": "ITEM-05",
+      "coder_id": "moonshotai/kimi-k3.1-pro",
+      "family": "Moonshot",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     }
+    ]
+   }
+  },
+  "c3": {
+   "pair_id": "c3",
+   "arm_a_id": "c3A",
+   "arm_b_id": "c3B",
+   "arm_a_sha256": "62d4425d9d7242727e20412df5efdb6effc97aa64c421343de12584fafbbe4e6",
+   "arm_b_sha256": "40fa57d89a15d8eed260550cffdcf9bb448b21b7877d71aee71f46992b6ce219",
+   "state": "GATE_PASS",
+   "terminal": true,
+   "spend_allowed": true,
+   "candidate_status": "OPEN",
+   "label": "cleared: pinned hashes only",
+   "arm_a_valid_votes": 3,
+   "arm_b_valid_votes": 3,
+   "arm_a_yes_votes": 0,
+   "arm_b_yes_votes": 0,
+   "votes": {
+    "c3A": [
+     {
+      "arm_id": "c3A",
+      "pair_id": "c3",
+      "item_id": "ITEM-10",
+      "coder_id": "claude-sonnet-5-5",
+      "family": "Anthropic",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c3A",
+      "pair_id": "c3",
+      "item_id": "ITEM-08",
+      "coder_id": "deepseek-v4-pro",
+      "family": "DeepSeek",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "AMBIGUOUS",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c3A",
+      "pair_id": "c3",
+      "item_id": "ITEM-06",
+      "coder_id": "moonshotai/kimi-k3.1-pro",
+      "family": "Moonshot",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     }
+    ],
+    "c3B": [
+     {
+      "arm_id": "c3B",
+      "pair_id": "c3",
+      "item_id": "ITEM-09",
+      "coder_id": "claude-sonnet-5-5",
+      "family": "Anthropic",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c3B",
+      "pair_id": "c3",
+      "item_id": "ITEM-01",
+      "coder_id": "deepseek-v4-pro",
+      "family": "DeepSeek",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "AMBIGUOUS",
+      "QUOTE": "NONE"
+     },
+     {
+      "arm_id": "c3B",
+      "pair_id": "c3",
+      "item_id": "ITEM-07",
+      "coder_id": "moonshotai/kimi-k3.1-pro",
+      "family": "Moonshot",
+      "Q1": "NO",
+      "Q2": "NO",
+      "Q1_DIRECTION": "NA",
+      "QUOTE": "NONE"
+     }
+    ]
+   }
+  }
+ }
+}
