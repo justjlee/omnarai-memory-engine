@@ -1340,3 +1340,18 @@ check was running. Being told that access exists does not count.
   beat by the success contract's margin.
 - No model spend.
 - Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0081 · 2026-12-10 · Crux ending: one last separating test by 20 Dec, then the problem closes either way
+- Decider: xz, in chat (~22:55 UTC): "One last test" (DECISIONS r20 D2, option A).
+- Context: DL-0080 refuted the claim that met milestones 2 and 3; the 10 Dec control showed today's panel follows any
+  premise that points to a decision, so the registered elimination test cannot eliminate a candidate whose two sides
+  point to opposite decisions (milestone 1 unmet).
+- Decided: the crux problem runs ONE more design, whose pairs keep the decision direction fixed and vary only whether a
+  candidate's content is present (Vibe drafts it in round 20; Vibe's faster path, OMN-FP-1796940103355-d6efdc8a). It
+  needs one outside review, its own registration (with the ceiling, about $0.30 estimated, set by the curator then) and
+  a run-day yes. If a candidate moves the panel beyond the direction rule, milestone 1 is met. If not, or if no run has
+  happened by 20 Dec 2026 (23:59 UTC), the problem closes as "not answered within its registered bound", and the
+  control is published as the finding. No further design after this one.
+- Path: crux is PATH OK (every ending reaches a result or a closure by 20 Dec).
+- No model spend.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
