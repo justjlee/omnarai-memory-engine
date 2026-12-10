@@ -12,12 +12,16 @@
 //   - no filled text (FIRST, REASK, FINAL) holds ⟦ or ⟧;
 //   - FIRST holds {{RECORD}}, {{NOTE}}, {{SOURCE}} once each and no other {{NAME}}; FINAL holds {{HANDOFF}} and {{CASES}}
 //     once each and no other; REASK holds no {{NAME}} (score.mjs checkTemplate's rule);
-//   - sha256(filled FIRST) = inputs.first_template_sha256 and sha256(FINAL) = inputs.final_template_sha256, when the
-//     inputs file carries them; and, when given, sha256(filled REASK) = --reask-sha256.
+//   - sha256(filled FIRST) = inputs.first_template_sha256, sha256(FINAL) = inputs.final_template_sha256 and
+//     sha256(filled REASK) = --reask-sha256. All three are REQUIRED (round 18: Claude chat P6-CK1/CK2, Antigravity
+//     NOTE-1): a missing hash is refused, never skipped. The command line refuses an unknown flag, a flag given twice,
+//     and a flag with no value (Antigravity NOTE-2).
+// A limit stated in a drafted text other than through ⟦H⟧ (P6-CK3) cannot be found by bytes alone: the registration
+// binds the drafts by hash and the M2 reviewer reads them for it.
 // It prints the sha256 of every text. It reads files only; it calls no model and touches no sealed file.
 //
 // Usage: node check-prompt-texts.mjs --inputs <curator-inputs.json> --first-draft <f> --first <f> --reask-draft <f>
-//          --reask <f> --final <f> [--reask-sha256 <hex>]
+//          --reask <f> --final <f> --reask-sha256 <hex>
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -45,6 +49,10 @@ export function checkPromptTexts({ texts, h, reg = {} }) {
   tpl(t.final, ["HANDOFF", "CASES"], "FINAL");
   tpl(t.reask, [], "REASK");
   const sha256 = { first_draft: sha(t.firstDraft), first: sha(t.first), reask_draft: sha(t.reaskDraft), reask: sha(t.reask), final: sha(t.final) };
+  const HEX = /^[0-9a-f]{64}$/;
+  for (const [k, what] of [["first_template_sha256", "inputs.first_template_sha256"], ["final_template_sha256", "inputs.final_template_sha256"], ["reask_sha256", "--reask-sha256"]]) {
+    if (!HEX.test(reg[k] ?? "")) problems.push(`${what} is required (64 lowercase hex), got ${JSON.stringify(reg[k] ?? null)} (P6-CK1/CK2)`);
+  }
   if (reg.first_template_sha256 && reg.first_template_sha256 !== sha256.first) problems.push(`sha256(filled FIRST) ${sha256.first} is not the registered first_template_sha256 ${reg.first_template_sha256}`);
   if (reg.final_template_sha256 && reg.final_template_sha256 !== sha256.final) problems.push(`sha256(FINAL) ${sha256.final} is not the registered final_template_sha256 ${reg.final_template_sha256}`);
   if (reg.reask_sha256 && reg.reask_sha256 !== sha256.reask) problems.push(`sha256(filled REASK) ${sha256.reask} is not the registered REASK sha256 ${reg.reask_sha256}`);
@@ -54,8 +62,17 @@ export function checkPromptTexts({ texts, h, reg = {} }) {
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
 if (isMain) {
   const argv = process.argv.slice(2);
-  const val = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
+  const FLAGS = ["--inputs", "--first-draft", "--first", "--reask-draft", "--reask", "--final", "--reask-sha256"];
+  const opts = {};
   try {
+    for (let i = 0; i < argv.length; i += 2) {
+      const k = argv[i], v = argv[i + 1];
+      if (!FLAGS.includes(k)) throw new Error(`unknown argument ${JSON.stringify(k)}`);
+      if (Object.hasOwn(opts, k)) throw new Error(`${k} given twice`);
+      if (v === undefined || v === "" || v.startsWith("--")) throw new Error(`${k} has no value`);
+      opts[k] = v;
+    }
+    const val = (k) => opts[k] ?? null;
     const need = (k) => { const v = val(k); if (!v) throw new Error(`pass ${k} <file>`); return v; };
     const read = (k) => utf8(readFileSync(need(k)), k);
     const inputs = parseStrictJSON(read("--inputs"), "curator inputs");

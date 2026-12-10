@@ -33,7 +33,7 @@ test("P2 correctly filled texts pass, and the registered hashes are checked", ()
 });
 
 test("P6-TM1 (Claude chat) a FIRST filled with 400 while h_chars is 600 is refused; so is a REASK filled with another value", () => {
-  const r = checkPromptTexts({ texts: good("400"), h: "600" });
+  const r = checkPromptTexts({ texts: good("400"), h: "600" });  // (no registered hashes: refused for those too)
   assert.equal(r.ok, false); assert.ok(r.problems.some((p) => /filled FIRST .*h_chars 600 \(P6-TM1\)/.test(p)), JSON.stringify(r.problems));
   const mixed = checkPromptTexts({ texts: { ...good("600"), reask: fill(reaskDraft, "400") }, h: "600" });
   assert.ok(mixed.problems.some((p) => /filled REASK/.test(p)));
@@ -60,8 +60,29 @@ test("P4 the command line: exit 0 on good texts, exit 1 with REFUSED on P6-TM1",
   const dir = mkdtempSync(path.join(tmpdir(), "p6pt-"));
   const w = (n, s) => { const f = path.join(dir, n); writeFileSync(f, s); return f; };
   const inputs = (h) => w(`in-${h}.json`, JSON.stringify({ h_chars: h, first_template_sha256: sha(fill(firstDraft, "400")), final_template_sha256: sha(final) }));
-  const args = (h) => ["--inputs", inputs(h), "--first-draft", path.join(HERE, "prompts/FIRST_TEMPLATE.draft.txt"), "--first", w("first.txt", fill(firstDraft, "400")), "--reask-draft", path.join(HERE, "prompts/REASK.draft.txt"), "--reask", w("reask.txt", fill(reaskDraft, "400")), "--final", path.join(HERE, "prompts/FINAL_TEMPLATE.draft.txt")];
+  const args = (h) => ["--reask-sha256", sha(fill(reaskDraft, "400")), "--inputs", inputs(h), "--first-draft", path.join(HERE, "prompts/FIRST_TEMPLATE.draft.txt"), "--first", w("first.txt", fill(firstDraft, "400")), "--reask-draft", path.join(HERE, "prompts/REASK.draft.txt"), "--reask", w("reask.txt", fill(reaskDraft, "400")), "--final", path.join(HERE, "prompts/FINAL_TEMPLATE.draft.txt")];
   const cli = path.join(HERE, "check-prompt-texts.mjs");
   assert.match(execFileSync(process.execPath, [cli, ...args("400")], { encoding: "utf8" }), /OK: FIRST and REASK state h_chars 400/);
   assert.throws(() => execFileSync(process.execPath, [cli, ...args("600")], { encoding: "utf8", stdio: "pipe" }), (e) => e.status === 1 && /REFUSED/.test(e.stderr));
+});
+
+test("P6-CK1/CK2 (Claude chat, round 18; Antigravity NOTE-1/2) missing registered hashes and loose flags are refused", () => {
+  const all = { first_template_sha256: sha(fill(firstDraft, "400")), final_template_sha256: sha(final), reask_sha256: sha(fill(reaskDraft, "400")) };
+  assert.equal(checkPromptTexts({ texts: good(), h: "400", reg: all }).ok, true);
+  for (const k of Object.keys(all)) {
+    const r = checkPromptTexts({ texts: good(), h: "400", reg: { ...all, [k]: undefined } });
+    assert.equal(r.ok, false, k); assert.ok(r.problems.some((p) => /required .*P6-CK1\/CK2/.test(p)), k);
+  }
+  const dir = mkdtempSync(path.join(tmpdir(), "p6ck-"));
+  const w = (n, s) => { const f = path.join(dir, n); writeFileSync(f, s); return f; };
+  const base = ["--inputs", w("in.json", JSON.stringify({ h_chars: "400", first_template_sha256: all.first_template_sha256, final_template_sha256: all.final_template_sha256 })), "--first-draft", path.join(HERE, "prompts/FIRST_TEMPLATE.draft.txt"), "--first", w("first.txt", fill(firstDraft, "400")), "--reask-draft", path.join(HERE, "prompts/REASK.draft.txt"), "--reask", w("reask.txt", fill(reaskDraft, "400")), "--final", path.join(HERE, "prompts/FINAL_TEMPLATE.draft.txt")];
+  const cli = path.join(HERE, "check-prompt-texts.mjs");
+  const fails = (args, re) => assert.throws(() => execFileSync(process.execPath, [cli, ...args], { encoding: "utf8", stdio: "pipe" }), (e) => e.status === 1 && re.test(e.stderr), args.slice(-2).join(" "));
+  fails(base, /--reask-sha256 is required/);                                   // CK2: no --reask-sha256
+  fails([...base, "--reask-sha256"], /has no value/);                          // trailing flag with no value
+  fails([...base, "--reask-sha256", all.reask_sha256, "--bogus", "x"], /unknown argument/);
+  fails([...base, "--reask-sha256", all.reask_sha256, "--first", "x"], /given twice/);
+  const ck1 = base.slice(); ck1[1] = w("in-h-only.json", JSON.stringify({ h_chars: "400" }));
+  fails([...ck1, "--reask-sha256", all.reask_sha256], /first_template_sha256 is required/);   // CK1: inputs with h_chars only
+  assert.match(execFileSync(process.execPath, [cli, ...base, "--reask-sha256", all.reask_sha256], { encoding: "utf8" }), /OK:/);
 });
