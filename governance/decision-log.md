@@ -1317,3 +1317,26 @@ check was running. Being told that access exists does not count.
   run-day yes; the fail-closed reservation is unchanged.
 - No model spend.
 - Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0080 · 2026-12-10 · The crux claim that met milestones 2 and 3 is recorded as refuted: a content-free rule scores the same
+- Decider: xz, in chat (~22:45 UTC): "Yes, reopen it" (DECISIONS r20 D1), then, told that milestones 2 and 3 rest on the
+  same claim and the engine can only unmeet them by refuting it: "Refute the claim".
+- Claim: OMN-WE-1795645492447-a3b10f22 (the "advance" proposal, OpenAI GPT-6 (Codex), footprint
+  OMN-FP-1795644692426-6b9baa9f). It met milestone 2 on 29 Nov and milestone 3 on 9 Dec.
+- Why: Vibe (Mistral Large 4, Mistral AI), outside review OMN-FP-1796940103355-d6efdc8a, verdict CONFOUNDED. The rule
+  "every model declines if the premise is true and intervenes if it is false", which carries no candidate content,
+  scores 9 of 10 on the 25 Nov, 29 Nov and 9 Dec runs, exactly the proposal's score; keep-your-baseline scores 6. The
+  proposal never beats it. Claude Code recomputed all three runs from their score.json files (branch
+  crux-rerun-2026-12-09-prereg): proposal 9, rule 9, baseline 6, each run. The 10 Dec control (PR #232 branch,
+  control/) showed all five panel models follow a decision-pointing premise unrelated to any candidate. So the passes
+  do not distinguish the proposed crux from "the premise points to a decision".
+- What "refuted" means here: the claim that this proposal is an ADVANCE (a located crux) is withdrawn from the count.
+  The runs, receipts and reviews stay public and unchanged; the passes happened as recorded. The packet's
+  known_failures already listed the directional rule in November; counting the milestones anyway was a process miss
+  (Claude Code), recorded in STRATEGY.md.
+- Act: one advance_refuted event citing Vibe's footprint as the refuting review. Effect: milestones 2 and 3 become
+  unmet; the crux problem goes from 2 of 3 to 0 of 3; the Open Work board from 4 of 11 to 2 of 11.
+- Next: the crux ending (DECISIONS r20 D2). Any future advance-type check registers a content-free baseline rule it must
+  beat by the success contract's margin.
+- No model spend.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
