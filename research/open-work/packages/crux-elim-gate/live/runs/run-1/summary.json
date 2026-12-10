@@ -1,0 +1,56 @@
+{
+ "schema": "crux-gate-live-summary/0.2",
+ "study_id": "crux-elim-gate-run-1",
+ "run_sheet": "research/open-work/packages/crux-elim-gate/live/RUN-SHEET-1.json",
+ "run_sheet_sha256": "3ac5e489cf400f525a356b9411113f50b7376cf75aeed06385d51cd2af0b0cec",
+ "code": {
+  "git_head": "b682125ae158277aae3ab6d492546cbb6e15dc55",
+  "dirty": false,
+  "files": {
+   "scripts/lib/live-caller.mjs": "af13b5dbfec006ee01a5833a37e0df38f87da4088be1c87ac09384a1adbffbbb",
+   "scripts/lib/live-caller-openrouter.mjs": "c647897eb444ad1704eb3dc6fed803e0e824b94689ac87cead49d1a3c2391744",
+   "scripts/lib/live-caller-thinking.mjs": "5280c8da9938ef666136a017fa6b1782968d5592d7e17b25acf27c76f77908aa",
+   "research/open-work/packages/crux-elim-gate/gate-core.mjs": "817dd933e40974905a66266116319b842e40e302af292a9b6777672a374a3467",
+   "research/open-work/packages/crux-elim-gate/fixtures.json": "de4c453d0adb350285a0753bdaf059b1f79b18d3aa60aaad7b55ad3b5d5ff0ab",
+   "scripts/crux-gate-live.mjs": "af75166c14581e5f57804d066edfa8d4ae9c35bfb08c6189cc3a03acf1456925"
+  }
+ },
+ "approval": {
+  "study_id": "crux-elim-gate-run-1",
+  "plan_sha256": "3ac5e489cf400f525a356b9411113f50b7376cf75aeed06385d51cd2af0b0cec",
+  "approved_by": "xz",
+  "approved_at": "2026-12-10T19:28:01.072Z",
+  "approval_words": "If it's less than $5 I can run it today. | Yes, run at $1.50 | After Vibe accepts | Yes, raise by $2",
+  "max_calls": 132,
+  "max_usd": 1.5,
+  "models": [
+   "claude-sonnet-5-5",
+   "deepseek-v4-pro",
+   "moonshotai/kimi-k3.1-pro"
+  ]
+ },
+ "preregistration": {
+  "status": "registered",
+  "registered_commit_sha": "49d3f3f",
+  "study_id": "crux-elim-gate-run-1"
+ },
+ "started_at": "2026-12-10T20:16:27.272Z",
+ "ended_at": "2026-12-10T20:17:21.861Z",
+ "api_calls_used": 33,
+ "usd_spent": 0.048933,
+ "usd_cap": 1.5,
+ "halted_reason": null,
+ "stop_cause": null,
+ "pairs": {
+  "c0": "GATE_PASS",
+  "c1": "GATE_PASS",
+  "c2": "GATE_PASS",
+  "c3": "GATE_PASS"
+ },
+ "served_by": [
+  "Moonshot AI"
+ ],
+ "errors": [],
+ "receipt_sha256": "c15e67e711765883932ebe9f7f102a1fb899af25d745b9693a744ab71c8ded94",
+ "calls_sha256": "5688a05b57dc7896d7aaed4a9e6aa264a6c46b7297c09271db82640c8ef4c4de"
+}
