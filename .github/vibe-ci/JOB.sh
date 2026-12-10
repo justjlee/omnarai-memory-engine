@@ -1,28 +1,41 @@
 #!/usr/bin/env bash
 set -u
 cd "${GITHUB_WORKSPACE:-.}"
-echo "== REVIEW (CRUX M1, gated elimination #232) at 2a50e5b on vibe-ci =="
-npm install --no-audit --no-fund >/dev/null 2>&1 || { echo "npm install FAILED"; exit 9; }
-echo "npm install ok"
+echo "== REVIEW (TEAM ROUND FEED): engine PR #219 @ ae1e5e7 + omnarai-mcp PR #30 @ 155ea62, vibe-ci =="
+npm install --no-audit --no-fund >/dev/null 2>&1 || { echo "engine npm install FAILED"; exit 9; }
+echo "engine npm install ok"
+rm -rf /tmp/omnarai-mcp
+git clone --quiet --depth 1 --branch team-round-feed https://github.com/justjlee/omnarai-mcp.git /tmp/omnarai-mcp || { echo "mcp clone FAILED"; exit 9; }
+echo "mcp clone head: $(git -C /tmp/omnarai-mcp rev-parse HEAD)"
+cd /tmp/omnarai-mcp
+npm install --no-audit --no-fund >/dev/null 2>&1 || { echo "mcp npm install FAILED"; exit 9; }
+out=$(npm test 2>&1); rc=$?
+echo "=== mcp npm test (PR #30): exit $rc ==="
+echo "$out" | grep -E "^# (tests|suites|pass|fail|skipped) " || true
+echo "$out" | grep "not ok" | head -n 15 || true
+echo "$out" | tail -n 3
+cd "${GITHUB_WORKSPACE:-.}"
+export OMNARAI_MCP_DIR=/tmp/omnarai-mcp/
 check() {
-  n="$1"; expp="$2"; expf="$3"; shift 3
+  n="$1"; shift
   out=$("$@" 2>&1); rc=$?
-  p=$(echo "$out" | grep -c '\u2714' || true); f=$(echo "$out" | grep -c '\u2716' || true)
-  echo "=== $n: pass $p fail $f (expected pass $expp fail $expf), exit $rc ==="
-  echo "$out" | grep -E '^. (tests|pass|fail|skipped) ' || true
-  echo "$out" | grep '\u2716' | head -n 12 || true
-  echo "$out" | tail -n 4
+  p=$(echo "$out" | grep -c "\u2714" || true); f=$(echo "$out" | grep -c "\u2716" || true)
+  echo "=== $n: pass $p fail $f, exit $rc ==="
+  echo "$out" | grep -E "^# (tests|pass|fail|skipped) " || true
+  echo "$out" | grep "\u2716" | head -n 12 || true
 }
-check "test-crux-elim-arms (expect 4 pass)" 4 0 node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-crux-elim-arms.mjs
-check "test-crux-check (expect 8 pass)" 8 0 node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-crux-check.mjs
-check "test-crux-precheck (expect 7 pass)" 7 0 node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-crux-precheck.mjs
-check "test-crux-elim-gate (expect 22 pass)" 22 0 node --test research/open-work/packages/crux-elim-gate/test-crux-elim-gate.mjs
-for c in c0 c1 c2 c3; do
-  echo "=== plan --gate-pair $c ==="
-  node scripts/crux-check.mjs plan --gate-pair $c --gate-receipt research/open-work/packages/crux-elim-gate/live/runs/run-1/receipt.json > /tmp/plan-$c.txt 2>&1
-  echo "plan exit $?"
-  cat /tmp/plan-$c.txt
-  echo "--- diff vs committed plan-$c.txt (no output = exact match) ---"
-  diff /tmp/plan-$c.txt research/open-work/crux-check/elim-gated-2026-12-10/plan-$c.txt && echo "PLAN_MATCH $c"
-done
+check "test-team-rounds (PR #219 new suite)" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-team-rounds.mjs
+check "test-tool-contract" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-tool-contract.mjs
+check "test-open-work-formats" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-open-work-formats.mjs
+check "test-storage-classes" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-storage-classes.mjs
+check "test-orientation" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-orientation.mjs
+check "test-council-requests" node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-council-requests.mjs
+echo "== parity gates =="
+node scripts/sync-mcp-modules.mjs --check && echo "SYNC_PARITY OK" || echo "SYNC_PARITY FAILED"
+node scripts/check-tool-contract.mjs && echo "TOOL_CONTRACT OK" || echo "TOOL_CONTRACT FAILED"
+echo "== full engine suite (regression; 3 failures known-identical on main) =="
+out=$(node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-*.mjs 2>&1); rc=$?
+echo "=== full suite exit $rc ==="
+echo "$out" | grep -E "^# (tests|suites|pass|fail|skipped) " || true
+echo "$out" | grep "\u2716" | head -n 20 || true
 echo "== JOB DONE =="
