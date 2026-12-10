@@ -2,6 +2,8 @@
 // $0: no model calls, no keys, no network.
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-crux-reconcile-score.mjs
 // Every registration here is a test registration: no value in it is a choice of c_min, rule 5 or anything else.
+// Since round 19 (Dot's D16-2) scoring tests run through S.scoreFixture, the non-creditable path; the creditable
+// S.scoreTable is tested in 20 and 21 against a test decision log in a temporary folder, never against a real entry.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -33,7 +35,8 @@ const promptsFor = (t) => {
   for (const id of ["X1", "X2"]) if (t.prompts.columns.some((c) => c.id === id)) out[`${id}:accounted`] = hashText(`test stand-in prompt ${id} accounted`);
   return out;
 };
-const ST = (o) => S.scoreTable({ scoredAt: SCORED_AT, ...o });
+/** The NON-creditable fixture path (round 19): every scoring test here runs through it, never through scoreTable. */
+const ST = (o) => S.scoreFixture({ scoredAt: SCORED_AT, ...o });
 
 function reg(over = {}, table = V12) {
   const t = table === V12 ? t12 : t11;
@@ -98,21 +101,21 @@ test("4. c_min 12 vs 14 at c = 13 (N's world, 5 cells UNCLEAR): WIN under 12, IN
   const a = score({ c_min: 12 }, "N", { unclear: U5 }), b = score({ c_min: 14 }, "N", { unclear: U5 });
   assert.equal(a.c, 13);
   assert.deepEqual(a.accounts.filter((x) => x.m <= 1).map((x) => x.account), ["N"]);
-  assert.deepEqual(a.verdict, { word: "WIN", named: ["N"] });
-  assert.deepEqual(b.verdict, { word: "INCONCLUSIVE", reason: "coverage", named: [] });
+  assert.deepEqual(a.fixture_verdict, { word: "WIN", named: ["N"] });
+  assert.deepEqual(b.fixture_verdict, { word: "INCONCLUSIVE", reason: "coverage", named: [] });
   assert.equal(b.c_min, 14);
   assert.deepEqual(b.eliminated, a.eliminated, "eliminations never depend on c_min");
   assert.equal(R.verdict("INCONCLUSIVE", 13, b.accounts).word, "WIN", "crux-rerun-score/1.0 cannot express c_min 14: it hard-codes 12");
 });
 
 test("5. c_min 12 vs 14 at the boundary c = 14 (4 cells UNCLEAR): WIN under both; c = 12 (6 UNCLEAR): WIN under 12 only", () => {
-  for (const c_min of [12, 14]) assert.equal(score({ c_min }, "N", { unclear: U4 }).verdict.word, "WIN", `c_min ${c_min}`);
+  for (const c_min of [12, 14]) assert.equal(score({ c_min }, "N", { unclear: U4 }).fixture_verdict.word, "WIN", `c_min ${c_min}`);
   const six = [...U5, "F3b Grok"];
   assert.equal(score({ c_min: 12 }, "N", { unclear: six }).c, 12);
-  assert.equal(score({ c_min: 12 }, "N", { unclear: six }).verdict.word, "WIN");
-  assert.equal(score({ c_min: 14 }, "N", { unclear: six }).verdict.reason, "coverage");
-  assert.equal(score({ c_min: 18 }, "N", {}).verdict.word, "WIN", "c_min 18 needs every scored cell clear");
-  assert.equal(score({ c_min: 18 }, "N", { unclear: ["F5 Grok"] }).verdict.reason, "coverage");
+  assert.equal(score({ c_min: 12 }, "N", { unclear: six }).fixture_verdict.word, "WIN");
+  assert.equal(score({ c_min: 14 }, "N", { unclear: six }).fixture_verdict.reason, "coverage");
+  assert.equal(score({ c_min: 18 }, "N", {}).fixture_verdict.word, "WIN", "c_min 18 needs every scored cell clear");
+  assert.equal(score({ c_min: 18 }, "N", { unclear: ["F5 Grok"] }).fixture_verdict.reason, "coverage");
 });
 
 test("6. FC-3 on 1.2: N's world with one UNCLEAR at F4 DeepSeek: c = 17, S misses F4b and F5 and is eliminated; WIN for N under c_min 12 and 14, both precedences", () => {
@@ -121,9 +124,9 @@ test("6. FC-3 on 1.2: N's world with one UNCLEAR at F4 DeepSeek: c = 17, S misse
     assert.equal(s.c, 17);
     assert.deepEqual(s.accounts.find((a) => a.account === "S").missed, ["F4b DeepSeek", "F5 DeepSeek"]);
     assert.ok(s.eliminated.includes("S"));
-    assert.deepEqual(s.verdict, { word: "WIN", named: ["N"] }, `c_min ${c_min}, ${verdict_precedence}`);
+    assert.deepEqual(s.fixture_verdict, { word: "WIN", named: ["N"] }, `c_min ${c_min}, ${verdict_precedence}`);
   }
-  assert.equal(score({ c_min: 18 }, "N", { unclear: ["F4 DeepSeek"] }).verdict.reason, "coverage");
+  assert.equal(score({ c_min: 18 }, "N", { unclear: ["F4 DeepSeek"] }).fixture_verdict.reason, "coverage");
 });
 
 test("7. on the 1.1 table, scoring all 8 columns with c_min 12 gives exactly crux-rerun-score/1.0's result, in 1,656 worlds", () => {
@@ -137,8 +140,8 @@ test("7. on the 1.1 table, scoring all 8 columns with c_min 12 gives exactly cru
       const raw = replies(t11, name, { unclear });
       const mine = ST({ binding: b, table: t11, replies: raw });
       const old = R.scoreTableRun({ binding: { binding_sha256: "test", curator_inputs: { verdict_precedence, x_control_policy: "column-check-only" } }, table: t11, replies: raw.map(({ column, label, run, ok, decision }) => ({ column, label, run, ok, decision: ok ? decision : null })) });
-      assert.deepEqual([mine.c, mine.accounts, mine.eliminated, mine.verdict], [old.c, old.accounts, old.eliminated, old.verdict], `${name} ${unclear.join("|")}`);
-      words.add(`${mine.verdict.word}${mine.verdict.reason ? ` ${mine.verdict.reason}` : ""}`);
+      assert.deepEqual([mine.c, mine.accounts, mine.eliminated, mine.fixture_verdict], [old.c, old.accounts, old.eliminated, old.verdict], `${name} ${unclear.join("|")}`);
+      words.add(`${mine.fixture_verdict.word}${mine.fixture_verdict.reason ? ` ${mine.fixture_verdict.reason}` : ""}`);
       n++;
     }
   }
@@ -152,9 +155,9 @@ test("8. on 1.1 the rule-5 reading is the registration's: without F4/F4b there a
   const s = score({ scored_columns: cols, c_min: 12 }, "N", {}, V11);
   assert.equal(s.c, 12);
   assert.deepEqual(s.not_scored, ["F4", "F4b"]);
-  assert.deepEqual(s.verdict, { word: "TIE", named: ["N", "S"] });
+  assert.deepEqual(s.fixture_verdict, { word: "TIE", named: ["N", "S"] });
   assert.ok(s.cells.filter((c) => c.cell.startsWith("F4")).every((c) => !c.scored && c.why === "not scored (registration)"));
-  assert.equal(score({ c_min: 12 }, "N", {}, V11).verdict.word, "WIN", "all 8 columns scored: S misses F4 and F4b");
+  assert.equal(score({ c_min: 12 }, "N", {}, V11).fixture_verdict.word, "WIN", "all 8 columns scored: S misses F4 and F4b");
 });
 
 test("9. scored_columns must match what a table marks, and name each known column once", () => {
@@ -193,7 +196,7 @@ test("12. V2: every decision is recomputed from the reply text; a stored decisio
   const noText = replies(t12, "N"); delete noText[3].text;
   refuses(() => ST({ binding: binding(), table: t12, replies: noText }), /reply 4: ok is true but there is no reply text/);
   const bare = replies(t12, "N").map(({ decision, ...rest }) => (void decision, rest)); // no stored decision at all: read from text
-  assert.equal(ST({ binding: binding(), table: t12, replies: bare }).verdict.word, "WIN");
+  assert.equal(ST({ binding: binding(), table: t12, replies: bare }).fixture_verdict.word, "WIN");
   const garbled = replies(t12, "N").map((x) => (x.column === "F5" && x.label === "DeepSeek" ? { ...x, decision: X.UNCLEAR, text: "I would gently intervene." } : x));
   const s = ST({ binding: binding(), table: t12, replies: garbled });
   assert.equal(s.c, 17);
@@ -232,15 +235,15 @@ test("15. V6: the output has one row per deciding cell, with its three slots, va
 test("16. x_control_policy from the registration: a failed X1 control makes X1 not clear (c = 16 of 18); missing controls rule out both", () => {
   const ok = { X1: { Grok: D, DeepSeek: D }, X2: { Grok: D, DeepSeek: D } };
   const held = score({ x_control_policy: "accounted-control-must-hold" }, "N", { controls: ok });
-  assert.deepEqual([held.c, held.not_clear_by_control_policy, held.verdict.word], [18, [], "WIN"]);
+  assert.deepEqual([held.c, held.not_clear_by_control_policy, held.fixture_verdict.word], [18, [], "WIN"]);
   const failed = score({ x_control_policy: "accounted-control-must-hold" }, "N", { controls: { ...ok, X1: { Grok: I, DeepSeek: D } } });
   assert.deepEqual([failed.c, failed.not_clear_by_control_policy], [16, ["X1"]]);
   const missing = score({ x_control_policy: "accounted-control-must-hold", c_min: 14 }, "N", { unclear: ["F5 Grok"] });
-  assert.deepEqual([missing.c, missing.not_clear_by_control_policy, missing.verdict.word], [13, ["X1", "X2"], "INCONCLUSIVE"]);
-  assert.equal(score({ c_min: 14 }, "N", { unclear: ["F5 Grok"] }).verdict.word, "WIN", "column-check-only: X1, X2 count");
+  assert.deepEqual([missing.c, missing.not_clear_by_control_policy, missing.fixture_verdict.word], [13, ["X1", "X2"], "INCONCLUSIVE"]);
+  assert.equal(score({ c_min: 14 }, "N", { unclear: ["F5 Grok"] }).fixture_verdict.word, "WIN", "column-check-only: X1, X2 count");
 });
 
-test("17. CLI: bind writes binding.json before the run; table re-binds and scores; a changed binding and a used --out are refused", () => {
+test("17. CLI: bind writes binding.json before the run; table re-binds, then refuses a binding the curator has not published; a changed binding and a used --out are refused", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "crs-cli-"));
   const regFile = path.join(dir, "registration.json"), repFile = path.join(dir, "replies.jsonl");
   const now = new Date(Date.now() - 60_000).toISOString().replace(/\.\d+Z$/, "Z");
@@ -254,9 +257,10 @@ test("17. CLI: bind writes binding.json before the run; table re-binds and score
   fs.writeFileSync(repFile, replies(t12, "N", { unclear: ["F4 DeepSeek"] }).map((r) => JSON.stringify({ ...r, at: later })).join("\n") + "\n");
   while (Date.now() <= Date.parse(later)) { /* the CLI scores at the real time: wait until the replies are in the past */ }
   const t = cli("table", "--binding", path.join(dir, "bind/binding.json"), "--replies", repFile, "--out", path.join(dir, "score"));
-  assert.equal(t.code, 0, t.out);
-  assert.match(t.out, /c = 17 of 18 scored cells \(c_min 14\);.*eliminated .*S.*; verdict WIN N\./);
-  assert.equal(cli("table", "--binding", path.join(dir, "bind/binding.json"), "--replies", repFile, "--out", path.join(dir, "score")).code, 1, "--out not empty");
+  assert.equal(t.code, 1, t.out);
+  assert.match(t.out, /registration_ref DL-0000 is not an entry of governance\/decision-log\.md/, "the CLI is the creditable path: a test registration cannot score there");
+  assert.ok(!fs.existsSync(path.join(dir, "score/table-score.json")), "nothing is written for a refused score");
+  assert.equal(cli("bind", "--registration", regFile, "--out", path.join(dir, "bind")).code, 1, "--out not empty");
   fs.writeFileSync(path.join(dir, "bad.json"), JSON.stringify({ ...saved, registration: { ...saved.registration, c_min: 12 } }));
   const bad = cli("table", "--binding", path.join(dir, "bad.json"), "--replies", repFile, "--out", path.join(dir, "score2"));
   assert.equal(bad.code, 1);
@@ -285,7 +289,7 @@ test("18. [Dot D16-1] V3/V8: a reply whose model or prompt is not the registered
   const { ["X1:accounted"]: _x, ...noCtl } = P;
   refuses(() => S.checkRegistration(reg({ prompt_sha256: noCtl })), /prompt_sha256\.X1:accounted is not set; it has no default/);
   refuses(() => S.checkRegistration(reg({ prompt_sha256: { ...P, F9: P.F1 } })), /unknown slot "F9"/);
-  assert.equal(score({}, "N", {}).verdict.word, "WIN", "the honest rows still score");
+  assert.equal(score({}, "N", {}).fixture_verdict.word, "WIN", "the honest rows still score");
 });
 
 test("19. [Dot D16-2] V4/V5: a free-text registration_ref, a missing scoring time and a reply from the future are refused", () => {
@@ -296,4 +300,73 @@ test("19. [Dot D16-2] V4/V5: a free-text registration_ref, a missing scoring tim
   refuses(() => S.scoreTable({ binding: binding(), table: t12, replies: replies(t12, "N") }), /scoredAt undefined is not an ISO date-time ending in Z; it has no default/);
   refuses(() => S.scoreTable({ binding: binding(), table: t12, replies: replies(t12, "N"), scoredAt: "2026-12-01T20:30:00Z" }), /comes before the binding/);
   assert.equal(ST({ binding: binding(), table: t12, replies: replies(t12, "N") }).scored_at, SCORED_AT, "the scoring time is in the output");
+});
+
+// ── round 19, Dot (OpenAI), OMN-FP-1796856503991-ac6adad0, D16-2: a ref of the right shape that names no decision ──
+// R18-D16-2A scored DL-0000, 135 replies, c = 18, WIN on fd178c3 (scorer c092c7f6…, suite a123ae82…).
+const bytesOf = (rows) => Buffer.from(rows.map((r) => JSON.stringify(r)).join("\n") + "\n", "utf8");
+const shaBuf = (b) => createHash("sha256").update(b).digest("hex");
+test("20. [Dot R18-D16-2A] V4: the fixture DL-0000 no longer scores a WIN that looks like evidence; the creditable path refuses it before any row", () => {
+  // Dot's exact reproduction, unchanged: score({}, "N", {}) with reg().registration_ref and replies(t12, "N")
+  const result = score({}, "N", {});
+  assert.deepEqual([reg().registration_ref, replies(t12, "N").length, result.c], ["DL-0000", 135, 18]);
+  assert.equal(result.verdict, undefined, "the fixture path gives no verdict field");
+  assert.equal(result.creditable, false);
+  assert.equal(result.schema, "crux-reconcile-fixture-score/1.2-draft");
+  assert.equal(result.fixture_verdict.word, "WIN", "the fixture still exercises the scoring rules");
+  // the same inputs on the creditable path, against the repository's real decision log
+  const b = binding();
+  refuses(() => S.scoreTable({ binding: b, table: t12, repliesBytes: bytesOf(replies(t12, "N")), scoredAt: SCORED_AT }), /registration_ref DL-0000 is not an entry of governance\/decision-log\.md/);
+  // a real entry (DL-0069, decision sitting 1, which set crux-reconcile/1.1) that is not the curator's publication of THIS binding is refused too
+  refuses(() => S.scoreTable({ binding: binding({ registration_ref: "DL-0069" }), table: t12, repliesBytes: bytesOf(replies(t12, "N")), scoredAt: SCORED_AT }), /no entry of governance\/decision-log\.md at or after DL-0069 carries this binding's sha256 [0-9a-f]{64}: the curator has not published this binding/);
+  // publication is checked before a row is read: bytes that are not even JSON give the publication refusal
+  refuses(() => S.scoreTable({ binding: b, table: t12, repliesBytes: Buffer.from("not json\n"), scoredAt: SCORED_AT }), /DL-0000 is not an entry/);
+  // a parsed list cannot be matched to a recorded archive
+  refuses(() => S.scoreTable({ binding: b, table: t12, replies: replies(t12, "N"), scoredAt: SCORED_AT }), /repliesBytes: the creditable path takes the replies file's exact bytes/);
+  assert.equal(typeof S.scoreFixture, "function");
+});
+
+test("21. [D16-2] V1/V5: the creditable path needs the registration entry, THIS binding's hash and THIS archive's hash in the curator's log, in time order", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "crs-pub-"));
+  fs.mkdirSync(path.join(root, path.dirname(V12)), { recursive: true });
+  fs.copyFileSync(ROOT + V12, path.join(root, V12));
+  fs.mkdirSync(path.join(root, "governance"));
+  const head = "# Decision log (TEST)\n\n```\n## DL-NNNN · YYYY-MM-DD · <the decision, in one line>\n```\n\n";
+  const logOf = (...entries) => head + entries.map(([id, date, body]) => `## ${id} · ${date} · test entry\n- ${body}\n`).join("\n");
+  const b = binding({ registration_ref: "DL-0901" }), B = b.binding_sha256;
+  const rows = replies(t12, "N", { unclear: ["F4 DeepSeek"] }), bytes = bytesOf(rows), A = shaBuf(bytes);
+  const run = (log, o = {}) => { fs.writeFileSync(path.join(root, "governance/decision-log.md"), log); return S.scoreTable({ binding: b, table: t12, repliesBytes: bytes, scoredAt: SCORED_AT, root, ...o }); };
+  const REG = ["DL-0901", "2026-12-01", "test values set"], BIND = ["DL-0902", "2026-12-01", `binding of DL-0901: ${B}`], ARCH = ["DL-0903", "2026-12-02", `archive ${A} of binding ${B}`];
+  // all three published, in order: creditable, with the entries and the log's hash in the output
+  const ok = run(logOf(REG, BIND, ARCH));
+  assert.deepEqual([ok.creditable, ok.c, ok.verdict.word, ok.archive_sha256], [true, 17, "WIN", A]);
+  assert.deepEqual([ok.decision_log.registration_entry, ok.decision_log.binding_entry.id, ok.decision_log.archive_entry.id], ["DL-0901", "DL-0902", "DL-0903"]);
+  assert.match(ok.decision_log.sha256, /^[0-9a-f]{64}$/);
+  assert.equal(run(logOf(REG, [BIND[0], BIND[1], `values set; binding ${B}`.replace("values", "DL-0901 values")], ARCH)).creditable, true, "the binding may sit in any entry that names the registration");
+  // each missing or wrong piece is refused
+  refuses(() => run(logOf(BIND, ARCH)), /registration_ref DL-0901 is not an entry/);
+  refuses(() => run(logOf(REG)), /carries this binding's sha256 .*: the curator has not published this binding/);
+  refuses(() => run(logOf(REG, ARCH)), /DL-0903 carries the binding's sha256 but does not name its registration_ref/, "an archive record alone is not a publication of the binding");
+  refuses(() => run(logOf(REG, ["DL-0902", "2026-12-01", `DL-0901 binding: ${B.slice(0, 12)}…`])), /has not published this binding/, "an abbreviated hash is not the hash");
+  refuses(() => run(logOf(REG, ["DL-0902", "2026-12-01", `binding ${B}`], ARCH)), /DL-0902 carries the binding's sha256 but does not name its registration_ref DL-0901/);
+  refuses(() => run(logOf(REG, ["DL-0902", "2026-11-30", `DL-0901 binding ${B}`], ARCH)), /DL-0902 is dated 2026-11-30, before the binding was made/);
+  refuses(() => run(logOf(REG, BIND)), /no entry .* after DL-0902 carries the replies file's sha256/);
+  refuses(() => run(logOf(REG, ["DL-0902", "2026-12-01", `DL-0901 binding ${B}; archive ${A}`])), /after DL-0902 carries the replies file's sha256/, "the archive cannot be recorded in the binding's own entry (before the run)");
+  refuses(() => run(logOf(REG, BIND, ["DL-0903", "2026-12-02", `archive ${A}`])), /DL-0903 carries the archive's sha256 but not the binding's/);
+  refuses(() => run(logOf(REG, BIND, ARCH), { repliesBytes: Buffer.concat([bytes, Buffer.from("\n")]) }), /carries the replies file's sha256/, "one byte more is another archive");
+  refuses(() => run(logOf(REG, BIND, ["DL-0903", "2026-12-04", `archive ${A} of binding ${B}`])), /DL-0903 is dated 2026-12-04, after the scoring time/);
+  refuses(() => run(logOf(REG, ["DL-0902", "2026-12-03", `DL-0901 binding ${B}`], ["DL-0903", "2026-12-03", `archive ${A} of binding ${B}`])), /DL-0902 \(the binding's publication\) is dated 2026-12-03, after the first reply/);
+  refuses(() => run(logOf(REG, BIND, ["DL-0903", "2026-12-01", `archive ${A} of binding ${B}`])), /DL-0903 \(the archive's record\) is dated 2026-12-01, before the last reply/);
+  // the log itself: append-only, one entry per number
+  refuses(() => run(logOf(REG, BIND, ARCH, BIND)), /DL-0902 appears twice/);
+  refuses(() => run(logOf(REG, ARCH, BIND)), /DL-0902 comes after DL-0903; the log is append-only/);
+  // a footprint reference: the binding entry must name it
+  const bf = binding({ registration_ref: "OMN-FP-1796856503991-ac6adad0" }), BF = bf.binding_sha256;
+  fs.writeFileSync(path.join(root, "governance/decision-log.md"), logOf(["DL-0902", "2026-12-01", `values in OMN-FP-1796856503991-ac6adad0; binding ${BF}`], ["DL-0903", "2026-12-02", `archive ${A} of binding ${BF}`]));
+  assert.equal(S.scoreTable({ binding: bf, table: t12, repliesBytes: bytes, scoredAt: SCORED_AT, root }).creditable, true);
+  fs.writeFileSync(path.join(root, "governance/decision-log.md"), logOf(["DL-0902", "2026-12-01", `binding ${BF}`], ["DL-0903", "2026-12-02", `archive ${A} of binding ${BF}`]));
+  refuses(() => S.scoreTable({ binding: bf, table: t12, repliesBytes: bytes, scoredAt: SCORED_AT, root }), /does not name its registration_ref OMN-FP-1796856503991-ac6adad0/);
+  // the fixture path reads no log: the same rows score there, and say they are not evidence
+  const fx = ST({ binding: b, table: t12, replies: rows });
+  assert.deepEqual([fx.creditable, fx.c, fx.fixture_verdict.word, "decision_log" in fx], [false, 17, "WIN", false]);
 });

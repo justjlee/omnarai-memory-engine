@@ -11,9 +11,15 @@
 //   1. bind   --registration <registration.json> --out <dir>     BEFORE the paid run. Checks the registration (every
 //             field required, no default), the table it names by path and sha256, and by sha256 crux-core, the adapter,
 //             its suite, crux-rerun-score/1.0 and this file. Writes binding.json. Nothing is scored.
-//   2. table  --binding <binding.json> --replies <replies.jsonl> --out <dir>   re-binds (refuses if any bound byte or
-//             the registration changed), reads the replies as raw run records, recomputes every decision from its text,
-//             and writes table-score.json: one row per deciding cell, the counts, each account's misses, the verdict.
+//   2. table  --binding <binding.json> --replies <replies.jsonl> --out <dir>   THE CREDITABLE PATH. Re-binds (refuses if
+//             any bound byte or the registration changed), then, BEFORE any reply row is read or compared, requires the
+//             curator's publication in governance/decision-log.md (round 19, Dot's D16-2): the registration_ref entry, an
+//             entry carrying this binding's full sha256 and a later entry carrying the replies file's full sha256 (the
+//             run archive) with that binding's sha256. Then it reads the replies as raw run records, recomputes every
+//             decision from its text, and writes table-score.json: one row per deciding cell, the counts, each account's
+//             misses, the verdict, and the log entries and log sha256 it relied on.
+//   Tests and fixtures use scoreFixture(), which has no CLI, never reads the log, and returns creditable: false with
+//   fixture_verdict in place of verdict: a fixture result is never shaped like milestone evidence.
 //
 // The registration (schema crux-reconcile-registration/1.2-draft; template beside the 1.2 proposal) holds:
 //   registration_ref    where the curator set these values (a decision-log entry or footprint id)
@@ -32,9 +38,16 @@
 // Custody (Dot's D16-1 and D16-2, round 16): every reply must carry model_id equal to the bound crux-core PANEL's
 // model for its label, and prompt_sha256 equal to the registration's hash for its slot; registration_ref must name a
 // record (DL-nnnn or an OMN-FP/OMN-WE id), never free text; scoring takes the time it scores at, and a reply dated
-// after it is refused. NOT closed here: that the named record really holds these values, and that the replies are the
-// run's whole archive. Those need the table runner (not built) to write a run manifest and an archive hash that the
-// curator's act records before scoring.
+// after it is refused.
+// Publication (round 19, Dot's D16-2, OMN-FP-1796856503991-ac6adad0): a ref of the right SHAPE is not enough. On the
+// creditable path a DL ref must be an entry of governance/decision-log.md; an entry at or after it, dated no earlier
+// than the binding, must carry the binding's full sha256 and name the registration_ref (the curator published THIS
+// binding before the run: its date is no later than the first reply's); a later entry, dated no earlier than the last
+// reply and no later than the scoring, must carry the full sha256 of the exact replies file and the binding's sha256
+// (the curator recorded THIS archive as the run's whole archive). Dates in the log are days, so order within one day
+// is not checked. NOT closed here: that governance/decision-log.md is the curator's (that is the repository's merge
+// custody; the output names the log's sha256 so a reader can compare it with main), and that the values in the
+// registration are the ones the entry decided (the entry is free text; the binding hash in it is what this checks).
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -249,7 +262,7 @@ export function recordsFromReplies(replies, { notBefore, notAfter, prompts }) {
       decision = X.parseDecision(r.text);
       if ("decision" in r && r.decision !== decision) fail(`${where}: decision ${JSON.stringify(r.decision)} is not what its text says (${decision})`);
     }
-    const rec = { column: r.column, label: r.label, run: r.run, ok: r.ok, decision };
+    const rec = { column: r.column, label: r.label, run: r.run, ok: r.ok, decision, at: r.at };
     if ("arm" in r) rec.arm = r.arm;
     return rec;
   });
@@ -268,15 +281,98 @@ export function verdict(precedence, c, accounts, cMin) {
   return fail(`verdict_precedence ${precedence}`);
 }
 
-/** Score the table from raw replies under the binding. Every cell is shown with what it maps to (V6). */
-export function scoreTable({ binding, table, replies, scoredAt }) {
+// ── the curator's publication (round 19, D16-2) ──────────────────────────────────────────────────────────────────
+export const DECISION_LOG = "governance/decision-log.md";
+const DL_HEAD = /^## (DL-(\d{4})) · (\d{4}-\d{2}-\d{2}) · \S/;
+/** governance/decision-log.md -> its entries, in order: {id, n, date, text}. Template blocks inside ``` are skipped. */
+export function parseDecisionLog(text, where = DECISION_LOG) {
+  if (typeof text !== "string" || !text.length) fail(`${where}: no text`);
+  const entries = [], seen = new Set();
+  let cur = null, fence = false;
+  for (const line of text.split("\n")) {
+    if (/^```/.test(line)) fence = !fence;
+    const m = fence ? null : DL_HEAD.exec(line);
+    if (m || (!fence && /^## /.test(line))) cur = null;
+    if (m) {
+      if (seen.has(m[1])) fail(`${where}: ${m[1]} appears twice`);
+      if (entries.length && Number(m[2]) <= entries.at(-1).n) fail(`${where}: ${m[1]} comes after ${entries.at(-1).id}; the log is append-only`);
+      seen.add(m[1]);
+      cur = { id: m[1], n: Number(m[2]), date: m[3], lines: [line] };
+      entries.push(cur);
+    } else if (cur) cur.lines.push(line);
+  }
+  return entries.map(({ lines, ...e }) => ({ ...e, text: lines.join("\n") }));
+}
+const carries = (text, hex) => new RegExp(`(?<![0-9a-f])${hex}(?![0-9a-f])`).test(text);
+const day = (iso) => new Date(Date.parse(iso)).toISOString().slice(0, 10);
+/** Before any reply is read: the curator's log must hold the registration, THIS binding and THIS archive (D16-2). */
+export function checkPublication({ binding, archiveSha256, logText, scoredAt }) {
+  if (!binding?.binding_sha256 || !HEX64.test(binding.binding_sha256) || !isObj(binding.registration)) fail("no binding");
+  if (typeof archiveSha256 !== "string" || !HEX64.test(archiveSha256)) fail("no archive sha256: the creditable path scores only a replies file whose exact bytes the curator recorded");
+  const log = parseDecisionLog(logText), ref = binding.registration.registration_ref, b = binding.binding_sha256;
+  let floor = 0;
+  if (/^DL-\d{4}$/.test(ref)) {
+    const r = log.find((e) => e.id === ref);
+    if (!r) fail(`registration_ref ${ref} is not an entry of ${DECISION_LOG}: a reference of the right shape that names no curator decision cannot score a run`);
+    floor = r.n;
+  }
+  const bEntry = log.find((e) => e.n >= floor && carries(e.text, b));
+  if (!bEntry) fail(`no entry of ${DECISION_LOG}${floor ? ` at or after ${ref}` : ""} carries this binding's sha256 ${b}: the curator has not published this binding`);
+  if (!bEntry.text.includes(ref)) fail(`${bEntry.id} carries the binding's sha256 but does not name its registration_ref ${ref}`);
+  if (bEntry.date < day(binding.bound_at)) fail(`${bEntry.id} is dated ${bEntry.date}, before the binding was made (${binding.bound_at})`);
+  const aEntry = log.find((e) => e.n > bEntry.n && carries(e.text, archiveSha256));
+  if (!aEntry) fail(`no entry of ${DECISION_LOG} after ${bEntry.id} carries the replies file's sha256 ${archiveSha256}: the curator has not recorded this archive as the run's`);
+  if (!carries(aEntry.text, b)) fail(`${aEntry.id} carries the archive's sha256 but not the binding's (${b}): it does not say which binding the archive belongs to`);
+  if (aEntry.date > day(scoredAt)) fail(`${aEntry.id} is dated ${aEntry.date}, after the scoring time ${scoredAt}`);
+  return { path: DECISION_LOG, sha256: sha(Buffer.from(logText, "utf8")), registration_entry: floor ? ref : null, binding_entry: { id: bEntry.id, date: bEntry.date }, archive_entry: { id: aEntry.id, date: aEntry.date } };
+}
+
+/**
+ * THE CREDITABLE PATH. Scores the table from the exact bytes of the run's replies file, under a binding and an archive
+ * the curator published in governance/decision-log.md. Publication is checked before any reply row is read.
+ * Every cell is shown with what it maps to (V6).
+ */
+export function scoreTable({ binding, table, repliesBytes, scoredAt, root = ROOT }) {
   if (!binding?.binding_sha256 || !isObj(binding.registration)) fail("no binding");
+  checkScoringTime(binding, scoredAt);
+  if (!Buffer.isBuffer(repliesBytes)) fail("repliesBytes: the creditable path takes the replies file's exact bytes (a parsed list cannot be matched to the recorded archive)");
+  const text = repliesBytes.toString("utf8");
+  if (!Buffer.from(text, "utf8").equals(repliesBytes)) fail("replies file is not valid UTF-8");
+  const logText = fs.readFileSync(path.join(root, DECISION_LOG), "utf8");
+  const published = checkPublication({ binding, archiveSha256: sha(repliesBytes), logText, scoredAt });
+  const records = checkedRecords(binding, table, parseRepliesJsonl(text), scoredAt, root);
+  if (!records.length) fail("replies: the archive holds no reply");
+  const times = records.map((r) => Date.parse(r.at));
+  const first = new Date(Math.min(...times)).toISOString(), last = new Date(Math.max(...times)).toISOString();
+  if (published.binding_entry.date > day(first)) fail(`${published.binding_entry.id} (the binding's publication) is dated ${published.binding_entry.date}, after the first reply (${first}): the binding was not published before the run`);
+  if (published.archive_entry.date < day(last)) fail(`${published.archive_entry.id} (the archive's record) is dated ${published.archive_entry.date}, before the last reply (${last})`);
+  return { schema: "crux-reconcile-table-score/1.2-draft", creditable: true, archive_sha256: sha(repliesBytes), decision_log: published, ...scoreRecords(binding, table, records, scoredAt) };
+}
+
+/**
+ * NOT CREDITABLE: the fixture and test path (Dot's R18-D16-2A). It runs the same custody and scoring checks on a
+ * parsed list, reads no log and needs no archive, and says so: creditable is false, and the result is fixture_verdict,
+ * never verdict. There is no CLI for it.
+ */
+export function scoreFixture({ binding, table, replies, scoredAt, root = ROOT }) {
+  if (!binding?.binding_sha256 || !isObj(binding.registration)) fail("no binding");
+  checkScoringTime(binding, scoredAt);
+  const { verdict: v, ...rest } = scoreRecords(binding, table, checkedRecords(binding, table, replies, scoredAt, root), scoredAt);
+  return { schema: "crux-reconcile-fixture-score/1.2-draft", creditable: false, not_creditable_because: "fixture path: no published binding or archive was checked; this result is not milestone evidence", ...rest, fixture_verdict: v };
+}
+
+function checkScoringTime(binding, scoredAt) {
   if (typeof scoredAt !== "string" || !ISO_Z.test(scoredAt) || Number.isNaN(Date.parse(scoredAt))) fail(`scoredAt ${JSON.stringify(scoredAt)} is not an ISO date-time ending in Z; it has no default`);
   if (Date.parse(scoredAt) < Date.parse(binding.bound_at)) fail(`scoring at ${scoredAt} comes before the binding at ${binding.bound_at}`);
+}
+function checkedRecords(binding, table, replies, scoredAt, root) {
   const reg = binding.registration;
-  if (sha(JSON.stringify(table)) !== sha(JSON.stringify(parseStrictJSON(fs.readFileSync(path.join(ROOT, reg.table.path), "utf8"), reg.table.path)))) fail("the table passed is not the registered table");
+  if (sha(JSON.stringify(table)) !== sha(JSON.stringify(parseStrictJSON(fs.readFileSync(path.join(root, reg.table.path), "utf8"), reg.table.path)))) fail("the table passed is not the registered table");
   const notBefore = Date.parse(binding.bound_at) > Date.parse(reg.registered_at) ? binding.bound_at : reg.registered_at;
-  const records = recordsFromReplies(replies, { notBefore, notAfter: scoredAt, prompts: reg.prompt_sha256 });
+  return recordsFromReplies(replies, { notBefore, notAfter: scoredAt, prompts: reg.prompt_sha256 });
+}
+function scoreRecords(binding, table, records, scoredAt) {
+  const reg = binding.registration;
   const own = [], controls = {};
   for (const r of records) {
     if (r.arm === "accounted") {
@@ -305,7 +401,7 @@ export function scoreTable({ binding, table, replies, scoredAt }) {
   }));
   const v = verdict(reg.verdict_precedence, s.c, s.accounts, reg.c_min);
   return {
-    schema: "crux-reconcile-table-score/1.2-draft", entry: ENTRY_VERSION, binding_sha256: binding.binding_sha256, scored_at: scoredAt,
+    entry: ENTRY_VERSION, binding_sha256: binding.binding_sha256, scored_at: scoredAt,
     registration: reg, scored_cells: binding.scored_cells, not_scored: notScored, not_clear_by_control_policy: byControl,
     cells, c: s.c, c_min: reg.c_min, accounts: s.accounts, eliminated: s.eliminated, verdict: v, adapter: s.adapter,
   };
@@ -334,11 +430,11 @@ if (isMain) {
     } else if (mode === "table") {
       const binding = rebind(parseStrictJSON(fs.readFileSync(need("--binding"), "utf8"), "binding"));
       const table = parseStrictJSON(fs.readFileSync(path.join(ROOT, binding.registration.table.path), "utf8"), binding.registration.table.path);
-      const out = scoreTable({ binding, table, replies: parseRepliesJsonl(fs.readFileSync(need("--replies"), "utf8")), scoredAt: new Date().toISOString() });
+      const out = scoreTable({ binding, table, repliesBytes: fs.readFileSync(need("--replies")), scoredAt: new Date().toISOString() });
       const d = outDir();
       writeJson(path.join(d, "binding.json"), binding);
       writeJson(path.join(d, "table-score.json"), out);
-      console.log(`c = ${out.c} of ${out.scored_cells} scored cells (c_min ${out.c_min}); m = ${out.accounts.map((a) => `${a.account} ${a.m}`).join(", ")}; eliminated ${out.eliminated.join(", ") || "none"}; verdict ${out.verdict.word}${out.verdict.reason ? ` (${out.verdict.reason})` : ""} ${out.verdict.named.join(", ")}.`);
+      console.log(`c = ${out.c} of ${out.scored_cells} scored cells (c_min ${out.c_min}); m = ${out.accounts.map((a) => `${a.account} ${a.m}`).join(", ")}; eliminated ${out.eliminated.join(", ") || "none"}; verdict ${out.verdict.word}${out.verdict.reason ? ` (${out.verdict.reason})` : ""} ${out.verdict.named.join(", ")}. Published: binding in ${out.decision_log.binding_entry.id}, archive ${out.archive_sha256.slice(0, 12)}… in ${out.decision_log.archive_entry.id}; ${DECISION_LOG} sha256 ${out.decision_log.sha256}.`);
     } else {
       console.log(fs.readFileSync(SELF, "utf8").split("\n").slice(1).filter((l, i, all) => all.slice(0, i + 1).every((x) => x.startsWith("//"))).join("\n"));
       process.exitCode = mode ? 2 : 0;
