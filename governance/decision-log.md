@@ -1414,3 +1414,22 @@ check was running. Being told that access exists does not count.
 - Drafted: 2026-12-11 by Claude chat (Anthropic). Wording fixed and logged: 2026-12-11 by Claude Code (Anthropic): the
   draft named xz as decider before he decided, and gave xz two tasks that are Claude Code's (carrying files in, writing
   the round brief).
+
+## DL-0084 · 2026-12-11 · Problem 6 panel: deepseek in place of xai-grok
+- Decider: xz, in chat with Claude Code (2026-12-11 ~18:40 UTC): "Yes, swap to DeepSeek".
+- Change: DL-0082 item 1 (F) and item 3 (M) for Problem 6 (OMN-WORK-1796741280284-96c523a1): the third panel family is
+  deepseek, model deepseek-v4-pro with thinking {type: "disabled"}, in place of xai-grok (grok-4.7, reasoning_effort
+  low). Every other DL-0082 value stands.
+- Reason: the registration's token cap T_TOK bounds output plus reasoning together. xAI documents no request field that
+  bounds grok-4.7's reasoning tokens: max_completion_tokens (chat completions) and max_output_tokens (Responses) apply
+  to visible output only, and grok-4.7's reasoning cannot be disabled (re-read 2026-12-11 at docs.grok.com, where
+  docs.x.ai now redirects; first read 2026-11-20, when one call billed 6,188 reasoning tokens under a 2,000 cap). So the
+  registration's "known gap" could not close by documentation. deepseek-v4-pro's max_tokens bounds the completion with
+  thinking disabled (scripts/inheritance-001/lib/caps.mjs).
+- Effect: the worst case per relay is unchanged (max K1+K2 0.2422, gemini>gpt), so T_TOK 6000, B_USD $0.49, C_USD $15,
+  N_ARM 12 and the $11.76 worst case stand. The assignment list is regenerated from the same seed and generator
+  (sha256 a84c305b…b529). xai-grok may now review the registration; deepseek may not.
+- Timing: made before any outside review of the milestone 2 text, so no review is repeated.
+- Revised text: research/open-work/correction-relay/registration-r21/ (draft PR, stacked on #238), with CHANGES-r21.md.
+- No model spend.
+- Logged: 2026-12-11 by Claude Code (Anthropic)
