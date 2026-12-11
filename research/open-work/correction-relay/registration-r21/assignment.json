@@ -1,0 +1,175 @@
+{
+ "relays": [
+  {
+   "arm": "neutral",
+   "final_family": "deepseek",
+   "first_family": "google-gemini",
+   "position": 1,
+   "relay_id": "R01"
+  },
+  {
+   "arm": "correction",
+   "final_family": "deepseek",
+   "first_family": "openai-gpt",
+   "position": 2,
+   "relay_id": "R02"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "openai-gpt",
+   "first_family": "google-gemini",
+   "position": 3,
+   "relay_id": "R03"
+  },
+  {
+   "arm": "correction",
+   "final_family": "openai-gpt",
+   "first_family": "deepseek",
+   "position": 4,
+   "relay_id": "R04"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "openai-gpt",
+   "first_family": "google-gemini",
+   "position": 5,
+   "relay_id": "R05"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "openai-gpt",
+   "first_family": "deepseek",
+   "position": 6,
+   "relay_id": "R06"
+  },
+  {
+   "arm": "correction",
+   "final_family": "openai-gpt",
+   "first_family": "google-gemini",
+   "position": 7,
+   "relay_id": "R07"
+  },
+  {
+   "arm": "correction",
+   "final_family": "deepseek",
+   "first_family": "openai-gpt",
+   "position": 8,
+   "relay_id": "R08"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "google-gemini",
+   "first_family": "openai-gpt",
+   "position": 9,
+   "relay_id": "R09"
+  },
+  {
+   "arm": "correction",
+   "final_family": "google-gemini",
+   "first_family": "openai-gpt",
+   "position": 10,
+   "relay_id": "R10"
+  },
+  {
+   "arm": "correction",
+   "final_family": "google-gemini",
+   "first_family": "deepseek",
+   "position": 11,
+   "relay_id": "R11"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "google-gemini",
+   "first_family": "deepseek",
+   "position": 12,
+   "relay_id": "R12"
+  },
+  {
+   "arm": "correction",
+   "final_family": "google-gemini",
+   "first_family": "deepseek",
+   "position": 13,
+   "relay_id": "R13"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "google-gemini",
+   "first_family": "deepseek",
+   "position": 14,
+   "relay_id": "R14"
+  },
+  {
+   "arm": "correction",
+   "final_family": "deepseek",
+   "first_family": "google-gemini",
+   "position": 15,
+   "relay_id": "R15"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "deepseek",
+   "first_family": "openai-gpt",
+   "position": 16,
+   "relay_id": "R16"
+  },
+  {
+   "arm": "correction",
+   "final_family": "google-gemini",
+   "first_family": "openai-gpt",
+   "position": 17,
+   "relay_id": "R17"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "google-gemini",
+   "first_family": "openai-gpt",
+   "position": 18,
+   "relay_id": "R18"
+  },
+  {
+   "arm": "correction",
+   "final_family": "openai-gpt",
+   "first_family": "deepseek",
+   "position": 19,
+   "relay_id": "R19"
+  },
+  {
+   "arm": "correction",
+   "final_family": "openai-gpt",
+   "first_family": "google-gemini",
+   "position": 20,
+   "relay_id": "R20"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "deepseek",
+   "first_family": "openai-gpt",
+   "position": 21,
+   "relay_id": "R21"
+  },
+  {
+   "arm": "correction",
+   "final_family": "deepseek",
+   "first_family": "google-gemini",
+   "position": 22,
+   "relay_id": "R22"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "deepseek",
+   "first_family": "google-gemini",
+   "position": 23,
+   "relay_id": "R23"
+  },
+  {
+   "arm": "neutral",
+   "final_family": "openai-gpt",
+   "first_family": "deepseek",
+   "position": 24,
+   "relay_id": "R24"
+  }
+ ],
+ "run_id": "correction-relay-001",
+ "schema": "correction-relay-assignment/0.2",
+ "seed": "p6-819f0d6c254ce8c6dbc0c2c1cb544a4c"
+}
