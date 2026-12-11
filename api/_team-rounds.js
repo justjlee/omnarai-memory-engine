@@ -87,7 +87,7 @@ export async function postTeamRound({ round, text }, { nowMs = Date.now() } = {}
   const posted_at = new Date(nowMs).toISOString();
   const record = { schema: TEAM_ROUND_SCHEMA, round: id, posted_at, sha256, code, chars: text.length, text };
   const pathname = `${TEAM_ROUND_PREFIX}${padded(id)}/${stampOf(nowMs)}-${sha256.slice(0, 8)}.json`;
-  await put(pathname, JSON.stringify(record), { contentType: "application/json", addRandomSuffix: false });
+  await put(pathname, JSON.stringify(record), { access: "public", contentType: "application/json", addRandomSuffix: false });
   return { created: true, round: id, code, revision: (existing?.revs.length || 0) + 1, posted_at };
 }
 

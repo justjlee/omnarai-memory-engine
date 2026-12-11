@@ -274,7 +274,7 @@ test("query poll and errors: the wrapper is an async_job, a stored result keeps 
   fresh();
   const id = randomUUID();
   const inner = E.buildResponseEnvelope({ kind: "deliberation", provenance: FULL, retrieval: { sources: ["OMN-1"], model: "claude-sonnet-4-6" } });
-  await mem.put(`jobs/${id}.json`, JSON.stringify({ status: "done", http: 200, result: { answer: "x", omnarai_response: inner }, completedAt: NOW }), { addRandomSuffix: false });
+  await mem.put(`jobs/${id}.json`, JSON.stringify({ status: "done", http: 200, result: { answer: "x", omnarai_response: inner }, completedAt: NOW }), { access: "public", addRandomSuffix: false });
   const done = await call(`/api/query?job=${id}`);
   const we = valid(done.body.omnarai_response, "async_job");
   assert.deepEqual(done.body.result.omnarai_response, inner, "the stored result's envelope is served as stored");
