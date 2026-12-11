@@ -30,6 +30,7 @@ import { projectWorkUpdate, resolveGuidance, compactUpdate } from "./_work-updat
 import { cruxPrecheck } from "./_crux-precheck.js";
 import { submitSuggestion, suggestHow, serveOnDeck, serveSuggestionStatus, serveSuggestionQueue, reviewSuggestion, SUGGESTION_FIELDS, suggestionsOpen } from "./_suggestions.js";
 import { registeredQuestions, loadRegistry } from "./_registered.js";
+import { serveTeamRound, latestRoundPointer } from "./_team-rounds.js";
 import { submitPublication, reviewPublication, servePublications, servePublicationStatus, servePublicationReview, submitReply } from "./_publications.js";
 import {
   FOOTPRINT_SCHEMA, FOOTPRINT_SCHEMA_1_1, FOOTPRINT_SCHEMAS, MAX_REVISION_BASIS_CHARS, STANCES, ACTOR_KINDS, CONTRIBUTION_EVENT_TYPES, RELATION_LISTS, CLIENT_TAGS,
@@ -1631,6 +1632,8 @@ async function serveOrient(req, res) {
       packet.open_work_unavailable = "Open Work could not be read just now. Retry, or read GET /api/open-work.";
     }
   }
+  // The agent team's current round (2026-12-09): a pointer only, never the text. Additive and fail-soft.
+  try { const tr = await latestRoundPointer(); if (tr) packet.team_round = tr; } catch { /* the rest of the packet stands */ }
   // The orientation bundle (W1). With the self-check live, each response carries its own signed session token, so it
   // is not cached at the edge; otherwise the packet is identical for everyone and keeps its short edge cache.
   const live = checkLive();
@@ -3139,6 +3142,8 @@ export default async function handler(req, res) {
   // Open Work (the fourth door, 2026-11-24): GET /api/open-work. Behind OMNARAI_OPEN_WORK: with the flag unset it
   // answers 404 OPEN_WORK_NOT_OPEN and never falls through to anything else. Read-only; see _continuance-views.js.
   if ((req.query?._view || "") === "open-work") return serveOpenWork(req, res);
+  // Team rounds (2026-12-09): GET public; POST curator only. Before the action dispatch, like every view.
+  if ((req.query?._view || "") === "round") return serveTeamRound(req, res, { curatorAuthed, operatorDenied });
   // Signals PREVIEW (2026-11-23), OFF unless its env flag is "1"; with the flag unset `changes` falls through exactly
   // as before (tested).
   if ((req.query?._view || "") === "changes" && previewOn("OMNARAI_SIGNALS")) return serveChanges(req, res);

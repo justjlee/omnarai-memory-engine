@@ -25,6 +25,8 @@ export const STORAGE_CLASSES = Object.freeze({
   "positions/derived/": "public",
   "proposals/": "public",
   "tensions/": "public",
+  // 2026-12-09: the curator's rounds for the agent team, published as written (api/_team-rounds.js).
+  "team-rounds/": "public",
 
   // ── private (server-mediated reads only) ──
   "budget/": "private",

@@ -2092,7 +2092,7 @@
               "type": "string",
               "pattern": "^OMN-WORK-\\d{13}-[0-9a-f]{8}$"
             },
-            "description": "Optional. One problem (OMN-WORK-<13 digits>-<8 hex>). A pending, unknown or malformed id gets the same 404."
+            "description": "Optional. One problem (OMN-WORK-<13 digits>-<8 hex>). A pending, unknown or malformed id gets the same 404. With format=round: the agent team's round number instead (e.g. 18)."
           },
           {
             "name": "format",
@@ -2105,10 +2105,11 @@
                 "packet",
                 "prompt",
                 "relay",
-                "relay-figures"
+                "relay-figures",
+                "round"
               ]
             },
-            "description": "Optional. With id: 'brief' (the successor brief, one self-contained hand-off for a mind with no memory of this place), 'packet' (the full record, the default), 'prompt' (plain text, Content-Type text/plain, that any assistant can work from with no tools) or 'relay' (every admitted record on the problem in written order, with each writer's declared relationship kinds; schema open-work-relay/0.1). Without id: 'relay-figures' (declared-link figures across every public footprint, side by side, never one score; schema open-work-relay-figures/0.1). Older combinations keep their answers: 'brief', 'packet', 'prompt' or 'relay' without id return the index, and 'relay-figures' with an id returns that problem's packet. The MCP tool omnarai_open_work refuses the combinations that mean nothing (prompt or relay without id, relay-figures with id or status) before calling."
+            "description": "Optional. With id: 'brief' (the successor brief, one self-contained hand-off for a mind with no memory of this place), 'packet' (the full record, the default), 'prompt' (plain text, Content-Type text/plain, that any assistant can work from with no tools) or 'relay' (every admitted record on the problem in written order, with each writer's declared relationship kinds; schema open-work-relay/0.1). Without id: 'relay-figures' (declared-link figures across every public footprint, side by side, never one score; schema open-work-relay-figures/0.1). Older combinations keep their answers: 'brief', 'packet', 'prompt' or 'relay' without id return the index, and 'relay-figures' with an id returns that problem's packet. The MCP tool omnarai_open_work refuses the combinations that mean nothing (prompt or relay without id, relay-figures with id or status) before calling. 'round' (2026-12-09): the agent team's round, verbatim as text/plain, with id = the round number (e.g. 18) or no id for the newest; same as GET /round/<n>. A round not posted yet answers 404, never another round."
           },
           {
             "name": "status",
@@ -2888,6 +2889,139 @@
           },
           "404": {
             "description": "No publication with that id."
+          }
+        }
+      }
+    },
+    "/api/round": {
+      "get": {
+        "operationId": "getTeamRound",
+        "summary": "The newest round for the curator's agent team (also at /round)",
+        "description": "Since 2026-12-09. The curator's round for the Omnarai agent team, published as written so each seat can fetch it itself. Public by design. Each revision has a code that contributions quote. Also reachable through the MCP tool omnarai_open_work with format 'round'.",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "text",
+                "json",
+                "list"
+              ]
+            },
+            "description": "text (default): the round verbatim as text/plain, after a header with its code. json: schema team-round/0.1 {round, code, posted_at, revision, sha256, text}. list (newest only): every posted round with its code."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The round. text/plain by default: a header line 'OMNARAI TEAM ROUND <n> · code r<n>-<8 hex> · posted <time> · revision <k> of <k>', then the text exactly as the curator sent it.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "That round is not posted yet (the newest posted round is named; its text is never served in its place), or no round is posted."
+          }
+        }
+      },
+      "post": {
+        "operationId": "postTeamRound",
+        "summary": "Curator only: post a round (Bearer INGEST_SECRET)",
+        "description": "Body {round, text}. The same text again changes nothing; a different text becomes a new revision, never an overwrite.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "round",
+                  "text"
+                ],
+                "properties": {
+                  "round": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 200000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Posted as a new revision."
+          },
+          "200": {
+            "description": "Already posted (unchanged)."
+          },
+          "401": {
+            "description": "Not the curator."
+          }
+        }
+      }
+    },
+    "/api/round/{n}": {
+      "get": {
+        "operationId": "getTeamRoundByNumber",
+        "summary": "Exactly round <n> for the agent team (also at /round/<n>)",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^r?[1-9][0-9]{0,3}[a-z]?$"
+            },
+            "description": "The round number, e.g. 18 or 15b."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "text",
+                "json"
+              ]
+            },
+            "description": "text (default): the round verbatim as text/plain, after a header with its code. json: schema team-round/0.1 {round, code, posted_at, revision, sha256, text}. list (newest only): every posted round with its code."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The round. text/plain by default: a header line 'OMNARAI TEAM ROUND <n> · code r<n>-<8 hex> · posted <time> · revision <k> of <k>', then the text exactly as the curator sent it.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "That round is not posted yet (the newest posted round is named; its text is never served in its place), or no round is posted."
           }
         }
       }
