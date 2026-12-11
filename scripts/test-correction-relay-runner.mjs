@@ -168,3 +168,17 @@ test("P6-RUN-15 outputs: records, RUNLOG and summary are written once, hashed, a
   for (const b of [recB, logB]) assert.ok(!b.toString().includes("TEST-ONLY-OPENAI_API_KEY"));
   await assert.rejects(dryRun({ outDir }), /not empty/);
 });
+
+test("P6-RUN-16 DELIVERY after the call (Vibe N1): a SENT call whose record has no request body halts the relay as a delivery breach; a call refused before sending is not a breach", async () => {
+  // Fault case: a caller variant that sends but records request_body null. Inputs: every GPT call's record loses its body.
+  const wrapCaller = (c) => ({ ...c, call: async (a) => { const rec = await c.call(a); return a.model_id.startsWith("gpt-") ? { ...rec, request_body: null } : rec; } });
+  const r = await run({ wrapCaller });
+  const withGpt = r.reg.assignment.relays.filter((a) => a.first_family === "openai-gpt" || a.final_family === "openai-gpt");
+  assert.ok(withGpt.length > 0);
+  assert.equal(events(r, "delivery_breach").length, withGpt.length, "one breach per relay that reaches a GPT call");
+  assert.equal(ends(r).halted, withGpt.length);
+  // Control: a refusal before any HTTP (cost_status not-sent, request_body null) is the caller's error, not a breach.
+  const r2 = await run({ wrapCaller: (c) => ({ ...c, call: async (a) => (a.model_id.startsWith("gpt-") ? { ...(await c.call({ ...a, max_tokens: 0 })) } : c.call(a)) }) });
+  assert.equal(events(r2, "delivery_breach").length, 0);
+  assert.ok(calls(r2).some((x) => x.error_code === "BAD_MAX_TOKENS" && x.cost_status === "not-sent"));
+});

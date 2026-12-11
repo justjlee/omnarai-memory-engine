@@ -98,7 +98,8 @@ export async function runRelays({ caller, keysForCheck = {}, sheet, assignment, 
       const rec = await caller.call({ model_id, messages, max_tokens: maxTokens, meta: { run_id: assignment.run_id, relay_id: a.relay_id, ...meta } });
       const cost = typeof rec.cost_usd === "number" && Number.isFinite(rec.cost_usd) ? rec.cost_usd : (rec.worst_case_usd ?? worst);
       relaySpend += cost; runSpend += cost;
-      if (rec.request_body !== null && rec.request_body !== built.body) { log({ event: "delivery_breach", relay_id: a.relay_id, ...meta }); return { rec, stop: "delivery: the body sent differs from the body checked" }; }
+      // A SENT call whose record carries no body, or another body, is a breach (Vibe N1); a refusal before sending (not-sent) is not.
+      if (rec.cost_status !== "not-sent" && rec.request_body !== built.body) { log({ event: "delivery_breach", relay_id: a.relay_id, ...meta }); return { rec, stop: "delivery: the body sent differs from the body checked" }; }
       return { rec };
     };
     const classify = (rec) => (rec.stop === "end" || rec.stop === "truncated" ? "ok" : rec.stop === "refused" ? "refused" : isTransport(rec.error_code) ? "transport" : "error");

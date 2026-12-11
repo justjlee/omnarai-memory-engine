@@ -172,11 +172,11 @@ export function planFigures({ sheet, reg }) {
 }
 
 /** Run every relay through the live caller. `post` is the network (real or fake); nothing else touches it. */
-export async function runLive({ sheet, sheet_sha256, reg, cases, approval, preregistration, argv, env, keys, post, outDir, now = () => new Date().toISOString(), reserve = null, root = ROOT, behaveNote = null }) {
+export async function runLive({ sheet, sheet_sha256, reg, cases, approval, preregistration, argv, env, keys, post, outDir, now = () => new Date().toISOString(), reserve = null, root = ROOT, behaveNote = null, wrapCaller = (c) => c }) {
   const code = codeManifest(root);
   const runlog = [];
-  const caller = createLiveCaller({ authorization: { approval, preregistration, plan: { study_id: sheet.study_id, models: sheet.models }, planSha256: sheet_sha256, argv, env }, panel: sheet.models, keys, post,
-    priceDate: sheet.price_date, inputTokensPerChar: sheet.input_tokens_per_char, timeoutMs: sheet.timeout_ms, onRecord: (r) => runlog.push({ kind: "call", ...r }), now });
+  const caller = wrapCaller(createLiveCaller({ authorization: { approval, preregistration, plan: { study_id: sheet.study_id, models: sheet.models }, planSha256: sheet_sha256, argv, env }, panel: sheet.models, keys, post,
+    priceDate: sheet.price_date, inputTokensPerChar: sheet.input_tokens_per_char, timeoutMs: sheet.timeout_ms, onRecord: (r) => runlog.push({ kind: "call", ...r }), now }));   // wrapCaller: dry-run tests only; the run path never passes it
   if (fs.existsSync(outDir) && fs.readdirSync(outDir).length) throw new Error(`--out ${outDir} is not empty: outputs go to a new folder`);
   if (reserve) reserve(sheet.usd_cap);   // after every check, before the first call
   fs.mkdirSync(outDir, { recursive: true });
@@ -206,7 +206,7 @@ export function scoreDry({ reg, set, recordsBytes }) {
 }
 
 /** Everything a dry run needs, with a fake network and TEST-ONLY authority. */
-export async function dryRun({ outDir, behave, sheetOverride = {}, root = ROOT } = {}) {
+export async function dryRun({ outDir, behave, sheetOverride = {}, root = ROOT, wrapCaller } = {}) {
   const loaded = loadSheet(root);
   const sheet = { ...loaded.sheet, ...sheetOverride };
   const reg = await loadRegistration(sheet, root);
@@ -215,7 +215,7 @@ export async function dryRun({ outDir, behave, sheetOverride = {}, root = ROOT }
   const approval = approvalFrom({ sheet, sheet_sha256: loaded.sheet_sha256, words: "TEST-ONLY dry run, not an approval", at: new Date().toISOString() });
   const argv = ["--live", "--yes", "--experiment", sheet.study_id, "--max-usd", String(sheet.usd_cap), "--max-calls", String(sheet.max_calls)];
   const keys = Object.fromEntries(Object.values(PROVIDER_KEY).map((k) => [k, `TEST-ONLY-${k}`]));
-  const r = await runLive({ sheet, sheet_sha256: loaded.sheet_sha256, reg, cases: set.cases, approval, preregistration: { status: "registered", registered_commit_sha: "0000000", study_id: sheet.study_id }, argv, env: { OMNARAI_LAB_LIVE: "1" }, keys, post, outDir, root, behaveNote: "DRY RUN: fake network, TEST-ONLY synthetic set; not a result" });
+  const r = await runLive({ sheet, sheet_sha256: loaded.sheet_sha256, reg, cases: set.cases, approval, preregistration: { status: "registered", registered_commit_sha: "0000000", study_id: sheet.study_id }, argv, env: { OMNARAI_LAB_LIVE: "1" }, keys, post, outDir, root, behaveNote: "DRY RUN: fake network, TEST-ONLY synthetic set; not a result", wrapCaller });
   return { ...r, reg, set, sheet, scored: scoreDry({ reg, set, recordsBytes: r.recordsBytes }) };
 }
 
