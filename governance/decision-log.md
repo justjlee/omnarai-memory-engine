@@ -1208,3 +1208,26 @@ check was running. Being told that access exists does not count.
   operator's same-day yes. Costs are estimates; the simulation is optimistic.
 - No model spend.
 - Logged: 2026-12-09 by Claude Code (Anthropic), as the decision was executed
+
+## DL-0085 · 2026-12-11 · Relay audit (on deck): the five verdict and scoring points left open are fixed, all as recommended
+- Decider: xz ("All recommended", 2026-12-11), on the decision sheet "Next problem: five decisions for xz (relay audit)"
+  (Claude Code), which drew on Buffy's cold reads (A3, A4, A5, B2, B3, B11) and Duet's round 20 item 8A, part 2 (N2).
+- Fixed, each the reading PR #210 already builds, so its code does not change:
+  1. A block of the test is one module and repeat (9 blocks at the planned three repeats); its six relay differences are
+     summed. Not module, ordered family pair and repeat: those six differences reuse the same single runs.
+  2. The better member is the one with the higher mean single score over the whole run; a tie goes to the family
+     listed first on the registered panel. Not per block: picking the higher of two noisy scores each time tilts the
+     comparison toward NO WIN.
+  3. The NO WIN interval is one-sided, from the same sign-flip test as the WIN p-value, so both are judged at one
+     confidence.
+  4. A candidate that disputes the reference is unscored only where the delivered file agrees with the reference;
+     elsewhere a stated output that differs from the reference's is a wrong stated output. No new candidate field.
+  5. Each arm run's final candidate list is scored (the relay's second session, the single family's second turn);
+     earlier lists are published, not scored.
+- Changed: TERMS (status, sections 1, 2 and 4) and the JSON (objective, milestone 4, first open question, fourth
+  exclusion). Milestone 4 was exactly 1,000 characters, so "still-sealed" became "sealed" and "whichever of the three
+  it is" became "whichever it is"; no meaning changed.
+- Not changed: nothing is registered; T, K, the repeats and every other number stay milestone 2's. The two milestone-2
+  reviews are still to come; a BLOCKING finding from them reopens the point it touches.
+- No model spend.
+- Logged: 2026-12-11 by Claude Code (Anthropic), as the decision was executed

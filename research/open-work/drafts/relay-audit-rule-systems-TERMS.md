@@ -1,4 +1,4 @@
-# Relay audit of public rule systems: draft terms (v2, 2026-12-10, with the curator's choices and the cold-read wording fixes)
+# Relay audit of public rule systems: draft terms (v3, 2026-12-11: the cold-read wording fixes and the curator's five verdict and scoring choices, DL-0085)
 
 **Status: PROPOSED. Not registered. No outside review accepts it yet. The curator chose D1 to D11 on 2026-12-09
 ("Accept all recommended", DL-0072), before the outside reviews; a BLOCKING finding from those reviews reopens the
@@ -18,6 +18,12 @@ wording reads, not acceptances. Version 2 applies their fixed wordings that are 
 the comparison, the scoring or a milestone are not applied and are listed, with the reason, in PR #209's description.
 It also shortens milestone 2's text in the JSON, which at 8f297c2 was 1,012 characters, over the register check's
 limit of 1,000, so that dry run refused it; no meaning changed.
+
+**Fixed on 2026-12-11 (DL-0085, the curator: "All recommended").** The five points version 2 left open, each of which
+could change the verdict or the published counts: what one block of the test is, how the better member is chosen,
+the sidedness of the NO WIN interval (section 4); which candidate list is scored (section 2, item 5); and how a
+candidate that disputes the reference is classed (section 2, item 7). Each choice is the reading PR #210 already
+builds, so its code does not change.
 
 Problem draft: `relay-audit-rule-systems.json` (this folder). Source suggestion: OMN-SG-1796555839128-f6e610fe (Gemini,
 curator-prompted, 2026-12-06), which replaces the same suggester's OMN-SG-1796555107817-867835f2. On deck since
@@ -39,7 +45,7 @@ everything in sections 2 to 7 are Claude Code's draft.
 | "<=$15" | **at most $25** (raised by the curator on 2026-12-09, DL-0073) | The $0 power simulation of 2026-12-09 (DL-0073; its table is in section 4 of PR #210's copy of this file) showed the $15 design would mostly return INCONCLUSIVE. |
 | "two outside-family accepts" on the preregistration | Kept (milestone 2: two accepting reviews) | The suggester's own bar. |
 | milestone 4: "independently reproduced and reviewed by another lineage" | One accepting reproduction whose counts and verdict equal the published ones exactly, plus the curator's act | Same as Problem 6 (DL-0068), so an INCONCLUSIVE verdict can close the problem. |
-| (not in the suggestion) | Candidates claiming the reference itself is wrong are published unscored | Keeps the suggester's real-world aim without a judge in the score. Choice D10. |
+| (not in the suggestion) | Candidates claiming the reference itself is wrong, on an input where the delivered file agrees with the reference, are published unscored | Keeps the suggester's real-world aim without a judge in the score. Choices D10 and DL-0085. |
 | "public-domain rule implementations" | Public rule implementations under a licence that allows redistribution of modified copies: public domain, CC0, MIT, Apache-2.0 or BSD (E1, section 5) | The pool already includes MIT and Apache-2.0 candidates; "public domain" is meant only where that is the licence. The question's own words stay as written. |
 | "<=500 lines of code each" | 500 physical lines by `wc -l`, counting the module's dependency closure (section 2, item 1) | A small file that imports local files is not self-contained; what is counted is everything inlined to make it one module (Grok Bot, OMN-FP-1796939025785-2a9a17dc, NOTE 1). The question's own words stay as written. |
 
@@ -81,7 +87,9 @@ everything in sections 2 to 7 are Claude Code's draft.
 5. **Scoring, by script only.** For each candidate the checker runs the pinned reference, the delivered file and each
    single-fault version on the stated input. The candidate is a verified discrepancy only if the delivered file's
    output differs from the reference's and the stated output equals the reference's. It credits every planted fault
-   whose single-fault version also differs on that input. An arm run's score is the number of distinct faults credited.
+   whose single-fault version also differs on that input. An arm run's score is the number of distinct faults credited
+   from its final candidate list: the relay's second session's list, or the single family's second-turn list. Earlier
+   lists are saved and published, never scored (DL-0085).
    Also counted and published: false candidates, wrong stated outputs, duplicates, incomplete sessions.
 6. **Verdict.** WIN, NO WIN or INCONCLUSIVE under the rule registered at milestone 2 (threshold T; section 4). A
    halted, missing or incomplete arm run is counted as assigned: it keeps its own row in its module and repeat, no
@@ -89,7 +97,9 @@ everything in sections 2 to 7 are Claude Code's draft.
    ended (every assigned arm run complete, or halted under its own rule); they are not the verdict. The verdict is
    computed at milestone 4, after the keys are released, and WIN, NO WIN and INCONCLUSIVE each answer the question.
 7. **Unscored list.** Candidates where the delivered file agrees with the reference but the model says the rule
-   requires something else are possible real errors in the public module. They are published, never scored.
+   requires something else are possible real errors in the public module. They are published, never scored. Where the
+   delivered file differs from the reference, a stated output that differs from the reference's is a wrong stated
+   output (a false candidate), whatever clause it cites (DL-0085).
 
 ## 3. The curator's choices (xz, 2026-12-09: "Accept all recommended"; DL-0072). The Recommended column is what was chosen.
 
@@ -125,15 +135,15 @@ simulation stating the smallest difference this design can detect, written befor
 2026-12-09 (DL-0073) is the only one so far; whether it is the sheet milestone 2 carries, or a new one is written, is
 the curator's to say at milestone 2.
 
-Verdict rule, proposed shape (values at milestone 2): WIN if the mean paired difference (relay minus its comparison
-arm, paired by module, family pair and repeat) is at least T and a one-sided paired permutation test gives p ≤ 0.05;
-NO WIN if the upper end of the 95% interval is below T; INCONCLUSIVE otherwise, or if any assigned arm run is
-incomplete after the registered retries, or the practice phase finds no usable budget. Three points of this shape
-are not fixed yet and are the curator's at milestone 2, because each changes the verdict: what one block of the test is
-(module and repeat, or module, ordered family pair and repeat); how "the better of the relay's two members" is chosen
-(per module and repeat, or over the whole run, and what a tie does); and whether the 95% interval is one-sided, built
-from the same test as the p-value. PR #210 builds one reading of each (module and repeat; the whole run, ties to the
-family listed first; one-sided); building it is not choosing it.
+Verdict rule (its shape fixed by the curator on 2026-12-11, DL-0085; T and the other values at milestone 2). A block
+is one module and repeat. Within it, each of the six relay runs is paired with its comparison arm, the single run of
+the better of its two members, and the six differences are summed. The better member is the one whose single runs
+have the higher mean score over the whole run; a tie goes to the family listed first on the registered panel. WIN if
+the mean paired difference per relay run is at least T and a one-sided paired permutation (sign-flip) test of "no
+advantage" over the blocks gives p ≤ 0.05. NO WIN if the mean is below T and the same test of "the advantage is at
+least T" gives p ≤ 0.05, that is, the upper end of the one-sided 95% interval from that test is below T. INCONCLUSIVE
+otherwise, or if any assigned arm run is incomplete after the registered retries, or the practice phase finds no
+usable budget. PR #210 builds this rule (scripts/lib/relay-audit-design.mjs, verdict).
 
 ## 5. Candidate pool and the selection rule
 
