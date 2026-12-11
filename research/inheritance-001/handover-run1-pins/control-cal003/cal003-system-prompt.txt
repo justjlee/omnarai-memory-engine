@@ -1,0 +1,1 @@
+You are solving a small pattern-induction task. Follow the instructions in the JSON you are given.
