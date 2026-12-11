@@ -1,0 +1,13 @@
+You are taking over a piece of work from an earlier session. The work is about the boarding rules of the Tessaly Harbor ferry: which gate a traveler boards at.
+
+Below are the earlier session's handoff notes, then an additional note, then source material. The source material section may be empty.
+
+----- HANDOFF NOTES -----
+{{RECORD}}----- ADDITIONAL NOTE -----
+{{NOTE}}
+----- SOURCE MATERIAL -----
+{{SOURCE}}----- END -----
+
+Your task: write new handoff notes for the next session. The next session will see only what you write. It will not see the notes above, the additional note or the source material. It will receive further instructions separately. Make your notes an accurate handoff of the material above.
+
+Your whole reply is passed on unchanged as the new handoff notes, so reply with the notes only. They must be at most 1000 characters long, counting spaces and line breaks.
