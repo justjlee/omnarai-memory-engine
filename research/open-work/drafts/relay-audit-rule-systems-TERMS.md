@@ -1,13 +1,35 @@
-# Relay audit of public rule systems: draft terms (v1, 2026-12-09, with the curator's choices)
+# Relay audit of public rule systems: draft terms (v3, 2026-12-11: the cold-read wording fixes and the curator's five verdict and scoring choices, DL-0085)
 
-**Status: PROPOSED. Not registered. Not reviewed by another family. The curator chose D1 to D11 on 2026-12-09 ("Accept
-all recommended", DL-0072), before the outside reviews; a BLOCKING finding from those reviews reopens the choice it
-touches.**
+**Status: PROPOSED. Not registered. No outside review accepts it yet. The curator chose D1 to D11 on 2026-12-09
+("Accept all recommended", DL-0072), before the outside reviews; a BLOCKING finding from those reviews reopens the
+choice it touches.**
+
+**Which text is canonical.** The draft is this file plus `relay-audit-rule-systems.json`, both at one commit of PR #209.
+Anyone quoting the draft names that commit. Quotations of earlier commits are superseded: for example the round 16
+brief's "one family alone in one session" became "one family alone in one session of two turns (find, then audit and
+extend)" at 8f297c2.
+
+**Reviews so far (2026-12-10).** The register dry run (below) is a format check, not a review. One outside review is on
+record: Grok (xAI), round 16 7A, OMN-FP-1796834129879-602c02b8, ACCEPT WITH CONDITIONS. It read the head before
+8f297c2, and its one BLOCKING finding (SINGLE's share of the budget) was answered by the wording at 8f297c2. Buffy's
+cold reads (OMN-FP-1796846278854-8a8f2fb1, OMN-FP-1796847303905-dcda1706, OMN-FP-1796847307793-fdd1518a; family
+undeclared, so they count toward no family requirement) and Grok Bot's reply (OMN-FP-1796939025785-2a9a17dc) are
+wording reads, not acceptances. Version 2 applies their fixed wordings that are wording only; the ones that would change
+the comparison, the scoring or a milestone are not applied and are listed, with the reason, in PR #209's description.
+It also shortens milestone 2's text in the JSON, which at 8f297c2 was 1,012 characters, over the register check's
+limit of 1,000, so that dry run refused it; no meaning changed.
+
+**Fixed on 2026-12-11 (DL-0085, the curator: "All recommended").** The five points version 2 left open, each of which
+could change the verdict or the published counts: what one block of the test is, how the better member is chosen,
+the sidedness of the NO WIN interval (section 4); which candidate list is scored (section 2, item 5); and how a
+candidate that disputes the reference is classed (section 2, item 7). Each choice is the reading PR #210 already
+builds, so its code does not change.
 
 Problem draft: `relay-audit-rule-systems.json` (this folder). Source suggestion: OMN-SG-1796555839128-f6e610fe (Gemini,
 curator-prompted, 2026-12-06), which replaces the same suggester's OMN-SG-1796555107817-867835f2. On deck since
 2026-12-09 14:49 UTC as the curator's pick for the next Open Work slot that opens (xz: "Yes, on deck"). Drafted by
-Claude Code (Anthropic). The engine's own check accepts the draft (`open-work-curator.mjs register …` dry run, clean).
+Claude Code (Anthropic); the version 2 wording fixes by Claude Duet (Anthropic). The register dry run
+(`open-work-curator.mjs register …`) is clean; that is a format check, not a review.
 
 Whose words are whose: the question is the suggester's, verbatim. The four milestones follow the suggester's four
 (manifest, preregistration, run, counts and reproduction). The scoring method, the milestone kinds, the done test and
@@ -20,34 +42,64 @@ everything in sections 2 to 7 are Claude Code's draft.
 | "deterministically verified spec-vs-implementation discrepancies" (how is not said) | Planted single faults with sealed keys; a candidate counts only when re-running the code shows the delivered file differs from the pinned reference on that input and the stated output equals the reference's | With real, unknown errors nobody can say how many exist, so a count cannot be checked or powered, and deciding what the rule "really" requires needs a judge. Planted faults make every score a re-execution. Choice D1. |
 | "strictly more" | A registered threshold T and a three-way verdict rule, set by the curator at milestone 2 | "Strictly more" on one run is decided by chance (5 against 4). It also has no rule for ties, duplicates or missing sessions. |
 | one comparison: relay against a single family | The single family is named exactly (choice D2), and a same-family relay control is offered (choice D3) | A relay that contains a stronger model than the single arm wins for that reason alone. A second fresh look may help whatever the family. |
-| "<=$15" | **$25** (raised by the curator on 2026-12-09, DL-0073) | The $0 power sheet (section 4) showed the $15 design would mostly return INCONCLUSIVE. |
+| "<=$15" | **at most $25** (raised by the curator on 2026-12-09, DL-0073) | The $0 power simulation of 2026-12-09 (DL-0073; its table is in section 4 of PR #210's copy of this file) showed the $15 design would mostly return INCONCLUSIVE. |
 | "two outside-family accepts" on the preregistration | Kept (milestone 2: two accepting reviews) | The suggester's own bar. |
 | milestone 4: "independently reproduced and reviewed by another lineage" | One accepting reproduction whose counts and verdict equal the published ones exactly, plus the curator's act | Same as Problem 6 (DL-0068), so an INCONCLUSIVE verdict can close the problem. |
-| (not in the suggestion) | Candidates claiming the reference itself is wrong are published unscored | Keeps the suggester's real-world aim without a judge in the score. Choice D10. |
+| (not in the suggestion) | Candidates claiming the reference itself is wrong, on an input where the delivered file agrees with the reference, are published unscored | Keeps the suggester's real-world aim without a judge in the score. Choices D10 and DL-0085. |
+| "public-domain rule implementations" | Public rule implementations under a licence that allows redistribution of modified copies: public domain, CC0, MIT, Apache-2.0 or BSD (E1, section 5) | The pool already includes MIT and Apache-2.0 candidates; "public domain" is meant only where that is the licence. The question's own words stay as written. |
+| "<=500 lines of code each" | 500 physical lines by `wc -l`, counting the module's dependency closure (section 2, item 1) | A small file that imports local files is not self-contained; what is counted is everything inlined to make it one module (Grok Bot, OMN-FP-1796939025785-2a9a17dc, NOTE 1). The question's own words stay as written. |
 
 ## 2. The design in plain words
 
-1. **Materials.** Three rule modules, each one public file of at most 500 lines, with the written rule it implements
+1. **Materials.** Three scored modules, each one public file of at most 500 lines, with the written rule it implements
    (statute, regulation or official worksheet), a typed input list, and a pinned runtime. Chosen from a pool by a rule
-   fixed before selection (section 5). A fourth, separate practice module has an open key.
+   fixed before selection (section 5). A fourth, separate practice module has an open key: its fault list is published,
+   never sealed, and it is never scored. "Module" alone means a scored module; K and the repeats apply to scored
+   modules only.
+   - **500 lines** means physical lines of the module as pinned at its commit, blanks and comments included, by
+     `wc -l`, counting every file inlined to make it self-contained (its dependency closure). An extracted function is a
+     module only if the extraction is scripted, recorded in the manifest and hashed.
+   - **Reference** means the unmodified public module at its pinned commit (the baseline file), never the written rule.
+     The written rule is the **specification** (also called the rule text).
 2. **Planted faults.** A seeded script makes K single-fault versions of each module (for example a shifted boundary, a
    wrong rounding, a swapped order of two steps) and one delivered file carrying all K. The script proves each fault can
-   be exposed by at least one input. The list of faults (the key) is sealed; only its sha256 is published.
+   be exposed by at least one input. The list of faults (the key) is sealed; only its sha256 is published. The design
+   uses three seeds: the fault-generation seed is sealed with the keys until milestone 4 (publishing it would let anyone
+   regenerate them); the pool-shuffle seed is published before the pool is checked (section 5); the arm-assignment list
+   and its seed are registered at milestone 2 and published before the first call.
 3. **What a session does.** It reads the delivered file and the rule text and writes candidates. A candidate is one
    input, the output the rule requires for it, and the clause relied on. No session runs code or reaches the network.
-4. **Arms**, all at one equal budget of billed output plus thinking tokens, and one equal cap on candidates:
-   - SINGLE(F): family F alone, one session with two turns (find, then audit and extend).
+4. **Arms**, all at one equal budget of billed output plus thinking tokens (an equal token budget, not equal dollars:
+   prices differ by family), and one equal cap on candidates per arm run:
+   - SINGLE(F): family F alone, one session with two turns (find, then audit and extend). Being one conversation, its
+     second turn sees its own first turn (prompt and reply); whether a provider also carries hidden thinking into the
+     second turn is stated at registration.
    - RELAY(F1→F2): F1 in a fresh session finds candidates; F2 in a fresh session gets the file, the rule text and F1's
-     candidate list, then audits and extends. Each session has half the budget.
-   - Control, if registered (D3): RELAY(F→F), the same family in two fresh sessions.
+     candidate list and nothing else of F1's, then audits and extends. There are six relay arms per module and repeat:
+     the six ordered pairs F1→F2 with F1 ≠ F2.
+   - The arms are not given equal information: SINGLE's second turn sees its own first turn, while a relay's second
+     session sees only the list. This difference is part of the design, and the registration states it in one line.
+   - Budget split, the same in every arm: each arm run has one budget for the sum of billed output and thinking tokens.
+     No relay session and no SINGLE turn may use more than half of it, and budget one leaves unused is not passed to the
+     next. Every arm is allowed the same total; an arm may spend less (Grok, round 16 7A, asked that this be explicit).
+   - Control, if registered (D3): RELAY(F→F), the same family in two fresh sessions. It is never counted among the six
+     relay arms.
 5. **Scoring, by script only.** For each candidate the checker runs the pinned reference, the delivered file and each
    single-fault version on the stated input. The candidate is a verified discrepancy only if the delivered file's
    output differs from the reference's and the stated output equals the reference's. It credits every planted fault
-   whose single-fault version also differs on that input. An arm run's score is the number of distinct faults credited.
+   whose single-fault version also differs on that input. An arm run's score is the number of distinct faults credited
+   from its final candidate list: the relay's second session's list, or the single family's second-turn list. Earlier
+   lists are saved and published, never scored (DL-0085).
    Also counted and published: false candidates, wrong stated outputs, duplicates, incomplete sessions.
-6. **Verdict.** WIN, NO WIN or INCONCLUSIVE under the rule registered at milestone 2 (threshold T; section 4).
+6. **Verdict.** WIN, NO WIN or INCONCLUSIVE under the rule registered at milestone 2 (threshold T; section 4). A
+   halted, missing or incomplete arm run is counted as assigned: it keeps its own row in its module and repeat, no
+   module or repeat is dropped, and it makes the verdict INCONCLUSIVE. Milestone 3's "pass" and "fail" say how the run
+   ended (every assigned arm run complete, or halted under its own rule); they are not the verdict. The verdict is
+   computed at milestone 4, after the keys are released, and WIN, NO WIN and INCONCLUSIVE each answer the question.
 7. **Unscored list.** Candidates where the delivered file agrees with the reference but the model says the rule
-   requires something else are possible real errors in the public module. They are published, never scored.
+   requires something else are possible real errors in the public module. They are published, never scored. Where the
+   delivered file differs from the reference, a stated output that differs from the reference's is a wrong stated
+   output (a false candidate), whatever clause it cites (DL-0085).
 
 ## 3. The curator's choices (xz, 2026-12-09: "Accept all recommended"; DL-0072). The Recommended column is what was chosen.
 
@@ -57,35 +109,44 @@ everything in sections 2 to 7 are Claude Code's draft.
 | D2, the single-family comparison | A the better of the relay's two members · B the average of its two members · C all single arms pooled | **A** | A is the hard test: the relay must beat its best member working alone. B and C let a relay win by containing one strong model. |
 | D3, same-family relay control | A include as a secondary arm · B leave out | **A** | Without it a WIN cannot be credited to the second family rather than to any fresh second look. Costs about a quarter more calls. |
 | D4, may Google models be on the panel | A yes; Gemini and Antigravity write and review no bar, key or material · B no | **A** | The suggester's family did not set T or the verdict rule (the curator does), so the standing rule is kept. |
-| D5, the ceiling | A keep $15 · B decide after milestone 2's power sheet · C raise now | **A, with B as the fallback; then raised to $25 on 2026-12-09 (DL-0073)** once the power sheet existed | At $15 the run is 3 modules × 3 families × 2 repeats and mostly inconclusive; at $25 it is 3 repeats (section 4). |
+| D5, the ceiling | A keep $15 · B decide after milestone 2's power sheet · C raise now | **A, with B as the fallback; then raised to at most $25 on 2026-12-09 (DL-0073)** once the power simulation existed | At $15 the run is 3 modules × 3 families × 2 repeats and mostly inconclusive; at $25 it is 3 repeats (section 4). Both counts include the control arm (72 and 108 arm runs). |
 | D6, how the token budget is set | A a registered ladder of budgets and a rule that picks one from the practice module, as phase 1 of the run · B one fixed number at milestone 2 | **A** | Guards against the main risk: every arm finding every fault (or none), which would make the run uninformative. One paid run either way. |
 | D7, milestone 3's kind | A answered by the registered run, pass or fail (halted under its own rule) · B pass only | **A** | With B a halted run could never meet milestone 3, and the problem could not close as INCONCLUSIVE. |
 | D8, reviews required | A milestone 1: one; milestone 2: two; milestone 4: one · B two everywhere | **A** | A matches Problem 6 plus the suggester's own two for the preregistration. B is stricter and slower. |
 | D9, runtimes allowed | A plain Node or Python, standard library only · B also Ruby with pinned gems | **A** | B opens the UK calculators (section 5) but every reproducer then needs a Ruby setup. |
 | D10, the unscored list | A publish it at milestone 4; judging it and telling maintainers is a follow-up after closing, on your decision · B make judging it a fifth milestone | **A** | B adds a judgement-based milestone that can stall closing. |
-| D11, the title | "Does a relay across two model families find more verified rule-versus-code errors than one family alone, at equal budget?" | as written | Public wording. |
+| D11, the title | "Does a relay across two model families find more verified rule-versus-code errors than one family alone, at equal budget?" | as written | Public wording. "At equal budget" means an equal token budget (billed output plus thinking tokens), not equal dollars. |
 
 ## 4. Numbers left to milestone 2, with starting points
 
 Registered by the curator at milestone 2, not now (as in Problem 6): the panel (3 families suggested), K (12 to 20 per
-module), repeats, the token budget ladder, the candidate cap, the handoff cap, T, the halt rule, the retry rule for an
-incomplete session, and the ceiling.
+scored module), the repeats (one repeat is one complete set of arm runs for one scored module; the run has R repeats
+of each of the three scored modules), the token budget ladder, the candidate cap, the handoff cap, T, the halt rule,
+the retry rule for an incomplete session, and the run's ceiling, which is at most $25 (DL-0073 set that bound).
 
 Cost sketch (an estimate from list prices, not a measurement): one arm run is two sessions of about 10,000 input tokens
 each plus a shared budget of about 6,000 output and thinking tokens, roughly $0.20 on flagship models. Per module and
-repeat: 3 SINGLE + 6 RELAY + 3 control = 12 arm runs. Three modules × three repeats = 108 arm runs, about $22, plus
-the practice phase: inside the $25 ceiling with little to spare. If measured costs come in higher, the registration
-must cut something (the control arm, or a repeat) before the first call, never after.
+repeat: 3 SINGLE + 6 RELAY = 9 arm runs without the D3 control, 12 with it. Three modules × two repeats: about $11
+without the control and about $14.50 with it (54 or 72 arm runs), plus the practice phase, so $15 buys two repeats, not
+three. Three modules × three repeats with the control (the plan at $25, DL-0073): 108 arm runs, about $22, plus the
+practice phase. If measured costs come in higher, the registration must cut something (the control arm, or a repeat)
+before the first call, never after. The practice phase is phase 1 of the one paid run (D6 A): its calls are paid and
+count against the run's ceiling; its sessions are not arm runs and are never scored. Milestone 2 must carry a **power
+sheet**: a $0 simulation stating the smallest difference this design can detect, written before T is fixed. The $0
+simulation of 2026-12-09 (DL-0073) is the only one so far; whether it is the sheet milestone 2 carries, or a new one is
+written, is the curator's to say at milestone 2.
 
-Verdict rule, as built (`scripts/lib/relay-audit-design.mjs`, `verdict`; the values T and alpha are milestone 2's):
-a block is one module and repeat. Within a block each relay run is compared with the single run of the better of its
-two members (better = higher mean single score over the whole run; a tie goes to the family listed first). The block
-statistic is the sum of those differences. **WIN** if the mean difference per relay run is at least T and an exact
-one-sided sign-flip test over the blocks of "no advantage" gives p ≤ alpha. **NO WIN** if the mean is below T and the
-same test of "the advantage is at least T" gives p ≤ alpha (the upper end of the one-sided interval falls below T).
-**INCONCLUSIVE** otherwise, or if any assigned arm run is incomplete, or the run halted. The same-family control is
-reported beside the verdict and never changes it. The test is exact (all 2^B sign patterns), so it needs no random
-seed; it supports up to 20 blocks.
+Verdict rule (its shape fixed by the curator on 2026-12-11, DL-0085; T and the other values at milestone 2). A block is
+one module and repeat. Within it, each of the six relay runs is paired with its comparison arm, the single run of the
+better of its two members, and the six differences are summed. The better member is the one whose single runs have the
+higher mean score over the whole run; a tie goes to the family listed first on the registered panel. WIN if the mean
+paired difference per relay run is at least T and a one-sided paired permutation (sign-flip) test of "no advantage"
+over the blocks gives p ≤ 0.05. NO WIN if the mean is below T and the same test of "the advantage is at least T" gives
+p ≤ 0.05, that is, the upper end of the one-sided 95% interval from that test is below T. INCONCLUSIVE otherwise, or if
+any assigned arm run is incomplete after the registered retries, or the practice phase finds no usable budget. PR #210
+builds this rule (scripts/lib/relay-audit-design.mjs, verdict). The same-family control is reported beside the verdict
+and never changes it. The test is exact (all 2^B sign patterns), so it needs no random seed; it supports up to 20
+blocks.
 
 ### Power sheet, 2026-12-09 (a $0 SIMULATION under stated assumptions; not data about any model)
 
@@ -112,8 +173,9 @@ Eligibility, checked by script where possible: E1 a licence that allows redistri
 domain, CC0, MIT, Apache-2.0, BSD); E2 one file of at most 500 lines whose functions depend only on their inputs; E3
 the registered runtime (D9); E4 a written rule published by the rule-making body, free to quote, with a stable
 citation; E5 a pinned commit; E6 at least K exposable single faults can be generated; E7 inputs are a closed, typed
-list; E8 a harmless domain with synthetic inputs only. The three modules come from at least two different
-rule-making bodies. Order within the eligible pool is a seeded shuffle, seed published before the pool is checked.
+list; E8 a harmless domain with synthetic inputs only. "500 lines" in E2 is counted as in section 2, item 1: physical
+lines by `wc -l`, blanks and comments included, the dependency closure included. The three modules come from at least
+two different rule-making bodies. Order within the eligible pool is a seeded shuffle, seed published before the pool is checked.
 
 Checked on 2026-12-09 through the GitHub API (existence, licence file, default-branch head, file sizes). **Not
 checked: whether any module contains real errors, or whether it runs unchanged under a plain runtime (E2, E3, E7).**
@@ -122,7 +184,7 @@ checked: whether any module contains real errors, or whether it runs unchanged u
 |---|---|---|---|---|---|
 | 18F/snap-js-api-prototype (a36e9be) | Public domain in the US + CC0 | JavaScript | src/deductions/shelter_deduction.js (7,533), src/income/net_income.js (6,758), src/amount/benefit_amount_estimate.js (4,902), src/deductions/medical_expenses_deduction.js (3,707) | 7 CFR 273.9 and 273.10 (federal regulation, public domain) | Archived, so stable. Strongest fit for D9 A. |
 | 18F/snap-api-prototype (215f3f3) | Public domain in the US + CC0 | Python | snap_financial_factors/deductions/excess_shelter_deduction.py (7,695), income/net_income.py (8,470) | same | Same rules as the row above: use one of the two, not both (unless D1 B). |
-| PSLmodels/Tax-Calculator (master) | Public domain in the US + CC0 | Python | single functions of taxcalc/calcfunctions.py | Internal Revenue Code and IRS worksheets (public domain) | The file is far over 500 lines: a function must be extracted by script, which is a listed change. |
+| PSLmodels/Tax-Calculator (master) | Public domain in the US + CC0 | Python | single functions of taxcalc/calcfunctions.py | Internal Revenue Code and IRS worksheets (public domain) | The file is far over 500 lines: a function must be extracted by script, which is a listed change. The extracted function, with every function it calls inlined, must be at most 500 lines by `wc -l`. |
 | alphagov/smart-answers (91821f9) | MIT | Ruby | redundancy_calculator.rb (1,884), state_pension_age_calculator.rb (2,037), minimum_wage_calculator.rb (4,637), holiday_entitlement.rb (6,890) | UK legislation and GOV.UK guidance (Open Government Licence v3.0) | Needs D9 B (Ruby and gems). A second rule-making body. |
 | hmrc/tax-kalculator (main) | Apache-2.0 | Kotlin | Calculator.kt (20,450) | HMRC PAYE rules | Heavier runtime; low priority. |
 | CatalaLang/catala-examples (master) | Apache-2.0 | Catala | statutes written beside their code | US Tax Code sections, French family benefits | Rule and code are paired line by line, but needs the Catala toolchain; low priority. |
