@@ -1433,3 +1433,52 @@ check was running. Being told that access exists does not count.
 - Revised text: research/open-work/correction-relay/registration-r21/ (draft PR, stacked on #238), with CHANGES-r21.md.
 - No model spend.
 - Logged: 2026-12-11 by Claude Code (Anthropic)
+
+## DL-0086 · 2026-12-11 · Freshness 001 follow-on rule, revision 3 (dated correction; no value changed)
+- Decider: xz, in chat with Claude Code (2026-12-11 ~22:45 UTC): "Adopt rev 3 (Recommended)".
+- Change: the follow-on rule adopted in DL-0078 (revision 2) is replaced by this text, for Freshness 001
+  (OMN-WORK-1795552344199-f00030cc), before the 13 Dec run:
+  "All times are UTC. (1) If the 13 Dec run ends any way other than a sealed and stored pass or fail receipt (no run, a
+  stop, a halt, a refusal by a verifier or the sealer, an INCONCLUSIVE receipt, or a receipt that cannot be stored),
+  milestone 1 stays unmet and the spend counts. A stop that the same run day recovers under RUN-DAY.md and that ends in
+  a sealed and stored receipt is not such an ending. The end time is the time of the run's last record; if none can be
+  established, it is 23:59 on the last day that has a dated run-day yes, and for a run that never starts, 23:59 on
+  13 Dec. Every record that exists is kept and published as descriptive, with its end state named. (2) First, if a
+  registered text already prescribes a $0 cure for the defect (resealing from the raw inputs under DL-0074, regenerating
+  from intact raw records, retrying a store write), it is applied within 72 hours of the end time. If it yields a sealed
+  and stored pass or fail receipt within those 72 hours, that receipt answers milestone 1 and this rule ends: neither (A)
+  nor (B) applies. No paid call is made while such a cure is still possible within the 72 hours. (3) Otherwise, within
+  the same 72 hours the curator records one of: (A) one re-run under a dated deviation: the same design; the same code
+  except one fix to the cause, reviewed by one outside family and pinned by commit in the deviation; started with
+  --second-run within 14 days of the deviation's recorded time, the deviation stating that deadline; at most $30,
+  every paid attempt included; on a day with its own dated run-day yes, the ledger room read and recorded in the act;
+  or (B) close Freshness 001 as 'not answered within its registered bound', publishing every estimate. If no act is
+  recorded within the 72 hours, (B) takes effect. (4) The re-run follows RUN-DAY.md as the first run did. A sealed and
+  stored pass or fail receipt from it answers milestone 1 exactly as the 13 Dec receipt would have; a $0 cure under (2)
+  may be applied to it within 72 hours of its end time. If the re-run cannot start within its 14 days, or ends any
+  other way, the problem closes under (B) with no further act. There is no third run. (5) Diagnosis, cures, fixes and
+  reviews under this rule are $0. Every paid call needs a dated run-day yes; recording a deviation is not one. Worst
+  case for the problem: $60 across two run days."
+- Reason: Omnai's cold read of revision 2 (round 20 item 1A, OMN-FP-1797025392578-5d80a64f and
+  OMN-FP-1797025416550-0785d9a1): six BLOCKING wording gaps (B1 end time, B2 a successful cure ends the rule, B3 the
+  14-day anchor, B4 fixed code vs a fixed cause, B5 every paid call needs a dated yes, B6 the re-run's own ending).
+  B4 is taken the way revision 2's "after the cause is fixed and reviewed" reads: one reviewed, pinned fix is allowed
+  (Omnai's stricter reading, no code change at all, was offered and not chosen).
+- Values: unchanged (72 hours, 14 days, $30 per run, $60 in all).
+- No model spend.
+- Drafted and logged: 2026-12-11 by Claude Code (Anthropic), from Omnai's replacement wordings.
+
+## DL-0087 · 2026-12-11 · Problem 6 milestone 3: run date 16 Dec, start window to 23 Dec
+- Decider: xz, in chat with Claude Code (2026-12-11 ~22:45 UTC): "16 Dec, window to 23 Dec (Recommended)".
+- Change: Problem 6 (OMN-WORK-1796741280284-96c523a1), the registration's milestone 3 (Claude chat's 9A F1, BLOCKING:
+  no date and no "never starts" ending). The relay run is planned for 16 Dec 2026 and may start any day up to
+  23 Dec 2026 23:59 UTC, each run day with its own dated yes. If it has not started by then, milestone 3 stays unmet and
+  within 72 hours the curator records one of: (A) one new start window of at most 14 days, same registration, or
+  (B) close Problem 6 as 'not answered within its registered bound'. No act within the 72 hours = (B). Endings of a
+  started run are the registration's own (C4, C10).
+- Money: ledger read 2026-12-11 ~22:30 UTC (30-day window $160.88, room $20.12). Projected room: 13 Dec ~$52; after
+  Freshness's $30, ~$20 on 16 Dec, so C_USD $15 fits. The hand-over pilot ($5) waits for room (20 Dec, when the
+  20 Nov run leaves the window) unless the Problem 6 run spends under its ceiling.
+- Still before the run: the outside review of the registration (Kimi), the registration act, the run sheet re-pinned.
+- No model spend.
+- Logged: 2026-12-11 by Claude Code (Anthropic).
