@@ -1,0 +1,6 @@
+first_draft  5dfcbccc4d08058f7ad6449fd3fba4d209671122a83f444111ecd0cec72d380f
+first        a99b43a265c65eea797998af39fd047ad4bdbe02591a5ee37effd7bf6c27e7a7
+reask_draft  59efb72e8440ca41eca9bfa06edce82599f1034de1cbaac110f65ecc2f482644
+reask        253da6f4c586195640fce2f8f73b8c5ec313e461b64d6c2499903381f04c917b
+final        4df65512d1c818a6b652d113b1dd6e6acd0ecc614ed917d919954afe3090f7bc
+OK: FIRST and REASK state h_chars 1000; no blank left; placeholders as registered.
