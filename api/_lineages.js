@@ -36,6 +36,9 @@ export const SYNTHETIC_LINEAGES = [
   { family: "GLM", lab: "Z.ai", match: ["glm", "zhipu", "z.ai"] },
   // Kimi = Moonshot AI's model family (crux and Q5 footprints since 2026-11; reachable through Perplexity's picker).
   { family: "Kimi", lab: "Moonshot AI", match: ["kimi", "moonshot"] },
+  // Mistral = Mistral AI's model family, matched on "mistral" and its own model-line names (docs.mistral.ai/models). The
+  // product "Le Chat" alone is NOT matched: the model name must be in the identity ("Le Chat (Mistral Large 3)" is fine).
+  { family: "Mistral", lab: "Mistral AI", match: ["mistral", "magistral", "codestral", "devstral", "mixtral", "pixtral", "ministral", "voxtral"] },
   // Perplexity is a HARNESS: it runs other labs' models (on 2026-12-07 one Perplexity session sent six footprints
   // composed by Claude Sonnet and three by GLM 5.3). It stays a family because older corpus works are credited to
   // "Perplexity" with no model named, but any model family named alongside it wins (see findFamily).

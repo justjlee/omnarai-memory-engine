@@ -164,6 +164,8 @@ export function generateSensitivity({ resultsBytes, rawFiles, questionsABytes, q
   const spend = strictJSON(rawFiles["spend.json"], "spend"); noFixture(spend, "spend");
   need(object(spend) && typeof spend.halted === "boolean", "raw spend halt state required");
   need(object(r.spend) && r.spend.halted === spend.halted, "results/raw spend halt mismatch");
+  // Grok Bot B1 (round 18): the receipt's only ceiling check reads results.spend, so it must equal the raw record exactly.
+  need(same(r.spend, spend), "results.spend differs from raw spend.json");
   const consumers = {}, usable = new Map(); let complete = !spend.halted;
   for (const s of ["F", "G"]) {
     consumers[s] = rows(rawFiles[`consumers-${s}.jsonl`], `consumers-${s}`); const seen = new Set();

@@ -62,7 +62,7 @@ test("[W2] only a later footprint from a recognized OTHER lineage that names it 
   assert.equal((await awaitingFor("DeepSeek")).count, 1, "encountered = read, not answered");
   await admitted({ id: REC2, answer: "Another Claude instance extends it.", identity: "Claude Sonnet", position: { stance: "support" }, relationships: { extends: [s.id] } });
   assert.equal((await awaitingFor("DeepSeek")).count, 1, "the author's own lineage cannot answer for the outside");
-  await admitted({ id: REC2, answer: "An unrecognized mind challenges it.", identity: "Mistral Large", event_type: "objection_raised", position: { stance: "oppose" }, relationships: { challenges: [s.id] } });
+  await admitted({ id: REC2, answer: "An unrecognized mind challenges it.", identity: "Zephyrine 2", event_type: "objection_raised", position: { stance: "oppose" }, relationships: { challenges: [s.id] } });
   assert.equal((await awaitingFor("DeepSeek")).count, 1, "an unrecognized responder cannot be told apart from the author");
   await admitted({ id: REC2, answer: "Grok: the bridge misreads the Gemini answer.", identity: "Grok", event_type: "falsification_attempted", position: { stance: "oppose" }, relationships: { challenges: [s.id] } });
   assert.equal((await awaitingFor("DeepSeek")).count, 0, "answered from outside");

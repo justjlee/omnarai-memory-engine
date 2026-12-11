@@ -243,3 +243,29 @@ test("SF-051 empty baseline with successful HTTP metadata is still a raw consume
   assert.equal(generateSensitivity(o).audit.complete, true);
   assert.equal(sealedFreshnessReceiptFromRaw(receiptInput(o)).receipt.result, "pass");
 });
+// Grok Bot, round 18 re-test of #212 (OMN-FP-1796938846365-9284b476), B1: results.spend was compared with raw spend.json
+// only on `halted`, while the receipt's one ceiling check reads results.spend.spent_usd. Cases F1, F1b, F1e (refused) and
+// F1d (control). Each fault case fails on main 76b0cdf (the wrapper sealed a pass) and passes with the one-line check.
+test("SF-052 results.spend must equal raw spend.json byte-for-value; the $30 ceiling is checked on what was really spent", () => {
+  const edit = (o, fn) => { const r = decode(o.resultsBytes); fn(r); o.resultsBytes = encode(r); return o; };
+  const rawSpend = (o, fn) => { const s = decode(o.rawFiles["spend.json"]); fn(s); o.rawFiles["spend.json"] = encode(s); return o; };
+  // F1: results understates the spend the raw file records.
+  const f1 = rawSpend(syntheticInput(), s => { s.spent_usd = 3.35; }); edit(f1, r => { r.spend.spent_usd = 1.0; });
+  assert.throws(() => generateSensitivity(f1), /results\.spend differs from raw spend\.json/);
+  // F1b/F1e: raw spend.json is over the $30 ceiling (halted false) while results claims 3.35: never sealed.
+  const f1b = rawSpend(syntheticInput(), s => { s.spent_usd = 31.5; }); edit(f1b, r => { r.spend.spent_usd = 3.35; });
+  assert.throws(() => generateSensitivity(f1b), /results\.spend differs from raw spend\.json/);
+  // F1e: a receipt input built while the files agreed, then raw spend.json shows $31.50 over the ceiling: never sealed.
+  const f1e = receiptInput(rawSpend(edit(syntheticInput(), r => { r.spend.spent_usd = 3.35; }), s => { s.spent_usd = 3.35; }));
+  rawSpend(f1e, s => { s.spent_usd = 31.5; });
+  assert.throws(() => sealedFreshnessReceiptFromRaw(f1e), /results\.spend differs from raw spend\.json/);
+  // An overrun list that differs is refused the same way.
+  const f1c = edit(syntheticInput(), r => { r.spend.overruns = [{ usd: 0.5 }]; });
+  assert.throws(() => generateSensitivity(f1c), /results\.spend differs from raw spend\.json/);
+  // F1d control: both say 31 → generation agrees with raw, the receipt's own ceiling check refuses.
+  const f1d = rawSpend(syntheticInput(), s => { s.spent_usd = 31; }); edit(f1d, r => { r.spend.spent_usd = 31; });
+  assert.throws(() => sealedFreshnessReceiptFromRaw(receiptInput(f1d)), /spent_usd in 0\.\.30/);
+  // Equal, under the ceiling: still seals the intact pass (SF-001's case).
+  const ok = rawSpend(syntheticInput(), s => { s.spent_usd = 3.35; }); edit(ok, r => { r.spend.spent_usd = 3.35; });
+  assert.equal(sealedFreshnessReceiptFromRaw(receiptInput(ok)).receipt.result, "pass");
+});

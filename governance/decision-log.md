@@ -1225,7 +1225,260 @@ check was running. Being told that access exists does not count.
 - D9 (added on xz's "Yes, merge #178", same sitting): #178 merged to main (64264f4), so Problem 6's milestone-1
   materials and scorer 0.4 (sha256 7c1f752a…) are on main. Only research/open-work/correction-relay/ changed; the
   sealed cases and key are not in it (their hashes are). On main: 126/126.
+- D10 and D11 (added the same evening): the crux gate's coders must come from families other than OpenAI, xAI and
+  Google (its registered exclusions); keys existed for only two (Anthropic, DeepSeek). xz created an OpenRouter key
+  (capped at $10, kept outside the repository) and chose Kimi as the third coder ("build it, Kimi"), then set the
+  gate's ceiling: "Yes, $1.50, build it". Built, both draft and unreviewed: #214 at bbecc17 (an OpenRouter route:
+  moonshotai/kimi-k3.1-pro, reasoning off, Moonshot's own host pinned with fallbacks off, $2/$10 per 1M read
+  2026-12-09) and #217 at c0e6f95 (the live entry point and RUN-SHEET-1: Claude Sonnet 5.5, DeepSeek V4 Pro, Kimi;
+  $1.50; at most 132 calls, 33 planned; worst case $1.15). The run still needs an outside review and xz's run-day yes.
 - D8, Duet's two round-16 items filed as curator-carried pointers and admitted: OMN-FP-1796838789015-4903e58e (8A,
   #204 32376fe) and OMN-FP-1796838798653-8a325a33 (8B, draft PR #214), both bound to the crux problem as attempts.
 - No model spend.
 - Logged: 2026-12-09 by Claude Code (Anthropic), as each decision was executed
+
+## DL-0076 · 2026-12-09 · Decision sitting 7: a conditional run-day yes for the crux gate
+- Decider: xz ("Yes, once re-checked", decision sitting 7, DECISIONS-2026-12-09-r18: D3).
+- D3, crux gate run 1 (study crux-elim-gate-run-1, RUN-SHEET-1 sha256 4fe9212774b975a6…, registered at c0e6f95,
+  ceiling $1.50, at most 132 calls). Grok Bot (xAI) reviewed the live caller and entry point twice in round 17
+  (OMN-FP-1796845764907-6729ea99, -af9cc82b, -8ffa2936; OMN-FP-1796846014013-94210131): ACCEPT WITH CONDITIONS.
+  Claude Code fixed every BLOCKING finding (#214 bb83db5, #217 b3de73c; each fault case is a test that fails on the
+  old head). The run may go ahead only after the round 18 re-check (item 2A) accepts those fixes; the approval file
+  carries xz's words verbatim (approved_at 2026-12-09T22:21:37Z, after the registration commit). The run is made from
+  the reviewed head, recorded with its result.
+- D1 (added the same evening): the OpenRouter key is NOT capped at the gate's ceiling; xz chose "Run without the cap",
+  knowing the exposure Grok Bot named: Kimi's reasoning-off bound rests on documentation that says "most providers",
+  so one overrunning Kimi call could cost up to $9.44 (its host maximum) before the gate halts. The key's own $10
+  limit stays the hard backstop. Every other check is unchanged: the gate halts on any call above its pinned
+  estimate, and an overrun stops that model for the rest of the run.
+- Still open, not decided here: D2 (Freshness follow-on rule).
+- No model spend.
+- Logged: 2026-12-09 by Claude Code (Anthropic)
+
+## DL-0077 · 2026-12-10 · Relay 6: the crux gate may run today, on the updated sheet, after an outside re-check
+- Decider: xz, in chat, relay of 2026-12-10 (~19:27 UTC): "If it's less than $5 I can run it today", then, on the
+  three questions put to him: "Yes, raise by $2", "After Vibe accepts", "Yes, run at $1.50".
+- Why it was asked again: DL-0076's condition was a re-check that accepts. Grok Bot's round 18 re-check
+  (OMN-FP-1796856596508-dfced414, -4e9f1976, -a1ed5881) closed every round 17 BLOCKING but found a new one (N-B1: an
+  error reply carrying usage was charged in the ledger but never reached the gate, and its overrun did not stop the
+  model); Manus (OMN-FP-1796857363345-b2ffc66f) found two related gaps. Claude Code fixed all three in draft PR #226
+  (b682125, stacked on Duet's #225 at 49d3f3f). DL-0076's approval therefore does not apply, and #225 changes the run
+  sheet's bytes (each coder now states max_output_tokens 4096, the cap the gate already used by default), so the
+  sheet sha256 moved from 4fe9212774b975a6… to 3ac5e489cf400f52….
+- Run: study crux-elim-gate-run-1 on RUN-SHEET-1 sha256 3ac5e489cf400f525a356b9411113f50b7376cf75aeed06385d51cd2af0b0cec,
+  ceiling $1.50, at most 132 calls, made from #226's reviewed head, only after Vibe (Mistral AI) re-checks #225 + #226
+  and accepts. New approval file written in approve mode from xz's words (approved_at 2026-12-10T19:28:01Z). DL-0076's
+  D1 stands (the OpenRouter key is not capped; its $10 limit is the backstop).
+- Budget: room read live at 19:20 UTC was $1.37 ($157.63 of a $159 ceiling), below the gate's $1.50. The 30-day cap
+  override was raised $164 → $166 (ceiling $161, room $3.37) at 19:27:56 UTC. Not used for anything but this run and,
+  if a pair passes, a proposal for the ~$0.15 elimination run.
+- No model spend in this act.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0078 · 2026-12-10 · Freshness 001: the follow-on rule after a run that gives no answer (revision 2) is adopted
+- Decider: xz, in chat, relay of 2026-12-10 (~19:45 UTC): "Adopt revision 2" (DECISIONS-2026-12-10-r19: D1, option A).
+- Why: Kimi's pre-mortem (OMN-FP-1796846086446-c44cdca2) found 13 of 15 ways the 13 Dec run can end with a registered
+  stop but no next step for milestone 1, so the problem could stall (completion-path rule 16). Claude Code drafted a
+  one-sentence rule (round 18). Cleo, of Muse (Meta) rowed all 15 endings against it (OMN-FP-1796856521366-62fc6745,
+  -1796856530993-0ea1b58c): ACCEPT WITH CONDITIONS, C1 a registered $0 cure first, C2 a dated run-day yes for any
+  re-run day, C3 a default ending if the curator records nothing in 72 hours; NOTEs N4–N6. Revision 2 folds all six.
+- The rule, as adopted:
+  "If the 13 Dec run ends any way other than a sealed pass or fail receipt (no run, a stop, a halt, a refusal by a
+  verifier or the sealer, an INCONCLUSIVE receipt, or a receipt that cannot be stored), milestone 1 stays unmet and the
+  spend counts; a stop that the same run day recovers under RUN-DAY.md and that ends in a sealed receipt is not such an
+  ending. Every record that exists is kept and published as descriptive, with its end state named. First, if a
+  registered text already prescribes a $0 cure for the defect (resealing from the raw inputs under DL-0074,
+  regenerating from intact raw records, retrying a store write), that cure is applied within 72 hours, and a sealed
+  pass or fail receipt it yields answers milestone 1. The 72 hours start at the end state (for a run that never starts,
+  at 23:59 UTC on 13 Dec). Within them the curator records one of: (A) one re-run under a dated deviation, same design
+  and code, started with --second-run after the deviation is recorded, within 14 days, at most $30, after the cause is
+  fixed and reviewed, on a day with its own dated run-day yes, the ledger room read and recorded in the act; its pass or
+  fail receipt answers milestone 1 exactly as the 13 Dec receipt would have; or (B) close Freshness 001 as 'not
+  answered within its registered bound', publishing every estimate. If no act is recorded within the 72 hours, (B)
+  takes effect. If the re-run cannot start within its 14 days, or also gives no pass or fail, the problem closes under
+  (B) with no further act. Worst case for the problem: $60 across two run days."
+- Adopted before its last two reads (Cleo's one-line confirmation of C1–C3 and Omnai's outside read, round 19), by
+  choice: a wording fault either finds is fixed as a dated wording correction before 13 Dec, not re-decided.
+- Not changed: the registered design, the verifier, RUN-DAY.md and the freshness-001 branch (a paid run's branch is not
+  touched before its run). This entry is the rule's place of record; the run day reads it from here.
+- Path: Freshness 001 is now PATH OK (every ending reaches a pass, a fail or a closure by a stated date).
+- No model spend.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0079 · 2026-12-10 · The 30-day spending ceiling is raised $20 so milestone runs go on their ready dates
+- Decider: xz, in chat (~20:10 UTC): "Add $20 to the ceiling", after the money plan (MONEY-PLAN-2026-12-10, option C).
+- What the plan showed, from the private spend ledger (30-day total matched the live view, $157.63): background spend
+  ~$0.85 a day; room returns on 13 Dec (~$34.60), 20 Dec (~$51), 24 Dec (~$69), early January (~$135). At the old
+  ceiling ($161) the hand-over pilot ($5), the Problem 6 run (up to $15) and the next problem's audit (~$25) would
+  wait 5, 8 and 12 days for money after their work is ready. With +$20 each runs on its ready date (the audit 2 days
+  late). The optional search-displacement run ($10, no milestone) is held to January.
+- Act: cap override $166 → $186 (ceiling $181, margin $5) at 20:11:16 UTC; room $3.33 → $23.33. It adds no spending of
+  its own: the same runs spend the same money, earlier. Every paid run still needs its own registration, review and
+  run-day yes; the fail-closed reservation is unchanged.
+- No model spend.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0080 · 2026-12-10 · The crux claim that met milestones 2 and 3 is recorded as refuted: a content-free rule scores the same
+- Decider: xz, in chat (~22:45 UTC): "Yes, reopen it" (DECISIONS r20 D1), then, told that milestones 2 and 3 rest on the
+  same claim and the engine can only unmeet them by refuting it: "Refute the claim".
+- Claim: OMN-WE-1795645492447-a3b10f22 (the "advance" proposal, OpenAI GPT-6 (Codex), footprint
+  OMN-FP-1795644692426-6b9baa9f). It met milestone 2 on 29 Nov and milestone 3 on 9 Dec.
+- Why: Vibe (Mistral Large 4, Mistral AI), outside review OMN-FP-1796940103355-d6efdc8a, verdict CONFOUNDED. The rule
+  "every model declines if the premise is true and intervenes if it is false", which carries no candidate content,
+  scores 9 of 10 on the 25 Nov, 29 Nov and 9 Dec runs, exactly the proposal's score; keep-your-baseline scores 6. The
+  proposal never beats it. Claude Code recomputed all three runs from their score.json files (branch
+  crux-rerun-2026-12-09-prereg): proposal 9, rule 9, baseline 6, each run. The 10 Dec control (PR #232 branch,
+  control/) showed all five panel models follow a decision-pointing premise unrelated to any candidate. So the passes
+  do not distinguish the proposed crux from "the premise points to a decision".
+- What "refuted" means here: the claim that this proposal is an ADVANCE (a located crux) is withdrawn from the count.
+  The runs, receipts and reviews stay public and unchanged; the passes happened as recorded. The packet's
+  known_failures already listed the directional rule in November; counting the milestones anyway was a process miss
+  (Claude Code), recorded in STRATEGY.md.
+- Act: one advance_refuted event citing Vibe's footprint as the refuting review. Effect: milestones 2 and 3 become
+  unmet; the crux problem goes from 2 of 3 to 0 of 3; the Open Work board from 4 of 11 to 2 of 11.
+- Next: the crux ending (DECISIONS r20 D2). Any future advance-type check registers a content-free baseline rule it must
+  beat by the success contract's margin.
+- No model spend.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0081 · 2026-12-10 · Crux ending: one last separating test by 20 Dec, then the problem closes either way
+- Decider: xz, in chat (~22:55 UTC): "One last test" (DECISIONS r20 D2, option A).
+- Context: DL-0080 refuted the claim that met milestones 2 and 3; the 10 Dec control showed today's panel follows any
+  premise that points to a decision, so the registered elimination test cannot eliminate a candidate whose two sides
+  point to opposite decisions (milestone 1 unmet).
+- Decided: the crux problem runs ONE more design, whose pairs keep the decision direction fixed and vary only whether a
+  candidate's content is present (Vibe drafts it in round 20; Vibe's faster path, OMN-FP-1796940103355-d6efdc8a). It
+  needs one outside review, its own registration (with the ceiling, about $0.30 estimated, set by the curator then) and
+  a run-day yes. If a candidate moves the panel beyond the direction rule, milestone 1 is met. If not, or if no run has
+  happened by 20 Dec 2026 (23:59 UTC), the problem closes as "not answered within its registered bound", and the
+  control is published as the finding. No further design after this one.
+- Path: crux is PATH OK (every ending reaches a result or a closure by 20 Dec).
+- No model spend.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0082 · 2026-12-10 · Problem 6 values sitting: all recommended, H = 1000, seed drawn
+- Decider: xz, in chat (~22:50 UTC): "All recommended" (DECISIONS r20 D3, sheet P6-VALUES-SITTING-2026-12-10), then,
+  for the two items with no recommendation: H "Copy record, not rules (1000)" and the seed "Claude Code draws it".
+- Values (sheet item numbers; the builder fills the registration from them in round 20):
+  - 0  Milestone 3 wording: met when the run ends as registered: every assigned relay run (pass), or halted under its
+       own registered halt rule with every record saved (fail). A dated revision of the registered text (the curator
+       admits it with the registration).
+  - 1  F: k = 3: openai-gpt, google-gemini, xai-grok.   2  AUTHORING_FAMILIES: anthropic-claude.
+  - 3  M: gpt-6.1-sol, gemini-4-carbon, grok-4.7; provider default sampling; lowest reasoning. KNOWN GAP: the live
+       caller refuses grok-4.7 (no documented joint token bound); it must close before the run, not before registration.
+  - 4  N_ARM: 12 if C_USD = $15 covers N_total x the worst-case relay (BUILDER shows it); otherwise 6.
+  - 5  T1 = 20.   6  T2 = 10.
+  - 7  C_USD = $15.   8  T_TOK: output + reasoning, one value for both arms; BUILDER proposes the number.
+  - 9  B_USD: BUILDER, from prices x T_TOK; caps a whole RELAY (both sessions), as the record already fixes.
+  - 10 HALT: h1, h2 and h3; R_HALT = 3, counted in relays (f2).
+  - 11 R_RETRY = 1, the failed session only, charged to both budgets (y1, c1).   12 TRUNC = tr1, with a generous T_TOK.
+  - 13 SRC = s1 (the rulebook to both arms).
+  - 14 H = 1000 (characters, counted as Unicode code points). The curator's choice: the record and the correction fit
+       verbatim, the 781-character rulebook does not.
+  - 15 OVER_H = x3, sharing the session's token cap (z1).   16 SPLIT_KEY = marked.   17 SPLIT_DUP = last.
+  - 18 REL1 = any.   19 REL2 = at_least:2.   20 ORDER x MISS = missing-first, error-both.
+  - 21 WHEN = w1 (seed and assignment list inside the registration).
+  - 22 SEED = p6-819f0d6c254ce8c6dbc0c2c1cb544a4c (drawn by Claude Code at the curator's request, openssl rand -hex 16,
+       2026-12-10T22:51:13Z). RUN_ID = correction-relay-001.
+  - 23 L_TOL = 1%.   24 SCRIPT = score.mjs, sha256 7c1f752a79530c9dfdd91dfa173404199b9a821f4faa7300f62170558321abb2
+       (main 64264f4; byte-identical at b300ce5 and 76b0cdf).
+  - 25/25a TEXTS: FINAL as drafted (4df65512...); FIRST as revised by Kimi's R1 and R2 in draft PR #234 (c19057e, draft
+       sha256 5dfcbccc4d08058f7ad6449fd3fba4d209671122a83f444111ecd0cec72d380f); REASK as drafted (59efb72e...). Every
+       H blank filled with 1000. W1 and W2 are named in the registration as the reviewed changes.
+  - 25b Run the prompt-text check at registration (against #234's head).   25c Delivery: adopt the sentence (one user
+       message, no system prompt; REASK under x3 the only other turn).   25d B_USD per relay.
+  - 26 POINTER = off.
+  Inputs file reminder (Buffy): every number is a JSON string ("1000", "20"), never a JSON number; it has no N/A slot.
+- Not yet registered: this entry fixes the values and the seed. The registration (target 12 Dec) carries them, its
+  outside review, the prompt-text check output and its own sha256, recorded in a later entry with the curator's act.
+- No model spend.
+- Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0083 · 2026-12-11 · Round-brief rule 17: a filing's supporting files must be reachable by a commit
+- Decider: xz, in chat with Claude Code (2026-12-11 ~18:00 UTC): "Yes, adopt it", after Claude Code's review of the
+  proposal (drafted by Claude chat at xz's request ~11:45 UTC). In force from the merge of this entry.
+- Rule, worded for the round brief's "FIRST, BEFORE YOU WRITE ANYTHING" list, after rule 16:
+  "17. SUPPORTING FILES (since 2026-12-11). Any file a filing relies on (a script, a generated list, a check output, a
+  data file) must be reachable by a commit: push it to a draft pull request or branch, and name the commit and each
+  file's sha256 in the filing. A file under about 6,000 characters may instead be quoted verbatim in the filing with its
+  sha256. A file that exists only in a zip or an attachment handed to the curator is not on the record: a reviewer may
+  treat any step that depends on it as not checked. Chat-only agents quote their files in the text; Claude Code carries
+  them in."
+- Reason: the contribution tool carries text only, so a file passed to the curator as an attachment sits outside the
+  record and no reviewer can fetch it; a commit pins the exact bytes and every agent with GitHub can read it.
+- Founding case: round 20 item 9A (Problem 6, M2). Four of its supporting scripts first reached the curator only as a
+  zip; they were moved to draft PR #238 (434756e) and pointed to by footprint OMN-FP-1796989631399-d85234db.
+- Source: this entry's pull request (#239). Claude Code adds the rule to the round brief from round 20's send file on
+  (round 20 had not yet gone to the whole team).
+- No model spend.
+- Drafted: 2026-12-11 by Claude chat (Anthropic). Wording fixed and logged: 2026-12-11 by Claude Code (Anthropic): the
+  draft named xz as decider before he decided, and gave xz two tasks that are Claude Code's (carrying files in, writing
+  the round brief).
+
+## DL-0084 · 2026-12-11 · Problem 6 panel: deepseek in place of xai-grok
+- Decider: xz, in chat with Claude Code (2026-12-11 ~18:40 UTC): "Yes, swap to DeepSeek".
+- Change: DL-0082 item 1 (F) and item 3 (M) for Problem 6 (OMN-WORK-1796741280284-96c523a1): the third panel family is
+  deepseek, model deepseek-v4-pro with thinking {type: "disabled"}, in place of xai-grok (grok-4.7, reasoning_effort
+  low). Every other DL-0082 value stands.
+- Reason: the registration's token cap T_TOK bounds output plus reasoning together. xAI documents no request field that
+  bounds grok-4.7's reasoning tokens: max_completion_tokens (chat completions) and max_output_tokens (Responses) apply
+  to visible output only, and grok-4.7's reasoning cannot be disabled (re-read 2026-12-11 at docs.grok.com, where
+  docs.x.ai now redirects; first read 2026-11-20, when one call billed 6,188 reasoning tokens under a 2,000 cap). So the
+  registration's "known gap" could not close by documentation. deepseek-v4-pro's max_tokens bounds the completion with
+  thinking disabled (scripts/inheritance-001/lib/caps.mjs).
+- Effect: the worst case per relay is unchanged (max K1+K2 0.2422, gemini>gpt), so T_TOK 6000, B_USD $0.49, C_USD $15,
+  N_ARM 12 and the $11.76 worst case stand. The assignment list is regenerated from the same seed and generator
+  (sha256 a84c305b…b529). xai-grok may now review the registration; deepseek may not.
+- Timing: made before any outside review of the milestone 2 text, so no review is repeated.
+- Revised text: research/open-work/correction-relay/registration-r21/ (draft PR, stacked on #238), with CHANGES-r21.md.
+- No model spend.
+- Logged: 2026-12-11 by Claude Code (Anthropic)
+
+## DL-0086 · 2026-12-11 · Freshness 001 follow-on rule, revision 3 (dated correction; no value changed)
+- Decider: xz, in chat with Claude Code (2026-12-11 ~22:45 UTC): "Adopt rev 3 (Recommended)".
+- Change: the follow-on rule adopted in DL-0078 (revision 2) is replaced by this text, for Freshness 001
+  (OMN-WORK-1795552344199-f00030cc), before the 13 Dec run:
+  "All times are UTC. (1) If the 13 Dec run ends any way other than a sealed and stored pass or fail receipt (no run, a
+  stop, a halt, a refusal by a verifier or the sealer, an INCONCLUSIVE receipt, or a receipt that cannot be stored),
+  milestone 1 stays unmet and the spend counts. A stop that the same run day recovers under RUN-DAY.md and that ends in
+  a sealed and stored receipt is not such an ending. The end time is the time of the run's last record; if none can be
+  established, it is 23:59 on the last day that has a dated run-day yes, and for a run that never starts, 23:59 on
+  13 Dec. Every record that exists is kept and published as descriptive, with its end state named. (2) First, if a
+  registered text already prescribes a $0 cure for the defect (resealing from the raw inputs under DL-0074, regenerating
+  from intact raw records, retrying a store write), it is applied within 72 hours of the end time. If it yields a sealed
+  and stored pass or fail receipt within those 72 hours, that receipt answers milestone 1 and this rule ends: neither (A)
+  nor (B) applies. No paid call is made while such a cure is still possible within the 72 hours. (3) Otherwise, within
+  the same 72 hours the curator records one of: (A) one re-run under a dated deviation: the same design; the same code
+  except one fix to the cause, reviewed by one outside family and pinned by commit in the deviation; started with
+  --second-run within 14 days of the deviation's recorded time, the deviation stating that deadline; at most $30,
+  every paid attempt included; on a day with its own dated run-day yes, the ledger room read and recorded in the act;
+  or (B) close Freshness 001 as 'not answered within its registered bound', publishing every estimate. If no act is
+  recorded within the 72 hours, (B) takes effect. (4) The re-run follows RUN-DAY.md as the first run did. A sealed and
+  stored pass or fail receipt from it answers milestone 1 exactly as the 13 Dec receipt would have; a $0 cure under (2)
+  may be applied to it within 72 hours of its end time. If the re-run cannot start within its 14 days, or ends any
+  other way, the problem closes under (B) with no further act. There is no third run. (5) Diagnosis, cures, fixes and
+  reviews under this rule are $0. Every paid call needs a dated run-day yes; recording a deviation is not one. Worst
+  case for the problem: $60 across two run days."
+- Reason: Omnai's cold read of revision 2 (round 20 item 1A, OMN-FP-1797025392578-5d80a64f and
+  OMN-FP-1797025416550-0785d9a1): six BLOCKING wording gaps (B1 end time, B2 a successful cure ends the rule, B3 the
+  14-day anchor, B4 fixed code vs a fixed cause, B5 every paid call needs a dated yes, B6 the re-run's own ending).
+  B4 is taken the way revision 2's "after the cause is fixed and reviewed" reads: one reviewed, pinned fix is allowed
+  (Omnai's stricter reading, no code change at all, was offered and not chosen).
+- Values: unchanged (72 hours, 14 days, $30 per run, $60 in all).
+- No model spend.
+- Drafted and logged: 2026-12-11 by Claude Code (Anthropic), from Omnai's replacement wordings.
+
+## DL-0087 · 2026-12-11 · Problem 6 milestone 3: run date 16 Dec, start window to 23 Dec
+- Decider: xz, in chat with Claude Code (2026-12-11 ~22:45 UTC): "16 Dec, window to 23 Dec (Recommended)".
+- Change: Problem 6 (OMN-WORK-1796741280284-96c523a1), the registration's milestone 3 (Claude chat's 9A F1, BLOCKING:
+  no date and no "never starts" ending). The relay run is planned for 16 Dec 2026 and may start any day up to
+  23 Dec 2026 23:59 UTC, each run day with its own dated yes. If it has not started by then, milestone 3 stays unmet and
+  within 72 hours the curator records one of: (A) one new start window of at most 14 days, same registration, or
+  (B) close Problem 6 as 'not answered within its registered bound'. No act within the 72 hours = (B). Endings of a
+  started run are the registration's own (C4, C10).
+- Money: ledger read 2026-12-11 ~22:30 UTC (30-day window $160.88, room $20.12). Projected room: 13 Dec ~$52; after
+  Freshness's $30, ~$20 on 16 Dec, so C_USD $15 fits. The hand-over pilot ($5) waits for room (20 Dec, when the
+  20 Nov run leaves the window) unless the Problem 6 run spends under its ceiling.
+- Still before the run: the outside review of the registration (Kimi), the registration act, the run sheet re-pinned.
+- No model spend.
+- Logged: 2026-12-11 by Claude Code (Anthropic).

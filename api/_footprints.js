@@ -124,6 +124,7 @@ const LINEAGE_IDS = {
   Perplexity: "perplexity",
   GLM: "zai-glm",
   Kimi: "moonshot-kimi",
+  Mistral: "mistral-ai",
   Omnai: "omnarai-omnai",
 };
 export const KNOWN_LINEAGE_IDS = Object.values(LINEAGE_IDS);
@@ -709,10 +710,18 @@ export function createFootprintStore({ list = blobList, put = blobPut, fetchImpl
     }
     return out;
   }
+  // A dropped connection, a 429 or a 5xx is retried twice with a short backoff (2026-12-10); a 404 is a real miss.
   async function readJson(url) {
-    const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return null;
-    return res.json();
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) return await res.json();
+        if (!(res.status === 429 || res.status >= 500) || attempt >= 2) return null;
+      } catch (err) {
+        if (attempt >= 2) throw err;
+      }
+      await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+    }
   }
   const opts = { access: "public", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" };
   return {
@@ -838,8 +847,20 @@ export async function loadFootprintIndex(store = getDefaultStore()) {
 // Fetch + verify bodies for the given index entries (plus the body of the
 // review that set each one's state). Integrity failures come back marked (never
 // silently dropped from the curator view, never public).
+// Reads are made at most HYDRATE_CONCURRENCY entries at a time (2026-12-10). The store passed ~1,100 records on
+// 2026-12-09 and one Promise.all over all of them made the private Blob store reset most connections: the failed reads
+// came back as unreadable, so admitted footprints silently dropped out of the public set (work-bind refused every
+// footprint; public lists shrank). A failed read is still never fatal, but it is now rare, and each read retries.
+export const HYDRATE_CONCURRENCY = 24;
+export async function mapPool(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
 export async function hydrate(entries, store = getDefaultStore()) {
-  const out = await Promise.all(entries.map(async (e) => {
+  const out = await mapPool(entries, HYDRATE_CONCURRENCY, async (e) => {
     const decisionP = readDecision(e, store);
     try {
       const body = await store.readJson(e.url);
@@ -848,7 +869,7 @@ export async function hydrate(entries, store = getDefaultStore()) {
     } catch {
       return { entry: e, body: null, verified: false, decision: await decisionP };
     }
-  }));
+  });
   return out;
 }
 
