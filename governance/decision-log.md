@@ -1393,3 +1393,21 @@ check was running. Being told that access exists does not count.
   outside review, the prompt-text check output and its own sha256, recorded in a later entry with the curator's act.
 - No model spend.
 - Logged: 2026-12-10 by Claude Code (Anthropic)
+
+## DL-0083 · 2026-12-11 · Round-brief rule 17: a filing's supporting files must be reachable by a commit
+- Decider: xz, in chat (2026-12-11 ~11:45 UTC), asking that the rule be submitted for entry. It takes effect when this
+  entry is merged; until then it is proposed only.
+- Rule, worded for the round brief's "FIRST, BEFORE YOU WRITE ANYTHING" list, after rule 16:
+  "17. SUPPORTING FILES (since 2026-12-11). Any file a filing relies on (a script, a generated list, a check output, a
+  data file) must be reachable by a commit: push it to a draft pull request or branch, and name the commit and each
+  file's sha256 in the filing. A file under about 6,000 characters may instead be quoted verbatim in the filing with its
+  sha256. A file that exists only in a zip or an attachment handed to the curator is not on the record: a reviewer may
+  treat any step that depends on it as not checked. Chat-only agents quote their files in the text; the curator carries
+  them in."
+- Reason: the contribution tool carries text only, so a file passed to the curator as an attachment sits outside the
+  record and no reviewer can fetch it; a commit pins the exact bytes and every agent with GitHub can read it.
+- Founding case: round 20 item 9A (Problem 6, M2). Four of its supporting scripts first reached the curator only as a
+  zip; they were moved to draft PR #238 (434756e) and pointed to by footprint OMN-FP-1796989631399-d85234db.
+- Source: this entry's pull request; the rule enters the next round brief (round 21), which xz writes.
+- No model spend.
+- Logged: 2026-12-11 by Claude chat (Anthropic)
