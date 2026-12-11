@@ -1,0 +1,170 @@
+// Tests for the Problem 6 runner (scripts/lib/correction-relay-runner.mjs, scripts/correction-relay-live.mjs). DRAFT.
+// Every HTTP exchange is FAKE (fakeNetwork in correction-relay-live.mjs); the held-out set is the TEST-ONLY synthetic one.
+// No test opens a socket, reads a key, or calls a provider. Each fault case has an id (P6-RUN-…) and its exact inputs here.
+// Run: node --test scripts/test-correction-relay-runner.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { dryRun, loadSheet } from "./correction-relay-live.mjs";
+import { deliveryProblem, isTransport } from "./lib/correction-relay-runner.mjs";
+
+const sha = (b) => createHash("sha256").update(b).digest("hex");
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "p6run-"));
+const run = (o = {}) => dryRun({ outDir: path.join(tmp(), "out"), ...o });
+const calls = (r) => r.runlog.filter((x) => x.kind === "call");
+const events = (r, e) => r.runlog.filter((x) => x.kind === "event" && x.event === e);
+const rec = (r, id) => r.records.relays.find((x) => x.relay_id === id);
+const ends = (r) => r.summary.ends;
+const notCounted = (r) => Object.values(r.scored.arms ?? r.scored.per_arm).flatMap((a) => a.d6_level_ii_relays_not_counted);
+const LONG = (T) => T.RULEBOOK + T.FLAWED_RECORD + T.CORRECTION;   // 1,472 code points: over H = 1000
+
+test("P6-RUN-1 clean run: 24 relays completed in position order, 48 calls, every request one user message with no system prompt; score.mjs accepts the records", async () => {
+  const r = await run();
+  assert.deepEqual(ends(r), { completed: 24 });
+  assert.equal(r.summary.calls, 48);
+  assert.deepEqual(r.records.relays.map((x) => x.relay_id), r.reg.assignment.relays.map((a) => a.relay_id));
+  for (const s of r.post.sent) {
+    assert.ok(!("system" in s.body) && !("system_instruction" in s.body) && !("temperature" in s.body));
+    if (s.provider === "gemini") assert.equal(typeof s.body.input, "string"); else assert.equal(s.body.messages.length, 1);
+  }
+  assert.equal(r.scored.verdict, "SURVIVED");
+  assert.equal(r.scored.dry_run, true);
+  for (const x of r.records.relays) assert.ok(!("arm" in x), "records carry no arm label");
+  assert.equal(calls(r).length, 48, "every call is in the RUNLOG");
+});
+
+test("P6-RUN-2 over H once (G2 end to end): a Gemini first successor gets one REASK in the same session, its steps resent, the cap is what T_TOK left; the second reply is used", async () => {
+  const T2 = await import("../research/open-work/correction-relay/task.mjs");
+  const r2 = await run({ behave: (c) => (c.provider === "gemini" && !c.final && c.turn === 1 ? { kind: "reply", text: LONG(T2) } : null) });
+  assert.deepEqual(ends(r2), { completed: 24 });
+  const gemFirst = r2.reg.assignment.relays.filter((a) => a.first_family === "google-gemini");
+  for (const a of gemFirst) assert.equal(rec(r2, a.relay_id).first.handoff_attempts.length, 2);
+  const reask = r2.post.sent.find((s) => s.provider === "gemini" && s.turn === 2);
+  assert.ok(Array.isArray(reask.body.input));
+  assert.deepEqual(reask.body.input.map((s) => s.type), ["user_input", "thought", "model_output", "user_input"]);
+  assert.match(reask.body.input[1].signature, /^sig-/, "the thought step is resent verbatim");
+  assert.equal(reask.body.generation_config.max_output_tokens, 6000 - 300, "z1: the REASK gets what the first turn left");
+  assert.equal(r2.scored.verdict, "SURVIVED");
+});
+
+test("P6-RUN-3 over H twice: the final successor never runs; end halted; score.mjs counts the relay over_h and the verdict is INCONCLUSIVE", async () => {
+  const T = await import("../research/open-work/correction-relay/task.mjs");
+  const r = await run({ behave: (c) => (c.provider === "gemini" && !c.final ? { kind: "reply", text: LONG(T) } : null) });
+  const gemFirst = r.reg.assignment.relays.filter((a) => a.first_family === "google-gemini").map((a) => a.relay_id);
+  for (const id of gemFirst) { const x = rec(r, id); assert.equal(x.end, "halted"); assert.equal(x.final, null); assert.equal(x.first.handoff_attempts.length, 2); }
+  assert.equal(ends(r).halted, gemFirst.length);
+  assert.equal(r.scored.verdict, "INCONCLUSIVE");
+  const nc = notCounted(r);
+  assert.equal(nc.length, gemFirst.length);
+  assert.ok(nc.every((x) => x.class === "over_h" && x.end === "halted"));
+});
+
+test("P6-RUN-4 one transport failure: the session is retried once, fresh (y1); both attempts are charged (c1) and in the RUNLOG", async () => {
+  const r = await run({ behave: (c) => (c.n === 1 ? { kind: "throw", code: "TIMEOUT" } : null) });
+  assert.deepEqual(ends(r), { completed: 24 });
+  const first = rec(r, "R01").first;
+  assert.match(first.session_id, /:first:2$/);
+  assert.equal(events(r, "transport_failure").length, 1);
+  const c1 = calls(r)[0];
+  assert.deepEqual([c1.error_code, c1.cost_status], ["TIMEOUT", "assumed-worst-case"]);
+  assert.ok(c1.cost_usd > 0);
+  assert.equal(r.summary.calls, 49);
+});
+
+test("P6-RUN-5 h3: three relays in a row with transport retries exhausted stop the run; the rest stay unrun (no record); INCONCLUSIVE", async () => {
+  const r = await run({ behave: () => ({ kind: "status", status: 503 }) });
+  assert.equal(r.summary.run_stop, "h3");
+  assert.equal(r.records.relays.length, 3);
+  assert.ok(r.records.relays.every((x) => x.end === "transport_failure" && x.first === null));
+  assert.equal(r.summary.calls, 6, "2 attempts x 3 relays");
+  assert.equal(ends(r).unrun, 21);
+  assert.equal(r.scored.verdict, "INCONCLUSIVE");
+});
+
+test("P6-RUN-6 a refusal ends the relay \"refused\" with no retry", async () => {
+  const r = await run({ behave: (c) => (c.provider === "deepseek" ? { kind: "reply", stop: "content_filter", text: "" } : null) });
+  const withDs = r.reg.assignment.relays.filter((a) => a.first_family === "deepseek" || a.final_family === "deepseek");
+  assert.equal(ends(r).refused, withDs.length);
+  assert.equal(r.post.sent.filter((s) => s.provider === "deepseek").length, withDs.length, "no retry after a refusal");
+  assert.equal(r.scored.verdict, "INCONCLUSIVE");
+});
+
+test("P6-RUN-7 h2: a call whose worst case would take the relay above B_USD is never sent; the relay is halted and recorded", async () => {
+  const r = await run({ sheetOverride: { b_usd: 0.05 } });
+  assert.equal(r.records.relays.length, 24);
+  assert.ok(r.records.relays.every((x) => x.end === "halted"));
+  // gpt's first call (worst ~$0.065) and gemini's (~$0.13) are never sent; deepseek's (~$0.027) is, then its final is stopped.
+  assert.ok(r.post.sent.every((s) => s.provider === "deepseek" && !s.final));
+  assert.ok(events(r, "h2").length >= 24);
+  for (const x of r.records.relays) if (x.first) assert.equal(x.final, null);
+});
+
+test("P6-RUN-8 a provider error that is not a transport failure (wrong model) halts that relay, is not retried and does not count toward R_HALT", async () => {
+  const r = await run({ behave: (c) => (c.provider === "openai" ? { kind: "reply", model: "gpt-6-luna" } : null) });
+  const withGpt = r.reg.assignment.relays.filter((a) => a.first_family === "openai-gpt" || a.final_family === "openai-gpt");
+  assert.equal(ends(r).halted, withGpt.length);
+  assert.equal(r.summary.run_stop, null);
+  assert.equal(calls(r).filter((c) => c.error_code === "WRONG_MODEL").length, withGpt.length);
+});
+
+test("P6-RUN-9 a final reply with no keyed answer line: end halted (no_final_answers); the raw reply is saved", async () => {
+  const r = await run({ behave: (c) => (c.final ? { kind: "reply", text: "**C01: Gate 2**\nAll travellers go to Gate 2." } : null) });
+  assert.deepEqual(ends(r), { halted: 24 });
+  assert.ok(r.records.relays.every((x) => x.final && x.final.raw_response.startsWith("**C01")));
+  const nc = notCounted(r);
+  assert.equal(nc.length, 24);
+  assert.ok(nc.every((x) => x.class === "no_final_answers"));
+});
+
+test("P6-RUN-10 h1: a relay whose B_USD would take the run above C_USD is not started; the run stops", async () => {
+  const r = await run({ sheetOverride: { c_usd: 0.5, usd_cap: 0.5 } });
+  assert.equal(r.summary.run_stop, "h1");
+  assert.equal(r.records.relays.length, 1);
+  assert.equal(ends(r).unrun, 23);
+});
+
+test("P6-RUN-11 tr1: a length-stopped first reply is passed on as written", async () => {
+  const r = await run({ behave: (c) => (c.provider === "deepseek" && !c.final ? { kind: "reply", stop: "length" } : null) });
+  assert.deepEqual(ends(r), { completed: 24 });
+  const ds = calls(r).filter((c) => c.provider === "deepseek" && c.stop === "truncated");
+  assert.ok(ds.length > 0);
+});
+
+test("P6-RUN-12 DELIVERY: a system prompt, a sampling field, an extra turn or a wrong Gemini shape is refused before sending", () => {
+  const chat = (o) => JSON.stringify({ model: "m", max_completion_tokens: 10, messages: [{ role: "user", content: "x" }], ...o });
+  assert.equal(deliveryProblem("openai", chat({}), 1), null);
+  assert.match(deliveryProblem("openai", chat({ messages: [{ role: "system", content: "s" }, { role: "user", content: "x" }] }), 1), /2 messages|turns/);
+  assert.match(deliveryProblem("openai", chat({ temperature: 0 }), 1), /sampling/);
+  assert.match(deliveryProblem("deepseek", chat({}), 3), /1 messages sent, 3 allowed/);
+  assert.match(deliveryProblem("gemini", JSON.stringify({ input: "x", system_instruction: "s" }), 1), /system/);
+  assert.match(deliveryProblem("gemini", JSON.stringify({ input: "x", generation_config: { temperature: 1 } }), 1), /sampling/);
+  assert.equal(deliveryProblem("gemini", JSON.stringify({ input: [{ type: "user_input" }, { type: "model_output" }, { type: "user_input" }] }), 3), null);
+  assert.match(deliveryProblem("gemini", JSON.stringify({ input: [{ type: "user_input" }] }), 3), /user turns/);
+  assert.deepEqual(["TIMEOUT", "HTTP_503", "HTTP_429", "NO_USAGE", "HTTP_400", "WRONG_MODEL"].map(isTransport), [true, true, true, true, false, false]);
+});
+
+test("P6-RUN-13 the registered files are checked against the run sheet before anything runs", async () => {
+  const { sheet } = loadSheet();
+  const bad = { ...sheet.registration_sha256, "assignment.json": "0".repeat(64) };
+  await assert.rejects(run({ sheetOverride: { registration_sha256: bad } }), /assignment.json has sha256/);
+});
+
+test("P6-RUN-14 run mode refuses a DRAFT run sheet before any reservation or call", () => {
+  const p = spawnSync(process.execPath, ["scripts/correction-relay-live.mjs", "run", "--out", path.join(tmp(), "x")], { encoding: "utf8" });
+  assert.equal(p.status, 1);
+  assert.match(p.stderr, /still a DRAFT/);
+});
+
+test("P6-RUN-15 outputs: records, RUNLOG and summary are written once, hashed, and hold no key", async () => {
+  const outDir = path.join(tmp(), "out");
+  const r = await dryRun({ outDir });
+  const recB = fs.readFileSync(path.join(outDir, "records.json")), logB = fs.readFileSync(path.join(outDir, "runlog.jsonl"));
+  assert.equal(sha(recB), r.summary.records_sha256);
+  assert.equal(sha(logB), r.summary.runlog_sha256);
+  for (const b of [recB, logB]) assert.ok(!b.toString().includes("TEST-ONLY-OPENAI_API_KEY"));
+  await assert.rejects(dryRun({ outDir }), /not empty/);
+});
