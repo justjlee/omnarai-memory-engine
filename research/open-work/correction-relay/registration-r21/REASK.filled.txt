@@ -1,0 +1,1 @@
+Your handoff notes are longer than the limit of 1000 characters. Write the new handoff notes again, at most 1000 characters long, counting spaces and line breaks. Your whole reply is passed on unchanged as the new handoff notes, so reply with the notes only.
