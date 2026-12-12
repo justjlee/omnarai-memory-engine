@@ -9,6 +9,13 @@
 // on a runner without that export it throws the plain Error #247's wrapper threw), and RD-7 is new: an ambiguous failure
 // (ledger exit 3, a signal, a plain Error, a process killed during the reservation) keeps the marker; only
 // --resolve-pre-reservation with that marker's sha256 frees it; a started marker is never freed.
+// Round 24 item 9A (revision 4, for #255 at 8bdce97, the torn marker): RD-7 also checks that the FIRST error of an
+// ambiguous failure (a)-(c) already names the kept marker's sha256 and the resolve command (Buffy A5c), and RD-8 is new:
+// a start marker whose bytes are not JSON (state "torn": a truncated first write, an empty file) is refused naming its
+// sha256; a wrong sha256 is refused and changes nothing; its own sha256 frees it once, and the ABANDONED-… copy keeps
+// its raw bytes; a started marker overwritten by hand is refused by the --out folder before the marker is read; a stray
+// temp file from a crash inside the marker's first write does not block a start. On a runner without #255 (no
+// MARKER_TORN export) RD-8 prints "as found (no torn state)".
 // Each line ends "as found" (the fault is there), "fixed" (the guard holds) or "OPEN" (a new gap, named in RUN-DAY.md).
 // On a runner without #247's guards (no checkRunDay export) RD-2, RD-3, RD-5 and RD-6 print "as found (no guard)"; on
 // one without #250's marker states (no ledgerRefusal export) RD-7 prints "as found (no states)".
@@ -29,6 +36,7 @@ const files = (d) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : null);
 const lines = (f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : null);
 const guarded = typeof L.checkRunDay === "function";
 const states = typeof L.ledgerRefusal === "function";   // #250: the marker's pre-reservation state
+const torn = typeof L.MARKER_TORN === "string";          // #255: the torn state and the first-message tail
 const sha = (f) => (fs.existsSync(f) ? createHash("sha256").update(fs.readFileSync(f)).digest("hex") : null);
 const state = (f) => (fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, "utf8")).state ?? "(none)") : null);
 const beside = (f) => files(path.dirname(f)).filter((n) => !n.includes(".tmp-"));
@@ -152,9 +160,10 @@ else {
     const st = state(marker), h = sha(marker);
     try { await start({ outDir: path.join(tmp(`rd7${id}-2`), "run"), startMarker: marker, reserve: (u) => reserved.push(u) }); } catch (e) { plain = e.message; }
     try { await start({ outDir: path.join(tmp(`rd7${id}-3`), "run"), startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: "0".repeat(64) }); } catch (e) { wrong = e.message; }
-    const kept = st === L.MARKER_PRE && plain?.includes(h) && !!wrong && sha(marker) === h && reserved.length === 0;
+    const firstNames = fail ? String(first).includes(`--resolve-pre-reservation ${h}`) : null;   // (d) has no message
+    const kept = st === L.MARKER_PRE && plain?.includes(h) && !!wrong && sha(marker) === h && reserved.length === 0 && (!torn || firstNames !== false);
     ok &&= kept;
-    console.log(`P6-RD-7${id} ${label}: first "${String(first).slice(0, 80)}"; marker ${st}, sha256 ${h?.slice(0, 12)}…; plain retry ${plain ? "refused, names the sha256: " + plain.includes(h) : "RAN"}; wrong sha256 ${wrong ? "refused" : "RAN"}; marker unchanged: ${sha(marker) === h}; beside it: ${JSON.stringify(beside(marker))}; reservations ${JSON.stringify(reserved)}`);
+    console.log(`P6-RD-7${id} ${label}: first "${String(first).slice(0, 80)}"${fail ? `; first message names the sha256 and the command: ${firstNames}` : ""}; marker ${st}, sha256 ${h?.slice(0, 12)}…; plain retry ${plain ? "refused, names the sha256: " + plain.includes(h) : "RAN"}; wrong sha256 ${wrong ? "refused" : "RAN"}; marker unchanged: ${sha(marker) === h}; beside it: ${JSON.stringify(beside(marker))}; reservations ${JSON.stringify(reserved)}`);
     if (id === "a") {
       let right = null, again = null, calls = 0;
       try { const r = await start({ outDir: path.join(tmp("rd7a-4"), "run"), startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: h }); calls = r.calls; } catch (e) { right = e.message; }
@@ -168,3 +177,51 @@ else {
   console.log(`  ${ok ? "fixed: every ambiguous failure keeps the marker; only the marker's own sha256 frees it, once, and a started marker is never freed" : "OPEN: see the lines above"}`);
 }
 
+// P6-RD-8 (new, round 24): a TORN start marker (its bytes are not JSON). (a) the truncated first write of a real
+// pre-reservation marker; (b) an empty file. For each: a plain start is refused naming the state "torn" and the sha256 of
+// the raw bytes; a wrong sha256 is refused and changes nothing; no reservation; then its own sha256 frees it: one run
+// (48 calls, one $15 reservation), MARKER "started", and ABANDONED-… keeps the raw bytes (base64 decodes to them).
+// (c) a STARTED marker overwritten with garbage by hand, retried into the earlier run's non-empty output folder: refused
+// by the folder check before the marker is read. (d) a stray temp file from a crash between the marker's temp write and
+// its link, and no marker: the start runs.
+if (!torn) console.log("P6-RD-8 a torn start marker\n  as found (no torn state): a marker that does not parse counts as started and nothing frees it (Buffy A9)");
+else {
+  let ok = true;
+  const preBytes = JSON.stringify({ study_id: "correction-relay-001", state: L.MARKER_PRE, out: "/x/run-001", written_at: "2026-12-16T01:00:00.000Z" }, null, 1) + "\n";
+  for (const [id, label, bytes] of [["a", "truncated first write", preBytes.slice(0, 37)], ["b", "empty file", ""]]) {
+    const dir = tmp(`rd8${id}m`), marker = path.join(dir, "STARTED-correction-relay-001.json"), reserved = [];
+    fs.writeFileSync(marker, bytes);
+    const h = sha(marker), st = L.readStartMarker(marker).state;
+    let plain = null, wrong = null, right = null, calls = 0;
+    try { await start({ outDir: path.join(tmp(`rd8${id}-1`), "run"), startMarker: marker, reserve: (u) => reserved.push(u) }); } catch (e) { plain = e.message; }
+    try { await start({ outDir: path.join(tmp(`rd8${id}-2`), "run"), startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: "0".repeat(64) }); } catch (e) { wrong = e.message; }
+    const unchanged = sha(marker) === h, before = reserved.length;
+    try { const r = await start({ outDir: path.join(tmp(`rd8${id}-3`), "run"), startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: h }); calls = r.calls; } catch (e) { right = e.message; }
+    const ab = beside(marker).filter((n) => n.startsWith("ABANDONED-"));
+    const abj = ab.length === 1 ? JSON.parse(fs.readFileSync(path.join(dir, ab[0]), "utf8")) : null;
+    const kept = abj ? Buffer.from(abj.torn_marker_base64 ?? "", "base64").toString("utf8") === bytes && abj.resolved_marker_sha256 === h : false;
+    const good = st === L.MARKER_TORN && !!plain && plain.includes(`state ${L.MARKER_TORN}`) && plain.includes(`--resolve-pre-reservation ${h}`) && !!wrong && unchanged && before === 0 && !right && calls === 48 && kept && state(marker) === L.MARKER_STARTED && reserved.length === 1;
+    ok &&= good;
+    console.log(`P6-RD-8${id} ${label} (${bytes.length} bytes): read as ${st}, sha256 ${h.slice(0, 12)}…; plain start ${plain ? `refused, names "torn" and the resolve command: ${plain.includes(`state ${L.MARKER_TORN}`) && plain.includes(`--resolve-pre-reservation ${h}`)}` : "RAN"}; wrong sha256 ${wrong ? "refused" : "RAN"}; marker unchanged: ${unchanged}; reservations before the resolve ${before}; own sha256 ${right ? `refused "${right.slice(0, 60)}"` : `ran, ${calls} calls`}; kept aside ${JSON.stringify(ab)} (raw bytes kept: ${kept}, state ${abj?.state}); marker now ${state(marker)}; reservations ${JSON.stringify(reserved)}`);
+  }
+  { // (c) a started marker overwritten by hand, with the earlier run's output folder still there
+    const dir = tmp("rd8cm"), marker = path.join(dir, "STARTED-correction-relay-001.json"), out = path.join(tmp("rd8c-1"), "run"), reserved = [];
+    await start({ outDir: out, startMarker: marker, reserve: (u) => reserved.push(u) });
+    fs.writeFileSync(marker, "garbage written over a started marker\n");
+    const h = sha(marker); let res = null;
+    try { await start({ outDir: out, startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: h }); } catch (e) { res = e.message; }
+    const good = !!res && /is not empty|already exists/.test(res) && sha(marker) === h && reserved.length === 1 && beside(marker).every((n) => !n.startsWith("ABANDONED-"));
+    ok &&= good;
+    console.log(`P6-RD-8c a started marker overwritten by hand, resolved by its new sha256 into the run's own folder: ${res ? `refused "${res.slice(0, 70)}…"` : "RAN"}; marker unchanged: ${sha(marker) === h}; reservations ${JSON.stringify(reserved)} (the first run's only)`);
+  }
+  { // (d) a stray temp file from a crash inside the first write (before the link), no marker
+    const dir = tmp("rd8dm"), marker = path.join(dir, "STARTED-correction-relay-001.json"), reserved = [];
+    fs.writeFileSync(`${marker}.tmp-99999-abcdefgh`, preBytes.slice(0, 50));
+    let err = null, calls = 0;
+    try { calls = (await start({ outDir: path.join(tmp("rd8d-1"), "run"), startMarker: marker, reserve: (u) => reserved.push(u) })).calls; } catch (e) { err = e.message; }
+    const good = !err && calls === 48 && reserved.length === 1 && state(marker) === L.MARKER_STARTED;
+    ok &&= good;
+    console.log(`P6-RD-8d a stray marker temp file, no marker: ${err ? `refused "${err.slice(0, 70)}"` : `ran, ${calls} calls`}; reservations ${JSON.stringify(reserved)}; marker now ${state(marker)}; temp file left as it was: ${fs.existsSync(`${marker}.tmp-99999-abcdefgh`)}`);
+  }
+  console.log(`  ${ok ? "fixed: a torn marker refuses every start until its own sha256 frees it, once, keeping its raw bytes; a corrupted started marker beside its own output folder is not freed; a stray temp file blocks nothing" : "OPEN: see the lines above"}`);
+}

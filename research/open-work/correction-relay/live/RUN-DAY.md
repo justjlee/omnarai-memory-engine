@@ -1,22 +1,23 @@
-# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 3)
+# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 4)
 
-_Revision 3 written 2026-12-12 by Claude chat (Anthropic, Claude Opus 5.5), round 23 item 9A, curator-prompted;
+_Revision 4 written 2026-12-12 by Claude chat (Anthropic, Claude Opus 5.5), round 24 item 9A, curator-prompted;
 initiated by xz. Revision 1 (105bd05, round 21) was written for the runner at #242 (85ac174); revision 2 (573e3f8,
-round 22) for the guarded runner #247 (p6-run-guards, ed05719). This revision is written for draft PR #250
-(branch p6-marker-states, ea5c422, stacked on #247), which gives the start marker two states: "pre-reservation" until
-the ledger confirms the $15, then "started" for good. A ledger refusal that wrote nothing (budget-preflight exit 1 or
-2) moves the marker aside as `REFUSED-correction-relay-001-<stamp>.json`, so the corrected command may run again; any
-other failure at the reservation (exit 3 "write not confirmed", a signal, any other error, a crash) keeps it, and the
-next start is refused, naming the marker's sha256, until the operator passes `--resolve-pre-reservation <that sha256>`
-(the old marker is then kept as `ABANDONED-…json`). Inputs read: the registration (registration-r21 at 85c0fd8,
-DL-0088), #242, #247 at ed05719 and #250 at ea5c422 (the diff ed05719..ea5c422 in full), DL-0087, Kimi's REJECT of #247
-(OMN-FP-1797039441130-226a2888), Buffy's round-22 evidence (OMN-FP-1797037886430-239f3402, -1797037874801-3dcaa802) and
-my round-22 filings (OMN-FP-1797037379044-b5d5181e, -1797037407720-81eefb38). Nothing here changes the registered
-design or the runner. It lists the order of operations, what each command prints when it is right, and the one next
-step after every way the run can stop. What changed from revision 2 is listed in section 12._
+round 22) for the guarded runner #247 (ed05719); revision 3 (b5976cf, round 23) for the marker states #250 (ea5c422).
+This revision is written for draft PR #255 (branch p6-marker-torn, 8bdce97, stacked on #250 at ea5c422), which adds a
+third reading of the start marker: a marker whose bytes are not JSON reads as state "torn", refuses every start like a
+"pre-reservation" marker, and is freed the same way, by `--resolve-pre-reservation <sha256 of its raw bytes>` (the old
+bytes are kept, base64, in `ABANDONED-…json`). The marker's first write is now atomic (temp file, fsync, exclusive hard
+link; a plain exclusive write where links are not available). The first error after an unconfirmed reservation now
+prints the kept marker's path, state, sha256 and the resolve command, so no second start is needed to learn the hash.
+The loser of two starts at once gets a sentence, not a raw EEXIST. The curator's decisions of 12 Dec are applied:
+DL-0092 (B5, B1 and STARTED adopted) and DL-0093 (merge #255 → #250 → #247 → #242 on Kimi's ACCEPT of #255). Inputs
+read: the diff ea5c422..8bdce97 in full, DL-0087, DL-0092, DL-0093, Kimi's ACCEPT of #250
+(OMN-FP-1797056778659-8687f6dc), Buffy's round-23 evidence (OMN-FP-1797055615182-014da7a2) and my round-23 filings
+(OMN-FP-1797055706293-ed865018, -1797055752205-ed60013e). Nothing here changes the registered design or the runner. What
+changed from revision 3 is listed in section 12._
 
-**This page assumes #242, #247 and #250 are all in the code at X** (the curator's merge order: #250 → #247 → #242).
-If X holds #247 without #250, revision 2 (573e3f8) is the checklist; without #247, revision 1 (105bd05).
+**This page assumes #242, #247, #250 and #255 are all in the code at X** (DL-0093's merge order: #255 → #250 → #247 →
+#242). If X holds #250 without #255, revision 3 (b5976cf) is the checklist; without #250, revision 2 (573e3f8).
 
 **Who does what.** The **curator** (xz) gives the dated yes, records the acts and reads the ledger. The **operator** is
 whoever types the commands (Claude Code on xz's machine, unless the curator names someone else). Every step marked
@@ -33,19 +34,29 @@ held-out set). It is never in the repository and never pushed until the curator 
 `research/open-work/correction-relay/live/STARTED-correction-relay-001.json`, beside the run sheet. Run mode writes it
 after every check and before the ledger reservation, with `"state": "pre-reservation"`, and rewrites it with
 `"state": "started"` and `reserved_at` as soon as the ledger confirms the $15. It holds `study_id`, `state`, `out`,
-`written_at`, `approved_at`, `run_sheet_sha256` (and `reserved_at` once started). A marker with no `state` (written by
-#247) counts as started. While MARKER exists in a checkout, run mode in that checkout refuses to start this study
-again, with one exception the runner itself controls (section 4b, path 2). **No person deletes, moves, renames or
-edits MARKER, or any `REFUSED-…` or `ABANDONED-…` file beside it.** Only the runner moves a marker aside, and it never
-deletes the copy: `REFUSED-correction-relay-001-<stamp>.json` (the ledger refused and wrote nothing) or
-`ABANDONED-correction-relay-001-<stamp>.json` (an earlier pre-reservation marker freed by
-`--resolve-pre-reservation`). All of them are committed with the run's outputs (section 6).
+`written_at`, `approved_at`, `run_sheet_sha256` (and `reserved_at` once started). The runner reads it in one of three
+ways: **pre-reservation**; **started** (also a marker that parses but has no `state`, as #247 wrote them); or **torn**
+(its bytes are not JSON at all: an empty or truncated file; since #255 the first write is atomic, so a torn marker
+should only come from a file system without hard links, where the runner falls back to a plain write, or from a hand
+edit). While MARKER exists in a checkout, run mode in that checkout refuses to start this study again, with one
+exception the runner itself controls (section 4b: a pre-reservation or torn marker freed by its own sha256). **No
+person deletes, moves, renames or edits MARKER, or any `REFUSED-…`, `ABANDONED-…` or `STARTED-…json.tmp-…` file beside
+it.** Only the runner moves a marker aside, and it never deletes the copy: `REFUSED-correction-relay-001-<stamp>.json`
+(the ledger refused and wrote nothing) or `ABANDONED-correction-relay-001-<stamp>.json` (an earlier pre-reservation or
+torn marker freed by `--resolve-pre-reservation`; for a torn one it holds the raw bytes as `torn_marker_base64`). A
+`STARTED-correction-relay-001.json.tmp-<pid>-<random>` file is what a crash inside one of the marker's two writes
+leaves. Holding `"state": "pre-reservation"`: a crash inside the first write (temp written, link not made); no
+reservation was attempted, and it blocks nothing (P6-RD-8d). Holding `"state": "started"`: a crash inside the rewrite
+after the ledger had confirmed the $15 (temp written, rename not made); MARKER still reads `pre-reservation` (B-R24-1).
+All of them are committed with the run's outputs (section 6).
 
-**What "started" means on this page.** The run has started when the runner has sent its first paid call. A refusal
-before that (including a refused ledger reservation) is not a start, even though a marker or a `REFUSED-…` file may
-then exist. DL-0087 does not define the word; this is the page's reading until the curator says otherwise. **The
-marker's state "started" is a different thing:** it means the ledger confirmed the $15, a few seconds before the first
-call. The one ending where the two readings differ is B-R23-1 (section 10).
+**What "started" means (DL-0092, adopted 12 Dec).** _"For correction-relay-001, a run has started when the budget
+ledger has confirmed its $15 reservation, which the start marker records as "state": "started". A start that ends
+before that is not a run."_ So the marker's `started` state and "the run has started" are the same thing, except in one narrow window: the
+ledger has confirmed and the process dies before the marker's rewrite lands (B-R24-1, section 10). A refusal
+before the ledger's confirmation (section 4a, 4b, including an ambiguous one that may have landed on the ledger) is
+not a run; a death after it, even before the first paid call, is a started run that ended (section 5). Revision 3's
+B-R23-1 is closed by this sentence.
 
 ---
 
@@ -63,11 +74,9 @@ call. The one ending where the two readings differ is B-R23-1 (section 10).
   144 × 300 s = 12 hours. The real time depends on the providers and has never been measured on this panel.
 - **Start in the first half of the UTC day** (by 12:00 UTC = 07:00 Eastern). Starting between 00:00 and 03:00 UTC
   (19:00 to 22:00 Eastern the evening before) leaves the most room.
-- **Midnight UTC.** The approval is checked once, at the start; a run that is still going at 00:00 UTC is not stopped
-  by the code. Stopping it by hand now keeps every finished relay (the journal), but ends the run with no restart, and
-  the relay in progress has no record (section 5). So: **never stop a running run because the UTC day changed.** The
-  wording that makes this the rule is still the curator's (B5, section 10); the suggested yes in section 2, item 3
-  covers it.
+- **Midnight UTC (DL-0092, B5, adopted).** _"A run started under a dated yes may continue past midnight UTC until it
+  ends; the calls of that one run need no further yes."_ The code checks the approval's day once, at the start. So:
+  **never stop a running run because the UTC day changed.** (Stopping it by hand ends the run: section 5.)
 
 ## 2. What must be true before the first paid call
 
@@ -80,17 +89,17 @@ mode itself; they stay on the list so the operator knows the refusal is expected
 2. **The run-day code is reviewed and merged** _(curator)_. The registration's known gaps (C2: G1, G2, G3) must close
    before the run, "if one does not close, no first call is made". G1 (gpt-6.1-sol at `low`) and G2 (a second turn to
    Gemini) were built in #242 (9d79572); G3 (the runner) is #242 at 85ac174, accepted by Vibe in round 20, plus the
-   run-day guards in #247 and the marker states in #250. Kimi REJECTED #247 at ed05719 in round 22 (one BLOCKING: the
-   stranded pre-reservation start); #250 is the fix, and **Kimi's re-check of #250 (round 23, Kimi A) must be on the
-   record and accepting** before #250 → #247 → #242 are merged and X is cut. The curator's act or yes names the code
-   commit (section 11).
+   run-day guards in #247 and the marker states in #250. Kimi REJECTED #247 at ed05719 in round 22; #250 is the fix and
+   Kimi ACCEPTED it in round 23 (OMN-FP-1797056778659-8687f6dc). #255 (8bdce97) fixes Buffy's round-23 A9, A5c and A2.
+   **Kimi's re-check of #255 (round 24, Kimi A) must be on the record and accepting**; on it, DL-0093's yes takes
+   effect: #255 → #250 → #247 → #242 are merged and X is cut. The curator's act or yes names the code commit (section 11).
 3. **The run sheet is re-pinned and committed** _(curator's act; operator checks)_. In
    `research/open-work/correction-relay/live/RUN-SHEET-001.json`:
    - `status` no longer contains the word `DRAFT` **(runner)**;
    - `registration_dir` names the registered folder (registration-r21) and every `registration_sha256` entry equals the
      registered file's sha256 (`plan` checks this);
    - `price_date` is the run day (YYYY-MM-DD, UTC);
-   - the sheet is committed and pushed on a branch that holds #242 + #247 + #250. Call that commit **X**. A commit cannot name
+   - the sheet is committed and pushed on a branch that holds #242 + #247 + #250 + #255. Call that commit **X**. A commit cannot name
      itself, so X is given in the curator's yes, not on this page.
    If the run day moves, `price_date` changes, so the sheet gets a new commit X′ and a new approval.
 4. **The curator's yes, dated the run day, in his own words** _(curator)_. It names the UTC date, the branch and
@@ -134,6 +143,8 @@ mode itself; they stay on the list so the operator knows the refusal is expected
    - **Still manual: one machine, one checkout.** The yes names the machine. After any attempt that left a
      `pre-reservation` MARKER, the retry is made only in that same checkout (never in a fresh clone, which has no
      marker and would reserve without the act).
+   - **Still manual: Buffy A3 and A4** (a fresh clone, a deleted marker) start twice at 8bdce97 as at ea5c422: the
+     runner sees only the checkout it runs in. The two bullets above are the guard.
    **`run` is typed only when this page allows a start**, and only on the one machine named in the yes.
 10. **The override is off. (runner)** Run mode refuses when `I_ACCEPT_SPEND` is set at all, even empty, and the ledger
     step is spawned without it. If step 5 is refused for it: `unset I_ACCEPT_SPEND` and type step 5 again.
@@ -142,8 +153,8 @@ mode itself; they stay on the list so the operator knows the refusal is expected
 12. **The machine stays awake and the terminal stays open.** On a Mac, start under `caffeinate -i`. Do not run it in a
     remote session that may drop. A death now keeps every finished relay, but it still ends the run (section 5).
 13. **Nothing cleans the checkout.** Never run `git clean`, `git stash -u`, `git checkout -- .` or anything that deletes
-    untracked files in this checkout from step 5 until the outputs are pushed: MARKER, any `REFUSED-…` or
-    `ABANDONED-…` file, the approval file and the output folder are untracked until then. (The runner's dirty-tree
+    untracked files in this checkout from step 5 until the outputs are pushed: MARKER, any `REFUSED-…`, `ABANDONED-…`
+    or `STARTED-…json.tmp-…` file, the approval file and the output folder are untracked until then. (The runner's dirty-tree
     guard reads tracked files only, so these untracked files never block a start.)
 14. **The $0 checks pass at X, on the run day** (section 3, steps 1 to 3).
 
@@ -157,16 +168,19 @@ Run from the checkout's top folder, one terminal, one step at a time. Each must 
     node --test scripts/test-live-caller.mjs
     node research/open-work/correction-relay/live/run-day-faults.mjs
 
-Right: the first prints `# tests 27`, `# pass 27`, `# fail 0` (P6-RUN-1 … P6-RUN-27); the second `# tests 31`,
+Right: the first prints `# tests 34`, `# pass 34`, `# fail 0` (P6-RUN-1 … P6-RUN-34); the second `# tests 31`,
 `# pass 29`, `# fail 0`, `# skipped 2`. The third (this page's fault cases, section 9) prints `fixed` on every case,
-P6-RD-1 to P6-RD-7 (RD-4 says `fixed (in part)`, as designed). Any `as found`, any `OPEN`, any failing test or anything
-else: stop. (As printed at ea5c422 on 2026-12-12, section 9.)
+P6-RD-1 to P6-RD-8 (RD-4 says `fixed (in part)`, as designed). Any `as found`, any `OPEN`, any failing test or anything
+else: stop. (Printed at 8bdce97 on 2026-12-12, section 9, **except** the first: on a 2-core Linux machine P6-RUN-33
+failed 17 times in 20, always on the same assertion; N-R24-1, section 10. If X still has that test unchanged and it
+fails with `did not match the regular expression /sha256 [0-9a-f]{64}/` and the input `… this study has already been
+started (… state started) …`, that is N-R24-1: stop anyway and tell the curator; do not re-run until it passes.)
 
 **Step 2. Plan ($0).**
 
     node scripts/correction-relay-live.mjs plan
 
-Right (as printed at ed05719 and again at ea5c422 on 2026-12-12, unchanged; after the re-pin the sheet's sha256 is the re-pinned sheet's, and the K
+Right (as printed at ed05719, at ea5c422 and again at 8bdce97 on 2026-12-12, unchanged; after the re-pin the sheet's sha256 is the re-pinned sheet's, and the K
 figures change only if the prices do):
 
     Run sheet research/open-work/correction-relay/live/RUN-SHEET-001.json sha256 <the re-pinned sheet's sha256>; registration files match it; score.mjs 7c1f752a.
@@ -221,7 +235,8 @@ is the UTC date. Never edit the file; a new one gets a new name.
 
 What it prints when right: first the ledger's two lines (stderr), for example
 `[budget] rolling-30d spent ~$… / ceiling $95.00 (cap $100.00). "correction-relay-001 (Problem 6 relay run, Open Work)" est ~$15.00 → projected ~$….`
-Then nothing until the run ends. At that point MARKER exists with `"state": "started"` and a `reserved_at` time, and
+Then nothing until the run ends. **From the ledger's confirmation on, the run has started (DL-0092):** whatever
+happens next is section 4c, 4d or 5, never 4a or 4b. At that point MARKER exists with `"state": "started"` and a `reserved_at` time, and
 `run-001/journal/` holds two files that grow as relays finish. **Record `sha256sum` of MARKER now**, from the second
 terminal (read-only); it goes into the run's record (section 6). Buffy N1: a fresh clone has no marker, so this hash
 is what ties the run to the one checkout that holds it.
@@ -273,22 +288,51 @@ is fixed: nothing was written, reserved or sent. Check with `ls research/open-wo
 does not exist before typing step 5 again; if it does, you are in 4b, not 4a. (`REFUSED-…` files beside it are fine:
 they are 4b path 1, and a retry is allowed.)
 
-### 4b. Refused at or after the marker, before the first call
+### 4b. Refused at or after the marker, before the ledger confirms the $15
 
-What a start does here (#250): it writes MARKER (`pre-reservation`), runs the ledger step
-(`scripts/budget-preflight.mjs --reserve 15`) and reads its exit status. **Exit 0:** MARKER becomes `started` and the
-run goes on. **Exit 1** (`[budget] BLOCKED: …` or `[budget] ledger unreadable …`, both printed before any write) **or 2**
-(usage): nothing was written, so the runner moves MARKER aside as `REFUSED-…` (**path 1**). **Exit 3** (`[budget] the
-reservation marker was not confirmed written …`), **a signal**, **any other error**, or **the runner itself dying**
-between writing MARKER and the ledger's answer: the $15 may or may not be on the ledger, so MARKER stays
-`pre-reservation` (**path 2**).
+What a start does here (#250 + #255): it writes MARKER (`pre-reservation`, atomically), runs the ledger step
+(`scripts/budget-preflight.mjs --reserve 15`) and reads its exit status. **Exit 0:** MARKER becomes `started`, the run
+has started (DL-0092) and goes on. **Exit 1** (`[budget] BLOCKED: …` or `[budget] ledger unreadable …`, both printed
+before any write) **or 2** (usage): nothing was written, so the runner moves MARKER aside as `REFUSED-…` (**path 1**).
+**Exit 3** (`[budget] the reservation marker was not confirmed written …`), **a signal**, **any other error**, or **the
+runner itself dying** between writing MARKER and the ledger's answer: the $15 may or may not be on the ledger, so MARKER
+stays `pre-reservation` (**path 2**). None of these is a run (DL-0092: the ledger did not confirm).
+
+**Path 2 and the torn marker have one procedure** (the curator's act, then `--resolve-pre-reservation S`); it is written
+once, below the table, as **the resolve procedure**.
 
 | Printed | What is true | Next step |
 |---|---|---|
-| `refused before any reservation or call: this study has already been started (<MARKER> exists, state started). Never type run twice; tell the curator` | an earlier start had its reservation confirmed (state `started`, or a #247 marker with no state) | **Stop. Never pass `--resolve-pre-reservation`** (the runner refuses it for a started marker, P6-RD-7a). `cat` MARKER (it names `out`, `written_at`, `reserved_at`), `sha256sum` it, tell the curator. If there is no `run-001/` folder or it is empty, this is B-R23-1 (section 10). |
+| `refused before any reservation or call: this study has already been started (<MARKER> exists, state started). Never type run twice; tell the curator` | an earlier start had its reservation confirmed (state `started`, or a #247 marker with no state): under DL-0092 **a run has started** in this checkout | **Stop. Never pass `--resolve-pre-reservation`** (the runner refuses it for a started marker, P6-RD-7a). `cat` MARKER (it names `out`, `written_at`, `reserved_at`), `sha256sum` it, `ls -la` its `out` folder, tell the curator. That run ended or is still running somewhere: section 5 (if it ended), never a new start. |
+| `refused before any reservation or call: another start of this study wrote its start marker first (<MARKER>, state …, sha256 …). Only one start runs; tell the curator` | two `run` commands raced in this checkout; the other one won and is going on (or stopped) under its own marker | **Stop. Type nothing more.** Leave the other terminal alone. Tell the curator; which section follows depends on how the winning start ends (this table, 4c, 4d or 5). |
 | **Path 1.** The ledger's own line (`[budget] BLOCKED: …` or `[budget] ledger unreadable …`), then `error: the budget ledger refused the reservation: nothing spent` | MARKER is gone; beside the run sheet is `REFUSED-correction-relay-001-<stamp>.json` (`state` `refused-before-reservation`, `reason` the message). Nothing was written to the ledger, no call sent, `--out` not created | **Keep the `REFUSED-…` file** (untracked; committed with the next outputs, section 6, step 3; never deleted or edited). Tell the curator the ledger line and the time. Fix the cause: BLOCKED means the room is short (item 5: the curator reads `remaining`); unreadable means the ledger could not be read (try again later the same UTC day). Then **step 5 again, unchanged, under the same dated yes and approval, the same UTC day.** Each refused try leaves one more `REFUSED-…` file. Another UTC day: section 7. |
-| **Path 2.** `[budget] the reservation marker was not confirmed written …` then `error: the budget ledger step ended with status 3: the reservation may or may not have landed; read the ledger before any retry` (or `status null`: a signal); or any other `error:` at the reservation; or the process died between writing MARKER and the ledger's answer (Ctrl-C, crash, closed terminal) | MARKER exists, `state` `pre-reservation`. `--out` was not created; no provider call was made, so the run has not started. The ledger **may** hold $15 | **Stop. Do not delete or edit MARKER.** Record the ledger line (if any), the time, `cat` MARKER and `sha256sum` MARKER: call that hash **S**. Step 5 typed now is refused with `… an earlier start of this study stopped before its reservation was confirmed (…, sha256 S) …` (P6-RD-7), on this day and every later day, until: (1) _curator:_ reads the ledger (`remaining`, and whether a `study` reservation of $15 was written near MARKER's `written_at`) and records a **dated act** that names S, says whether the $15 landed, and allows one retry; (2) _operator_, under a dated yes for the retry's UTC day (a new day needs a new approval, and a new `price_date` means a new X′, section 7), in **the same checkout**: item 5 again (room ≥ $15 for the new reservation), then step 5 with `--resolve-pre-reservation S` added. The runner keeps the old marker as `ABANDONED-correction-relay-001-<stamp>.json` (with `resolved_marker_sha256` S), writes a new MARKER and reserves $15 again. |
+| **Path 2.** `[budget] the reservation marker was not confirmed written …` then `error: the budget ledger step ended with status 3: the reservation may or may not have landed; read the ledger before any retry. The start marker is kept: <MARKER>, state pre-reservation, sha256 S. Do not delete it. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation S` (or `status null`: a signal; or any other error at the reservation, with the same tail after its own message, P6-RD-7c) | MARKER exists, `state` `pre-reservation`. `--out` was not created; no provider call was made; not a run. The ledger **may** hold $15 | **The resolve procedure** below, with S as printed. The first error now names S; nobody needs to type step 5 again to learn it. |
+| **Path 2, no message.** The process died between writing MARKER and the ledger's answer (Ctrl-C, crash, closed terminal) | as path 2 | `sha256sum` MARKER: that is S. **The resolve procedure.** (Typing step 5 again would also print S, harmlessly, but is not needed.) |
+| **Torn.** `refused before any reservation or call: the start marker <MARKER> cannot be read (state torn: its bytes are not JSON, sha256 S). Most likely an earlier start crashed while writing it, before any reservation; but read the ledger first. Do not delete the file. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation S` | MARKER exists and is not JSON (empty or cut short). Either a start crashed inside the marker's first write, **before** its reservation (the reservation comes after the write), or someone damaged a marker by hand. The runner cannot tell which: a started marker damaged by hand reads the same way (N-R24-2) | **The resolve procedure** below, with the torn checks (c) and (d). Never "repair" the file. |
 | `refused before any reservation or call: --resolve-pre-reservation <h> does not name the marker on disk (sha256 S); nothing changed` | the hash given is not MARKER's (a typo, or MARKER is not the file the act read) | `sha256sum` MARKER again. If it is not the S named in the curator's act, **stop and tell the curator**. |
+
+**The resolve procedure (path 2 and torn).** **Stop. Do not delete, edit or "repair" MARKER.** Then:
+
+1. _Operator:_ record the time, the printed lines, `cat MARKER` (for a torn marker, `xxd MARKER | head` instead: it may
+   be empty or binary), `sha256sum MARKER` (it must equal S as printed), `ls -la` of the live folder and of
+   `research/open-work/correction-relay/live/run-001` (expect "No such file or directory"), and `cat` every
+   `STARTED-correction-relay-001.json.tmp-…` file beside MARKER. Tell the curator. **If a temp file holds
+   `"state": "started"`, say so first:** the ledger confirmed this attempt (B-R24-1), and no resolve is typed until the
+   curator's act says which reading applies.
+2. _Curator:_ reads the ledger: `remaining`, and every `study` reservation of $15 written since the last act on this
+   study (for path 2, near MARKER's `written_at`; for a torn marker the file has no readable time, so use the time of
+   the failed start). Then records a **dated act** that names S and says (a) whether a $15 reservation for this attempt
+   is on the ledger, and (b) that one retry is allowed. **For a torn marker, two more checks:** (c) `run-001/` does not
+   exist (if it does, a run started: section 5, never resolve; the runner refuses the retry anyway, `--out … already
+   exists`, P6-RD-8c), and (d) whether the ledger holds a $15 reservation for this attempt. A torn marker is written
+   before any reservation, so a reservation for this attempt means the marker was damaged after the ledger confirmed it:
+   under DL-0092 that is a started run that ended before its first relay, and section 5 applies, not a retry. Only an
+   act that says "no reservation for this attempt" allows resolving a torn marker.
+3. _Operator,_ under a dated yes for the retry's UTC day (a new day needs a new approval, and a new `price_date` means a
+   new X′, section 7), in **the same checkout**: item 5 again (room ≥ $15 for the new reservation), then step 5 with
+   `--resolve-pre-reservation S` added. The runner keeps the old marker as
+   `ABANDONED-correction-relay-001-<stamp>.json` (`resolved_marker_sha256` S; `state` `abandoned-before-reservation`,
+   or `abandoned-torn-marker` with the raw bytes in `torn_marker_base64`), writes a new MARKER and reserves $15 again.
 
 The runner checks only that S is MARKER's sha256; **it cannot see the curator's act** (N-R23-2). On this page the act
 is what allows `--resolve-pre-reservation`: never pass it without one.
@@ -321,25 +365,48 @@ appears in `summary.json` (`relays[].end`, `relays[].cause`) and in `runlog.json
 | **a key in the outputs** (`error: a key appeared in the outputs; records.json, runlog.jsonl and summary.json not written; journal/ kept with <n> line(s) withheld`) | the run has made all its calls; only `journal/` exists. Each journal line that held a key is replaced by `{"kind":"withheld",…}` (P6-RD-4: the last relay's record and its call line; that relay's `relay_end` line survives) | Section 5, and tell the curator **which provider key** may have been exposed: a key in a model's reply means the key reached that provider's output, so it should be rotated (N-R22-1). |
 | any other `error:` after the ledger lines | the runner threw after the reservation; `journal/` holds what finished | Section 5. |
 
+### 4e. Which section applies to each ending (rule 16)
+
+Every way a start can end, with the section that says what happens next. "Run" is DL-0092's: the ledger confirmed the $15.
+
+| Ending | A run? | Section | What it meets |
+|---|---|---|---|
+| a 4a refusal (before MARKER) | no | 4a, then step 5 again the same day, or section 7 | nothing; the DL-0087 window keeps running (section 8) |
+| ledger refused, wrote nothing (path 1) | no | 4b path 1, then step 5 again the same day, or section 7 | nothing (as above) |
+| ledger ambiguous, or a death before its answer (path 2) | no | 4b, the resolve procedure | nothing (as above); no later day can start until the act |
+| the ledger confirmed, then a death before the marker's rewrite (MARKER `pre-reservation`, maybe a temp file holding `started`) | **two readings** (B-R24-1) | 4b, the resolve procedure, until the curator's act | if a run: milestone 3 met as fail (B1); if not: nothing, and the resolve allows a retry |
+| torn marker | no, if the curator's act finds no reservation for the attempt | 4b, the resolve procedure | nothing (as above) |
+| torn marker, and a reservation for the attempt is on the ledger, or `run-001/` exists | yes | section 5 | milestone 3 met as fail (B1) |
+| the losing one of two starts at once | the loser is not; the winner is followed on its own | 4b | as the winning start's ending |
+| every relay ran to its end, `RELAY RUN:` with `ends {"completed":24}` | yes | 6 | milestone 3 met as pass |
+| the run ended by itself (`RELAY RUN:`, `run stop none`) but one or more relays halted (h2, delivery, OVER_H, no answer line) or were refused | yes | 6 | milestone 3 met either way; the label (pass or fail) has two readings (N-R24-4). Each such relay is not counted, so the verdict is INCONCLUSIVE (C10) whichever label |
+| h3 or h1 stop | yes | 4d, then 6 | milestone 3 met as fail (halted under its own rule, every record saved) |
+| death, Ctrl-C, crash, any other `error:` after the ledger lines, **even before the first paid call** | yes | 5 | milestone 3 met as fail (B1) |
+| the key-in-outputs error (4d): every relay ran, the journal holds every record, one or more lines withheld | yes | 4d, then 5's steps | milestone 3 met; the label has two readings, because B1 names a process that ends **before** its last relay and this one ends after it (N-R24-5). The withheld relay is not counted, so the verdict is INCONCLUSIVE (C10) either way |
+| `already been started` on a later try | (an earlier run) | 4b row 1, then 5 or 6 for that run | as that run's ending |
+| no run by 23 Dec 23:59 UTC | no | 8 | the curator's (A) or (B) within 72 hours; no act = (B) |
+
 ## 5. A process that dies mid-run
 
 Ctrl-C, a closed terminal, a dropped session, a crash, a sleep that kills the process, a machine that loses power, or
 any `error:` printed after the ledger's lines.
 
-**What is true then (P6-RD-1, at ed05719 and at ea5c422):** MARKER says `started` (a death before the ledger's
-answer leaves it `pre-reservation`: that is section 4b, path 2, not this section). `run-001/journal/records.jsonl` holds one line per relay that finished
+**What is true then (P6-RD-1, at ed05719, ea5c422 and 8bdce97):** MARKER says `started`: under DL-0092 the run has
+started (a death before the ledger's answer leaves it `pre-reservation`, or torn: that is section 4b, not this
+section). `run-001/journal/records.jsonl` holds one line per relay that finished
 before the death, and `journal/runlog.jsonl` every RUNLOG line written before it, each appended and fsync'd as it
 happened. A process killed on its 11th call left 5 relay records (R01–R05, completed) and 21 RUNLOG lines, 10 of them
 calls; no `records.json`, `runlog.jsonl` or `summary.json`. What is **not** on disk: the record of the relay in progress
 (its calls and start event are in the runlog, its record is not), and a call that was in flight at the death (charged
 by the provider, no line; N-R22-3). The ledger holds the $15 reservation. A death after the reservation and before the first call
-leaves no `run-001/`, or one whose journal files are empty: no relay, no call (B-R23-1, section 10).
+leaves no `run-001/`, or one whose journal files are empty: no relay, no call. **That is still a started run that
+ended (DL-0092), and this section applies to it as to any other death** (revision 3's B-R23-1, now closed).
 
 **The one next step: stop, keep everything, tell the curator.** Do not type `run` again: it is refused by MARKER and
 by `--out` (P6-RD-3), and a second run is not allowed by the registration anyway. Do not delete or edit anything in
 `run-001/` or MARKER. Note the start time, the time it died, the last lines the terminal printed, and `ls -la` of the
-output folder, and `sha256sum` of MARKER. Then push MARKER, any `REFUSED-…` / `ABANDONED-…` files, `run-001/`
-(journal only) and the approval file to a new branch from X as a draft pull request (as in section 6, step 3), and give
+output folder, and `sha256sum` of MARKER. Then push MARKER, any `REFUSED-…` / `ABANDONED-…` / `STARTED-…json.tmp-…` files,
+`run-001/` (journal only, if it exists) and the approval file to a new branch from X as a draft pull request (as in section 6, step 3), and give
 the curator these figures from the journal:
 
     node -e 'const fs=require("fs"),d="research/open-work/correction-relay/live/run-001/journal/";
@@ -350,10 +417,11 @@ the curator these figures from the journal:
         calls_logged:c.length, spend_logged_usd:c.reduce((a,x)=>a+(x.cost_usd||0),0).toFixed(4),
         withheld:[...r,...l].filter(x=>x.kind==="withheld").length, last_relay_end:e.at(-1)?.relay_id??null})'
 
-**What follows is still the curator's.** The registration's §G meets milestone 3 by "every assigned relay run (pass),
-or halted under its own registered halt rule with every record saved (fail)". A death is neither. The code now keeps
-the records; the sentence that says what a death means is the curator's (round-21 B1 wording, section 10): until it is
-recorded, this ending has no registered next step.
+**What follows (DL-0092, B1, adopted 12 Dec):** _"A run whose process ends before its last relay ends there: relays
+with a saved record stand, the rest are not counted, and milestone 3 is met as fail."_ So the curator records the
+milestone-3 act of section 6, step 4, as fail, naming the saved relays (zero if it died before its first relay). No
+restart. If the journal command above fails because `run-001/journal/` does not exist (a death before the folder was
+made), the figures are all zero; say so in the act.
 
 If the run is still printing nothing after **12 hours 30 minutes** (the 144 × 300 s bound plus margin), read the
 journal (section 3, step 5). If no line has been added for more than 10 minutes, it is probably hung. Killing it keeps
@@ -372,8 +440,8 @@ the finished relays but ends the run, so do not kill it on your own: tell the cu
      prints `<n> <n> true`;
    - in summary.json: `code.git_head` is X, `code.dirty` is `false`, `run_sheet_sha256` is the sheet's, `usd_spent` is at
      most 15, `ends` adds up to 24 (with `unrun` for relays after an h1 or h3 stop).
-3. **Push** the output folder (with `journal/`), **MARKER**, every `REFUSED-correction-relay-001-…` and
-   `ABANDONED-correction-relay-001-…` file beside it, the approval file(s) and the terminal copy to a new branch from X,
+3. **Push** the output folder (with `journal/`), **MARKER**, every `REFUSED-correction-relay-001-…`,
+   `ABANDONED-correction-relay-001-…` and `STARTED-correction-relay-001.json.tmp-…` file beside it, the approval file(s) and the terminal copy to a new branch from X,
    as a draft pull request (round rule 17), with the sha256 of `records.json`, `runlog.jsonl`, `summary.json`, MARKER
    and each `REFUSED-…` / `ABANDONED-…` file in its description. MARKER's sha256 must equal the one recorded at step 5
    (Buffy N1); if it does not, stop and tell the curator. MARKER stays committed from then on: it is the record that this study started, and
@@ -382,8 +450,9 @@ the finished relays but ends the run, so do not kill it on your own: tell the cu
 4. **The milestone-3 act** _(curator)_: a dated decision-log entry naming the commit that holds the outputs, the
    records' and RUNLOG's sha256, MARKER's sha256 (and each `REFUSED-…` / `ABANDONED-…` file's), the spend, the
    calls, `ends` and `run stop`, and which registered ending it was:
-   every relay run (pass), or halted under h1, h2 or h3 with every record saved (fail). Either meets milestone 3
-   (registration §G). The ledger still holds the full $15 reservation whatever was spent (N3); the act states the real
+   every relay run (pass), or halted under h1 or h3 with every record saved (fail), or a process that ended before
+   its last relay (fail, DL-0092 B1). A run with relays halted inside it (h2 and the rest of 4c) is met either way;
+   its label is the curator's (N-R24-4). Each meets milestone 3 (registration §G with DL-0092). The ledger still holds the full $15 reservation whatever was spent (N3); the act states the real
    spend from summary.json.
 5. **Milestone 4 ($0, any day after the act).** Score the records against the still-sealed key with the registered
    scorer (its `score` mode binds the committed HASHES.txt; it writes only to a new folder):
@@ -405,29 +474,30 @@ the finished relays but ends the run, so do not kill it on your own: tell the cu
 A run day ends without a start when any item of section 2 is not met, or 4a stops it and cannot be fixed that day.
 Nothing was spent. The next attempt is another UTC day in the window with its own yes; a new day means a new
 `price_date`, so the sheet gets a new commit and a new approval (section 2, item 3). **A 4b path 1 stop** (the ledger
-refused and wrote nothing) is the same: the `REFUSED-…` files stay, and a later day may start. **A 4b path 2 stop is
-different:** MARKER is `pre-reservation`, so no later day can start until the curator's act and
-`--resolve-pre-reservation` (section 4b). The DL-0087 clock keeps running while it waits.
+refused and wrote nothing) is the same: the `REFUSED-…` files stay, and a later day may start. **A 4b path 2 or torn stop is
+different:** MARKER is `pre-reservation` or torn, so no later day can start until the curator's act and
+`--resolve-pre-reservation` (section 4b, the resolve procedure). The DL-0087 clock keeps running while it waits.
 
 ## 8. The 23 Dec cutoff (DL-0087)
 
 If the run has not started by **23 Dec 2026 23:59 UTC**, milestone 3 stays unmet, and within 72 hours (by 26 Dec 23:59
 UTC) the curator records one of: (A) one new start window of at most 14 days under the same registration, or (B) close
 Problem 6 as "not answered within its registered bound". No act within the 72 hours means (B). The window bounds the
-start: a run started on 23 Dec under that day's yes may end after 23:59 UTC (section 1; the code checks the approval's
-day only at the start). DL-0087 supplies the date that registration §G leaves open ("Date: not set by DL-0082";
+start: a run started on 23 Dec under that day's yes may end after 23:59 UTC (DL-0092 B5, section 1). A run that started
+(the ledger confirmed its $15, DL-0092) and then died has answered milestone 3 as fail (section 5); the cutoff act is
+then not needed. DL-0087 supplies the date that registration §G leaves open ("Date: not set by DL-0082";
 Kimi N2, section 11).
 
-## 9. Run-path files at #250 (ea5c422), sha256, and the fault cases
+## 9. Run-path files at #255 (8bdce97), sha256, and the fault cases
 
 Item 7 checks these at X. They are the runner's `CODE_FILES` (summary.json records them) plus the files the run mode,
-the ledger step and the scorer load. From #247 (ed05719) only two lines changed: `scripts/correction-relay-live.mjs`
-and `scripts/budget-preflight.mjs` (the diff ed05719..ea5c422 touches nothing else on this list). If #250 changes again
-before X, these lines change with it.
+the ledger step and the scorer load. From #250 (ea5c422) only one line changed: `scripts/correction-relay-live.mjs`
+(the diff ea5c422..8bdce97 touches that file and its test file, nothing else on this list; the hash below equals the
+one round 24 names). If #255 changes again before X, these lines change with it.
 
 | File | sha256 |
 |---|---|
-| scripts/correction-relay-live.mjs | 5a4e4a36bcebb671b26ef7fc7d0fb1add0d5381e039c86296418d7aef5bb866e |
+| scripts/correction-relay-live.mjs | a7fec8de5781bbe6d26609e02aef73963c18a6b3be140df5503591761c3fe819 |
 | scripts/lib/correction-relay-runner.mjs | d5480b65056ffadb8f1af312896a6bd9a1591da271db01399bea28eec6a9226b |
 | scripts/lib/live-caller.mjs | 0c7b74701c8202f819964a4fd8bf995e7d7a84d76bc29c7e913e28b9e5de7539 |
 | scripts/lib/live-caller-effort.mjs | bf8c90a6c8cae39354d923dc4f93e7eafb6c045ec130b824b41fdc7f00f775ea |
@@ -445,98 +515,145 @@ before X, these lines change with it.
 | research/open-work/correction-relay/HASHES.txt | f4260aee1aa038644479980d82b5d6a1d7884a5e3bd45e23bf24cd6f645cf4fa |
 
 **Fault cases** (`live/run-day-faults.mjs`, $0: fake network, TEST-ONLY set, stub reservation, markers in a temporary
-folder). Revision 3 of the script changes RD-5's stub to throw what the real ledger wrapper throws for a refusal that
-wrote nothing (`ledgerRefusal(1)`, exported by `scripts/correction-relay-live.mjs`; on a runner without that export,
-the plain Error #247's wrapper threw) and adds RD-7. To run it against a head, copy it into that checkout at this path
-and run `node research/open-work/correction-relay/live/run-day-faults.mjs` from the top folder.
+folder). Revision 4 of the script makes RD-7 also check that the first error of (a)-(c) names the kept marker's sha256
+and the resolve command (on a head without #255 that check is skipped), and adds RD-8. To run it against a head, copy
+it into that checkout at this path and run `node research/open-work/correction-relay/live/run-day-faults.mjs` from the
+top folder. Both columns were printed on 2026-12-12 by the same script file (sha256 in the filing).
 
-| Case | Inputs | At #247 (ed05719) | At #250 (ea5c422) |
+| Case | Inputs | At #250 (ea5c422) | At #255 (8bdce97) |
 |---|---|---|---|
 | P6-RD-1 | dry run, process SIGKILLs itself on call 11 | fixed: 5 relay records, 21 RUNLOG lines (10 calls) in journal/ | fixed (same) |
 | P6-RD-2 | approval 2026-12-16T09:00Z, start 2026-12-20T09:00Z, X time 2026-12-15T20:00Z | fixed: refused; also 23:30Z 15 Dec → 00:30Z 16 Dec refused | fixed (same) |
 | P6-RD-3 | two live-path starts, same marker path, stub reserve | fixed: second refused, one $15 reservation, 48 calls | fixed (same) |
 | P6-RD-4 | dry run, call 48 replies "C01: Gate 1\nTEST-ONLY-OPENAI_API_KEY" | fixed in part: journal kept (24 records, 96 RUNLOG lines, 2 withheld); key not in journal; end-of-run files not written | fixed in part (same counts) |
-| P6-RD-5 | live-path start whose reserve throws the ledger's "wrote nothing" refusal (exit 1), then a retry with a working reserve, same marker | **OPEN**: marker left; retry refused; reservations [] | **fixed**: MARKER moved aside as `REFUSED-correction-relay-001-<stamp>.json`; retry ran; reservations [15]; marker now `started` |
+| P6-RD-5 | live-path start whose reserve throws `ledgerRefusal(1)`, then a retry with a working reserve, same marker | fixed: `REFUSED-…` kept; retry ran; reservations [15]; marker `started` | fixed (same) |
 | P6-RD-6 | live-path start with env `{}` (no OMNARAI_LAB_LIVE) | fixed: SPEND_REFUSED before the marker; no marker | fixed (same) |
-| P6-RD-7 (new) | four ambiguous failures at the reservation: (a) `ledgerRefusal(3)`, (b) `ledgerRefusal(null)` (signal), (c) a plain Error, (d) the runner process SIGKILLed inside the reservation; each followed by a plain retry and a retry with `--resolve-pre-reservation` of 64 zeros; then for (a) a retry with the marker's own sha256, and a fourth start naming the new (started) marker's sha256 | as found (no states) | **fixed**: (a)–(d) each leave MARKER `pre-reservation`; the plain retry is refused and names its sha256; the wrong hash is refused; MARKER unchanged; no reservation. (a) with its own sha256: 48 calls, `ABANDONED-correction-relay-001-<stamp>.json` kept, MARKER `started`, one $15 reservation; naming the started marker's sha256: refused |
+| P6-RD-7 | four ambiguous failures at the reservation: (a) `ledgerRefusal(3)`, (b) `ledgerRefusal(null)`, (c) a plain Error, (d) the runner SIGKILLed inside the reservation; each followed by a plain retry and a retry naming 64 zeros; then (a) resolved by its own sha256, and a start naming the new started marker's sha256 | fixed: each keeps MARKER `pre-reservation`; plain retry refused naming the sha256; wrong hash refused; no reservation; (a) resolved: 48 calls, `ABANDONED-…` kept, one $15; started marker not freed (first-message check skipped: no #255) | **fixed**, and the first error of (a), (b), (c) already ends `… --resolve-pre-reservation <its sha256>` (Buffy A5c) |
+| P6-RD-8 (new) | a torn MARKER: (a) the first 37 bytes of a real pre-reservation marker, (b) an empty file; each: a plain start, a start naming 64 zeros, then a start naming its own sha256. (c) a `started` marker overwritten with 38 bytes of text by hand, then a start naming its new sha256 into the first run's own (non-empty) output folder. (d) a stray `STARTED-…json.tmp-99999-abcdefgh` and no marker, then a start | **as found (no torn state)**: a marker that does not parse counts as `started` and nothing frees it (Buffy A9) | **fixed**: (a), (b) read `torn`; the plain start is refused naming `state torn` and `--resolve-pre-reservation <sha256>`; the wrong hash is refused, MARKER unchanged, no reservation; the own sha256 runs (48 calls, one $15), `ABANDONED-…` has `state abandoned-torn-marker` and `torn_marker_base64` decodes to the exact bytes, MARKER `started`. (c) refused by the folder check (`--out … is not empty`) before the marker is read; MARKER unchanged; no new reservation. (d) the start runs (48 calls, one $15); the temp file is left as it was |
+
+RD-8c uses `runLive`'s own check (a non-empty `--out`); run mode's check is stricter (`--out` exists at all) and comes
+earlier (section 4a). RD-8 does not cover a torn marker whose `run-001/` does not exist but whose reservation is on the
+ledger: that is the curator's check (d) in the resolve procedure (N-R24-2).
 
 ## 10. What the runner does not guard, and this page does
 
 Round-21 findings (OMN-FP-1797031008814-98334c52), now:
 
-| Id | Level | Status at #250 (ea5c422) |
+| Id | Level | Status at #255 (8bdce97) |
 |---|---|---|
-| B1 | BLOCKING | **Code fixed** (journal, P6-RD-1, P6-RUN-17). **Wording still the curator's** (before the curator in round 23; Omnai 1A reads it): "A run whose process ends before its last relay ends there: relays with a saved record stand, the rest are not counted, and milestone 3 is met as fail." Until it, or another sentence, is recorded, a death has no registered next step (section 5). |
-| B2 | BLOCKING | **Fixed in this checkout** (marker and `--out`, P6-RD-3, P6-RUN-18), and no longer strands a refused start (P6-RD-5, P6-RD-7). Other checkouts: item 9, manual. |
+| B1 | BLOCKING | **Closed.** Code fixed (journal, P6-RD-1, P6-RUN-17); wording adopted by DL-0092 (section 5). |
+| B2 | BLOCKING | **Fixed in this checkout** (marker and `--out`, P6-RD-3, P6-RUN-18); a refused, ambiguous or torn start no longer strands the study without a way out (P6-RD-5, -7, -8). Other checkouts: item 9, manual. |
 | B3 | BLOCKING | **Fixed** (`checkRunDay`, P6-RD-2, P6-RUN-19). |
-| B5 | BLOCKING (wording) | **Open, the curator's** (before the curator in round 23). The code already behaves as the sentence says (the day is checked only at the start). |
+| B5 | BLOCKING (wording) | **Closed.** Adopted by DL-0092 (section 1). |
 | B6 | BLOCKING | **Fixed** (refused when set, dropped from the ledger spawn; P6-RUN-20). |
 | N1 | NOTE | Partly answered: the journal can be watched read-only (section 3, step 5). Still no progress output. |
 | N3 | NOTE | Unchanged: the ledger keeps the flat $15 for 30 days whatever the run spends. |
-| N4 | NOTE | Now B-R23-1 below: the marker's `started` state gives "started" a second meaning. |
+| N4 | NOTE | **Closed** by DL-0092's STARTED sentence. |
 | N5 | NOTE | Unchanged: the price re-check is manual (item 6). |
 | N6 | NOTE | **Fixed** (dirty tree and HEAD refused). The file-hash check of section 9 stays manual. |
 
-Round-22 findings (OMN-FP-1797037407720-81eefb38), now:
+Round-22 and round-23 findings (OMN-FP-1797037407720-81eefb38; OMN-FP-1797055752205-ed60013e), now:
 
-| Id | Level | Status at #250 (ea5c422) |
+| Id | Level | Status at #255 (8bdce97) |
 |---|---|---|
-| B-R22-1 | BLOCKING | **Code fixed** by #250, option (a) extended: a refusal that wrote nothing frees the study (P6-RD-5 `fixed`); an ambiguous one keeps MARKER until `--resolve-pre-reservation` names its sha256 (P6-RD-7 `fixed`). The curator's dated act before that flag (option b) is now a page rule only (section 4b path 2; N-R23-2). Pending Kimi's re-check (round 23 Kimi A). |
-| N-R22-1 | NOTE | Unchanged (P6-RD-4). #250 makes a withheld line say which journal, line number, relay and kind it replaced (Buffy N3): read in the diff, not checked by RD-4 beyond the count. |
-| N-R22-2 | NOTE | Unchanged in code; item 9 now says why (a fresh clone has no marker, Buffy N1/A3) and records MARKER's sha256 in the run's record (section 3 step 5, section 6). |
+| B-R22-1 | BLOCKING | **Code fixed** (#250, accepted by Kimi in round 23). |
+| B-R23-1 | BLOCKING | **Closed** by DL-0092 (option i): a death after the ledger's confirmation is a started run; section 5 and B1 apply. |
+| N-R22-1 | NOTE | Unchanged (P6-RD-4). |
+| N-R22-2, N-R23-3 | NOTE | Unchanged in code (Buffy A3/A4 at 8bdce97 as before); item 9 is the guard. |
 | N-R22-3, N-R22-4 | NOTE | Unchanged. |
+| N-R23-1 | NOTE | Unchanged: a resolved retry can hold $30 on the ledger; item 5 checks room again; the act says whether the first $15 landed. |
+| N-R23-2 | NOTE | Unchanged: the runner cannot see the curator's act. It now matters for torn markers too (N-R24-2). |
+| Buffy A9, A5c, A2 (round 23) | evidence | **Code fixed** by #255: P6-RD-8 (A9), P6-RD-7's first-message check (A5c), the concurrent-start row of 4b (A2, P6-RUN-33). |
 
-New in round 23:
+New in round 24:
 
-- **B-R23-1 BLOCKING (rule 16: an ending whose next step two careful people would read differently; wording only).**
-  The process dies or throws **after the ledger confirmed the $15 and before the first paid call** (the marker is
-  rewritten `started`, then the journal folder is made and opened, then the first call). Then MARKER says `started`
-  and the code never frees it; `run-001/` is missing or its journal is empty; $15 is held; nothing was sent. Under
-  this page's reading of "started" (the first paid call) the run has not started, so at the 23 Dec cutoff DL-0087's
-  (A) or (B) applies, but (A)'s new window cannot be used: every later start is refused by the `started` marker.
-  Under the marker's reading it is a started run that died, and the B1 sentence (if recorded) makes milestone 3 met
-  as fail with no relay. One reader waits for the cutoff; another records milestone 3 as fail. The window is short
-  (the few file operations between the ledger's answer and the first send), and no test covers it. Options (the
-  curator's; none chosen here): (i) _text:_ a dated act saying "a run has started when the ledger has confirmed its
-  reservation (the start marker reads `started`)": then the B1 sentence covers this ending and no code changes;
-  (ii) _text plus code:_ keep "the first paid call", and the builder adds a way for a `started` marker with an empty
-  journal to be resolved under an act, with its own review; (iii) leave both: this page then says "stop, tell the
-  curator", and the ending has no registered next step.
-- **N-R23-1 NOTE. A resolved retry can hold $30 on the ledger.** After path 2, if the first $15 did land (exit 3 after
-  a write that reached the store, or a death after the write), `--resolve-pre-reservation` reserves a second $15. Both
-  stay in the rolling 30-day window. Nothing is overspent (the ledger over-counts), but room for Freshness's contingent
-  re-run (up to $30) shrinks by $15 more. Page: the curator's act says whether the $15 landed; item 5 checks room again
-  before the retry.
-- **N-R23-2 NOTE. The runner cannot see the curator's act.** `--resolve-pre-reservation` is gated only by MARKER's
-  sha256, which anyone at the keyboard can compute. The act is a rule on this page (section 4b). Option for the
-  builder, not needed for the run: a required `--resolve-act <DL id>` copied into the `ABANDONED-…` file, so the record
-  shows which act freed it.
-- **N-R23-3 NOTE. A fresh clone after a path 2 stop has no marker.** It would start cleanly and reserve again with no
-  act (the Buffy A3 shape, now with the $15 of N-R23-1). Page: item 9 (same checkout, and the decision log names S
-  once the act exists). Not testable here: it is a property of where the file lives.
+- **B-R24-1 BLOCKING (rule 16: an ending two careful people would read differently; wording only).** The ledger step
+  returns 0 (confirmed), then the process dies before the marker's rewrite to `started` lands (the rewrite is temp
+  file, fsync, rename: `writeDurable(..., "replace")`, line 319 of `scripts/correction-relay-live.mjs` at 8bdce97). MARKER
+  still reads `pre-reservation`; a temp file holding `"state": "started"` may be beside it (if the temp was written
+  before the death). DL-0092 says a run has started "when the budget ledger has confirmed its $15 reservation, which
+  the start marker records as "state": "started"". Reader A goes by the ledger: it confirmed, so this is a started run
+  that ended (B1: milestone 3 met as fail, no relay), and resolving the marker would start the study a second time.
+  Reader B goes by the marker: it does not say started, so this is path 2, and the resolve procedure allows one retry.
+  The ledger alone cannot tell this ending from an exit 3 whose write landed; only the temp file can, and only if the
+  death came after it was written. The window is a few file operations long and no test covers it (it needs a hook
+  between the ledger's return and the rename that the runner does not have). Options (the curator's; none chosen here):
+  (i) _text:_ "the start marker is the record: a run has started only when MARKER reads started; a temp file holding
+  started is recorded in the act but does not make a run", so this ending follows path 2; (ii) _text:_ "a temp file
+  holding started beside a pre-reservation marker means the ledger confirmed: a started run that ended", so the act
+  records milestone 3 as fail and no resolve is typed; (iii) _code:_ the builder makes `--resolve-pre-reservation`
+  refuse when a temp file holding `started` is beside the marker, with its own review. Until one is recorded, the
+  resolve procedure (step 1) stops and asks.
+
+Also new in round 24 (all NOTE; none changes what is spent or a verdict, and none corrupts the record):
+
+- **N-R24-1 NOTE (for the builder of #255, and for Kimi's re-check): P6-RUN-33 is timing-dependent.** On this
+  workspace (Linux, 2 cores, Node 22.23.5) `node --test --test-name-pattern 'P6-RUN-33'
+  scripts/test-correction-relay-runner.mjs` at 8bdce97 failed **17 times in 20**; the full suite printed `# tests 34`,
+  `# pass 33`, `# fail 1`. Every failure is the same: the losing child process reaches `readStartMarker` at the top of
+  the marker block after the winner has already rewritten the marker `started`, so it gets the "already been started"
+  refusal, which names no sha256, and the test's `assert.match(lost, /sha256 [0-9a-f]{64}/)` fails. Every assertion
+  before it held in every run: one reservation (`["15"]`), one `OK 48`, no `EEXIST`, a sentence. So "exactly one start"
+  holds; the test asserts more than the code guarantees. Options (the builder's, then the reviewer's): (a) the "already
+  been started" refusal also names `sha256 <prior.sha256>` (one more field; it also gives the operator the hash section
+  4b row 1 asks for); or (b) the test accepts that message without a sha256. Until one of them lands, section 3 step 1
+  can stop a run day by chance on a slower machine; this page says stop and tell the curator, never re-run until green.
+- **N-R24-2 NOTE. A torn marker does not say whether it held a reservation.** The runner frees a torn marker by its
+  sha256 alone. A torn first write cannot follow a reservation (the reservation comes after it), so a torn marker with
+  a reservation for the same attempt on the ledger means someone damaged a `pre-reservation` or `started` marker by
+  hand. If `run-001/` exists, run mode refuses the retry before reading the marker (P6-RD-8c). If it does not (a death
+  after the ledger confirmed and before the journal folder was made, then a hand edit), only the curator's ledger read
+  stops a second run. Page: the resolve procedure's checks (c) and (d). Builder option, not needed for the run: the
+  ledger step could write the study's reservation id into a file beside MARKER, so a torn marker could be checked
+  against it.
+- **N-R24-3 NOTE. Stray temp files.** A crash between the first write's temp file and its link leaves
+  `STARTED-correction-relay-001.json.tmp-<pid>-<random>` holding `pre-reservation` (no marker, no reservation). It
+  blocks nothing (P6-RD-8d). The page keeps it and pushes it with the outputs (item 13 and section 6) so the record shows
+  the crashed attempt. (A temp file holding `started` is B-R24-1.)
+- **N-R24-4 NOTE (wording, the curator's). A run that ends by itself with relays halted inside it.** §G: "Met when the
+  run ends as registered: every assigned relay run (pass), or halted under its own registered halt rule with every
+  record saved (fail)." A run whose 24 relays all ran but one ended h2-halted (or by delivery, OVER_H, no answer line,
+  refused) can be read as "every assigned relay run" (pass) or as "halted under its own registered halt rule" (fail).
+  Revision 3 listed h2 with the fails; this revision lists only h1 and h3 and leaves the label to the curator. Either
+  label meets milestone 3, and C10 makes the verdict INCONCLUSIVE either way, so nothing waits on it. Options: (i) "pass
+  means every relay completed; any relay halted, refused or not counted makes it fail"; (ii) "pass means the run itself
+  reached its last relay without h1 or h3; the relays' own ends are what M4 scores".
+
+- **N-R24-5 NOTE (wording, the curator's). The key-in-outputs ending.** The runner throws after its last call when a
+  key string is in a reply (P6-RD-4): every relay ran, the journal keeps every record with the key-bearing lines
+  withheld, and the end-of-run files are not written. B1 covers a process that "ends before its last relay"; this one
+  ends after it. Either label meets milestone 3, and the withheld relay is not counted (INCONCLUSIVE). Option: one act
+  saying "a run that ends with the key-in-outputs error is scored from its journal as it stands, and milestone 3 is met
+  as fail".
 
 ## 11. The registration read with later decisions (Kimi N1, N2)
 
 - **C2's known gaps are historical.** At registration (85c0fd8) C2 said: (G1) gpt-6.1-sol at `low` needs a dated caller
   entry; (G2) the caller refuses a second turn to Gemini; (G3) "no runner for this study exists yet". Now: G1 and G2 are
   built in #242 (9d79572); G3 is the runner of #242 (85ac174, accepted by Vibe in round 20) plus #247's run-day guards
-  (ed05719, REJECTED by Kimi in round 22) and #250's marker states (ea5c422, Kimi's re-check in round 23). C2 still
-  governs: "if one does not close, no first call is made". On the run day, "closed" means the code at X contains #242,
-  #247 and #250 and their outside reviews on the record accept them (section 2, item 2).
+  (ed05719, REJECTED by Kimi in round 22), #250's marker states (ea5c422, ACCEPTED by Kimi in round 23) and #255's torn
+  marker (8bdce97, Kimi's re-check in round 24). C2 still governs: "if one does not close, no first call is made". On
+  the run day, "closed" means the code at X contains #242, #247, #250 and #255 and their outside reviews on the record
+  accept them (section 2, item 2).
 - **§G's date comes from DL-0087.** §G ends "Date: not set by DL-0082". DL-0087 (11 Dec) sets it: planned 16 Dec, start
   window to 23 Dec 23:59 UTC, the curator's (A)/(B) act within 72 hours if no start (section 8). Neither text is edited;
   they are read together.
+- **DL-0092 adds three sentences** (B5, B1, STARTED), quoted in sections 1, 5 and the definitions at the top. They are
+  read with §G, not edited into it.
 
-## 12. What changed from revision 2 (573e3f8)
+## 12. What changed from revision 3 (b5976cf)
 
-Header: written for #250 (ea5c422); the page needs #242 + #247 + #250 at X. MARKER: its two states, the `REFUSED-…`
-and `ABANDONED-…` copies, and that no person moves any of them; "started" on this page vs the marker's `started`.
-Section 2: item 2 names Kimi's re-check of #250; item 5 says a "wrote nothing" refusal no longer strands the study and
-an ambiguous one may hold $30; item 9 explains the fresh-clone gap (Buffy N1/A3), lists `REFUSED-…`/`ABANDONED-…` in the
-remote check, and keeps "one machine, one checkout" manual; item 13 lists the new untracked files. Section 3: 27
-tests; every fault case prints `fixed`; step 5 records MARKER's sha256 (Buffy N1). Section 4a: `REFUSED-…` files do
-not block a retry. Section 4b rewritten: what each ledger exit means, path 1 (retry the same day) and path 2 (curator's
-act, then `--resolve-pre-reservation S`), and the wrong-hash refusal. Section 5: MARKER's state; a death before the
-first call. Section 6: the new files and MARKER's sha256 are pushed and named in the milestone-3 act. Section 7: path 1
-vs path 2. Section 9: hashes at ea5c422 (two changed), RD-5's stub, RD-7, a column per head. Section 10: status of every
-round-21 and round-22 finding; B-R23-1, N-R23-1..3. Section 11: #250 in C2's reading.
+Header: written for #255 (8bdce97); the page needs #242 + #247 + #250 + #255 at X; DL-0092 and DL-0093 applied.
+Definitions: MARKER's third reading (torn); the temp-file leftover; no person touches either; "started" is now DL-0092's
+STARTED sentence (revision 3's "first paid call" reading and B-R23-1 removed). Section 1: B5 quoted as adopted.
+Section 2: item 2 names Kimi's ACCEPT of #250 and the re-check of #255 that DL-0093's merge waits on; item 3 needs
+#255; item 9 says Buffy A3/A4 are unchanged; item 13 adds the temp file. Section 3: 34 tests and RD-1..8; N-R24-1's
+stop; from the ledger's confirmation the run has started. Section 4b rewritten: one resolve procedure for path 2 and
+the torn marker, with the curator's two torn checks and the temp-file check of B-R24-1; the first error now names S; the concurrent-start row; the
+"already been started" row points to section 5, not B-R23-1. New section 4e: every ending, whether it is a run, its
+section and what it meets. Section 5: a death before the first call is a started run; B1 quoted as adopted. Section 6:
+the temp file is pushed; the act lists the B1 ending; h2's label left to the curator (N-R24-4). Section 7: torn stops
+like path 2. Section 8: a started run that died needs no cutoff act. Section 9: hashes at 8bdce97 (one changed), RD-7's
+first-message check, RD-8, columns ea5c422 and 8bdce97. Section 10: B1, B5, N4, B-R23-1 closed; B-R24-1 (a death between the ledger's confirmation and the marker's rewrite);
+N-R24-1..5. Section
+11: #255 and DL-0092.
