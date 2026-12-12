@@ -102,6 +102,22 @@ test("[RC6] a started run with no summary (DL-0095/DL-0100) → fail, only on th
   assert.match(r.limitations[1], /records\.jsonl [0-9a-f]{64}/);
 });
 
+test("[RC6b] a started-run receipt refuses a dry run's journal (fake-network reply ids), N2 of the 12 Dec rehearsal", () => {
+  const act = { event_id: "OMN-WE-1797090000002-cccccccc", basis: "DL-0095/DL-0100" };
+  // The dry run's fake network answers with reply ids c<n> (OpenAI-shaped) and i<n> (Gemini-shaped); no provider does.
+  const call = (rid) => JSON.stringify({ kind: "call", model_id: "m", request_id: rid, duration_ms: 1 });
+  for (const rid of ["i1", "c12"]) {
+    const runlog = Buffer.from(`{"kind":"event","event":"relay_start","relay_id":"R01"}\n${call(rid)}\n`);
+    assert.throws(() => correctionRelayStartedRunReceipt({ journalFiles: { "records.jsonl": Buffer.from(""), "runlog.jsonl": runlog }, curatorAct: act, subject: SUBJ, id: ID, executedAt: AT }), /TEST_ONLY/);
+  }
+  // A live-shaped journal (provider ids, a torn last line from the crash, a withheld line, a not-sent call) still gives a fail receipt.
+  const live = Buffer.from([call("chatcmpl-AbC123"), call("0b6f2c1e-9a7d-4c1b-8d1e-2f3a4b5c6d7e"), call(null),
+    JSON.stringify({ kind: "withheld", journal: "runlog", line_no: 4 }), '{"kind":"call","request_id":"i'].join("\n"));
+  assert.equal(correctionRelayStartedRunReceipt({ journalFiles: { "records.jsonl": Buffer.from(""), "runlog.jsonl": live }, curatorAct: act, subject: SUBJ, id: ID, executedAt: AT }).result, "fail");
+  // A death before the first call leaves empty journal files (or none): still a started run.
+  assert.equal(correctionRelayStartedRunReceipt({ journalFiles: { "records.jsonl": Buffer.from(""), "runlog.jsonl": Buffer.from("") }, curatorAct: act, subject: SUBJ, id: ID, executedAt: AT }).result, "fail");
+});
+
 test("[IS1] a Stage A receipt: intact, this method, the registered pins; TEST-ONLY refused; subject must be the claim", () => {
   const e2e = JSON.parse(fx("stage-a-E2E-1-receipt.json"));
   assert.throws(() => checkStageAReceipt(e2e), /TEST_ONLY/);

@@ -148,6 +148,12 @@ export function correctionRelayStartedRunReceipt({ journalFiles, curatorAct, sub
   need(UTC.test(executedAt || ""), "BAD_TIME", "executedAt must be ISO-8601 UTC");
   need(curatorAct && /^OMN-WE-\d{13}-[0-9a-f]{8}$/.test(curatorAct.event_id || "") && /DL-0095|DL-0100/.test(curatorAct.basis || ""), "NO_ACT",
     "a started run with no summary is credited only on the curator's recorded act citing DL-0095/DL-0100");
+  // N2 (crediting rehearsal, 12 Dec): the journal carries no live/dry mark, but the dry run's fake network answers every
+  // call with reply id c<n> or i<n>, which no provider returns. Lines that do not parse (a crash mid-write) are skipped.
+  const fakeIds = String(journalFiles?.["runlog.jsonl"] ?? "").split("\n").filter(Boolean)
+    .map((l) => { try { return JSON.parse(l); } catch { return null; } })
+    .filter((x) => x?.kind === "call" && typeof x.request_id === "string" && /^[ci]\d+$/.test(x.request_id));
+  need(fakeIds.length === 0, "TEST_ONLY", `the journal's calls carry the dry run's fake-network reply ids (${fakeIds.slice(0, 3).map((x) => x.request_id).join(", ")}): a dry run never produces a creditable receipt`);
   const files = Object.entries(journalFiles || {}).map(([name, bytes]) => `${name} ${sha256(bytes)}`);
   const scope_note = `Problem 6 milestone 3 answer: fail. The run started (the ledger confirmed its reservation, DL-0095; reading DL-0100) and ended without a summary; the curator's act ${curatorAct.event_id} records it. Saved journal files: ${files.length}. The study's verdict is scored from the journal at milestone 4.`;
   return sealChecked({
