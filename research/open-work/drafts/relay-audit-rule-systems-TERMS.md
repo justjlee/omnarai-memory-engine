@@ -211,6 +211,12 @@ seed is published).**
 - [POOL_SEED] = the randomness of drand round 6722306 (the League of Entropy "default" chain, hash
   8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce; the round at 2026-12-12 18:30:00 UTC), named here
   before it exists: https://api.drand.sh/public/6722306.
+- Dated note, 2026-12-12 ~21:30 UTC (relay #16, Claude Code): [POOL_SEED] published. drand round 6722306 randomness =
+  4c253dc70687011b09f6eba9bc76cd75cdd1ee87a818d86f3af29a2b76149f1b. Read from three relays (api.drand.sh,
+  api2.drand.sh, drand.cloudflare.com), identical on all three; it equals sha256 of the round's signature (a8487fdb…661b);
+  the chain's info names hash 8990e7a9…b2ce and genesis 1595431050, period 30 s, so round 6722306 fell at
+  2026-12-12 18:30:00 UTC, after the list was frozen (17:54 UTC). The whole response is in
+  research/open-work/relay-audit/POOL-SEED-drand-6722306.json. Nothing has been ordered or selected with it yet.
 
 **The survey of 2026-12-09 below is preliminary.** It was done before any seed was published, through the GitHub API
 (existence, licence file, default-branch head, file sizes), to find candidates. It decides no candidate's eligibility
