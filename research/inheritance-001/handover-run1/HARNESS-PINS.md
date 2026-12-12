@@ -9,7 +9,7 @@ provider called, no key used, no curator value chosen.
 
 | Blank | Candidate pin |
 |---|---|
-| [HARNESS_COMMIT] | 3cdf9a7de53ef23fdd6c463b1875a314b73bba43 (round 24 code and tests: DL-0091's per-family cap; this folder's fake-run/ was produced by it). Round 23's 93d1381… is replaced: it sends 6,000 to both families. Round 22's 87fc41c… sends at 512 and has no live path |
+| [HARNESS_COMMIT] | 26846544a87224031ffb1c82efad0ef5994e6b08 (round 26 code and tests: DL-0091 per-family caps and the curator-decided finish map; this folder's fake-run/ was produced by it). It replaces 3cdf9a7…, which predates the decided finish-map rows (Kimi KA-1, round 26). Round 23's 93d1381… sends 6,000 to both families. Round 22's 87fc41c… sends at 512 and has no live path |
 | [FORMAT_PATH] | research/inheritance-001/handover-run1/HANDOVER-0.3-FORMAT.md |
 | [FORMAT_SHA256] | 421e5b403b13270373f47f7fd186464556daf88ea15588b12dcbfe486bc6469c |
 | [PROMPT_TREATMENT_SHA256], per domain (NOTE-R21-2) | str b68caa6dc08079d9f6eb4402e61e726077724dc8569573096f03a01799818ee1, num 5747efdd46b5f003a21992ec2debf905762da809d1db1e7dcebdb2ee62d41c8b (contribution_request text) |
