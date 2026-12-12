@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { dryRun, loadSheet, checkRunDay, checkRunEnv } from "./correction-relay-live.mjs";
+import { dryRun, loadSheet, checkRunDay, checkRunEnv, ledgerRefusal, readStartMarker, MARKER_PRE, MARKER_STARTED } from "./correction-relay-live.mjs";
 import { deliveryProblem, isTransport } from "./lib/correction-relay-runner.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -237,4 +237,84 @@ test("P6-RUN-21 (9A P6-RD-4) a key in the 48th reply: the end-of-run files are n
   assert.equal(log.filter((x) => x.kind === "call").length, 47);
   assert.ok(log.some((x) => x.kind === "withheld"));
   assert.equal(jlines(outDir, "records.jsonl").filter((x) => x.kind !== "withheld").length, 23);
+});
+
+// Round 22: the start marker's pre-reservation state. Fault cases from Kimi (OMN-X1797039441129: REJECT, "strands
+// pre-reservation starts"), Buffy A5 (OMN-X1797037886429) and Claude chat P6-RD-5 / B-R22-1 (OMN-X1797037407720).
+const markerFiles = (dir) => fs.readdirSync(dir).filter((f) => /correction-relay-001/.test(f)).sort();
+
+test("P6-RUN-22 (P6-RD-5, Kimi 'ordinary ledger refusal') a refusal that wrote nothing moves the marker aside as REFUSED-…; the retry runs once: reservations [15]", async () => {
+  const dir = tmp(), marker = path.join(dir, "STARTED-correction-relay-001.json"), reserved = [];
+  await assert.rejects(run({ startMarker: marker, reserve: () => { throw ledgerRefusal(1); } }), /refused the reservation: nothing spent/);
+  assert.ok(!fs.existsSync(marker), "the marker no longer blocks");
+  const refused = markerFiles(dir).filter((f) => f.startsWith("REFUSED-"));
+  assert.equal(refused.length, 1, "kept, never deleted");
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, refused[0]), "utf8")).state, "refused-before-reservation");
+  const r = await run({ startMarker: marker, reserve: (u) => reserved.push(u) });
+  assert.equal(r.summary.calls, 48);
+  assert.deepEqual(reserved, [15]);
+  assert.equal(readStartMarker(marker).state, MARKER_STARTED);
+  await assert.rejects(run({ startMarker: marker, reserve: (u) => reserved.push(u) }), /already been started .* state started/);
+  assert.deepEqual(reserved, [15], "and the started run still refuses a second start");
+});
+
+test("P6-RUN-23 (Kimi: an ambiguous ledger failure must not free the study blindly) exit 3, a signal or an untagged error keep the marker; the retry is refused with the marker's sha256 and 0 reservations", async () => {
+  for (const err of [ledgerRefusal(3), ledgerRefusal(null), new Error("something else")]) {
+    const dir = tmp(), marker = path.join(dir, "STARTED-correction-relay-001.json"), reserved = [];
+    await assert.rejects(run({ startMarker: marker, reserve: () => { throw err; } }));
+    const m = readStartMarker(marker);
+    assert.equal(m.state, MARKER_PRE);
+    await assert.rejects(run({ startMarker: marker, reserve: (u) => reserved.push(u) }), new RegExp(`stopped before its reservation was confirmed .*--resolve-pre-reservation ${m.sha256}`));
+    assert.deepEqual(reserved, []);
+  }
+  assert.equal(ledgerRefusal(1).nothingReserved, true); assert.equal(ledgerRefusal(2).nothingReserved, true);
+  assert.equal(ledgerRefusal(3).nothingReserved, false); assert.equal(ledgerRefusal(null).nothingReserved, false);
+});
+
+test("P6-RUN-24 (Kimi probe, Buffy A5) SIGKILL at the reservation leaves a pre-reservation marker and no --out; a retry is refused; after the curator's act the operator names the marker's sha256 and the run starts once (ABANDONED-… kept)", () => {
+  const dir = tmp(), marker = path.join(dir, "STARTED-correction-relay-001.json"), out1 = path.join(dir, "out1");
+  const live = JSON.stringify(path.resolve("scripts/correction-relay-live.mjs"));
+  const p = spawnSync(process.execPath, ["--input-type=module", "-e", `import { dryRun } from ${live}; await dryRun({ outDir: ${JSON.stringify(out1)}, startMarker: ${JSON.stringify(marker)}, reserve: () => process.kill(process.pid, "SIGKILL") });`], { encoding: "utf8" });
+  assert.equal(p.signal, "SIGKILL");
+  assert.ok(!fs.existsSync(path.join(out1, "journal")), "nothing was opened, nothing was sent");
+  const m = readStartMarker(marker);
+  assert.equal(m.state, MARKER_PRE);
+  const led = path.join(dir, "reservations.log");
+  const retry = (extra) => spawnSync(process.execPath, ["--input-type=module", "-e", `import fs from "node:fs"; import { dryRun } from ${live};
+try { const r = await dryRun({ outDir: ${JSON.stringify(path.join(dir, "out2"))}, startMarker: ${JSON.stringify(marker)}, reserve: (u) => fs.appendFileSync(${JSON.stringify(led)}, u + "\\n"), ${extra} }); console.log("OK " + r.summary.calls); } catch (e) { console.log("ERR " + e.message); }`], { encoding: "utf8" });
+  assert.match(retry("").stdout, /^ERR .*stopped before its reservation was confirmed/);
+  assert.match(retry(`resolvePreReservation: "${"0".repeat(64)}"`).stdout, /^ERR .*does not name the marker on disk/);
+  assert.ok(!fs.existsSync(led), "0 reservations so far");
+  assert.match(retry(`resolvePreReservation: "${m.sha256}"`).stdout, /^OK 48/);
+  assert.deepEqual(fs.readFileSync(led, "utf8").split("\n").filter(Boolean), ["15"]);
+  const ab = markerFiles(dir).filter((f) => f.startsWith("ABANDONED-"));
+  assert.equal(ab.length, 1);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, ab[0]), "utf8")).resolved_marker_sha256, m.sha256);
+  assert.equal(readStartMarker(marker).state, MARKER_STARTED);
+});
+
+test("P6-RUN-25 a started marker (and a marker from ed05719 with no state) is never freed, even by --resolve-pre-reservation with its own sha256", async () => {
+  for (const body of [{ study_id: "correction-relay-001", state: "started" }, { study_id: "correction-relay-001", written_at: "2026-12-16T15:00:00Z" }]) {
+    const dir = tmp(), marker = path.join(dir, "STARTED-correction-relay-001.json"), reserved = [];
+    fs.writeFileSync(marker, JSON.stringify(body));
+    await assert.rejects(run({ startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: readStartMarker(marker).sha256 }), /already been started/);
+    assert.deepEqual(reserved, []);
+    assert.deepEqual(markerFiles(dir), ["STARTED-correction-relay-001.json"]);
+  }
+});
+
+test("P6-RUN-26 (Buffy N3) a withheld journal line says which journal, which line and which relay it replaced", async () => {
+  const outDir = path.join(tmp(), "out");
+  await assert.rejects(dryRun({ outDir, behave: ({ n }) => (n === 48 ? { kind: "reply", text: "C01: Gate 1\nTEST-ONLY-OPENAI_API_KEY" } : null) }), /a key appeared/);
+  const w = jlines(outDir, "records.jsonl").filter((x) => x.kind === "withheld");
+  assert.equal(w.length, 1);
+  assert.equal(w[0].journal, "records"); assert.equal(w[0].line_no, 24); assert.equal(w[0].relay_id, "R24");
+  const wl = jlines(outDir, "runlog.jsonl").filter((x) => x.kind === "withheld");
+  assert.ok(wl.length >= 1 && wl.every((x) => x.journal === "runlog" && Number.isInteger(x.line_no)));
+});
+
+test("P6-RUN-27 the ledger step's exit 3 means 'not confirmed', not 'refused'", () => {
+  const src = fs.readFileSync("scripts/budget-preflight.mjs", "utf8");
+  assert.match(src, /not confirmed written .*process\.exit\(3\)/);
+  assert.match(fs.readFileSync("scripts/correction-relay-live.mjs", "utf8"), /if \(r\.status !== 0\) throw ledgerRefusal\(r\.status\)/);
 });
