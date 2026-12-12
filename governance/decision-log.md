@@ -1619,3 +1619,16 @@ check was running. Being told that access exists does not count.
   of 61db8b3: Claude Code then merges #255 -> #250 -> #247 -> #242. A REJECT or BLOCKING returns it to xz.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
 
+## DL-0096 · 2026-12-12 · Relay audit: fix the instrument before registration (DL-0094's registration yes waits)
+- Decider: xz, in chat with Claude Code (2026-12-12 ~09:40 UTC): "Fix tools first".
+- Why: the preliminary instrument check on real code (draft PR #260, e05bd59; $0, no model call; not the seeded
+  selection) found the planter reaches K=12 on one of three real 18F SNAP modules and K=20 on none; the faults that do
+  plant are mostly data-table numbers raised by one (ceiling risk: one family alone may find nearly all); the module
+  departs from 7 CFR 273.10(e)(2)(ii)(A) on 11-13% of inputs (it rounds where the rule rounds up); and the planter and
+  runner handle JavaScript only, so no second rule-making body can be planted. Rule 19: instrument before text.
+- Decided: the relay audit stays selected. Registration (pre-approved in DL-0094) waits until the planter reaches the
+  registered K on real code from two rule-making bodies, with table-value faults capped, rule-versus-code agreement
+  published per module, and an outside review of that evidence. The dates in draft v6 move with it; new dates come to
+  xz with the instrument evidence (the run likely 3-10 Jan, when budget room is about $135).
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
