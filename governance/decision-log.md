@@ -1644,3 +1644,21 @@ check was running. Being told that access exists does not count.
   fail say how the run ended, not the verdict (milestone 4). Milestones 1 and 2 keep their credit. No value changes.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
 
+## DL-0098 · 2026-12-12 · Relay audit registered now as the fourth problem; the planter fix is milestone 1; run as the budget allows
+- Decider: xz, in chat with Claude Code (2026-12-12 ~10:30 UTC): "We can register now, but unless the far out dates are a
+  specific requirement we can just say we'll get them done as the budget allows." Asked first: "Did we select a 4th
+  question - the standing rule is that there should always be 4".
+- Why: the board held three open problems after the crux closed; the standing order says never three. DL-0096's hold was
+  not needed for rule 19, which bars registering a RUN before its instrument works: the relay audit's milestone 1 is
+  the $0 instrument milestone itself. Strategy bet B6 (9 Dec) chose this question: it tests the north star's payoff
+  directly, depends on no other problem's result, is scored only by re-running code, and is the first test outside
+  Omnarai's own instruments.
+- Replaces DL-0096's hold (registration) and DL-0094's dates: registered 12 Dec; milestone 1 (with the planter fix of
+  #260) by 22 Dec; milestone 2 by 30 Dec; the run on the first day after milestone 2 that the budget allows, no later
+  than 10 Jan 2027 23:59 UTC (the cutoff exists only so the problem can always end, as the completion-path rule
+  requires); milestone 4 within 7 days of the run's answer; acts within 72 hours; one new date at most 7 days later; no
+  act closes the problem. Draft v7 (#209). The run still needs milestone 2's two outside reviews and a run-day yes.
+- Tripwire (B6's own change condition): if by 22 Dec the planter cannot reach K on three modules from two rule-making
+  bodies, milestone 1 is unmet and its 72-hour ending applies; ladder rung 4 (OMN-SG-1796583157590-2d091cd5) is next.
+- Money: none now; ceiling at most $25 (DL-0073). Logged: 2026-12-12 by Claude Code (Anthropic).
+
