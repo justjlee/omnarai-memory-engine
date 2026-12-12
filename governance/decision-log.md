@@ -1582,3 +1582,22 @@ check was running. Being told that access exists does not count.
 - Decided: when Kimi ACCEPTs #255, Claude Code merges #255 -> #250 -> #247 -> #242 into main without asking again,
   then re-pins the run sheet for the 16 Dec run. A REJECT or a BLOCKING row returns it to xz.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0094 · 2026-12-12 · Next problem (relay audit): pool rule, dates, no-act closure, register on two ACCEPTs; crux sealed
+- Decider: xz, in chat with Claude Code (2026-12-12 ~08:30 UTC): "Buffy's rule", "24-31 Dec", "Close it", "Yes, on both
+  ACCEPTs" (all four as recommended). Asked: "Is the one on deck the right one? Select new problem and load up on work".
+- Selected: the on-deck relay audit (OMN-SG-1796555839128-f6e610fe) takes the slot the crux freed (DL-0089). The other
+  on-deck question (ladder rung 4, OMN-SG-1796583157590-2d091cd5) builds on a gain the Freshness run has not yet shown.
+- Pool rule (Kimi B1, Buffy B6): the candidate list is fixed and hashed first, then the curator publishes the seed, then
+  E1-E8 run on the whole list; the modules are the first three eligible in seeded order (two rule-making bodies). The
+  9 Dec survey and the 12 Dec instrument check are preliminary and pick nothing.
+- Dates (rule 16, Kimi B2, Vibe row 6): milestone 1 by 17 Dec, milestone 2 by 21 Dec, the run window 24-31 Dec 2026
+  (23:59 UTC), milestone 4 within 7 days of the run's answer; every act within 72 hours; one new date at most 7 days
+  later; no act within the 72 hours closes the problem "not answered within its registered bound". Draft v6, PR #209.
+- Pre-approved: when Kimi and Vibe both ACCEPT the dated text, Claude Code registers the problem, admits it and promotes
+  the on-deck entry to the free slot without asking again. A REJECT or BLOCKING row returns it to xz.
+- Crux: Antigravity CONFIRMED the closing record (#253 at bdd36ad, OMN-FP-1797059445526-6bfd8078); sealed under DL-0089
+  (event OMN-WE-1797064472895-9f968adc).
+- Money: none now. The run's ceiling stays at most $25 (DL-0073), spent only on a dated run-day yes.
+- Logged: 2026-12-12 by Claude Code (Anthropic).
+
