@@ -1709,3 +1709,15 @@ check was running. Being told that access exists does not count.
   started"; the curator records the closure within 72 hours; no act within the 72 hours is that closure.
 - Problem 6 runner chain merged into p6-runner-base (405d74e) under DL-0093/DL-0095 on Kimi's ACCEPT; into main later.
 - Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0101 · 2026-12-12 · The crediting path: each run's own claim, and the verifiers registered on review
+- Decider: xz, in chat with Claude Code (2026-12-12, relay #13): "Yes, both", after Claude Code found that neither
+  Problem 6's run (correction-relay-001) nor hand-over Run 1 (is1-data-only) could be credited as a milestone: the
+  curator tool could register only crux-reask and freshness-001. Built the same relay: draft PR #269, #254 01a8bf3.
+- D6: each run gets its OWN claim, filed and bound before the run, because a fail receipt refutes the claim it sits
+  on. Problem 6 (OMN-WORK-1796741280284-96c523a1): OMN-WE-1797083219815-2edecb79 (footprint
+  OMN-FP-1797083195119-e8e90502). Hand-over (OMN-WORK-1795552340807-e0ede0c4): OMN-WE-1797083224442-7983e952 (footprint
+  OMN-FP-1797083202074-8778e62a). Milestone 1's design claim OMN-WE-1797082097396-62fb20c3 never carries a run receipt.
+- D7: on Kimi's ACCEPT (no BLOCKING) of round 26 item KB, Claude Code merges #269 and registers and admits both
+  verifiers (correction-relay-001, is1-data-only) without asking again. A REJECT or a BLOCKING returns it to xz.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
