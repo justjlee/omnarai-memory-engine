@@ -1,4 +1,4 @@
-# Hand-over Run 1: run-day checklist (revision 3)
+# Hand-over Run 1: run-day checklist (revision 4)
 
 Claude (Anthropic, Claude chat; Claude Opus 5.5), round 26 item 9A. curator-prompted; initiated by xz.
 Work OMN-WORK-1795552340807-e0ede0c4, problem milestone 2 (Run 1 answered, pass or fail; at most US$5.00).
@@ -6,6 +6,8 @@ Built on: the harness on draft PR #254 (code 2684654; head 34fef31 carries the r
 fixes), the filled signing text revision 4e on draft PR #252 at 55ca272
 (sha256 bb82ec3a6daaa82b68f8708c0c26ec308b3f12e3644a6af2939a63cd72540d0c), DL-0100 to DL-0103 (main). Brought up to
 date by Claude Code on 12 Dec (relay #14): DL-0102's run-config values, DL-0103's HALTED label, revision 4e's endings.
+Revision 4 (relay #16, 12 Dec): 3.5 marks the registration used only when calls may have been made (Kimi round 28
+BLOCKING D, test HR-RD-14); 4.3 names ENV (Buffy round 28 NOTE 6).
 Revision 2 (Claude Code, 12 Dec, relay #15): Buffy's round-27 12A review (OMN-FP-1797095499376-f909a1b0), BLOCKING A,
 B and C and NOTEs 1-5, in Buffy's words where offered; signed 12 Dec 17:42:31 UTC (DL-0104), so section 2 is done
 (registration.json and run-config.json at cbe517f, branch handover-run1-records); #269 merged (04e05b8).
@@ -145,10 +147,14 @@ under its dated yes "continue past midnight UTC until it ends": that is about th
 Dec may run into 16 Dec on the 15 Dec yes. It does not move SITTING_WINDOW's end, 18 Dec 23:59 UTC; a call after it is
 a departure (§5). Both rules hold; this latest start is where they meet.)
 
-3.5. **One live run per registration** (Buffy BLOCKING A). Immediately after 4.2 returns, whatever the ending, commit
-`$LIVE/registration.json` with `"status": "run-started"` and `"started_at"`: the UTC time of 4.2 (the gate requires
-"registered", so a second live run under this registration is then refused at $0, HR-RD-11). 4.2 is run once: a second
-live run is a new registration with its own [CEILING_1] (§7).
+3.5. **One live run per registration** (Buffy BLOCKING A; Kimi round 28 BLOCKING D). Mark the registration used only
+when calls may have been made. Immediately after 4.2 returns with any ending EXCEPT the $0 pre-call ones (exit 3 with
+`LIVE_NOT_AUTHORIZED`, `TASK_MANIFEST_MISMATCH`, `INVALID_RUN_CONFIG` or `PRE_RUN_NO_GO`; exit 2), and after any 4.2
+that was killed, crashed or gave no exit, commit `$LIVE/registration.json` with `"status": "run-started"` and
+`"started_at"`: the UTC time of 4.2 (the gate requires "registered", so a second live run under this registration is
+then refused at $0, HR-RD-11). After a $0 pre-call ending, do NOT mark it: the registration stays "registered", and the
+same UTC day you fix only what the refusal names and repeat 3.3 and 4.2 under it (§5 GATE REFUSED; HR-RD-14). Once
+marked, 4.2 is never run again: a second live run is a new registration with its own [CEILING_1] (§7).
 
 ## 4. The run and the receipt (operator)
 
@@ -160,7 +166,8 @@ From a checkout of main, WITHOUT the register-mem-blob preload (it would send th
 Exit 0 required. Never pass `--i-accept-spend`. If the run is then refused at $0, the reservation stays (it overstates
 spend, the safe side) and is noted in the act.
 
-4.2. **The run** (in `../run1-harness`, keys in the environment). Run this once (3.5):
+4.2. **The run** (in `../run1-harness`, keys in the environment). Its calls are made once (3.5; a $0 pre-call refusal
+made none and is repeated after its fix):
 
     OMNARAI_LAB_LIVE=1 MEM_BLOB_KEEP_ENV=1 node --import ./scripts/lib/register-mem-blob.mjs \
       research/inheritance-001/handover-run1/run-live.mjs \
@@ -174,10 +181,10 @@ Do not let the machine sleep: the call log is written only after the last call (
 | 0, `stopped` null | 40 calls made; `call-log.json`, `raw-run.json`, `sidecar.json` written | 4.3 |
 | 0, `stopped` not null | the in-run reserve check stopped it (`RESERVE_CHECK_FAILED`) | §5 HALTED (still run 4.3: the verifier seals an error receipt) |
 | 4, `bundle_error` | a call's raw finish reason is not in the finish map (for example a Gemini block status); call log written, no raw-run.json | §5 BUNDLE REFUSED |
-| 3, `LIVE_NOT_AUTHORIZED` | the gate refused before any transport existed; $0 | §5 GATE REFUSED |
-| 3, `TASK_MANIFEST_MISMATCH`, `INVALID_RUN_CONFIG` or `PRE_RUN_NO_GO` | thrown by runStageA before its first call (the gate does not compare the manifest hash); $0 | §5 GATE REFUSED |
+| 3, `LIVE_NOT_AUTHORIZED` | the gate refused before any transport existed; $0 | §5 GATE REFUSED (do not mark 3.5) |
+| 3, `TASK_MANIFEST_MISMATCH`, `INVALID_RUN_CONFIG` or `PRE_RUN_NO_GO` | thrown by runStageA before its first call (the gate does not compare the manifest hash); $0 | §5 GATE REFUSED (do not mark 3.5) |
 | 3, any other code | an error after the first call; calls may have been billed and NO call log was written | §5 PROCESS ENDED MID-RUN |
-| 2 | usage error or `--out` not empty; $0 | fix, back to 4.2 |
+| 2 | usage error or `--out` not empty; $0 | fix, back to 4.2 (do not mark 3.5) |
 | none (killed, crashed, machine slept) | as the row above | §5 PROCESS ENDED MID-RUN |
 
 4.3. **The receipt** ($0, no key, no network). The run itself is made at the harness commit (2684654), which has no
@@ -188,7 +195,8 @@ block, no fake-network reply, the signed run id, a start on the approval's run d
 byte), and record-receipt from main (#269 at 048d9d4, accepted by Kimi round 27 KA, merged 12 Dec as 04e05b8;
 is1-data-only registered the same day, DL-0101 D7). Run claim-subject and record-receipt from the main checkout, and
 receipt-live.mjs from the 34fef31 checkout (Buffy NOTE 2), never by moving the run's worktree. As built (ENV = the
-production env file, never printed; the in-memory preload is for receipt-live.mjs only, which needs no store):
+production env file pulled with `vercel env pull --environment=production`: Claude Code's copy is `.env.prod` in its
+scratchpad, the same values as `.env.local` in an engine checkout (Buffy round 28 NOTE 6); never printed; the in-memory preload is for receipt-live.mjs only, which needs no store):
 
     node scripts/open-work-curator.mjs claim-subject \
       OMN-WORK-1795552340807-e0ede0c4 OMN-WE-1797083224442-7983e952 --env-file $ENV > $LIVE/claim-subject.json

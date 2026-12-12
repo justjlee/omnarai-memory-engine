@@ -1,4 +1,4 @@
-// Hand-over Run 1: run-day gate rehearsal, HR-RD-0..HR-RD-13. $0: NO real key, NO network, NO live run.
+// Hand-over Run 1: run-day gate rehearsal, HR-RD-0..HR-RD-14. $0: NO real key, NO network, NO live run.
 //   node --import ./scripts/lib/register-mem-blob.mjs --test research/inheritance-001/handover-run1/test-run-day-gate.mjs
 // Claude (Anthropic, Claude chat; Claude Opus 5.5), round 26 item 9A. curator-prompted; initiated by xz.
 // Work OMN-WORK-1795552340807-e0ede0c4 (problem milestone 2). Companion to RUN-DAY.md in this folder.
@@ -241,4 +241,37 @@ test("[HR-RD-13] RUN-DAY 1.7 names exactly the SHA256SUMS lines that fail at HAR
   const named = [...must.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((f) => sums.some(([, file]) => file === f)).sort();
   assert.deepEqual(named, failing, `1.7 must name exactly the stale lines at ${hc.slice(0, 7)}: ${failing.join(", ")}`);
   if (failing.length) assert.match(must, new RegExp(`exactly ${["zero", "one", "two", "three", "four", "five", "six"][failing.length]} FAILED`));
+});
+
+// ---- Kimi round 28 BLOCKING D: a $0 pre-call refusal must not use up the registration (RUN-DAY 3.5 + §5 GATE REFUSED). ----
+// What RUN-DAY 3.5, as written, tells the operator to do after 4.2 ends with `code`: mark "run-started" or not.
+function step35Marks(md, code) {
+  const at = md.indexOf("\n3.5. ");
+  const end = md.indexOf("\n## 4.", at);
+  const body = md.slice(at, end).replace(/\s+/g, " ");
+  if (/whatever the ending/i.test(body)) return true;
+  const except = body.match(/EXCEPT the \$0 pre-call ones \(([^)]*)\)/);
+  return !(except && except[1].includes(code));
+}
+
+test("[HR-RD-14] a $0 pre-call refusal (LIVE_NOT_AUTHORIZED) followed by RUN-DAY 3.5 as written leaves the registration usable: the fixed re-check says may_run true (Kimi BLOCKING D)", () => {
+  const md = RUN_DAY();
+  for (const code of ["LIVE_NOT_AUTHORIZED", "TASK_MANIFEST_MISMATCH", "INVALID_RUN_CONFIG", "PRE_RUN_NO_GO"])
+    assert.equal(step35Marks(md, code), false, `RUN-DAY 3.5 marks the registration used after a $0 ${code}`);
+  assert.match(md.slice(md.indexOf("\n3.5. "), md.indexOf("\n## 4.")).replace(/\s+/g, " "), /exit 2\)/, "3.5 also exempts the exit-2 usage error");
+  // 4.2 refused at $0: the approval was saved with a typo (no USD cap).
+  const s = valid();
+  const good = s.approval;
+  s.approval = { ...good, max_usd: "5.00" }; s.flagUsd = "5.00";
+  const first = runCli(s);
+  assertRefused(first, [/^approval lacks a USD cap$/, /^--max-usd must repeat the approved cap$/, /^approval\.max_usd 5\.00 must equal the run config's ceilings\.usd 5$/]);
+  // 3.5 as written, for that ending.
+  if (step35Marks(md, first.json.code)) s.registration = { ...s.registration, status: "run-started", started_at: `${today()}T00:00:01.000Z` };
+  // §5 GATE REFUSED: fix only what the refusal names, repeat 3.3 the same UTC day under the same registration.
+  s.approval = good; delete s.flagUsd;
+  const again = runCli(s, { check: true });
+  assert.equal(again.status, 0, again.all.slice(0, 800));
+  assert.equal(again.json.may_run, true, JSON.stringify(again.json.problems));
+  assert.deepEqual(again.json.problems, []);
+  assert.equal(again.netlog, "", "nothing tried to reach a network");
 });
