@@ -1,0 +1,11 @@
+export function calc(input) {
+    const out = new BenefitAmountEstimate({
+        'state_or_territory': input.state_or_territory,
+        'household_size': input.household_size,
+        'is_eligible': input.is_eligible,
+        'net_income': input.net_income,
+        'use_emergency_allotment': null,
+        'target_year': '2020',
+    }).calculate();
+    return { 'benefit': out['result'] };
+}

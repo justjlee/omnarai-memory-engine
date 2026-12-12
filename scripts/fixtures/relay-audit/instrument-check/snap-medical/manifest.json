@@ -1,0 +1,86 @@
+{
+  "schema": "omnarai-relay-audit-module/0.1",
+  "test_only": true,
+  "label": "POOL-CHECK, NOT FOR SCORING. PRELIMINARY INSTRUMENT CHECK: does the planter/checker work on real code? NOT the seeded selection check; nothing here picks a module.",
+  "licence": "Public domain in the US + CC0 1.0 (18F/snap-js-api-prototype LICENSE.md); the adapter and recipe: Apache-2.0 (this repository)",
+  "file": "module.mjs",
+  "entry": "calc",
+  "spec": "SPEC.md",
+  "runtime": "node >= 22, standard library only",
+  "module_id": "snap-medical",
+  "authors": [
+    "18F (US General Services Administration), original code",
+    "Claude Code (Anthropic), adapter"
+  ],
+  "module_sha256": "95e9b86f4668d3368546b9576d992fd1c3097eb01c71edb9d9f5807fbb58fe3c",
+  "extraction": {
+    "source_repo": "https://github.com/18F/snap-js-api-prototype",
+    "commit": "a36e9bea769c66d0e95553ed1b88bbbfa79df6ba",
+    "script": "node scripts/relay-audit-instrument-check.mjs build --repo <clone at the commit>",
+    "steps": [
+      "concatenate the files below in this order",
+      "remove each file's import lines (every import must name a file in the list)",
+      "rewrite each template literal holding ${…} as a parenthesised string concatenation on the same line (the runner refuses ${…})",
+      "append adapter.js.txt (written for this check, not 18F code): it maps the typed input to the class's inputs and returns only the rule's numeric result"
+    ],
+    "files": [
+      "src/deductions/medical_expenses_deduction.js"
+    ],
+    "file_sha256": {
+      "src/deductions/medical_expenses_deduction.js": "af7f18258945ff59a50f710305c9e2d0917578e8ae6bed73e83c640596d4730b"
+    },
+    "file_lines": {
+      "src/deductions/medical_expenses_deduction.js": 95
+    },
+    "adapter": "adapter.js.txt",
+    "adapter_sha256": "f951125c75eaef592fed524d35454285c3f42b3589df3332b8dd36d0fc295df7",
+    "adapter_imports": [
+      [
+        "MedicalExpensesDeduction",
+        "src/deductions/medical_expenses_deduction.js"
+      ]
+    ]
+  },
+  "input_schema": {
+    "fields": [
+      {
+        "name": "household_includes_elderly_or_disabled",
+        "type": "boolean"
+      },
+      {
+        "name": "medical_expenses_for_elderly_or_disabled",
+        "type": "integer",
+        "min": 0,
+        "max": 2000,
+        "hints": [
+          35,
+          200,
+          235
+        ]
+      },
+      {
+        "name": "standard_medical_deduction",
+        "type": "boolean"
+      },
+      {
+        "name": "standard_medical_deduction_amount",
+        "type": "integer",
+        "min": 0,
+        "max": 500,
+        "hints": [
+          200
+        ]
+      },
+      {
+        "name": "standard_medical_deduction_ceiling",
+        "type": "integer",
+        "min": 0,
+        "max": 500,
+        "hints": [
+          200,
+          235
+        ]
+      }
+    ]
+  }
+}

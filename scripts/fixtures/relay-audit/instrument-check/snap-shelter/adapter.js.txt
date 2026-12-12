@@ -1,0 +1,14 @@
+export function calc(input) {
+    const options = STATE_OPTIONS[input.state_or_territory]['2020'];
+    const out = new ShelterDeduction({
+        'adjusted_income': input.adjusted_income,
+        'rent_or_mortgage': input.rent_or_mortgage,
+        'homeowners_insurance_and_taxes': input.homeowners_insurance_and_taxes,
+        'household_includes_elderly_or_disabled': input.household_includes_elderly_or_disabled,
+        'state_or_territory': input.state_or_territory,
+        'household_size': input.household_size,
+        'utility_allowance': input.utility_allowance,
+        'standard_utility_allowances': options['standard_utility_allowances'],
+    }).calculate();
+    return { 'excess_shelter_deduction': out['result'] };
+}

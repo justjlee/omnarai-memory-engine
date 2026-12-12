@@ -1,0 +1,100 @@
+{
+  "schema": "omnarai-relay-audit-module/0.1",
+  "test_only": true,
+  "label": "POOL-CHECK, NOT FOR SCORING. PRELIMINARY INSTRUMENT CHECK: does the planter/checker work on real code? NOT the seeded selection check; nothing here picks a module.",
+  "licence": "Public domain in the US + CC0 1.0 (18F/snap-js-api-prototype LICENSE.md); the adapter and recipe: Apache-2.0 (this repository)",
+  "file": "module.mjs",
+  "entry": "calc",
+  "spec": "SPEC.md",
+  "runtime": "node >= 22, standard library only",
+  "module_id": "snap-benefit",
+  "authors": [
+    "18F (US General Services Administration), original code",
+    "Claude Code (Anthropic), recipe and adapter"
+  ],
+  "module_sha256": "da52567f219072a41f18b32a9476c77ca85786caa6845da401ae75755eeae451",
+  "extraction": {
+    "source_repo": "https://github.com/18F/snap-js-api-prototype",
+    "commit": "a36e9bea769c66d0e95553ed1b88bbbfa79df6ba",
+    "script": "node scripts/relay-audit-instrument-check.mjs build --repo <clone at the commit>",
+    "steps": [
+      "concatenate the files below in this order",
+      "remove each file's import lines (every import must name a file in the list)",
+      "rewrite each template literal holding ${…} as a parenthesised string concatenation on the same line (the runner refuses ${…})",
+      "append adapter.js.txt (written for this check, not 18F code): it maps the typed input to the class's inputs and returns only the rule's numeric result"
+    ],
+    "files": [
+      "src/program_data/max_allotments.js",
+      "src/program_data/min_allotments.js",
+      "src/program_data_api/fetch_max_allotment.js",
+      "src/program_data_api/fetch_min_allotment.js",
+      "src/amount/benefit_amount_estimate.js"
+    ],
+    "file_sha256": {
+      "src/program_data/max_allotments.js": "199a60408b15b6208198fb2a7ed8f8ab231daeccad8531e5f255f2912881a5ad",
+      "src/program_data/min_allotments.js": "07e1220a3430ab4d5d2c4c12be947ebceac055e0170cc1bf149df0eb12a36da6",
+      "src/program_data_api/fetch_max_allotment.js": "65491accc1f5e868dc9c1f3d7ee2599ed24e31475d7803e2ca9aab41de96cf6f",
+      "src/program_data_api/fetch_min_allotment.js": "8a1f1e94ab74a982fd0fb0f0deb9b83a2e375d2bd8467494bdd237cb5e97248e",
+      "src/amount/benefit_amount_estimate.js": "42f5075124dccfa460363438d205243a04b857b898b053efeab5cfc8d053ab18"
+    },
+    "file_lines": {
+      "src/program_data/max_allotments.js": 103,
+      "src/program_data/min_allotments.js": 47,
+      "src/program_data_api/fetch_max_allotment.js": 40,
+      "src/program_data_api/fetch_min_allotment.js": 40,
+      "src/amount/benefit_amount_estimate.js": 115
+    },
+    "adapter": "adapter.js.txt",
+    "adapter_sha256": "aecfa4dbf2c1567a4ac574dbf860e52b9b579bb2a716681f39367f1879c6804d",
+    "adapter_imports": [
+      [
+        "BenefitAmountEstimate",
+        "src/amount/benefit_amount_estimate.js"
+      ]
+    ]
+  },
+  "input_schema": {
+    "fields": [
+      {
+        "name": "state_or_territory",
+        "type": "enum",
+        "values": [
+          "IL",
+          "VA"
+        ]
+      },
+      {
+        "name": "household_size",
+        "type": "integer",
+        "min": 1,
+        "max": 20,
+        "hints": [
+          2,
+          8
+        ]
+      },
+      {
+        "name": "is_eligible",
+        "type": "boolean"
+      },
+      {
+        "name": "net_income",
+        "type": "integer",
+        "min": 0,
+        "max": 6000,
+        "hints": [
+          593,
+          646,
+          1130,
+          1183,
+          1697,
+          2153,
+          2560,
+          3070,
+          3393,
+          3880
+        ]
+      }
+    ]
+  }
+}

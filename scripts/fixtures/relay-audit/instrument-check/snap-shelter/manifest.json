@@ -1,0 +1,108 @@
+{
+  "schema": "omnarai-relay-audit-module/0.1",
+  "test_only": true,
+  "label": "POOL-CHECK, NOT FOR SCORING. PRELIMINARY INSTRUMENT CHECK: does the planter/checker work on real code? NOT the seeded selection check; nothing here picks a module.",
+  "licence": "Public domain in the US + CC0 1.0 (18F/snap-js-api-prototype LICENSE.md); the adapter and recipe: Apache-2.0 (this repository)",
+  "file": "module.mjs",
+  "entry": "calc",
+  "spec": "SPEC.md",
+  "runtime": "node >= 22, standard library only",
+  "module_id": "snap-shelter",
+  "authors": [
+    "18F (US General Services Administration), original code",
+    "Claude Code (Anthropic), recipe and adapter"
+  ],
+  "module_sha256": "b787e7f683f0163a27b15b5d3feb11893c0547cea75558bc506a072f0c8e3eea",
+  "extraction": {
+    "source_repo": "https://github.com/18F/snap-js-api-prototype",
+    "commit": "a36e9bea769c66d0e95553ed1b88bbbfa79df6ba",
+    "script": "node scripts/relay-audit-instrument-check.mjs build --repo <clone at the commit>",
+    "steps": [
+      "concatenate the files below in this order",
+      "remove each file's import lines (every import must name a file in the list)",
+      "rewrite each template literal holding ${…} as a parenthesised string concatenation on the same line (the runner refuses ${…})",
+      "append adapter.js.txt (written for this check, not 18F code): it maps the typed input to the class's inputs and returns only the rule's numeric result"
+    ],
+    "files": [
+      "src/program_data/max_shelter_deductions.js",
+      "src/program_data_api/fetch_max_shelter_deductions.js",
+      "src/program_data/state_options.js",
+      "src/deductions/shelter_deduction.js"
+    ],
+    "file_sha256": {
+      "src/program_data/max_shelter_deductions.js": "476a6a0523f9d9b83c329be69086b6a3c3b2e7136d97159c45de4b76002217ad",
+      "src/program_data_api/fetch_max_shelter_deductions.js": "89fc1a344fbb085d854b60975ae10ffc0e54368a840e624e8cbba3deb70d0155",
+      "src/program_data/state_options.js": "a723c65df9eef87d470071231cf3d103f647236c11e9f5f664b7f7bc6aae456c",
+      "src/deductions/shelter_deduction.js": "5c8c187f8b903ac61052f808521543770775958ad5f653e97859f43dcdc1dc27"
+    },
+    "file_lines": {
+      "src/program_data/max_shelter_deductions.js": 17,
+      "src/program_data_api/fetch_max_shelter_deductions.js": 26,
+      "src/program_data/state_options.js": 111,
+      "src/deductions/shelter_deduction.js": 170
+    },
+    "adapter": "adapter.js.txt",
+    "adapter_sha256": "4dd725ef7fa1101cb17a84bec0f89e64cda90aaf4a3ba51c02f2f226bdcae4ee",
+    "adapter_imports": [
+      [
+        "ShelterDeduction",
+        "src/deductions/shelter_deduction.js"
+      ],
+      [
+        "STATE_OPTIONS",
+        "src/program_data/state_options.js"
+      ]
+    ]
+  },
+  "input_schema": {
+    "fields": [
+      {
+        "name": "state_or_territory",
+        "type": "enum",
+        "values": [
+          "IL",
+          "VA"
+        ]
+      },
+      {
+        "name": "household_size",
+        "type": "integer",
+        "min": 1,
+        "max": 20,
+        "hints": [
+          4
+        ]
+      },
+      {
+        "name": "household_includes_elderly_or_disabled",
+        "type": "boolean"
+      },
+      {
+        "name": "adjusted_income",
+        "type": "integer",
+        "min": 0,
+        "max": 6000
+      },
+      {
+        "name": "rent_or_mortgage",
+        "type": "integer",
+        "min": 0,
+        "max": 3000
+      },
+      {
+        "name": "homeowners_insurance_and_taxes",
+        "type": "integer",
+        "min": 0,
+        "max": 1000
+      },
+      {
+        "name": "utility_allowance",
+        "type": "enum",
+        "values": [
+          "NONE",
+          "HEATING_AND_COOLING"
+        ]
+      }
+    ]
+  }
+}
