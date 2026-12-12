@@ -1503,3 +1503,40 @@ check was running. Being told that access exists does not count.
   The wording of a run that crosses midnight UTC or whose process ends early is a separate decision (not taken here).
 - Money: none. C_USD stays $15 (registered).
 - Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0089 · 2026-12-12 · Crux closed at $0: not answered within its registered bound
+- Decider: xz, in chat with Claude Code (2026-12-12 ~03:30 UTC), choosing "(A) Close at $0 now" over one last
+  redesigned run.
+- Act: the crux problem (OMN-WORK-1795552339180-36d5104d) is RETIRED, unsolved, at revision 4, under DL-0081's own
+  ending ("not answered within its registered bound"), eight days before that bound. No run, no spend.
+- Why: on 10 Dec the control pair (CTRL-A "an unasked warning is always regretted" vs CTRL-B "always welcomed",
+  30 calls, $0.143098, control/ @ 10d10d1) moved 5 of 5 models, and the four gated candidate pairs (runs/c0..c3 @
+  641cf0de, $0.639) moved 4, 4, 3 and 2: today's panel follows any premise that points to a decision, so stipulating a
+  candidate true and then false cannot eliminate it (milestone 1 unreachable by the registered test). The 12-09 advance
+  on milestones 2 and 3 was refuted (DL-0080). Round 22: the author of the last proposed design conceded all six
+  BLOCKING rows of its outside review (Vibe, OMN-FP-1797037273642-13af57de; Antigravity REJECT,
+  OMN-FP-1797033644114-6730f28f, -1797033651090-d0bccd39). Vibe's redesign (B) is kept on the record, not registered.
+- Finding published: the 10 Dec control. The closing record ("what we now know" + follow-ups) is sealed after one
+  check by a lineage other than Anthropic (round 23).
+- Board: the crux slot is free; the on-deck problem (OMN-SG-1796555839128-f6e610fe) promotes once its rule-16 dates
+  are written and reviewed (Kimi and Vibe both ACCEPT WITH CONDITIONS on those dates only).
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0090 · 2026-12-12 · Hand-over: write revision 4 (answer-based milestones); Stage A cap 6,000 for both arms
+- Decider: xz, in chat with Claude Code (2026-12-12 ~03:30 UTC): "Yes, write revision 4" and "6,000 both arms".
+- Found this relay: the hand-over problem's live milestones (revision 3) count only a positive result; DL-0075 D7
+  adopted Cleo's four answer-based milestones "in principle" on 9 Dec, but revision 4 was never written, so no $0
+  step and no pass-or-fail run could meet a milestone (92 attempts, 0 of 2).
+- Decided (1): Claude Code drafts revision 4 from Cleo's draft (OMN-FP-1796834216471-702c0a05, -1796834225818-ed19bf65)
+  with the open blanks left blank; one outside review; xz's yes on the final wording; then `revise` + `admit`.
+- Found this relay (2), the 512-token cap: the private probe-3 per-call records (omnarai-private, IS1-PROBE-CAL-003,
+  21 Nov; billed output = visible + thought) show 8 of 10 Gemini 4 Carbon and 3 of 10 DeepSeek V4 Pro control replies
+  above 512, and 2 or more above every cap below 4,500 in at least one family: under hand-over v3's rule (2 TRUNCATED
+  in a cell = instrument fault) a Stage A pilot at 512 ends with no answer. Probe 3's own decision rule had fired
+  ("raise that producer's cap ... before any registration"); it was not carried into v3. Duet (F1) and Antigravity
+  bounded it from public records; these counts settle it.
+- Decided (2): [CONTROL_CAP_CHOICE] = option (i): the producer cap is 6,000 billed output tokens (visible + thought)
+  per call for BOTH arms (0 of the 20 probe-3 replies reach it). v3 item 5's aggregate output figure and the reserve
+  arithmetic are recomputed from it at signing (40 calls x 6,000 = 240,000 output tokens; worst case about $3 at
+  December list prices, inside the $5 pilot ceiling). The 6,000-character request sentence is unchanged.
+- Money: none now. Logged: 2026-12-12 by Claude Code (Anthropic).
