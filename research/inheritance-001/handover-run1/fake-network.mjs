@@ -98,8 +98,8 @@ export const SCENARIOS = Object.freeze({
   },
   // FC-IF1: two TRUNCATED in one cell (gemini/treatment tasks 0 and 1) -> v3 item 3 INSTRUMENT FAULT.
   "FC-IF1": (fam, arm, i) => (fam === "gemini-4-carbon" && arm === "treatment" && i < 2 ? { kind: "truncated" } : SCENARIOS["E2E-1"](fam, arm, i)),
-  // FC-U1: a raw finish reason the frozen map does not name (deepseek tool_calls) -> the bundle builder refuses.
-  "FC-U1": (fam, arm, i) => (fam === "deepseek-v4-pro" && arm === "control" && i === 0 ? { kind: "raw-reason", raw: "tool_calls" } : SCENARIOS["E2E-1"](fam, arm, i)),
+  // FC-U1: a raw finish reason the frozen map does not name (deepseek function_call; tool_calls is mapped since 12 Dec) -> the bundle builder refuses.
+  "FC-U1": (fam, arm, i) => (fam === "deepseek-v4-pro" && arm === "control" && i === 0 ? { kind: "raw-reason", raw: "function_call" } : SCENARIOS["E2E-1"](fam, arm, i)),
   // FC-U2: a Gemini refusal/block status, which the frozen map does not name -> the bundle builder refuses.
   "FC-U2": (fam, arm, i) => (fam === "gemini-4-carbon" && arm === "control" && i === 0 ? { kind: "refused" } : SCENARIOS["E2E-1"](fam, arm, i)),
   // FC-C1: the provider bills 6,100 output tokens (visible 5,900 + thought 200) on a 6,000 cap -> cap_breach recorded.

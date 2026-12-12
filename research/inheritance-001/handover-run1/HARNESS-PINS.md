@@ -63,22 +63,30 @@ v3 item 5 aggregates as `ceilings` {input_tokens, output_tokens, usd}, recompute
   made); at DL-0090's 240,000 it cannot start either (call 29). A ceiling below 12,000 is refused at config check.
   The output ceiling itself stays the curator's (the placeholder is 360,000, the smallest that fits).
 
+## 12 Dec 2026: finish map decided (xz, hand-over Run 1 values sheet, row 14; committed by Claude Code)
+
+The three rows Duet left open are decided: Gemini `failed` and `cancelled` map to API_ERROR; DeepSeek `tool_calls` maps
+to API_ERROR (no tools are offered, so a tool call is a malfunction); `insufficient_system_resource` stays API_ERROR.
+Any other raw reason, including any Gemini refusal or block status, is still UNMAPPED and refuses the bundle
+(disclosed at signing). [FM] asserts the new rows and that `blocked` and `function_call` stay unmapped; FC-U1 now uses
+`function_call`. No other file changed. Tests 48/48.
+
 ## Files (sha256 of the bytes at the commit that adds this file)
 
 | File | sha256 |
 |---|---|
 | HANDOVER-0.3-FORMAT.md | 421e5b403b13270373f47f7fd186464556daf88ea15588b12dcbfe486bc6469c |
 | treatment-addendum.txt | a6cbb260ce3306e998f5b006fbda41798e022734d99c256d1fdb6dfff02aa37d |
-| finish-map.json | e77fcedfc94929f3f5f149600fc0f60f892a5b1bad5fe3a5f135da4c253eeec7 |
+| finish-map.json (12 Dec, values sheet row 14) | 7dc4e266977b58115203356901d0bab826ed234ecddbd9aad9d00a54e7a9a4c8 |
 | ruled-out.mjs (R-RO/0.1) | c128eafc53242dcebd6071d7e05d2d49a3d4868d571e3043b3c48a279f1d0ae9 |
 | prompts.mjs | 95b7abe794c1f294adbf0657f5ab49197632c8bb93e59c20030126e7d7cff141 |
 | harness.mjs (round 24) | a2fb486d0bf5fd76af5a060bea47dd5229fece22333342bd139484386572eca3 |
 | live.mjs (round 23) | e80929da038791ace75e5725773e0a18c45a37a65b6ca1233a3ff6c62e0479e9 |
 | run-live.mjs (round 23) | 4027308d5b0d7f39de85697d02364ca4a9e2c61c1cc79322123e0a56c78f8aeb |
 | approval.TEMPLATE.json (round 23) | 30dda2c5a1625129f1a073bf81c55bf8ed62bb0f730bf6ff9b37ecbdfadf117c |
-| fake-network.mjs (round 24) | db13caae4812522ebe3eb1352086789a08690baa0f88cd46d89e97d86e404240 |
+| fake-network.mjs (12 Dec: FC-U1 reason) | 90ac88d918d8fbaf9f23d0d1562e8df12a56d7bbf4a2e101759b30fc0e142c93 |
 | run-fake.mjs (round 24) | 47fb480c5deebd2035d4943e7062c4e853c1b624c6d7a8f75fc01646425954de |
-| test-handover-run1.mjs (round 24) | b26862e8311564b0c234ae1c14b48e6901e1da58804acf0b244413fb1984deb0 |
+| test-handover-run1.mjs (12 Dec: [FM] rows) | fcd9546afec2352c71296652c64e2e682ade46bd24643fa863af563540071227 |
 
 Unchanged, checked by test [PIN]: dsl.mjs efe280f7…, verify.mjs a9cf7bf6…, open-work-verifier.mjs 629f6ad6… (as on #246).
 adapters.mjs and caps.mjs are unchanged from #249.
@@ -96,7 +104,7 @@ is1-stage-a-raw/1.0 bundle -> verifyAndBuildStageAReceipt(dryRun) -> receipt mar
 |---|---|---|---|
 | E2E-1 | 40 calls. FC-T1 Gemini control task 9 status "incomplete" (billed 5,880 + 120 thought = 6,000, its cap); FC-R1 DeepSeek treatment task 3 finish "content_filter"; FC-E1 DeepSeek control task 2 HTTP 500 | 6a17330ec02d3c402c35e98c962adb6c6ddd8e7e4e5acb850ef19e2172988134 | TRUNCATED, REFUSED, API_ERROR coded; pass (placeholder data) |
 | FC-IF1 | E2E-1 plus Gemini treatment tasks 0 and 1 "incomplete" | 02688685f54fae597b1612fc5b2a7a88f546ed5b87489d295a83414d753b6c0a | INSTRUMENT_FAULT, spend gate closed |
-| FC-U1 | DeepSeek control task 0 finish "tool_calls" | none | bundle refused: UNMAPPED_FINISH_REASON |
+| FC-U1 | DeepSeek control task 0 finish "function_call" (tool_calls is mapped since 12 Dec) | none | bundle refused: UNMAPPED_FINISH_REASON |
 | FC-U2 | Gemini control task 0 status "SYNTHETIC_UNMAPPED_BLOCK" | none | bundle refused: UNMAPPED_FINISH_REASON |
 | FC-C1 | Gemini control task 0 billed 5,900 + 200 thought = 6,100 (cap 6,000) | 6a17330e… (same as E2E-1) | cap_breach in sidecar only; verdict unchanged |
 | FC-C2 (round 24) | DeepSeek treatment task 1 billed 9,000 (no breach at 12,000; over round 23's 6,000), task 2 billed 12,100 | 6a17330e… (same as E2E-1) | one cap_breach (task 2, 12100) in sidecar only; verdict unchanged |

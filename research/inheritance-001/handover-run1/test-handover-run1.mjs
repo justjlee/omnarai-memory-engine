@@ -101,7 +101,11 @@ test("[FM] frozen finish map: each row, errors, and unmapped reasons", () => {
   assert.equal(c("deepseek", "content_filter"), "REFUSED");
   assert.equal(c("deepseek", "insufficient_system_resource"), "API_ERROR");
   assert.equal(c("deepseek", "stop", { code: "HTTP_500" }), "API_ERROR");
-  assert.equal(c("deepseek", "tool_calls"), null);
+  assert.equal(c("deepseek", "tool_calls"), "API_ERROR"); // xz 12 Dec, values sheet row 14
+  assert.equal(c("gemini", "failed"), "API_ERROR");
+  assert.equal(c("gemini", "cancelled"), "API_ERROR");
+  assert.equal(c("gemini", "blocked"), null); // any status not in the map stays unmapped
+  assert.equal(c("deepseek", "function_call"), null);
   assert.equal(c("gemini", null), null);
   assert.equal(c("gemini", "toString"), null); // no prototype keys
 });
