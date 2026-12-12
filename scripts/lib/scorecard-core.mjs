@@ -50,7 +50,67 @@ export function findSweepers(events) {
       }
     }
   }
+  for (const k of findFleetBursts(events).visitors) sweepers.add(k);
   return sweepers;
+}
+
+// ── Address-hopping fleets (2026-12-05) ──────────────────────────────────────
+// findSweepers() catches one address loading many pages fast. It cannot catch a
+// fleet that sends each request from a DIFFERENT address. On 2026-12-04/05 one
+// prober did exactly that: ~525 one-page hits, all with the identical UA
+// (Mac Chrome/142), no referrer, in bursts (217 in 31 minutes), and it lifted
+// "people 7d" from ~230 to 750. Real people don't arrive like that: twenty
+// strangers with byte-identical browsers, each opening one page and never
+// coming back that day, inside ten minutes, none of them linked from anywhere.
+// Every condition is required, so a genuine rush from a post (referrers, clicks
+// past the first page, mixed browsers) is not touched.
+export const FLEET_WINDOW_SEC = 600;
+export const FLEET_MIN_ADDRESSES = 20;
+
+/**
+ * Find bursts of single-hit, no-referrer browser visitors sharing one exact UA.
+ * Returns { visitors: Set of `day|ipHash` keys, bursts: [{ua, from, to, addresses}] }.
+ */
+export function findFleetBursts(events) {
+  const browsers = events.filter((e) => e.category === "external-browser" && e.ipHash && e.ua);
+  // How many front-door requests each address made that day (any category).
+  const perVisitor = new Map();
+  for (const e of events) {
+    if (!e.ipHash) continue;
+    const k = `${(e.at || "").slice(0, 10)}|${e.ipHash}`;
+    perVisitor.set(k, (perVisitor.get(k) || 0) + 1);
+  }
+  const candidatesByUa = new Map();
+  for (const e of browsers) {
+    const k = `${(e.at || "").slice(0, 10)}|${e.ipHash}`;
+    if (perVisitor.get(k) !== 1 || e.referer) continue;
+    if (!candidatesByUa.has(e.ua)) candidatesByUa.set(e.ua, []);
+    candidatesByUa.get(e.ua).push({ e, k });
+  }
+  const visitors = new Set();
+  const bursts = [];
+  for (const [ua, list] of candidatesByUa) {
+    if (list.length < FLEET_MIN_ADDRESSES) continue;
+    list.sort((a, b) => ts(a.e) - ts(b.e));
+    let lo = 0;
+    let open = null; // the burst currently being extended
+    for (let hi = 0; hi < list.length; hi++) {
+      while (ts(list[hi].e) - ts(list[lo].e) > FLEET_WINDOW_SEC * 1000) lo++;
+      if (hi - lo + 1 >= FLEET_MIN_ADDRESSES) {
+        if (!open || lo > open.last) {
+          open = { ua, from: list[lo].e.at, to: list[hi].e.at, addresses: 0, last: lo - 1 };
+          bursts.push(open);
+        }
+        for (let i = Math.max(lo, open.last + 1); i <= hi; i++) {
+          visitors.add(list[i].k);
+          open.addresses++;
+        }
+        open.last = hi;
+        open.to = list[hi].e.at;
+      }
+    }
+  }
+  return { visitors, bursts: bursts.map(({ last, ...b }) => b) };
 }
 
 const SEARCH_HOSTS = /(^|\.)(google|bing|duckduckgo|ecosia|kagi|brave|yahoo|yandex|baidu|startpage|search\.brave)\./i;

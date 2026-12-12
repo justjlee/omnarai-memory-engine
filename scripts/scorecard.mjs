@@ -30,7 +30,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import {
-  summarizeFrontDoor, summarizeEngine, visitorsInWindow, isSearchReferrer, refererHost, tally, sum, machineLadder,
+  summarizeFrontDoor, findFleetBursts, summarizeEngine, visitorsInWindow, isSearchReferrer, refererHost, tally, sum, machineLadder,
   readCompleteness, describeShort, FRONT_DOOR_BODY_CAP, ENGINE_BODY_CAP,
 } from "./lib/scorecard-core.mjs";
 
@@ -134,6 +134,7 @@ const truncated = [...frontRes, ...engRes].some((r) => r && r.truncated);
 const tolerated = [...frontRows.map((r) => ({ source: "front-door", ...r })), ...engRows.map((r) => ({ source: "engine", ...r }))].filter((r) => r.missing > 0);
 
 const fd = summarizeFrontDoor(frontEvents, days);
+const fleetBursts = findFleetBursts(frontEvents).bursts;
 const en = summarizeEngine(engEvents, days);
 
 const last7 = days.slice(-7), prior7 = days.slice(-14, -7);
@@ -248,12 +249,13 @@ const scorecard = {
   ...(RUN_URL ? { run_url: RUN_URL } : {}),
   ...(carried?.fields.length ? { carried_forward: carried } : {}),
   window: { from: days[0], to: todayStr, days: DAYS },
-  headline_note: "'Real' = browser visitors minus scripted sweeps (4+ pages in a minute). Everything labelled crawler/unidentified is machine traffic or unknown — never counted as a person.",
+  headline_note: "'Real' = browser visitors minus scripted sweeps (4+ pages in a minute from one address, or 20+ one-page, no-referrer hits with one identical browser from different addresses inside ten minutes). Everything labelled crawler/unidentified is machine traffic or unknown — never counted as a person.",
   goal,
   front_door: {
     per_day: fd.perDay,
     real_7d, real_prior_7d,
     sweeper_visits_7d: sum(fd.perDay.filter((d) => last7.includes(d.day)), (d) => d.sweepers),
+    fleet_bursts_7d: fleetBursts.filter((b) => last7.includes(b.from.slice(0, 10))).map((b) => ({ from: b.from, to: b.to, addresses: b.addresses })),
     search_referrals_7d: searchVisitors.size,
     other_referrers_7d: otherRefs,
     top_countries_7d: tally([...visitorCountry.values()], (c) => c, 6),
