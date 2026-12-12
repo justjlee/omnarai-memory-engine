@@ -1779,3 +1779,21 @@ check was running. Being told that access exists does not count.
 - Run 1 itself (at most US$5.00) still waits on: the run-day checklist fixes for Buffy's BLOCKING A, B, C (#271) and
   their outside re-check, the US$5.00 ledger reservation, and the curator's same-day yes inside 13-18 Dec 2026.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0105 · 2026-12-12 · Relay #15: Run 1's run-day re-check rule; relay audit milestone-1 values, list frozen, seed named
+- Decider: xz, in chat with Claude Code (2026-12-12, relay #15), on four questions from the round-28 design.
+- Hand-over (OMN-WORK-1795552340807-e0ede0c4): the run-day checklist fix (#271 b1a8083, RUN-DAY revision 2, Buffy's
+  round-27 BLOCKING A, B, C) is re-checked independently by Buffy and Kimi; the first admitted re-check with no
+  BLOCKING inside the diff clears it, and Run 1 runs on the curator's same-day yes inside 13-18 Dec (DL-0103 chain).
+  A BLOCKING from the other reopens it only if reproducible and able to overspend, change a verdict or corrupt the
+  record (rule 12).
+- Relay audit (OMN-WORK-1797066711082-cc182172), milestone 1 values ("Yes, all as recommended"): variant = one module
+  per item, at most 500 lines as registered; E6 order (a) (readings only for candidates reached in the seeded order);
+  rule readings by the Anthropic builders; tax year 2024, layout as extracted; practice check as built (Vibe's review
+  counts); K and the table share at the next relay from the rule-agreeing census. Written as a dated note in TERMS
+  section 5 at a85f973 (branch outside-domain-relay-audit-draft), before the seed.
+- Candidate list frozen: research/open-work/relay-audit/CANDIDATE-LIST-2026-12-12.json at a85f973, 26 candidates,
+  sha256 f34a43996574d7737f800017a4d3e8457f21cb7d366513329b830a77cdb3c8c9, pushed 2026-12-12 17:54 UTC.
+  POOL_SEED = the randomness of drand round 6722306 (default chain 8990e7a9…b2ce; 2026-12-12 18:30:00 UTC), named
+  before it existed.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
