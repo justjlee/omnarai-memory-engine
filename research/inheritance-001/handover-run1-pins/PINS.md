@@ -60,3 +60,17 @@ Verifier constants: IS1_INTERPRETER_SHA256 07b442fa8bbd62f70f527b6157b8eab26ce72
 
 Per-task manifest entries (checks, examples, sealed commitment) are in
 HANDOVER-RUN1-PINS.json under task_manifest.tasks.
+
+## Round 22 (item 8A): the three missing pieces, built
+
+Asks (1)–(3a) above are now built on the stacked branch duet/handover-run1-harness, folder
+research/inheritance-001/handover-run1/ (pins in its HARNESS-PINS.md, every file in its SHA256SUMS):
+
+| Pin | Value |
+|---|---|
+| [HARNESS_COMMIT] candidate | 87fc41c126640bc9dd3d4a32ba79a81d29be2876 |
+| [FORMAT_PATH] candidate | research/inheritance-001/handover-run1/HANDOVER-0.3-FORMAT.md |
+| [FORMAT_SHA256] candidate | 421e5b403b13270373f47f7fd186464556daf88ea15588b12dcbfe486bc6469c |
+| treatment contribution_request | str b68caa6dc08079d9f6eb4402e61e726077724dc8569573096f03a01799818ee1, num 5747efdd46b5f003a21992ec2debf905762da809d1db1e7dcebdb2ee62d41c8b |
+| both arms, one hash | 91b5e4f422dce09d141312c08b615360e96cfbfe2b84bc10fcd985c1d4a0425b |
+| handover-run1/SHA256SUMS | 024dd2101dbe393e4406ba9d24cd4541e61d78c898a1bc283d09064cbb0ff904 |
