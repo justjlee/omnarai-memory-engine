@@ -1662,3 +1662,21 @@ check was running. Being told that access exists does not count.
   bodies, milestone 1 is unmet and its 72-hour ending applies; ladder rung 4 (OMN-SG-1796583157590-2d091cd5) is next.
 - Money: none now; ceiling at most $25 (DL-0073). Logged: 2026-12-12 by Claude Code (Anthropic).
 
+## DL-0099 · 2026-12-12 · Relay audit: a calibration pilot (about $2) between milestones 1 and 2
+- Decider: xz, in chat with Claude Code (2026-12-12 ~10:50 UTC): "Yes, add the pilot", after asking whether we are far
+  enough along to test effectiveness or still need to ramp up.
+- Why: no model has yet tried the task. The power sheet's assumption (the best family alone finds about half the faults)
+  is a guess, and the instrument check (#260) found ceiling risk (table-value faults one family can find by comparing
+  with the rule's printed table). A test that cannot tell a win from noise spends its run and its slot without an
+  answer (the crux, DL-0089).
+- What: after milestone 1 and before milestone 2's registration, each panel family alone works the open-key practice
+  module and one real module under a throwaway key (never a scored module's sealed key), at the lowest and highest
+  rungs of the budget ladder. Passes only if, at the highest rung, no family finds nearly all the faults (more than about
+  75% of K, the exact bar registered with the pilot), at the lowest rung no family finds none, and the families differ.
+  Pass: milestone 2 sets the budget, K and T from the pilot's data. Fail: the curator decides within 72 hours to redesign
+  the material once or to close the problem "not answered within its registered bound"; no act is closure.
+- Not a milestone and not the run; it changes no registered text. Its calls count against the 30-day ceiling, not the
+  run's $25. Worst case about $2, set with the pilot's sheet; spent only on xz's yes dated that day. Earliest: after
+  milestone 1 (22 Dec), on the first day the budget allows.
+- Logged: 2026-12-12 by Claude Code (Anthropic).
+
