@@ -10,3 +10,5 @@ echo "== register dry run (expect exit 0) =="
 node scripts/open-work-curator.mjs register research/open-work/drafts/relay-audit-rule-systems.json relay-audit-rule-systems
 echo "register-exit: $?"
 echo "== JOB DONE =="
+
+# round 22 item V.B re-run (Vibe, Mistral Large 4)
