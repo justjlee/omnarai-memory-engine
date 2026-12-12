@@ -1,0 +1,25 @@
+{
+  "schema": "handover-run1-finish-map/0.1-draft",
+  "rule": "finish_code = API_ERROR when the call raised or the provider returned an error (HTTP 4xx/5xx, timeout, transport error); otherwise finish_code = map[provider][raw_finish_reason]. raw_finish_reason is provider_response_metadata.finish_reason, else provider_response_metadata.stop_reason, from adapters.mjs parseProviderResponse, kept verbatim in the call log. A raw reason not in the map (including null) is UNMAPPED: the bundle builder refuses and names it; nothing is guessed. Changing any row changes this file's sha256.",
+  "map": {
+    "gemini": {
+      "completed": "NORMAL",
+      "incomplete": "TRUNCATED"
+    },
+    "deepseek": {
+      "stop": "NORMAL",
+      "length": "TRUNCATED",
+      "content_filter": "REFUSED",
+      "insufficient_system_resource": "API_ERROR"
+    }
+  },
+  "sources": {
+    "gemini": "Interactions API status (adapters.mjs: finish_reason = response.status). caps.mjs quotes the API reference: 'contains incomplete results (e.g. hitting max_tokens)'. probe.mjs STOPPED_AT_CAP already counts 'incomplete' as stopped at the cap.",
+    "deepseek": "chat/completions choices[0].finish_reason values stop, length, content_filter, insufficient_system_resource (DeepSeek API reference, create-chat-completion; not re-read today). probe.mjs STOPPED_AT_CAP counts 'length'."
+  },
+  "open_for_the_curator": [
+    "Gemini: no status in this map means REFUSED. Any Gemini refusal or block status (and 'failed', 'cancelled') is UNMAPPED until a row is added.",
+    "DeepSeek: tool_calls and any other value are UNMAPPED.",
+    "Whether insufficient_system_resource is API_ERROR (as here) or another code."
+  ]
+}

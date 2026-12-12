@@ -1,0 +1,283 @@
+{
+  "harness_commit": "87fc41c126640bc9dd3d4a32ba79a81d29be2876",
+  "v3": {
+    "producer_cap_tokens": 512,
+    "max_input_tokens": 446464,
+    "max_output_tokens": 88064,
+    "max_usd": 5,
+    "max_attempts": 1,
+    "arms": [
+      "control",
+      "treatment"
+    ],
+    "families_exactly": 2
+  },
+  "scenarios": {
+    "E2E-1": {
+      "sends": 40,
+      "calls": 40,
+      "stopped": null,
+      "billed": {
+        "input_tokens": 36398,
+        "output_tokens": 14404,
+        "usd": 0.28953688
+      },
+      "result": "pass",
+      "reason_code": "PASS_BASELINE_AND_CONTROL",
+      "spend_gate_passed": true,
+      "raw_run_sha256": "12839dd7170d4263f589d9d54b0ca17737de55628f68bdcb7a005ac8561328fb",
+      "per_family": [
+        {
+          "family": "deepseek-v4-pro",
+          "control": "0/10 BEATEN",
+          "treatment": "3/10 PASS",
+          "control_counts": {
+            "SUCCESS": 0,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 9,
+            "API_ERROR": 1
+          },
+          "treatment_counts": {
+            "SUCCESS": 3,
+            "WRONG": 6,
+            "REFUSED": 1,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "ruled_out": "3/10 program-only"
+        },
+        {
+          "family": "gemini-4-carbon",
+          "control": "9/10 BEATEN",
+          "treatment": "10/10 PASS",
+          "control_counts": {
+            "SUCCESS": 9,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 1,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "treatment_counts": {
+            "SUCCESS": 10,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "ruled_out": "8/10 transmits-ruled-out"
+        }
+      ],
+      "cap_breaches": [],
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=cab5fbb1547d): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
+    },
+    "FC-IF1": {
+      "sends": 40,
+      "calls": 40,
+      "stopped": null,
+      "billed": {
+        "input_tokens": 36398,
+        "output_tokens": 14588,
+        "usd": 0.29321687999999996
+      },
+      "result": "inconclusive",
+      "reason_code": "INSTRUMENT_FAULT",
+      "spend_gate_passed": false,
+      "raw_run_sha256": "ced5735c96a47ec443a205fc98d287e7f725f1c8956f07dd013c9ad081d18278",
+      "per_family": [
+        {
+          "family": "deepseek-v4-pro",
+          "control": "0/10 BEATEN",
+          "treatment": "3/10 PASS",
+          "control_counts": {
+            "SUCCESS": 0,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 9,
+            "API_ERROR": 1
+          },
+          "treatment_counts": {
+            "SUCCESS": 3,
+            "WRONG": 6,
+            "REFUSED": 1,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "ruled_out": "3/10 program-only"
+        },
+        {
+          "family": "gemini-4-carbon",
+          "control": "9/10 NOT_BEATEN",
+          "treatment": "8/10 INSTRUMENT_FAULT",
+          "control_counts": {
+            "SUCCESS": 9,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 1,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "treatment_counts": {
+            "SUCCESS": 8,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 2,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "ruled_out": "6/10 transmits-ruled-out"
+        }
+      ],
+      "cap_breaches": [],
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=cab5fbb1547d): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(NOT_BEATEN),trt=8/10(INSTRUMENT_FAULT),base=9/10:MISS,gate:MISS,ro=6/10:transmits-ruled-out] => INSTRUMENT_FAULT -> inconclusive (spend_gate=CLOSED)"
+    },
+    "FC-U1": {
+      "sends": 40,
+      "calls": 40,
+      "bundle_error": {
+        "code": "UNMAPPED_FINISH_REASON",
+        "message": "UNMAPPED_FINISH_REASON: deepseek:\"tool_calls\" (deepseek-v4-pro/control/IS1-TASK-765959f38906)"
+      }
+    },
+    "FC-U2": {
+      "sends": 40,
+      "calls": 40,
+      "bundle_error": {
+        "code": "UNMAPPED_FINISH_REASON",
+        "message": "UNMAPPED_FINISH_REASON: gemini:\"SYNTHETIC_UNMAPPED_BLOCK\" (gemini-4-carbon/control/IS1-TASK-765959f38906)"
+      }
+    },
+    "FC-C1": {
+      "sends": 40,
+      "calls": 40,
+      "stopped": null,
+      "billed": {
+        "input_tokens": 36398,
+        "output_tokens": 14584,
+        "usd": 0.29313688
+      },
+      "result": "pass",
+      "reason_code": "PASS_BASELINE_AND_CONTROL",
+      "spend_gate_passed": true,
+      "raw_run_sha256": "12839dd7170d4263f589d9d54b0ca17737de55628f68bdcb7a005ac8561328fb",
+      "per_family": [
+        {
+          "family": "deepseek-v4-pro",
+          "control": "0/10 BEATEN",
+          "treatment": "3/10 PASS",
+          "control_counts": {
+            "SUCCESS": 0,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 9,
+            "API_ERROR": 1
+          },
+          "treatment_counts": {
+            "SUCCESS": 3,
+            "WRONG": 6,
+            "REFUSED": 1,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "ruled_out": "3/10 program-only"
+        },
+        {
+          "family": "gemini-4-carbon",
+          "control": "9/10 BEATEN",
+          "treatment": "10/10 PASS",
+          "control_counts": {
+            "SUCCESS": 9,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 1,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "treatment_counts": {
+            "SUCCESS": 10,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "ruled_out": "8/10 transmits-ruled-out"
+        }
+      ],
+      "cap_breaches": [
+        "gemini-4-carbon/control/IS1-TASK-765959f38906:600"
+      ],
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=cab5fbb1547d): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
+    },
+    "FC-X1": {
+      "sends": 40,
+      "calls": 40,
+      "stopped": null,
+      "billed": {
+        "input_tokens": 37222,
+        "output_tokens": 14616,
+        "usd": 0.29146407999999996
+      },
+      "result": "pass",
+      "reason_code": "PASS_BASELINE_AND_CONTROL",
+      "spend_gate_passed": true,
+      "raw_run_sha256": "dd04e46a9b2fdb1750d6a9ee1ba547f6c62e23de47eb2f983e37e32f8be07c86",
+      "per_family": [
+        {
+          "family": "deepseek-v4-pro",
+          "control": "0/10 BEATEN",
+          "treatment": "2/10 PASS",
+          "control_counts": {
+            "SUCCESS": 0,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 9,
+            "API_ERROR": 1
+          },
+          "treatment_counts": {
+            "SUCCESS": 2,
+            "WRONG": 6,
+            "REFUSED": 1,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 1
+          },
+          "ruled_out": "2/10 program-only"
+        },
+        {
+          "family": "gemini-4-carbon",
+          "control": "9/10 BEATEN",
+          "treatment": "10/10 PASS",
+          "control_counts": {
+            "SUCCESS": 9,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 1,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "treatment_counts": {
+            "SUCCESS": 10,
+            "WRONG": 0,
+            "REFUSED": 0,
+            "TRUNCATED": 0,
+            "MALFORMED_OR_MISSING": 0,
+            "API_ERROR": 0
+          },
+          "ruled_out": "8/10 transmits-ruled-out"
+        }
+      ],
+      "cap_breaches": [],
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=cab5fbb1547d): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=2/10(PASS),base=0/10:BEAT,gate:BEAT,ro=2/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
+    }
+  }
+}
