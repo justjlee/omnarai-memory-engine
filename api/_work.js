@@ -746,7 +746,7 @@ export function latestResult(packet) {
   const cr = packet?.closing_record;
   if (cr) {
     const at = Date.parse(cr.sealed_at || packet.closed_at || "") || msFromEventId(cr.event_id);
-    if (Number.isFinite(at)) out.push({ at, rank: 3, kind: "closing", result: packet.status || "closed", verifier_id: null, receipt_id: null, line: `${packet.status || "closed"}: every milestone met; closing record sealed` });
+    if (Number.isFinite(at)) out.push({ at, rank: 3, kind: "closing", result: packet.status || "closed", verifier_id: null, receipt_id: null, line: `${packet.status || "closed"}: ${packet.status === "solved" ? "every milestone met; " : packet.status === "retired" ? "closed without being solved; " : ""}closing record sealed` });
   }
   if (!out.length) return null;
   // A test or closing outranks a review whenever one exists; among the same rank, the newest wins.

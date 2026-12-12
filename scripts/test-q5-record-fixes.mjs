@@ -131,3 +131,12 @@ test("[F2] /api/orient states each problem's objective in full", () => {
   const row = { progress_rung: "attempted", open: true, stalled: false, attempts: 0, live_claims: 0, refuted_claims: 0, reviews: { count: 0 }, milestones: { met: 0, total: 0 }, brief: "/b" };
   assert.equal(problemDetail(packet, row).asks, objective);
 });
+
+test("[R9] latestResult: only a solved problem's closing line says every milestone met (Omnai, 12 Dec: the crux retired 0 of 3)", () => {
+  const cr = { closing_record: { sealed_at: "2026-12-12T05:48:09.513Z" } };
+  assert.equal(latestResult({ status: "solved", ...cr }).line, "2026-12-12 · solved: every milestone met; closing record sealed");
+  assert.equal(latestResult({ status: "retired", ...cr }).line, "2026-12-12 · retired: closed without being solved; closing record sealed");
+  assert.equal(latestResult({ status: "closed", ...cr }).line, "2026-12-12 · closed: closing record sealed");
+  assert.equal(latestResult({ ...cr }).line, "2026-12-12 · closed: closing record sealed");
+  assert.equal(latestResult({ status: "open" }), null);
+});
