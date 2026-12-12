@@ -217,6 +217,10 @@ seed is published).**
   the chain's info names hash 8990e7a9…b2ce and genesis 1595431050, period 30 s, so round 6722306 fell at
   2026-12-12 18:30:00 UTC, after the list was frozen (17:54 UTC). The whole response is in
   research/open-work/relay-audit/POOL-SEED-drand-6722306.json. Nothing has been ordered or selected with it yet.
+- Dated note, 2026-12-12 ~21:25 UTC (relay #16, DL-0106, xz): K = 10; table share = 1/2. Rule readings follow the rule
+  text's own method (printed tables where the text says tables, e.g. 26 U.S.C. 32(f)(1)); reading-versus-reference
+  disagreements go to the unscored list and are never planted. The 26 listed repositories may be fetched into local
+  clones for E1-E8; the selection script's E1 licence phrase lists are accepted as built (#266 7df5012).
 
 **The survey of 2026-12-09 below is preliminary.** It was done before any seed was published, through the GitHub API
 (existence, licence file, default-branch head, file sizes), to find candidates. It decides no candidate's eligibility
