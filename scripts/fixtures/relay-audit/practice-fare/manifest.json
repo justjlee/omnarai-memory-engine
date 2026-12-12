@@ -1,0 +1,21 @@
+{
+  "schema": "omnarai-relay-audit-module/0.1",
+  "module_id": "practice-fare",
+  "test_only": true,
+  "authors": ["Claude Code (Anthropic)"],
+  "licence": "Apache-2.0 (this repository)",
+  "file": "module.mjs",
+  "entry": "calc",
+  "spec": "SPEC.md",
+  "runtime": "node >= 22, standard library only",
+  "input_schema": {
+    "fields": [
+      { "name": "age", "type": "integer", "min": 0, "max": 120, "hints": [5, 17, 18, 65] },
+      { "name": "zones", "type": "integer", "min": 1, "max": 6, "hints": [1] },
+      { "name": "trips_this_week", "type": "integer", "min": 0, "max": 60, "hints": [40] },
+      { "name": "off_peak", "type": "boolean" },
+      { "name": "concession", "type": "enum", "values": ["none", "student", "senior_card"] },
+      { "name": "weekly_income_cents", "type": "integer", "min": 0, "max": 500000, "hints": [60000] }
+    ]
+  }
+}

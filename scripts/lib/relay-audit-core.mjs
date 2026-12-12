@@ -1,0 +1,359 @@
+// Relay audit of public rule systems (on-deck candidate OMN-SG-1796555839128-f6e610fe; DL-0072). DRAFT, NOT REGISTERED.
+// Pure core: no file, network, clock or random use. Everything here is deterministic given its arguments.
+//
+// What it does (terms: research/open-work/drafts/relay-audit-rule-systems-TERMS.md, section 2):
+//   1. finds places in a JavaScript rule module where ONE small fault can be planted (findFaultSites, applyFault);
+//   2. picks K of them by a seed, keeping only faults some input exposes (planFaults), and builds the sealed key;
+//   3. checks model-written candidates strictly (parseCandidates, validateInput): data only, never code;
+//   4. scores an arm run from re-executed outputs alone (scoreArmRun): a candidate counts only when the delivered
+//      file's output differs from the pinned reference's AND the stated output equals the reference's.
+// Running module versions is NOT here (scripts/lib/relay-audit-run.mjs does it in a locked-down child process).
+//
+// Verifier contract (PROCESS.md, Milestone Velocity rule 5) covered here: V2 (scores are recomputed from outputs, no
+// supplied count is trusted), V4 (TEST-ONLY material refused on the real path), V7 (no default for the cap or K),
+// V8 (malformed, duplicate-key and schema-breaking input is refused and reported, never ignored).
+import { createHash } from "node:crypto";
+
+export const RELAY_AUDIT_VERSION = "0.1.0-draft";
+export const sha256 = (text) => createHash("sha256").update(text, "utf8").digest("hex");
+
+// ---------------------------------------------------------------- strict JSON (V8: duplicate keys are an error)
+/** Parse JSON, refusing duplicate object keys, non-finite numbers and anything after the value. */
+export function parseStrictJson(text) {
+  if (typeof text !== "string") throw new Error("strict-json: input must be text");
+  let i = 0;
+  const fail = (m) => { throw new Error(`strict-json: ${m} at offset ${i}`); };
+  const ws = () => { while (i < text.length && " \t\n\r".includes(text[i])) i++; };
+  const value = () => {
+    ws();
+    const c = text[i];
+    if (c === "{") {
+      i++; const o = {}; const seen = new Set(); ws();
+      if (text[i] === "}") { i++; return o; }
+      for (;;) {
+        ws(); if (text[i] !== '"') fail("object key must be a string");
+        const k = string();
+        if (seen.has(k)) fail(`duplicate key "${k}"`);
+        if (k === "__proto__") fail("key __proto__ is not allowed");
+        seen.add(k); ws(); if (text[i] !== ":") fail("expected ':'"); i++;
+        o[k] = value(); ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "}") { i++; return o; }
+        fail("expected ',' or '}'");
+      }
+    }
+    if (c === "[") {
+      i++; const a = []; ws();
+      if (text[i] === "]") { i++; return a; }
+      for (;;) {
+        a.push(value()); ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "]") { i++; return a; }
+        fail("expected ',' or ']'");
+      }
+    }
+    if (c === '"') return string();
+    if (text.startsWith("true", i)) { i += 4; return true; }
+    if (text.startsWith("false", i)) { i += 5; return false; }
+    if (text.startsWith("null", i)) { i += 4; return null; }
+    const m = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?/.exec(text.slice(i, i + 64));
+    if (!m) fail("unexpected character");
+    i += m[0].length;
+    const n = Number(m[0]);
+    if (!Number.isFinite(n)) fail("number out of range");
+    return n;
+  };
+  const string = () => {
+    const start = i; i++;
+    while (i < text.length && text[i] !== '"') { if (text[i] === "\\") i++; if (text.charCodeAt(i) < 0x20) fail("control character in string"); i++; }
+    if (i >= text.length) fail("unterminated string");
+    i++;
+    try { return JSON.parse(text.slice(start, i)); } catch { i = start; return fail("bad string"); }
+  };
+  const v = value(); ws();
+  if (i !== text.length) fail("unexpected text after the value");
+  return v;
+}
+
+/** Canonical text of a JSON value: sorted keys, no spaces. Used for hashing and for exact comparison of outputs. */
+export function canonical(v) {
+  if (v === null || typeof v === "boolean" || typeof v === "string") return JSON.stringify(v);
+  if (typeof v === "number") { if (!Number.isFinite(v)) throw new Error("canonical: non-finite number"); return JSON.stringify(v); }
+  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
+  if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`;
+  throw new Error(`canonical: unsupported value of type ${typeof v}`);
+}
+
+/** Outputs must be exact: integers, booleans, strings, null, arrays and objects of those. A non-integer number is
+ *  refused, so no comparison ever depends on floating-point rounding (money is integer cents, set by the adapter). */
+export function exactOutputProblems(v, at = "output") {
+  if (v === null || typeof v === "boolean" || typeof v === "string") return [];
+  if (typeof v === "number") return Number.isSafeInteger(v) ? [] : [`${at}: ${v} is not a safe integer`];
+  if (Array.isArray(v)) return v.flatMap((x, j) => exactOutputProblems(x, `${at}[${j}]`));
+  if (v && typeof v === "object") return Object.keys(v).flatMap((k) => exactOutputProblems(v[k], `${at}.${k}`));
+  return [`${at}: unsupported type ${typeof v}`];
+}
+
+// ---------------------------------------------------------------- seeded random (no Math.random anywhere)
+/** Deterministic generator from a text seed (sha256 → mulberry32). Same seed, same sequence, on every machine. */
+export function seededRandom(seed) {
+  if (typeof seed !== "string" || !seed) throw new Error("seededRandom: a non-empty text seed is required");
+  let a = parseInt(sha256(seed).slice(0, 8), 16) >>> 0;
+  const next = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return { next, int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)), shuffle: (list) => { const a2 = [...list]; for (let j = a2.length - 1; j > 0; j--) { const k = Math.floor(next() * (j + 1)); [a2[j], a2[k]] = [a2[k], a2[j]]; } return a2; } };
+}
+
+// ---------------------------------------------------------------- input schema (E7: a closed, typed list)
+const FIELD_TYPES = Object.freeze(["integer", "boolean", "enum"]);
+const NAME_RE = /^[a-z][a-z0-9_]{0,39}$/;
+
+/** A schema is { fields: [{ name, type: integer|boolean|enum, min, max, values }] }. Returns a list of problems. */
+export function schemaProblems(schema) {
+  const e = [];
+  if (!schema || typeof schema !== "object" || !Array.isArray(schema.fields) || !schema.fields.length) return ["schema.fields must be a non-empty list"];
+  const seen = new Set();
+  schema.fields.forEach((f, j) => {
+    const at = `schema.fields[${j}]`;
+    if (!f || typeof f !== "object") { e.push(`${at} must be an object`); return; }
+    if (!NAME_RE.test(f.name || "")) e.push(`${at}.name must match ${NAME_RE}`);
+    if (seen.has(f.name)) e.push(`${at}.name "${f.name}" is repeated`);
+    seen.add(f.name);
+    if (!FIELD_TYPES.includes(f.type)) { e.push(`${at}.type must be one of ${FIELD_TYPES.join(", ")}`); return; }
+    if (f.type === "integer" && !(Number.isSafeInteger(f.min) && Number.isSafeInteger(f.max) && f.min <= f.max)) e.push(`${at}: integer needs safe-integer min ≤ max`);
+    if (f.type === "enum" && !(Array.isArray(f.values) && f.values.length && f.values.every((x) => typeof x === "string") && new Set(f.values).size === f.values.length)) e.push(`${at}: enum needs a non-empty list of distinct strings`);
+  });
+  return e;
+}
+
+/** Problems with one input against the schema: exactly the schema's keys, each of its type and range. */
+export function inputProblems(schema, input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return ["input must be an object"];
+  const e = [];
+  const names = new Set(schema.fields.map((f) => f.name));
+  for (const k of Object.keys(input)) if (!names.has(k)) e.push(`unknown field "${k}"`);
+  for (const f of schema.fields) {
+    if (!Object.hasOwn(input, f.name)) { e.push(`missing field "${f.name}"`); continue; }
+    const v = input[f.name];
+    if (f.type === "integer" && !(Number.isSafeInteger(v) && v >= f.min && v <= f.max)) e.push(`"${f.name}" must be an integer from ${f.min} to ${f.max}`);
+    if (f.type === "boolean" && typeof v !== "boolean") e.push(`"${f.name}" must be true or false`);
+    if (f.type === "enum" && !f.values.includes(v)) e.push(`"${f.name}" must be one of ${f.values.join(", ")}`);
+  }
+  return e;
+}
+
+/** n inputs drawn by the seeded generator, leaning on range ends and on the `hints` listed for a field (the numbers
+ *  that appear in the rule text, plus and minus one), because rule errors live at boundaries. */
+export function sampleInputs(schema, rng, n) {
+  const pick = (f) => {
+    if (f.type === "boolean") return rng.next() < 0.5;
+    if (f.type === "enum") return f.values[rng.int(0, f.values.length - 1)];
+    const edges = [f.min, f.max, ...(f.hints || []).flatMap((h) => [h - 1, h, h + 1])].filter((x) => Number.isSafeInteger(x) && x >= f.min && x <= f.max);
+    return rng.next() < 0.5 && edges.length ? edges[rng.int(0, edges.length - 1)] : rng.int(f.min, f.max);
+  };
+  return Array.from({ length: n }, () => Object.fromEntries(schema.fields.map((f) => [f.name, pick(f)])));
+}
+
+// ---------------------------------------------------------------- JavaScript tokens (enough to plant faults safely)
+const PUNCT = [">>>=", "...", "===", "!==", "**=", "<<=", ">>=", ">>>", "&&=", "||=", "??=", "=>", "==", "!=", "<=", ">=", "&&", "||", "??", "?.", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<", ">>", "**", "{", "}", "(", ")", "[", "]", ";", ",", "<", ">", "+", "-", "*", "/", "%", "&", "|", "^", "!", "~", "?", ":", "=", ".", "@", "#"];
+const REGEX_MAY_FOLLOW = new Set(["(", ",", "=", ":", "[", "!", "&", "|", "?", "{", "}", ";", "=>", "&&", "||", "??", "return", "typeof", "case", "==", "===", "!=", "!==", "+", "-", "*", "%", "<", ">", "<=", ">="]);
+
+/** Tokens of a JavaScript source: { type: id|num|str|tpl|re|punct, value, start, end, line }. Comments and
+ *  whitespace are skipped. Template literals with ${…} are kept as one token (no fault is planted inside them). */
+export function tokenizeJs(src) {
+  const out = [];
+  let i = 0, line = 1;
+  const push = (type, start, end) => { out.push({ type, value: src.slice(start, end), start, end, line }); };
+  const prevSig = () => out.length ? out[out.length - 1] : null;
+  while (i < src.length) {
+    const c = src[i];
+    if (c === "\n") { line++; i++; continue; }
+    if (/\s/.test(c)) { i++; continue; }
+    if (src.startsWith("//", i)) { while (i < src.length && src[i] !== "\n") i++; continue; }
+    if (src.startsWith("/*", i)) { const e = src.indexOf("*/", i + 2); const end = e < 0 ? src.length : e + 2; line += src.slice(i, end).split("\n").length - 1; i = end; continue; }
+    if (c === '"' || c === "'") {
+      const s = i; i++;
+      while (i < src.length && src[i] !== c) { if (src[i] === "\\") i++; if (src[i] === "\n") throw new Error(`tokenizeJs: unterminated string on line ${line}`); i++; }
+      if (i >= src.length) throw new Error(`tokenizeJs: unterminated string on line ${line}`);
+      i++; push("str", s, i); continue;
+    }
+    if (c === "`") {
+      const s = i; const startLine = line; i++; let depth = 0;
+      while (i < src.length && (src[i] !== "`" || depth > 0)) {
+        if (src[i] === "\\") { i += 2; continue; }
+        if (src[i] === "$" && src[i + 1] === "{") { depth++; i += 2; continue; }
+        if (src[i] === "}" && depth > 0) depth--;
+        if (src[i] === "\n") line++;
+        i++;
+      }
+      if (i >= src.length) throw new Error(`tokenizeJs: unterminated template starting on line ${startLine}`);
+      i++; out.push({ type: "tpl", value: src.slice(s, i), start: s, end: i, line: startLine }); continue;
+    }
+    const num = /^(0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|(\d[\d_]*)?\.?\d[\d_]*([eE][+-]?\d+)?)n?/.exec(src.slice(i, i + 80));
+    if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(src[i + 1] || ""))) { push("num", i, i + num[0].length); i += num[0].length; continue; }
+    if (/[A-Za-z_$]/.test(c)) { const s = i; while (i < src.length && /[A-Za-z0-9_$]/.test(src[i])) i++; push("id", s, i); continue; }
+    if (c === "/") {
+      const p = prevSig();
+      if (!p || (p.type === "punct" && REGEX_MAY_FOLLOW.has(p.value)) || (p.type === "id" && REGEX_MAY_FOLLOW.has(p.value))) {
+        const s = i; i++; let cls = false;
+        while (i < src.length && (src[i] !== "/" || cls)) { if (src[i] === "\\") i++; else if (src[i] === "[") cls = true; else if (src[i] === "]") cls = false; if (src[i] === "\n") throw new Error(`tokenizeJs: unterminated regular expression on line ${line}`); i++; }
+        i++; while (i < src.length && /[a-z]/.test(src[i])) i++;
+        push("re", s, i); continue;
+      }
+    }
+    const p = PUNCT.find((x) => src.startsWith(x, i));
+    if (!p) throw new Error(`tokenizeJs: unexpected character ${JSON.stringify(c)} on line ${line}`);
+    push("punct", i, i + p.length); i += p.length;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- single faults
+const SWAP_PUNCT = Object.freeze({ "<": ["<=", "boundary"], "<=": ["<", "boundary"], ">": [">=", "boundary"], ">=": [">", "boundary"], "&&": ["||", "logic"], "||": ["&&", "logic"], "*": ["/", "arithmetic"] });
+const SWAP_MATH = Object.freeze({ min: "max", max: "min", floor: "ceil", ceil: "floor", round: "floor" });
+const VALUE_BEFORE = (t) => t && (t.type === "id" || t.type === "num" || t.type === "str" || (t.type === "punct" && [")", "]"].includes(t.value)));
+
+/** Every place one small fault can be planted, in source order. Each is { id-less site: operator, line, start, end,
+ *  original, replacement }. Nothing is planted in import or export-from lines, strings, templates or comments. */
+export function findFaultSites(src) {
+  const t = tokenizeJs(src);
+  const sites = [];
+  const importLines = new Set();
+  for (let j = 0; j < t.length; j++) if (t[j].type === "id" && t[j].value === "import") importLines.add(t[j].line);
+  const add = (tok, operator, replacement) => { if (!importLines.has(tok.line)) sites.push({ operator, line: tok.line, start: tok.start, end: tok.end, original: tok.value, replacement }); };
+  for (let j = 0; j < t.length; j++) {
+    const k = t[j], prev = t[j - 1], next = t[j + 1];
+    if (k.type === "punct" && SWAP_PUNCT[k.value]) {
+      // "<" and ">" only as comparisons between values; "*" only as a binary operator (not export *, not generators).
+      if (!VALUE_BEFORE(prev)) continue;
+      if (k.value === "*" && (prev.type === "id" && ["function", "yield", "export", "import"].includes(prev.value))) continue;
+      add(k, SWAP_PUNCT[k.value][1], SWAP_PUNCT[k.value][0]);
+    } else if (k.type === "punct" && (k.value === "+" || k.value === "-") && VALUE_BEFORE(prev) && !(prev.type === "id" && ["return", "typeof", "case", "in", "of"].includes(prev.value))) {
+      add(k, "arithmetic", k.value === "+" ? "-" : "+");
+    } else if (k.type === "num" && /^\d+$/.test(k.value) && !(prev && prev.type === "punct" && prev.value === "[" && next && next.value === "]")) {
+      add(k, "constant", String(Number(k.value) + 1));
+    } else if (k.type === "num" && /^\d+\.\d+$/.test(k.value)) {
+      const d = k.value.length - 1, last = Number(k.value[d]);
+      add(k, "constant", k.value.slice(0, d) + String(last === 9 ? 8 : last + 1));
+    } else if (k.type === "id" && (k.value === "true" || k.value === "false") && !(prev && prev.type === "punct" && prev.value === ".")) {
+      add(k, "boolean", k.value === "true" ? "false" : "true");
+    } else if (k.type === "id" && SWAP_MATH[k.value] && prev && prev.value === "." && t[j - 2] && t[j - 2].value === "Math" && next && next.value === "(") {
+      add(k, "rounding", SWAP_MATH[k.value]);
+    }
+  }
+  return sites;
+}
+
+/** The source with the given sites replaced. Sites must not overlap. */
+export function applyFaults(src, sites) {
+  const ordered = [...sites].sort((a, b) => b.start - a.start);
+  for (let j = 1; j < ordered.length; j++) if (ordered[j].end > ordered[j - 1].start) throw new Error("applyFaults: overlapping sites");
+  let out = src;
+  for (const s of ordered) {
+    if (out.slice(s.start, s.end) !== s.original) throw new Error(`applyFaults: source at ${s.start} is not ${JSON.stringify(s.original)}`);
+    out = out.slice(0, s.start) + s.replacement + out.slice(s.end);
+  }
+  return out;
+}
+
+/** Pick K faults by seed. `exposure(site)` must return { exposed, sampled, witness } from real execution (the
+ *  caller runs the single-fault version against the reference on sampled inputs). A fault is kept only if at least
+ *  one sampled input exposes it and its exposure rate is at most maxExposureRate, and no two kept faults share a line.
+ *  Returns { faults, rejected } with ids F01… in source order. K, seed and maxExposureRate have no default (V7). */
+export function planFaults({ source, seed, K, maxExposureRate, exposure }) {
+  if (typeof seed !== "string" || !seed) throw new Error("planFaults: seed is required (non-empty text)");
+  if (!Number.isInteger(K) || K < 1) throw new Error("planFaults: K is required (a positive integer)");
+  if (!(typeof maxExposureRate === "number" && maxExposureRate > 0 && maxExposureRate <= 1)) throw new Error("planFaults: maxExposureRate is required (0 < rate ≤ 1)");
+  if (typeof exposure !== "function") throw new Error("planFaults: exposure(site) is required");
+  const rng = seededRandom(`${seed}|faults|${sha256(source)}`);
+  const order = rng.shuffle(findFaultSites(source));
+  const kept = [], rejected = [], lines = new Set();
+  for (const site of order) {
+    if (kept.length === K) break;
+    if (lines.has(site.line)) { rejected.push({ ...site, reason: "line already carries a fault" }); continue; }
+    const x = exposure(site);
+    if (!x || !Number.isInteger(x.exposed) || !Number.isInteger(x.sampled) || x.sampled < 1) throw new Error("planFaults: exposure(site) must return { exposed, sampled, witness }");
+    if (x.exposed < 1) { rejected.push({ ...site, reason: x.reason || "no sampled input exposes it" }); continue; }
+    if (x.exposed / x.sampled > maxExposureRate) { rejected.push({ ...site, reason: `exposed by ${x.exposed} of ${x.sampled} sampled inputs: too easy` }); continue; }
+    kept.push({ ...site, exposed: x.exposed, sampled: x.sampled, witness: x.witness });
+    lines.add(site.line);
+  }
+  if (kept.length < K) throw new Error(`planFaults: only ${kept.length} usable faults found, ${K} needed (module too small or rate too strict)`);
+  const faults = kept.sort((a, b) => a.start - b.start).map((f, j) => ({ id: `F${String(j + 1).padStart(2, "0")}`, ...f }));
+  return { faults, rejected };
+}
+
+/** The sealed key for one module: what was planted and where. Its sha256 is what gets published before the run. */
+export function buildKey({ module_id, source, seed, faults, test_only }) {
+  const key = { schema: "omnarai-relay-audit-key/0.1", module_id, reference_sha256: sha256(source), seed, test_only: test_only === true, faults: faults.map(({ id, operator, line, start, end, original, replacement, exposed, sampled, witness }) => ({ id, operator, line, start, end, original, replacement, exposed, sampled, witness })) };
+  return { key, key_sha256: sha256(canonical(key)) };
+}
+
+// ---------------------------------------------------------------- candidates (what a model writes; data, never code)
+/** Candidates are written as ONE fenced block:  ```candidates  [ { "input": {...}, "expected": ..., "clause": "..." } ]  ```
+ *  Returns { candidates, problems }. A reply with no block, two blocks or bad JSON yields no candidates and a
+ *  problem; a single bad entry is listed and skipped. `cap` has no default (V7): entries past it are "over_cap". */
+export function parseCandidates(reply, schema, { cap } = {}) {
+  if (!Number.isInteger(cap) || cap < 1) throw new Error("parseCandidates: cap is required (a positive integer)");
+  const blocks = [...String(reply).matchAll(/```candidates[ \t]*\r?\n([\s\S]*?)\r?\n```/g)];
+  if (blocks.length !== 1) return { candidates: [], problems: [`expected exactly one \`\`\`candidates block, found ${blocks.length}`] };
+  let list;
+  try { list = parseStrictJson(blocks[0][1]); } catch (err) { return { candidates: [], problems: [String(err.message)] }; }
+  if (!Array.isArray(list)) return { candidates: [], problems: ["the candidates block must hold a JSON list"] };
+  const candidates = [], problems = [], seen = new Set();
+  list.forEach((c, j) => {
+    const at = `candidate ${j + 1}`;
+    if (!c || typeof c !== "object" || Array.isArray(c)) { candidates.push({ index: j + 1, status: "malformed", why: "not an object" }); return; }
+    const extra = Object.keys(c).filter((k) => !["input", "expected", "clause"].includes(k));
+    const bad = [...extra.map((k) => `unknown key "${k}"`), ...(Object.hasOwn(c, "expected") ? exactOutputProblems(c.expected, "expected") : ["missing expected"]), ...(typeof c.clause === "string" && c.clause.trim() ? [] : ["missing clause"]), ...inputProblems(schema, c.input)];
+    if (bad.length) { candidates.push({ index: j + 1, status: "malformed", why: bad.join("; ") }); problems.push(`${at}: ${bad.join("; ")}`); return; }
+    const inputKey = canonical(c.input);
+    if (seen.has(inputKey)) { candidates.push({ index: j + 1, status: "duplicate", input: c.input }); return; }
+    seen.add(inputKey);
+    const live = candidates.filter((x) => x.status === "ok").length;
+    candidates.push({ index: j + 1, status: live >= cap ? "over_cap" : "ok", input: c.input, expected: c.expected, clause: c.clause.trim() });
+  });
+  return { candidates, problems };
+}
+
+// ---------------------------------------------------------------- scoring (V2: from re-executed outputs only)
+export const CANDIDATE_CLASSES = Object.freeze(["verified", "wrong_expected", "no_discrepancy", "reference_claim", "malformed", "duplicate", "over_cap"]);
+
+/** Score one arm run. `candidates` comes from parseCandidates. `outputs` maps a candidate's index to the canonical
+ *  text of what each version returned on its input: { reference, delivered, faults: { F01: text, … } }.
+ *  Rule (terms, section 2 point 5):
+ *    verified         delivered ≠ reference AND stated expected = reference; credits every fault whose single-fault
+ *                     version also differs from the reference on that input
+ *    wrong_expected   delivered ≠ reference, but the stated expected is not the reference's output
+ *    no_discrepancy   delivered = reference and the stated expected = reference (nothing was found)
+ *    reference_claim  delivered = reference, stated expected differs: a claim about the reference itself, unscored
+ *  The score is the number of DISTINCT faults credited. No count supplied from outside is read. */
+export function scoreArmRun({ candidates, outputs, faultIds }) {
+  if (!Array.isArray(faultIds) || !faultIds.length) throw new Error("scoreArmRun: faultIds is required");
+  const credited = new Set(), rows = [];
+  const counts = Object.fromEntries(CANDIDATE_CLASSES.map((c) => [c, 0]));
+  for (const c of candidates) {
+    if (c.status !== "ok") { counts[c.status]++; rows.push({ index: c.index, class: c.status, ...(c.why ? { why: c.why } : {}) }); continue; }
+    const o = outputs[c.index];
+    if (!o || typeof o.reference !== "string" || typeof o.delivered !== "string" || !o.faults || faultIds.some((id) => typeof o.faults[id] !== "string")) throw new Error(`scoreArmRun: outputs for candidate ${c.index} are missing or incomplete`);
+    const stated = canonical(c.expected);
+    const differs = o.delivered !== o.reference;
+    const cls = differs ? (stated === o.reference ? "verified" : "wrong_expected") : (stated === o.reference ? "no_discrepancy" : "reference_claim");
+    counts[cls]++;
+    const hits = cls === "verified" ? faultIds.filter((id) => o.faults[id] !== o.reference) : [];
+    const fresh = hits.filter((id) => !credited.has(id));
+    hits.forEach((id) => credited.add(id));
+    rows.push({ index: c.index, class: cls, faults_exposed: hits, newly_credited: fresh, ...(cls === "verified" && !hits.length ? { note: "delivered differs but no single fault does: an interaction of faults; counted as verified, credits none" } : {}) });
+  }
+  return { score: credited.size, credited: faultIds.filter((id) => credited.has(id)), counts, rows };
+}
+
+/** V4: material marked test_only is refused unless the caller says, in words, that this is a practice run. */
+export function refuseTestOnly(material, { practice } = {}) {
+  if (material && material.test_only === true && practice !== true) throw new Error("TEST-ONLY material refused on the real path (pass practice: true only for the practice module)");
+}

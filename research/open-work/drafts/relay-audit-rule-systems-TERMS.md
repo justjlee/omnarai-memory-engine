@@ -155,21 +155,43 @@ each plus a shared budget of about 6,000 output and thinking tokens, roughly $0.
 repeat: 3 SINGLE + 6 RELAY = 9 arm runs without the D3 control, 12 with it. Three modules × two repeats: about $11
 without the control and about $14.50 with it (54 or 72 arm runs), plus the practice phase, so $15 buys two repeats, not
 three. Three modules × three repeats with the control (the plan at $25, DL-0073): 108 arm runs, about $22, plus the
-practice phase. The practice phase is phase 1 of the one paid run (D6 A): its calls are paid and count against the
-run's ceiling; its sessions are not arm runs and are never scored. Milestone 2 must carry a **power sheet**: a $0
-simulation stating the smallest difference this design can detect, written before T is fixed. The $0 simulation of
-2026-12-09 (DL-0073) is the only one so far; whether it is the sheet milestone 2 carries, or a new one is written, is
-the curator's to say at milestone 2.
+practice phase. If measured costs come in higher, the registration must cut something (the control arm, or a repeat)
+before the first call, never after. The practice phase is phase 1 of the one paid run (D6 A): its calls are paid and
+count against the run's ceiling; its sessions are not arm runs and are never scored. Milestone 2 must carry a **power
+sheet**: a $0 simulation stating the smallest difference this design can detect, written before T is fixed. The $0
+simulation of 2026-12-09 (DL-0073) is the only one so far; whether it is the sheet milestone 2 carries, or a new one is
+written, is the curator's to say at milestone 2.
 
-Verdict rule (its shape fixed by the curator on 2026-12-11, DL-0085; T and the other values at milestone 2). A block
-is one module and repeat. Within it, each of the six relay runs is paired with its comparison arm, the single run of
-the better of its two members, and the six differences are summed. The better member is the one whose single runs
-have the higher mean score over the whole run; a tie goes to the family listed first on the registered panel. WIN if
-the mean paired difference per relay run is at least T and a one-sided paired permutation (sign-flip) test of "no
-advantage" over the blocks gives p ≤ 0.05. NO WIN if the mean is below T and the same test of "the advantage is at
-least T" gives p ≤ 0.05, that is, the upper end of the one-sided 95% interval from that test is below T. INCONCLUSIVE
-otherwise, or if any assigned arm run is incomplete after the registered retries, or the practice phase finds no
-usable budget. PR #210 builds this rule (scripts/lib/relay-audit-design.mjs, verdict).
+Verdict rule (its shape fixed by the curator on 2026-12-11, DL-0085; T and the other values at milestone 2). A block is
+one module and repeat. Within it, each of the six relay runs is paired with its comparison arm, the single run of the
+better of its two members, and the six differences are summed. The better member is the one whose single runs have the
+higher mean score over the whole run; a tie goes to the family listed first on the registered panel. WIN if the mean
+paired difference per relay run is at least T and a one-sided paired permutation (sign-flip) test of "no advantage"
+over the blocks gives p ≤ 0.05. NO WIN if the mean is below T and the same test of "the advantage is at least T" gives
+p ≤ 0.05, that is, the upper end of the one-sided 95% interval from that test is below T. INCONCLUSIVE otherwise, or if
+any assigned arm run is incomplete after the registered retries, or the practice phase finds no usable budget. PR #210
+builds this rule (scripts/lib/relay-audit-design.mjs, verdict). The same-family control is reported beside the verdict
+and never changes it. The test is exact (all 2^B sign patterns), so it needs no random seed; it supports up to 20
+blocks.
+
+### Power sheet, 2026-12-09 (a $0 SIMULATION under stated assumptions; not data about any model)
+
+`node scripts/relay-audit.mjs power --modules 3 --repeats <n> --families 3 --K 12 --T 1`. Assumptions: the best family
+alone finds 50% of the faults (±10 points by module), the others 10 and 20 points fewer; scores are binomial; 2,000
+simulated runs per row; control arm on; alpha 0.05. "True advantage" is how many more faults a relay finds than its
+better member alone.
+
+| Design | Scored arm runs | Rough cost | No advantage: says NO WIN | 1 fault: says WIN | 1.5 faults: WIN | 2 faults: WIN | Says WIN wrongly |
+|---|---|---|---|---|---|---|---|
+| 3 modules × 2 repeats (the $15 design) | 72 | ~$14.50 | 38% | 31% | 59% | 84% | 1.9% |
+| 3 modules × 3 repeats | 108 | ~$22 | 57% | 44% | 82% | 97% | 1.5% |
+| 3 modules × 4 repeats | 144 | ~$29 | 70% | 50% | 89% | 99% | 0.8% |
+
+Reading: **at $15 the run mostly returns INCONCLUSIVE unless the relay's advantage is large (2 faults in 12 or more).**
+With no real advantage it says NO WIN only about four times in ten. With K = 20 instead of 12 the $15 design is weaker
+still (80% only at 3 faults). The binomial model is optimistic: real runs vary more, so real power is likely lower.
+Costs are estimates from list prices. **Decided 2026-12-09 (xz, DL-0073): the ceiling is $25, with three repeats
+planned.** The registration check refuses a ceiling above $25.
 
 ## 5. Candidate pool and the selection rule
 
@@ -221,9 +243,9 @@ Looked at and set aside: PolicyEngine/policyengine-us (AGPL-3.0 and bound to its
 | Completion depends only on what we control | Reviews by the standing team; one run within the budget; no outside party | Met |
 | Inconclusive can close the problem | Milestone 3 accepts pass or fail; milestone 4 is review + act | Met under D7 A |
 | A model under test never writes its own bars | T and the verdict rule are the curator's; Google writes no bar or material (D4) | Met under D4 A |
-| Verifier contract V1–V8 | Written into the build brief for `relay-audit-001` (below) | To build |
-| The curator tool can register the verifier | `register-verifier` knows only crux-reask and freshness-001 today | **Gap: a code change before milestone 2** |
-| Crediting rehearsal ≥ 3 days before the run | Claim → bind → policy → register → receipt from practice data → record | To schedule at milestone 2 |
+| Verifier contract V1–V8 | `scripts/lib/relay-audit-verifier.mjs`; one or more tests per rule in `scripts/test-relay-audit-run.mjs` | Built 2026-12-09 (PR #210), not reviewed |
+| The curator tool can register the verifier | `register-verifier relay-audit-001` (dry run tested) | Built 2026-12-09 (PR #210), not reviewed |
+| Crediting rehearsal ≥ 3 days before the run | `node scripts/relay-audit.mjs dry-run`: the harness conducts a whole TEST-ONLY run against a fake provider, then the run check seals a receipt and the scorer gives a verdict | Built to the sealed receipt; binding the claim and recording the receipt in the store are not rehearsed yet |
 
 Verifier `relay-audit-001`, the build brief: V1 pin the manifest hash, the harness commit and each key hash; V2 score
 every candidate by re-execution from the raw saved replies, never from a supplied count; V3 bind the module manifest
@@ -296,3 +318,28 @@ than [M1_BY] plus about 3 days (no time to draft and review the run's registrati
    decides how fragile the run is (the same weakness Problem 6 records).
 5. The reference is treated as correct when scoring. This is the design's main assumption and is stated as an open
    question in the draft.
+
+## 9. Choices the builder made that the outside reviews should check (Claude Code, 2026-12-09)
+
+None of these was among D1 to D11. Each is built and tested in pull request #210 and can be changed before milestone 2.
+
+1. **A practice session cut off by the token cap means that budget is too small.** The rung counts as too hard and
+   the ladder moves up; it is not retried and does not halt the run. Reason: a budget that truncates in practice
+   would truncate in the scored run, where a cut-off arm run makes the verdict INCONCLUSIVE.
+2. **The run halts at the first arm run that is still incomplete after its retries.** Reason: the verdict could then
+   only be INCONCLUSIVE, so further calls would spend money for nothing. Milestone 3 is then answered "fail".
+3. **The ceiling is checked before each arm run, against its worst case.** The run stops under the ceiling, never over.
+4. **What travels in a relay is the list, not the prose.** The second session gets the first session's valid
+   candidates, re-serialised, whole entries only, within the handoff cap. It never sees the first session's reasoning.
+5. **The three arms differ in exactly two things.** SINGLE is one conversation (its second turn sees its own first
+   turn, prose included). The same-family control is two fresh sessions of one family passing a list. RELAY is two
+   fresh sessions of two families passing a list. So single against control isolates the fresh second look, and
+   control against relay isolates the second family. The verdict uses relay against the better single (D2 A).
+6. **Each session's token cap is half the arm run's budget**, and the prompt tells the model its cap.
+7. **A provider failure counts as an error stop** (a thrown call, or an answer in the wrong shape) and is retried like
+   any other incomplete attempt.
+8. **The harness never receives the scored modules' keys.** It needs the practice key only, to apply the budget rule.
+
+Not built, stated plainly: the adapter that calls real providers. The existing provider code in this repository does
+not report stop reasons or thinking tokens, which this design depends on, and an adapter cannot be tested without a
+paid call. `node scripts/relay-audit.mjs run` refuses and says what the adapter must do.
