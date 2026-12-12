@@ -1,4 +1,4 @@
-# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 6)
+# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 7)
 
 _Revision 5 written 2026-12-12 by Claude chat (Anthropic, Claude Opus 5.5), round 25 item 9A, curator-prompted;
 initiated by xz. Revision 1 (105bd05, round 21) was written for the runner at #242 (85ac174); revision 2 (573e3f8,
@@ -722,7 +722,31 @@ New in round 25 (one BLOCKING, three NOTE):
   revision 1 ("no value changes"); this page reads them the same way. DL-0095 also moves the merge yes to Kimi's ACCEPT
   of 61db8b3 (section 2, item 2).
 
+## 11a. Crediting milestone 3 (revision 7; Claude Code, 12 Dec, relay #13; PR #269)
+
+Milestone 3 is `answered_by_run` by verifier `correction-relay-001`: it is met only when a receipt from that REGISTERED
+verifier sits on a bound claim. Until PR #269 the verifier could not be registered, so no ending of this run could be
+credited. Steps (every write is a curator act; dry run first, then `--yes`):
+
+1. **Before the run day:** `node scripts/open-work-curator.mjs register-verifier correction-relay-001 --env-file <keys>`
+   (after #269's outside review), then `--yes`. File ONE claim for the run itself ("Problem 6's registered run
+   correction-relay-001, as registered") and bind it as a claim. Never put the run's receipt on another claim: a fail
+   receipt refutes the claim it sits on.
+2. **After a run that wrote summary.json** (completed, or stopped by h1/h3):
+   `node scripts/open-work-curator.mjs p6-receipt OMN-WORK-1796741280284-96c523a1 <run claim OMN-WE-…> <--out dir> --env-file <keys>`
+   writes `<--out dir>/work-receipt.json`: **pass** if every assigned relay ran, **fail** if the run halted under h1 or
+   h3 with every record saved, **error** otherwise (error does not answer milestone 3). It refuses a dry run, a
+   TEST-ONLY approval, a dirty tree, another run sheet or runner, and records or a run log whose sha256 differs.
+3. **After a started run that left no summary** (section 5; DL-0095, DL-0100): the curator records the act first, then
+   `p6-receipt … <--out dir> --started-act <that act's OMN-WE-…>` writes a **fail** receipt citing it and the journal
+   files' sha256.
+4. Then `node scripts/open-work-curator.mjs record-receipt OMN-WORK-1796741280284-96c523a1 <run claim> <--out dir>/work-receipt.json --env-file <keys>`
+   (dry run, then `--yes`). Milestone 3 shows met on a pass or a fail. Milestone 4 (the score) follows.
+
 ## 12. What changed from revision 5 (52b2d37)
+
+Revision 7 (Claude Code, 12 Dec, relay #13): new section 11a, crediting milestone 3 (register the verifier, file and
+bind the run's own claim, p6-receipt, record-receipt; PR #269). Nothing else changed.
 
 Revision 6 (Claude Code, 12 Dec, relay #13; wording only, no code or hash changes): the curator's two decisions of
 DL-0100 written in. B-R25-1, option (i): the definitions, 4b's path-2 paragraph, the resolve procedure's step 2 (a
