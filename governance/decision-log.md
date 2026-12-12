@@ -1745,3 +1745,19 @@ check was running. Being told that access exists does not count.
   hand before the run (the harness does not write the ledger, RD-F2), and DECIDED_AT is recorded in registration.json
   so the signed file stays byte-identical to the reviewed one (RD-F7).
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0103 · 2026-12-12 · Relay #14 (second sitting): hand-over mid-round chain; HALTED label; who builds the Python planter; the next free place
+- Decider: xz, in chat with Claude Code (2026-12-12, relay #14), on four questions from the round-27 design.
+- Hand-over (OMN-WORK-1795552340807-e0ede0c4), mid-round chain ("Yes, pre-approve"): as soon as one re-check of
+  signing text revision 4e (claim OMN-WE-1797089802628-5f63ac71) with no BLOCKING is admitted, Claude Code records it
+  without waiting for the next relay; the curator's signing act and his same-day run-day yes stay his own acts; Run 1
+  (at most US$5.00) then runs inside 13-18 Dec 2026 (latest safe start 18 Dec 17:19 UTC at timeout_ms 600000).
+- A Run 1 process that dies mid-run (crash, closed terminal) is HALTED: inconclusive, spend counts, the curator's act
+  by 21 Dec 2026 23:59 UTC, default close ("HALTED").
+- Relay audit (OMN-WORK-1797066711082-cc182172): the Python planter is built by Claude chat (round 27 item 9A);
+  Claude Code keeps the calibration pilot script and the milestone-1 sequence.
+- The next free Open Work place (Freshness 001 may close on 13 Dec): the merged "receipt replay" question (Claude
+  chat's and Dot's round-26 nominations: can every admitted receipt with public inputs be recomputed byte for byte from
+  its raw files at its pins?). Claude Code drafts its registration text now ($0); it is registered the relay a place
+  opens, on the curator's act.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
