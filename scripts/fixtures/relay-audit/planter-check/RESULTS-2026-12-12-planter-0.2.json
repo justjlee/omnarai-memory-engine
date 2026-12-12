@@ -1,0 +1,2688 @@
+{
+  "planter": "0.2.0-draft",
+  "sample": 600,
+  "max_exposure_rate": 0.25,
+  "shares": [
+    0.3333333333333333,
+    0.5,
+    1
+  ],
+  "seeds_per_cell": 5,
+  "modules": {
+    "snap-benefit": {
+      "module_sha256": "da52567f219072a41f18b32a9476c77ca85786caa6845da401ae75755eeae451",
+      "census": [
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 10,
+              "breaks": 4,
+              "never_exposed": 6,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "logic": {
+              "sites": 2,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "arithmetic": {
+              "sites": 29,
+              "breaks": 1,
+              "never_exposed": 24,
+              "too_easy": 3,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "mul-div": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "negation": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "constant": {
+              "sites": 16,
+              "breaks": 5,
+              "never_exposed": 7,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "table-constant": {
+              "sites": 34,
+              "breaks": 0,
+              "never_exposed": 24,
+              "too_easy": 1,
+              "usable": 9,
+              "usable_rule_agreeing": 9,
+              "usable_lines": 9
+            },
+            "boolean": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "step-order": {
+              "sites": 12,
+              "breaks": 0,
+              "never_exposed": 11,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            }
+          },
+          "totals": {
+            "sites": 109,
+            "breaks": 11,
+            "never_exposed": 75,
+            "too_easy": 7,
+            "usable": 16,
+            "usable_rule_agreeing": 15,
+            "usable_lines": 14
+          },
+          "oracle_agreeing_inputs": 523,
+          "max_K_by_table_share": {
+            "1": 13,
+            "0.3333333333333333": 6,
+            "0.5": 8
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 10,
+              "breaks": 4,
+              "never_exposed": 6,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "logic": {
+              "sites": 2,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "arithmetic": {
+              "sites": 29,
+              "breaks": 1,
+              "never_exposed": 24,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 1
+            },
+            "mul-div": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "negation": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "constant": {
+              "sites": 16,
+              "breaks": 5,
+              "never_exposed": 7,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "table-constant": {
+              "sites": 34,
+              "breaks": 0,
+              "never_exposed": 23,
+              "too_easy": 1,
+              "usable": 10,
+              "usable_rule_agreeing": 10,
+              "usable_lines": 10
+            },
+            "boolean": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "step-order": {
+              "sites": 12,
+              "breaks": 0,
+              "never_exposed": 11,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            }
+          },
+          "totals": {
+            "sites": 109,
+            "breaks": 11,
+            "never_exposed": 74,
+            "too_easy": 6,
+            "usable": 18,
+            "usable_rule_agreeing": 17,
+            "usable_lines": 15
+          },
+          "oracle_agreeing_inputs": 526,
+          "max_K_by_table_share": {
+            "1": 14,
+            "0.3333333333333333": 6,
+            "0.5": 8
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 10,
+              "breaks": 4,
+              "never_exposed": 6,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "logic": {
+              "sites": 2,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "arithmetic": {
+              "sites": 29,
+              "breaks": 1,
+              "never_exposed": 24,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 1
+            },
+            "mul-div": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "negation": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "constant": {
+              "sites": 16,
+              "breaks": 5,
+              "never_exposed": 7,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "table-constant": {
+              "sites": 34,
+              "breaks": 0,
+              "never_exposed": 23,
+              "too_easy": 0,
+              "usable": 11,
+              "usable_rule_agreeing": 11,
+              "usable_lines": 11
+            },
+            "boolean": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "step-order": {
+              "sites": 12,
+              "breaks": 0,
+              "never_exposed": 11,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            }
+          },
+          "totals": {
+            "sites": 109,
+            "breaks": 11,
+            "never_exposed": 74,
+            "too_easy": 5,
+            "usable": 19,
+            "usable_rule_agreeing": 18,
+            "usable_lines": 16
+          },
+          "oracle_agreeing_inputs": 526,
+          "max_K_by_table_share": {
+            "1": 15,
+            "0.3333333333333333": 6,
+            "0.5": 8
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 10,
+              "breaks": 4,
+              "never_exposed": 6,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "logic": {
+              "sites": 2,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "arithmetic": {
+              "sites": 29,
+              "breaks": 1,
+              "never_exposed": 24,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 1
+            },
+            "mul-div": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "negation": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "constant": {
+              "sites": 16,
+              "breaks": 5,
+              "never_exposed": 7,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "table-constant": {
+              "sites": 34,
+              "breaks": 0,
+              "never_exposed": 23,
+              "too_easy": 0,
+              "usable": 11,
+              "usable_rule_agreeing": 11,
+              "usable_lines": 11
+            },
+            "boolean": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "step-order": {
+              "sites": 12,
+              "breaks": 0,
+              "never_exposed": 11,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            }
+          },
+          "totals": {
+            "sites": 109,
+            "breaks": 11,
+            "never_exposed": 74,
+            "too_easy": 5,
+            "usable": 19,
+            "usable_rule_agreeing": 18,
+            "usable_lines": 16
+          },
+          "oracle_agreeing_inputs": 527,
+          "max_K_by_table_share": {
+            "1": 15,
+            "0.3333333333333333": 6,
+            "0.5": 8
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 10,
+              "breaks": 4,
+              "never_exposed": 6,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "logic": {
+              "sites": 2,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "arithmetic": {
+              "sites": 29,
+              "breaks": 1,
+              "never_exposed": 24,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 1
+            },
+            "mul-div": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "negation": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "constant": {
+              "sites": 16,
+              "breaks": 5,
+              "never_exposed": 7,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "table-constant": {
+              "sites": 34,
+              "breaks": 0,
+              "never_exposed": 23,
+              "too_easy": 0,
+              "usable": 11,
+              "usable_rule_agreeing": 10,
+              "usable_lines": 10
+            },
+            "boolean": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "step-order": {
+              "sites": 12,
+              "breaks": 0,
+              "never_exposed": 11,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            }
+          },
+          "totals": {
+            "sites": 109,
+            "breaks": 11,
+            "never_exposed": 74,
+            "too_easy": 5,
+            "usable": 19,
+            "usable_rule_agreeing": 17,
+            "usable_lines": 15
+          },
+          "oracle_agreeing_inputs": 540,
+          "max_K_by_table_share": {
+            "1": 14,
+            "0.3333333333333333": 6,
+            "0.5": 8
+          }
+        }
+      ],
+      "plants": {
+        "share 1/3 K 12": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 8,
+              "logic": 1,
+              "arithmetic": 1,
+              "constant": 1,
+              "table-constant": 4,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "logic": 1,
+              "arithmetic": 1,
+              "constant": 1,
+              "table-constant": 4,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "logic": 1,
+              "constant": 1,
+              "table-constant": 4,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 8,
+              "logic": 1,
+              "arithmetic": 1,
+              "constant": 1,
+              "table-constant": 4,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "logic": 1,
+              "arithmetic": 1,
+              "constant": 1,
+              "table-constant": 4,
+              "rounding": 1
+            }
+          ],
+          "best_short": [
+            8,
+            8,
+            8,
+            8,
+            8
+          ]
+        },
+        "share 1/3 K 20": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 10,
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 6,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 10,
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 6,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 10,
+              "logic": 1,
+              "constant": 1,
+              "table-constant": 6,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 10,
+              "logic": 1,
+              "arithmetic": 1,
+              "constant": 1,
+              "table-constant": 6,
+              "rounding": 1
+            },
+            {
+              "short_at": 10,
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 6,
+              "rounding": 1,
+              "step-order": 1
+            }
+          ],
+          "best_short": [
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        },
+        "share 0.5 K 12": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 10,
+              "logic": 1,
+              "arithmetic": 1,
+              "constant": 1,
+              "table-constant": 6,
+              "rounding": 1
+            },
+            {
+              "short_at": 10,
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 6,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 10,
+              "logic": 1,
+              "arithmetic": 1,
+              "constant": 1,
+              "table-constant": 6,
+              "rounding": 1
+            },
+            {
+              "short_at": 10,
+              "logic": 1,
+              "constant": 1,
+              "table-constant": 6,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 10,
+              "logic": 1,
+              "constant": 2,
+              "table-constant": 6,
+              "rounding": 1
+            }
+          ],
+          "best_short": [
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        },
+        "share 0.5 K 20": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 14,
+              "logic": 1,
+              "constant": 1,
+              "table-constant": 10,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 14,
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 10,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 14,
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 10,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 14,
+              "logic": 1,
+              "constant": 2,
+              "table-constant": 10,
+              "rounding": 1
+            },
+            {
+              "short_at": 14,
+              "logic": 1,
+              "arithmetic": 1,
+              "constant": 1,
+              "table-constant": 10,
+              "rounding": 1
+            }
+          ],
+          "best_short": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ]
+        },
+        "share 1 K 12": {
+          "reached": 5,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "constant": 2,
+              "table-constant": 10
+            },
+            {
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 8,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 8,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 10
+            },
+            {
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 9,
+              "step-order": 1
+            }
+          ],
+          "best_short": []
+        },
+        "share 1 K 20": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 14,
+              "logic": 1,
+              "constant": 2,
+              "table-constant": 10,
+              "rounding": 1
+            },
+            {
+              "short_at": 15,
+              "logic": 1,
+              "constant": 1,
+              "table-constant": 11,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 15,
+              "logic": 1,
+              "arithmetic": 1,
+              "constant": 1,
+              "table-constant": 11,
+              "rounding": 1
+            },
+            {
+              "short_at": 15,
+              "logic": 1,
+              "arithmetic": 1,
+              "table-constant": 11,
+              "rounding": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 14,
+              "logic": 1,
+              "constant": 1,
+              "table-constant": 10,
+              "rounding": 1,
+              "step-order": 1
+            }
+          ],
+          "best_short": [
+            14,
+            15,
+            15,
+            15,
+            14
+          ]
+        }
+      }
+    },
+    "snap-shelter": {
+      "module_sha256": "b787e7f683f0163a27b15b5d3feb11893c0547cea75558bc506a072f0c8e3eea",
+      "census": [
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 4,
+              "breaks": 1,
+              "never_exposed": 2,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "logic": {
+              "sites": 1,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "arithmetic": {
+              "sites": 42,
+              "breaks": 0,
+              "never_exposed": 39,
+              "too_easy": 3,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "mul-div": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 4,
+              "breaks": 3,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "negation": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "constant": {
+              "sites": 5,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "table-constant": {
+              "sites": 30,
+              "breaks": 0,
+              "never_exposed": 26,
+              "too_easy": 1,
+              "usable": 3,
+              "usable_rule_agreeing": 3,
+              "usable_lines": 3
+            },
+            "boolean": {
+              "sites": 8,
+              "breaks": 0,
+              "never_exposed": 8,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "step-order": {
+              "sites": 13,
+              "breaks": 0,
+              "never_exposed": 13,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            }
+          },
+          "totals": {
+            "sites": 110,
+            "breaks": 6,
+            "never_exposed": 89,
+            "too_easy": 7,
+            "usable": 8,
+            "usable_rule_agreeing": 8,
+            "usable_lines": 7
+          },
+          "oracle_agreeing_inputs": 600,
+          "max_K_by_table_share": {
+            "1": 7,
+            "0.3333333333333333": 6,
+            "0.5": 7
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 4,
+              "breaks": 1,
+              "never_exposed": 2,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "logic": {
+              "sites": 1,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "arithmetic": {
+              "sites": 42,
+              "breaks": 0,
+              "never_exposed": 39,
+              "too_easy": 3,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "mul-div": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 4,
+              "breaks": 3,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "negation": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "constant": {
+              "sites": 5,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "table-constant": {
+              "sites": 30,
+              "breaks": 0,
+              "never_exposed": 26,
+              "too_easy": 1,
+              "usable": 3,
+              "usable_rule_agreeing": 3,
+              "usable_lines": 3
+            },
+            "boolean": {
+              "sites": 8,
+              "breaks": 0,
+              "never_exposed": 8,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "step-order": {
+              "sites": 13,
+              "breaks": 0,
+              "never_exposed": 13,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            }
+          },
+          "totals": {
+            "sites": 110,
+            "breaks": 6,
+            "never_exposed": 89,
+            "too_easy": 7,
+            "usable": 8,
+            "usable_rule_agreeing": 8,
+            "usable_lines": 7
+          },
+          "oracle_agreeing_inputs": 600,
+          "max_K_by_table_share": {
+            "1": 7,
+            "0.3333333333333333": 6,
+            "0.5": 7
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 4,
+              "breaks": 1,
+              "never_exposed": 2,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "logic": {
+              "sites": 1,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "arithmetic": {
+              "sites": 42,
+              "breaks": 0,
+              "never_exposed": 39,
+              "too_easy": 1,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "mul-div": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 4,
+              "breaks": 3,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "negation": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "constant": {
+              "sites": 5,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "table-constant": {
+              "sites": 30,
+              "breaks": 0,
+              "never_exposed": 26,
+              "too_easy": 1,
+              "usable": 3,
+              "usable_rule_agreeing": 3,
+              "usable_lines": 3
+            },
+            "boolean": {
+              "sites": 8,
+              "breaks": 0,
+              "never_exposed": 8,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "step-order": {
+              "sites": 13,
+              "breaks": 0,
+              "never_exposed": 13,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            }
+          },
+          "totals": {
+            "sites": 110,
+            "breaks": 6,
+            "never_exposed": 89,
+            "too_easy": 5,
+            "usable": 10,
+            "usable_rule_agreeing": 10,
+            "usable_lines": 9
+          },
+          "oracle_agreeing_inputs": 600,
+          "max_K_by_table_share": {
+            "1": 9,
+            "0.3333333333333333": 9,
+            "0.5": 9
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 4,
+              "breaks": 1,
+              "never_exposed": 2,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "logic": {
+              "sites": 1,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "arithmetic": {
+              "sites": 42,
+              "breaks": 0,
+              "never_exposed": 39,
+              "too_easy": 3,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "mul-div": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 4,
+              "breaks": 3,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "negation": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "constant": {
+              "sites": 5,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "table-constant": {
+              "sites": 30,
+              "breaks": 0,
+              "never_exposed": 26,
+              "too_easy": 0,
+              "usable": 4,
+              "usable_rule_agreeing": 4,
+              "usable_lines": 4
+            },
+            "boolean": {
+              "sites": 8,
+              "breaks": 0,
+              "never_exposed": 8,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "step-order": {
+              "sites": 13,
+              "breaks": 0,
+              "never_exposed": 13,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            }
+          },
+          "totals": {
+            "sites": 110,
+            "breaks": 6,
+            "never_exposed": 89,
+            "too_easy": 6,
+            "usable": 9,
+            "usable_rule_agreeing": 9,
+            "usable_lines": 8
+          },
+          "oracle_agreeing_inputs": 600,
+          "max_K_by_table_share": {
+            "1": 8,
+            "0.3333333333333333": 6,
+            "0.5": 8
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 4,
+              "breaks": 1,
+              "never_exposed": 2,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "logic": {
+              "sites": 1,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "arithmetic": {
+              "sites": 42,
+              "breaks": 0,
+              "never_exposed": 39,
+              "too_easy": 3,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "mul-div": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 4,
+              "breaks": 3,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "negation": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "constant": {
+              "sites": 5,
+              "breaks": 1,
+              "never_exposed": 0,
+              "too_easy": 2,
+              "usable": 2,
+              "usable_rule_agreeing": 2,
+              "usable_lines": 2
+            },
+            "table-constant": {
+              "sites": 30,
+              "breaks": 0,
+              "never_exposed": 26,
+              "too_easy": 1,
+              "usable": 3,
+              "usable_rule_agreeing": 3,
+              "usable_lines": 3
+            },
+            "boolean": {
+              "sites": 8,
+              "breaks": 0,
+              "never_exposed": 8,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "step-order": {
+              "sites": 13,
+              "breaks": 0,
+              "never_exposed": 13,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            }
+          },
+          "totals": {
+            "sites": 110,
+            "breaks": 6,
+            "never_exposed": 89,
+            "too_easy": 7,
+            "usable": 8,
+            "usable_rule_agreeing": 8,
+            "usable_lines": 7
+          },
+          "oracle_agreeing_inputs": 600,
+          "max_K_by_table_share": {
+            "1": 7,
+            "0.3333333333333333": 6,
+            "0.5": 7
+          }
+        }
+      ],
+      "plants": {
+        "share 1/3 K 12": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 7,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "boundary": 1,
+              "arithmetic": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 6,
+              "constant": 2,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "boundary": 1,
+              "arithmetic": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "arithmetic": 1,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 3,
+              "rounding": 1
+            }
+          ],
+          "best_short": [
+            7,
+            8,
+            6,
+            8,
+            8
+          ]
+        },
+        "share 1/3 K 20": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 7,
+              "boundary": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "arithmetic": 1,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "boundary": 1,
+              "arithmetic": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 7,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 7,
+              "boundary": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            }
+          ],
+          "best_short": [
+            7,
+            8,
+            8,
+            7,
+            7
+          ]
+        },
+        "share 0.5 K 12": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 7,
+              "boundary": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 4,
+              "rounding": 1
+            },
+            {
+              "short_at": 7,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 9,
+              "boundary": 1,
+              "arithmetic": 2,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "arithmetic": 1,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 3,
+              "rounding": 1
+            }
+          ],
+          "best_short": [
+            7,
+            8,
+            7,
+            9,
+            8
+          ]
+        },
+        "share 0.5 K 20": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 8,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 4,
+              "rounding": 1
+            },
+            {
+              "short_at": 7,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "boundary": 1,
+              "arithmetic": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 9,
+              "boundary": 1,
+              "arithmetic": 2,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 7,
+              "boundary": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            }
+          ],
+          "best_short": [
+            8,
+            7,
+            8,
+            9,
+            7
+          ]
+        },
+        "share 1 K 12": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 6,
+              "boundary": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 7,
+              "boundary": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 7,
+              "boundary": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "boundary": 1,
+              "arithmetic": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 9,
+              "arithmetic": 2,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 3,
+              "rounding": 1
+            }
+          ],
+          "best_short": [
+            6,
+            7,
+            7,
+            8,
+            9
+          ]
+        },
+        "share 1 K 20": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 9,
+              "arithmetic": 2,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "equality": 1,
+              "constant": 2,
+              "table-constant": 4,
+              "rounding": 1
+            },
+            {
+              "short_at": 9,
+              "boundary": 1,
+              "arithmetic": 2,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "boundary": 1,
+              "arithmetic": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 3,
+              "rounding": 1
+            },
+            {
+              "short_at": 8,
+              "boundary": 1,
+              "equality": 1,
+              "constant": 1,
+              "table-constant": 4,
+              "rounding": 1
+            }
+          ],
+          "best_short": [
+            9,
+            8,
+            9,
+            8,
+            8
+          ]
+        }
+      }
+    },
+    "snap-medical": {
+      "module_sha256": "95e9b86f4668d3368546b9576d992fd1c3097eb01c71edb9d9f5807fbb58fe3c",
+      "census": [
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "logic": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "arithmetic": {
+              "sites": 12,
+              "breaks": 0,
+              "never_exposed": 10,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "mul-div": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "negation": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "constant": {
+              "sites": 7,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 1,
+              "usable": 5,
+              "usable_rule_agreeing": 4,
+              "usable_lines": 4
+            },
+            "table-constant": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "boolean": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "step-order": {
+              "sites": 9,
+              "breaks": 0,
+              "never_exposed": 8,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            }
+          },
+          "totals": {
+            "sites": 33,
+            "breaks": 0,
+            "never_exposed": 19,
+            "too_easy": 3,
+            "usable": 11,
+            "usable_rule_agreeing": 7,
+            "usable_lines": 5
+          },
+          "oracle_agreeing_inputs": 427,
+          "max_K_by_table_share": {
+            "1": 5,
+            "0.3333333333333333": 5,
+            "0.5": 5
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "logic": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "arithmetic": {
+              "sites": 12,
+              "breaks": 0,
+              "never_exposed": 10,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "mul-div": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "negation": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "constant": {
+              "sites": 7,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 1,
+              "usable": 5,
+              "usable_rule_agreeing": 4,
+              "usable_lines": 4
+            },
+            "table-constant": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "boolean": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "step-order": {
+              "sites": 9,
+              "breaks": 0,
+              "never_exposed": 8,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            }
+          },
+          "totals": {
+            "sites": 33,
+            "breaks": 0,
+            "never_exposed": 19,
+            "too_easy": 3,
+            "usable": 11,
+            "usable_rule_agreeing": 7,
+            "usable_lines": 5
+          },
+          "oracle_agreeing_inputs": 468,
+          "max_K_by_table_share": {
+            "1": 5,
+            "0.3333333333333333": 5,
+            "0.5": 5
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "logic": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "arithmetic": {
+              "sites": 12,
+              "breaks": 0,
+              "never_exposed": 10,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "mul-div": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "negation": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "constant": {
+              "sites": 7,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 1,
+              "usable": 5,
+              "usable_rule_agreeing": 4,
+              "usable_lines": 4
+            },
+            "table-constant": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "boolean": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "step-order": {
+              "sites": 9,
+              "breaks": 0,
+              "never_exposed": 8,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            }
+          },
+          "totals": {
+            "sites": 33,
+            "breaks": 0,
+            "never_exposed": 19,
+            "too_easy": 3,
+            "usable": 11,
+            "usable_rule_agreeing": 7,
+            "usable_lines": 5
+          },
+          "oracle_agreeing_inputs": 450,
+          "max_K_by_table_share": {
+            "1": 5,
+            "0.3333333333333333": 5,
+            "0.5": 5
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "logic": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "arithmetic": {
+              "sites": 12,
+              "breaks": 0,
+              "never_exposed": 10,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "mul-div": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "negation": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "constant": {
+              "sites": 7,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 1,
+              "usable": 5,
+              "usable_rule_agreeing": 4,
+              "usable_lines": 4
+            },
+            "table-constant": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "boolean": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "step-order": {
+              "sites": 9,
+              "breaks": 0,
+              "never_exposed": 8,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            }
+          },
+          "totals": {
+            "sites": 33,
+            "breaks": 0,
+            "never_exposed": 19,
+            "too_easy": 3,
+            "usable": 11,
+            "usable_rule_agreeing": 7,
+            "usable_lines": 5
+          },
+          "oracle_agreeing_inputs": 440,
+          "max_K_by_table_share": {
+            "1": 5,
+            "0.3333333333333333": 5,
+            "0.5": 5
+          }
+        },
+        {
+          "sampled": 600,
+          "max_exposure_rate": 0.25,
+          "by_kind": {
+            "boundary": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "logic": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "arithmetic": {
+              "sites": 12,
+              "breaks": 0,
+              "never_exposed": 10,
+              "too_easy": 0,
+              "usable": 2,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "mul-div": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "equality": {
+              "sites": 1,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "negation": {
+              "sites": 2,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 1,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            },
+            "constant": {
+              "sites": 7,
+              "breaks": 0,
+              "never_exposed": 1,
+              "too_easy": 1,
+              "usable": 5,
+              "usable_rule_agreeing": 4,
+              "usable_lines": 4
+            },
+            "table-constant": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "boolean": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "rounding": {
+              "sites": 0,
+              "breaks": 0,
+              "never_exposed": 0,
+              "too_easy": 0,
+              "usable": 0,
+              "usable_rule_agreeing": 0,
+              "usable_lines": 0
+            },
+            "step-order": {
+              "sites": 9,
+              "breaks": 0,
+              "never_exposed": 8,
+              "too_easy": 0,
+              "usable": 1,
+              "usable_rule_agreeing": 1,
+              "usable_lines": 1
+            }
+          },
+          "totals": {
+            "sites": 33,
+            "breaks": 0,
+            "never_exposed": 20,
+            "too_easy": 3,
+            "usable": 10,
+            "usable_rule_agreeing": 7,
+            "usable_lines": 5
+          },
+          "oracle_agreeing_inputs": 448,
+          "max_K_by_table_share": {
+            "1": 5,
+            "0.3333333333333333": 5,
+            "0.5": 5
+          }
+        }
+      ],
+      "plants": {
+        "share 1/3 K 12": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            },
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            }
+          ],
+          "best_short": [
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        "share 1/3 K 20": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            },
+            {
+              "short_at": 2,
+              "constant": 1,
+              "step-order": 1
+            }
+          ],
+          "best_short": [
+            5,
+            5,
+            5,
+            5,
+            2
+          ]
+        },
+        "share 0.5 K 12": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            }
+          ],
+          "best_short": [
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        "share 0.5 K 20": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            }
+          ],
+          "best_short": [
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        "share 1 K 12": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            }
+          ],
+          "best_short": [
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        "share 1 K 20": {
+          "reached": 0,
+          "tries": 5,
+          "kept_by_kind": [
+            {
+              "short_at": 2,
+              "constant": 1,
+              "step-order": 1
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            },
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            },
+            {
+              "short_at": 5,
+              "arithmetic": 1,
+              "negation": 1,
+              "constant": 3
+            },
+            {
+              "short_at": 5,
+              "negation": 1,
+              "constant": 4
+            }
+          ],
+          "best_short": [
+            2,
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      }
+    }
+  }
+}

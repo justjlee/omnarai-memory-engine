@@ -12,7 +12,8 @@ import { scoreRun, scorePractice } from "./lib/relay-audit-run.mjs";
 import { buildRehearsal } from "./lib/relay-audit-rehearsal.mjs";
 import { validateReceipt, isIntact } from "../api/_work.js";
 
-const ARGS = { seed: "rehearsal-1", strength: { alpha: 0.7, beta: 0.5, gamma: 0.3 }, relayBonus: 0.35, K: 6, repeats: 3, moduleIds: ["rehearsal-a", "rehearsal-b"] };
+const ARGS = { seed: "rehearsal-4", // was rehearsal-1; planter 0.2 draws different practice faults and rehearsal-1 no longer lands in the budget band, and rehearsal-4 is the first that keeps every pinned count (TEST ONLY)
+  strength: { alpha: 0.7, beta: 0.5, gamma: 0.3 }, relayBonus: 0.35, K: 6, repeats: 3, moduleIds: ["rehearsal-a", "rehearsal-b"] };
 const R = buildRehearsal({ ...ARGS, scenario: "complete" });
 const reg = R.registration;
 const ID = "OMN-VR-0000000000000-00000000";

@@ -11,7 +11,7 @@ const DIR = new URL("./fixtures/relay-audit/practice-fare/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", DIR), "utf8"));
 const source = readFileSync(new URL(manifest.file, DIR), "utf8");
 const schema = manifest.input_schema;
-const PLANT = { module_id: manifest.module_id, source, entry: manifest.entry, schema, seed: "practice-seed-1", K: 8, sampleSize: 400, maxExposureRate: 0.25, timeoutMs: 5000, test_only: true };
+const PLANT = { module_id: manifest.module_id, source, entry: manifest.entry, schema, seed: "practice-seed-1", K: 8, sampleSize: 400, maxExposureRate: 0.25, maxTableShare: 1, timeoutMs: 5000, test_only: true }; // TEST ONLY: no table-value cap
 const planted = plantModule(PLANT);
 const run = (src, inputs) => evaluate({ source: src, entry: "calc", inputs, timeoutMs: 5000 });
 const block = (list) => "Here they are.\n```candidates\n" + (typeof list === "string" ? list : JSON.stringify(list)) + "\n```\n";
@@ -132,7 +132,7 @@ test("P2 every planted fault is exposed by its witness, sits on its own line, an
 });
 
 test("P3 K, the seed, the exposure rate, the sample size and the timeout have no defaults (V7)", () => {
-  for (const drop of ["K", "seed", "maxExposureRate", "sampleSize", "timeoutMs"]) {
+  for (const drop of ["K", "seed", "maxExposureRate", "maxTableShare", "sampleSize", "timeoutMs"]) {
     const args = { ...PLANT }; delete args[drop];
     assert.throws(() => plantModule(args), /required/, drop);
   }
@@ -140,7 +140,7 @@ test("P3 K, the seed, the exposure rate, the sample size and the timeout have no
 });
 
 test("P4 a fault that breaks the module is rejected, never planted", () => {
-  const { rejected } = planFaults({ source, seed: "s", K: 1, maxExposureRate: 1, exposure: (site) => (site.operator === "constant" ? { exposed: 3, sampled: 10, witness: BASE } : { exposed: 0, sampled: 10, reason: "the fault breaks the module" }) });
+  const { rejected } = planFaults({ source, seed: "s", K: 1, maxExposureRate: 1, maxTableShare: 1, exposure: (site) => (site.operator === "constant" ? { exposed: 3, sampled: 10, witness: BASE } : { exposed: 0, sampled: 10, reason: "the fault breaks the module" }) });
   assert.ok(rejected.every((r) => r.reason));
 });
 

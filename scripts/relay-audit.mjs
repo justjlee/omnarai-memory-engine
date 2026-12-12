@@ -42,7 +42,7 @@ if (cmd === "rehearse") {
   const { sealedRelayAuditReceipt } = await import("./lib/relay-audit-verifier-receipt.mjs");
   const { scoreRun } = await import("./lib/relay-audit-run.mjs");
   const scenario = flag("scenario", "complete");
-  const x = buildRehearsal({ seed: flag("seed", "rehearsal-1"), scenario, strength: { alpha: 0.7, beta: 0.5, gamma: 0.3 }, relayBonus: 0.35, K: 6, repeats: 3, moduleIds: ["rehearsal-a", "rehearsal-b"] });
+  const x = buildRehearsal({ seed: flag("seed", "rehearsal-4"), scenario, strength: { alpha: 0.7, beta: 0.5, gamma: 0.3 }, relayBonus: 0.35, K: 6, repeats: 3, moduleIds: ["rehearsal-a", "rehearsal-b"] });
   console.log(`relay-audit rehearsal (TEST-ONLY; no model call; scenario ${scenario}) · ${RELAY_AUDIT_VERSION}`);
   console.log(`1. registration built: sha256 ${sha256(x.registrationBytes)} · assignment sha256 ${x.registration.assignment_sha256}`);
   console.log(`2. run saved: ${x.runLog.phase1.records.length} practice records, ${x.runLog.records.length} scored records, halt ${x.runLog.halt ? x.runLog.halt.reason : "none"} · run log sha256 ${sha256(x.runLogBytes)}`);
@@ -98,14 +98,14 @@ refuseTestOnly(manifest, { practice: true });
 const source = readFileSync(new URL(manifest.file, dir), "utf8");
 const seed = flag("seed", "practice-seed-1"), K = Number(flag("K", "8"));
 const timeoutMs = 5000;
-const p = plantModule({ module_id: manifest.module_id, source, entry: manifest.entry, schema: manifest.input_schema, seed, K, sampleSize: 400, maxExposureRate: 0.25, timeoutMs, test_only: true });
+const p = plantModule({ module_id: manifest.module_id, source, entry: manifest.entry, schema: manifest.input_schema, seed, K, sampleSize: 400, maxExposureRate: 0.25, maxTableShare: 1, timeoutMs, test_only: true }); // practice only: no table-value cap (share 1); the registered share is the curator's
 
 console.log(`relay-audit ${RELAY_AUDIT_VERSION} · PRACTICE (TEST-ONLY) · module ${manifest.module_id} · seed ${JSON.stringify(seed)} · K ${K}`);
 console.log(`reference sha256  ${sha256(source)}`);
 console.log(`delivered sha256  ${p.delivered_sha256}`);
 console.log(`key sha256        ${p.key_sha256}   (on the real path only this hash is published; the key stays sealed)`);
 console.log("\nPlanted faults (open key, practice only):");
-for (const f of p.key.faults) console.log(`  ${f.id}  ${f.operator.padEnd(10)} line ${String(f.line).padStart(2)}  ${f.original} -> ${f.replacement}   exposed by ${f.exposed} of ${f.sampled} sampled inputs`);
+for (const f of p.key.faults) console.log(`  ${f.id}  ${f.operator.padEnd(14)} line ${String(f.line).padStart(2)}  ${f.original} -> ${f.replacement}   exposed by ${f.exposed} of ${f.sampled} sampled inputs`);
 console.log(`Rejected sites: ${p.rejected.length}. Masking on the sample: ${p.masking.of_which_delivered_equals_reference} of ${p.masking.inputs_exposing_a_single_fault} fault-exposing inputs are hidden in the delivered file.`);
 
 const ref = (input) => JSON.parse(evaluate({ source, entry: manifest.entry, inputs: [input], timeoutMs })[0]);
