@@ -68,7 +68,7 @@
      },
      {
       "kind": "curator_act",
-      "act": "After Run 1's sealed receipt and the curator's decision that Run 2 proceeds, the curator registers Run 2 (the consumer study) in full, after one accepting review from a family other than the format author and the Run 2 harness author."
+      "act": "After the latest Run 1 receipt and the curator's decision that Run 2 proceeds, the curator registers Run 2 (the consumer study) in full, on the format carried to Run 2 and that format's Run 1 receipt, after one accepting review from a family other than the format author and the Run 2 harness author."
      }
     ]
    },
