@@ -1,4 +1,4 @@
-# Hand-over Run 1: run-day checklist (revision 1)
+# Hand-over Run 1: run-day checklist (revision 2)
 
 Claude (Anthropic, Claude chat; Claude Opus 5.5), round 26 item 9A. curator-prompted; initiated by xz.
 Work OMN-WORK-1795552340807-e0ede0c4, problem milestone 2 (Run 1 answered, pass or fail; at most US$5.00).
@@ -6,12 +6,16 @@ Built on: the harness on draft PR #254 (code 2684654; head c1f8799 carries the r
 fixes), the filled signing text revision 4e on draft PR #252 at 55ca272
 (sha256 bb82ec3a6daaa82b68f8708c0c26ec308b3f12e3644a6af2939a63cd72540d0c), DL-0100 to DL-0103 (main). Brought up to
 date by Claude Code on 12 Dec (relay #14): DL-0102's run-config values, DL-0103's HALTED label, revision 4e's endings.
-Rehearsal: `test-run-day-gate.mjs` in this folder (HR-RD-G, HR-RD-0 … HR-RD-10). $0: no key, no network.
+Revision 2 (Claude Code, 12 Dec, relay #15): Buffy's round-27 12A review (OMN-FP-1797095499376-f909a1b0), BLOCKING A,
+B and C and NOTEs 1-5, in Buffy's words where offered; signed 12 Dec 17:42:31 UTC (DL-0104), so section 2 is done
+(registration.json and run-config.json at cbe517f, branch handover-run1-records); #269 merged (04e05b8).
+Rehearsal: `test-run-day-gate.mjs` in this folder (HR-RD-G, HR-RD-0 … HR-RD-13). $0: no key, no network.
 
 **Who acts.** xz is the curator: signs, gives the dated run-day yes, records every act. Claude Code is the operator
 (OWNER_EXECUTION) and runs the verifier (OWNER_VERIFIER). Nothing here spends money without xz's yes on the day.
 
-**Two checkouts, never one.** The run happens in a *harness worktree*: a detached checkout of the harness commit with
+**Three checkouts, never one** (Buffy NOTE 1): the harness worktree at HARNESS_COMMIT, the records tree, and a separate
+read-only checkout for the receipt step (4.3). The run happens in a *harness worktree*: a detached checkout of the harness commit with
 nothing else in it. Every file the run reads or writes (run config, registration, approval, output) lives in the
 *records tree* (the normal repository checkout), in `research/inheritance-001/handover-run1-live/`, passed to the run
 by absolute path. A file saved inside the harness worktree's `research/inheritance-001/handover-run1/` makes the gate
@@ -40,7 +44,7 @@ carries the next UTC date as its `run_day`, and the run must start on that UTC d
 | 1.4 | Keys present, never printed | in the shell that will run: `node -e 'for (const k of ["GEMINI_API_KEY","DEEPSEEK_API_KEY"]) console.log(k, (process.env[k]\|\|"").trim() ? "present" : "MISSING")'` | `present` twice |
 | 1.5 | HEAD is the harness commit | `git -C ../run1-harness rev-parse HEAD` | exactly `$HC` |
 | 1.6 | Clean tree | `git -C ../run1-harness status --porcelain` | nothing (the gate checks the harness, `scripts/inheritance-001/lib` and `api/_footprints.js`; check the whole tree) |
-| 1.7 | The pinned code still passes | in `../run1-harness`: `node --import ./scripts/lib/register-mem-blob.mjs --test research/inheritance-001/handover-run1/test-handover-run1.mjs`; `node --test scripts/test-inheritance-001-open-work-verifier.mjs`; `(cd research/inheritance-001/handover-run1 && sha256sum -c SHA256SUMS)` | 48/48; 27/27; every line OK |
+| 1.7 | The pinned code still passes | in `../run1-harness`: `node --import ./scripts/lib/register-mem-blob.mjs --test research/inheritance-001/handover-run1/test-handover-run1.mjs`; `node --test scripts/test-inheritance-001-open-work-verifier.mjs`; `(cd research/inheritance-001/handover-run1 && sha256sum -c SHA256SUMS)` | 48/48; 27/27; then exactly four FAILED lines, `HARNESS-PINS.md`, `fake-network.mjs`, `finish-map.json`, `test-handover-run1.mjs`, and every other line OK (Buffy BLOCKING C: SHA256SUMS is stale at HARNESS_COMMIT 2684654, because 2684654 changed the finish map after the file was written at 247de3c; in a c1f8799 checkout every line is OK. The hash the run reads, finish-map.json, is the one the gate checks. A regenerated SHA256SUMS at the run commit would be a pin change, the curator's) |
 
 Any check that fails: stop. Nothing is signed or spent. The ending is section 5, "gate refused or a check failed".
 
@@ -89,7 +93,10 @@ signed text (revision 4e §0 RUN_CONFIG, the curator's values of DL-0102) or the
 
 `prior_billed` is spend already made under THIS registration: zero for Run 1. It is not the ledger's 30-day total; a
 30-day total there makes the run refuse to start (PRE_RUN_NO_GO). The input-token rule shown is the one behind §0's
-US$3.503797 worst case.
+US$3.503797 worst case. Buffy NOTE 4: §0 RUN_CONFIG's "any other value is a departure" is read as "any value that
+differs from these, or that §§1-8 and the harness do not otherwise fix, is a departure (§7)": task_manifest_sha256
+(§0 TASK_MANIFEST), families[].controls (the harness's caps.mjs) and price_sheet.sheet_id (§0 PRICE_SHEET) are fixed
+there, so carrying them is not a departure. (Operator's reading, put to the curator with the run-day yes.)
 
 ## 3. The approval file (on the run day; from 13 Dec; xz's yes, Claude Code writes)
 
@@ -98,9 +105,11 @@ US$3.503797 worst case.
     cd ../run1-harness
     node --import ./scripts/lib/register-mem-blob.mjs research/inheritance-001/handover-run1/run-live.mjs --check \
       --config $LIVE/run-config.json --approval research/inheritance-001/handover-run1/approval.TEMPLATE.json \
-      --registration $LIVE/registration.json
+      --registration $LIVE/registration.json --live --yes --experiment is1-handover-run1 --max-usd 5 --max-calls 40
 
-The printed `pre_run.worst` must read 40 calls, 360,000 output tokens, US$3.503797. Anything else: stop.
+The printed `pre_run.worst` must read 40 calls, 360,000 output tokens, US$3.503797. Anything else: stop. At 3.1 only
+`plan_sha256` and `pre_run.worst` are read: the template approval's problems are expected there (Buffy BLOCKING B: the
+five flags are on both 3.1 and 3.3, because the gate refuses without them).
 
 3.2. xz's yes in chat, naming the day. Claude Code writes `$LIVE/approval.json` from `approval.TEMPLATE.json`:
 
@@ -116,13 +125,26 @@ The printed `pre_run.worst` must read 40 calls, 360,000 output tokens, US$3.5037
 | max_calls | 40 | a number |
 | max_usd | 5 | a NUMBER, not the string "5.00" (HR-RD-10); equal to `ceilings.usd` (HR-RD-6) |
 
-3.3. Re-run 3.1 with `--approval $LIVE/approval.json`. It must print `"may_run": true` and `"problems": []`, exit 0.
+3.3. Re-run 3.1 with `--approval $LIVE/approval.json`, the five flags kept. It must print `"may_run": true` and
+`"problems": []`, exit 0:
+
+    node --import ./scripts/lib/register-mem-blob.mjs research/inheritance-001/handover-run1/run-live.mjs --check \
+      --config $LIVE/run-config.json --approval $LIVE/approval.json \
+      --registration $LIVE/registration.json --live --yes --experiment is1-handover-run1 --max-usd 5 --max-calls 40
 
 3.4. Latest start. The run's 40 calls go one after another; each ends at the latest after `timeout_ms` with no data
 from the provider (adapters.mjs uses an idle timeout, so a reply still arriving can run longer). Every call must fall
 inside the sitting window (ends 18 Dec 2026 23:59 UTC; a call after it is a departure, §5). So the latest start is
 23:59 UTC minus 40 × `timeout_ms`: at 600,000 ms, **18 Dec 17:19 UTC (12:19 Eastern)**. On 18 Dec, start before then
-or not at all; on any earlier day the window has room to spare.
+or not at all; on any earlier day the window has room to spare. (Buffy NOTE 3: signing text §5B lets a run started
+under its dated yes "continue past midnight UTC until it ends": that is about the approval day, so a run started on 15
+Dec may run into 16 Dec on the 15 Dec yes. It does not move SITTING_WINDOW's end, 18 Dec 23:59 UTC; a call after it is
+a departure (§5). Both rules hold; this latest start is where they meet.)
+
+3.5. **One live run per registration** (Buffy BLOCKING A). Immediately after 4.2 returns, whatever the ending, commit
+`$LIVE/registration.json` with `"status": "run-started"` and `"started_at"`: the UTC time of 4.2 (the gate requires
+"registered", so a second live run under this registration is then refused at $0, HR-RD-11). 4.2 is run once: a second
+live run is a new registration with its own [CEILING_1] (§7).
 
 ## 4. The run and the receipt (operator)
 
@@ -134,7 +156,7 @@ From a checkout of main, WITHOUT the register-mem-blob preload (it would send th
 Exit 0 required. Never pass `--i-accept-spend`. If the run is then refused at $0, the reservation stays (it overstates
 spend, the safe side) and is noted in the act.
 
-4.2. **The run** (in `../run1-harness`, keys in the environment):
+4.2. **The run** (in `../run1-harness`, keys in the environment). Run this once (3.5):
 
     OMNARAI_LAB_LIVE=1 MEM_BLOB_KEEP_ENV=1 node --import ./scripts/lib/register-mem-blob.mjs \
       research/inheritance-001/handover-run1/run-live.mjs \
@@ -158,9 +180,9 @@ Do not let the machine sleep: the call log is written only after the last call (
 live receipt step. The receipt step is `receipt-live.mjs` on #254 at **c1f8799** (Kimi's KB-2/KB-3 fixed: it reads the
 inputs with the strict parser and refuses to build a receipt unless `$LIVE/out/call-log.json` carries runLive's live
 block, no fake-network reply, the signed run id, a start on the approval's run day, and rebuilds `raw-run.json` byte for
-byte), and record-receipt from main once #269 (048d9d4 or the head Kimi's re-check accepts) is merged and is1-data-only
-is registered (DL-0101 D7). Run them from a separate checkout at c1f8799 (and main for record-receipt), never by moving
-the run's worktree. As built:
+byte), and record-receipt from main (#269 at 048d9d4, accepted by Kimi round 27 KA, merged 12 Dec as 04e05b8;
+is1-data-only registered the same day, DL-0101 D7). Run claim-subject and record-receipt from the main checkout, and
+receipt-live.mjs from the c1f8799 checkout (Buffy NOTE 2), never by moving the run's worktree. As built:
 
     node --import ./scripts/lib/register-mem-blob.mjs scripts/open-work-curator.mjs claim-subject \
       OMN-WORK-1795552340807-e0ede0c4 OMN-WE-1797083224442-7983e952 > $LIVE/claim-subject.json
@@ -192,7 +214,7 @@ closes under the stop rule (§7). Spend counts toward STOP_DOLLARS (US$15.00) in
 | BUNDLE REFUSED | 4.2 exit 4 | unmet | revision 4e's own row: Claude Code preserves the call log, raw reason, bundle error and actual charges; a bundle refusal is recorded without a verifier receipt; no retry, remapping or milestone 2 credit; all spend counts toward STOP_DOLLARS; xz records a reviewed re-registration or closure under the inconclusive route | Claude Code preserves and records, xz acts | 21 Dec 23:59 UTC; default close |
 | PROCESS ENDED MID-RUN | 4.2 exit 3 with another code, or no exit | unmet | **HALTED** (DL-0103). No call log exists: read both providers' usage consoles for the run's minutes and record the billed figures; the US$5.00 ledger reservation stands; spend counts toward STOP_DOLLARS; then as INCONCLUSIVE | Claude Code reads and records, xz acts | 21 Dec 23:59 UTC; default close |
 | DEPARTED | any call outside 13 Dec 00:00 to 18 Dec 23:59 UTC, or any pin changed after DECIDED_AT | unmet | as HALTED: no creditable receipt | Claude Code publishes, xz acts | 21 Dec 23:59 UTC; default close |
-| GATE REFUSED or a §1 check failed | 4.2 exit 3 `LIVE_NOT_AUTHORIZED`, or a §1/§3 check | not yet | $0. Fix only what the refusal names (a key, the checkout, a typo in approval.json) and repeat 3.3 the same UTC day; a changed run config needs a new yes (its plan_sha256 changes). A refusal naming the harness commit or a pin is never "fixed" by editing code: that is a new registration | Claude Code, xz for a new yes | the same UTC day, else another day in the window; after 18 Dec, NEVER STARTED |
+| GATE REFUSED or a §1 check failed | 4.2 exit 3 `LIVE_NOT_AUTHORIZED`, or a §1/§3 check | not yet | $0. A refusal at $0 that is fixed and re-run the same UTC day is not an ending and counts toward nothing. If it is not fixed, the ending is NEVER STARTED and counts 1 toward STOP_UNANSWERED; at the third, xz records closure under the applicable answer label (Buffy NOTE 5). Fix only what the refusal names (a key, the checkout, a typo in approval.json) and repeat 3.3 the same UTC day; a changed run config needs a new yes (its plan_sha256 changes). A refusal naming the harness commit or a pin is never "fixed" by editing code: that is a new registration | Claude Code, xz for a new yes | the same UTC day, else another day in the window; after 18 Dec, NEVER STARTED |
 | NEVER STARTED | no call by 18 Dec 23:59 UTC, or stopped at $0 | unmet | curator act: re-register (at most once for this format, $0) or close; nothing counts toward STOP_FORMATS; it counts 1 toward STOP_UNANSWERED (3, DL-0102; a pre-call ERROR too) | xz | 21 Dec 23:59 UTC; default close ("not answered within its registered bound") |
 | NOT SIGNED | no signing act by 18 Dec 23:59 UTC (problem milestone 1 unmet) | unmet | no run is possible; within 72 hours the curator records a new date or closure as not answered within its bound; no act within those 72 hours is itself that closure | xz | 21 Dec 2026 23:59 UTC |
 
@@ -220,5 +242,8 @@ that thing, exit 3, write no `--out`, and attempt no network call:
 | HR-RD-8 | approval.json saved in the harness folder | uncommitted changes under the harness … |
 | HR-RD-9 | the usage line as written (no MEM_BLOB_KEEP_ENV=1) | both keys "not set" |
 | HR-RD-10 | max_usd "5.00" (a string) | three problems, the USD cap among them |
+| HR-RD-11 | registration.json status "run-started" (3.5, after a first live run) | preregistration is not registered with a pushed commit sha |
+| HR-RD-12 | none: 3.1 and 3.3 as written in this file (the five flags present); 3.3 run as written | may_run true, no problems (Buffy BLOCKING B) |
+| HR-RD-13 | none: 1.7's expected FAILED lines against SHA256SUMS at HC | exactly the four stale lines (Buffy BLOCKING C) |
 
 HR-RD-G shows the network guard blocks and logs https.request (default and named import), fetch and DNS.

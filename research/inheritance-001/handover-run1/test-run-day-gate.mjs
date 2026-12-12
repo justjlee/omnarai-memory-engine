@@ -1,4 +1,4 @@
-// Hand-over Run 1: run-day gate rehearsal, HR-RD-0..HR-RD-10. $0: NO real key, NO network, NO live run.
+// Hand-over Run 1: run-day gate rehearsal, HR-RD-0..HR-RD-13. $0: NO real key, NO network, NO live run.
 //   node --import ./scripts/lib/register-mem-blob.mjs --test research/inheritance-001/handover-run1/test-run-day-gate.mjs
 // Claude (Anthropic, Claude chat; Claude Opus 5.5), round 26 item 9A. curator-prompted; initiated by xz.
 // Work OMN-WORK-1795552340807-e0ede0c4 (problem milestone 2). Companion to RUN-DAY.md in this folder.
@@ -22,6 +22,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
 import { buildArms } from "./prompts.mjs";
 import { dryRunConfig } from "./run-fake.mjs";
 import { runConfigSha256 } from "./live.mjs";
@@ -169,6 +170,9 @@ const CASES = [
   ["HR-RD-9", "the usage line's command as written: both keys set, but register-mem-blob.mjs deletes them (no MEM_BLOB_KEEP_ENV=1)",
     (s) => { const { MEM_BLOB_KEEP_ENV, ...rest } = s.env; s.env = rest; },
     [/^GEMINI_API_KEY is not set$/, /^DEEPSEEK_API_KEY is not set$/]],
+  ["HR-RD-11", "the registration was already used: status \"run-started\" after a first live run (Buffy round 27 BLOCKING A; RUN-DAY 3.5)",
+    (s) => { s.registration = { ...s.registration, status: "run-started", started_at: `${today()}T00:00:01.000Z` }; },
+    [/^preregistration is not registered with a pushed commit sha$/]],
   ["HR-RD-10", "approval.max_usd copied from the template as a string (\"5.00\")",
     (s) => { s.approval = { ...s.approval, max_usd: "5.00" }; s.flagUsd = "5.00"; },
     [/^approval lacks a USD cap$/, /^--max-usd must repeat the approved cap$/, /^approval\.max_usd 5\.00 must equal the run config's ceilings\.usd 5$/]],
@@ -184,3 +188,57 @@ for (const [id, what, change, expect, setup, teardown] of CASES) {
     assert.equal(git(WT, "status", "--porcelain", "--", HARNESS), "", "the clone is clean again after the case");
   });
 }
+
+// ---- RUN-DAY.md as written (revision 2, Buffy round 27 12A): the commands and expectations in the file itself. ----
+const RUN_DAY = () => readFileSync(join(HERE, "RUN-DAY.md"), "utf8");
+// The indented command block that follows a numbered step ("3.1.", "3.3."), joined across "\" line ends.
+function stepCommand(md, step) {
+  const at = md.indexOf(`\n${step} `);
+  if (at < 0) return null;
+  const next = md.slice(at + 1).search(/\n\d\.\d+\. /);
+  const body = next < 0 ? md.slice(at + 1) : md.slice(at + 1, at + 1 + next);
+  const lines = body.split("\n").filter((l) => /^ {4,}\S/.test(l));
+  return lines.length ? lines.map((l) => l.trim()).join(" ").replace(/\\ /g, " ") : null;
+}
+
+test("[HR-RD-12] RUN-DAY 3.1 and 3.3 as written carry the five flags the gate requires; 3.3's command, run as written, says may_run true (Buffy BLOCKING B)", () => {
+  const md = RUN_DAY();
+  for (const step of ["3.1.", "3.3."]) {
+    const cmd = stepCommand(md, step);
+    assert.ok(cmd, `RUN-DAY ${step} shows a command`);
+    for (const f of ["--live", "--yes", "--experiment is1-handover-run1", "--max-usd 5", "--max-calls 40", "--check"]) assert.ok(cmd.includes(f), `RUN-DAY ${step} lacks ${f}: ${cmd}`);
+  }
+  // Run 3.3's own argument list (the study id swapped for the test-only one, $LIVE for a case folder).
+  const s = valid();
+  const dir = mkdtempSync(join(T, "rd12-"));
+  for (const k of ["config", "approval", "registration"]) writeFileSync(join(dir, `${k}.json`), JSON.stringify(s[k], null, 2) + "\n");
+  const words = stepCommand(md, "3.3.").replace(/\$LIVE\/run-config\.json/g, join(dir, "config.json")).replace(/\$LIVE\/approval\.json/g, join(dir, "approval.json"))
+    .replace(/\$LIVE\/registration\.json/g, join(dir, "registration.json")).replace(/is1-handover-run1/g, STUDY).split(/\s+/);
+  assert.equal(words[0], "node");
+  const argv = words.slice(1);
+  argv.splice(argv.indexOf("--import") + 2, 0, "--import", pathToFileURL(GUARD).href);
+  const netlog = join(dir, "net.log");
+  const r = spawnSync(process.execPath, argv, { cwd: WT, env: { PATH: process.env.PATH, HOME: process.env.HOME, ...s.env, HR_RD_NET_LOG: netlog }, encoding: "utf8", timeout: 60000 });
+  const all = `${r.stdout}\n${r.stderr}`;
+  const j = JSON.parse(all.match(/^\{[\s\S]*\}\s*$/m)[0]);
+  assert.equal(r.status, 0, all.slice(0, 800));
+  assert.equal(j.may_run, true, JSON.stringify(j.problems));
+  assert.deepEqual(j.problems, []);
+  assert.equal(existsSync(netlog) ? readFileSync(netlog, "utf8") : "", "");
+});
+
+test("[HR-RD-13] RUN-DAY 1.7 names exactly the SHA256SUMS lines that fail at HARNESS_COMMIT (Buffy BLOCKING C)", () => {
+  const md = RUN_DAY();
+  const hc = md.match(/^ *HC=([0-9a-f]{40})/m)[1];
+  const sums = git(ROOT, "show", `${hc}:${HARNESS}/SHA256SUMS`).split("\n").filter(Boolean).map((l) => l.trim().split(/\s+\*?/));
+  const failing = sums.filter(([want, file]) => {
+    const got = createHash("sha256").update(execFileSync("git", ["show", `${hc}:${HARNESS}/${file}`], { cwd: ROOT })).digest("hex");
+    return got !== want;
+  }).map(([, file]) => file).sort();
+  const row = md.split("\n").find((l) => l.startsWith("| 1.7 |"));
+  assert.ok(row, "RUN-DAY has a 1.7 row");
+  const must = row.split("|")[4];
+  const named = [...must.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((f) => sums.some(([, file]) => file === f)).sort();
+  assert.deepEqual(named, failing, `1.7 must name exactly the stale lines at ${hc.slice(0, 7)}: ${failing.join(", ")}`);
+  if (failing.length) assert.match(must, new RegExp(`exactly ${["zero", "one", "two", "three", "four", "five", "six"][failing.length]} FAILED`));
+});
