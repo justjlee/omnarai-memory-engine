@@ -1797,3 +1797,26 @@ check was running. Being told that access exists does not count.
   POOL_SEED = the randomness of drand round 6722306 (default chain 8990e7a9…b2ce; 2026-12-12 18:30:00 UTC), named
   before it existed.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0106 · 2026-12-12 · Relay #16: relay audit K 10, share 1/2, table-method readings, fetching allowed; Run 1 D fix
+- Decider: xz, in chat with Claude Code (2026-12-12 ~21:20 UTC, relay #16), "as recommended" on each question.
+- Relay audit (OMN-WORK-1797066711082-cc182172), milestone 1 values set from Claude chat's rule-agreeing census
+  (round 28 9A, OMN-FP-1797106693481-b60c8890; K 10 planted 5 of 5 on all three Tax-Calculator test modules at shares
+  1/2 and 1): K = 10; table share = 1/2.
+- Rule readings follow the rule text's own method: where the text says the amount is determined from printed tables
+  (EITC, 26 U.S.C. 32(f)(1)), the table reading counts. Inputs where the reading and the reference disagree are
+  recorded on the unscored list and never planted.
+- Fetching allowed: the frozen list's 26 repositories (a85f973, sha256 f34a4399…c8c9) may be fetched into local clones
+  to run E1-E8 with the selection script (Claude Duet, #266 7df5012); nothing runs outside the locked runners. The
+  script's licence phrase lists (E1) are accepted as built.
+- Pool seed published (DL-0105): drand round 6722306 randomness
+  4c253dc70687011b09f6eba9bc76cd75cdd1ee87a818d86f3af29a2b76149f1b, identical on three relays, = sha256 of the round's
+  signature; dated TERMS section 5 note at a78d6a9. Practice check: Vibe's ACCEPT recorded as milestone 1's review
+  (event OMN-WE-1797110473580-ad2bf1de); milestone 1 still needs the manifest of three modules, their key hashes and
+  the curator's act.
+- Hand-over (OMN-WORK-1795552340807-e0ede0c4): Buffy's re-check (OMN-FP-1797105530666-41fa2a96, no BLOCKING) was the
+  first admitted and clears the run-day path under DL-0105. Kimi's later BLOCKING D (a $0 pre-call refusal used up the
+  registration) was reproducible and could corrupt the record, so it was fixed the same relay: #271 9f0f13c, RUN-DAY
+  revision 4, test HR-RD-14 (fails on ce8a705), 69/69; Kimi re-checks the diff. Run 1 runs on the curator's same-day
+  yes inside 13-18 Dec.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
