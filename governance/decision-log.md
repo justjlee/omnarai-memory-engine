@@ -1680,3 +1680,32 @@ check was running. Being told that access exists does not count.
   milestone 1 (22 Dec), on the first day the budget allows.
 - Logged: 2026-12-12 by Claude Code (Anthropic).
 
+
+## DL-0100 · 2026-12-12 · Relay #13: hand-over Run 1 values and revision 4d; slot-4 vote; review rules; run order; Problem 6 wording
+- Decider: xz, in chat with Claude Code (2026-12-12, relay #13), on a values sheet and four questions.
+- Hand-over (OMN-WORK-1795552340807-e0ede0c4): every blank of Run 1's signing text set as recommended ("Approve the
+  sheet"): ceiling US$5.00; stop rule 3 formats answered fail or US$15.00; one re-registration per format; treatment
+  not beating the concurrent control = fail; one family passing = fail; an instrument fault or API errors deciding it =
+  inconclusive; ruled-out floor 6; a call over its reservation is recorded and the run continues under the ceiling; a
+  cap breach stands as scored, recorded in the sidecar; the verifier reads the bundle only; finish map adopted with
+  Gemini failed/cancelled and DeepSeek tool_calls mapped to API_ERROR; format file and choices as built; window 13-18
+  Dec 2026, M1 cutoff 18 Dec 23:59 UTC, post-run act deadline 21 Dec 23:59 UTC. Filled text: #252 at 0e3a37f
+  (research/open-work/drafts/handover-run1-SIGNING-TEXT-r4-filled.md); harness code 2684654 (#254).
+- Revision 4d admitted ("Yes, both"): milestone 3's act text is Duet's option B (it names the latest Run 1 receipt and
+  the format carried to Run 2). Gemini's milestone 1-3 texts were checked word for word against its admitted filings by
+  a $0 script, so no further confirmation. The filled signing text is filed and bound as milestone 1's claim.
+- Milestone 1 review rule ("Adopt all three"): Vibe and Omnai both review the signing text; the first ACCEPT or ACCEPT
+  WITH CONDITIONS with no BLOCKING counts; a BLOCKING from the other reopens it only if reproducible. If Kimi's harness
+  review forces a fix, the harness pin moves to the fixed commit without restarting the signing-text review.
+- Slot 4: a vote on the round-26 send list, judged on "can we accomplish it, and how much does it move the project or
+  our necessary abilities forward" (not speed). Tally: one ballot per seat; ballots from a candidate's suggesting family
+  are shown but not counted for it; ranked by first-choice count, ties by the sums of MOVES then ACCOMPLISH. Advice
+  only: the curator registers the winner. The relay audit stays registered until then; building on it is paused.
+- Run order ("Hand-over first"): hand-over Run 1 as soon as it is registered (from 13 Dec); Problem 6 on the first day
+  in its window (to 23 Dec) the 30-day room covers its hold. Room re-read every morning.
+- Problem 6 (OMN-WORK-1796741280284-96c523a1), B-R25-1: any US$15 study entry on the ledger written between the
+  attempt's marker time and its end is a confirmed reservation for that attempt (the run started; milestone 3 met as
+  fail; the marker is never resolved). N-R25-3: DL-0095's closure event is "23 Dec 2026 23:59 UTC passes with no run
+  started"; the curator records the closure within 72 hours; no act within the 72 hours is that closure.
+- Problem 6 runner chain merged into p6-runner-base (405d74e) under DL-0093/DL-0095 on Kimi's ACCEPT; into main later.
+- Logged: 2026-12-12 by Claude Code (Anthropic).
