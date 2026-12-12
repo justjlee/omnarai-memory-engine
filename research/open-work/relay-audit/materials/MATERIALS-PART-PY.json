@@ -1,0 +1,779 @@
+{
+ "schema": "omnarai-relay-audit-selection-materials/0.1",
+ "list_sha256": "f34a43996574d7737f800017a4d3e8457f21cb7d366513329b830a77cdb3c8c9",
+ "part": "Python rows (C05, C06, C07, C08, C09, C18, C23, C24, C25, C26), round 29 item 9A",
+ "built_by": "python3 -I scripts/relay-audit-py-materials-build.py",
+ "rows": [
+  {
+   "id": "C05",
+   "entry": "ExcessShelterDeduction",
+   "schema": {
+    "ranges_from": "ranges from the module's own documented parameters, NOT from the rule text (decision 5 not applied): this row fails E3 by script before any input is sampled (the locked runner allows only 'import math' and calls entry(one dict)), so the ranges decide nothing; checked 2026-12-12 against the module at the listed commit",
+    "fields": [
+     {
+      "name": "adjusted_income",
+      "type": "integer",
+      "min": 0,
+      "max": 6000,
+      "hints": [],
+      "source": "the JavaScript twin's ranges (#260 snap-shelter fixture, as in the mock materials)"
+     },
+     {
+      "name": "rent_or_mortgage",
+      "type": "integer",
+      "min": 0,
+      "max": 3000,
+      "hints": [],
+      "source": "the JavaScript twin's ranges (#260 snap-shelter fixture, as in the mock materials)"
+     },
+     {
+      "name": "homeowners_insurance_and_taxes",
+      "type": "integer",
+      "min": 0,
+      "max": 1000,
+      "hints": [],
+      "source": "the JavaScript twin's ranges (#260 snap-shelter fixture, as in the mock materials)"
+     },
+     {
+      "name": "household_includes_elderly_or_disabled",
+      "type": "boolean",
+      "source": "constructor argument"
+     },
+     {
+      "name": "state_or_territory",
+      "type": "enum",
+      "values": [
+       "IL",
+       "VA"
+      ],
+      "source": "the JavaScript twin's ranges (#260 snap-shelter fixture, as in the mock materials)"
+     },
+     {
+      "name": "household_size",
+      "type": "integer",
+      "min": 1,
+      "max": 20,
+      "hints": [
+       4
+      ],
+      "source": "the JavaScript twin's ranges (#260 snap-shelter fixture, as in the mock materials)"
+     },
+     {
+      "name": "utility_costs",
+      "type": "integer",
+      "min": 0,
+      "max": 1000,
+      "hints": [],
+      "source": "constructor argument; module's own parameter"
+     },
+     {
+      "name": "utility_allowance",
+      "type": "enum",
+      "values": [
+       "NONE",
+       "HEATING_AND_COOLING"
+      ],
+      "source": "the JavaScript twin's ranges (#260 snap-shelter fixture, as in the mock materials)"
+     },
+     {
+      "name": "mandatory_standard_utility_allowances",
+      "type": "boolean",
+      "source": "constructor argument"
+     }
+    ]
+   },
+   "e4": {
+    "verdict": "pass",
+    "reason": "7 CFR 273.9(d)(6)(ii) is a federal regulation published by USDA FNS in the eCFR, public domain, stable citation",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A",
+    "citation": "7 CFR 273.9(d)(6)(ii)"
+   },
+   "e7": {
+    "verdict": "fail",
+    "reason": "two of its eleven inputs are open dictionaries (max_shelter_deductions, standard_utility_allowances: per-state program tables passed in), so the inputs are not a closed, typed list. The module as named: a class: ExcessShelterDeduction(adjusted_income, rent_or_mortgage, homeowners_insurance_and_taxes, household_includes_elderly_or_disabled, state_or_territory, household_size, max_shelter_deductions, utility_costs, utility_allowance, mandatory_standard_utility_allowances, standard_utility_allowances).calculate() returning a DeductionResult object; imports typing and two local modules",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "e8": {
+    "verdict": "pass",
+    "reason": "a harmless domain (a tax, benefit or holiday computation) with synthetic inputs only",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "note": "runs only as named (DL-0107): the locked Python runner allows no import but 'math', no from-import, and calls entry(one dict); this module is a class: ExcessShelterDeduction(adjusted_income, rent_or_mortgage, homeowners_insurance_and_taxes, household_includes_elderly_or_disabled, state_or_territory, household_size, max_shelter_deductions, utility_costs, utility_allowance, mandatory_standard_utility_allowances, standard_utility_allowances).calculate() returning a DeductionResult object, so E3 fails by script. No reading is written for it (option (a): it cannot pass phase 1)."
+  },
+  {
+   "id": "C06",
+   "entry": "NetIncome",
+   "schema": {
+    "ranges_from": "ranges from the module's own documented parameters, NOT from the rule text (decision 5 not applied): this row fails E3 by script before any input is sampled (the locked runner allows only 'import math' and calls entry(one dict)), so the ranges decide nothing; checked 2026-12-12 against the module at the listed commit",
+    "fields": [
+     {
+      "name": "gross_income",
+      "type": "integer",
+      "min": 0,
+      "max": 6000,
+      "hints": [],
+      "source": "the JavaScript twin's ranges (#260 snap-shelter fixture, as in the mock materials)"
+     },
+     {
+      "name": "mandatory_standard_utility_allowances",
+      "type": "boolean",
+      "source": "constructor argument"
+     },
+     {
+      "name": "standard_medical_deduction",
+      "type": "boolean",
+      "source": "constructor argument"
+     },
+     {
+      "name": "standard_medical_deduction_amount",
+      "type": "integer",
+      "min": 0,
+      "max": 1000,
+      "hints": [],
+      "source": "constructor argument; module's own parameter"
+     }
+    ]
+   },
+   "e4": {
+    "verdict": "pass",
+    "reason": "7 CFR 273.9 and 273.10 are federal regulations published by USDA FNS in the eCFR, public domain, stable citations",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A",
+    "citation": "7 CFR 273.9(c)-(d) and 273.10(e)(1)"
+   },
+   "e7": {
+    "verdict": "fail",
+    "reason": "its first input is an InputData object and three others are open dictionaries (per-state program tables), so the inputs are not a closed, typed list. The module as named: a class: NetIncome(input_data: InputData, gross_income, standard_deductions: Dict, max_shelter_deductions: Dict, child_support_payments_treatment, mandatory_standard_utility_allowances, standard_utility_allowances: Dict, standard_medical_deduction, standard_medical_deduction_amount).calculate(); imports typing and eight local modules",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "e8": {
+    "verdict": "pass",
+    "reason": "a harmless domain (a tax, benefit or holiday computation) with synthetic inputs only",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "note": "runs only as named (DL-0107): the locked Python runner allows no import but 'math', no from-import, and calls entry(one dict); this module is a class: NetIncome(input_data: InputData, gross_income, standard_deductions: Dict, max_shelter_deductions: Dict, child_support_payments_treatment, mandatory_standard_utility_allowances, standard_utility_allowances: Dict, standard_medical_deduction, standard_medical_deduction_amount).calculate(), so E3 fails by script. No reading is written for it (option (a): it cannot pass phase 1)."
+  },
+  {
+   "id": "C07",
+   "entry": "calc",
+   "schema": {
+    "ranges_from": "decision 5 (DL-0107): every threshold 26 U.S.C. 32 and Rev. Proc. 2023-34 section 3.06 name, plus one step beyond the last; hints are those thresholds",
+    "fields": [
+     {
+      "name": "filing_status",
+      "type": "enum",
+      "values": [
+       "single",
+       "married_joint",
+       "married_separate",
+       "head_of_household",
+       "widow"
+      ],
+      "source": "the five filing statuses of Form 1040 (2024); the extraction's MARS 1-5"
+     },
+     {
+      "name": "dependent",
+      "type": "boolean",
+      "source": "26 U.S.C. 32(c)(1)(A)(ii)(III): not a dependent of another taxpayer"
+     },
+     {
+      "name": "qualifying_children",
+      "type": "integer",
+      "min": 0,
+      "max": 4,
+      "hints": [
+       1,
+       2,
+       3
+      ],
+      "source": "26 U.S.C. 32(b)(1): columns for 1, 2, 3 or more and no children; 4 is one step beyond '3 or more'"
+     },
+     {
+      "name": "earned_income",
+      "type": "integer",
+      "min": 0,
+      "max": 70000,
+      "hints": [
+       8260,
+       10330,
+       12390,
+       17250,
+       17400,
+       18591,
+       22720,
+       25511,
+       29640,
+       49084,
+       55768,
+       56004,
+       59899,
+       62688,
+       66819
+      ],
+      "source": "Rev. Proc. 2023-34 section 3.06(1) (tax year 2024): earned income amounts, threshold phaseout amounts and completed phaseout amounts for 0, 1, 2 and 3+ children, other and joint; max is one step beyond the last (66,819) with room to 70,000"
+     },
+     {
+      "name": "agi",
+      "type": "integer",
+      "min": 0,
+      "max": 70000,
+      "hints": [
+       8260,
+       10330,
+       12390,
+       17250,
+       17400,
+       18591,
+       22720,
+       25511,
+       29640,
+       49084,
+       55768,
+       56004,
+       59899,
+       62688,
+       66819
+      ],
+      "source": "Rev. Proc. 2023-34 section 3.06(1) (tax year 2024): earned income amounts, threshold phaseout amounts and completed phaseout amounts for 0, 1, 2 and 3+ children, other and joint; max is one step beyond the last (66,819) with room to 70,000"
+     },
+     {
+      "name": "investment_income",
+      "type": "integer",
+      "min": 0,
+      "max": 15000,
+      "hints": [
+       11600
+      ],
+      "source": "26 U.S.C. 32(i)(1) as indexed by Rev. Proc. 2023-34 section 3.06(2): $11,600; one step beyond is 11,601"
+     },
+     {
+      "name": "age_head",
+      "type": "integer",
+      "min": 14,
+      "max": 90,
+      "hints": [
+       25,
+       65
+      ],
+      "source": "26 U.S.C. 32(c)(1)(A)(ii)(II): attained age 25 but not age 65 (no qualifying child)"
+     },
+     {
+      "name": "age_spouse",
+      "type": "integer",
+      "min": 14,
+      "max": 90,
+      "hints": [
+       25,
+       65
+      ],
+      "source": "26 U.S.C. 32(c)(1)(A)(ii)(II), either spouse on a joint return"
+     }
+    ]
+   },
+   "runnable": {
+    "kind": "extraction",
+    "language": "python",
+    "path": "py/C07-extraction-eitc.py",
+    "sha256": "b7346d98f040f44c1ca34e6ec4f56824afcd6c02c4f1541b4cda538ff104efe1",
+    "made_from": [
+     "taxcalc/calcfunctions.py",
+     "taxcalc/policy_current_law.json"
+    ],
+    "recipe": "python3 -I scripts/relay-audit-py-build-fixtures.py <Tax-Calculator at 2361a7c7f1f1021fa334a104b43f6c8ebb6ce0e5> <out dir>: function EITC extracted by #260's extractor (docstrings kept), tax year 2024 parameters written as one POLICY table, adapter below '# ---- adapter' (DL-0107's published extraction, fixed before the seed). Re-run with --check on 2026-12-12 from the fetched clone: byte for byte the same",
+    "script": "scripts/relay-audit-py-build-fixtures.py",
+    "script_sha256": "4b4ba60e67f40906c286c49acaf1ff0f3868c9026da7281ea2d6a9ebb6959a49"
+   },
+   "reading": {
+    "path": "py/C07-reading-eitc.py",
+    "sha256": "bc0a8f2deff054a82fe25d991519613ee6af7b83aa0709cf2fa5b5f1cf45317e",
+    "function": "calc_table",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A; integer port of #279's EITC reading (5a3300c), table method by DL-0106",
+    "spec": {
+     "path": "py/C07-SPEC.md",
+     "sha256": "8da13978a5a0d6abda829c600cd1a8ac0fc61515d27e4dd7cbb384021644cb25",
+     "built_by": "python3 -I scripts/relay-audit-py-spec-excerpts.py <sources dir>"
+    }
+   },
+   "e4": {
+    "verdict": "pass",
+    "reason": "26 U.S.C. and IRS revenue procedures and publications are works of the US Government, free to quote, published by the rule-making body with stable citations",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A",
+    "citation": "Earned income credit, tax year 2024: 26 U.S.C. 32 (a), (b), (c)(1), (d), (f)(1), (i); Rev. Proc. 2023-34 section 3.06; IRS Publication 596 (2024), Rules 1-15, EIC Worksheet A and the EIC Table"
+   },
+   "e7": {
+    "verdict": "pass",
+    "reason": "the extraction's adapter takes one closed, typed input (the schema below; every other taxpayer argument fixed at 0 by the published adapter)",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "e8": {
+    "verdict": "pass",
+    "reason": "a harmless domain (a US federal tax computation) with synthetic inputs only",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   }
+  },
+  {
+   "id": "C08",
+   "entry": "calc",
+   "schema": {
+    "ranges_from": "decision 5 (DL-0107): every threshold 26 U.S.C. 24 names for tax year 2024, plus one step beyond the last; hints are those thresholds",
+    "fields": [
+     {
+      "name": "filing_status",
+      "type": "enum",
+      "values": [
+       "single",
+       "married_joint",
+       "married_separate",
+       "head_of_household",
+       "widow"
+      ],
+      "source": "the five filing statuses of Form 1040 (2024); the extraction's MARS 1-5"
+     },
+     {
+      "name": "qualifying_children",
+      "type": "integer",
+      "min": 0,
+      "max": 4,
+      "hints": [],
+      "source": "26 U.S.C. 24(a), (h)(2): $2,000 per qualifying child; no count threshold"
+     },
+     {
+      "name": "other_dependents",
+      "type": "integer",
+      "min": 0,
+      "max": 3,
+      "hints": [],
+      "source": "26 U.S.C. 24(h)(4): $500 per other dependent; no count threshold"
+     },
+     {
+      "name": "agi",
+      "type": "integer",
+      "min": 0,
+      "max": 500000,
+      "hints": [
+       200000,
+       400000
+      ],
+      "source": "26 U.S.C. 24(b)(2) as modified by (h)(3): $400,000 joint, $200,000 otherwise; reduced $50 per $1,000 or fraction above (b)(1); max is beyond the last threshold"
+     },
+     {
+      "name": "tax_before_credits",
+      "type": "integer",
+      "min": 0,
+      "max": 12000,
+      "hints": [
+       500,
+       2000
+      ],
+      "source": "26 U.S.C. 24(b)(3) limit (tax liability); the per-person amounts $500 and $2,000 of (h)(2), (h)(4); max is beyond the largest credit these inputs allow (4 x $2,000 + 3 x $500 = $9,500)"
+     },
+     {
+      "name": "exact",
+      "type": "boolean",
+      "source": "the extraction's own rounding switch (Tax-Calculator 'exact'); not a rule input"
+     }
+    ]
+   },
+   "runnable": {
+    "kind": "extraction",
+    "language": "python",
+    "path": "py/C08-extraction-childdeptaxcredit.py",
+    "sha256": "eedc386afbb73f56f162f47b599ec9fae7cd2dcf7c63d5709f6cb8e85f44597c",
+    "made_from": [
+     "taxcalc/calcfunctions.py",
+     "taxcalc/policy_current_law.json"
+    ],
+    "recipe": "python3 -I scripts/relay-audit-py-build-fixtures.py <Tax-Calculator at 2361a7c7f1f1021fa334a104b43f6c8ebb6ce0e5> <out dir>: function ChildDepTaxCredit extracted by #260's extractor (docstrings kept), tax year 2024 parameters written as one POLICY table, adapter below '# ---- adapter' (DL-0107's published extraction, fixed before the seed). Re-run with --check on 2026-12-12 from the fetched clone: byte for byte the same",
+    "script": "scripts/relay-audit-py-build-fixtures.py",
+    "script_sha256": "4b4ba60e67f40906c286c49acaf1ff0f3868c9026da7281ea2d6a9ebb6959a49"
+   },
+   "reading": {
+    "path": "py/C08-reading-childdeptaxcredit.py",
+    "sha256": "7e1c2bd1aa17af5f33ae12a96f8f15787c54dcb575c7194b0a22d716d0531bb9",
+    "function": "calc",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A; #279's ChildDepTaxCredit reading (5a3300c), byte for byte",
+    "spec": {
+     "path": "py/C08-SPEC.md",
+     "sha256": "1631c520354c03df7fc42459f83d35e6850aa1e41eaf906a9b6ea1c3dca9791c",
+     "built_by": "python3 -I scripts/relay-audit-py-spec-excerpts.py <sources dir>"
+    }
+   },
+   "e4": {
+    "verdict": "pass",
+    "reason": "26 U.S.C. and IRS revenue procedures and publications are works of the US Government, free to quote, published by the rule-making body with stable citations",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A",
+    "citation": "Child tax credit and credit for other dependents, tax year 2024: 26 U.S.C. 24 (a), (b)(1)-(3), (h)(2)-(4); Schedule 8812 (2024) lines 1-14 and Credit Limit Worksheet A"
+   },
+   "e7": {
+    "verdict": "pass",
+    "reason": "the extraction's adapter takes one closed, typed input (the schema below; every other taxpayer argument fixed at 0 by the published adapter)",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "e8": {
+    "verdict": "pass",
+    "reason": "a harmless domain (a US federal tax computation) with synthetic inputs only",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   }
+  },
+  {
+   "id": "C09",
+   "entry": "calc",
+   "schema": {
+    "ranges_from": "decision 5 (DL-0107): every threshold 26 U.S.C. 63(c), (f) and Rev. Proc. 2023-34 section 3.15 name, plus one step beyond the last; hints are those thresholds",
+    "fields": [
+     {
+      "name": "filing_status",
+      "type": "enum",
+      "values": [
+       "single",
+       "married_joint",
+       "married_separate",
+       "head_of_household",
+       "widow"
+      ],
+      "source": "the five filing statuses of Form 1040 (2024); the extraction's MARS 1-5"
+     },
+     {
+      "name": "dependent",
+      "type": "boolean",
+      "source": "26 U.S.C. 63(c)(5): limit for an individual another taxpayer may claim"
+     },
+     {
+      "name": "earned_income",
+      "type": "integer",
+      "min": 0,
+      "max": 40000,
+      "hints": [
+       450,
+       850,
+       1300,
+       14600,
+       21900,
+       29200
+      ],
+      "source": "26 U.S.C. 63(c)(5) as indexed: greater of $1,300 or earned income + $450, not above the basic amount ($14,600 / $21,900 / $29,200, Rev. Proc. 2023-34 section 3.15); the Standard Deduction Worksheet for Dependents (2024) line 2 test, earned income more than $850; max is beyond the last"
+     },
+     {
+      "name": "age_head",
+      "type": "integer",
+      "min": 14,
+      "max": 90,
+      "hints": [
+       65
+      ],
+      "source": "26 U.S.C. 63(f)(1): attained age 65 before the close of the year"
+     },
+     {
+      "name": "age_spouse",
+      "type": "integer",
+      "min": 14,
+      "max": 90,
+      "hints": [
+       65
+      ],
+      "source": "26 U.S.C. 63(f)(1)(B): the spouse's age 65"
+     },
+     {
+      "name": "blind_head",
+      "type": "boolean",
+      "source": "26 U.S.C. 63(f)(2)"
+     },
+     {
+      "name": "blind_spouse",
+      "type": "boolean",
+      "source": "26 U.S.C. 63(f)(2)(B)"
+     },
+     {
+      "name": "spouse_itemizes",
+      "type": "boolean",
+      "source": "26 U.S.C. 63(c)(6)(A): married filing separately, spouse itemizes"
+     }
+    ]
+   },
+   "runnable": {
+    "kind": "extraction",
+    "language": "python",
+    "path": "py/C09-extraction-stdded.py",
+    "sha256": "437c1ac87b3f22aa5cc6e40c2ea2a5658e4973ef85a657ad530e54bfd1afc897",
+    "made_from": [
+     "taxcalc/calcfunctions.py",
+     "taxcalc/policy_current_law.json"
+    ],
+    "recipe": "python3 -I scripts/relay-audit-py-build-fixtures.py <Tax-Calculator at 2361a7c7f1f1021fa334a104b43f6c8ebb6ce0e5> <out dir>: function StdDed extracted by #260's extractor (docstrings kept), tax year 2024 parameters written as one POLICY table, adapter below '# ---- adapter' (DL-0107's published extraction, fixed before the seed). Re-run with --check on 2026-12-12 from the fetched clone: byte for byte the same",
+    "script": "scripts/relay-audit-py-build-fixtures.py",
+    "script_sha256": "4b4ba60e67f40906c286c49acaf1ff0f3868c9026da7281ea2d6a9ebb6959a49"
+   },
+   "reading": {
+    "path": "py/C09-reading-stdded.py",
+    "sha256": "74d2f960b15ef2d723d7d7a397471852cd82119a25051c0da7aad83be336ac3b",
+    "function": "calc",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A; #279's StdDed reading (5a3300c), byte for byte",
+    "spec": {
+     "path": "py/C09-SPEC.md",
+     "sha256": "057489d691b9b592622d1c27d197603f90ca83c8f41498140627c60b7ec2e031",
+     "built_by": "python3 -I scripts/relay-audit-py-spec-excerpts.py <sources dir>"
+    }
+   },
+   "e4": {
+    "verdict": "pass",
+    "reason": "26 U.S.C. and IRS revenue procedures and publications are works of the US Government, free to quote, published by the rule-making body with stable citations",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A",
+    "citation": "Standard deduction, tax year 2024: 26 U.S.C. 63(c) and (f); Rev. Proc. 2023-34 section 3.15; Form 1040 (2024) instructions, line 12 chart and Standard Deduction Worksheet for Dependents"
+   },
+   "e7": {
+    "verdict": "pass",
+    "reason": "the extraction's adapter takes one closed, typed input (the schema below; every other taxpayer argument fixed at 0 by the published adapter)",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "e8": {
+    "verdict": "pass",
+    "reason": "a harmless domain (a US federal tax computation) with synthetic inputs only",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   }
+  },
+  {
+   "id": "C18",
+   "entry": "NewZealand",
+   "schema": {
+    "ranges_from": "ranges from the module's own documented parameters, NOT from the rule text (decision 5 not applied): this row fails E3 by script before any input is sampled (the locked runner allows only 'import math' and calls entry(one dict)), so the ranges decide nothing; checked 2026-12-12 against the module at the listed commit",
+    "fields": [
+     {
+      "name": "year",
+      "type": "integer",
+      "min": 1894,
+      "max": 2100,
+      "hints": [],
+      "source": "the module's start_year 1894; upper bound the module's own year range"
+     },
+     {
+      "name": "observed",
+      "type": "boolean",
+      "source": "constructor keyword"
+     }
+    ]
+   },
+   "e4": {
+    "verdict": "pass",
+    "reason": "Holidays Act 2003 (NZ) ss. 44-45A, published by the New Zealand Parliament at legislation.govt.nz; no copyright in Acts (Copyright Act 1994 (NZ) s. 27); stable citation. Not checked: the Matariki dates, which sit in a schedule of a later Act",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A",
+    "citation": "Holidays Act 2003 (NZ), ss. 44, 45, 45A"
+   },
+   "e7": {
+    "verdict": "fail",
+    "reason": "the constructor takes *args and **kwargs (years, subdiv, observed, language, categories, ...), so the inputs are not a closed, typed list. The module as named: a class: NewZealand(*args, **kwargs) built on ObservedHolidayBase and three mixins; holidays are populated into a dict of datetime.date keys; imports datetime and four local modules",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "e8": {
+    "verdict": "pass",
+    "reason": "a harmless domain (a tax, benefit or holiday computation) with synthetic inputs only",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "note": "runs only as named (DL-0107): the locked Python runner allows no import but 'math', no from-import, and calls entry(one dict); this module is a class: NewZealand(*args, **kwargs) built on ObservedHolidayBase and three mixins, so E3 fails by script. No reading is written for it (option (a): it cannot pass phase 1)."
+  },
+  {
+   "id": "C23",
+   "entry": "IncomeTaxCalculator",
+   "schema": {
+    "ranges_from": "ranges from the module's own documented parameters, NOT from the rule text (decision 5 not applied): this row fails E3 by script before any input is sampled (the locked runner allows only 'import math' and calls entry(one dict)), so the ranges decide nothing; checked 2026-12-12 against the module at the listed commit",
+    "fields": [
+     {
+      "name": "income",
+      "type": "integer",
+      "min": 0,
+      "max": 300000,
+      "hints": [],
+      "source": "the classmethod's income argument; module's own parameter"
+     },
+     {
+      "name": "province",
+      "type": "enum",
+      "values": [
+       "AB",
+       "BC",
+       "MB",
+       "NB",
+       "NL",
+       "NS",
+       "NT",
+       "NU",
+       "ON",
+       "PE",
+       "QC",
+       "SK",
+       "YT"
+      ],
+      "source": "ProvinceOrTerritory enum in the module's package"
+     }
+    ]
+   },
+   "e4": {
+    "verdict": "fail",
+    "reason": "the listed rule, 'CRA federal and provincial tax rates and brackets', is a CRA web page of rates, not one written rule with a stable citation; the brackets come from the Income Tax Act s. 117 and thirteen provincial and territorial statutes, and the module also computes CPP, EI and QPIP contributions under other Acts",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A",
+    "citation": "none: the list names a web page of rates"
+   },
+   "e7": {
+    "verdict": "pass",
+    "reason": "two inputs: income (a number) and province (one of the 13 codes), a closed, typed list. The module as named: a class: IncomeTaxCalculator.calculate(income, province) (classmethod) returning an IncomeTaxEstimate of Decimals; prints to stdout; imports decimal and six local modules",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "e8": {
+    "verdict": "pass",
+    "reason": "a harmless domain (a tax, benefit or holiday computation) with synthetic inputs only",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "note": "runs only as named (DL-0107): the locked Python runner allows no import but 'math', no from-import, and calls entry(one dict); this module is a class: IncomeTaxCalculator.calculate(income, province) (classmethod) returning an IncomeTaxEstimate of Decimals, so E3 fails by script. No reading is written for it (option (a): it cannot pass phase 1)."
+  },
+  {
+   "id": "C24",
+   "entry": "calc_income_tax",
+   "schema": {
+    "ranges_from": "ranges from the module's own documented parameters, NOT from the rule text (decision 5 not applied): this row fails E3 by script before any input is sampled (the locked runner allows only 'import math' and calls entry(one dict)), so the ranges decide nothing; checked 2026-12-12 against the module at the listed commit",
+    "fields": [
+     {
+      "name": "taxable_income",
+      "type": "integer",
+      "min": 0,
+      "max": 300000,
+      "hints": [],
+      "source": "the function's taxable_income argument; module's own parameter"
+     }
+    ]
+   },
+   "e4": {
+    "verdict": "pass",
+    "reason": "§ 32a EStG is federal law published at gesetze-im-internet.de; laws carry no copyright (§ 5 UrhG); stable citation",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A",
+    "citation": "§ 32a EStG"
+   },
+   "e7": {
+    "verdict": "pass",
+    "reason": "taxable_income (a number) and an optional TaxConfig whose fields the module checks by type, a closed, typed list. The module as named: a function calc_income_tax(taxable_income: float, config: TaxConfig | None = None) -> float; imports math, dataclasses and three local modules (netto.config, netto.data_loader)",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "e8": {
+    "verdict": "pass",
+    "reason": "a harmless domain (a tax, benefit or holiday computation) with synthetic inputs only",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "note": "runs only as named (DL-0107): the locked Python runner allows no import but 'math', no from-import, and calls entry(one dict); this module is a function calc_income_tax(taxable_income: float, config: TaxConfig | None = None) -> float, so E3 fails by script. No reading is written for it (option (a): it cannot pass phase 1)."
+  },
+  {
+   "id": "C25",
+   "entry": "berechne_lohnsteuer_pap",
+   "schema": {
+    "ranges_from": "ranges from the module's own documented parameters, NOT from the rule text (decision 5 not applied): this row fails E3 by script before any input is sampled (the locked runner allows only 'import math' and calls entry(one dict)), so the ranges decide nothing; checked 2026-12-12 against the module at the listed commit",
+    "fields": [
+     {
+      "name": "brutto_jahr",
+      "type": "integer",
+      "min": 0,
+      "max": 300000,
+      "hints": [],
+      "source": "documented parameter: annual gross wage in EUR"
+     },
+     {
+      "name": "steuerklasse",
+      "type": "integer",
+      "min": 1,
+      "max": 6,
+      "hints": [],
+      "source": "documented parameter: Steuerklasse 1-6"
+     },
+     {
+      "name": "mit_kirchensteuer",
+      "type": "boolean",
+      "source": "documented parameter"
+     },
+     {
+      "name": "kinder",
+      "type": "integer",
+      "min": 0,
+      "max": 10,
+      "hints": [],
+      "source": "documented parameter"
+     },
+     {
+      "name": "geburtsjahr",
+      "type": "integer",
+      "min": 1940,
+      "max": 2010,
+      "hints": [],
+      "source": "documented parameter"
+     },
+     {
+      "name": "ist_sachsen",
+      "type": "boolean",
+      "source": "documented parameter"
+     }
+    ]
+   },
+   "e4": {
+    "verdict": "pass",
+    "reason": "the BMF publishes the Programmablaufplan for wage-tax withholding 2026 as an official document; official works carry no copyright (§ 5 UrhG). Not checked: the date and reference number of the BMF letter that publishes it",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A",
+    "citation": "BMF Programmablaufplan für den Lohnsteuerabzug 2026"
+   },
+   "e7": {
+    "verdict": "pass",
+    "reason": "fourteen typed parameters (numbers, booleans, one Bundesland text), a closed, typed list. The module as named: a function berechne_lohnsteuer_pap(brutto_jahr, steuerklasse, bundesland, mit_kirchensteuer, kinder, geburtsjahr, kv_zusatzbeitrag, ist_sachsen, jahr=2026, *, pkv, pkpv_monat_cent, pkpvagz_monat_cent, alv_pflichtversichert, rv_pflichtversichert) -> dict of floats; from-imports of three local modules",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "e8": {
+    "verdict": "pass",
+    "reason": "a harmless domain (a tax, benefit or holiday computation) with synthetic inputs only",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "note": "runs only as named (DL-0107): the locked Python runner allows no import but 'math', no from-import, and calls entry(one dict); this module is a function berechne_lohnsteuer_pap(brutto_jahr, steuerklasse, bundesland, mit_kirchensteuer, kinder, geburtsjahr, kv_zusatzbeitrag, ist_sachsen, jahr=2026, *, pkv, pkpv_monat_cent, pkpvagz_monat_cent, alv_pflichtversichert, rv_pflichtversichert) -> dict of floats, so E3 fails by script. No reading is written for it (option (a): it cannot pass phase 1)."
+  },
+  {
+   "id": "C26",
+   "entry": "Lohnsteuer2026Big",
+   "schema": {
+    "ranges_from": "ranges from the module's own documented parameters, NOT from the rule text (decision 5 not applied): this row fails E3 by script before any input is sampled (the locked runner allows only 'import math' and calls entry(one dict)), so the ranges decide nothing; checked 2026-12-12 against the module at the listed commit",
+    "fields": [
+     {
+      "name": "re4",
+      "type": "integer",
+      "min": 0,
+      "max": 30000000,
+      "hints": [],
+      "source": "PAP input RE4 (cents); module's own parameter"
+     },
+     {
+      "name": "stkl",
+      "type": "integer",
+      "min": 1,
+      "max": 6,
+      "hints": [],
+      "source": "PAP input STKL"
+     },
+     {
+      "name": "lzz",
+      "type": "integer",
+      "min": 1,
+      "max": 4,
+      "hints": [],
+      "source": "PAP input LZZ"
+     }
+    ]
+   },
+   "e4": {
+    "verdict": "pass",
+    "reason": "the BMF Programmablaufplan for wage-tax withholding 2026, as for C25. Not checked: the BMF letter's date and reference number",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A",
+    "citation": "BMF Programmablaufplan für den Lohnsteuerabzug 2026"
+   },
+   "e7": {
+    "verdict": "pass",
+    "reason": "the inputs are the PAP's named input list (type_directory), each typed, a closed list. The module as named: a class: Lohnsteuer2026Big() with set(name, value) for about 40 PAP inputs, calculate(), and get(name); Decimal arithmetic through taxpy.big.Big; 686 lines; imports __future__, decimal and one local module",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "e8": {
+    "verdict": "pass",
+    "reason": "a harmless domain (a tax, benefit or holiday computation) with synthetic inputs only",
+    "by": "Claude chat (Anthropic, Claude Opus 5.5), round 29 item 9A"
+   },
+   "note": "runs only as named (DL-0107): the locked Python runner allows no import but 'math', no from-import, and calls entry(one dict); this module is a class: Lohnsteuer2026Big() with set(name, value) for about 40 PAP inputs, calculate(), and get(name), so E3 fails by script. No reading is written for it (option (a): it cannot pass phase 1)."
+  }
+ ]
+}
