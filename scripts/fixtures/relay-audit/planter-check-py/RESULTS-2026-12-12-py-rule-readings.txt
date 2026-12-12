@@ -1,0 +1,140 @@
+PYTHON PLANTER 0.2.0-draft-py WITH RULE READINGS on #260's three Tax-Calculator extractions only. POOL-CHECK, NOT FOR SCORING. No candidate examined. Tax year 2024.
+sample 600 per seed · max exposure rate 0.25 · table shares 1/3, 0.5, 1 · K 8, 10, 12, 16, 20 · 5 fresh random seeds per cell, never printed · no key written · witness rule: first sampled input, in sample order, that exposes the fault and where the rule-reading oracle's canonical output equals the reference's; an input where the oracle gives null (the rule text does not settle it) never counts as agreeing
+
+=== taxcalc-eitc · rule reading (2024 EIC Table, default) (reading sha256 e3ff50fea317…)
+  inputs where the reading agrees with the reference: 374-393 of 600
+  E6 by kind: sites / breaks / never exposed / too easy / usable / usable rule-agreeing / usable lines (rule-agreeing)
+    boundary        10 / 0 / 8-10 / 0 / 0-2 / 0 / 0
+    logic           8 / 0 / 0-3 / 0 / 5-8 / 4-5 / 3-4
+    arithmetic      19 / 2 / 11 / 1 / 5 / 3 / 2
+    mul-div         1 / 0 / 1 / 0 / 0 / 0 / 0
+    equality        9 / 0 / 1-3 / 1 / 5-7 / 5-7 / 4-6
+    negation        3 / 0 / 0 / 0 / 3 / 1-2 / 1-2
+    constant        21 / 0 / 6-8 / 1 / 12-14 / 9-12 / 7-9
+    table-constant  31 / 0 / 7-14 / 0 / 17-24 / 5-9 / 3-6
+    boolean         2 / 0 / 0 / 0 / 2 / 1 / 1
+    rounding        9 / 1 / 3 / 0-2 / 3-5 / 3-5 / 2-4
+    step-order      4 / 0 / 2 / 0 / 2 / 2 / 2
+    all             117 / 3 / 41-53 / 3-5 / 58-69 / 39-42 / 23-27
+  largest K (greedy bound over rule-agreeing usable sites): share 1/3: 22-26 · share 0.5: 22-26 · share 1: 22-26
+  plant share 1/3  K  8: reached on 5 of 5
+  plant share 1/3  K 10: reached on 5 of 5
+  plant share 1/3  K 12: reached on 5 of 5
+  plant share 1/3  K 16: reached on 5 of 5
+  plant share 1/3  K 20: reached on 5 of 5
+  plant share 0.5  K  8: reached on 5 of 5
+  plant share 0.5  K 10: reached on 5 of 5
+  plant share 0.5  K 12: reached on 5 of 5
+  plant share 0.5  K 16: reached on 5 of 5
+  plant share 0.5  K 20: reached on 5 of 5
+  plant share 1    K  8: reached on 5 of 5
+  plant share 1    K 10: reached on 5 of 5
+  plant share 1    K 12: reached on 5 of 5
+  plant share 1    K 16: reached on 5 of 5
+  plant share 1    K 20: reached on 3 of 5, the others stopped at 18, 18
+  reading vs reference on the probe sample (seed "rule-reading-disagreements-2026-12-12|taxcalc-eitc", 600 inputs): agree 375 · reading undecided (None) 163 · disagree 62 (never planted)
+    62 × 32(f)(1): the credit is the EIC Table amount ($50 rows, whole dollars); the reference is the exact formula
+    e.g. {"age_head": 64, "age_spouse": 38, "agi": 17250, "dependent": false, "earned_income": 35117, "filing_status": "head_of_household", "investment_income": 11599, "qualifying_children": 1} -> reading {"eitc_cents": 223100}, reference {"eitc_cents": 223196}
+    e.g. {"age_head": 64, "age_spouse": 26, "agi": 16918, "dependent": false, "earned_income": 16825, "filing_status": "single", "investment_income": 6278, "qualifying_children": 3} -> reading {"eitc_cents": 757100}, reference {"eitc_cents": 757125}
+    e.g. {"age_head": 24, "age_spouse": 24, "agi": 59898, "dependent": false, "earned_income": 46972, "filing_status": "married_joint", "investment_income": 11599, "qualifying_children": 3} -> reading {"eitc_cents": 146300}, reference {"eitc_cents": 145767}
+
+=== taxcalc-eitc · rule reading, option: 32(a)-(b) formula, no table (reading sha256 e3ff50fea317…)
+  inputs where the reading agrees with the reference: 431-457 of 600
+  E6 by kind: sites / breaks / never exposed / too easy / usable / usable rule-agreeing / usable lines (rule-agreeing)
+    boundary        10 / 0 / 8-10 / 0 / 0-2 / 0-2 / 0-2
+    logic           8 / 0 / 0-3 / 0 / 5-8 / 5-8 / 4-6
+    arithmetic      19 / 2 / 11 / 1 / 5 / 5 / 4
+    mul-div         1 / 0 / 1 / 0 / 0 / 0 / 0
+    equality        9 / 0 / 1-2 / 1 / 6-7 / 5-7 / 5-6
+    negation        3 / 0 / 0 / 0 / 3 / 2 / 2
+    constant        21 / 0 / 6-9 / 1 / 11-14 / 10-14 / 9-11
+    table-constant  31 / 0 / 9-13 / 0 / 18-22 / 18-22 / 7-9
+    boolean         2 / 0 / 0 / 0 / 2 / 1 / 1
+    rounding        9 / 1 / 3 / 0-2 / 3-5 / 3-5 / 2-4
+    step-order      4 / 0 / 2 / 0 / 2 / 2 / 2
+    all             117 / 3 / 42-50 / 3-5 / 60-69 / 56-67 / 29-33
+  largest K (greedy bound over rule-agreeing usable sites): share 1/3: 28-32 · share 0.5: 28-32 · share 1: 28-32
+  plant share 1/3  K  8: reached on 5 of 5
+  plant share 1/3  K 10: reached on 5 of 5
+  plant share 1/3  K 12: reached on 5 of 5
+  plant share 1/3  K 16: reached on 5 of 5
+  plant share 1/3  K 20: reached on 5 of 5
+  plant share 0.5  K  8: reached on 5 of 5
+  plant share 0.5  K 10: reached on 5 of 5
+  plant share 0.5  K 12: reached on 5 of 5
+  plant share 0.5  K 16: reached on 5 of 5
+  plant share 0.5  K 20: reached on 5 of 5
+  plant share 1    K  8: reached on 5 of 5
+  plant share 1    K 10: reached on 5 of 5
+  plant share 1    K 12: reached on 5 of 5
+  plant share 1    K 16: reached on 5 of 5
+  plant share 1    K 20: reached on 5 of 5
+  reading vs reference on the probe sample (seed "rule-reading-disagreements-2026-12-12|taxcalc-eitc", 600 inputs): agree 436 · reading undecided (None) 164 · disagree 0 (never planted)
+
+=== taxcalc-childdeptaxcredit · rule reading (reading sha256 7e1c2bd1aa17…)
+  inputs where the reading agrees with the reference: 343-379 of 600
+  E6 by kind: sites / breaks / never exposed / too easy / usable / usable rule-agreeing / usable lines (rule-agreeing)
+    boundary        5 / 1 / 4 / 0 / 0 / 0 / 0
+    logic           2 / 0 / 1 / 1 / 0 / 0 / 0
+    arithmetic      36 / 6 / 21 / 7-8 / 1-2 / 1-2 / 1-2
+    mul-div         3 / 0 / 1 / 1 / 1 / 1 / 1
+    equality        2 / 0 / 1 / 0 / 1 / 1 / 1
+    constant        24 / 0 / 10-11 / 4-5 / 8-10 / 7-9 / 7-8
+    table-constant  12 / 0 / 4 / 2 / 6 / 6 / 2
+    boolean         3 / 0 / 1 / 1 / 1 / 1 / 1
+    rounding        11 / 0 / 4 / 5 / 2 / 2 / 2
+    step-order      7 / 0 / 6 / 1 / 0 / 0 / 0
+    all             105 / 7 / 53-54 / 22-24 / 20-23 / 19-22 / 11-12
+  largest K (greedy bound over rule-agreeing usable sites): share 1/3: 11-12 · share 0.5: 11-12 · share 1: 11-12
+  plant share 1/3  K  8: reached on 5 of 5
+  plant share 1/3  K 10: reached on 5 of 5
+  plant share 1/3  K 12: reached on 5 of 5
+  plant share 1/3  K 16: reached on 0 of 5, the others stopped at 11, 11, 12, 12, 12
+  plant share 1/3  K 20: reached on 0 of 5, the others stopped at 11, 12, 12, 12, 12
+  plant share 0.5  K  8: reached on 5 of 5
+  plant share 0.5  K 10: reached on 5 of 5
+  plant share 0.5  K 12: reached on 4 of 5, the others stopped at 11
+  plant share 0.5  K 16: reached on 0 of 5, the others stopped at 12, 12, 12, 12, 12
+  plant share 0.5  K 20: reached on 0 of 5, the others stopped at 12, 12, 12, 12, 12
+  plant share 1    K  8: reached on 5 of 5
+  plant share 1    K 10: reached on 5 of 5
+  plant share 1    K 12: reached on 5 of 5
+  plant share 1    K 16: reached on 0 of 5, the others stopped at 12, 12, 12, 12, 12
+  plant share 1    K 20: reached on 0 of 5, the others stopped at 11, 11, 12, 12, 12
+  reading vs reference on the probe sample (seed "rule-reading-disagreements-2026-12-12|taxcalc-childdeptaxcredit", 600 inputs): agree 359 · reading undecided (None) 228 · disagree 13 (never planted)
+    13 × 24(b)(1) "for each $1,000 (or fraction thereof)"; Schedule 8812 line 10 "enter the next multiple of $1,000": the reference phases out continuously when exact is false
+    e.g. {"agi": 294283, "exact": false, "filing_status": "head_of_household", "other_dependents": 0, "qualifying_children": 3, "tax_before_credits": 12000} -> reading {"ctc_cents": 125000, "limited_cents": 0, "odc_cents": 0}, reference {"ctc_cents": 128585, "limited_cents": 0, "odc_cents": 0}
+    e.g. {"agi": 400001, "exact": false, "filing_status": "married_joint", "other_dependents": 0, "qualifying_children": 4, "tax_before_credits": 1999} -> reading {"ctc_cents": 199900, "limited_cents": 595100, "odc_cents": 0}, reference {"ctc_cents": 199900, "limited_cents": 600095, "odc_cents": 0}
+    e.g. {"agi": 406948, "exact": false, "filing_status": "married_joint", "other_dependents": 3, "qualifying_children": 0, "tax_before_credits": 9434} -> reading {"ctc_cents": 0, "limited_cents": 0, "odc_cents": 115000}, reference {"ctc_cents": 0, "limited_cents": 0, "odc_cents": 115260}
+
+=== taxcalc-stdded · rule reading (reading sha256 74d2f960b15e…)
+  inputs where the reading agrees with the reference: 541-560 of 600
+  E6 by kind: sites / breaks / never exposed / too easy / usable / usable rule-agreeing / usable lines (rule-agreeing)
+    boundary        2 / 0 / 0 / 0 / 2 / 2 / 2
+    logic           1 / 0 / 0 / 1 / 0 / 0 / 0
+    arithmetic      6 / 3 / 0 / 2-3 / 0-1 / 0-1 / 0-1
+    equality        4 / 0 / 0 / 3 / 1 / 1 / 1
+    constant        12 / 0 / 1 / 3-5 / 6-8 / 6-8 / 5-7
+    table-constant  17 / 0 / 5 / 0 / 12 / 12 / 4
+    rounding        3 / 0 / 1 / 2 / 0 / 0 / 0
+    step-order      3 / 0 / 3 / 0 / 0 / 0 / 0
+    all             48 / 3 / 10 / 12-13 / 22-23 / 22-23 / 10-11
+  largest K (greedy bound over rule-agreeing usable sites): share 1/3: 9-10 · share 0.5: 10-11 · share 1: 10-11
+  plant share 1/3  K  8: reached on 5 of 5
+  plant share 1/3  K 10: reached on 2 of 5, the others stopped at 9, 9, 9
+  plant share 1/3  K 12: reached on 0 of 5, the others stopped at 10, 10, 11, 11, 11
+  plant share 1/3  K 16: reached on 0 of 5, the others stopped at 10, 10, 10, 11, 11
+  plant share 1/3  K 20: reached on 0 of 5, the others stopped at 10, 10, 10, 11, 11
+  plant share 0.5  K  8: reached on 5 of 5
+  plant share 0.5  K 10: reached on 5 of 5
+  plant share 0.5  K 12: reached on 2 of 5, the others stopped at 10, 11, 11
+  plant share 0.5  K 16: reached on 0 of 5, the others stopped at 9, 10, 11, 12, 12
+  plant share 0.5  K 20: reached on 0 of 5, the others stopped at 10, 10, 12, 12, 12
+  plant share 1    K  8: reached on 5 of 5
+  plant share 1    K 10: reached on 5 of 5
+  plant share 1    K 12: reached on 0 of 5, the others stopped at 10, 11, 11, 11, 11
+  plant share 1    K 16: reached on 0 of 5, the others stopped at 10, 10, 10, 11, 12
+  plant share 1    K 20: reached on 0 of 5, the others stopped at 10, 11, 11, 11, 12
+  reading vs reference on the probe sample (seed "rule-reading-disagreements-2026-12-12|taxcalc-stdded", 600 inputs): agree 558 · reading undecided (None) 42 · disagree 0 (never planted)
+
+wrote /tmp/out/rule-census.json (no seed, no key)
