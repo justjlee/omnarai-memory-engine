@@ -225,7 +225,7 @@ seed is published).**
   (1) NO ADAPTERS. A row runs only as named: the listed file (with its local import closure) under the locked Node or
   Python runner, unchanged. No wrapper, entry function, page stripping or stub may be added; a row that does not run
   so fails E3 (any other language, a module inside HTML, a null module). The one exception is the published scripted
-  extraction of rows C07, C08, C09 (scripts/relay-audit-py-build-tax-fixtures, #274 dc87a58), which copies Tax-Calculator
+  extraction of rows C07, C08, C09 (scripts/relay-audit-py-build-fixtures.py, #274 dc87a58), which copies Tax-Calculator
   code byte for byte and was fixed before the seed.
   (2) Census numbers for the selection: sample 600; max exposure rate 0.25; timeout 5000 ms; census seed
   "relay-audit-census|4c253dc70687011b09f6eba9bc76cd75cdd1ee87a818d86f3af29a2b76149f1b".
