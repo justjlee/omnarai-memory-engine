@@ -180,7 +180,7 @@ test("L8 requests that cannot be sent as asked are refused before any HTTP: Anth
   const two = [{ role: "user", content: "a" }, { role: "assistant", content: "b" }, { role: "user", content: "c" }];
   const cases = [
     [{ model_id: SONNET.model_id, messages: user("Q"), temperature: 0, max_tokens: 10 }, "TEMPERATURE_NOT_SENT_TO_ANTHROPIC"],
-    [{ model_id: GEM.model_id, messages: two, max_tokens: 10 }, "MULTI_TURN_NOT_READ_FOR_GEMINI"],
+    [{ model_id: GEM.model_id, messages: two, max_tokens: 10 }, "GEMINI_STEPS_MISSING"],   // 2026-12-11: was MULTI_TURN_NOT_READ_FOR_GEMINI (G2)
     [{ model_id: DS.model_id, messages: [{ role: "assistant", content: "x" }], max_tokens: 10 }, "BAD_MESSAGES"],
     [{ model_id: DS.model_id, messages: [...two, { role: "assistant", content: "d" }], max_tokens: 10 }, "BAD_MESSAGES"],
     [{ model_id: "grok-4.7", messages: user("Q"), max_tokens: 10 }, "MODEL_NOT_ON_PANEL"],
@@ -580,4 +580,44 @@ test("GB-N5 / N3 reasoning text with reasoning off is an error; thinking reporte
   assert.equal(r.stop, "error"); assert.ok(["THINKING_ABOVE_BILLED", "OUTPUT_BOUND_EXCEEDED"].includes(r.error_code), r.error_code);
   const p = priceFor("deepseek-v4-pro", "2026-12-09");
   assert.ok(r.cost_usd >= +((100 * p.in + 9000 * p.out) / 1e6).toFixed(6) - 1e-12, "billed at 9,000, not 2,000");
+});
+
+// ── 2026-12-11, Problem 6 (correction-relay-001): G1 GPT at effort "low", G2 a second Gemini turn ─────────────────────
+test("L-G1 gpt-6.1-sol at reasoning_effort low passes the caller's checks under the documented bound; any other effort is still refused", async () => {
+  const LOW = { model_id: "gpt-6.1-sol", provider: "openai", controls: { reasoning_effort: "low" } };
+  const post = fakePost(() => reply.chat("gpt-6.1-sol")({ text: "fine", outTok: 50, reasoning: 30 }));
+  const { caller } = makeCaller(post, { panel: [LOW, DS] });
+  const r = await caller.call({ model_id: LOW.model_id, messages: user("Q"), max_tokens: 6000 });
+  assert.deepEqual([r.stop, r.error_code, r.bound], ["end", null, "documented"]);
+  assert.equal(post.sent[0].body.reasoning_effort, "low");
+  assert.equal(post.sent[0].body.max_completion_tokens, 6000);
+  assert.equal(caller.overrunExposureUsd(LOW.model_id), 0, "a documented bound: no after-call exposure");
+  // Effort "minimal" (not supported) and "high" (not on file) are refused before any call.
+  for (const effort of ["minimal", "high"]) assert.throws(() => makeCaller(post, { panel: [{ ...LOW, controls: { reasoning_effort: effort } }, DS] }), /controls|THINKING ON|effort/);
+  // On the old caller (no effort table) "low" was refused: caps.mjs records "medium" only.
+  assert.notDeepEqual(controlsFor("gpt-6.1-sol"), LOW.controls);
+});
+
+test("L-G2 a second Gemini turn is a Step array that resends the first reply's steps verbatim; a turn without them is refused", async () => {
+  const steps1 = [{ type: "thought", signature: "sig-1" }, { type: "model_output", content: [{ type: "text", text: "long handoff" }] }];
+  const post = fakePost((url, body, n) => (n === 1 ? reply.gemini({ steps: steps1 }) : reply.gemini({ text: "short" })));
+  const { caller } = makeCaller(post);
+  const first = await caller.call({ model_id: GEM.model_id, messages: user("FIRST"), max_tokens: 6000 });
+  assert.deepEqual(first.gemini_steps, steps1, "the caller keeps the reply's steps");
+  assert.equal(post.sent[0].body.input, "FIRST", "one message: input stays the text (byte-identical to adapters.mjs)");
+  const second = await caller.call({ model_id: GEM.model_id, messages: [{ role: "user", content: "FIRST" }, { role: "assistant", content: first.text, gemini_steps: first.gemini_steps }, { role: "user", content: "REASK" }], max_tokens: 5000 });
+  assert.equal(second.stop, "end");
+  assert.deepEqual(post.sent[1].body.input, [
+    { type: "user_input", content: [{ type: "text", text: "FIRST" }] },
+    ...steps1,
+    { type: "user_input", content: [{ type: "text", text: "REASK" }] },
+  ]);
+  assert.equal(post.sent[1].body.store, false);
+  assert.equal(post.sent[1].body.generation_config.max_output_tokens, 5000);
+  // Steps whose text is not the message's content, or a step of another type, are refused before any HTTP.
+  const n = post.sent.length;
+  const bad1 = await caller.call({ model_id: GEM.model_id, messages: [{ role: "user", content: "A" }, { role: "assistant", content: "not it", gemini_steps: steps1 }, { role: "user", content: "B" }], max_tokens: 10 });
+  const bad2 = await caller.call({ model_id: GEM.model_id, messages: [{ role: "user", content: "A" }, { role: "assistant", content: "x", gemini_steps: [{ type: "function_call" }] }, { role: "user", content: "B" }], max_tokens: 10 });
+  assert.deepEqual([bad1.error_code, bad2.error_code], ["GEMINI_STEPS_MISMATCH", "GEMINI_STEPS_MISSING"]);
+  assert.equal(post.sent.length, n);
 });

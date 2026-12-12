@@ -14,8 +14,8 @@
 // prices.mjs: priceFor and costOf.
 //
 // What this ADDS (the gaps the two callers have, each named in the round-16 8B filing):
-//   1. multi-turn messages (the relay audit's SINGLE arm continues one conversation); Gemini stays single-turn only,
-//      because the Interactions request shape for several turns was not read from its documentation here;
+//   1. multi-turn messages (the relay audit's SINGLE arm continues one conversation); Gemini since 2026-12-11 too, as a
+//      Step array that resends the earlier reply's steps verbatim (its docs require thought blocks to be resent);
 //   2. one stop class per call: end | truncated | refused | error, mapped from each provider's raw stop value, with the
 //      raw value kept;
 //   3. a check that no tool is offered (the request body is scanned for tool keys before it is sent) and that none was
@@ -36,6 +36,7 @@ import { capProblems, controlsFor } from "../inheritance-001/lib/caps.mjs";
 import { priceFor, costOf } from "../inheritance-001/lib/prices.mjs";
 import { OPENROUTER_BASE, isOpenRouter, openRouterEntry, openRouterControls, openRouterPrice, openRouterCapProblems } from "./live-caller-openrouter.mjs";
 import { thinkingChosen, thinkingProblems } from "./live-caller-thinking.mjs";
+import { effortChosen, effortProblems } from "./live-caller-effort.mjs";
 
 // OpenRouter (added 2026-12-09, round 17, for the crux gate's third coder family): its models live in
 // live-caller-openrouter.mjs, so the copied caps.mjs and prices.mjs stay byte-identical. These three helpers read that
@@ -46,7 +47,12 @@ const priceOf = (modelId, onDate) => openRouterPrice(modelId, onDate) ?? priceFo
 // exactly the THINKING ON controls is checked against that table; its route, host, provider and price checks still run
 // against the documented entry, with the documented controls put back for that check only.
 const documentedControlsOf = (m) => (isOpenRouter(m?.provider) ? openRouterControls(m?.model_id) : controlsFor(m?.model_id));
+// EFFORT CHOICES (added 2026-12-11 for Problem 6, live-caller-effort.mjs): a member that sends exactly a recorded effort
+// choice is checked against caps.mjs with the documented controls put back, plus that table's own checks. Its bound is
+// the documented one, so nothing about the call's worst case changes.
+const altChosen = (m) => thinkingChosen(m) || effortChosen(m);
 function capProblemsOf(m) {
+  if (!isOpenRouter(m?.provider) && effortChosen(m)) return [...capProblems({ ...m, controls: documentedControlsOf(m) }), ...effortProblems(m)];
   if (thinkingChosen(m)) {
     const asDocumented = { ...m, controls: documentedControlsOf(m) };
     return [...(isOpenRouter(m.provider) ? openRouterCapProblems(asDocumented) : capProblems(asDocumented)), ...thinkingProblems(m)];
@@ -113,9 +119,27 @@ export function buildRequest({ provider, model_id, system, messages, temperature
       body: JSON.stringify({ model: model_id, max_tokens, ...(controls.output_config ? { output_config: controls.output_config } : {}), ...(system ? { system } : {}), messages: msgs }) };
   }
   if (provider === "gemini") {
-    if (msgs.length !== 1) return { refused: "MULTI_TURN_NOT_READ_FOR_GEMINI", detail: "the Interactions API's multi-turn request shape was not read from its documentation" };
+    // One message: `input` is the text, byte-identical to adapters.mjs. Several turns (added 2026-12-11, Problem 6's REASK;
+    // read 2026-12-11 at aistudio.google.com/api-reference/interactions-api/create-interaction, "Multi-turn"): `input` is a
+    // Step array, each user turn {type: "user_input", content: [{type: "text", text}]}, and each earlier model turn is
+    // the steps that reply returned, resent verbatim: the thinking guide says "You MUST always resend all `thought`
+    // blocks exactly as they were received" in stateless mode (store: false, kept). An assistant message therefore
+    // carries `gemini_steps` (the caller's record of that reply), and its model_output text must equal its content.
+    let input = msgs[0].content;
+    if (msgs.length > 1) {
+      input = [];
+      for (let i = 0; i < messages.length; i++) {
+        const mm = messages[i];
+        if (mm.role === "user") { input.push({ type: "user_input", content: [{ type: "text", text: mm.content }] }); continue; }
+        const steps = mm.gemini_steps;
+        if (!Array.isArray(steps) || !steps.length || steps.some((st) => !st || typeof st !== "object" || !["thought", "model_output"].includes(st.type))) return { refused: "GEMINI_STEPS_MISSING", detail: `message ${i}: a Gemini model turn must carry the steps its reply returned (thought and model_output only)` };
+        const said = steps.filter((st) => st.type === "model_output").flatMap((st) => (Array.isArray(st.content) ? st.content : [])).map((c) => (c && c.type === "text" && typeof c.text === "string" ? c.text : "")).join("");
+        if (said !== mm.content) return { refused: "GEMINI_STEPS_MISMATCH", detail: `message ${i}: the steps' model_output text is not the message's content` };
+        input.push(...steps);
+      }
+    }
     return { url: "https://generativelanguage.googleapis.com/v1beta/interactions", headers: { "x-goog-api-key": keys.GEMINI_API_KEY, "content-type": "application/json" },
-      body: JSON.stringify({ model: model_id, input: msgs[0].content, ...(system ? { system_instruction: system } : {}), generation_config: { max_output_tokens: max_tokens, ...(controls.thinking_level ? { thinking_level: controls.thinking_level } : {}), ...(temperature != null ? { temperature } : {}) }, store: false }) };
+      body: JSON.stringify({ model: model_id, input, ...(system ? { system_instruction: system } : {}), generation_config: { max_output_tokens: max_tokens, ...(controls.thinking_level ? { thinking_level: controls.thinking_level } : {}), ...(temperature != null ? { temperature } : {}) }, store: false }) };
   }
   const base = CHAT_BASE[provider];
   if (!base) return { refused: "UNKNOWN_PROVIDER", detail: String(provider) };
@@ -208,9 +232,11 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
   const plan = authorization?.plan;
   const orModels = (plan?.models || []).filter((m) => isOpenRouter(m?.provider));
   const thinkingModels = (plan?.models || []).filter((m) => !isOpenRouter(m?.provider) && thinkingChosen(m));
-  const gateModels = (plan?.models || []).filter((m) => !isOpenRouter(m?.provider)).map((m) => (thinkingChosen(m) ? { ...m, controls: documentedControlsOf(m) } : m));
+  const effortModels = (plan?.models || []).filter((m) => !isOpenRouter(m?.provider) && effortChosen(m));
+  const gateModels = (plan?.models || []).filter((m) => !isOpenRouter(m?.provider)).map((m) => (altChosen(m) ? { ...m, controls: documentedControlsOf(m) } : m));
   const missing = checkLiveAuthorization(authorization ? { ...authorization, plan: plan ? { ...plan, models: gateModels } : plan } : {});
   for (const m of thinkingModels) missing.push(...thinkingProblems(m));
+  for (const m of effortModels) missing.push(...effortProblems(m));
   for (const m of orModels) {
     if (!(authorization.approval?.models || []).includes(m.model_id)) missing.push(`approval does not list model ${m.model_id}`);
     if (!openRouterPrice(m.model_id, "9999-12-31")) missing.push(`no price on file for ${m.model_id}`);
@@ -343,6 +369,8 @@ export function createLiveCaller({ authorization, panel, keys, post, priceDate, 
     const ur = usageReported(m.provider, res.json);
     rec.returned_model_id = r.provider_returned_model_id;
     rec.text = typeof r.output === "string" ? r.output : "";
+    // Gemini (2026-12-11): the reply's own steps, verbatim, for a later turn of the same session to resend (buildRequest).
+    if (m.provider === "gemini" && Array.isArray(res.json?.steps)) rec.gemini_steps = structuredClone(res.json.steps);
     const meta2 = r.provider_response_metadata || {};
     rec.provider_stop = meta2.stop_reason ?? meta2.finish_reason ?? null;
     rec.stop = stopClass(m.provider, rec.provider_stop, res.json);
