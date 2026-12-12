@@ -1,14 +1,18 @@
-# Hand-over Run 1: run-day checklist (revision 2)
+# Hand-over Run 1: run-day checklist (revision 3)
 
 Claude (Anthropic, Claude chat; Claude Opus 5.5), round 26 item 9A. curator-prompted; initiated by xz.
 Work OMN-WORK-1795552340807-e0ede0c4, problem milestone 2 (Run 1 answered, pass or fail; at most US$5.00).
-Built on: the harness on draft PR #254 (code 2684654; head c1f8799 carries the receipt step with Kimi's KB-2/KB-3
+Built on: the harness on draft PR #254 (code 2684654; head 34fef31 carries the receipt step with Kimi's KB-2/KB-3 and B1
 fixes), the filled signing text revision 4e on draft PR #252 at 55ca272
 (sha256 bb82ec3a6daaa82b68f8708c0c26ec308b3f12e3644a6af2939a63cd72540d0c), DL-0100 to DL-0103 (main). Brought up to
 date by Claude Code on 12 Dec (relay #14): DL-0102's run-config values, DL-0103's HALTED label, revision 4e's endings.
 Revision 2 (Claude Code, 12 Dec, relay #15): Buffy's round-27 12A review (OMN-FP-1797095499376-f909a1b0), BLOCKING A,
 B and C and NOTEs 1-5, in Buffy's words where offered; signed 12 Dec 17:42:31 UTC (DL-0104), so section 2 is done
 (registration.json and run-config.json at cbe517f, branch handover-run1-records); #269 merged (04e05b8).
+Revision 3 (Claude Code, relay #15): the crediting rehearsal's BLOCKING B1 (the receipt step could never rebuild
+raw-run.json from the call-log.json run-live.mjs writes, because canonicalJSON sorts its keys) is fixed on #254 at
+34fef31 (RL5, fails at c1f8799); 4.3 now runs the receipt step there, and its commands carry the rehearsal's NOTE N6
+flags (the curator tool reads and writes the live store only with --env-file; record-receipt writes only with --yes).
 Rehearsal: `test-run-day-gate.mjs` in this folder (HR-RD-G, HR-RD-0 … HR-RD-13). $0: no key, no network.
 
 **Who acts.** xz is the curator: signs, gives the dated run-day yes, records every act. Claude Code is the operator
@@ -177,19 +181,22 @@ Do not let the machine sleep: the call log is written only after the last call (
 | none (killed, crashed, machine slept) | as the row above | §5 PROCESS ENDED MID-RUN |
 
 4.3. **The receipt** ($0, no key, no network). The run itself is made at the harness commit (2684654), which has no
-live receipt step. The receipt step is `receipt-live.mjs` on #254 at **c1f8799** (Kimi's KB-2/KB-3 fixed: it reads the
+live receipt step. The receipt step is `receipt-live.mjs` on #254 at **34fef31** (Kimi's KB-2/KB-3 fixed at c1f8799; B1
+fixed at 34fef31: it restores the plan's task order before rebuilding; it reads the
 inputs with the strict parser and refuses to build a receipt unless `$LIVE/out/call-log.json` carries runLive's live
 block, no fake-network reply, the signed run id, a start on the approval's run day, and rebuilds `raw-run.json` byte for
 byte), and record-receipt from main (#269 at 048d9d4, accepted by Kimi round 27 KA, merged 12 Dec as 04e05b8;
 is1-data-only registered the same day, DL-0101 D7). Run claim-subject and record-receipt from the main checkout, and
-receipt-live.mjs from the c1f8799 checkout (Buffy NOTE 2), never by moving the run's worktree. As built:
+receipt-live.mjs from the 34fef31 checkout (Buffy NOTE 2), never by moving the run's worktree. As built (ENV = the
+production env file, never printed; the in-memory preload is for receipt-live.mjs only, which needs no store):
 
-    node --import ./scripts/lib/register-mem-blob.mjs scripts/open-work-curator.mjs claim-subject \
-      OMN-WORK-1795552340807-e0ede0c4 OMN-WE-1797083224442-7983e952 > $LIVE/claim-subject.json
+    node scripts/open-work-curator.mjs claim-subject \
+      OMN-WORK-1795552340807-e0ede0c4 OMN-WE-1797083224442-7983e952 --env-file $ENV > $LIVE/claim-subject.json
     node --import ./scripts/lib/register-mem-blob.mjs research/inheritance-001/handover-run1/receipt-live.mjs \
       --run-dir $LIVE/out --inputs research/inheritance-001/handover-run1/run1-curator-inputs.json \
       --subject $LIVE/claim-subject.json --decided-at <DECIDED_AT> --cost-usd <billed.usd from 4.2>
-    node scripts/open-work-curator.mjs record-receipt OMN-WORK-1795552340807-e0ede0c4 OMN-WE-1797083224442-7983e952 $LIVE/out/receipt.json
+    node scripts/open-work-curator.mjs record-receipt OMN-WORK-1795552340807-e0ede0c4 OMN-WE-1797083224442-7983e952 $LIVE/out/receipt.json --env-file $ENV
+    # read the dry run's plan, then the same command with --yes records it
     # record-receipt reads call-log.json and raw-run.json beside the receipt (KB-3) and prints both sha256: publish both.
 
 The receipt sits on Run 1's OWN claim (OMN-WE-1797083224442-7983e952), never on milestone 1's claim (DL-0101 D6).
