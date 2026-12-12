@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { dryRun, loadSheet } from "./correction-relay-live.mjs";
+import { dryRun, loadSheet, checkRunDay, checkRunEnv } from "./correction-relay-live.mjs";
 import { deliveryProblem, isTransport } from "./lib/correction-relay-runner.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -181,4 +181,60 @@ test("P6-RUN-16 DELIVERY after the call (Vibe N1): a SENT call whose record has 
   const r2 = await run({ wrapCaller: (c) => ({ ...c, call: async (a) => (a.model_id.startsWith("gpt-") ? { ...(await c.call({ ...a, max_tokens: 0 })) } : c.call(a)) }) });
   assert.equal(events(r2, "delivery_breach").length, 0);
   assert.ok(calls(r2).some((x) => x.error_code === "BAD_MAX_TOKENS" && x.cost_status === "not-sent"));
+});
+
+// Run-day guards: round 21 item 9A (Claude chat, OMN-FP-1797031008814-98334c52), fault cases P6-RD-1..4 turned into tests.
+const jlines = (outDir, f) => { const p = path.join(outDir, "journal", f); return fs.existsSync(p) ? fs.readFileSync(p, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : null; };
+
+test("P6-RUN-17 (9A B1, P6-RD-1) a process killed on its 11th call leaves every finished relay record and every RUNLOG line already fsync'd in journal/", () => {
+  const outDir = path.join(tmp(), "out");
+  const code = `import { dryRun } from ${JSON.stringify(path.resolve("scripts/correction-relay-live.mjs"))};
+let n = 0; await dryRun({ outDir: ${JSON.stringify(outDir)}, wrapCaller: (c) => ({ ...c, call: async (a) => { if (++n === 11) process.kill(process.pid, "SIGKILL"); return c.call(a); } }) });`;
+  const p = spawnSync(process.execPath, ["--input-type=module", "-e", code], { encoding: "utf8" });
+  assert.equal(p.signal, "SIGKILL");
+  assert.ok(!fs.existsSync(path.join(outDir, "records.json")), "the end-of-run files are not there");
+  const recs = jlines(outDir, "records.jsonl"), log = jlines(outDir, "runlog.jsonl");
+  assert.equal(log.filter((x) => x.kind === "call").length, 10, "all 10 sent calls are on disk");
+  assert.equal(recs.length, 5, "the five relays that finished (2 calls each) are on disk");
+  assert.deepEqual(recs.map((r) => r.end), ["completed", "completed", "completed", "completed", "completed"]);
+  assert.equal(log.filter((x) => x.event === "relay_end").length, 5);
+});
+
+test("P6-RUN-18 (9A B2, P6-RD-3) a second start of the same study is refused before any reservation: one $15 reservation, not two", async () => {
+  const marker = path.join(tmp(), "STARTED-correction-relay-001.json"), reserved = [];
+  const r = await run({ startMarker: marker, reserve: (u) => reserved.push(u) });
+  assert.equal(r.summary.calls, 48);
+  assert.ok(fs.existsSync(marker));
+  await assert.rejects(run({ startMarker: marker, reserve: (u) => reserved.push(u) }), /already been started/);
+  assert.deepEqual(reserved, [15]);
+});
+
+test("P6-RUN-19 (9A B3, P6-RD-2) an approval from another UTC day is refused; the same UTC day passes, even late", () => {
+  const ap = (t) => ({ approval_words: "Yes, run it today", approved_at: t });
+  assert.match(checkRunDay({ approval: ap("2026-12-16T09:00:00Z"), nowIso: "2026-12-20T09:00:00Z" })[0], /dated 2026-12-16 .* 2026-12-20/);
+  assert.equal(checkRunDay({ approval: ap("2026-12-15T23:59:00Z"), nowIso: "2026-12-16T00:01:00Z" }).length, 1, "midnight UTC divides the days");
+  assert.deepEqual(checkRunDay({ approval: ap("2026-12-16T00:00:00Z"), nowIso: "2026-12-16T23:59:59Z" }), []);
+  assert.equal(checkRunDay({ approval: ap("not a time"), nowIso: "2026-12-16T09:00:00Z" }).length, 1);
+});
+
+test("P6-RUN-20 (9A B6, N6) I_ACCEPT_SPEND set (even empty), a dirty tree or another HEAD refuses the run", () => {
+  const code = { git_head: "85ac174c6001b320ffb73881986936d307a3afad", dirty: false };
+  assert.deepEqual(checkRunEnv({ env: {}, code, registeredCommit: "85ac174" }), []);
+  assert.match(checkRunEnv({ env: { I_ACCEPT_SPEND: "" }, code, registeredCommit: "85ac174" }).join(), /I_ACCEPT_SPEND/);
+  assert.match(checkRunEnv({ env: {}, code: { ...code, dirty: true }, registeredCommit: "85ac174" }).join(), /tracked changes/);
+  assert.match(checkRunEnv({ env: {}, code: { ...code, dirty: null }, registeredCommit: "85ac174" }).join(), /tracked changes/);
+  assert.match(checkRunEnv({ env: {}, code, registeredCommit: "abc1234" }).join(), /not --registered-commit/);
+  const src = fs.readFileSync("scripts/correction-relay-live.mjs", "utf8");
+  assert.match(src, /filter\(\(\[k\]\) => k !== "I_ACCEPT_SPEND"\)/, "the ledger step's environment drops it too");
+});
+
+test("P6-RUN-21 (9A P6-RD-4) a key in the 48th reply: the end-of-run files are not written, the journal keeps 47 calls and withholds the line with the key", async () => {
+  const outDir = path.join(tmp(), "out");
+  await assert.rejects(dryRun({ outDir, behave: ({ n }) => (n === 48 ? { kind: "reply", text: "C01: Gate 1\nTEST-ONLY-OPENAI_API_KEY" } : null) }), /a key appeared .* journal\/ kept with [1-9]/);
+  assert.ok(!fs.existsSync(path.join(outDir, "records.json")));
+  const log = jlines(outDir, "runlog.jsonl"), raw = fs.readFileSync(path.join(outDir, "journal", "runlog.jsonl"), "utf8") + fs.readFileSync(path.join(outDir, "journal", "records.jsonl"), "utf8");
+  assert.ok(!raw.includes("TEST-ONLY-OPENAI_API_KEY"));
+  assert.equal(log.filter((x) => x.kind === "call").length, 47);
+  assert.ok(log.some((x) => x.kind === "withheld"));
+  assert.equal(jlines(outDir, "records.jsonl").filter((x) => x.kind !== "withheld").length, 23);
 });

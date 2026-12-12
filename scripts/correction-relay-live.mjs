@@ -19,6 +19,14 @@
 //             Before the first call it reserves usd_cap on the shared budget ledger; a refusal there spends nothing.
 // Outputs (dry-run and run), each written once: records.json (what score.mjs reads), runlog.jsonl (every caller record
 // and runner event: C4c), summary.json (hashes of everything, spend, each relay's end and cause, how the run ended).
+// Run-day guards (round 21 item 9A, Claude chat, OMN-FP-1797031008814-98334c52; built 2026-12-12 by Claude Code):
+//   B1  journal/records.jsonl and journal/runlog.jsonl are appended and fsync'd as each relay record and each RUNLOG line
+//       happens, so a process that dies mid-run leaves every finished relay on disk (a line holding a key is withheld).
+//   B2  run mode writes a start marker (STARTED-<study_id>.json beside the run sheet) before the reservation and refuses
+//       to start when one exists, or when --out exists in any form: one study, one start.
+//   B3  run mode refuses unless approval.approved_at is the same UTC day as the start (one dated yes per run day).
+//   B6  run mode refuses when I_ACCEPT_SPEND is set, and never passes it to the ledger step.
+//   N6  run mode refuses a dirty tree or a HEAD other than --registered-commit.
 //
 //   node scripts/correction-relay-live.mjs plan
 //   node scripts/correction-relay-live.mjs dry-run --out <dir>
@@ -96,6 +104,25 @@ export function codeManifest(root = ROOT) {
   return { git_head: head?.trim() ?? null, dirty: status === null ? null : status.trim().length > 0, files: Object.fromEntries(CODE_FILES.map((f) => { try { return [f, sha256(fs.readFileSync(path.join(root, f)))]; } catch { return [f, null]; } })) };
 }
 
+/** B3: the approval must be dated the run's own UTC day (DL-0087: each run day with its own dated yes). */
+export function checkRunDay({ approval, nowIso }) {
+  const a = String(approval?.approved_at ?? "");
+  const day = (t) => new Date(Date.parse(t)).toISOString().slice(0, 10);
+  if (!Number.isFinite(Date.parse(a))) return ["approval.approved_at is not a time"];
+  return day(a) === day(nowIso) ? [] : [`the approval is dated ${day(a)} (UTC) and the run would start on ${day(nowIso)} (UTC): approve again on the run day`];
+}
+
+/** B6: the shared ceiling's override never reaches a run. N6: the tree is clean and HEAD is the registered commit. */
+export function checkRunEnv({ env, code, registeredCommit }) {
+  const problems = [];
+  if (Object.prototype.hasOwnProperty.call(env, "I_ACCEPT_SPEND")) problems.push("I_ACCEPT_SPEND is set: unset it (it would let the ledger step pass the shared ceiling)");
+  if (code.dirty !== false) problems.push("the working tree has tracked changes (or git could not be read)");
+  if (!code.git_head || !registeredCommit || !code.git_head.startsWith(registeredCommit)) problems.push(`HEAD ${code.git_head ?? "unknown"} is not --registered-commit ${registeredCommit}`);
+  return problems;
+}
+
+export const startMarkerFor = (sheet, root = ROOT) => path.join(root, path.dirname(SHEET_PATH), `STARTED-${sheet.study_id}.json`);
+
 /** A pushed commit that holds this run sheet byte for byte. */
 export function preregistrationFrom({ commit, sheet, bytes, root = ROOT }) {
   if (!/^[0-9a-f]{7,40}$/.test(commit || "")) throw new Error("--registered-commit must be a commit sha");
@@ -172,22 +199,40 @@ export function planFigures({ sheet, reg }) {
 }
 
 /** Run every relay through the live caller. `post` is the network (real or fake); nothing else touches it. */
-export async function runLive({ sheet, sheet_sha256, reg, cases, approval, preregistration, argv, env, keys, post, outDir, now = () => new Date().toISOString(), reserve = null, root = ROOT, behaveNote = null, wrapCaller = (c) => c }) {
+export async function runLive({ sheet, sheet_sha256, reg, cases, approval, preregistration, argv, env, keys, post, outDir, now = () => new Date().toISOString(), reserve = null, root = ROOT, behaveNote = null, wrapCaller = (c) => c, startMarker = null }) {
   const code = codeManifest(root);
   const runlog = [];
+  const secrets = Object.values(keys).filter((s) => typeof s === "string" && s.length >= 8);
+  let journal = null, withheld = 0;   // B1: opened after the reservation; until then nothing has been spent
+  const jot = (name, obj) => {
+    if (!journal) return;
+    let line = JSON.stringify(obj);
+    if (secrets.some((k) => line.includes(k))) { withheld++; line = JSON.stringify({ kind: "withheld", reason: "a key appeared in this line; it is not written" }); }
+    fs.writeSync(journal[name], line + "\n");
+    fs.fsyncSync(journal[name]);
+  };
+  const logLine = (r) => { runlog.push(r); jot("runlog", r); };
   const caller = wrapCaller(createLiveCaller({ authorization: { approval, preregistration, plan: { study_id: sheet.study_id, models: sheet.models }, planSha256: sheet_sha256, argv, env }, panel: sheet.models, keys, post,
-    priceDate: sheet.price_date, inputTokensPerChar: sheet.input_tokens_per_char, timeoutMs: sheet.timeout_ms, onRecord: (r) => runlog.push({ kind: "call", ...r }), now }));   // wrapCaller: dry-run tests only; the run path never passes it
+    priceDate: sheet.price_date, inputTokensPerChar: sheet.input_tokens_per_char, timeoutMs: sheet.timeout_ms, onRecord: (r) => logLine({ kind: "call", ...r }), now }));   // wrapCaller: dry-run tests only; the run path never passes it
   if (fs.existsSync(outDir) && fs.readdirSync(outDir).length) throw new Error(`--out ${outDir} is not empty: outputs go to a new folder`);
+  if (startMarker) {   // B2: one study, one start. Written before the reservation, never removed by this program.
+    if (fs.existsSync(startMarker)) throw new Error(`refused before any reservation or call: this study has already been started (${startMarker} exists). Never type run twice; tell the curator`);
+    fs.mkdirSync(path.dirname(startMarker), { recursive: true });
+    fs.writeFileSync(startMarker, JSON.stringify({ study_id: sheet.study_id, out: outDir, written_at: now(), approved_at: approval?.approved_at ?? null, run_sheet_sha256: sheet_sha256 }, null, 1) + "\n", { flag: "wx" });
+  }
   if (reserve) reserve(sheet.usd_cap);   // after every check, before the first call
-  fs.mkdirSync(outDir, { recursive: true });
+  fs.mkdirSync(path.join(outDir, "journal"), { recursive: true });
+  journal = { records: fs.openSync(path.join(outDir, "journal", "records.jsonl"), "ax"), runlog: fs.openSync(path.join(outDir, "journal", "runlog.jsonl"), "ax") };
   const started_at = now();
   const render = { first: reg.S.renderFirst, final: reg.S.renderFinal, split: reg.S.splitReplies };
-  const out = await runRelays({ caller, sheet, assignment: reg.assignment, inputs: reg.inputs, firstTemplate: reg.firstTemplate, finalTemplate: reg.finalTemplate, reaskText: reg.reaskText, cases, render, now, log: (e) => runlog.push({ kind: "event", at: now(), ...e }) });
+  let out;
+  try {
+    out = await runRelays({ caller, sheet, assignment: reg.assignment, inputs: reg.inputs, firstTemplate: reg.firstTemplate, finalTemplate: reg.finalTemplate, reaskText: reg.reaskText, cases, render, now, log: (e) => logLine({ kind: "event", at: now(), ...e }), onRelayRecord: (rec) => jot("records", rec) });
+  } finally { for (const fd of Object.values(journal)) fs.closeSync(fd); journal = null; }
   const ended_at = now();
   const recordsBytes = JSON.stringify(out.records) + "\n";
   const runlogBytes = runlog.map((r) => JSON.stringify(r)).join("\n") + "\n";
-  const secrets = Object.values(keys).filter((s) => typeof s === "string" && s.length >= 8);
-  if (secrets.some((s) => recordsBytes.includes(s) || runlogBytes.includes(s))) throw new Error("a key appeared in the outputs; nothing written");
+  if (secrets.some((s) => recordsBytes.includes(s) || runlogBytes.includes(s))) throw new Error(`a key appeared in the outputs; records.json, runlog.jsonl and summary.json not written; journal/ kept with ${withheld} line(s) withheld`);
   fs.writeFileSync(path.join(outDir, "records.json"), recordsBytes, { flag: "wx" });
   fs.writeFileSync(path.join(outDir, "runlog.jsonl"), runlogBytes, { flag: "wx" });
   const ends = {}; for (const r of out.relays) ends[r.end ?? "unrun"] = (ends[r.end ?? "unrun"] || 0) + 1;
@@ -206,7 +251,7 @@ export function scoreDry({ reg, set, recordsBytes }) {
 }
 
 /** Everything a dry run needs, with a fake network and TEST-ONLY authority. */
-export async function dryRun({ outDir, behave, sheetOverride = {}, root = ROOT, wrapCaller } = {}) {
+export async function dryRun({ outDir, behave, sheetOverride = {}, root = ROOT, wrapCaller, reserve = null, startMarker = null } = {}) {
   const loaded = loadSheet(root);
   const sheet = { ...loaded.sheet, ...sheetOverride };
   const reg = await loadRegistration(sheet, root);
@@ -215,7 +260,7 @@ export async function dryRun({ outDir, behave, sheetOverride = {}, root = ROOT, 
   const approval = approvalFrom({ sheet, sheet_sha256: loaded.sheet_sha256, words: "TEST-ONLY dry run, not an approval", at: new Date().toISOString() });
   const argv = ["--live", "--yes", "--experiment", sheet.study_id, "--max-usd", String(sheet.usd_cap), "--max-calls", String(sheet.max_calls)];
   const keys = Object.fromEntries(Object.values(PROVIDER_KEY).map((k) => [k, `TEST-ONLY-${k}`]));
-  const r = await runLive({ sheet, sheet_sha256: loaded.sheet_sha256, reg, cases: set.cases, approval, preregistration: { status: "registered", registered_commit_sha: "0000000", study_id: sheet.study_id }, argv, env: { OMNARAI_LAB_LIVE: "1" }, keys, post, outDir, root, behaveNote: "DRY RUN: fake network, TEST-ONLY synthetic set; not a result", wrapCaller });
+  const r = await runLive({ sheet, sheet_sha256: loaded.sheet_sha256, reg, cases: set.cases, approval, preregistration: { status: "registered", registered_commit_sha: "0000000", study_id: sheet.study_id }, argv, env: { OMNARAI_LAB_LIVE: "1" }, keys, post, outDir, root, behaveNote: "DRY RUN: fake network, TEST-ONLY synthetic set; not a result", wrapCaller, reserve, startMarker });
   return { ...r, reg, set, sheet, scored: scoreDry({ reg, set, recordsBytes: r.recordsBytes }) };
 }
 
@@ -252,6 +297,9 @@ if (isMain) {
       const preregistration = preregistrationFrom({ commit: val("--registered-commit"), sheet, bytes });
       const registeredAt = execFileSync("git", ["log", "-1", "--format=%cI", preregistration.registered_commit_sha], { cwd: ROOT, encoding: "utf8" }).trim();
       const authority = checkRunAuthority({ approval, preregistration, registeredAt, nowIso: new Date().toISOString() });
+      authority.push(...checkRunDay({ approval, nowIso: new Date().toISOString() }));
+      authority.push(...checkRunEnv({ env: process.env, code: codeManifest(), registeredCommit: preregistration.registered_commit_sha }));
+      if (fs.existsSync(path.resolve(out))) authority.push(`--out ${out} already exists: a run writes to a new folder`);
       if (authority.length) throw new Error(`refused before any reservation or call: ${authority.join("; ")}`);
       const reg = await loadRegistration(sheet);
       const casesBytes = fs.readFileSync(val("--cases") || "");
@@ -261,10 +309,10 @@ if (isMain) {
       const keys = keysFrom(envFiles);
       for (const k of ["BLOB_READ_WRITE_TOKEN", "PRIVATE_BLOB_READ_WRITE_TOKEN"]) if (!keys[k]) throw new Error(`${k} is needed to reserve on the budget ledger; nothing was spent`);
       const reserve = (usd) => {
-        const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(usd), "--label", `${sheet.study_id} (Problem 6 relay run, Open Work)`], { stdio: "inherit", cwd: ROOT, env: { ...process.env, BLOB_READ_WRITE_TOKEN: keys.BLOB_READ_WRITE_TOKEN, PRIVATE_BLOB_READ_WRITE_TOKEN: keys.PRIVATE_BLOB_READ_WRITE_TOKEN } });
+        const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(usd), "--label", `${sheet.study_id} (Problem 6 relay run, Open Work)`], { stdio: "inherit", cwd: ROOT, env: { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== "I_ACCEPT_SPEND")), BLOB_READ_WRITE_TOKEN: keys.BLOB_READ_WRITE_TOKEN, PRIVATE_BLOB_READ_WRITE_TOKEN: keys.PRIVATE_BLOB_READ_WRITE_TOKEN } });
         if (r.status !== 0) throw new Error("the budget ledger refused the reservation: nothing spent");
       };
-      const r = await runLive({ sheet, sheet_sha256, reg, cases, approval, preregistration, argv, env: process.env, keys, post: httpsPost, outDir: path.resolve(out), reserve });
+      const r = await runLive({ sheet, sheet_sha256, reg, cases, approval, preregistration, argv, env: process.env, keys, post: httpsPost, outDir: path.resolve(out), reserve, startMarker: startMarkerFor(sheet) });
       console.log(`RELAY RUN: ${r.summary.calls} calls, $${r.summary.usd_spent.toFixed(4)}; ends ${JSON.stringify(r.summary.ends)}; run stop ${r.summary.run_stop ?? "none"}. Outputs in ${out}.`);
     } else {
       console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 25).join("\n"));
