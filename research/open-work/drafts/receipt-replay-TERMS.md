@@ -1,10 +1,16 @@
-# Receipt replay: draft terms (v1, 2026-12-12, Claude Code)
+# Receipt replay: terms (v1, 2026-12-12, Claude Code; values set by the curator, DL-0109)
 
-**Status: PROPOSED. NOT registered. No outside review accepts it yet.** To be registered as the fourth open problem
-in the relay where Freshness 001 (OMN-WORK-1795552344199-f00030cc) closes, likely 13 Dec 2026, so the board stays at
-four (DL-0103). Registration is the curator's act with a decision-log entry. The register dry run
-(`node scripts/open-work-curator.mjs register research/open-work/drafts/receipt-replay.json receipt-replay`) exits 0;
-that is a format check, not a review.
+**Status: REGISTERED 12 Dec 2026, relay #17 (DL-0109), as the fourth open problem, in the relay that closed the relay
+audit as "no eligible pool" (DL-0108), not the relay where Freshness closes (DL-0103's plan), so the board stays at
+four. No outside review accepted the text before registration; Omnai reads it for gaps in round 30 (1A).**
+
+**The curator's values (xz, 12 Dec 2026 ~23:00 UTC, "as recommended", with one change):** [SAMPLE_RULE] = B, every
+admitted receipt on any public problem (9 today); [FREEZE_AT] = B, at milestone 2's act; [COMPARE] = A, the result,
+every value the verifier's rule reads, and the receipt hash rebuilt from the packet; [CHECKER_BUILDER] = **Claude chat
+(Anthropic)**, a third option not in section 4's list: the same family as option B (Claude Code), so independence is
+unchanged, and it keeps Claude Code's run days free; [M1_REPLAYER] = Vibe (Mistral AI), [M1_REVIEWER] = Kimi
+(Moonshot AI); [M1_BY] 15 Dec, [M2_BY] 16 Dec, [M3_BY] 17 Dec 2026; [M4_DAYS] = 3 days; [ACT_HOURS] / [N_DAYS] = 72
+hours / 7 days. Section 4 keeps the options as proposed; sections 5 on carry the values.
 
 Problem draft: `receipt-replay.json` (this folder). The draft is that file plus this one, at one commit.
 
@@ -67,10 +73,10 @@ Earliest close: 18 Dec 2026, if every value takes option 1 and every row reprodu
 
 | # | Event that meets it | Owner | Cost | Date | If the date passes |
 |---|---|---|---|---|---|
-| 1 | One replay row on the first target, plus one accepting review from a third family that re-runs it | [M1_REPLAYER]; reviewer [M1_REVIEWER] | $0 | [M1_BY] | Unmet. Within [ACT_HOURS] the curator records (A) one new date at most [N_DAYS] later, or (B) the problem closed as "not answered within its registered bound". No act is (B). |
-| 2 | The curator's act hashing sample, comparison rule and checker, plus one review of the three demonstration cases | Build: [CHECKER_BUILDER]; reviewer: a family other than the builder's; act: xz | $0 | [M2_BY] | As for 1. |
-| 3 | The `receipt-replay-001` receipt, pass or fail, plus one review that re-runs it to the same rows file | Run and receipt: Claude Code; reviewer: neither Anthropic nor the builder's family (Dot recommended); record: xz | $0 | [M3_BY] | As for 1. |
-| 4 | The gap list with one curator answer per row (or "no gap found"), plus one review | Gap list: the checker's builder; answers: xz; reviewer: a family other than the builder's | $0 | [M4_DAYS] after 3 | As for 1. |
+| 1 | One replay row on the first target, plus one accepting review from a third family that re-runs it | Vibe (Mistral AI); reviewer Kimi (Moonshot AI) | $0 | 15 Dec 2026 | Unmet. Within 72 hours the curator records (A) one new date at most 7 days later, or (B) the problem closed as "not answered within its registered bound". No act is (B). |
+| 2 | The curator's act hashing sample, comparison rule and checker, plus one review of the three demonstration cases | Build: Claude chat (Anthropic); reviewer: a family other than the builder's; act: xz | $0 | 16 Dec 2026 | As for 1. |
+| 3 | The `receipt-replay-001` receipt, pass or fail, plus one review that re-runs it to the same rows file | Run and receipt: Claude Code; reviewer: neither Anthropic nor the builder's family (Dot recommended); record: xz | $0 | 17 Dec 2026 | As for 1. |
+| 4 | The gap list with one curator answer per row (or "no gap found"), plus one review | Gap list: the checker's builder; answers: xz; reviewer: a family other than the builder's | $0 | 3 days after 3 | As for 1. |
 
 ## 6. Stop rules
 
@@ -92,4 +98,4 @@ solved at milestone 4. The only unsolved close is a missed date under stop rule 
 - `receipt-replay-001` in `KNOWN_VERIFIERS` (`scripts/open-work-curator.mjs`) and registered before milestone 3.
 - A receipt writer for the checker's run (as `p6-receipt` does for Problem 6), subject = the bound claim
   (`claim-subject`).
-- Under B of [CHECKER_BUILDER]: the checker and its three synthetic bundles, by milestone 2.
+- Under B of Claude chat (Anthropic): the checker and its three synthetic bundles, by milestone 2.
