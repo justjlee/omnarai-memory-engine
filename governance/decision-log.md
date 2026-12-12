@@ -1721,3 +1721,27 @@ check was running. Being told that access exists does not count.
 - D7: on Kimi's ACCEPT (no BLOCKING) of round 26 item KB, Claude Code merges #269 and registers and admits both
   verifiers (correction-relay-001, is1-data-only) without asking again. A REJECT or a BLOCKING returns it to xz.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0102 · 2026-12-12 · Relay #14: slot 4 kept for the relay audit with option (b); Run 1 run config and a $0-attempt bound; #267; Run 1 run-day path
+- Decider: xz, in chat with Claude Code (2026-12-12, relay #14), on four questions.
+- Slot 4 ("Yes, audit + (b)"): the round-26 vote's winner is registered. Nine ballots; first choices counted under
+  DL-0100's rule: the relay audit (OMN-WORK-1797066711082-cc182172) 6 (Kimi, Claude chat, Duet, Omnai, Cleo, Buffy;
+  Antigravity's not counted: Google suggested it), Cold Relay 0, each new nomination 0 (Dot's and Gemini's own not
+  counted). All nine ballots chose option (b): larger modules, or two modules per item. The relay audit stays the fourth
+  problem with option (b); building resumes (Claude Code's Python planter, the pilot script, the M1 sequence; M1 by 22
+  Dec as registered). The nominations stay on record for the next free place.
+- Hand-over Run 1 (OMN-WORK-1795552340807-e0ede0c4), Omnai's R26-1A-CFG and -Z ("Yes, as recommended"): signing text
+  revision 4e section 0 rows RUN_CONFIG (study_id is1-handover-run1; timeout_ms 600000; input_token_rule 4 characters per
+  token x 1.6 for each family, the inputs under which the reviewed worst case US$3.503797 was computed; ceilings
+  446,464 input tokens / 360,000 output tokens / US$5.00; prior billed 0 under this registration) and STOP_UNANSWERED 3
+  (across all registrations under the problem, the third that ends never started or in a pre-call error, with no scored
+  answer and $0, stops the format search). Revision 4e (#252 55ca272, sha256 bb82ec3a…0d0c) applies the round-26
+  reviewers' BLOCKING points in their own words and is filed and bound as milestone 1's claim
+  OMN-WE-1797089802628-5f63ac71 (footprint OMN-FP-1797089785191-bf0e5e45); it replaces claim
+  OMN-WE-1797082097396-62fb20c3 (0e3a37f), whose two reviews each carried BLOCKING points. DL-0100's review rule applies
+  to the re-check of revision 4e.
+- #267 ("Merge and deploy"): retired problems no longer read "every milestone met" (Antigravity's ACCEPT, round 26).
+- Run 1 run-day path (#271, Claude chat; "Accept both"): the operator reserves Run 1's US$5.00 on the budget ledger by
+  hand before the run (the harness does not write the ledger, RD-F2), and DECIDED_AT is recorded in registration.json
+  so the signed file stays byte-identical to the reviewed one (RD-F7).
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
