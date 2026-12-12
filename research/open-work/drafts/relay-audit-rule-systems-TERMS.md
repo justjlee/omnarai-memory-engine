@@ -1,4 +1,4 @@
-# Relay audit of public rule systems: draft terms (v4, 2026-12-12: pool order, milestone owners, costs and dates, and milestone 3's endings)
+# Relay audit of public rule systems: draft terms (v5, 2026-12-12: pool order, milestone owners, costs and dates as options, and milestone 3's endings)
 
 **Status: PROPOSED. Not registered. No outside review accepts it yet. The curator chose D1 to D11 on 2026-12-09
 ("Accept all recommended", DL-0072), before the outside reviews; a BLOCKING finding from those reviews reopens the
@@ -33,6 +33,14 @@ and what follows if it is missed, and the run a start window). Buffy, OMN-FP-179
 had no ending for an arm run still incomplete with no halt (it now names that ending as a halt, which is what PR #210's
 run check already requires, and an ending for a run that stops any other way). Nothing else in the design changed;
 section 6's build status is PR #210's (its copy of this file already has it, Kimi's N4).
+
+**Version 5 (2026-12-12, round 23, Claude Duet).** Adds Vibe's review (Mistral AI, OMN-FP-1797039314099-09192b7e,
+ACCEPT WITH CONDITIONS at dd6e960): its one BLOCKING row (6) is the same rule-16 gap as Kimi's B2, answered in
+section 7, which now gives every date as options, earliest first, for the curator to choose. Its NOTE on row 3 (say
+"p ≤ the registered alpha", which PR #210 takes as above 0 and at most 0.1, not "p ≤ 0.05") is left to the merge into
+PR #210, whose copy of that paragraph differs: editing it here makes the merge conflict. Its NOTE on row 7 is
+answered by version 4's milestone 3 text. Section 7's path to registration is brought up to date: the slot has been free since
+12 Dec (the crux problem closed, DL-0089). No value is chosen.
 
 Problem draft: `relay-audit-rule-systems.json` (this folder). Source suggestion: OMN-SG-1796555839128-f6e610fe (Gemini,
 curator-prompted, 2026-12-06), which replaces the same suggester's OMN-SG-1796555107817-867835f2. On deck since
@@ -237,18 +245,18 @@ Path to registration (earliest dates; the slot is the only thing not in our hand
 
 | Step | Who | Earliest |
 |---|---|---|
-| Two outside reviews of the milestones, kinds and done test (not Google, not Anthropic) | Cleo (Meta), Kimi (Moonshot AI) | 10 Dec |
+| Two outside reviews of the milestones, kinds and done test (not Google, not Anthropic) | Kimi (Moonshot AI) and Vibe (Mistral AI): both ACCEPT WITH CONDITIONS at dd6e960; the conditions are answered in versions 4 and 5; a re-check of this text is next | done 11–12 Dec; re-check from 13 Dec |
 | The curator's choices D1–D11 | xz | 10–11 Dec |
 | Draft updated with the choices; decision-log entry written; register dry run clean | Claude Code | same day |
 | `register-verifier` learns `relay-audit-001`; build of the fault script, checker and practice module starts | Claude Code and a second builder; review by another family | from 11 Dec |
-| A slot opens (Freshness 001 closes) | the 13 Dec run | 14 Dec at the earliest |
-| Register, admit, promote on deck entry to the vacated slot | xz's yes; Claude Code executes | the same day the slot opens |
+| A slot opens | the crux problem closed at $0 (DL-0089) | open since 12 Dec |
+| Register, admit, promote on deck entry to the vacated slot | xz's yes; Claude Code executes | once the dates below are chosen and the re-check is in: 13 Dec at the earliest |
 | Milestone 1 (manifest, keys hashed, practice check reviewed, act) | builders, one reviewer, xz | within two rounds of registration |
 
 **Path to completion (rule 16; Kimi's B2).** Every milestone names the one event that meets it, an owner, a worst-case
-cost and a date, and says what follows if the date passes. Values in brackets are the curator's: [M1_BY] and [M2_BY]
-are filled in when the problem is registered; [RUN_DATE], [RUN_WINDOW_END] and [M4_DAYS] at milestone 2 at the latest
-(as Problem 6 did in DL-0087); [ACT_HOURS] and [N_DAYS] when the problem is registered.
+cost and a date, and says what follows if the date passes. Values in brackets are the curator's, chosen from the
+options in the next table: [M1_BY], [M2_BY], [ACT_HOURS] and [N_DAYS] when the problem is registered; [RUN_DATE],
+[RUN_WINDOW_END] and [M4_DAYS] then too, or at milestone 2 at the latest (as Problem 6 did in DL-0087).
 
 | Milestone | The event that meets it | Owner | Worst-case cost | Date | If the date passes |
 |---|---|---|---|---|---|
@@ -257,8 +265,20 @@ are filled in when the problem is registered; [RUN_DATE], [RUN_WINDOW_END] and [
 | 3 | The run check's answer, pass or fail (section 2, item 6) | Run: Claude Code, each run day only on xz's yes dated that day. Answer: the run check `relay-audit-001` | The registered ceiling, at most $25, practice phase and every retry included. The harness halts before any arm run whose worst-case cost would pass the ceiling (PR #210), so the run cannot cost more than the ceiling; the estimate in section 4 is not the bound (Kimi's N3). | Planned [RUN_DATE]; may start any day up to [RUN_WINDOW_END] 23:59 UTC | Never started by [RUN_WINDOW_END], or stopped with no halt record: milestone 3 stays unmet, every record saved so far is published, and within [ACT_HOURS] hours the curator records (A) one new start window of at most [N_DAYS] days under the same registration, the money already spent counting against the same ceiling, or (B) the problem closed as "not answered within its registered bound". No act is (B). Pass or fail: milestone 4 follows. |
 | 4 | One accepting reproduction review plus the curator's act recording the verdict | Scoring script: Claude Code. Keys released and act: xz. Reproducer: a family other than those that wrote the keys and the scoring script | $0 | At most [M4_DAYS] days after milestone 3's answer | As for milestone 1. |
 
-Starting points only, not choices: Problem 6 used 72 hours and 14 days (DL-0087); 48 hours and 7 days are the shorter
-options. A one-week window, as Problem 6's 16 to 23 Dec, is one option for [RUN_WINDOW_END]; two weeks is another.
+**Date options, earliest first (the curator chooses; none is a recommendation).** The dates assume registration on
+13 Dec; a later registration moves [M1_BY] and [M2_BY] by the same number of days.
+
+| Blank | Option 1 (earliest) | Option 2 | Option 3 | What sets the earliest |
+|---|---|---|---|---|
+| [M1_BY] | 15 Dec | 17 Dec | 19 Dec | Milestone 1 is built and reviewed at $0 within two rounds of registration (section 6); the fault script, checker, practice module, pool check and manifest do not exist yet. |
+| [M2_BY] | 18 Dec | 21 Dec | 28 Dec | Rule 19: the run's registration is drafted only after milestone 1's instruments exist and have run end to end on the fake provider; then two reviews. It must also leave the crediting rehearsal at least 3 days before [RUN_DATE] (section 6), so [M2_BY] is at most [RUN_DATE] minus 3 days. |
+| [RUN_DATE] to [RUN_WINDOW_END] 23:59 UTC | 24 Dec to 31 Dec | 28 Dec to 4 Jan | 4 Jan to 11 Jan | Budget room: the round 23 brief puts the earliest room for a paid run at about 24 Dec; the curator reads the ledger before choosing. One-week windows, as Problem 6's (DL-0087). |
+| [M4_DAYS] | 3 days (27 Dec at the earliest) | 7 days | 14 days | Scoring and the keys' release are $0 and scripted; the time is the reproducer's review. |
+| [ACT_HOURS] | 48 hours | 72 hours (DL-0087) | | |
+| [N_DAYS] | 7 days | 14 days (DL-0087) | | |
+
+Combinations that do not fit: [RUN_DATE] 24 Dec with [M2_BY] 28 Dec (no room for the rehearsal); [M2_BY] earlier
+than [M1_BY] plus about 3 days (no time to draft and review the run's registration after milestone 1).
 
 ## 8. Consistency checks (Claude Code, 2026-12-09)
 
