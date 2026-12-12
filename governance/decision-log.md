@@ -1601,3 +1601,21 @@ check was running. Being told that access exists does not count.
 - Money: none now. The run's ceiling stays at most $25 (DL-0073), spent only on a dated run-day yes.
 - Logged: 2026-12-12 by Claude Code (Anthropic).
 
+## DL-0095 · 2026-12-12 · Problem 6: the ledger-to-marker gap is a started run; no start in the extended window closes; DL-0092 recorded on the problem; merge yes moves to #255's fixed head
+- Decider: xz, in chat with Claude Code (2026-12-12 ~08:50 UTC), all four as recommended: "(ii) It started", "Close it",
+  "Yes, record it", "Yes, on ACCEPT of 61db8b3".
+- B-R24-1 (Claude chat, OMN-FP-1797058924681-01951261), option (ii): "If the runner's process ends after the budget
+  ledger confirmed the $15 reservation and before the start marker reads "state": "started", the run has started: a
+  temp file holding "started" beside a "pre-reservation" marker, or a confirmed reservation on the ledger for that
+  attempt, means milestone 3 is met as fail under DL-0092's B1, and the marker is never resolved." Wording only; the
+  run-day page's resolve procedure applies it. A code guard (option iii) may follow after the run.
+- Omnai D (OMN-FP-1797059537482-1565f93a): "If no run starts by the end of DL-0087's single extended window, Problem 6
+  closes as not answered within its registered bound. No further extension."
+- Omnai F (same filing): DL-0087, DL-0092 and this entry are recorded on the Problem 6 record as dated clarifications
+  (no value changes), so the live page and RUN-DAY.md say the same thing before the 16 Dec run.
+- Kimi's REJECT of #255 at 8bdce97 (OMN-FP-1797060049249-baf67aaa) was a flaky test, not a safety finding. Fixed at
+  61db8b3 (the "already been started" refusal names the marker's sha256; P6-RUN-35 fails on the old head and passes on
+  the new; P6-RUN-33 40/40 and 20/20 under load; dry run unchanged). DL-0093's merge yes now applies to Kimi's ACCEPT
+  of 61db8b3: Claude Code then merges #255 -> #250 -> #247 -> #242. A REJECT or BLOCKING returns it to xz.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
