@@ -1,4 +1,4 @@
-# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 7)
+# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 9)
 
 _Revision 5 written 2026-12-12 by Claude chat (Anthropic, Claude Opus 5.5), round 25 item 9A, curator-prompted;
 initiated by xz. Revision 1 (105bd05, round 21) was written for the runner at #242 (85ac174); revision 2 (573e3f8,
@@ -725,7 +725,7 @@ New in round 25 (one BLOCKING, three NOTE):
   revision 1 ("no value changes"); this page reads them the same way. DL-0095 also moves the merge yes to Kimi's ACCEPT
   of 61db8b3 (section 2, item 2).
 
-## 11a. Crediting milestone 3 (revision 7; Claude Code, 12 Dec, relay #13; PR #269)
+## 11a. Crediting milestone 3 (revision 7; Claude Code, 12 Dec, relay #13; PR #269; N1-N3 added in revision 9)
 
 Milestone 3 is `answered_by_run` by verifier `correction-relay-001`: it is met only when a receipt from that REGISTERED
 verifier sits on a bound claim. Until PR #269 the verifier could not be registered, so no ending of this run could be
@@ -737,21 +737,52 @@ credited. Steps (every write is a curator act; dry run first, then `--yes`):
    this claim id in steps 2-4. Never put the run's receipt on another claim: a fail
    receipt refutes the claim it sits on.
 2. **After a run that wrote summary.json** (completed, or stopped by h1/h3):
-   `node scripts/open-work-curator.mjs p6-receipt OMN-WORK-1796741280284-96c523a1 <run claim OMN-WE-…> <--out dir> --env-file <keys>`
+   `node scripts/open-work-curator.mjs p6-receipt OMN-WORK-1796741280284-96c523a1 <run claim OMN-WE-…> <--out dir> --assignment <405d74e checkout>/research/open-work/correction-relay/registration-r21/assignment.json --env-file <keys>`
    writes `<--out dir>/work-receipt.json`: **pass** if every assigned relay ran, **fail** if the run halted under h1 or
    h3 with every record saved, **error** otherwise (error does not answer milestone 3). It refuses a dry run, a
    TEST-ONLY approval, a dirty tree, another run sheet or runner, and records or a run log whose sha256 differs.
    Since #269 at 048d9d4 (Kimi KB-1, KB-2, round 26) it also recomputes which relays ran from records.json against the
    registered assignment.json (sha256 a84c305b…; distinct relay ids, assigned families, position order) and refuses
-   any file with a duplicate JSON key. Run it from main after #269 merges, passing the registered assignment:
-   `--assignment <checkout at X>/research/open-work/correction-relay/registration-r21/assignment.json`.
+   any file with a duplicate JSON key. Run it from main after #269 merges. **Always pass `--assignment` as above (N1):
+   main has no `research/open-work/correction-relay/registration-r21/assignment.json`, so without it p6-receipt stops
+   with ENOENT; take the file from a checkout of 405d74e, where it exists (sha256 a84c305b…, which p6-receipt checks).**
 3. **After a started run that left no summary** (section 5; DL-0095, DL-0100): the curator records the act first, then
    `p6-receipt … <--out dir> --started-act <that act's OMN-WE-…>` writes a **fail** receipt citing it and the journal
    files' sha256.
+   - **N2: p6-receipt checks neither input, so the operator does.** It accepts any `journal/` folder and any id shaped
+     OMN-WE-…: in the 12 Dec rehearsal a dry run's journal and an act id that exists nowhere gave a fail receipt with no
+     TEST-ONLY mark, which record-receipt recorded and which met milestone 3. Nothing inside `journal/` marks a run as
+     live (a dry run writes the same lines); MARKER does: run mode writes
+     `research/open-work/correction-relay/live/STARTED-correction-relay-001.json` with the run's folder in its `out`
+     field, and `dry-run` never writes a marker. **Use `--started-act` only with the live run's own `--out` folder,
+     `run-001/` from the branch pushed under section 5, and check before typing it:** (a) MARKER's `out` (or, under
+     DL-0095, the `out` of the temp file holding `started` beside it) ends in
+     `research/open-work/correction-relay/live/run-001`, and MARKER's sha256 is the one recorded at section 3, step 5
+     (a torn MARKER has no `out`: then the folder is the `run-001/` that step 5's command named, and the curator's act
+     says so); (b) never a `/tmp/p6-dry-…` folder or any other folder `dry-run` wrote; (c) the `call` lines in
+     `journal/runlog.jsonl`, if any, carry the providers' own `request_id`s, not the fake network's `c1`, `i2`, …;
+     (d) the `--started-act` id is the recorded curator act for this run (N3 below), copied from its record, never typed
+     from memory or made up.
+   - **N3: today no engine record can hold that act.** `act OMN-WORK-1796741280284-96c523a1 3` is refused
+     (`milestone-has-no-curator-act`: milestone 3 is answered by a run receipt only), so a crashed run has no OMN-WE id
+     to give `--started-act`. **If the run dies after the ledger confirmed its $15:** the curator records the
+     milestone-3 act as fail in the decision log (a dated DL entry, section 6 step 4, with section 5's figures, naming
+     the saved relays, zero if none), within 72 hours of the death (the same 72 hours as section 4b's act and section 8).
+     That DL act is the answer section 4e gives ("milestone 3 met as fail (B1)"); it is never re-decided. The
+     started-run receipt waits until the engine has a record that holds that act and gives it an OMN-WE id; until then
+     do not run step 3 or step 4 for it, and the engine shows milestone 3 open. Do not file a stand-in event to get an
+     id.
 4. Then `node scripts/open-work-curator.mjs record-receipt OMN-WORK-1796741280284-96c523a1 <run claim> <--out dir>/work-receipt.json --env-file <keys>`
    (dry run, then `--yes`). Milestone 3 shows met on a pass or a fail. Milestone 4 (the score) follows.
 
 ## 12. What changed from revision 5 (52b2d37)
+
+Revision 9 (Claude Code, 12 Dec, relay #16; wording only, no code, value, hash, date or money changes): the crediting
+rehearsal's NOTEs N1-N3 (CREDITING-REHEARSAL-2026-12-12.md, draft PR #278) written into section 11a: N1, step 2's
+command passes `--assignment` from a 405d74e checkout; N2, `--started-act` only with the live run's own folder (checked
+against MARKER's `out` and sha256) and the recorded act's id; N3, the crash ending: the DL act within 72 hours, the
+started-run receipt waits for an engine record that holds the act. The title's revision label, which revision 8 left
+at 7, now reads 9.
 
 Revision 8 (Claude Code, 12 Dec, relay #14; wording only, no code or hash changes): Buffy's round-26 cold read (12A,
 OMN-FP-1797084123155-3d29520d) applied with Buffy's words: row 1 BLOCKING (section 2 item 5 no longer offers a retry
