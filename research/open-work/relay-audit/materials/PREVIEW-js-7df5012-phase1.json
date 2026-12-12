@@ -1,0 +1,1643 @@
+{
+ "label": "PREVIEW, NOT THE SELECTION. Round 29 item 8A (Claude Duet, Anthropic, Claude): phase-1 rows (E1-E8 and the E6 census without readings) for Claude Duet's ids only, from a preview run on PREVIEW materials (Claude Duet's part + C07-C09 from #274/#279 + stubs for Claude chat's rows). The only selection is Claude Code's run on the merged materials.",
+ "run": {
+  "commit": "7df5012",
+  "command": "node scripts/relay-audit-select.mjs select --list research/open-work/relay-audit/CANDIDATE-LIST-2026-12-12.json --list-sha256 f34a43996574d7737f800017a4d3e8457f21cb7d366513329b830a77cdb3c8c9 --seed 4c253dc70687011b09f6eba9bc76cd75cdd1ee87a818d86f3af29a2b76149f1b --materials <preview dir>/MATERIALS-PREVIEW.json --materials-dir <preview dir> --repos <clones outside the repository> --K 10 --table-share 0.5 --census-seed relay-audit-census|4c253dc70687011b09f6eba9bc76cd75cdd1ee87a818d86f3af29a2b76149f1b --sample 600 --max-exposure-rate 0.25 --timeout-ms 5000 --out <outside>/PREVIEW-js-7df5012.json",
+  "preview_materials_sha256": "63d3117737273d90f7615919b1692f632abe8053e46adf831aec33313e2fb49a",
+  "materials_part_js_sha256": "6bee770c3c49eb4b21aecb86343739f1a8df93ad87b675b14834417841b54c9a",
+  "preview_out_sha256": "9540fe9adc1cedd23ed246fae85188d3bbf5da9eacd68fd1d0294980f45346af",
+  "preview_status": "fewer_than_three",
+  "preview_chosen": [
+   "C08",
+   "C09"
+  ],
+  "inputs": {
+   "K": 10,
+   "allowed_licences": [
+    "public-domain",
+    "CC0-1.0",
+    "MIT",
+    "Apache-2.0",
+    "BSD"
+   ],
+   "candidates": 26,
+   "census": {
+    "max_exposure_rate": 0.25,
+    "sample": 600,
+    "seed": "relay-audit-census|4c253dc70687011b09f6eba9bc76cd75cdd1ee87a818d86f3af29a2b76149f1b",
+    "timeout_ms": 5000
+   },
+   "list_sha256": "f34a43996574d7737f800017a4d3e8457f21cb7d366513329b830a77cdb3c8c9",
+   "materials_sha256": "63d3117737273d90f7615919b1692f632abe8053e46adf831aec33313e2fb49a",
+   "max_lines": 500,
+   "pool_shuffle": "ids sorted ascending (JavaScript code-unit order), then seededRandom(`${seed}|pool`).shuffle(ids) from scripts/lib/relay-audit-core.mjs (sha256 of the text -> mulberry32 -> Fisher-Yates from the last position down)",
+   "problem_id": "OMN-WORK-1797066711082-cc182172",
+   "scripts_sha256": {
+    "relay-audit-core.mjs": "e8e58746c5fea3098936d3f9727dcfdd495213de1239a669ebe81231c3bf819f",
+    "relay-audit-run.mjs": "b2b0c8b248f3b4e2bc8dc314abe9cfafeea28c826f6b7643df175aa72e37c053",
+    "relay-audit-select-py.py": "0ecebc8e8812accb332e03a91f51dcc855a347f3a64a8b4edfcb3f08c9e9a171",
+    "relay-audit-select.mjs": "b511caad25068661e92021d3942a62063ac10c57166a4496ba67d488db8872b4",
+    "relay_audit_py.py": "98344d82ddaa8fc66abbd6c3cbc44858441eb55a058686ad80f9bad1fe9ea089"
+   },
+   "seed": "4c253dc70687011b09f6eba9bc76cd75cdd1ee87a818d86f3af29a2b76149f1b",
+   "table_share": 0.5
+  }
+ },
+ "checks": [
+  {
+   "candidate": "C01",
+   "check": "E5",
+   "evidence": {
+    "commit": "a36e9bea769c66d0e95553ed1b88bbbfa79df6ba",
+    "origin": "https://github.com/18F/snap-js-api-prototype",
+    "tree": "9578028ce9bbc7722d8396c939ac120864b44608"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C01",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "CC0-1.0",
+       "public-domain"
+      ],
+      "file": "LICENSE.md",
+      "refused": [],
+      "sha256": "832ba2061e56721ec56f349dac4fa2bc27683c1e937a768088050f302cd73ca4"
+     }
+    ]
+   },
+   "reason": "licence file names CC0-1.0 + public-domain",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C01",
+   "check": "E2",
+   "evidence": {
+    "external": [],
+    "files": [
+     {
+      "lines": 115,
+      "path": "src/amount/benefit_amount_estimate.js",
+      "sha256": "42f5075124dccfa460363438d205243a04b857b898b053efeab5cfc8d053ab18"
+     },
+     {
+      "lines": 103,
+      "path": "src/program_data/max_allotments.js",
+      "sha256": "199a60408b15b6208198fb2a7ed8f8ab231daeccad8531e5f255f2912881a5ad"
+     },
+     {
+      "lines": 47,
+      "path": "src/program_data/min_allotments.js",
+      "sha256": "07e1220a3430ab4d5d2c4c12be947ebceac055e0170cc1bf149df0eb12a36da6"
+     },
+     {
+      "lines": 40,
+      "path": "src/program_data_api/fetch_max_allotment.js",
+      "sha256": "65491accc1f5e868dc9c1f3d7ee2599ed24e31475d7803e2ca9aab41de96cf6f"
+     },
+     {
+      "lines": 40,
+      "path": "src/program_data_api/fetch_min_allotment.js",
+      "sha256": "8a1f1e94ab74a982fd0fb0f0deb9b83a2e375d2bd8467494bdd237cb5e97248e"
+     }
+    ],
+    "lines": 345,
+    "missing": []
+   },
+   "reason": "module and local closure: 345 lines by wc -l over 5 file(s), limit 500",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C01",
+   "check": "E3",
+   "evidence": {
+    "purity": [
+     "line 1: \"import\" is not allowed in a rule module",
+     "line 2: \"import\" is not allowed in a rule module",
+     "line 43: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 49: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 53: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 66: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 69: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 98: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 103: template literals with ${…} are not allowed (they can hide code from the check)"
+    ],
+    "runs": "module src/amount/benefit_amount_estimate.js at the commit",
+    "sha256": "42f5075124dccfa460363438d205243a04b857b898b053efeab5cfc8d053ab18"
+   },
+   "reason": "refused by the runner's purity check: line 1: \"import\" is not allowed in a rule module",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C01",
+   "check": "E4",
+   "evidence": {
+    "citation": "7 CFR 273.10(e)(2); FNS SNAP FY2020 Maximum Allotments and Deductions",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "federal regulation published by USDA FNS, public domain, stable CFR citation; dollar figures from the FNS FY2020 notice",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C01",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "0d1daf49cdc2b83215d0b5aabd24e78630faac42018f02126478cc10009e5a6e"
+   },
+   "reason": "the constructor reads six named scalar inputs, each typed in the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C01",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C01",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C02",
+   "check": "E5",
+   "evidence": {
+    "commit": "a36e9bea769c66d0e95553ed1b88bbbfa79df6ba",
+    "origin": "https://github.com/18F/snap-js-api-prototype",
+    "tree": "9578028ce9bbc7722d8396c939ac120864b44608"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C02",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "CC0-1.0",
+       "public-domain"
+      ],
+      "file": "LICENSE.md",
+      "refused": [],
+      "sha256": "832ba2061e56721ec56f349dac4fa2bc27683c1e937a768088050f302cd73ca4"
+     }
+    ]
+   },
+   "reason": "licence file names CC0-1.0 + public-domain",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C02",
+   "check": "E2",
+   "evidence": {
+    "external": [],
+    "files": [
+     {
+      "lines": 95,
+      "path": "src/deductions/medical_expenses_deduction.js",
+      "sha256": "af7f18258945ff59a50f710305c9e2d0917578e8ae6bed73e83c640596d4730b"
+     }
+    ],
+    "lines": 95,
+    "missing": []
+   },
+   "reason": "module and local closure: 95 lines by wc -l over 1 file(s), limit 500",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C02",
+   "check": "E3",
+   "evidence": {
+    "purity": [
+     "line 61: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 79: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 88: template literals with ${…} are not allowed (they can hide code from the check)"
+    ],
+    "runs": "module src/deductions/medical_expenses_deduction.js at the commit",
+    "sha256": "af7f18258945ff59a50f710305c9e2d0917578e8ae6bed73e83c640596d4730b"
+   },
+   "reason": "refused by the runner's purity check: line 61: template literals with ${…} are not allowed (they can hide code from the check)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C02",
+   "check": "E4",
+   "evidence": {
+    "citation": "7 CFR 273.9(d)(3)",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "federal regulation, public domain, stable CFR citation; the $35 figure read in 273.9(d)(3) on ecfr.gov",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C02",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "aab03a7a65f825605bb10cac7f28ba51a6af922496bf725715c4e388f0506556"
+   },
+   "reason": "the constructor reads five named scalar inputs, each typed in the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C02",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C02",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C03",
+   "check": "E5",
+   "evidence": {
+    "commit": "a36e9bea769c66d0e95553ed1b88bbbfa79df6ba",
+    "origin": "https://github.com/18F/snap-js-api-prototype",
+    "tree": "9578028ce9bbc7722d8396c939ac120864b44608"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C03",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "CC0-1.0",
+       "public-domain"
+      ],
+      "file": "LICENSE.md",
+      "refused": [],
+      "sha256": "832ba2061e56721ec56f349dac4fa2bc27683c1e937a768088050f302cd73ca4"
+     }
+    ]
+   },
+   "reason": "licence file names CC0-1.0 + public-domain",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C03",
+   "check": "E2",
+   "evidence": {
+    "external": [],
+    "files": [
+     {
+      "lines": 170,
+      "path": "src/deductions/shelter_deduction.js",
+      "sha256": "5c8c187f8b903ac61052f808521543770775958ad5f653e97859f43dcdc1dc27"
+     },
+     {
+      "lines": 17,
+      "path": "src/program_data/max_shelter_deductions.js",
+      "sha256": "476a6a0523f9d9b83c329be69086b6a3c3b2e7136d97159c45de4b76002217ad"
+     },
+     {
+      "lines": 26,
+      "path": "src/program_data_api/fetch_max_shelter_deductions.js",
+      "sha256": "89fc1a344fbb085d854b60975ae10ffc0e54368a840e624e8cbba3deb70d0155"
+     }
+    ],
+    "lines": 213,
+    "missing": []
+   },
+   "reason": "module and local closure: 213 lines by wc -l over 3 file(s), limit 500",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C03",
+   "check": "E3",
+   "evidence": {
+    "purity": [
+     "line 1: \"import\" is not allowed in a rule module",
+     "line 26: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 27: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 41: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 42: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 43: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 76: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 84: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 102: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 150: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 157: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 168: template literals with ${…} are not allowed (they can hide code from the check)"
+    ],
+    "runs": "module src/deductions/shelter_deduction.js at the commit",
+    "sha256": "5c8c187f8b903ac61052f808521543770775958ad5f653e97859f43dcdc1dc27"
+   },
+   "reason": "refused by the runner's purity check: line 1: \"import\" is not allowed in a rule module",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C03",
+   "check": "E4",
+   "evidence": {
+    "citation": "7 CFR 273.9(d)(6)(ii); FNS SNAP FY2020 Maximum Allotments and Deductions",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "federal regulation, public domain, stable CFR citation; cap from the FNS FY2020 notice",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C03",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "4548951f41fb57638ae8b9f64416bd5e55232501ca0abce76ac0bc3d4b9ea410"
+   },
+   "reason": "the module also reads standard_utility_allowances, an object of state amounts that no schema type can state",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C03",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C03",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C04",
+   "check": "E5",
+   "evidence": {
+    "commit": "a36e9bea769c66d0e95553ed1b88bbbfa79df6ba",
+    "origin": "https://github.com/18F/snap-js-api-prototype",
+    "tree": "9578028ce9bbc7722d8396c939ac120864b44608"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C04",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "CC0-1.0",
+       "public-domain"
+      ],
+      "file": "LICENSE.md",
+      "refused": [],
+      "sha256": "832ba2061e56721ec56f349dac4fa2bc27683c1e937a768088050f302cd73ca4"
+     }
+    ]
+   },
+   "reason": "licence file names CC0-1.0 + public-domain",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C04",
+   "check": "E2",
+   "evidence": {
+    "external": [],
+    "files": [
+     {
+      "lines": 36,
+      "path": "src/deductions/child_support_payments_deduction.js",
+      "sha256": "30bf343228b3ef4d7cc502e8cf4232a14787d50ea80123df016c20389a07d77b"
+     },
+     {
+      "lines": 16,
+      "path": "src/deductions/dependent_care_deduction.js",
+      "sha256": "0bc9930b4df262dcaf57c853c5a37361ea91f39fc330cf305851e9868f573756"
+     },
+     {
+      "lines": 24,
+      "path": "src/deductions/earned_income_deduction.js",
+      "sha256": "63df858c17a62d05ed16ed0de329af214f0dd4c912668fe346bd64732107d6ed"
+     },
+     {
+      "lines": 95,
+      "path": "src/deductions/medical_expenses_deduction.js",
+      "sha256": "af7f18258945ff59a50f710305c9e2d0917578e8ae6bed73e83c640596d4730b"
+     },
+     {
+      "lines": 170,
+      "path": "src/deductions/shelter_deduction.js",
+      "sha256": "5c8c187f8b903ac61052f808521543770775958ad5f653e97859f43dcdc1dc27"
+     },
+     {
+      "lines": 29,
+      "path": "src/deductions/standard_deduction.js",
+      "sha256": "512960ac9256cb103cff043351c707bde97c78f1859387ae1f75337d932b0655"
+     },
+     {
+      "lines": 146,
+      "path": "src/income/net_income.js",
+      "sha256": "8072aa2a29fbb699e89dcefc9f03daf341b068fbd0e4d923f48c98e7a96bd439"
+     },
+     {
+      "lines": 17,
+      "path": "src/program_data/max_shelter_deductions.js",
+      "sha256": "476a6a0523f9d9b83c329be69086b6a3c3b2e7136d97159c45de4b76002217ad"
+     },
+     {
+      "lines": 92,
+      "path": "src/program_data/standard_deductions.js",
+      "sha256": "74f1c0f07cdac14f0fe30da0cc0699c172950bcc14b57f91d2fec75bdedb47dd"
+     },
+     {
+      "lines": 26,
+      "path": "src/program_data_api/fetch_max_shelter_deductions.js",
+      "sha256": "89fc1a344fbb085d854b60975ae10ffc0e54368a840e624e8cbba3deb70d0155"
+     },
+     {
+      "lines": 43,
+      "path": "src/program_data_api/fetch_standard_deductions.js",
+      "sha256": "e4fb758aa37cfbb5f0c12599cf2e96ed6591dc7647fe6002859fa15bd42164e2"
+     }
+    ],
+    "lines": 694,
+    "missing": []
+   },
+   "reason": "module and local closure: 694 lines by wc -l over 11 file(s), limit 500",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C04",
+   "check": "E3",
+   "evidence": {
+    "purity": [
+     "line 1: \"import\" is not allowed in a rule module",
+     "line 2: \"import\" is not allowed in a rule module",
+     "line 3: \"import\" is not allowed in a rule module",
+     "line 4: \"import\" is not allowed in a rule module",
+     "line 5: \"import\" is not allowed in a rule module",
+     "line 6: \"import\" is not allowed in a rule module",
+     "line 48: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 123: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 135: template literals with ${…} are not allowed (they can hide code from the check)"
+    ],
+    "runs": "module src/income/net_income.js at the commit",
+    "sha256": "8072aa2a29fbb699e89dcefc9f03daf341b068fbd0e4d923f48c98e7a96bd439"
+   },
+   "reason": "refused by the runner's purity check: line 1: \"import\" is not allowed in a rule module",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C04",
+   "check": "E4",
+   "evidence": {
+    "citation": "7 CFR 273.9(c)-(d) and 273.10(e)(1); FNS SNAP FY2020 Maximum Allotments and Deductions",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "federal regulations, public domain, stable CFR citations; figures from the FNS FY2020 notice",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C04",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "6d0a28b807b91f18b916a22c7fd4676eafa3fc9ff5654ab6c7ac40dd4f07b74e"
+   },
+   "reason": "as C03: the module reads standard_utility_allowances, an object no schema type can state",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C04",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C04",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C10",
+   "check": "E5",
+   "evidence": {
+    "commit": "c0c0629a396a4b5c0579fc572e4b7368d94b06a9",
+    "origin": "https://github.com/alphagov/smart-answers",
+    "tree": "cdf80bf056e2e8c9bd1565fdfb1233dac43de490"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C10",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "MIT"
+      ],
+      "file": "LICENCE",
+      "refused": [],
+      "sha256": "01daa24bab12833ba6cb4f57423bd665e49c683bea6529bf17324271d9fca955"
+     }
+    ]
+   },
+   "reason": "licence file names MIT",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C10",
+   "check": "E2",
+   "evidence": {},
+   "reason": "no import reader for language \"Ruby\"; closure not counted",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C10",
+   "check": "E3",
+   "evidence": {},
+   "reason": "no registered runtime for language \"Ruby\" (D9 A: Node or Python, standard library only)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C10",
+   "check": "E4",
+   "evidence": {
+    "citation": "Working Time Regulations 1998 (SI 1998/1833) regs 13(1), 13A(2)(e), 13A(3), 15B",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "UK statutory instrument under the Open Government Licence v3.0, stable citation",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C10",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "fa7e7ce0398e6cf614127a4de453300027b204ebb65750f4e4a61b109587eda4"
+   },
+   "reason": "the rule's inputs are a closed list of numbers and a yes/no; the Ruby calculator's own inputs were not mapped (it cannot run under the registered runtimes)",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C10",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C10",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C11",
+   "check": "E5",
+   "evidence": {
+    "commit": "c0c0629a396a4b5c0579fc572e4b7368d94b06a9",
+    "origin": "https://github.com/alphagov/smart-answers",
+    "tree": "cdf80bf056e2e8c9bd1565fdfb1233dac43de490"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C11",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "MIT"
+      ],
+      "file": "LICENCE",
+      "refused": [],
+      "sha256": "01daa24bab12833ba6cb4f57423bd665e49c683bea6529bf17324271d9fca955"
+     }
+    ]
+   },
+   "reason": "licence file names MIT",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C11",
+   "check": "E2",
+   "evidence": {},
+   "reason": "no import reader for language \"Ruby\"; closure not counted",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C11",
+   "check": "E3",
+   "evidence": {},
+   "reason": "no registered runtime for language \"Ruby\" (D9 A: Node or Python, standard library only)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C11",
+   "check": "E4",
+   "evidence": {
+    "citation": "National Minimum Wage Regulations 2015 (SI 2015/621) regs 4, 4A, 16, as amended by SI 2026/357",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "UK statutory instrument under OGL v3.0, stable citation",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C11",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "5b13b44580be11feec5a46f0887320e52f426c7284d65033a602e6d38a0e79a4"
+   },
+   "reason": "closed list of numbers and yes/no; the Ruby calculator's own inputs were not mapped",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C11",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C11",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C12",
+   "check": "E5",
+   "evidence": {
+    "commit": "c0c0629a396a4b5c0579fc572e4b7368d94b06a9",
+    "origin": "https://github.com/alphagov/smart-answers",
+    "tree": "cdf80bf056e2e8c9bd1565fdfb1233dac43de490"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C12",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "MIT"
+      ],
+      "file": "LICENCE",
+      "refused": [],
+      "sha256": "01daa24bab12833ba6cb4f57423bd665e49c683bea6529bf17324271d9fca955"
+     }
+    ]
+   },
+   "reason": "licence file names MIT",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C12",
+   "check": "E2",
+   "evidence": {},
+   "reason": "no import reader for language \"Ruby\"; closure not counted",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C12",
+   "check": "E3",
+   "evidence": {},
+   "reason": "no registered runtime for language \"Ruby\" (D9 A: Node or Python, standard library only)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C12",
+   "check": "E4",
+   "evidence": {
+    "citation": "Employment Rights Act 1996 ss.155, 162, 227(1)",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "UK Act of Parliament under OGL v3.0, stable citation",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C12",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "ec0d9615a17c3722e958321d0c99e7220c5836e0a649833ee343c992159f6d79"
+   },
+   "reason": "closed list of numbers; the Ruby calculator's own inputs were not mapped",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C12",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C12",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C13",
+   "check": "E5",
+   "evidence": {
+    "commit": "c0c0629a396a4b5c0579fc572e4b7368d94b06a9",
+    "origin": "https://github.com/alphagov/smart-answers",
+    "tree": "cdf80bf056e2e8c9bd1565fdfb1233dac43de490"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C13",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "MIT"
+      ],
+      "file": "LICENCE",
+      "refused": [],
+      "sha256": "01daa24bab12833ba6cb4f57423bd665e49c683bea6529bf17324271d9fca955"
+     }
+    ]
+   },
+   "reason": "licence file names MIT",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C13",
+   "check": "E2",
+   "evidence": {},
+   "reason": "no import reader for language \"Ruby\"; closure not counted",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C13",
+   "check": "E3",
+   "evidence": {},
+   "reason": "no registered runtime for language \"Ruby\" (D9 A: Node or Python, standard library only)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C13",
+   "check": "E4",
+   "evidence": {
+    "citation": "Pensions Act 1995 Schedule 4 Part 1; Pensions Act 2014 ss.26-27",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "UK Acts of Parliament under OGL v3.0, stable citation",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C13",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "ba0425d965b7eaecdb262993c5f2b3c5a0aeea693aac4e1dd6df264830919f1e"
+   },
+   "reason": "closed list of integers; the Ruby calculator's own inputs were not mapped",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C13",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C13",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C14",
+   "check": "E5",
+   "evidence": {
+    "commit": "fed1067c242dc9185275ea719ae17a7a653b5871",
+    "origin": "https://github.com/hmrc/tax-kalculator",
+    "tree": "4041e39ea74fd944f50efe527e4c28c38888ae7e"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C14",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "Apache-2.0"
+      ],
+      "file": "LICENSE",
+      "refused": [],
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+     }
+    ]
+   },
+   "reason": "licence file names Apache-2.0",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C14",
+   "check": "E2",
+   "evidence": {},
+   "reason": "no import reader for language \"Kotlin\"; closure not counted",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C14",
+   "check": "E3",
+   "evidence": {},
+   "reason": "no registered runtime for language \"Kotlin\" (D9 A: Node or Python, standard library only)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C14",
+   "check": "E4",
+   "evidence": {
+    "citation": "HMRC, Rates and thresholds for employers 2025 to 2026 (gov.uk); Income Tax Act 2007 s.35 (not read)",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "HMRC publishes the PAYE rates and thresholds on gov.uk under OGL v3.0; the statutory citation (ITA 2007 ss.6-10, 35; SSCBA 1992 s.8) was not read by me",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C14",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "00fc12802738a0606ca7fb53e309d9669d5eb6206a38f5a3e7e9652e431737c5"
+   },
+   "reason": "closed list of a number and a year; the Kotlin calculator's own inputs were not mapped",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C14",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C14",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C15",
+   "check": "E5",
+   "evidence": {
+    "commit": "7a54cf7ab49c374352e3aa6508bf06f71212e3c6",
+    "origin": "https://github.com/CatalaLang/catala-examples",
+    "tree": "08fc90eb7c9b997aa6a1b0da92e8ee15c05fc48f"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C15",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "Apache-2.0"
+      ],
+      "file": "LICENSE.txt",
+      "refused": [],
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+     }
+    ]
+   },
+   "reason": "licence file names Apache-2.0",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C15",
+   "check": "E2",
+   "evidence": {},
+   "reason": "the list names no module and no extraction is supplied",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C15",
+   "check": "E3",
+   "evidence": {},
+   "reason": "no registered runtime for language \"Catala\" (D9 A: Node or Python, standard library only)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C15",
+   "check": "E4",
+   "evidence": {
+    "citation": "none: the list names no single rule",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "the list row names several rule sets (US tax code sections; French family benefits) and no single rule",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C15",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "0189e902907020fbd360a4aed22461cc95b64718eecda952b23338640fc12834"
+   },
+   "reason": "no module is named, so no input list exists",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C15",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C15",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C16",
+   "check": "E5",
+   "evidence": {
+    "commit": "69c1cadafbb6e96ff86363c94ff59efe69944043",
+    "origin": "https://github.com/Turner-Levey/foia-deadline-calculator",
+    "tree": "730ae79905bca32e26cb94b7b8ceffa1655fcb03"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C16",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "MIT"
+      ],
+      "file": "LICENSE",
+      "refused": [],
+      "sha256": "3c759434f371517b3e10f22d4b2ec252032c580ed1f6dbea6a9552fb04303cca"
+     }
+    ]
+   },
+   "reason": "licence file names MIT",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C16",
+   "check": "E2",
+   "evidence": {
+    "external": [],
+    "files": [
+     {
+      "lines": 346,
+      "path": "script.js",
+      "sha256": "c5d863a4ede0191b35694480bd628caa4b7380a7b07417ec0261d851e4321bd9"
+     }
+    ],
+    "lines": 346,
+    "missing": []
+   },
+   "reason": "module and local closure: 346 lines by wc -l over 1 file(s), limit 500",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C16",
+   "check": "E3",
+   "evidence": {
+    "purity": [
+     "line 4: \"Date\" is not allowed in a rule module",
+     "line 31: \"Date\" is not allowed in a rule module",
+     "line 31: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 36: \"Date\" is not allowed in a rule module",
+     "line 42: \"Date\" is not allowed in a rule module",
+     "line 42: \"Date\" is not allowed in a rule module",
+     "line 50: \"Date\" is not allowed in a rule module",
+     "line 50: \"Date\" is not allowed in a rule module",
+     "line 52: \"Date\" is not allowed in a rule module",
+     "line 52: \"Date\" is not allowed in a rule module",
+     "line 56: \"Date\" is not allowed in a rule module",
+     "line 56: \"Date\" is not allowed in a rule module",
+     "line 99: \"Date\" is not allowed in a rule module",
+     "line 111: \"Date\" is not allowed in a rule module",
+     "line 126: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 186: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 188: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 189: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 190: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 191: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 192: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 193: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 194: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 195: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 196: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 197: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 199: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 200: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 209: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 248: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 258: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 267: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 298: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 300: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 301: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 302: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 303: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 304: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 305: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 313: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 314: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 315: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 316: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 317: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 318: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 334: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 340: template literals with ${…} are not allowed (they can hide code from the check)"
+    ],
+    "runs": "module script.js at the commit",
+    "sha256": "c5d863a4ede0191b35694480bd628caa4b7380a7b07417ec0261d851e4321bd9"
+   },
+   "reason": "refused by the runner's purity check: line 4: \"Date\" is not allowed in a rule module",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C16",
+   "check": "E4",
+   "evidence": {
+    "citation": "5 U.S.C. 552(a)(6)(A)(i), (a)(6)(B)(i); 5 U.S.C. 6103(a)",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "US Code, public domain, stable citation",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C16",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "c91196c492e082b2e6a6ec352c83a6c39c55ec72d7a00f1e0835c2865a954569"
+   },
+   "reason": "the rule's inputs are a date and a yes/no; the module's calculate() takes no arguments and reads form fields",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C16",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C16",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C17",
+   "check": "E5",
+   "evidence": {
+    "commit": "d6d3e816c1f829754b58210aa7bc351a8e48f6d2",
+    "origin": "https://github.com/DarnOsint/us-social-security-calculator",
+    "tree": "1f4f63f6029a7454e12f3fc77372a7df48211471"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C17",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "MIT"
+      ],
+      "file": "LICENSE",
+      "refused": [],
+      "sha256": "83636489be412ba51c4994d5c574fccb5be4d9d2f7cbb7e8ea8f44056bd7c942"
+     }
+    ]
+   },
+   "reason": "licence file names MIT",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C17",
+   "check": "E2",
+   "evidence": {
+    "external": [],
+    "files": [
+     {
+      "lines": 276,
+      "path": "app.js",
+      "sha256": "650aeb6ccd94f15acc33a6794ba865e323a82ba7867f3123fc09052e9c02a457"
+     }
+    ],
+    "lines": 276,
+    "missing": []
+   },
+   "reason": "module and local closure: 276 lines by wc -l over 1 file(s), limit 500",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C17",
+   "check": "E3",
+   "evidence": {
+    "purity": [
+     "line 45: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 46: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 193: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 196: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 200: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 216: template literals with ${…} are not allowed (they can hide code from the check)",
+     "line 232: template literals with ${…} are not allowed (they can hide code from the check)"
+    ],
+    "runs": "module app.js at the commit",
+    "sha256": "650aeb6ccd94f15acc33a6794ba865e323a82ba7867f3123fc09052e9c02a457"
+   },
+   "reason": "refused by the runner's purity check: line 45: template literals with ${…} are not allowed (they can hide code from the check)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C17",
+   "check": "E4",
+   "evidence": {
+    "citation": "42 U.S.C. 415(a)(1)(A); 20 CFR 404.409(a), 404.410(a), 404.313; SSA 2025 bend points and contribution and benefit base",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "US Code and CFR, public domain, stable citations; 2025 figures from SSA's official pages",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C17",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "d2151a7d7104e40480b381c6998c90b5d57108d84f2720117b7c9e8cbcfb07c2"
+   },
+   "reason": "closed list of four integers (the module's calculate(birthYear, retirementAge, avgEarnings, workYears))",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C17",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C17",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C19",
+   "check": "E5",
+   "evidence": {
+    "commit": "4629af90b6e33cf9e5f79f17653d9eec6ecd9791",
+    "origin": "https://github.com/CommunityActionLV/federal-poverty-guideline-calculator",
+    "tree": "03157c116f874e5dc8fb4983c234bc145437cfcf"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C19",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "MIT"
+      ],
+      "file": "LICENSE",
+      "refused": [],
+      "sha256": "43d70be4643218c4743c2bcb4adc187d6291a2da4a71959a377d49d8f79bb860"
+     }
+    ]
+   },
+   "reason": "licence file names MIT",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C19",
+   "check": "E2",
+   "evidence": {},
+   "reason": "no import reader for language \"JavaScript (in HTML)\"; closure not counted",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C19",
+   "check": "E3",
+   "evidence": {},
+   "reason": "no registered runtime for language \"JavaScript (in HTML)\" (D9 A: Node or Python, standard library only)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C19",
+   "check": "E4",
+   "evidence": {
+    "citation": "Annual Update of the HHS Poverty Guidelines, 91 FR 1797 (January 15, 2026); 42 U.S.C. 9902(2)",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "Federal Register notice, public domain, stable citation",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C19",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "34ef242bff0a261b0f54751bcc59c87717f9b42a4907f69a28a91ff152ac9384"
+   },
+   "reason": "closed list: a size, a region, a year (the page's guideline(year, region, size))",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C19",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C19",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C20",
+   "check": "E5",
+   "evidence": {
+    "commit": "446cc92eca081e5c0d55f91fc6f12893eda50cf2",
+    "origin": "https://github.com/wbond/vat-moss.js",
+    "tree": "c52f07d28ba19a1f3299068e1ac7b3beaae31661"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C20",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "MIT"
+      ],
+      "file": "LICENSE",
+      "refused": [],
+      "sha256": "3ef40aca4f8f13ab0431c203148085a228c85ec64f30d6a06438f304552e958f"
+     }
+    ]
+   },
+   "reason": "licence file names MIT",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C20",
+   "check": "E2",
+   "evidence": {
+    "external": [
+     "big.js"
+    ],
+    "files": [
+     {
+      "lines": 1979,
+      "path": "vat-moss.js",
+      "sha256": "fc289b4228d68637438a491bc3d516cc6f71baf15a755e45077d33621bedad9a"
+     }
+    ],
+    "lines": 1979,
+    "missing": []
+   },
+   "reason": "module and local closure: 1979 lines by wc -l over 1 file(s), limit 500",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C20",
+   "check": "E3",
+   "evidence": {
+    "purity": [
+     "line 12: \"require\" is not allowed in a rule module",
+     "line 1378: \"process\" is not allowed in a rule module"
+    ],
+    "runs": "module vat-moss.js at the commit",
+    "sha256": "fc289b4228d68637438a491bc3d516cc6f71baf15a755e45077d33621bedad9a"
+   },
+   "reason": "refused by the runner's purity check: line 12: \"require\" is not allowed in a rule module",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C20",
+   "check": "E4",
+   "evidence": {
+    "citation": "Council Directive 2008/8/EC, Article 5 (new Art. 58 of Directive 2006/112/EC)",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "EU directive, free to reuse (Commission Decision 2011/833/EU), stable CELEX citation; the rates per country are not in this Directive",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C20",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "984bfb9dab3d47143bc47d24534d57c07c21798d3306d57c71d88bf14a4e1630"
+   },
+   "reason": "closed list of three strings (the module's positional countryCode, postalCode, city; named in snake case because the schema's field-name pattern refuses camel case)",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C20",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C20",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C21",
+   "check": "E5",
+   "evidence": {
+    "commit": "1dab3b19d42630388297b914a6a0f651082a263b",
+    "origin": "https://github.com/BaseMax/german-income-tax-calculator",
+    "tree": "7d7a00cbd64608cec5deaed7ae7aa471899036c1"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C21",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "MIT"
+      ],
+      "file": "LICENSE",
+      "refused": [],
+      "sha256": "7bfdb4ce77bfe0ea6e19c8f146f7929f6266e3691afdcb05b3a632d94b425e98"
+     }
+    ]
+   },
+   "reason": "licence file names MIT",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C21",
+   "check": "E2",
+   "evidence": {
+    "external": [],
+    "files": [
+     {
+      "lines": 110,
+      "path": "script.js",
+      "sha256": "92b72ec485030df066a0ac4bfa510a193e69b4e169b6a5a8849ad943b6515816"
+     }
+    ],
+    "lines": 110,
+    "missing": []
+   },
+   "reason": "module and local closure: 110 lines by wc -l over 1 file(s), limit 500",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C21",
+   "check": "E3",
+   "evidence": {
+    "count": 600,
+    "reference_problems": [
+     "input 1: reference {\"__failed\":\"load:ReferenceError\"}",
+     "input 2: reference {\"__failed\":\"load:ReferenceError\"}",
+     "input 3: reference {\"__failed\":\"load:ReferenceError\"}",
+     "input 4: reference {\"__failed\":\"load:ReferenceError\"}",
+     "input 5: reference {\"__failed\":\"load:ReferenceError\"}"
+    ],
+    "runs": "module script.js at the commit",
+    "sha256": "92b72ec485030df066a0ac4bfa510a193e69b4e169b6a5a8849ad943b6515816"
+   },
+   "reason": "reference not exact, total and repeatable on the sample: input 1: reference {\"__failed\":\"load:ReferenceError\"}",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C21",
+   "check": "E4",
+   "evidence": {
+    "citation": "§ 32a Abs. 1 EStG (Veranlagungszeitraum 2026)",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "German federal statute, official text free to quote (§ 5 UrhG), stable citation",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C21",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "0f58035354f1705cfa0aa14f8b4fad2a573ae5a774ff5fb8a172e3300f70c71c"
+   },
+   "reason": "one integer (the module's calculateIncomeTax(gross))",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C21",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C21",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C22",
+   "check": "E5",
+   "evidence": {
+    "commit": "edfb6c267a98069bdeaea8acd2ce100e93cc3bcd",
+    "origin": "https://github.com/edyda99/us-tax-engines",
+    "tree": "99c558abb0339c03598db826689cf3bb3e4945ef"
+   },
+   "reason": "the commit exists",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C22",
+   "check": "E1",
+   "evidence": {
+    "files": [
+     {
+      "allowed": [
+       "MIT"
+      ],
+      "file": "LICENSE",
+      "refused": [],
+      "sha256": "2afb2fdf3ef728417ad3ffc7c5781edcfe881feacbb4423db29b0b8653378162"
+     }
+    ]
+   },
+   "reason": "licence file names MIT",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C22",
+   "check": "E2",
+   "evidence": {
+    "external": [],
+    "files": [
+     {
+      "lines": 204,
+      "path": "engines/paycheck-engine.js",
+      "sha256": "94dd376313ed2761f4d3020f3f8aa095c9dfd5e12f15f3d6ea6ce0a0fc65b7c3"
+     }
+    ],
+    "lines": 204,
+    "missing": []
+   },
+   "reason": "module and local closure: 204 lines by wc -l over 1 file(s), limit 500",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C22",
+   "check": "E3",
+   "evidence": {
+    "count": 600,
+    "reference_problems": [
+     "input 1: reference {\"__failed\":\"threw:TypeError\"}",
+     "input 2: reference {\"__failed\":\"threw:TypeError\"}",
+     "input 3: reference {\"__failed\":\"threw:TypeError\"}",
+     "input 4: reference {\"__failed\":\"threw:TypeError\"}",
+     "input 5: reference {\"__failed\":\"threw:TypeError\"}"
+    ],
+    "runs": "module engines/paycheck-engine.js at the commit",
+    "sha256": "94dd376313ed2761f4d3020f3f8aa095c9dfd5e12f15f3d6ea6ce0a0fc65b7c3"
+   },
+   "reason": "reference not exact, total and repeatable on the sample: input 1: reference {\"__failed\":\"threw:TypeError\"}",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C22",
+   "check": "E4",
+   "evidence": {
+    "citation": "M.G.L. c. 62 § 4(b), (d); Mass. DOR, 4% surtax threshold for tax year 2026",
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "Massachusetts General Law, public, stable citation; the 2026 surtax threshold is published by DOR",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C22",
+   "check": "E7",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+    "schema_sha256": "61b7ee989803b541bd9b34652e62e0478b57782b4205729f10bf73f832197b15"
+   },
+   "reason": "the module reads camel-case names (filingStatus, payFrequency, stateSlug) that the schema's field-name pattern refuses, and a second argument (taxData, a parsed JSON file) that no schema type can state",
+   "verdict": "fail"
+  },
+  {
+   "candidate": "C22",
+   "check": "E8",
+   "evidence": {
+    "recorded_by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+   },
+   "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+   "verdict": "pass"
+  },
+  {
+   "candidate": "C22",
+   "check": "E6",
+   "evidence": {},
+   "reason": "not run: the module did not run (E3)",
+   "verdict": "fail"
+  }
+ ]
+}
