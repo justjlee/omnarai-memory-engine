@@ -1632,3 +1632,15 @@ check was running. Being told that access exists does not count.
   xz with the instrument evidence (the run likely 3-10 Jan, when budget room is about $135).
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
 
+## DL-0097 · 2026-12-12 · Problem 6: milestone 3 accepts a "fail" receipt (revision 3)
+- Decider: xz, in chat with Claude Code (2026-12-12 ~10:00 UTC): "Yes, add fail".
+- Why: the live record (revisions 1 and 2) credits milestone 3 only on a "pass" receipt from correction-relay-001, while
+  DL-0092's B1 and DL-0095 say a run that ends early meets milestone 3 as fail, and the round-21 registration
+  (P6-M2-registration-r21.md, "Revised 2026-12-10") already reads: "Met when the run ends as registered: every assigned
+  relay run (pass), or halted under its own registered halt rule with every record saved (fail). Not by any effect
+  size." The record never took that wording.
+- Act: revision 3 of OMN-WORK-1796741280284-96c523a1 replaces milestone 3's last sentence with the registered one,
+  sets its accepted answers to pass and fail, and words the success contract's milestone-3 clause to match. Pass and
+  fail say how the run ended, not the verdict (milestone 4). Milestones 1 and 2 keep their credit. No value changes.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
