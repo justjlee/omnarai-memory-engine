@@ -2,8 +2,10 @@
 
 Claude (Anthropic, Claude chat; Claude Opus 5.5), round 26 item 9A. curator-prompted; initiated by xz.
 Work OMN-WORK-1795552340807-e0ede0c4, problem milestone 2 (Run 1 answered, pass or fail; at most US$5.00).
-Built on: the harness on draft PR #254 at ac00d01 (code 2684654), the filled signing text on draft PR #252 at 0e3a37f
-(sha256 c5109dd4026d39da1f60312804db058352d4cbe231e4b37f83e5857f73ab189e), DL-0100 and DL-0101 (main).
+Built on: the harness on draft PR #254 (code 2684654; head c1f8799 carries the receipt step with Kimi's KB-2/KB-3
+fixes), the filled signing text revision 4e on draft PR #252 at 55ca272
+(sha256 bb82ec3a6daaa82b68f8708c0c26ec308b3f12e3644a6af2939a63cd72540d0c), DL-0100 to DL-0103 (main). Brought up to
+date by Claude Code on 12 Dec (relay #14): DL-0102's run-config values, DL-0103's HALTED label, revision 4e's endings.
 Rehearsal: `test-run-day-gate.mjs` in this folder (HR-RD-G, HR-RD-0 … HR-RD-10). $0: no key, no network.
 
 **Who acts.** xz is the curator: signs, gives the dated run-day yes, records every act. Claude Code is the operator
@@ -33,7 +35,7 @@ carries the next UTC date as its `run_day`, and the run must start on that UTC d
 | # | Check | Command | Must show |
 |---|---|---|---|
 | 1.1 | Both reviews are on the record | the round's admitted filings | Kimi's harness review (item KA) and one ACCEPT or ACCEPT WITH CONDITIONS with no BLOCKING on the signing text (Vibe VA or Omnai 1A). If Kimi's review moved the harness, set `HC` to the fixed commit (DL-0100 decision 5) |
-| 1.2 | The text to be signed is the text reviewed | `git show <commit>:research/open-work/drafts/handover-run1-SIGNING-TEXT-r4-filled.md \| sha256sum` | c5109dd4026d39da1f60312804db058352d4cbe231e4b37f83e5857f73ab189e (or the hash named in the accepting review) |
+| 1.2 | The text to be signed is the text reviewed | `git show <commit>:research/open-work/drafts/handover-run1-SIGNING-TEXT-r4-filled.md \| sha256sum` | bb82ec3a6daaa82b68f8708c0c26ec308b3f12e3644a6af2939a63cd72540d0c (or the hash named in the accepting review) |
 | 1.3 | Budget room | `GET https://engine.omnarai.org/api/info?_view=budget` with the curator key (as in Problem 6's run sheet) | `remaining` at least 5.00 beyond the holds already promised (Freshness 13 Dec, US$30; Problem 6, US$15). Record the figure and the time |
 | 1.4 | Keys present, never printed | in the shell that will run: `node -e 'for (const k of ["GEMINI_API_KEY","DEEPSEEK_API_KEY"]) console.log(k, (process.env[k]\|\|"").trim() ? "present" : "MISSING")'` | `present` twice |
 | 1.5 | HEAD is the harness commit | `git -C ../run1-harness rev-parse HEAD` | exactly `$HC` |
@@ -47,15 +49,15 @@ Any check that fails: stop. Nothing is signed or spent. The ending is section 5,
 2.1. xz's signing message, in xz's words. **DECIDED_AT** = its UTC time, written `YYYY-MM-DDTHH:MM:SS.sssZ`.
 
 2.2. Claude Code commits the signed text at commit **S** and pushes it (`git branch -r --contains S` is not empty).
-Whether S edits the file (for example writing DECIDED_AT into §0) is the curator's choice; see finding RD-F7. If S
-leaves the file unchanged, the signed bytes are the reviewed bytes.
+S does not edit the file (DL-0102, RD-F7): DECIDED_AT is recorded in registration.json (2.4), so the signed bytes are
+the reviewed bytes (sha256 bb82ec3a…0d0c). S may be the reviewed commit 55ca272 itself.
 
 2.3. **PAIRING_SEED** = `git show S:research/open-work/drafts/handover-run1-SIGNING-TEXT-r4-filled.md | sha256sum`
 (64 hex, computed from the commit, never typed).
 
 2.4. The registration file, `$LIVE/registration.json`, committed at commit **R** after S and pushed:
 
-    { "status": "registered", "registered_commit_sha": "<S, 40 hex>", "study_id": "<STUDY_ID>",
+    { "status": "registered", "registered_commit_sha": "<S, 40 hex>", "study_id": "is1-handover-run1",
       "run_id": "is1-handover-run1-001", "signed_file_sha256": "<the sha256 at S>",
       "decided_at": "<DECIDED_AT>", "pairing_seed": "<PAIRING_SEED>", "harness_commit": "<HC>" }
 
@@ -64,24 +66,24 @@ The gate reads `status`, `registered_commit_sha` and `study_id`; the rest is the
 2.5. The receipt's curator inputs take `policy_decided_at` = DECIDED_AT. The policy time must be strictly earlier than
 the run's first call (V5), so signing always comes before the run, never in the same instant.
 
-2.6. xz records the registration act for problem milestone 1 (claim OMN-WE-1797082097396-62fb20c3).
+2.6. xz records the registration act for problem milestone 1 (claim OMN-WE-1797089802628-5f63ac71, revision 4e; DL-0102). Under DL-0103 this can happen mid-round, as soon as a counting re-check is admitted.
 
 2.7. The run config, `$LIVE/run-config.json`, written after S (it carries the seed). Every value below is fixed by the
-signed text or the harness except the four marked ⚑, which have no approved figure yet (finding RD-F4):
+signed text (revision 4e §0 RUN_CONFIG, the curator's values of DL-0102) or the harness:
 
-    { "study_id": "<STUDY_ID> ⚑",
+    { "study_id": "is1-handover-run1",
       "run_id": "is1-handover-run1-001",
       "harness_commit": "<HC, 40 hex>",
       "task_manifest_sha256": "0c0d55d8bffa342d7bac15b1d182aba128dbb121558f5cbdfc28ee8e0301a71f",
       "pairing_seed": "<PAIRING_SEED>",
-      "timeout_ms": <TIMEOUT_MS ⚑ (the dry run uses 600000)>,
+      "timeout_ms": 600000,
       "families": [
         { "family": "gemini-4-carbon", "model_id": "gemini-4-carbon", "provider": "gemini", "controls": { "thinking_level": "low" } },
         { "family": "deepseek-v4-pro", "model_id": "deepseek-v4-pro", "provider": "deepseek", "controls": { "thinking": { "type": "disabled" } } } ],
-      "price_sheet": { "sheet_id": "<⚑ e.g. prices.mjs at 2684654, sha256 88a65929…bbbd>",
+      "price_sheet": { "sheet_id": "scripts/inheritance-001/lib/prices.mjs at 2684654, sha256 88a65929e2fab35d4facdebd185ce3405e3d3d1b153bcbf21686bfb85b77bbbd",
         "prices": { "gemini-4-carbon": { "in_per_m": 4, "out_per_m": 20 }, "deepseek-v4-pro": { "in_per_m": 1.32, "out_per_m": 3.96 } },
         "non_token_fees": [] },
-      "input_token_rule": { "gemini-4-carbon": { "chars_per_token": 4, "scale": 1.6 }, "deepseek-v4-pro": { "chars_per_token": 4, "scale": 1.6 } } ⚑,
+      "input_token_rule": { "gemini-4-carbon": { "chars_per_token": 4, "scale": 1.6 }, "deepseek-v4-pro": { "chars_per_token": 4, "scale": 1.6 } },
       "prior_billed": { "input_tokens": 0, "output_tokens": 0, "usd": 0 },
       "ceilings": { "input_tokens": 446464, "output_tokens": 360000, "usd": 5 } }
 
@@ -137,7 +139,7 @@ spend, the safe side) and is noted in the act.
     OMNARAI_LAB_LIVE=1 MEM_BLOB_KEEP_ENV=1 node --import ./scripts/lib/register-mem-blob.mjs \
       research/inheritance-001/handover-run1/run-live.mjs \
       --config $LIVE/run-config.json --approval $LIVE/approval.json --registration $LIVE/registration.json \
-      --out $LIVE/out --live --yes --experiment <STUDY_ID> --max-usd 5 --max-calls 40
+      --out $LIVE/out --live --yes --experiment is1-handover-run1 --max-usd 5 --max-calls 40
 
 Do not let the machine sleep: the call log is written only after the last call (finding RD-F3).
 
@@ -152,9 +154,13 @@ Do not let the machine sleep: the call log is written only after the last call (
 | 2 | usage error or `--out` not empty; $0 | fix, back to 4.2 |
 | none (killed, crashed, machine slept) | as the row above | §5 PROCESS ENDED MID-RUN |
 
-4.3. **The receipt** ($0, no key, no network). At ac00d01 there is no live receipt step (HARNESS-PINS.md, "Not built
-here"). DL-0101 records it as built on #254 at 01a8bf3 (`receipt-live.mjs`) and in #269, under Kimi's review this round;
-use it only at the commit that review accepts, after the verifier is registered under DL-0101 D7. As built:
+4.3. **The receipt** ($0, no key, no network). The run itself is made at the harness commit (2684654), which has no
+live receipt step. The receipt step is `receipt-live.mjs` on #254 at **c1f8799** (Kimi's KB-2/KB-3 fixed: it reads the
+inputs with the strict parser and refuses to build a receipt unless `$LIVE/out/call-log.json` carries runLive's live
+block, no fake-network reply, the signed run id, a start on the approval's run day, and rebuilds `raw-run.json` byte for
+byte), and record-receipt from main once #269 (048d9d4 or the head Kimi's re-check accepts) is merged and is1-data-only
+is registered (DL-0101 D7). Run them from a separate checkout at c1f8799 (and main for record-receipt), never by moving
+the run's worktree. As built:
 
     node --import ./scripts/lib/register-mem-blob.mjs scripts/open-work-curator.mjs claim-subject \
       OMN-WORK-1795552340807-e0ede0c4 OMN-WE-1797083224442-7983e952 > $LIVE/claim-subject.json
@@ -162,6 +168,7 @@ use it only at the commit that review accepts, after the verifier is registered 
       --run-dir $LIVE/out --inputs research/inheritance-001/handover-run1/run1-curator-inputs.json \
       --subject $LIVE/claim-subject.json --decided-at <DECIDED_AT> --cost-usd <billed.usd from 4.2>
     node scripts/open-work-curator.mjs record-receipt OMN-WORK-1795552340807-e0ede0c4 OMN-WE-1797083224442-7983e952 $LIVE/out/receipt.json
+    # record-receipt reads call-log.json and raw-run.json beside the receipt (KB-3) and prints both sha256: publish both.
 
 The receipt sits on Run 1's OWN claim (OMN-WE-1797083224442-7983e952), never on milestone 1's claim (DL-0101 D6).
 Its `result` (pass, fail, inconclusive, error) picks the row in §5. If the receipt step is not yet accepted when the
@@ -177,16 +184,16 @@ closes under the stop rule (§7). Spend counts toward STOP_DOLLARS (US$15.00) in
 
 | Ending | How you know | Problem milestone 2 | Next step | Owner | By |
 |---|---|---|---|---|---|
-| PASS | receipt `result` pass | met (answered) | record the receipt; if the Spend Gate passed, Run 2 drafting may start (a separate text); if pass came only through OUTCOME_CONTROL with the Spend Gate failed, a curator act on RUN_2_GATE comes first. Under the approved values OUTCOME_CONTROL is fail, so this branch cannot occur | Claude Code records, xz accepts | 21 Dec 23:59 UTC |
+| PASS | receipt `result` pass | met (answered) | record the receipt; if the Spend Gate passed, Run 2 drafting may start (a separate text); if pass came only through OUTCOME_CONTROL with the Spend Gate failed, a curator act on RUN_2_GATE comes first. Under the approved values OUTCOME_CONTROL is fail, so this branch cannot occur | Claude Code records (revision 4e: a sealed pass meets problem milestone 2 in full; silence at the deadline does not erase it or authorize Run 2) | 21 Dec 23:59 UTC |
 | FAIL | receipt `result` fail (any route: a family not beating its baseline, one family passing, treatment not beating control) | met (answered fail) | STOP_FORMATS becomes 1 of 3; curator act: register a changed format, or close | xz | 21 Dec 23:59 UTC; default close |
 | INCONCLUSIVE | receipt `result` inconclusive (instrument fault: 2+ TRUNCATED in one family-by-arm cell; or API errors decisive) | unmet | curator act: re-register with the cause fixed and reviewed (a new US$5.00 ceiling), or close | xz | 21 Dec 23:59 UTC; default close |
 | ERROR | receipt `result` error (including a V3 task or check mismatch) | unmet | as INCONCLUSIVE, the error and its cause quoted in the act | xz | 21 Dec 23:59 UTC; default close |
 | HALTED | 4.2 printed `stopped`; the verifier seals error INTEGRITY_OR_SCHEMA_ERROR | unmet | publish the records as descriptive, halt and cause named; then as INCONCLUSIVE | Claude Code publishes, xz acts | 21 Dec 23:59 UTC; default close |
-| BUNDLE REFUSED | 4.2 exit 4 | unmet | no receipt can be built. The signed text has no row named for this; read as HALTED (finding RD-F5; the label is xz's): publish the call log as descriptive with the unmapped reason quoted, spend counts | Claude Code publishes, xz acts | 21 Dec 23:59 UTC; default close |
-| PROCESS ENDED MID-RUN | 4.2 exit 3 with another code, or no exit | unmet | no call log exists. Read both providers' usage consoles for the run's minutes and record the billed figures; read as DEPARTED (RD-F5; xz's label); the US$5.00 ledger reservation stands | Claude Code reads and records, xz acts | 21 Dec 23:59 UTC; default close |
+| BUNDLE REFUSED | 4.2 exit 4 | unmet | revision 4e's own row: Claude Code preserves the call log, raw reason, bundle error and actual charges; a bundle refusal is recorded without a verifier receipt; no retry, remapping or milestone 2 credit; all spend counts toward STOP_DOLLARS; xz records a reviewed re-registration or closure under the inconclusive route | Claude Code preserves and records, xz acts | 21 Dec 23:59 UTC; default close |
+| PROCESS ENDED MID-RUN | 4.2 exit 3 with another code, or no exit | unmet | **HALTED** (DL-0103). No call log exists: read both providers' usage consoles for the run's minutes and record the billed figures; the US$5.00 ledger reservation stands; spend counts toward STOP_DOLLARS; then as INCONCLUSIVE | Claude Code reads and records, xz acts | 21 Dec 23:59 UTC; default close |
 | DEPARTED | any call outside 13 Dec 00:00 to 18 Dec 23:59 UTC, or any pin changed after DECIDED_AT | unmet | as HALTED: no creditable receipt | Claude Code publishes, xz acts | 21 Dec 23:59 UTC; default close |
 | GATE REFUSED or a §1 check failed | 4.2 exit 3 `LIVE_NOT_AUTHORIZED`, or a §1/§3 check | not yet | $0. Fix only what the refusal names (a key, the checkout, a typo in approval.json) and repeat 3.3 the same UTC day; a changed run config needs a new yes (its plan_sha256 changes). A refusal naming the harness commit or a pin is never "fixed" by editing code: that is a new registration | Claude Code, xz for a new yes | the same UTC day, else another day in the window; after 18 Dec, NEVER STARTED |
-| NEVER STARTED | no call by 18 Dec 23:59 UTC, or stopped at $0 | unmet | curator act: re-register (at most once for this format, $0) or close; nothing counts toward STOP_FORMATS | xz | 21 Dec 23:59 UTC; default close ("not answered within its registered bound") |
+| NEVER STARTED | no call by 18 Dec 23:59 UTC, or stopped at $0 | unmet | curator act: re-register (at most once for this format, $0) or close; nothing counts toward STOP_FORMATS; it counts 1 toward STOP_UNANSWERED (3, DL-0102; a pre-call ERROR too) | xz | 21 Dec 23:59 UTC; default close ("not answered within its registered bound") |
 | NOT SIGNED | no signing act by 18 Dec 23:59 UTC (problem milestone 1 unmet) | unmet | no run is possible; within 72 hours the curator records a new date or closure as not answered within its bound; no act within those 72 hours is itself that closure | xz | 21 Dec 2026 23:59 UTC |
 
 A worked case (review question (c)): Gemini verifies 10 of 10 and DeepSeek 1 of 10, so both beat their baselines
