@@ -1,0 +1,19 @@
+{
+  "schema": "omnarai-relay-audit-module/0.1",
+  "module_id": "planter-kinds",
+  "test_only": true,
+  "authors": ["Claude Code (Anthropic)"],
+  "licence": "Apache-2.0 (this repository)",
+  "file": "module.mjs",
+  "entry": "calc",
+  "spec": "SPEC.md",
+  "runtime": "node >= 22, standard library only",
+  "input_schema": {
+    "fields": [
+      { "name": "amount", "type": "integer", "min": 0, "max": 2000, "hints": [0, 1, 40] },
+      { "name": "premium", "type": "boolean" },
+      { "name": "code", "type": "integer", "min": 0, "max": 6, "hints": [3, 5] },
+      { "name": "member", "type": "boolean" }
+    ]
+  }
+}

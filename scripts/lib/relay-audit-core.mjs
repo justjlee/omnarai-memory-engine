@@ -15,6 +15,9 @@
 import { createHash } from "node:crypto";
 
 export const RELAY_AUDIT_VERSION = "0.1.0-draft";
+// The planter's own version, written into every key: 0.2 adds the fault kinds and the table-value cap of round 25
+// (instrument check #260, risk 1). A key made by another planter version is a different instrument.
+export const PLANTER_VERSION = "0.2.0-draft";
 export const sha256 = (text) => createHash("sha256").update(text, "utf8").digest("hex");
 
 // ---------------------------------------------------------------- strict JSON (V8: duplicate keys are an error)
@@ -214,14 +217,105 @@ export function tokenizeJs(src) {
 }
 
 // ---------------------------------------------------------------- single faults
-const SWAP_PUNCT = Object.freeze({ "<": ["<=", "boundary"], "<=": ["<", "boundary"], ">": [">=", "boundary"], ">=": [">", "boundary"], "&&": ["||", "logic"], "||": ["&&", "logic"], "*": ["/", "arithmetic"] });
+const SWAP_PUNCT = Object.freeze({ "<": ["<=", "boundary"], "<=": ["<", "boundary"], ">": [">=", "boundary"], ">=": [">", "boundary"], "&&": ["||", "logic"], "||": ["&&", "logic"], "*": ["/", "arithmetic"], "/": ["*", "mul-div"], "===": ["!==", "equality"], "!==": ["===", "equality"], "==": ["!=", "equality"], "!=": ["==", "equality"] });
 const SWAP_MATH = Object.freeze({ min: "max", max: "min", floor: "ceil", ceil: "floor", round: "floor" });
+// A second rounding fault on the same Math.round token (round 25): round becomes ceil as well as floor.
+const SWAP_MATH_EXTRA = Object.freeze({ round: "ceil" });
 const VALUE_BEFORE = (t) => t && (t.type === "id" || t.type === "num" || t.type === "str" || (t.type === "punct" && [")", "]"].includes(t.value)));
+// Every fault kind the planter can plant, in a fixed order (used for printed counts; E6).
+export const FAULT_KINDS = Object.freeze(["boundary", "logic", "arithmetic", "mul-div", "equality", "negation", "constant", "table-constant", "boolean", "rounding", "step-order"]);
+const OBJECT_PREV = new Set(["=", "(", ",", ":", "[", "?", "||", "&&", "??", "return", "!", "+", "-"]);
+const STOP_KEYWORDS = new Set(["for", "while", "do", "switch", "try", "function", "class", "with", "async", "label"]);
+const NON_SWAPPABLE_START = new Set(["const", "let", "var", "return", "throw", "break", "continue", "debugger", "yield", "await", "import", "export", "case", "default", "else", "super", "this_is_never_a_token"]);
 
-/** Every place one small fault can be planted, in source order. Each is { id-less site: operator, line, start, end,
- *  original, replacement }. Nothing is planted in import or export-from lines, strings, templates or comments. */
+/** Brackets of a token list: for every opening token its kind (block, class, object, array, index, paren) and its
+ *  matching close; for every token the index of the innermost opening bracket around it (-1 at top level). */
+function bracketsOf(t) {
+  const kind = new Map(), match = new Map(), inside = new Array(t.length).fill(-1), stack = [];
+  for (let j = 0; j < t.length; j++) {
+    const k = t[j];
+    inside[j] = stack.length ? stack[stack.length - 1] : -1;
+    if (k.type !== "punct") continue;
+    if (k.value === "{") {
+      let cls = false;
+      for (let b = j - 1; b >= Math.max(0, j - 4); b--) { if (t[b].type === "punct") break; if (t[b].value === "class") { cls = true; break; } }
+      const prev = t[j - 1];
+      kind.set(j, cls ? "class" : prev && ((prev.type === "punct" && OBJECT_PREV.has(prev.value)) || (prev.type === "id" && prev.value === "return")) ? "object" : "block");
+      stack.push(j);
+    } else if (k.value === "[") { kind.set(j, VALUE_BEFORE(t[j - 1]) ? "index" : "array"); stack.push(j); }
+    else if (k.value === "(") { kind.set(j, "paren"); stack.push(j); }
+    else if (k.value === "}" || k.value === "]" || k.value === ")") { const o = stack.pop(); if (o !== undefined) match.set(o, j); }
+  }
+  return { kind, match, inside };
+}
+
+/** True when the number at token j is an entry of a data table: a bare literal inside an object or array literal
+ *  (nested literals allowed) whose outermost literal initialises a declared name (const/let/var NAME = { … }). */
+function isTableValue(t, br, j) {
+  const prev = t[j - 1], next = t[j + 1];
+  if (!prev || !next || ![",", "}", "]"].includes(next.value)) return false;
+  let e = br.inside[j];
+  const k0 = br.kind.get(e);
+  if (!(k0 === "object" && prev.value === ":") && !(k0 === "array" && (prev.value === "[" || prev.value === ","))) return false;
+  for (;;) {
+    const parent = br.inside[e];
+    if (parent >= 0 && ["object", "array"].includes(br.kind.get(parent))) { e = parent; continue; }
+    break;
+  }
+  return t[e - 1]?.value === "=" && t[e - 2]?.type === "id" && ["const", "let", "var"].includes(t[e - 3]?.value);
+}
+
+/** The statements directly inside one block (from the token after `{` to the one before its `}`), as
+ *  { first, last, swappable } token ranges. Scanning stops at a statement it does not model (a loop, switch,
+ *  try, nested function or bare block), so no pair is ever formed across one. */
+function statementsOf(t, br, open) {
+  const close = br.match.get(open);
+  if (close === undefined) return [];
+  const out = [];
+  const endAtSemicolon = (from) => { for (let j = from; j < close; j++) { if (br.inside[j] === open && t[j].value === ";") return j; } return -1; };
+  let p = open + 1;
+  while (p < close) {
+    const k = t[p];
+    if (k.value === ";") { p++; continue; }
+    if (k.type === "punct" && k.value === "{") return out;
+    if (k.type === "id" && STOP_KEYWORDS.has(k.value)) return out;
+    if (k.type === "id" && k.value === "if") {
+      const paren = p + 1;
+      if (t[paren]?.value !== "(" || !br.match.has(paren)) return out;
+      let last;
+      const body = br.match.get(paren) + 1;
+      if (t[body]?.value === "{") { if (!br.match.has(body)) return out; last = br.match.get(body); }
+      else { last = endAtSemicolon(body); if (last < 0) return out; }
+      if (t[last + 1]?.value === "else") {
+        // an if-else chain: skip it whole, never swapped
+        let q = last + 1;
+        while (t[q]?.value === "else") {
+          q++;
+          if (t[q]?.value === "if") { const pp = q + 1; if (!br.match.has(pp)) return out; const b2 = br.match.get(pp) + 1; if (t[b2]?.value === "{") q = br.match.get(b2); else { q = endAtSemicolon(b2); if (q < 0) return out; } }
+          else if (t[q]?.value === "{") q = br.match.get(q);
+          else { q = endAtSemicolon(q); if (q < 0) return out; }
+          q++;
+        }
+        out.push({ first: p, last: q - 1, swappable: false });
+        p = q; continue;
+      }
+      out.push({ first: p, last, swappable: true });
+      p = last + 1; continue;
+    }
+    const last = endAtSemicolon(p);
+    if (last < 0) return out;
+    out.push({ first: p, last, swappable: !(k.type === "id" && NON_SWAPPABLE_START.has(k.value)) });
+    p = last + 1;
+  }
+  return out;
+}
+
+/** Every place one small fault can be planted, in source order. Each is { operator (the fault kind), line, start,
+ *  end, original, replacement } and, for a fault spanning lines, end_line. Nothing is planted in import or
+ *  export-from lines, strings, templates or comments. */
 export function findFaultSites(src) {
   const t = tokenizeJs(src);
+  const br = bracketsOf(t);
   const sites = [];
   const importLines = new Set();
   for (let j = 0; j < t.length; j++) if (t[j].type === "id" && t[j].value === "import") importLines.add(t[j].line);
@@ -229,24 +323,42 @@ export function findFaultSites(src) {
   for (let j = 0; j < t.length; j++) {
     const k = t[j], prev = t[j - 1], next = t[j + 1];
     if (k.type === "punct" && SWAP_PUNCT[k.value]) {
-      // "<" and ">" only as comparisons between values; "*" only as a binary operator (not export *, not generators).
+      // comparisons and arithmetic only between values; "*" only as a binary operator (not export *, not generators).
       if (!VALUE_BEFORE(prev)) continue;
       if (k.value === "*" && (prev.type === "id" && ["function", "yield", "export", "import"].includes(prev.value))) continue;
       add(k, SWAP_PUNCT[k.value][1], SWAP_PUNCT[k.value][0]);
+    } else if (k.type === "punct" && k.value === "!" && !VALUE_BEFORE(prev) && next && (next.type === "id" || next.type === "num" || (next.type === "punct" && ["(", "!"].includes(next.value)))) {
+      add(k, "negation", "");
     } else if (k.type === "punct" && (k.value === "+" || k.value === "-") && VALUE_BEFORE(prev) && !(prev.type === "id" && ["return", "typeof", "case", "in", "of"].includes(prev.value))) {
       add(k, "arithmetic", k.value === "+" ? "-" : "+");
     } else if (k.type === "num" && /^\d+$/.test(k.value) && !(prev && prev.type === "punct" && prev.value === "[" && next && next.value === "]")) {
-      add(k, "constant", String(Number(k.value) + 1));
+      add(k, isTableValue(t, br, j) ? "table-constant" : "constant", String(Number(k.value) + 1));
     } else if (k.type === "num" && /^\d+\.\d+$/.test(k.value)) {
       const d = k.value.length - 1, last = Number(k.value[d]);
-      add(k, "constant", k.value.slice(0, d) + String(last === 9 ? 8 : last + 1));
+      add(k, isTableValue(t, br, j) ? "table-constant" : "constant", k.value.slice(0, d) + String(last === 9 ? 8 : last + 1));
     } else if (k.type === "id" && (k.value === "true" || k.value === "false") && !(prev && prev.type === "punct" && prev.value === ".")) {
       add(k, "boolean", k.value === "true" ? "false" : "true");
     } else if (k.type === "id" && SWAP_MATH[k.value] && prev && prev.value === "." && t[j - 2] && t[j - 2].value === "Math" && next && next.value === "(") {
       add(k, "rounding", SWAP_MATH[k.value]);
+      if (SWAP_MATH_EXTRA[k.value]) add(k, "rounding", SWAP_MATH_EXTRA[k.value]);
     }
   }
-  return sites;
+  // Two adjacent steps swapped (TERMS section 2 item 2): two neighbouring statements directly inside the same block,
+  // each an expression statement or an if without else; declarations, returns and if-else chains are never moved.
+  for (const [open, kind] of br.kind) {
+    if (kind !== "block") continue;
+    const st = statementsOf(t, br, open);
+    for (let n = 0; n + 1 < st.length; n++) {
+      const a = st[n], b = st[n + 1];
+      if (!a.swappable || !b.swappable) continue;
+      const start = t[a.first].start, endA = t[a.last].end, startB = t[b.first].start, end = t[b.last].end;
+      const textA = src.slice(start, endA), textB = src.slice(startB, end);
+      if (textA === textB || importLines.has(t[a.first].line)) continue;
+      const line = t[a.first].line, end_line = t[b.last].line;
+      sites.push({ operator: "step-order", line, end_line, start, end, original: src.slice(start, end), replacement: textB + src.slice(endA, startB) + textA });
+    }
+  }
+  return sites.sort((x, y) => x.start - y.start || x.end - y.end);
 }
 
 /** The source with the given sites replaced. Sites must not overlap. */
@@ -261,36 +373,120 @@ export function applyFaults(src, sites) {
   return out;
 }
 
+/** The lines a fault occupies (one, or a span for a swap of two steps). */
+export const faultLines = (site) => { const out = []; for (let l = site.line; l <= (site.end_line ?? site.line); l++) out.push(l); return out; };
+
 /** Pick K faults by seed. `exposure(site)` must return { exposed, sampled, witness } from real execution (the
  *  caller runs the single-fault version against the reference on sampled inputs). A fault is kept only if at least
- *  one sampled input exposes it and its exposure rate is at most maxExposureRate, and no two kept faults share a line.
- *  Returns { faults, rejected } with ids F01… in source order. K, seed and maxExposureRate have no default (V7). */
-export function planFaults({ source, seed, K, maxExposureRate, exposure }) {
-  if (typeof seed !== "string" || !seed) throw new Error("planFaults: seed is required (non-empty text)");
-  if (!Number.isInteger(K) || K < 1) throw new Error("planFaults: K is required (a positive integer)");
-  if (!(typeof maxExposureRate === "number" && maxExposureRate > 0 && maxExposureRate <= 1)) throw new Error("planFaults: maxExposureRate is required (0 < rate ≤ 1)");
-  if (typeof exposure !== "function") throw new Error("planFaults: exposure(site) is required");
+ *  one sampled input exposes it, its exposure rate is at most maxExposureRate, it has a witness (a caller that
+ *  requires a rule-agreeing witness returns witness null with a reason when there is none), and no two kept faults
+ *  share a line. Table-value faults (a constant inside a data table) are capped at floor(maxTableShare × K); table
+ *  sites past the cap are set aside without being run. Returns { faults, rejected } with ids F01… in source order.
+ *  K, seed, maxExposureRate and maxTableShare have no default (V7). A failure carries .kept (counts by kind) and
+ *  .capped (table sites set aside by the cap). */
+export function planFaults({ source, seed, K, maxExposureRate, maxTableShare, exposure }) {
+  checkPlanArgs("planFaults", { seed, K, maxExposureRate, maxTableShare, exposure });
   const rng = seededRandom(`${seed}|faults|${sha256(source)}`);
   const order = rng.shuffle(findFaultSites(source));
-  const kept = [], rejected = [], lines = new Set();
-  for (const site of order) {
-    if (kept.length === K) break;
-    if (lines.has(site.line)) { rejected.push({ ...site, reason: "line already carries a fault" }); continue; }
-    const x = exposure(site);
-    if (!x || !Number.isInteger(x.exposed) || !Number.isInteger(x.sampled) || x.sampled < 1) throw new Error("planFaults: exposure(site) must return { exposed, sampled, witness }");
-    if (x.exposed < 1) { rejected.push({ ...site, reason: x.reason || "no sampled input exposes it" }); continue; }
-    if (x.exposed / x.sampled > maxExposureRate) { rejected.push({ ...site, reason: `exposed by ${x.exposed} of ${x.sampled} sampled inputs: too easy` }); continue; }
-    kept.push({ ...site, exposed: x.exposed, sampled: x.sampled, witness: x.witness });
-    lines.add(site.line);
-  }
-  if (kept.length < K) throw new Error(`planFaults: only ${kept.length} usable faults found, ${K} needed (module too small or rate too strict)`);
+  const { kept, rejected } = pickFaults({ order, K, maxExposureRate, maxTableShare, exposure, lineKey: (site, l) => l, who: "planFaults" });
   const faults = kept.sort((a, b) => a.start - b.start).map((f, j) => ({ id: `F${String(j + 1).padStart(2, "0")}`, ...f }));
   return { faults, rejected };
 }
 
+function checkPlanArgs(who, { seed, K, maxExposureRate, maxTableShare, exposure }) {
+  if (typeof seed !== "string" || !seed) throw new Error(`${who}: seed is required (non-empty text)`);
+  if (!Number.isInteger(K) || K < 1) throw new Error(`${who}: K is required (a positive integer)`);
+  if (!(typeof maxExposureRate === "number" && maxExposureRate > 0 && maxExposureRate <= 1)) throw new Error(`${who}: maxExposureRate is required (0 < rate ≤ 1)`);
+  if (!(typeof maxTableShare === "number" && maxTableShare >= 0 && maxTableShare <= 1)) throw new Error(`${who}: maxTableShare is required (0 ≤ share ≤ 1; the registered cap on table-value faults as a share of K)`);
+  if (typeof exposure !== "function") throw new Error(`${who}: exposure(site) is required`);
+}
+
+/** The draw both planters share: walk the seeded order and keep a site when its lines are free (lineKey says what
+ *  "the same line" means: a line number for one module, module and line for a pair), the table cap is not reached,
+ *  and exposure(site) shows it exposed, not too easy, with a witness. Throws with .kept and .capped when short. */
+function pickFaults({ order, K, maxExposureRate, maxTableShare, exposure, lineKey, who }) {
+  const tableCap = Math.floor(maxTableShare * K + 1e-9);
+  const kept = [], rejected = [], lines = new Set();
+  let tableKept = 0, capped = 0;
+  for (const site of order) {
+    if (kept.length === K) break;
+    if (faultLines(site).some((l) => lines.has(lineKey(site, l)))) { rejected.push({ ...site, reason: "line already carries a fault" }); continue; }
+    if (site.operator === "table-constant" && tableKept >= tableCap) { capped++; rejected.push({ ...site, reason: `table-value cap reached (${tableCap} of K ${K} at share ${maxTableShare})` }); continue; }
+    const x = exposure(site);
+    if (!x || !Number.isInteger(x.exposed) || !Number.isInteger(x.sampled) || x.sampled < 1) throw new Error(`${who}: exposure(site) must return { exposed, sampled, witness }`);
+    if (x.exposed < 1) { rejected.push({ ...site, reason: x.reason || "no sampled input exposes it" }); continue; }
+    if (x.exposed / x.sampled > maxExposureRate) { rejected.push({ ...site, reason: `exposed by ${x.exposed} of ${x.sampled} sampled inputs: too easy` }); continue; }
+    if (x.witness === null || x.witness === undefined) { rejected.push({ ...site, reason: x.reason || "no witness input" }); continue; }
+    kept.push({ ...site, exposed: x.exposed, sampled: x.sampled, witness: x.witness, ...(Number.isInteger(x.agreeing) ? { agreeing: x.agreeing } : {}) });
+    faultLines(site).forEach((l) => lines.add(lineKey(site, l)));
+    if (site.operator === "table-constant") tableKept++;
+  }
+  if (kept.length < K) {
+    const err = new Error(`${who}: only ${kept.length} usable faults found, ${K} needed (module too small or rate too strict)${capped ? `; table-value faults capped at ${tableCap} of K ${K}, ${capped} table site(s) set aside by the cap` : ""}`);
+    err.kept = Object.fromEntries(FAULT_KINDS.map((k) => [k, kept.filter((f) => f.operator === k).length]).filter(([, n]) => n));
+    if (kept.some((f) => f.module_id)) err.kept_by_module = kept.reduce((m, f) => ({ ...m, [f.module_id]: (m[f.module_id] || 0) + 1 }), {});
+    err.capped = capped;
+    throw err;
+  }
+  return { kept, rejected };
+}
+
+// ---------------------------------------------------------------- items of two modules (round 27, DL-0102 option b)
+export const PAIR_KEY_SCHEMA = "omnarai-relay-audit-pair-key/0.1";
+
+/** The two modules of an item, checked and put in one order (by module_id), so an item planted as (A, B) or (B, A)
+ *  gets the same draw and the same key. Exactly two modules with distinct ids and non-empty sources (V8). */
+export function pairModules(modules, who = "pair") {
+  if (!Array.isArray(modules) || modules.length !== 2) throw new Error(`${who}: an item has exactly two modules`);
+  for (const m of modules) {
+    if (!m || typeof m !== "object") throw new Error(`${who}: each module must be an object`);
+    if (typeof m.module_id !== "string" || !m.module_id) throw new Error(`${who}: module_id is required (non-empty text)`);
+    if (typeof m.source !== "string" || !m.source) throw new Error(`${who}: source is required for ${m.module_id}`);
+  }
+  if (modules[0].module_id === modules[1].module_id) throw new Error(`${who}: the two modules must have different module_ids`);
+  if (sha256(modules[0].source) === sha256(modules[1].source)) throw new Error(`${who}: the two modules must be different files`);
+  return [...modules].sort((a, b) => (a.module_id < b.module_id ? -1 : 1));
+}
+
+/** Pick K single faults across the two modules of one item, by seed. Each site belongs to one module (site.module_id)
+ *  and is judged by exposure(site) in its own module only. One seeded draw over both modules' sites; no two kept
+ *  faults share a line of the same module; table-value faults are capped at floor(maxTableShare × K) for the WHOLE
+ *  item. Ids F01… in module order (by module_id), then source order. Every number is required (V7). */
+export function planPairFaults({ modules, seed, K, maxExposureRate, maxTableShare, exposure }) {
+  const [a, b] = pairModules(modules, "planPairFaults");
+  checkPlanArgs("planPairFaults", { seed, K, maxExposureRate, maxTableShare, exposure });
+  const rng = seededRandom(`${seed}|pair-faults|${a.module_id}:${sha256(a.source)}|${b.module_id}:${sha256(b.source)}`);
+  const sites = [a, b].flatMap((m) => findFaultSites(m.source).map((s) => ({ module_id: m.module_id, ...s })));
+  const order = rng.shuffle(sites);
+  const { kept, rejected } = pickFaults({ order, K, maxExposureRate, maxTableShare, exposure, lineKey: (site, l) => `${site.module_id}:${l}`, who: "planPairFaults" });
+  const rank = (f) => (f.module_id === a.module_id ? 0 : 1);
+  const faults = kept.sort((x, y) => rank(x) - rank(y) || x.start - y.start).map((f, j) => ({ id: `F${String(j + 1).padStart(2, "0")}`, ...f }));
+  return { faults, rejected };
+}
+
+/** ONE sealed key for an item of two modules: both references' sha256 and every fault with the module it sits in.
+ *  Its sha256 is what gets published before the run (one hash per item, not per file). */
+export function buildPairKey({ item_id, modules, seed, faults, test_only, max_table_share, witness_rule }) {
+  const [a, b] = pairModules(modules, "buildPairKey");
+  if (typeof item_id !== "string" || !item_id) throw new Error("buildPairKey: item_id is required (non-empty text)");
+  if (!(typeof max_table_share === "number" && max_table_share >= 0 && max_table_share <= 1)) throw new Error("buildPairKey: max_table_share is required");
+  const ids = new Set([a.module_id, b.module_id]);
+  for (const f of faults) if (!ids.has(f.module_id)) throw new Error(`buildPairKey: fault ${f.id} names a module outside the item`);
+  const key = { schema: PAIR_KEY_SCHEMA, planter: PLANTER_VERSION, item_id, modules: [a, b].map((m) => ({ module_id: m.module_id, reference_sha256: sha256(m.source) })), seed, test_only: test_only === true, max_table_share, ...(witness_rule ? { witness_rule } : {}), faults: faults.map(({ id, module_id, operator, line, end_line, start, end, original, replacement, exposed, sampled, witness, agreeing }) => ({ id, module_id, operator, line, ...(end_line !== undefined ? { end_line } : {}), start, end, original, replacement, exposed, sampled, witness, ...(agreeing !== undefined ? { agreeing } : {}) })) };
+  return { key, key_sha256: sha256(canonical(key)) };
+}
+
+/** The faults of one module of a pair key, without their module_id: what applyFaults needs for that module's file. */
+export function pairKeyFaultsOf(key, module_id) {
+  if (!key || key.schema !== PAIR_KEY_SCHEMA) throw new Error(`pairKeyFaultsOf: not a ${PAIR_KEY_SCHEMA} key`);
+  if (!key.modules.some((m) => m.module_id === module_id)) throw new Error(`pairKeyFaultsOf: ${module_id} is not in this item`);
+  return key.faults.filter((f) => f.module_id === module_id).map(({ module_id: _m, ...f }) => f);
+}
+
 /** The sealed key for one module: what was planted and where. Its sha256 is what gets published before the run. */
-export function buildKey({ module_id, source, seed, faults, test_only }) {
-  const key = { schema: "omnarai-relay-audit-key/0.1", module_id, reference_sha256: sha256(source), seed, test_only: test_only === true, faults: faults.map(({ id, operator, line, start, end, original, replacement, exposed, sampled, witness }) => ({ id, operator, line, start, end, original, replacement, exposed, sampled, witness })) };
+export function buildKey({ module_id, source, seed, faults, test_only, max_table_share, witness_rule }) {
+  if (!(typeof max_table_share === "number" && max_table_share >= 0 && max_table_share <= 1)) throw new Error("buildKey: max_table_share is required");
+  const key = { schema: "omnarai-relay-audit-key/0.2", planter: PLANTER_VERSION, module_id, reference_sha256: sha256(source), seed, test_only: test_only === true, max_table_share, ...(witness_rule ? { witness_rule } : {}), faults: faults.map(({ id, operator, line, end_line, start, end, original, replacement, exposed, sampled, witness, agreeing }) => ({ id, operator, line, ...(end_line !== undefined ? { end_line } : {}), start, end, original, replacement, exposed, sampled, witness, ...(agreeing !== undefined ? { agreeing } : {}) })) };
   return { key, key_sha256: sha256(canonical(key)) };
 }
 

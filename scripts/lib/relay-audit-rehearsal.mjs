@@ -17,7 +17,7 @@ const T0 = Date.parse("2026-12-01T00:00:00Z");
 export function rehearsalModule(module_id, seed, K) {
   const manifest = JSON.parse(readFileSync(new URL("manifest.json", DIR), "utf8"));
   const source = readFileSync(new URL(manifest.file, DIR), "utf8"), spec = readFileSync(new URL(manifest.spec, DIR), "utf8");
-  const p = plantModule({ module_id, source, entry: manifest.entry, schema: manifest.input_schema, seed, K, sampleSize: 300, maxExposureRate: 0.3, timeoutMs: 5000, test_only: true });
+  const p = plantModule({ module_id, source, entry: manifest.entry, schema: manifest.input_schema, seed, K, sampleSize: 300, maxExposureRate: 0.3, maxTableShare: 1, timeoutMs: 5000, test_only: true }); // TEST ONLY: no table-value cap
   return { module_id, source, entry: manifest.entry, schema: manifest.input_schema, spec, key: p.key, delivered: p.delivered, singles: p.singles };
 }
 

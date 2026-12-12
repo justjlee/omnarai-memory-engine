@@ -1,0 +1,78 @@
+{
+  "schema": "omnarai-relay-audit-candidate-list/1.0",
+  "test_only": true,
+  "label": "TEST-ONLY MOCK LIST, NOT THE CANDIDATE LIST. #260's six fixtures only; nothing here examines or ranks a candidate.",
+  "problem_id": "relay-audit-rule-systems",
+  "frozen_at": "2026-12-12",
+  "frozen_by": "TEST-ONLY mock (round 28 item 8A)",
+  "rule": "same format as research/open-work/relay-audit/CANDIDATE-LIST-2026-12-12.json at a85f973",
+  "how_assembled": "TEST-ONLY",
+  "candidates": [
+    {
+      "id": "M01",
+      "repository": "mock-owner/snap-js-mock",
+      "commit": "7aa9841321e79f44c3a13fc7224848f8a0d988d5",
+      "module": "snap-benefit/module.mjs",
+      "language": "JavaScript",
+      "licence_as_stated": "MIT (mock)",
+      "rule": "SNAP benefit amount, FY 2020 (7 CFR 273.10(e)(2)); #260 fixture snap-benefit",
+      "rule_making_body": "USDA Food and Nutrition Service (SNAP, 7 CFR 273)",
+      "source": "TEST-ONLY mock: #260's six fixtures in local mock repositories built by scripts/relay-audit-select-mock.mjs"
+    },
+    {
+      "id": "M02",
+      "repository": "mock-owner/snap-js-mock",
+      "commit": "7aa9841321e79f44c3a13fc7224848f8a0d988d5",
+      "module": "snap-shelter/module.mjs",
+      "language": "JavaScript",
+      "licence_as_stated": "MIT (mock)",
+      "rule": "SNAP excess shelter deduction, FY 2020 (7 CFR 273.9(d)(6)); #260 fixture snap-shelter",
+      "rule_making_body": "USDA Food and Nutrition Service (SNAP, 7 CFR 273)",
+      "source": "TEST-ONLY mock: #260's six fixtures in local mock repositories built by scripts/relay-audit-select-mock.mjs"
+    },
+    {
+      "id": "M03",
+      "repository": "mock-owner/snap-js-mock",
+      "commit": "7aa9841321e79f44c3a13fc7224848f8a0d988d5",
+      "module": "snap-medical/module.mjs",
+      "language": "JavaScript",
+      "licence_as_stated": "MIT (mock)",
+      "rule": "SNAP excess medical deduction (7 CFR 273.9(d)(3)); #260 fixture snap-medical",
+      "rule_making_body": "USDA Food and Nutrition Service (SNAP, 7 CFR 273)",
+      "source": "TEST-ONLY mock: #260's six fixtures in local mock repositories built by scripts/relay-audit-select-mock.mjs"
+    },
+    {
+      "id": "M04",
+      "repository": "mock-owner/taxcalc-mock",
+      "commit": "257abe6e452830e28c5958728647c8785bccc529",
+      "module": "eitc/module.py",
+      "language": "Python",
+      "licence_as_stated": "CC0 (mock)",
+      "rule": "Earned income credit, tax year 2024: 26 U.S.C. 32; IRS Publication 596 (2024), Rules 1-15 and EIC Worksheet A; Rev. Proc. 2023-34 section 3.06",
+      "rule_making_body": "U.S. Congress and IRS (26 U.S.C.)",
+      "source": "TEST-ONLY mock: #260's six fixtures in local mock repositories built by scripts/relay-audit-select-mock.mjs"
+    },
+    {
+      "id": "M05",
+      "repository": "mock-owner/taxcalc-mock",
+      "commit": "257abe6e452830e28c5958728647c8785bccc529",
+      "module": "childdeptaxcredit/module.py",
+      "language": "Python",
+      "licence_as_stated": "CC0 (mock)",
+      "rule": "Child tax credit and credit for other dependents, tax year 2024: 26 U.S.C. 24; Schedule 8812 (2024) lines 1-14 and Credit Limit Worksheet A (the code cites the form)",
+      "rule_making_body": "U.S. Congress and IRS (26 U.S.C.)",
+      "source": "TEST-ONLY mock: #260's six fixtures in local mock repositories built by scripts/relay-audit-select-mock.mjs"
+    },
+    {
+      "id": "M06",
+      "repository": "mock-owner/taxcalc-mock",
+      "commit": "257abe6e452830e28c5958728647c8785bccc529",
+      "module": "stdded/module.py",
+      "language": "Python",
+      "licence_as_stated": "CC0 (mock)",
+      "rule": "Standard deduction, tax year 2024: 26 U.S.C. 63(c) and (f); Form 1040 (2024) instructions, line 12 chart and Standard Deduction Worksheet for Dependents; Rev. Proc. 2023-34 section 3.15",
+      "rule_making_body": "U.S. Congress and IRS (26 U.S.C.)",
+      "source": "TEST-ONLY mock: #260's six fixtures in local mock repositories built by scripts/relay-audit-select-mock.mjs"
+    }
+  ]
+}

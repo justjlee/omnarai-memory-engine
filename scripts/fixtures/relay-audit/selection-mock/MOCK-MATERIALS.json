@@ -1,0 +1,509 @@
+{
+  "schema": "omnarai-relay-audit-selection-materials/0.1",
+  "test_only": true,
+  "label": "TEST-ONLY MOCK MATERIALS",
+  "list_sha256": "6c53a23319c079bc657f20cfee578d214cfffac6ce22147fec21afcaf331b658",
+  "rows": [
+    {
+      "id": "M01",
+      "entry": "calc",
+      "schema": {
+        "fields": [
+          {
+            "name": "state_or_territory",
+            "type": "enum",
+            "values": [
+              "IL",
+              "VA"
+            ]
+          },
+          {
+            "name": "household_size",
+            "type": "integer",
+            "min": 1,
+            "max": 20,
+            "hints": [
+              2,
+              8
+            ]
+          },
+          {
+            "name": "is_eligible",
+            "type": "boolean"
+          },
+          {
+            "name": "net_income",
+            "type": "integer",
+            "min": 0,
+            "max": 6000,
+            "hints": [
+              593,
+              646,
+              1130,
+              1183,
+              1697,
+              2153,
+              2560,
+              3070,
+              3393,
+              3880
+            ]
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: one stable citation",
+        "by": "TEST-ONLY mock (round 28 item 8A)",
+        "citation": "SNAP benefit amount, FY 2020 (7 CFR 273.10(e)(2)); #260 fixture snap-benefit"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: closed typed inputs, schema below",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: rule text and output in the module's documented units",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "reading": {
+        "path": "readings/snap.mjs",
+        "sha256": "a727bc17d5eb62b120799de955b98753ae5a18a591333366d05d5db9fdc0c23e",
+        "function": "snapBenefit",
+        "by": "#260 (e05bd59), written from SPEC.md; TEST-ONLY copy"
+      }
+    },
+    {
+      "id": "M02",
+      "entry": "calc",
+      "schema": {
+        "fields": [
+          {
+            "name": "state_or_territory",
+            "type": "enum",
+            "values": [
+              "IL",
+              "VA"
+            ]
+          },
+          {
+            "name": "household_size",
+            "type": "integer",
+            "min": 1,
+            "max": 20,
+            "hints": [
+              4
+            ]
+          },
+          {
+            "name": "household_includes_elderly_or_disabled",
+            "type": "boolean"
+          },
+          {
+            "name": "adjusted_income",
+            "type": "integer",
+            "min": 0,
+            "max": 6000
+          },
+          {
+            "name": "rent_or_mortgage",
+            "type": "integer",
+            "min": 0,
+            "max": 3000
+          },
+          {
+            "name": "homeowners_insurance_and_taxes",
+            "type": "integer",
+            "min": 0,
+            "max": 1000
+          },
+          {
+            "name": "utility_allowance",
+            "type": "enum",
+            "values": [
+              "NONE",
+              "HEATING_AND_COOLING"
+            ]
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: one stable citation",
+        "by": "TEST-ONLY mock (round 28 item 8A)",
+        "citation": "SNAP excess shelter deduction, FY 2020 (7 CFR 273.9(d)(6)); #260 fixture snap-shelter"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: closed typed inputs, schema below",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: rule text and output in the module's documented units",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "reading": {
+        "path": "readings/snap.mjs",
+        "sha256": "a727bc17d5eb62b120799de955b98753ae5a18a591333366d05d5db9fdc0c23e",
+        "function": "snapShelter",
+        "by": "#260 (e05bd59), written from SPEC.md; TEST-ONLY copy"
+      }
+    },
+    {
+      "id": "M03",
+      "entry": "calc",
+      "schema": {
+        "fields": [
+          {
+            "name": "household_includes_elderly_or_disabled",
+            "type": "boolean"
+          },
+          {
+            "name": "medical_expenses_for_elderly_or_disabled",
+            "type": "integer",
+            "min": 0,
+            "max": 2000,
+            "hints": [
+              35,
+              200,
+              235
+            ]
+          },
+          {
+            "name": "standard_medical_deduction",
+            "type": "boolean"
+          },
+          {
+            "name": "standard_medical_deduction_amount",
+            "type": "integer",
+            "min": 0,
+            "max": 500,
+            "hints": [
+              200
+            ]
+          },
+          {
+            "name": "standard_medical_deduction_ceiling",
+            "type": "integer",
+            "min": 0,
+            "max": 500,
+            "hints": [
+              200,
+              235
+            ]
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: one stable citation",
+        "by": "TEST-ONLY mock (round 28 item 8A)",
+        "citation": "SNAP excess medical deduction (7 CFR 273.9(d)(3)); #260 fixture snap-medical"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: closed typed inputs, schema below",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: rule text and output in the module's documented units",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "reading": {
+        "path": "readings/snap.mjs",
+        "sha256": "a727bc17d5eb62b120799de955b98753ae5a18a591333366d05d5db9fdc0c23e",
+        "function": "snapMedical",
+        "by": "#260 (e05bd59), written from SPEC.md; TEST-ONLY copy"
+      }
+    },
+    {
+      "id": "M04",
+      "entry": "calc",
+      "schema": {
+        "fields": [
+          {
+            "name": "filing_status",
+            "type": "enum",
+            "values": [
+              "single",
+              "married_joint",
+              "married_separate",
+              "head_of_household",
+              "widow"
+            ]
+          },
+          {
+            "name": "dependent",
+            "type": "boolean"
+          },
+          {
+            "name": "qualifying_children",
+            "type": "integer",
+            "min": 0,
+            "max": 3,
+            "hints": []
+          },
+          {
+            "name": "earned_income",
+            "type": "integer",
+            "min": 0,
+            "max": 70000,
+            "hints": [
+              8260,
+              10330,
+              12390,
+              17250,
+              17400,
+              22720,
+              29640
+            ]
+          },
+          {
+            "name": "agi",
+            "type": "integer",
+            "min": 0,
+            "max": 70000,
+            "hints": [
+              10330,
+              17250,
+              18591,
+              22720,
+              25511,
+              29640,
+              49084,
+              55768,
+              56004,
+              59899,
+              62688,
+              66819
+            ]
+          },
+          {
+            "name": "investment_income",
+            "type": "integer",
+            "min": 0,
+            "max": 15000,
+            "hints": [
+              11600
+            ]
+          },
+          {
+            "name": "age_head",
+            "type": "integer",
+            "min": 14,
+            "max": 90,
+            "hints": [
+              25,
+              64
+            ]
+          },
+          {
+            "name": "age_spouse",
+            "type": "integer",
+            "min": 14,
+            "max": 90,
+            "hints": [
+              25,
+              64
+            ]
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: one stable citation",
+        "by": "TEST-ONLY mock (round 28 item 8A)",
+        "citation": "Earned income credit, tax year 2024: 26 U.S.C. 32; IRS Publication 596 (2024), Rules 1-15 and EIC Worksheet A; Rev. Proc. 2023-34 section 3.06"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: closed typed inputs, schema below",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: rule text and output in the module's documented units",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "reading": {
+        "path": "repo-src/taxcalc-mock/eitc/module.py",
+        "sha256": "b7346d98f040f44c1ca34e6ec4f56824afcd6c02c4f1541b4cda538ff104efe1",
+        "function": "calc",
+        "by": "TEST-ONLY STAND-IN: the reference's own code, so every input agrees; NOT a rule reading"
+      }
+    },
+    {
+      "id": "M05",
+      "entry": "calc",
+      "schema": {
+        "fields": [
+          {
+            "name": "filing_status",
+            "type": "enum",
+            "values": [
+              "single",
+              "married_joint",
+              "married_separate",
+              "head_of_household",
+              "widow"
+            ]
+          },
+          {
+            "name": "qualifying_children",
+            "type": "integer",
+            "min": 0,
+            "max": 4,
+            "hints": []
+          },
+          {
+            "name": "other_dependents",
+            "type": "integer",
+            "min": 0,
+            "max": 3,
+            "hints": []
+          },
+          {
+            "name": "agi",
+            "type": "integer",
+            "min": 0,
+            "max": 500000,
+            "hints": [
+              200000,
+              240000,
+              400000,
+              440000
+            ]
+          },
+          {
+            "name": "tax_before_credits",
+            "type": "integer",
+            "min": 0,
+            "max": 12000,
+            "hints": [
+              500,
+              2000,
+              4000
+            ]
+          },
+          {
+            "name": "exact",
+            "type": "boolean"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: one stable citation",
+        "by": "TEST-ONLY mock (round 28 item 8A)",
+        "citation": "Child tax credit and credit for other dependents, tax year 2024: 26 U.S.C. 24; Schedule 8812 (2024) lines 1-14 and Credit Limit Worksheet A (the code cites the form)"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: closed typed inputs, schema below",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: rule text and output in the module's documented units",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "reading": {
+        "path": "repo-src/taxcalc-mock/childdeptaxcredit/module.py",
+        "sha256": "eedc386afbb73f56f162f47b599ec9fae7cd2dcf7c63d5709f6cb8e85f44597c",
+        "function": "calc",
+        "by": "TEST-ONLY STAND-IN: the reference's own code, so every input agrees; NOT a rule reading"
+      }
+    },
+    {
+      "id": "M06",
+      "entry": "calc",
+      "schema": {
+        "fields": [
+          {
+            "name": "filing_status",
+            "type": "enum",
+            "values": [
+              "single",
+              "married_joint",
+              "married_separate",
+              "head_of_household",
+              "widow"
+            ]
+          },
+          {
+            "name": "dependent",
+            "type": "boolean"
+          },
+          {
+            "name": "earned_income",
+            "type": "integer",
+            "min": 0,
+            "max": 40000,
+            "hints": [
+              450,
+              1300,
+              14600,
+              21900,
+              29200
+            ]
+          },
+          {
+            "name": "age_head",
+            "type": "integer",
+            "min": 14,
+            "max": 90,
+            "hints": [
+              65
+            ]
+          },
+          {
+            "name": "age_spouse",
+            "type": "integer",
+            "min": 14,
+            "max": 90,
+            "hints": [
+              65
+            ]
+          },
+          {
+            "name": "blind_head",
+            "type": "boolean"
+          },
+          {
+            "name": "blind_spouse",
+            "type": "boolean"
+          },
+          {
+            "name": "spouse_itemizes",
+            "type": "boolean"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: one stable citation",
+        "by": "TEST-ONLY mock (round 28 item 8A)",
+        "citation": "Standard deduction, tax year 2024: 26 U.S.C. 63(c) and (f); Form 1040 (2024) instructions, line 12 chart and Standard Deduction Worksheet for Dependents; Rev. Proc. 2023-34 section 3.15"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: closed typed inputs, schema below",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "TEST-ONLY mock value: rule text and output in the module's documented units",
+        "by": "TEST-ONLY mock (round 28 item 8A)"
+      },
+      "reading": {
+        "path": "repo-src/taxcalc-mock/stdded/module.py",
+        "sha256": "437c1ac87b3f22aa5cc6e40c2ea2a5658e4973ef85a657ad530e54bfd1afc897",
+        "function": "calc",
+        "by": "TEST-ONLY STAND-IN: the reference's own code, so every input agrees; NOT a rule reading"
+      }
+    }
+  ]
+}

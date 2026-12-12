@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { tokenizeJs, canonical, applyFaults, sampleInputs, seededRandom, planFaults, buildKey, schemaProblems, inputProblems, sha256 } from "./relay-audit-core.mjs";
+import { tokenizeJs, canonical, applyFaults, sampleInputs, seededRandom, planFaults, buildKey, schemaProblems, inputProblems, sha256, findFaultSites, FAULT_KINDS, planPairFaults, buildPairKey, pairModules, faultLines } from "./relay-audit-core.mjs";
 
 const FORBIDDEN_IDS = Object.freeze(["import", "require", "fetch", "process", "globalThis", "global", "eval", "Function", "Date", "setTimeout", "setInterval", "setImmediate", "queueMicrotask", "WebAssembly", "Worker", "XMLHttpRequest", "WebSocket", "performance", "crypto", "Deno", "Bun"]);
 
@@ -81,16 +81,23 @@ export function referenceProblems({ source, entry, inputs, timeoutMs }) {
   return e;
 }
 
-/** Plant K faults in one module and build its key and delivered file. Every number is a required argument (V7). */
-export function plantModule({ module_id, source, entry, schema, seed, K, sampleSize, maxExposureRate, timeoutMs, test_only }) {
+// The rule for choosing a fault's proof input (witness) when a rule-reading oracle is supplied (round 25).
+export const ORACLE_WITNESS_RULE = "first sampled input, in sample order, that exposes the fault and where the rule-reading oracle's canonical output equals the reference's; an input where the oracle gives null (the rule text does not settle it) never counts as agreeing";
+
+/** The sample, the reference outputs on it, which inputs the oracle agrees with, and an exposure(site) function
+ *  for planFaults. Shared by plantModule and faultCensus so both judge a fault the same way. */
+function exposureContext({ module_id, source, entry, schema, seed, sampleSize, timeoutMs, oracle }) {
   for (const [name, v] of [["module_id", module_id], ["seed", seed], ["entry", entry], ["source", source]]) if (typeof v !== "string" || !v) throw new Error(`plantModule: ${name} is required (non-empty text)`);
   const sp = schemaProblems(schema);
   if (sp.length) throw new Error(`plantModule: ${sp[0]}`);
   if (!Number.isInteger(sampleSize) || sampleSize < 1) throw new Error("plantModule: sampleSize is required");
+  if (oracle !== undefined && typeof oracle !== "function") throw new Error("plantModule: oracle, when given, must be a function input -> output (or null where the rule text does not settle it)");
   const inputs = sampleInputs(schema, seededRandom(`${seed}|inputs|${module_id}`), sampleSize);
   const rp = referenceProblems({ source, entry, inputs, timeoutMs });
   if (rp.length) throw new Error(`plantModule: reference not usable: ${rp[0]}`);
   const ref = evaluate({ source, entry, inputs, timeoutMs });
+  // agrees[j]: the rule reading and the reference give the same output on input j (only when an oracle is given).
+  const agrees = oracle ? inputs.map((input, j) => { const o = oracle(structuredClone(input)); return o !== null && o !== undefined && canonical(o) === ref[j]; }) : null;
   const exposure = (site) => {
     const version = applyFaults(source, [site]);
     if (purityProblems(version).length) return { exposed: 0, sampled: inputs.length, reason: "the fault makes the module impure" };
@@ -98,18 +105,138 @@ export function plantModule({ module_id, source, entry, schema, seed, K, sampleS
     // A fault that breaks loading, throws, hangs or returns an inexact value anywhere is not a rule fault: reject it.
     if (out.some((x) => x.includes('"__failed"'))) return { exposed: 0, sampled: inputs.length, reason: "the fault breaks the module (throws, hangs or inexact output) on a sampled input" };
     const hit = out.map((x, j) => (x !== ref[j] ? j : -1)).filter((j) => j >= 0);
-    return { exposed: hit.length, sampled: inputs.length, witness: hit.length ? inputs[hit[0]] : null };
+    if (!agrees) return { exposed: hit.length, sampled: inputs.length, witness: hit.length ? inputs[hit[0]] : null };
+    const good = hit.filter((j) => agrees[j]);
+    return { exposed: hit.length, sampled: inputs.length, agreeing: good.length, witness: good.length ? inputs[good[0]] : null, ...(hit.length && !good.length ? { reason: "no exposing input where the rule reading agrees with the reference" } : {}) };
   };
-  const { faults, rejected } = planFaults({ source, seed, K, maxExposureRate, exposure });
+  return { inputs, ref, agrees, exposure };
+}
+
+/** Plant K faults in one module and build its key and delivered file. Every number is a required argument (V7),
+ *  including maxTableShare, the registered cap on table-value faults as a share of K. With an oracle (a function
+ *  that reads the rule text, not the code), each fault's witness is an input where the oracle and the reference
+ *  agree; a fault with no such exposing input is not planted. */
+export function plantModule({ module_id, source, entry, schema, seed, K, sampleSize, maxExposureRate, maxTableShare, timeoutMs, test_only, oracle }) {
+  const { inputs, ref, agrees, exposure } = exposureContext({ module_id, source, entry, schema, seed, sampleSize, timeoutMs, oracle });
+  const { faults, rejected } = planFaults({ source, seed, K, maxExposureRate, maxTableShare, exposure });
   const delivered = applyFaults(source, faults);
-  const { key, key_sha256 } = buildKey({ module_id, source, seed, faults, test_only });
+  const { key, key_sha256 } = buildKey({ module_id, source, seed, faults, test_only, max_table_share: maxTableShare, ...(oracle ? { witness_rule: ORACLE_WITNESS_RULE } : {}) });
   const singles = Object.fromEntries(faults.map((f) => [f.id, applyFaults(source, [f])]));
   // How often faults hide each other in the delivered file, on the same sample (terms, consistency check 3).
   const del = evaluate({ source: delivered, entry, inputs, timeoutMs });
   const single = Object.fromEntries(faults.map((f) => [f.id, evaluate({ source: singles[f.id], entry, inputs, timeoutMs })]));
   let masked = 0, exposing = 0;
   inputs.forEach((_, j) => { const any = faults.some((f) => single[f.id][j] !== ref[j]); if (any) { exposing++; if (del[j] === ref[j]) masked++; } });
-  return { key, key_sha256, delivered, delivered_sha256: sha256(delivered), singles, rejected, masking: { inputs_exposing_a_single_fault: exposing, of_which_delivered_equals_reference: masked, sampled: inputs.length } };
+  return { key, key_sha256, delivered, delivered_sha256: sha256(delivered), singles, rejected, masking: { inputs_exposing_a_single_fault: exposing, of_which_delivered_equals_reference: masked, sampled: inputs.length }, ...(agrees ? { oracle_agreement: { agreeing: agrees.filter(Boolean).length, sampled: inputs.length } } : {}) };
+}
+
+/** Exposable faults by kind (E6): every fault site run once on the sample, counted by kind. A site is "usable" when it
+ *  breaks nothing, at least one sampled input exposes it and its exposure rate is at most maxExposureRate; with an
+ *  oracle, "usable_rule_agreeing" also needs a rule-agreeing exposing input. "usable_lines" counts distinct lines
+ *  among usable sites (the planter puts at most one fault on a line). Also returns the largest K reachable under each
+ *  table share asked for (greedy over usable sites, one per line, table sites capped), which is an upper bound a
+ *  seeded draw can fall short of. Nothing here depends on a seed beyond the sample, so it can be printed. */
+export function faultCensus({ module_id, source, entry, schema, seed, sampleSize, maxExposureRate, timeoutMs, oracle, tableShares = [] }) {
+  if (!(typeof maxExposureRate === "number" && maxExposureRate > 0 && maxExposureRate <= 1)) throw new Error("faultCensus: maxExposureRate is required");
+  const { result, usable } = censusOf({ module_id, source, entry, schema, seed, sampleSize, maxExposureRate, timeoutMs, oracle });
+  return { ...result, max_K_by_table_share: Object.fromEntries(tableShares.map((s) => [String(s), reachK(usable, s, (site, l) => l)])) };
+}
+
+// One module's counts by kind and its usable sites (each tagged with module_id), on one sample.
+function censusOf({ module_id, source, entry, schema, seed, sampleSize, maxExposureRate, timeoutMs, oracle }) {
+  const { inputs, agrees, exposure } = exposureContext({ module_id, source, entry, schema, seed, sampleSize, timeoutMs, oracle });
+  const sites = findFaultSites(source);
+  const blank = () => ({ sites: 0, breaks: 0, never_exposed: 0, too_easy: 0, usable: 0, ...(agrees ? { usable_rule_agreeing: 0 } : {}), usable_lines: 0 });
+  const by = Object.fromEntries(FAULT_KINDS.map((k) => [k, blank()]));
+  const usable = [];
+  for (const site of sites) {
+    const c = by[site.operator]; c.sites++;
+    const x = exposure(site);
+    if (x.exposed < 1) { if (/breaks|impure/.test(x.reason || "")) c.breaks++; else c.never_exposed++; continue; }
+    if (x.exposed / x.sampled > maxExposureRate) { c.too_easy++; continue; }
+    c.usable++;
+    if (agrees && x.witness) c.usable_rule_agreeing++;
+    if (!agrees || x.witness) usable.push({ module_id, ...site });
+  }
+  for (const k of FAULT_KINDS) by[k].usable_lines = new Set(usable.filter((s) => s.operator === k).map((s) => s.line)).size;
+  const totals = blank(); for (const k of FAULT_KINDS) for (const f of Object.keys(totals)) totals[f] += by[k][f];
+  totals.usable_lines = new Set(usable.map((s) => s.line)).size;
+  return { result: { sampled: inputs.length, max_exposure_rate: maxExposureRate, by_kind: by, totals, ...(agrees ? { oracle_agreeing_inputs: agrees.filter(Boolean).length } : {}) }, usable, blank };
+}
+
+// Largest K under a table share: try K from high to low; for each, greedily take non-table usable sites by line,
+// then table sites up to floor(share × K), never two on a line (lineKey: the line, or module and line for a pair;
+// step-order spans count all their lines). An upper bound a seeded draw can fall short of.
+function reachK(usable, share, lineKey) {
+  for (let K = usable.length; K >= 1; K--) {
+    const cap = Math.floor(share * K + 1e-9), taken = new Set();
+    let n = 0, tab = 0;
+    const take = (s) => { const ls = faultLines(s).map((l) => lineKey(s, l)); if (ls.some((l) => taken.has(l))) return; ls.forEach((l) => taken.add(l)); n++; };
+    const single = usable.filter((s) => s.end_line === undefined || s.end_line === s.line);
+    const spans = usable.filter((s) => !(s.end_line === undefined || s.end_line === s.line));
+    for (const s of single.filter((s) => s.operator !== "table-constant")) take(s);
+    for (const s of single.filter((s) => s.operator === "table-constant")) { if (tab >= cap) break; const before = n; take(s); if (n > before) tab++; }
+    for (const s of spans) take(s);
+    if (n >= K) return K;
+  }
+  return 0;
+}
+
+// ================================================================= items of two modules (round 27, DL-0102 option b)
+// A module of a pair is { module_id, source, entry, schema, oracle? }. Both modules get the oracle or neither does,
+// so one witness rule covers the whole item.
+function pairContexts(modules, { seed, sampleSize, timeoutMs }, who) {
+  const pair = pairModules(modules, who);
+  const withOracle = pair.filter((m) => m.oracle !== undefined).length;
+  if (withOracle === 1) throw new Error(`${who}: give a rule-reading oracle for both modules or for neither (one witness rule covers the item)`);
+  return pair.map((m) => ({ m, ctx: exposureContext({ module_id: m.module_id, source: m.source, entry: m.entry, schema: m.schema, seed, sampleSize, timeoutMs, oracle: m.oracle }) }));
+}
+
+/** Plant K single faults across the two modules of one item (round 27). Each fault sits in one module and is judged
+ *  only there: its witness is an input to THAT module, exposing the fault where (with oracles) the rule reading and
+ *  the reference agree. One draw over both modules, no two faults on one line of a module, table-value faults capped
+ *  at floor(maxTableShare × K) for the item, ONE key for the item. Every number is required (V7). Returns the key,
+ *  one delivered file per module, one single-fault version per fault (of its own module) and the split by module. */
+export function plantPair({ item_id, modules, seed, K, sampleSize, maxExposureRate, maxTableShare, timeoutMs, test_only }) {
+  const ctx = pairContexts(modules, { seed, sampleSize, timeoutMs }, "plantPair");
+  const byId = Object.fromEntries(ctx.map((c) => [c.m.module_id, c]));
+  const exposure = (site) => byId[site.module_id].ctx.exposure(site);
+  const { faults, rejected } = planPairFaults({ modules: ctx.map((c) => c.m), seed, K, maxExposureRate, maxTableShare, exposure });
+  const oracle = ctx[0].ctx.agrees !== null;
+  const { key, key_sha256 } = buildPairKey({ item_id, modules: ctx.map((c) => c.m), seed, faults, test_only, max_table_share: maxTableShare, ...(oracle ? { witness_rule: ORACLE_WITNESS_RULE } : {}) });
+  const files = {}, singles = {};
+  for (const { m, ctx: c } of ctx) {
+    const mine = faults.filter((f) => f.module_id === m.module_id);
+    const delivered = applyFaults(m.source, mine);
+    const single = Object.fromEntries(mine.map((f) => [f.id, applyFaults(m.source, [f])]));
+    Object.assign(singles, single);
+    const del = evaluate({ source: delivered, entry: m.entry, inputs: c.inputs, timeoutMs });
+    const outs = Object.fromEntries(mine.map((f) => [f.id, evaluate({ source: single[f.id], entry: m.entry, inputs: c.inputs, timeoutMs })]));
+    let masked = 0, exposing = 0;
+    c.inputs.forEach((_, j) => { const any = mine.some((f) => outs[f.id][j] !== c.ref[j]); if (any) { exposing++; if (del[j] === c.ref[j]) masked++; } });
+    files[m.module_id] = { faults: mine.map((f) => f.id), delivered, delivered_sha256: sha256(delivered), masking: { inputs_exposing_a_single_fault: exposing, of_which_delivered_equals_reference: masked, sampled: c.inputs.length }, ...(c.agrees ? { oracle_agreement: { agreeing: c.agrees.filter(Boolean).length, sampled: c.inputs.length } } : {}) };
+  }
+  return { key, key_sha256, files, singles, rejected, split: Object.fromEntries(Object.entries(files).map(([id, f]) => [id, f.faults.length])) };
+}
+
+/** Counts by kind for one item of two modules (E6 per pair): each module's census on its own sample, the sums by
+ *  kind, and the largest K the item allows under each table share (table faults capped for the item, one fault per
+ *  line of each module). Nothing here depends on a seed beyond the samples, so it can be printed. */
+export function pairCensus({ modules, seed, sampleSize, maxExposureRate, timeoutMs, tableShares = [] }) {
+  if (!(typeof maxExposureRate === "number" && maxExposureRate > 0 && maxExposureRate <= 1)) throw new Error("pairCensus: maxExposureRate is required");
+  const pair = pairModules(modules, "pairCensus");
+  if (pair.filter((m) => m.oracle !== undefined).length === 1) throw new Error("pairCensus: give a rule-reading oracle for both modules or for neither (one witness rule covers the item)");
+  const per = pair.map((m) => ({ id: m.module_id, ...censusOf({ module_id: m.module_id, source: m.source, entry: m.entry, schema: m.schema, seed, sampleSize, maxExposureRate, timeoutMs, oracle: m.oracle }) }));
+  const blank = per[0].blank;
+  const by = Object.fromEntries(FAULT_KINDS.map((k) => { const c = blank(); for (const p of per) for (const f of Object.keys(c)) c[f] += p.result.by_kind[k][f]; return [k, c]; }));
+  const totals = blank(); for (const p of per) for (const f of Object.keys(totals)) totals[f] += p.result.totals[f];
+  const usable = per.flatMap((p) => p.usable);
+  const lineKey = (site, l) => `${site.module_id}:${l}`;
+  return {
+    modules: Object.fromEntries(per.map((p) => [p.id, { ...p.result, max_K_by_table_share: Object.fromEntries(tableShares.map((s) => [String(s), reachK(p.usable, s, (site, l) => l)])) }])),
+    by_kind: by, totals,
+    max_K_by_table_share: Object.fromEntries(tableShares.map((s) => [String(s), reachK(usable, s, lineKey)])),
+  };
 }
 
 /** Re-execute one arm run's valid candidates against reference, delivered and every single-fault version.
