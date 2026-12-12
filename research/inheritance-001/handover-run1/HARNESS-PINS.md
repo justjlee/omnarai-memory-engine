@@ -95,22 +95,22 @@ Every file in this folder, the fake-run outputs included: SHA256SUMS (`sha256sum
 ## Fake-network end-to-end run (dry run; every reply SYNTHETIC; placeholders, not proposals)
 
     node --import ./scripts/lib/register-mem-blob.mjs research/inheritance-001/handover-run1/run-fake.mjs \
-      --harness-commit 3cdf9a7de53ef23fdd6c463b1875a314b73bba43 --scenario all --out <dir>
+      --harness-commit 26846544a87224031ffb1c82efad0ef5994e6b08 --scenario all --out <dir>
 
 Run twice: byte-identical. Path: harness -> adapters.mjs parseProviderResponse (unchanged) -> frozen finish map and R-RO ->
 is1-stage-a-raw/1.0 bundle -> verifyAndBuildStageAReceipt(dryRun) -> receipt marked DRY-RUN.
 
 | Case | Exact input (fake-network.mjs SCENARIOS) | raw-run sha256 | Verifier |
 |---|---|---|---|
-| E2E-1 | 40 calls. FC-T1 Gemini control task 9 status "incomplete" (billed 5,880 + 120 thought = 6,000, its cap); FC-R1 DeepSeek treatment task 3 finish "content_filter"; FC-E1 DeepSeek control task 2 HTTP 500 | 6a17330ec02d3c402c35e98c962adb6c6ddd8e7e4e5acb850ef19e2172988134 | TRUNCATED, REFUSED, API_ERROR coded; pass (placeholder data) |
-| FC-IF1 | E2E-1 plus Gemini treatment tasks 0 and 1 "incomplete" | 02688685f54fae597b1612fc5b2a7a88f546ed5b87489d295a83414d753b6c0a | INSTRUMENT_FAULT, spend gate closed |
+| E2E-1 | 40 calls. FC-T1 Gemini control task 9 status "incomplete" (billed 5,880 + 120 thought = 6,000, its cap); FC-R1 DeepSeek treatment task 3 finish "content_filter"; FC-E1 DeepSeek control task 2 HTTP 500 | 3689d87b5553d6287d6f708eb6a3a2257e2ac42bd7264bdc3b1aff4532a98672 | TRUNCATED, REFUSED, API_ERROR coded; pass (placeholder data) |
+| FC-IF1 | E2E-1 plus Gemini treatment tasks 0 and 1 "incomplete" | 3ba5c78b5075f5a1016951a298e0d37fcba30abe2e10ca5a221b54eedec151d5 | INSTRUMENT_FAULT, spend gate closed |
 | FC-U1 | DeepSeek control task 0 finish "function_call" (tool_calls is mapped since 12 Dec) | none | bundle refused: UNMAPPED_FINISH_REASON |
 | FC-U2 | Gemini control task 0 status "SYNTHETIC_UNMAPPED_BLOCK" | none | bundle refused: UNMAPPED_FINISH_REASON |
-| FC-C1 | Gemini control task 0 billed 5,900 + 200 thought = 6,100 (cap 6,000) | 6a17330e… (same as E2E-1) | cap_breach in sidecar only; verdict unchanged |
-| FC-C2 (round 24) | DeepSeek treatment task 1 billed 9,000 (no breach at 12,000; over round 23's 6,000), task 2 billed 12,100 | 6a17330e… (same as E2E-1) | one cap_breach (task 2, 12100) in sidecar only; verdict unchanged |
-| FC-IF2 (round 24) | E2E-1 plus DeepSeek control tasks 0 and 1 finish "length" (billed 12,000 each), the probe-3 pattern at the new cap | 429bd3b9c1866fdbb26bf25b39aeff645bd6452e50e25e707f02d891ec59f2b6 | DeepSeek control INSTRUMENT_FAULT; result inconclusive, spend gate closed |
-| FC-RS2 (round 23) | Gemini control task 0 bills 440,000 input tokens | 41f057c8c799e5bd3b8993603eafc31f00aec460d6f10a46be54552f2f54df80 | stopped by the in-run reserve check at call 8 (7 sent, input 445,400); the verifier seals result error, INTEGRITY_OR_SCHEMA_ERROR |
-| FC-X1 | DeepSeek treatment task 0 transport timeout | be914dd9eb9b3363373f351330d3cbcd9b35cf4a13eaedcf20277bfeb840311d | API_ERROR, sent once, charged its reserve (12,000 output) |
+| FC-C1 | Gemini control task 0 billed 5,900 + 200 thought = 6,100 (cap 6,000) | 3689d87b… (same as E2E-1) | cap_breach in sidecar only; verdict unchanged |
+| FC-C2 (round 24) | DeepSeek treatment task 1 billed 9,000 (no breach at 12,000; over round 23's 6,000), task 2 billed 12,100 | 3689d87b… (same as E2E-1) | one cap_breach (task 2, 12100) in sidecar only; verdict unchanged |
+| FC-IF2 (round 24) | E2E-1 plus DeepSeek control tasks 0 and 1 finish "length" (billed 12,000 each), the probe-3 pattern at the new cap | 30694fd9dd513263e1f9431d070ba212ae9dd329b7395d5535dae6b4370f1fca | DeepSeek control INSTRUMENT_FAULT; result inconclusive, spend gate closed |
+| FC-RS2 (round 23) | Gemini control task 0 bills 440,000 input tokens | df466e2c05728ba1d36970e953f901735ca4fbd03bd71a707e9e66a9c7a9b6a1 | stopped by the in-run reserve check at call 8 (7 sent, input 445,400); the verifier seals result error, INTEGRITY_OR_SCHEMA_ERROR |
+| FC-X1 | DeepSeek treatment task 0 transport timeout | e8b701e09df9bc96624245a9fe171c3531cfe1448ec0ea2b752d1d58d906f522 | API_ERROR, sent once, charged its reserve (12,000 output) |
 | FC-RS1 (test only) | prior billed US$4.999 | none | PRE_RUN_NO_GO; nothing sent |
 | RC-88, LIVE-10 (tests only) | ceilings.output_tokens 88,064 | none | PRE_RUN_NO_GO naming call 11; nothing sent |
 | RC-240 (test only, round 24) | ceilings.output_tokens 240,000 / 359,999 / 360,000 | none | first call that cannot fit: 29 / 40 / none |
