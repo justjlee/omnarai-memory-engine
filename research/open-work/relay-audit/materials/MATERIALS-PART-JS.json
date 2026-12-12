@@ -1,0 +1,1060 @@
+{
+  "schema": "omnarai-relay-audit-selection-materials/0.1",
+  "list_sha256": "f34a43996574d7737f800017a4d3e8457f21cb7d366513329b830a77cdb3c8c9",
+  "label": "Round 29 item 8A, Claude Duet (Anthropic, Claude): materials for the JavaScript rows and C10-C15. No adapters (DL-0107 (1)); no rule reading is attached because no row passes phase 1.",
+  "rows": [
+    {
+      "id": "C01",
+      "entry": "BenefitAmountEstimate",
+      "schema": {
+        "source": "7 CFR 273.10 and 273.9 (eCFR point-in-time 2020-11-13) and FNS FY2020 Maximum Allotments and Deductions, as read in #260's SPEC.md files (e05bd59); not re-read by me",
+        "fields": [
+          {
+            "name": "state_or_territory",
+            "type": "enum",
+            "values": [
+              "IL",
+              "VA"
+            ],
+            "range_source": "two states on the FNS 48-states-and-DC table, as #260 snap-benefit; the module's DEFAULT key"
+          },
+          {
+            "name": "household_size",
+            "type": "integer",
+            "min": 1,
+            "max": 9,
+            "hints": [
+              2,
+              8
+            ],
+            "range_source": "273.10(e)(2)(ii)(C): minimum benefit for 1- and 2-person households; FNS FY2020 table lists sizes 1-8 then each additional person; one step beyond 8"
+          },
+          {
+            "name": "is_eligible",
+            "type": "boolean",
+            "range_source": "module input; the benefit rule applies only to eligible households (273.10(e)(2))"
+          },
+          {
+            "name": "use_emergency_allotment",
+            "type": "boolean",
+            "range_source": "module input; 273.10(e)(2) names no emergency allotment, so both values are sampled"
+          },
+          {
+            "name": "target_year",
+            "type": "enum",
+            "values": [
+              "2020"
+            ],
+            "range_source": "FNS FY2020 edition, the only year the module's allotment table fills for these states"
+          },
+          {
+            "name": "net_income",
+            "type": "integer",
+            "min": 0,
+            "max": 3881,
+            "hints": [
+              593,
+              646,
+              1130,
+              1183,
+              1697,
+              2153,
+              2560,
+              3070,
+              3393,
+              3880
+            ],
+            "range_source": "273.10(e)(2)(ii)(A) (30% of net income, rounded up) against the FY2020 maximum allotments: where the benefit reaches the $16 minimum and $0 (sizes 1-8), as derived in #260 SPEC.md; one step beyond 3880"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "federal regulation published by USDA FNS, public domain, stable CFR citation; dollar figures from the FNS FY2020 notice",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "7 CFR 273.10(e)(2); FNS SNAP FY2020 Maximum Allotments and Deductions"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "the constructor reads six named scalar inputs, each typed in the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      }
+    },
+    {
+      "id": "C02",
+      "entry": "MedicalExpensesDeduction",
+      "schema": {
+        "source": "7 CFR 273.10 and 273.9 (eCFR point-in-time 2020-11-13) and FNS FY2020 Maximum Allotments and Deductions, as read in #260's SPEC.md files (e05bd59); not re-read by me",
+        "fields": [
+          {
+            "name": "household_includes_elderly_or_disabled",
+            "type": "boolean",
+            "range_source": "273.9(d)(3): the deduction is for elderly or disabled members"
+          },
+          {
+            "name": "medical_expenses_for_elderly_or_disabled",
+            "type": "integer",
+            "min": 0,
+            "max": 236,
+            "hints": [
+              35,
+              200,
+              235
+            ],
+            "range_source": "273.9(d)(3): expenses over $35 a month; 200 and 235 are a state standard medical deduction and its ceiling, from #260 snap-medical (a state option, not a figure in the regulation); one step beyond 235"
+          },
+          {
+            "name": "standard_medical_deduction",
+            "type": "boolean",
+            "range_source": "state option under 273.9(d)(3)(x), as #260"
+          },
+          {
+            "name": "standard_medical_deduction_amount",
+            "type": "integer",
+            "min": 0,
+            "max": 201,
+            "hints": [
+              200
+            ],
+            "range_source": "a state's standard medical deduction amount, from #260 snap-medical; not a figure in the regulation"
+          },
+          {
+            "name": "standard_medical_deduction_ceiling",
+            "type": "integer",
+            "min": 0,
+            "max": 236,
+            "hints": [
+              200,
+              235
+            ],
+            "range_source": "a state's ceiling, from #260 snap-medical; not a figure in the regulation"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "federal regulation, public domain, stable CFR citation; the $35 figure read in 273.9(d)(3) on ecfr.gov",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "7 CFR 273.9(d)(3)"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "the constructor reads five named scalar inputs, each typed in the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "note": "the module exports a class whose result is returned by its calculate() method"
+    },
+    {
+      "id": "C03",
+      "entry": "ShelterDeduction",
+      "schema": {
+        "source": "7 CFR 273.10 and 273.9 (eCFR point-in-time 2020-11-13) and FNS FY2020 Maximum Allotments and Deductions, as read in #260's SPEC.md files (e05bd59); not re-read by me; standard_utility_allowances (an object of state amounts) is left out: the schema has no object type",
+        "fields": [
+          {
+            "name": "state_or_territory",
+            "type": "enum",
+            "values": [
+              "IL",
+              "VA"
+            ],
+            "range_source": "two 48-state jurisdictions, as #260 snap-shelter"
+          },
+          {
+            "name": "household_size",
+            "type": "integer",
+            "min": 1,
+            "max": 9,
+            "hints": [
+              8
+            ],
+            "range_source": "FNS FY2020 table steps, as C01; one step beyond 8"
+          },
+          {
+            "name": "household_includes_elderly_or_disabled",
+            "type": "boolean",
+            "range_source": "273.9(d)(6)(ii): no cap for households with an elderly or disabled member"
+          },
+          {
+            "name": "adjusted_income",
+            "type": "integer",
+            "min": 0,
+            "max": 6000,
+            "hints": [],
+            "range_source": "273.9(d)(6)(ii) names no income threshold (half of adjusted income is a ratio); range from #260 snap-shelter"
+          },
+          {
+            "name": "rent_or_mortgage",
+            "type": "integer",
+            "min": 0,
+            "max": 3000,
+            "hints": [
+              569
+            ],
+            "range_source": "FNS FY2020 shelter cap $569 (48 states, non-elderly), as #260; range from #260"
+          },
+          {
+            "name": "homeowners_insurance_and_taxes",
+            "type": "integer",
+            "min": 0,
+            "max": 1000,
+            "hints": [],
+            "range_source": "273.9(d)(6)(ii) names no threshold; range from #260"
+          },
+          {
+            "name": "utility_allowance",
+            "type": "enum",
+            "values": [
+              "NONE",
+              "HEATING_AND_COOLING"
+            ],
+            "range_source": "two of the module's utility allowance names, as #260"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "federal regulation, public domain, stable CFR citation; cap from the FNS FY2020 notice",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "7 CFR 273.9(d)(6)(ii); FNS SNAP FY2020 Maximum Allotments and Deductions"
+      },
+      "e7": {
+        "verdict": "fail",
+        "reason": "the module also reads standard_utility_allowances, an object of state amounts that no schema type can state",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      }
+    },
+    {
+      "id": "C04",
+      "entry": "NetIncome",
+      "schema": {
+        "source": "7 CFR 273.10 and 273.9 (eCFR point-in-time 2020-11-13) and FNS FY2020 Maximum Allotments and Deductions, as read in #260's SPEC.md files (e05bd59); not re-read by me; standard_utility_allowances left out as in C03",
+        "fields": [
+          {
+            "name": "target_year",
+            "type": "enum",
+            "values": [
+              "2020"
+            ],
+            "range_source": "FNS FY2020 edition, as C01"
+          },
+          {
+            "name": "state_or_territory",
+            "type": "enum",
+            "values": [
+              "IL",
+              "VA"
+            ],
+            "range_source": "as C01"
+          },
+          {
+            "name": "household_size",
+            "type": "integer",
+            "min": 1,
+            "max": 9,
+            "hints": [
+              8
+            ],
+            "range_source": "as C03"
+          },
+          {
+            "name": "household_includes_elderly_or_disabled",
+            "type": "boolean",
+            "range_source": "273.9(d)(3) and (d)(6)(ii)"
+          },
+          {
+            "name": "gross_income",
+            "type": "integer",
+            "min": 0,
+            "max": 6000,
+            "hints": [],
+            "range_source": "273.9 names no gross-income threshold for net income; range from #260"
+          },
+          {
+            "name": "monthly_job_income",
+            "type": "integer",
+            "min": 0,
+            "max": 6000,
+            "hints": [],
+            "range_source": "273.9(d)(2) earned income deduction is a ratio (20%); range from #260"
+          },
+          {
+            "name": "dependent_care_costs",
+            "type": "integer",
+            "min": 0,
+            "max": 1000,
+            "hints": [],
+            "range_source": "273.9(d)(4) names no threshold; range chosen to match #260's other cost fields"
+          },
+          {
+            "name": "medical_expenses_for_elderly_or_disabled",
+            "type": "integer",
+            "min": 0,
+            "max": 236,
+            "hints": [
+              35,
+              200,
+              235
+            ],
+            "range_source": "as C02"
+          },
+          {
+            "name": "standard_medical_deduction",
+            "type": "boolean",
+            "range_source": "as C02"
+          },
+          {
+            "name": "standard_medical_deduction_amount",
+            "type": "integer",
+            "min": 0,
+            "max": 201,
+            "hints": [
+              200
+            ],
+            "range_source": "as C02"
+          },
+          {
+            "name": "standard_medical_deduction_ceiling",
+            "type": "integer",
+            "min": 0,
+            "max": 236,
+            "hints": [
+              200,
+              235
+            ],
+            "range_source": "as C02"
+          },
+          {
+            "name": "rent_or_mortgage",
+            "type": "integer",
+            "min": 0,
+            "max": 3000,
+            "hints": [
+              569
+            ],
+            "range_source": "as C03"
+          },
+          {
+            "name": "homeowners_insurance_and_taxes",
+            "type": "integer",
+            "min": 0,
+            "max": 1000,
+            "hints": [],
+            "range_source": "as C03"
+          },
+          {
+            "name": "utility_allowance",
+            "type": "enum",
+            "values": [
+              "NONE",
+              "HEATING_AND_COOLING"
+            ],
+            "range_source": "as C03"
+          },
+          {
+            "name": "child_support_payments_treatment",
+            "type": "enum",
+            "values": [
+              "DEDUCT",
+              "EXCLUDE"
+            ],
+            "range_source": "273.9(d)(5) deduction or 273.9(c)(17) exclusion, a state option; DEDUCT is the value the module tests"
+          },
+          {
+            "name": "court_ordered_child_support_payments",
+            "type": "integer",
+            "min": 0,
+            "max": 1000,
+            "hints": [],
+            "range_source": "273.9(d)(5) names no threshold; range chosen to match the other cost fields"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "federal regulations, public domain, stable CFR citations; figures from the FNS FY2020 notice",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "7 CFR 273.9(c)-(d) and 273.10(e)(1); FNS SNAP FY2020 Maximum Allotments and Deductions"
+      },
+      "e7": {
+        "verdict": "fail",
+        "reason": "as C03: the module reads standard_utility_allowances, an object no schema type can state",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      }
+    },
+    {
+      "id": "C10",
+      "entry": "calculate (Ruby class SmartAnswer::Calculators::HolidayEntitlement)",
+      "schema": {
+        "source": "UK legislation (legislation.gov.uk) and gov.uk, read by a helper on 2026-12-12",
+        "fields": [
+          {
+            "name": "working_days_per_week",
+            "type": "integer",
+            "min": 1,
+            "max": 7,
+            "hints": [
+              5,
+              6
+            ],
+            "range_source": "WTR 1998 reg 13(1) four weeks + reg 13A(2)(e) 1.6 weeks, capped at 28 days by reg 13A(3): 5.6 x 5 = 28 is the cap; 6 is one step beyond"
+          },
+          {
+            "name": "irregular_hours_or_part_year",
+            "type": "boolean",
+            "range_source": "WTR 1998 reg 15B (leave years from 1 April 2024): 12.07% of hours worked"
+          },
+          {
+            "name": "hours_worked_in_period",
+            "type": "integer",
+            "min": 0,
+            "max": 2000,
+            "hints": [],
+            "range_source": "reg 15B(3)(b) is a rate (12.07%) with no hours threshold; range chosen"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "UK statutory instrument under the Open Government Licence v3.0, stable citation",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "Working Time Regulations 1998 (SI 1998/1833) regs 13(1), 13A(2)(e), 13A(3), 15B"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "the rule's inputs are a closed list of numbers and a yes/no; the Ruby calculator's own inputs were not mapped (it cannot run under the registered runtimes)",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      }
+    },
+    {
+      "id": "C11",
+      "entry": "calculate (Ruby class SmartAnswer::Calculators::MinimumWageCalculator)",
+      "schema": {
+        "source": "UK legislation (legislation.gov.uk) and gov.uk, read by a helper on 2026-12-12",
+        "fields": [
+          {
+            "name": "age",
+            "type": "integer",
+            "min": 15,
+            "max": 22,
+            "hints": [
+              18,
+              21
+            ],
+            "range_source": "NMW Regulations 2015 regs 4 and 4A(1) (as amended by SI 2026/357): bands under 18, 18 to 20, 21 and over; one step beyond 21"
+          },
+          {
+            "name": "apprentice",
+            "type": "boolean",
+            "range_source": "reg 4A(1)(d)"
+          },
+          {
+            "name": "first_year_of_apprenticeship",
+            "type": "boolean",
+            "range_source": "reg 4A(1)(d) as gov.uk states it: under 19, or 19 and over in the first year"
+          },
+          {
+            "name": "hourly_pay_pence",
+            "type": "integer",
+            "min": 0,
+            "max": 1272,
+            "hints": [
+              755,
+              800,
+              1000,
+              1085,
+              1221,
+              1271
+            ],
+            "range_source": "the April 2025 and April 2026 rates in pence (regs 4, 4A); one step beyond 1271"
+          },
+          {
+            "name": "accommodation_days_per_week",
+            "type": "integer",
+            "min": 0,
+            "max": 7,
+            "hints": [],
+            "range_source": "reg 16(1) accommodation offset is a daily rate (GBP 10.66, then 11.10); range is the week"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "UK statutory instrument under OGL v3.0, stable citation",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "National Minimum Wage Regulations 2015 (SI 2015/621) regs 4, 4A, 16, as amended by SI 2026/357"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "closed list of numbers and yes/no; the Ruby calculator's own inputs were not mapped",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      }
+    },
+    {
+      "id": "C12",
+      "entry": "calculate (Ruby class SmartAnswer::Calculators::RedundancyCalculator)",
+      "schema": {
+        "source": "UK legislation (legislation.gov.uk) and gov.uk, read by a helper on 2026-12-12",
+        "fields": [
+          {
+            "name": "age",
+            "type": "integer",
+            "min": 16,
+            "max": 42,
+            "hints": [
+              22,
+              41
+            ],
+            "range_source": "Employment Rights Act 1996 s.162(2)(a)-(c): age bands at 22 and 41; one step beyond 41"
+          },
+          {
+            "name": "years_of_service",
+            "type": "integer",
+            "min": 0,
+            "max": 21,
+            "hints": [
+              2,
+              20
+            ],
+            "range_source": "s.155 two years' continuous employment; s.162(3) twenty-year cap; one step beyond 20"
+          },
+          {
+            "name": "weekly_pay_pence",
+            "type": "integer",
+            "min": 0,
+            "max": 75101,
+            "hints": [
+              71900,
+              75100
+            ],
+            "range_source": "s.227(1) weekly pay cap GBP 719 (from 6 April 2025) and GBP 751 (from 6 April 2026, SI 2026/310); one step beyond"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "UK Act of Parliament under OGL v3.0, stable citation",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "Employment Rights Act 1996 ss.155, 162, 227(1)"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "closed list of numbers; the Ruby calculator's own inputs were not mapped",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      }
+    },
+    {
+      "id": "C13",
+      "entry": "calculate (Ruby class SmartAnswer::Calculators::StatePensionAgeCalculator)",
+      "schema": {
+        "source": "UK legislation (legislation.gov.uk) and gov.uk, read by a helper on 2026-12-12",
+        "fields": [
+          {
+            "name": "birth_year",
+            "type": "integer",
+            "min": 1953,
+            "max": 1979,
+            "hints": [
+              1954,
+              1960,
+              1961,
+              1977,
+              1978
+            ],
+            "range_source": "Pensions Act 1995 Sch. 4 Part 1 (as amended by Pensions Act 2014 ss.26-27): age 66 from 6 Oct 1954, 66 plus months from 6 Apr 1960, 67 from 6 Mar 1961, fixed dates from 6 Apr 1977, 68 after 5 Apr 1978; one step beyond 1978"
+          },
+          {
+            "name": "birth_month",
+            "type": "integer",
+            "min": 1,
+            "max": 12,
+            "hints": [
+              3,
+              4,
+              5,
+              10
+            ],
+            "range_source": "the month edges in those dates (March, April, May, October)"
+          },
+          {
+            "name": "birth_day",
+            "type": "integer",
+            "min": 1,
+            "max": 31,
+            "hints": [
+              5,
+              6
+            ],
+            "range_source": "the day edges (5th and 6th)"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "UK Acts of Parliament under OGL v3.0, stable citation",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "Pensions Act 1995 Schedule 4 Part 1; Pensions Act 2014 ss.26-27"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "closed list of integers; the Ruby calculator's own inputs were not mapped",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      }
+    },
+    {
+      "id": "C14",
+      "entry": "Calculator.run (Kotlin class uk.gov.hmrc.calculator.Calculator)",
+      "schema": {
+        "source": "gov.uk employer rates and thresholds 2025 to 2026, read by a helper on 2026-12-12; Income Tax Act 2007 s.35 not read",
+        "fields": [
+          {
+            "name": "annual_salary_pounds",
+            "type": "integer",
+            "min": 0,
+            "max": 125141,
+            "hints": [
+              12570,
+              50270,
+              100000,
+              125140
+            ],
+            "range_source": "gov.uk Rates and thresholds for employers 2025 to 2026: personal allowance 12,570; upper earnings limit 50,270; allowance taper from 100,000 to zero at 125,140 (taper read on the 2026-27 page); one step beyond"
+          },
+          {
+            "name": "tax_year",
+            "type": "enum",
+            "values": [
+              "2025-26"
+            ],
+            "range_source": "the year whose figures were read"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "HMRC publishes the PAYE rates and thresholds on gov.uk under OGL v3.0; the statutory citation (ITA 2007 ss.6-10, 35; SSCBA 1992 s.8) was not read by me",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "HMRC, Rates and thresholds for employers 2025 to 2026 (gov.uk); Income Tax Act 2007 s.35 (not read)"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "closed list of a number and a year; the Kotlin calculator's own inputs were not mapped",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      }
+    },
+    {
+      "id": "C15",
+      "entry": "none (the list names no module)",
+      "schema": {
+        "source": "none: the list names no module",
+        "fields": [
+          {
+            "name": "no_module",
+            "type": "boolean",
+            "range_source": "placeholder: the list names no module, so no input can be stated"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "fail",
+        "reason": "the list row names several rule sets (US tax code sections; French family benefits) and no single rule",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "none: the list names no single rule"
+      },
+      "e7": {
+        "verdict": "fail",
+        "reason": "no module is named, so no input list exists",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      }
+    },
+    {
+      "id": "C16",
+      "entry": "calculate",
+      "schema": {
+        "source": "5 U.S.C. 552(a)(6)(A)(i) (20 days excepting Saturdays, Sundays and legal public holidays) and (B)(i); 5 U.S.C. 6103(a); read on law.cornell.edu by a helper on 2026-12-12",
+        "fields": [
+          {
+            "name": "received_day_of_year_2026",
+            "type": "integer",
+            "min": 1,
+            "max": 360,
+            "hints": [
+              1,
+              19,
+              47,
+              145,
+              170,
+              185,
+              250,
+              285,
+              315,
+              330,
+              359
+            ],
+            "range_source": "5 U.S.C. 6103(a): the 2026 legal public holidays by day of year (July 4 falls on a Saturday; observance under 6103(b) not applied); one step beyond the last"
+          },
+          {
+            "name": "unusual_circumstances",
+            "type": "boolean",
+            "range_source": "5 U.S.C. 552(a)(6)(B)(i): extension of at most ten working days"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "US Code, public domain, stable citation",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "5 U.S.C. 552(a)(6)(A)(i), (a)(6)(B)(i); 5 U.S.C. 6103(a)"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "the rule's inputs are a date and a yes/no; the module's calculate() takes no arguments and reads form fields",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "note": "script.js runs in a browser page: calculate() takes no arguments and reads the page's form"
+    },
+    {
+      "id": "C17",
+      "entry": "calculate",
+      "schema": {
+        "source": "42 U.S.C. 415(a)(1)(A); 20 CFR 404.409, 404.410, 404.313; SSA OACT bend points and contribution base pages; read by a helper on 2026-12-12",
+        "fields": [
+          {
+            "name": "birth_year",
+            "type": "integer",
+            "min": 1937,
+            "max": 1961,
+            "hints": [
+              1938,
+              1943,
+              1955,
+              1960
+            ],
+            "range_source": "20 CFR 404.409(a): full retirement age 65 before 1/2/1938, 66 from 1/2/1943, rising from 1/2/1955, 67 from 1/2/1960 (dates taken as birth years); one step beyond"
+          },
+          {
+            "name": "retirement_age",
+            "type": "integer",
+            "min": 62,
+            "max": 71,
+            "hints": [
+              62,
+              64,
+              67,
+              70
+            ],
+            "range_source": "20 CFR 404.410(a) (5/9 of 1% for 36 months, 5/12 beyond) and 404.313 (credits to age 70); 64 is 36 months before 67; one step beyond 70"
+          },
+          {
+            "name": "avg_annual_earnings",
+            "type": "integer",
+            "min": 0,
+            "max": 176101,
+            "hints": [
+              14712,
+              88692,
+              176100
+            ],
+            "range_source": "42 U.S.C. 415(a)(1)(A) with SSA's 2025 bend points (1,226 and 7,391 a month, times 12) and the 2025 contribution and benefit base 176,100; one step beyond"
+          },
+          {
+            "name": "work_years",
+            "type": "integer",
+            "min": 0,
+            "max": 36,
+            "hints": [
+              35
+            ],
+            "range_source": "35 computation years (42 U.S.C. 415(b)(2)); not read by me; one step beyond"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "US Code and CFR, public domain, stable citations; 2025 figures from SSA's official pages",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "42 U.S.C. 415(a)(1)(A); 20 CFR 404.409(a), 404.410(a), 404.313; SSA 2025 bend points and contribution and benefit base"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "closed list of four integers (the module's calculate(birthYear, retirementAge, avgEarnings, workYears))",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "note": "the module's constants name 2025 but use bend points 1,174 and 7,078; SSA's 2025 bend points are 1,226 and 7,391 (observation only, not checked further)"
+    },
+    {
+      "id": "C19",
+      "entry": "guideline",
+      "schema": {
+        "source": "HHS, Annual Update of the HHS Poverty Guidelines, 91 FR 1797 (15 Jan 2026), read on govinfo.gov by a helper on 2026-12-12",
+        "fields": [
+          {
+            "name": "household_size",
+            "type": "integer",
+            "min": 1,
+            "max": 9,
+            "hints": [
+              8
+            ],
+            "range_source": "HHS 2026 poverty guidelines (91 FR, 15 Jan 2026): sizes 1-8, then add 5,680 (48 states and DC) per person; one step beyond 8"
+          },
+          {
+            "name": "region",
+            "type": "enum",
+            "values": [
+              "48 states and DC",
+              "Alaska",
+              "Hawaii"
+            ],
+            "range_source": "the notice's three tables"
+          },
+          {
+            "name": "year",
+            "type": "enum",
+            "values": [
+              "2026"
+            ],
+            "range_source": "the notice read"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "Federal Register notice, public domain, stable citation",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "Annual Update of the HHS Poverty Guidelines, 91 FR 1797 (January 15, 2026); 42 U.S.C. 9902(2)"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "closed list: a size, a region, a year (the page's guideline(year, region, size))",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "note": "the module is JavaScript inside index.html"
+    },
+    {
+      "id": "C20",
+      "entry": "billingAddress.calculateRate",
+      "schema": {
+        "source": "Council Directive 2008/8/EC Art. 5 (eur-lex), read by a helper on 2026-12-12; the rule has no numeric thresholds",
+        "fields": [
+          {
+            "name": "country_code",
+            "type": "enum",
+            "values": [
+              "DE",
+              "FR",
+              "IE",
+              "GB",
+              "US"
+            ],
+            "range_source": "Directive 2006/112/EC Art. 58 as replaced by Directive 2008/8/EC Art. 5 from 1 Jan 2015: place of supply is where the customer is established or resides; three member states, the UK (a member state in 2015) and one non-EU country"
+          },
+          {
+            "name": "postal_code",
+            "type": "enum",
+            "values": [
+              "",
+              "27498"
+            ],
+            "range_source": "blank, and one postal code the module treats as an exception (Heligoland), to reach its exception branch; the Directive names no postal codes"
+          },
+          {
+            "name": "city",
+            "type": "enum",
+            "values": [
+              ""
+            ],
+            "range_source": "blank"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "EU directive, free to reuse (Commission Decision 2011/833/EU), stable CELEX citation; the rates per country are not in this Directive",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "Council Directive 2008/8/EC, Article 5 (new Art. 58 of Directive 2006/112/EC)"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "closed list of three strings (the module's positional countryCode, postalCode, city; named in snake case because the schema's field-name pattern refuses camel case)",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "note": "vat-moss.js is a CommonJS/UMD bundle of 1,979 lines; calculateRate sits on the exported billingAddress object"
+    },
+    {
+      "id": "C21",
+      "entry": "calculateIncomeTax",
+      "schema": {
+        "source": "EStG § 32a Abs. 1 (2026 text), read on gesetze-im-internet.de by a helper on 2026-12-12",
+        "fields": [
+          {
+            "name": "gross",
+            "type": "integer",
+            "min": 0,
+            "max": 277826,
+            "hints": [
+              12348,
+              12349,
+              17799,
+              17800,
+              69878,
+              69879,
+              277825
+            ],
+            "range_source": "EStG § 32a Abs. 1 (text applying from Veranlagungszeitraum 2026, gesetze-im-internet.de): zone edges; one step beyond 277,825"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "German federal statute, official text free to quote (§ 5 UrhG), stable citation",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "§ 32a Abs. 1 EStG (Veranlagungszeitraum 2026)"
+      },
+      "e7": {
+        "verdict": "pass",
+        "reason": "one integer (the module's calculateIncomeTax(gross))",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "note": "script.js is a page script with no exports; its calculateIncomeTax interpolates between 60,000 and 70,000 (observation only)"
+    },
+    {
+      "id": "C22",
+      "entry": "computePaycheck",
+      "schema": {
+        "source": "M.G.L. c. 62 § 4 (malegislature.gov) and mass.gov tax rates and surtax pages, read by a helper on 2026-12-12",
+        "fields": [
+          {
+            "name": "wage",
+            "type": "integer",
+            "min": 0,
+            "max": 1112151,
+            "hints": [
+              4400,
+              1107750,
+              1112150
+            ],
+            "range_source": "M.G.L. c. 62 § 4(b),(d): 5% rate (mass.gov) and the 4% surtax above 1,107,750 for 2026 (mass.gov); 4,400 is the single personal exemption as the module's data states it (M.G.L. c. 62 § 3 not read); 1,112,150 = 1,107,750 + 4,400; one step beyond"
+          },
+          {
+            "name": "filing_status",
+            "type": "enum",
+            "values": [
+              "single",
+              "married",
+              "head_of_household"
+            ],
+            "range_source": "the module's data keys (the module names this field filingStatus)"
+          },
+          {
+            "name": "pay_frequency",
+            "type": "enum",
+            "values": [
+              "annual"
+            ],
+            "range_source": "the rule is annual (the module names this field payFrequency)"
+          },
+          {
+            "name": "state_slug",
+            "type": "enum",
+            "values": [
+              "massachusetts"
+            ],
+            "range_source": "the slice the list names (the module names this field stateSlug)"
+          }
+        ]
+      },
+      "e4": {
+        "verdict": "pass",
+        "reason": "Massachusetts General Law, public, stable citation; the 2026 surtax threshold is published by DOR",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A",
+        "citation": "M.G.L. c. 62 § 4(b), (d); Mass. DOR, 4% surtax threshold for tax year 2026"
+      },
+      "e7": {
+        "verdict": "fail",
+        "reason": "the module reads camel-case names (filingStatus, payFrequency, stateSlug) that the schema's field-name pattern refuses, and a second argument (taxData, a parsed JSON file) that no schema type can state",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "e8": {
+        "verdict": "pass",
+        "reason": "harmless domain (public benefit or tax arithmetic); every input is synthetic, drawn from the schema",
+        "by": "Claude Duet (Anthropic, Claude), round 29 item 8A"
+      },
+      "note": "computePaycheck also needs a second argument (taxData, from data/tax-data-2026.json); the rates live in that file, not in the module. stateIncomeTax is the other function that holds the state slice"
+    }
+  ]
+}
