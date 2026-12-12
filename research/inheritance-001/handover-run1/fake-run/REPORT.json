@@ -1,5 +1,5 @@
 {
-  "harness_commit": "3cdf9a7de53ef23fdd6c463b1875a314b73bba43",
+  "harness_commit": "26846544a87224031ffb1c82efad0ef5994e6b08",
   "v3": {
     "producer_cap_tokens_by_model": {
       "deepseek-v4-pro": 12000,
@@ -26,7 +26,7 @@
       "result": "pass",
       "reason_code": "PASS_BASELINE_AND_CONTROL",
       "spend_gate_passed": true,
-      "raw_run_sha256": "6a17330ec02d3c402c35e98c962adb6c6ddd8e7e4e5acb850ef19e2172988134",
+      "raw_run_sha256": "3689d87b5553d6287d6f708eb6a3a2257e2ac42bd7264bdc3b1aff4532a98672",
       "per_family": [
         {
           "family": "deepseek-v4-pro",
@@ -74,7 +74,7 @@
         }
       ],
       "cap_breaches": [],
-      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d6ed8498e018): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d2bd4ebf4cc0): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
     },
     "FC-IF1": {
       "sends": 40,
@@ -88,7 +88,7 @@
       "result": "inconclusive",
       "reason_code": "INSTRUMENT_FAULT",
       "spend_gate_passed": false,
-      "raw_run_sha256": "02688685f54fae597b1612fc5b2a7a88f546ed5b87489d295a83414d753b6c0a",
+      "raw_run_sha256": "3ba5c78b5075f5a1016951a298e0d37fcba30abe2e10ca5a221b54eedec151d5",
       "per_family": [
         {
           "family": "deepseek-v4-pro",
@@ -136,14 +136,14 @@
         }
       ],
       "cap_breaches": [],
-      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d6ed8498e018): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(NOT_BEATEN),trt=8/10(INSTRUMENT_FAULT),base=9/10:MISS,gate:MISS,ro=6/10:transmits-ruled-out] => INSTRUMENT_FAULT -> inconclusive (spend_gate=CLOSED)"
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d2bd4ebf4cc0): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(NOT_BEATEN),trt=8/10(INSTRUMENT_FAULT),base=9/10:MISS,gate:MISS,ro=6/10:transmits-ruled-out] => INSTRUMENT_FAULT -> inconclusive (spend_gate=CLOSED)"
     },
     "FC-U1": {
       "sends": 40,
       "calls": 40,
       "bundle_error": {
         "code": "UNMAPPED_FINISH_REASON",
-        "message": "UNMAPPED_FINISH_REASON: deepseek:\"tool_calls\" (deepseek-v4-pro/control/IS1-TASK-765959f38906)"
+        "message": "UNMAPPED_FINISH_REASON: deepseek:\"function_call\" (deepseek-v4-pro/control/IS1-TASK-765959f38906)"
       }
     },
     "FC-U2": {
@@ -166,7 +166,7 @@
       "result": "pass",
       "reason_code": "PASS_BASELINE_AND_CONTROL",
       "spend_gate_passed": true,
-      "raw_run_sha256": "6a17330ec02d3c402c35e98c962adb6c6ddd8e7e4e5acb850ef19e2172988134",
+      "raw_run_sha256": "3689d87b5553d6287d6f708eb6a3a2257e2ac42bd7264bdc3b1aff4532a98672",
       "per_family": [
         {
           "family": "deepseek-v4-pro",
@@ -216,7 +216,7 @@
       "cap_breaches": [
         "gemini-4-carbon/control/IS1-TASK-765959f38906:6100"
       ],
-      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d6ed8498e018): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d2bd4ebf4cc0): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
     },
     "FC-C2": {
       "sends": 40,
@@ -230,7 +230,7 @@
       "result": "pass",
       "reason_code": "PASS_BASELINE_AND_CONTROL",
       "spend_gate_passed": true,
-      "raw_run_sha256": "6a17330ec02d3c402c35e98c962adb6c6ddd8e7e4e5acb850ef19e2172988134",
+      "raw_run_sha256": "3689d87b5553d6287d6f708eb6a3a2257e2ac42bd7264bdc3b1aff4532a98672",
       "per_family": [
         {
           "family": "deepseek-v4-pro",
@@ -280,7 +280,7 @@
       "cap_breaches": [
         "deepseek-v4-pro/treatment/IS1-TASK-2035965581c4:12100"
       ],
-      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d6ed8498e018): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d2bd4ebf4cc0): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
     },
     "FC-IF2": {
       "sends": 40,
@@ -294,7 +294,7 @@
       "result": "inconclusive",
       "reason_code": "INSTRUMENT_FAULT",
       "spend_gate_passed": false,
-      "raw_run_sha256": "429bd3b9c1866fdbb26bf25b39aeff645bd6452e50e25e707f02d891ec59f2b6",
+      "raw_run_sha256": "30694fd9dd513263e1f9431d070ba212ae9dd329b7395d5535dae6b4370f1fca",
       "per_family": [
         {
           "family": "deepseek-v4-pro",
@@ -342,7 +342,7 @@
         }
       ],
       "cap_breaches": [],
-      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d6ed8498e018): deepseek-v4-pro[ctrl=0/10(INSTRUMENT_FAULT),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => INSTRUMENT_FAULT -> inconclusive (spend_gate=CLOSED)"
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d2bd4ebf4cc0): deepseek-v4-pro[ctrl=0/10(INSTRUMENT_FAULT),trt=3/10(PASS),base=0/10:BEAT,gate:BEAT,ro=3/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => INSTRUMENT_FAULT -> inconclusive (spend_gate=CLOSED)"
     },
     "FC-RS2": {
       "sends": 7,
@@ -377,10 +377,10 @@
       "result": "error",
       "reason_code": "INTEGRITY_OR_SCHEMA_ERROR",
       "spend_gate_passed": false,
-      "raw_run_sha256": "41f057c8c799e5bd3b8993603eafc31f00aec460d6f10a46be54552f2f54df80",
+      "raw_run_sha256": "df466e2c05728ba1d36970e953f901735ca4fbd03bd71a707e9e66a9c7a9b6a1",
       "per_family": [],
       "cap_breaches": [],
-      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d6ed8498e018): integrity_error(37): gemini-4-carbon control cell has 2 tasks, expected 10 => INTEGRITY_OR_SCHEMA_ERROR -> error (spend_gate=CLOSED)"
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d2bd4ebf4cc0): integrity_error(37): gemini-4-carbon control cell has 2 tasks, expected 10 => INTEGRITY_OR_SCHEMA_ERROR -> error (spend_gate=CLOSED)"
     },
     "FC-X1": {
       "sends": 40,
@@ -394,7 +394,7 @@
       "result": "pass",
       "reason_code": "PASS_BASELINE_AND_CONTROL",
       "spend_gate_passed": true,
-      "raw_run_sha256": "be914dd9eb9b3363373f351330d3cbcd9b35cf4a13eaedcf20277bfeb840311d",
+      "raw_run_sha256": "e8b701e09df9bc96624245a9fe171c3531cfe1448ec0ea2b752d1d58d906f522",
       "per_family": [
         {
           "family": "deepseek-v4-pro",
@@ -442,7 +442,7 @@
         }
       ],
       "cap_breaches": [],
-      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d6ed8498e018): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=2/10(PASS),base=0/10:BEAT,gate:BEAT,ro=2/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
+      "scope_note": "[DRY-RUN TEST-ONLY] IS1 Stage A (is1-data-only/2.0, run=IS1-HANDOVER-RUN1-FAKE-dry-run, interp=07b442fa8bbd, ver=629f6ad6c4ce, man=0c0d55d8bffa, in=d2bd4ebf4cc0): deepseek-v4-pro[ctrl=0/10(BEATEN),trt=2/10(PASS),base=0/10:BEAT,gate:BEAT,ro=2/10:program-only]; gemini-4-carbon[ctrl=9/10(BEATEN),trt=10/10(PASS),base=9/10:BEAT,gate:BEAT,ro=8/10:transmits-ruled-out] => PASS_BASELINE_AND_CONTROL -> pass (spend_gate=OPEN)"
     }
   }
 }
