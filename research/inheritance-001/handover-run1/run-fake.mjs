@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Hand-over Run 1, end to end on a FAKE network: harness -> raw bundle -> open-work-verifier.mjs (dryRun) -> receipt.
-// Claude Duet (Anthropic, Claude), round 22 item 8A. curator-prompted; initiated by xz. $0: no key, no provider, no socket.
+// Claude Duet (Anthropic, Claude), round 22 item 8A; round 23 item 8A. curator-prompted; initiated by xz. $0: no key, no
+// provider, no socket.
 //   node --import ./scripts/lib/register-mem-blob.mjs research/inheritance-001/handover-run1/run-fake.mjs \
 //        --harness-commit <40-hex> [--scenario E2E-1|FC-IF1|FC-U1|FC-U2|FC-C1|FC-X1|all] [--out <dir>]
 // Every curator value below is a DRY-RUN PLACEHOLDER so the pipe can run; none is proposed for the registration.
@@ -11,9 +12,9 @@ import { fileURLToPath } from "node:url";
 import { canonicalJSON } from "../../../api/_footprints.js";
 import { PRICES } from "../../../scripts/inheritance-001/lib/prices.mjs";
 import { controlsFor } from "../../../scripts/inheritance-001/lib/caps.mjs";
-import { buildTaskManifestFromPlan, verifyAndBuildStageAReceipt, mintReceiptId, IS1_INTERPRETER_SHA256, IS1_VERIFIER_SELF_SHA256 } from "../../../scripts/inheritance-001/lib/open-work-verifier.mjs";
+import { verifyAndBuildStageAReceipt, mintReceiptId, IS1_INTERPRETER_SHA256, IS1_VERIFIER_SELF_SHA256 } from "../../../scripts/inheritance-001/lib/open-work-verifier.mjs";
 import { buildArms } from "./prompts.mjs";
-import { runStageA, buildRawRun, V3 } from "./harness.mjs";
+import { runStageA, buildRawRun, manifestForVerifier, V3 } from "./harness.mjs";
 import { makeFakeSend, SCENARIOS } from "./fake-network.mjs";
 
 const sha = (s) => createHash("sha256").update(s, "utf8").digest("hex");
@@ -34,6 +35,9 @@ export function dryRunConfig({ harnessCommit, manifestSha }) {
     price_sheet: { sheet_id: "dry-run placeholder: copy of prices.mjs December rows, not the frozen sheet", prices: Object.fromEntries(fams.map(([m]) => [m, { in_per_m: dec(m).in, out_per_m: dec(m).out }])), non_token_fees: [] },
     input_token_rule: { "gemini-4-carbon": { chars_per_token: 4, scale: 1.6 }, "deepseek-v4-pro": { chars_per_token: 4, scale: 1.6 } },
     prior_billed: { input_tokens: 0, output_tokens: 0, usd: 0 },
+    // DRY-RUN PLACEHOLDERS: v3 item 5's input figure, DL-0091's arithmetic for output (20 x 12,000 + 20 x 6,000),
+    // v3's US$5.00. The registered values are the curator's, written at signing.
+    ceilings: { input_tokens: 446464, output_tokens: 360000, usd: 5.0 },
   };
 }
 
@@ -56,7 +60,7 @@ export function dryRunCuratorInputs({ manifest, harnessCommit, runId }) {
 
 export async function runScenario(name, { harnessCommit }) {
   const arms = buildArms();
-  const { manifest, sealedIndex } = buildTaskManifestFromPlan(arms.plan, arms.tasks);
+  const { manifest, sealedIndex } = manifestForVerifier(arms); // Antigravity NOTE-1: the verifier's four keys only
   const config = dryRunConfig({ harnessCommit, manifestSha: manifest.manifest_sha256 });
   const fake = makeFakeSend({ arms, scenario: SCENARIOS[name] });
   const log = await runStageA({ config, send: fake.send, clock: fakeClock() });

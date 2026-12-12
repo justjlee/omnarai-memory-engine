@@ -1,0 +1,11 @@
+{
+  "study_id": "<the run config's study_id>",
+  "plan_sha256": "<sha256(canonicalJSON(run config)), printed by run-live.mjs --check>",
+  "approved_by": "xz",
+  "approved_at": "<ISO UTC time of xz's message on the run day>",
+  "approval_words": "<xz's words, verbatim>",
+  "run_day": "<YYYY-MM-DD, UTC: the day of that yes; it counts on this day only>",
+  "models": ["gemini-4-carbon", "deepseek-v4-pro"],
+  "max_calls": 40,
+  "max_usd": "<equal to the run config's ceilings.usd>"
+}

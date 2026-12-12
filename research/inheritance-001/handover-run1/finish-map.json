@@ -4,22 +4,30 @@
   "map": {
     "gemini": {
       "completed": "NORMAL",
-      "incomplete": "TRUNCATED"
+      "incomplete": "TRUNCATED",
+      "failed": "API_ERROR",
+      "cancelled": "API_ERROR"
     },
     "deepseek": {
       "stop": "NORMAL",
       "length": "TRUNCATED",
       "content_filter": "REFUSED",
-      "insufficient_system_resource": "API_ERROR"
+      "insufficient_system_resource": "API_ERROR",
+      "tool_calls": "API_ERROR"
     }
   },
   "sources": {
     "gemini": "Interactions API status (adapters.mjs: finish_reason = response.status). caps.mjs quotes the API reference: 'contains incomplete results (e.g. hitting max_tokens)'. probe.mjs STOPPED_AT_CAP already counts 'incomplete' as stopped at the cap.",
     "deepseek": "chat/completions choices[0].finish_reason values stop, length, content_filter, insufficient_system_resource (DeepSeek API reference, create-chat-completion; not re-read today). probe.mjs STOPPED_AT_CAP counts 'length'."
   },
-  "open_for_the_curator": [
-    "Gemini: no status in this map means REFUSED. Any Gemini refusal or block status (and 'failed', 'cancelled') is UNMAPPED until a row is added.",
-    "DeepSeek: tool_calls and any other value are UNMAPPED.",
-    "Whether insufficient_system_resource is API_ERROR (as here) or another code."
-  ]
+  "decided_by_the_curator": {
+    "when": "2026-12-12 (xz, hand-over Run 1 values sheet, row 14)",
+    "rows": [
+      "gemini failed -> API_ERROR",
+      "gemini cancelled -> API_ERROR",
+      "deepseek tool_calls -> API_ERROR (no tools are offered, so a tool call is a malfunction)",
+      "deepseek insufficient_system_resource -> API_ERROR (kept)"
+    ],
+    "still_unmapped": "Any other raw reason, including any Gemini refusal or block status, is UNMAPPED and the bundle builder refuses it (disclosed at signing)."
+  }
 }
