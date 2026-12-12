@@ -1,0 +1,109 @@
+{
+  "schema": "omnarai-relay-audit-module/0.1",
+  "test_only": true,
+  "label": "POOL-CHECK, NOT FOR SCORING. Round 27 item 9A: the Python planter's census on #260's Tax-Calculator extractions only. Nothing here picks a module.",
+  "licence": "Tax-Calculator code and parameters: public domain in the US + CC0 1.0 (Tax-Calculator LICENSE); the adapter and recipe: Apache-2.0 (this repository)",
+  "file": "module.py",
+  "entry": "calc",
+  "language": "python",
+  "runtime": "python3 >= 3.10, standard library only (run as python3 -I -S -B)",
+  "module_id": "taxcalc-stdded",
+  "authors": [
+    "PSLmodels Tax-Calculator contributors, original code and parameters",
+    "Claude chat (Anthropic), adapter and policy table layout"
+  ],
+  "module_sha256": "437c1ac87b3f22aa5cc6e40c2ea2a5658e4973ef85a657ad530e54bfd1afc897",
+  "lines": 143,
+  "rule": "Standard deduction, tax year 2024: 26 U.S.C. 63(c) and (f); Form 1040 (2024) instructions, line 12 chart and Standard Deduction Worksheet for Dependents; Rev. Proc. 2023-34 section 3.15",
+  "rule_urls": [
+    "https://www.law.cornell.edu/uscode/text/26/63",
+    "https://www.irs.gov/pub/irs-drop/rp-23-34.pdf",
+    "https://www.irs.gov/instructions/i1040gi"
+  ],
+  "rule_reading": null,
+  "rule_reading_note": "No rule reading (oracle) is written for this fixture yet, so the census has no rule-agreeing column; the counts are upper bounds on what a rule-agreeing witness would allow.",
+  "extraction": {
+    "source_repo": "https://github.com/PSLmodels/Tax-Calculator",
+    "commit": "2361a7c7f1f1021fa334a104b43f6c8ebb6ce0e5",
+    "file_sha256": {
+      "taxcalc/calcfunctions.py": "779514bc59518b7cee96e8c79d73965e3d7226568a8cffe5e39a7d3b64a49f2e",
+      "taxcalc/policy_current_law.json": "f16dc044244017330bddb4d5850c55286fec1fd9c5604767fddad559593a4065"
+    },
+    "function": "StdDed",
+    "policy_year": 2024,
+    "policy_parameters": [
+      "STD",
+      "STD_Aged",
+      "STD_Dep",
+      "STD_Dep_earned_add",
+      "STD_charity_ded_nonitemizers_max"
+    ],
+    "script": "python3 -I scripts/relay-audit-py-build-fixtures.py <Tax-Calculator checkout at the commit> <out dir>",
+    "extractor": "scripts/relay-audit-instrument-check-py/extract_taxcalc_fn.py (#260, e05bd59), docstrings kept",
+    "extracted_sha256": "4f50e27060331b38105a87c71042107c3677e2985ad24c73eec3b4a382b16cad",
+    "extracted_lines": 121,
+    "planting_stops_at": "# ---- adapter"
+  },
+  "input_schema": {
+    "fields": [
+      {
+        "name": "filing_status",
+        "type": "enum",
+        "values": [
+          "single",
+          "married_joint",
+          "married_separate",
+          "head_of_household",
+          "widow"
+        ]
+      },
+      {
+        "name": "dependent",
+        "type": "boolean"
+      },
+      {
+        "name": "earned_income",
+        "type": "integer",
+        "min": 0,
+        "max": 40000,
+        "hints": [
+          450,
+          1300,
+          14600,
+          21900,
+          29200
+        ]
+      },
+      {
+        "name": "age_head",
+        "type": "integer",
+        "min": 14,
+        "max": 90,
+        "hints": [
+          65
+        ]
+      },
+      {
+        "name": "age_spouse",
+        "type": "integer",
+        "min": 14,
+        "max": 90,
+        "hints": [
+          65
+        ]
+      },
+      {
+        "name": "blind_head",
+        "type": "boolean"
+      },
+      {
+        "name": "blind_spouse",
+        "type": "boolean"
+      },
+      {
+        "name": "spouse_itemizes",
+        "type": "boolean"
+      }
+    ]
+  }
+}

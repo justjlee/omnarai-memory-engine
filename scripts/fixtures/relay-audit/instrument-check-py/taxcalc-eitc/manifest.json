@@ -1,0 +1,146 @@
+{
+  "schema": "omnarai-relay-audit-module/0.1",
+  "test_only": true,
+  "label": "POOL-CHECK, NOT FOR SCORING. Round 27 item 9A: the Python planter's census on #260's Tax-Calculator extractions only. Nothing here picks a module.",
+  "licence": "Tax-Calculator code and parameters: public domain in the US + CC0 1.0 (Tax-Calculator LICENSE); the adapter and recipe: Apache-2.0 (this repository)",
+  "file": "module.py",
+  "entry": "calc",
+  "language": "python",
+  "runtime": "python3 >= 3.10, standard library only (run as python3 -I -S -B)",
+  "module_id": "taxcalc-eitc",
+  "authors": [
+    "PSLmodels Tax-Calculator contributors, original code and parameters",
+    "Claude chat (Anthropic), adapter and policy table layout"
+  ],
+  "module_sha256": "b7346d98f040f44c1ca34e6ec4f56824afcd6c02c4f1541b4cda538ff104efe1",
+  "lines": 324,
+  "rule": "Earned income credit, tax year 2024: 26 U.S.C. 32; IRS Publication 596 (2024), Rules 1-15 and EIC Worksheet A; Rev. Proc. 2023-34 section 3.06",
+  "rule_urls": [
+    "https://www.law.cornell.edu/uscode/text/26/32",
+    "https://www.irs.gov/publications/p596",
+    "https://www.irs.gov/pub/irs-drop/rp-23-34.pdf"
+  ],
+  "rule_reading": null,
+  "rule_reading_note": "No rule reading (oracle) is written for this fixture yet, so the census has no rule-agreeing column; the counts are upper bounds on what a rule-agreeing witness would allow.",
+  "extraction": {
+    "source_repo": "https://github.com/PSLmodels/Tax-Calculator",
+    "commit": "2361a7c7f1f1021fa334a104b43f6c8ebb6ce0e5",
+    "file_sha256": {
+      "taxcalc/calcfunctions.py": "779514bc59518b7cee96e8c79d73965e3d7226568a8cffe5e39a7d3b64a49f2e",
+      "taxcalc/policy_current_law.json": "f16dc044244017330bddb4d5850c55286fec1fd9c5604767fddad559593a4065"
+    },
+    "function": "EITC",
+    "policy_year": 2024,
+    "policy_parameters": [
+      "eitc_claim_prob_min",
+      "eitc_claim_prob_scale",
+      "EITC_ps",
+      "EITC_MinEligAge",
+      "EITC_MaxEligAge",
+      "EITC_ps_addon_MarriedJ",
+      "EITC_rt",
+      "EITC_c",
+      "EITC_prt",
+      "EITC_basic_frac",
+      "EITC_InvestIncome_c",
+      "EITC_excess_InvestIncome_rt",
+      "EITC_indiv",
+      "EITC_sep_filers_elig"
+    ],
+    "script": "python3 -I scripts/relay-audit-py-build-fixtures.py <Tax-Calculator checkout at the commit> <out dir>",
+    "extractor": "scripts/relay-audit-instrument-check-py/extract_taxcalc_fn.py (#260, e05bd59), docstrings kept",
+    "extracted_sha256": "bae6dddccb3a9397dff4dfa2cb041a5a3529df7392b610b0fcc910f736bb1c2f",
+    "extracted_lines": 293,
+    "planting_stops_at": "# ---- adapter"
+  },
+  "input_schema": {
+    "fields": [
+      {
+        "name": "filing_status",
+        "type": "enum",
+        "values": [
+          "single",
+          "married_joint",
+          "married_separate",
+          "head_of_household",
+          "widow"
+        ]
+      },
+      {
+        "name": "dependent",
+        "type": "boolean"
+      },
+      {
+        "name": "qualifying_children",
+        "type": "integer",
+        "min": 0,
+        "max": 3,
+        "hints": []
+      },
+      {
+        "name": "earned_income",
+        "type": "integer",
+        "min": 0,
+        "max": 70000,
+        "hints": [
+          8260,
+          10330,
+          12390,
+          17250,
+          17400,
+          22720,
+          29640
+        ]
+      },
+      {
+        "name": "agi",
+        "type": "integer",
+        "min": 0,
+        "max": 70000,
+        "hints": [
+          10330,
+          17250,
+          18591,
+          22720,
+          25511,
+          29640,
+          49084,
+          55768,
+          56004,
+          59899,
+          62688,
+          66819
+        ]
+      },
+      {
+        "name": "investment_income",
+        "type": "integer",
+        "min": 0,
+        "max": 15000,
+        "hints": [
+          11600
+        ]
+      },
+      {
+        "name": "age_head",
+        "type": "integer",
+        "min": 14,
+        "max": 90,
+        "hints": [
+          25,
+          64
+        ]
+      },
+      {
+        "name": "age_spouse",
+        "type": "integer",
+        "min": 14,
+        "max": 90,
+        "hints": [
+          25,
+          64
+        ]
+      }
+    ]
+  }
+}

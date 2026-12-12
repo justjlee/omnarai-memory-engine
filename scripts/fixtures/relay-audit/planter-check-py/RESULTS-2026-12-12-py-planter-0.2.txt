@@ -1,0 +1,66 @@
+PYTHON PLANTER 0.2.0-draft-py on #260's three Tax-Calculator extractions only. POOL-CHECK, NOT FOR SCORING. No candidate examined.
+sample 600 per seed · max exposure rate 0.25 · table shares 1/3, 0.5, 1 (options, not a choice) · 5 fresh random seeds per cell, never printed · no key written · no rule reading (oracle): no rule-agreeing column
+
+=== taxcalc-stdded (sha256 437c1ac87b3f…, 143 lines)
+E6 census by kind (range over 5 fresh samples): sites / breaks / never exposed / too easy / usable / usable lines
+  boundary        2 / 0 / 0 / 0 / 2 / 2
+  logic           1 / 0 / 0 / 1 / 0 / 0
+  arithmetic      6 / 3 / 0 / 2-3 / 0-1 / 0-1
+  equality        4 / 0 / 0 / 3 / 1 / 1
+  constant        12 / 0 / 1 / 3-4 / 7-8 / 6-7
+  table-constant  17 / 0 / 5 / 0 / 12 / 4
+  rounding        3 / 0 / 1 / 2 / 0 / 0
+  step-order      3 / 0 / 3 / 0 / 0 / 0
+  all             48 / 3 / 10 / 11-13 / 22-24 / 10-12
+  largest K that can be planted in full (greedy bound: one fault per line, table faults <= floor(share x K)): share 1/3: 9-12 · share 0.5: 10-12 · share 1: 10-12
+plant share 1/3  K 12: reached on 4 of 5 seeds, the others stopped at 9 · by kind per seed: boundary 1, arithmetic 1, constant 6, table-constant 4 | arithmetic 1, constant 7, table-constant 4 | boundary 2, arithmetic 1, equality 1, constant 4, table-constant 4 | boundary 2, arithmetic 1, constant 5, table-constant 4 | stopped at 9, boundary 2, constant 3, table-constant 4
+plant share 1/3  K 20: reached on 0 of 5 seeds, the others stopped at 11, 11, 12, 10, 10 · by kind per seed: stopped at 11, arithmetic 1, constant 6, table-constant 4 | stopped at 11, boundary 1, arithmetic 1, constant 5, table-constant 4 | stopped at 12, boundary 2, arithmetic 1, constant 5, table-constant 4 | stopped at 10, boundary 1, equality 1, constant 4, table-constant 4 | stopped at 10, equality 1, constant 5, table-constant 4
+plant share 0.5  K 12: reached on 2 of 5 seeds, the others stopped at 11, 10, 11 · by kind per seed: stopped at 11, boundary 2, arithmetic 1, equality 1, constant 3, table-constant 4 | stopped at 10, boundary 1, constant 5, table-constant 4 | boundary 1, arithmetic 1, constant 6, table-constant 4 | stopped at 11, boundary 2, arithmetic 1, constant 4, table-constant 4 | boundary 2, arithmetic 1, constant 5, table-constant 4
+plant share 0.5  K 20: reached on 0 of 5 seeds, the others stopped at 11, 10, 11, 10, 10 · by kind per seed: stopped at 11, boundary 2, arithmetic 1, equality 1, constant 3, table-constant 4 | stopped at 10, boundary 1, equality 1, constant 4, table-constant 4 | stopped at 11, boundary 2, arithmetic 1, constant 4, table-constant 4 | stopped at 10, constant 6, table-constant 4 | stopped at 10, boundary 1, equality 1, constant 4, table-constant 4
+plant share 1    K 12: reached on 2 of 5 seeds, the others stopped at 11, 10, 9 · by kind per seed: arithmetic 1, equality 1, constant 6, table-constant 4 | stopped at 11, boundary 2, arithmetic 1, equality 1, constant 3, table-constant 4 | stopped at 10, boundary 1, equality 1, constant 4, table-constant 4 | boundary 1, arithmetic 1, constant 6, table-constant 4 | stopped at 9, boundary 1, constant 4, table-constant 4
+plant share 1    K 20: reached on 0 of 5 seeds, the others stopped at 11, 12, 11, 11, 12 · by kind per seed: stopped at 11, boundary 1, arithmetic 1, constant 5, table-constant 4 | stopped at 12, arithmetic 1, constant 7, table-constant 4 | stopped at 11, boundary 1, arithmetic 1, equality 1, constant 4, table-constant 4 | stopped at 11, constant 7, table-constant 4 | stopped at 12, boundary 1, arithmetic 1, constant 6, table-constant 4
+
+=== taxcalc-eitc (sha256 b7346d98f040…, 324 lines)
+E6 census by kind (range over 5 fresh samples): sites / breaks / never exposed / too easy / usable / usable lines
+  boundary        10 / 0 / 8-10 / 0 / 0-2 / 0-1
+  logic           8 / 0 / 0-1 / 0 / 7-8 / 5-6
+  arithmetic      19 / 2 / 11 / 1 / 5 / 4
+  mul-div         1 / 0 / 1 / 0 / 0 / 0
+  equality        9 / 0 / 1-4 / 1 / 4-7 / 3-6
+  negation        3 / 0 / 0 / 0 / 3 / 3
+  constant        21 / 0 / 6-8 / 1 / 12-14 / 9-11
+  table-constant  31 / 0 / 8-10 / 0 / 21-23 / 7-9
+  boolean         2 / 0 / 0 / 0 / 2 / 2
+  rounding        9 / 1 / 3 / 1 / 4 / 3
+  step-order      4 / 0 / 2-3 / 0 / 1-2 / 1-2
+  all             117 / 3 / 41-48 / 4 / 62-69 / 30-34
+  largest K that can be planted in full (greedy bound: one fault per line, table faults <= floor(share x K)): share 1/3: 29-33 · share 0.5: 29-33 · share 1: 29-33
+plant share 1/3  K 12: reached on 5 of 5 seeds · by kind per seed: boundary 1, logic 1, arithmetic 2, negation 1, constant 3, table-constant 4 | logic 2, arithmetic 3, equality 1, constant 2, table-constant 3, rounding 1 | logic 2, arithmetic 2, equality 1, negation 2, constant 1, table-constant 2, boolean 1, rounding 1 | boundary 1, logic 3, arithmetic 1, constant 2, table-constant 4, rounding 1 | arithmetic 1, equality 3, negation 1, constant 2, table-constant 4, rounding 1
+plant share 1/3  K 20: reached on 5 of 5 seeds · by kind per seed: boundary 1, logic 4, arithmetic 1, negation 1, constant 3, table-constant 6, boolean 2, rounding 2 | logic 2, arithmetic 2, equality 4, constant 5, table-constant 5, boolean 1, rounding 1 | logic 3, arithmetic 4, constant 4, table-constant 6, boolean 1, rounding 1, step-order 1 | logic 2, equality 2, negation 1, constant 6, table-constant 6, rounding 3 | logic 1, arithmetic 1, equality 2, negation 2, constant 6, table-constant 5, boolean 1, rounding 1, step-order 1
+plant share 0.5  K 12: reached on 5 of 5 seeds · by kind per seed: logic 3, arithmetic 1, constant 3, table-constant 4, rounding 1 | logic 1, constant 6, table-constant 4, rounding 1 | arithmetic 1, equality 2, negation 2, constant 2, table-constant 3, rounding 1, step-order 1 | logic 1, arithmetic 1, constant 6, table-constant 3, rounding 1 | boundary 1, logic 1, arithmetic 1, constant 4, table-constant 4, rounding 1
+plant share 0.5  K 20: reached on 5 of 5 seeds · by kind per seed: boundary 1, logic 3, arithmetic 1, equality 1, negation 2, constant 3, table-constant 6, boolean 1, rounding 2 | logic 1, arithmetic 3, equality 2, negation 2, constant 6, table-constant 5, rounding 1 | logic 3, arithmetic 1, equality 2, negation 1, constant 6, table-constant 5, rounding 2 | logic 3, arithmetic 2, equality 1, constant 3, table-constant 9, rounding 2 | logic 3, arithmetic 3, equality 2, negation 1, constant 4, table-constant 6, boolean 1
+plant share 1    K 12: reached on 5 of 5 seeds · by kind per seed: logic 1, equality 1, negation 1, constant 3, table-constant 4, boolean 1, rounding 1 | equality 2, negation 1, constant 4, table-constant 3, rounding 1, step-order 1 | logic 1, arithmetic 1, equality 1, negation 1, constant 2, table-constant 5, rounding 1 | logic 1, equality 1, constant 5, table-constant 5 | logic 1, arithmetic 1, equality 1, negation 1, constant 3, table-constant 3, boolean 1, rounding 1
+plant share 1    K 20: reached on 5 of 5 seeds · by kind per seed: logic 2, arithmetic 3, constant 7, table-constant 7, rounding 1 | boundary 1, logic 3, arithmetic 2, equality 2, negation 2, constant 3, table-constant 6, boolean 1 | logic 3, arithmetic 2, constant 4, table-constant 5, boolean 2, rounding 3, step-order 1 | logic 2, arithmetic 4, equality 1, negation 2, constant 5, table-constant 5, boolean 1 | arithmetic 3, negation 1, constant 5, table-constant 7, boolean 2, rounding 1, step-order 1
+
+=== taxcalc-childdeptaxcredit (sha256 eedc386afbb7…, 195 lines)
+E6 census by kind (range over 5 fresh samples): sites / breaks / never exposed / too easy / usable / usable lines
+  boundary        5 / 1 / 4 / 0 / 0 / 0
+  logic           2 / 0 / 1 / 1 / 0 / 0
+  arithmetic      36 / 6 / 21 / 7-8 / 1-2 / 1-2
+  mul-div         3 / 0 / 1 / 1 / 1 / 1
+  equality        2 / 0 / 1 / 0 / 1 / 1
+  constant        24 / 0 / 11 / 4 / 9 / 8
+  table-constant  12 / 0 / 4 / 2 / 6 / 2
+  boolean         3 / 0 / 1 / 1 / 1 / 1
+  rounding        11 / 0 / 4 / 5 / 2 / 2
+  step-order      7 / 0 / 6 / 1 / 0 / 0
+  all             105 / 7 / 54 / 22-23 / 21-22 / 12
+  largest K that can be planted in full (greedy bound: one fault per line, table faults <= floor(share x K)): share 1/3: 12 · share 0.5: 12 · share 1: 12
+plant share 1/3  K 12: reached on 5 of 5 seeds · by kind per seed: arithmetic 1, constant 7, table-constant 2, rounding 2 | mul-div 1, constant 7, table-constant 2, boolean 1, rounding 1 | arithmetic 1, constant 8, table-constant 2, boolean 1 | arithmetic 1, constant 8, table-constant 2, rounding 1 | arithmetic 1, constant 7, table-constant 2, boolean 1, rounding 1
+plant share 1/3  K 20: reached on 0 of 5 seeds, the others stopped at 12, 12, 12, 13, 12 · by kind per seed: stopped at 12, arithmetic 1, constant 7, table-constant 2, boolean 1, rounding 1 | stopped at 12, mul-div 1, constant 7, table-constant 2, boolean 1, rounding 1 | stopped at 12, arithmetic 2, constant 6, table-constant 2, boolean 1, rounding 1 | stopped at 13, arithmetic 1, constant 8, table-constant 2, boolean 1, rounding 1 | stopped at 12, arithmetic 1, constant 6, table-constant 2, boolean 1, rounding 2
+plant share 0.5  K 12: reached on 5 of 5 seeds · by kind per seed: mul-div 1, constant 8, table-constant 2, boolean 1 | constant 8, table-constant 2, boolean 1, rounding 1 | arithmetic 1, constant 7, table-constant 2, boolean 1, rounding 1 | arithmetic 1, constant 7, table-constant 2, boolean 1, rounding 1 | mul-div 1, constant 7, table-constant 2, boolean 1, rounding 1
+plant share 0.5  K 20: reached on 0 of 5 seeds, the others stopped at 12, 12, 12, 12, 12 · by kind per seed: stopped at 12, arithmetic 1, constant 7, table-constant 2, boolean 1, rounding 1 | stopped at 12, mul-div 1, equality 1, constant 6, table-constant 2, boolean 1, rounding 1 | stopped at 12, mul-div 1, constant 7, table-constant 2, boolean 1, rounding 1 | stopped at 12, equality 1, constant 7, table-constant 2, boolean 1, rounding 1 | stopped at 12, equality 1, constant 7, table-constant 2, boolean 1, rounding 1
+plant share 1    K 12: reached on 5 of 5 seeds · by kind per seed: equality 1, constant 6, table-constant 2, boolean 1, rounding 2 | equality 1, constant 6, table-constant 2, boolean 1, rounding 2 | arithmetic 1, constant 7, table-constant 2, boolean 1, rounding 1 | arithmetic 1, mul-div 1, equality 1, constant 5, table-constant 2, boolean 1, rounding 1 | equality 1, constant 7, table-constant 2, boolean 1, rounding 1
+plant share 1    K 20: reached on 0 of 5 seeds, the others stopped at 12, 12, 11, 13, 13 · by kind per seed: stopped at 12, equality 1, constant 7, table-constant 2, boolean 1, rounding 1 | stopped at 12, equality 1, constant 7, table-constant 2, boolean 1, rounding 1 | stopped at 11, equality 1, constant 5, table-constant 2, boolean 1, rounding 2 | stopped at 13, mul-div 1, equality 1, constant 7, table-constant 2, boolean 1, rounding 1 | stopped at 13, arithmetic 1, constant 7, table-constant 2, boolean 1, rounding 2
+
+wrote /home/claude/work/RESULTS-2026-12-12-py-planter-0.2.json (no seed, no key)
