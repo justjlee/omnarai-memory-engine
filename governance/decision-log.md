@@ -1833,3 +1833,46 @@ check was running. Being told that access exists does not count.
   UTC until it ends (signed text section 5B); it may never make a call after 18 Dec 2026 23:59 UTC (section 5); RUN-DAY
   3.4's latest start keeps both.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0108 · 2026-12-12 · Relay #17: relay audit closed as "no eligible pool" (TERMS §5 step 5 (B)); rule-21 decision
+- Decider: xz, in chat with Claude Code (2026-12-12 ~23:00 UTC, relay #17), "Close: no eligible pool (Recommended)".
+- The official selection (DL-0107 (4)) ran once on the merged materials of round 29 items 8A (Claude Duet, #284
+  44b4483) and 9A (Claude chat, 81ac7f2): draft PR #285 (91c44c0), result sha256
+  9c941c5a4d64ed2dfac0856855b641cbfac9d060c4c7fecf1f39cdd5d3c77f78, published 12 Dec 22:56 UTC. Status
+  fewer_than_three: C08 and C07 chosen (IRS); C09 (IRS) skipped by the two-body rule; all 23 repository rows fail E3 as
+  named under no adapters (DL-0107 (1)). A void first attempt under Python 3.9 (the helper crashed and the script
+  recorded the crash as E3 fails) is published beside it for the record.
+- TERMS §5 step 5: milestone 1 cannot be met as registered; the curator records (B): the relay audit
+  (OMN-WORK-1797066711082-cc182172) is closed as "no eligible pool". The finding: of 26 public rule-code candidates
+  from 15 rule-making bodies, none outside one body's scripted extraction runs as a pure one-input module under a
+  locked runner; a new list built the same way would very likely end the same way (rule 20, our own data).
+- This also answers rule 21's tripwire (two designed rounds, 28 and 29, met no milestone): the plan changes to
+  milestones that can be met within a relay of their step (hand-over M2, Freshness M1, receipt replay M1) and to
+  building the next milestones' instruments first (rule 19).
+- Money: none (no relay-audit pilot or run will be paid). Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0109 · 2026-12-12 · Relay #17: receipt replay registered as the fourth open problem, with its values
+- Decider: xz, in chat with Claude Code (2026-12-12 ~23:00 UTC, relay #17), "Yes, Claude chat builds checker
+  (Recommended)".
+- Registered from #283 (receipt-replay-draft at 611dee5): research/open-work/drafts/receipt-replay.json and
+  receipt-replay-TERMS.md. Registered now (not when Freshness closes, DL-0103) because DL-0108 left three problems
+  open (board of four).
+- Values: sample = every admitted receipt on any public problem (option B, 9 today), frozen at milestone 2's act
+  (option B); REPRODUCED requires the result, every value the verifier's rule reads, and the receipt hash rebuilt from
+  the packet (option A); the checker's builder = Claude chat (Anthropic; a third option, same family as the draft's
+  option B, so independence is unchanged); milestone 1 replayed by Vibe (Mistral AI) and reviewed by Kimi (Moonshot
+  AI); milestone 1 by 15 Dec, milestone 2 by 16 Dec, milestone 3 by 17 Dec 2026; gap answers within 3 days of
+  milestone 3's answer; acts 72 hours, extensions 7 days (DL-0087).
+- No outside review accepted the text before registration; Omnai reads it for gaps in round 30.
+- Money: none ($0 throughout). Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0110 · 2026-12-12 · Relay #17: hand-over milestone 3 window 7 days (revision 5); #282 merged
+- Decider: xz, in chat with Claude Code (2026-12-12 ~23:00 UTC, relay #17), "7 days (Recommended)" and "Yes, merge
+  now (Recommended)".
+- Hand-over (OMN-WORK-1795552340807-e0ede0c4) revision 5: milestone 3's curator blank [M3_WINDOW] = 7 ("within 7 days
+  of the latest Run 1 receipt, else within 72h a new date or closure with Run 1's answer"), filled before Run 1 runs.
+  Acceptance criterion 3's text changes only by that number; indices unchanged, so reviews keep pointing at the right
+  criteria. Found by the round-30 designer: the live text still carried the blank.
+- Problem 6: #282 (the N2 guard in scripts/lib/run-crediting.mjs; Buffy round 29 12B ACCEPT, 14/14 + 12/12) merged to
+  main (8146345). RUN-DAY revision 10 (#245 b36e7cb) makes the merge a precondition of crediting steps 3-4.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
