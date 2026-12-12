@@ -28,6 +28,10 @@
 //       refusal that wrote nothing (ledger exit 1 or 2) moves it aside as REFUSED-…json, so a retry may run; any other
 //       failure or a crash keeps it, and the next start is refused until the curator has read the ledger and the
 //       operator passes --resolve-pre-reservation <the marker's sha256> (it is then kept as ABANDONED-…json).
+//       Round 23 (Buffy A9, A5c, A2): the marker's first write is atomic (temp, fsync, hard link: exclusive); a marker
+//       that does not parse is "torn", refuses like a pre-reservation one and is freed the same way (sha256 of its raw
+//       bytes); the first error after an unconfirmed reservation names the marker's sha256 and the resolve step; the
+//       losing one of two concurrent starts gets a plain sentence naming the marker.
 //   B3  run mode refuses unless approval.approved_at is the same UTC day as the start (one dated yes per run day).
 //   B6  run mode refuses when I_ACCEPT_SPEND is set, and never passes it to the ledger step.
 //   N6  run mode refuses a dirty tree or a HEAD other than --registered-commit.
@@ -203,20 +207,45 @@ export function planFigures({ sheet, reg }) {
 }
 
 /** The start marker's states (R22): written MARKER_PRE before the reservation, rewritten MARKER_STARTED once it is
- *  confirmed. A marker with no state (written by ed05719) counts as started. Markers are archived, never deleted. */
-export const MARKER_PRE = "pre-reservation", MARKER_STARTED = "started";
+ *  confirmed. A marker with no state (written by ed05719) counts as started. Markers are archived, never deleted.
+ *  R23 (Buffy A9): a marker whose bytes do not parse as JSON (a crash inside the marker's own first write, or an empty
+ *  file) is MARKER_TORN. It refuses a start like a pre-reservation marker and is freed the same way: by
+ *  --resolve-pre-reservation <sha256 of its raw bytes>. Only the first write can tear (the "started" rewrite is
+ *  temp + fsync + rename), and since R23 the first write is atomic too; the torn reading stays as defence in depth. */
+export const MARKER_PRE = "pre-reservation", MARKER_STARTED = "started", MARKER_TORN = "torn";
 export function readStartMarker(file) {
   if (!fs.existsSync(file)) return null;
   const bytes = fs.readFileSync(file);
-  let json = null; try { json = JSON.parse(bytes.toString("utf8")); } catch { json = null; }
-  return { json, bytes, sha256: sha256(bytes), state: json && typeof json.state === "string" ? json.state : MARKER_STARTED };
+  let json = null, parsed = false; try { json = JSON.parse(bytes.toString("utf8")); parsed = true; } catch { json = null; }
+  // Parsed (any JSON value): its own string state, else "started" (ed05719's state-less marker). Not parsed: torn.
+  const state = !parsed ? MARKER_TORN : json && typeof json === "object" && typeof json.state === "string" ? json.state : MARKER_STARTED;
+  return { json, bytes, sha256: sha256(bytes), state };
 }
 function fsyncDir(dir) { try { const fd = fs.openSync(dir, "r"); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); } } catch { /* a platform without directory fsync */ } }
+function writeTemp(file, bytes) {
+  const tmpf = `${file}.tmp-${process.pid}-${Math.random().toString(36).slice(2, 10)}`;
+  const fd = fs.openSync(tmpf, "wx");
+  try { fs.writeSync(fd, bytes); fs.fsyncSync(fd); } catch (e) { fs.closeSync(fd); fs.rmSync(tmpf, { force: true }); throw e; }
+  fs.closeSync(fd);
+  return tmpf;
+}
+/** "wx": exclusive and atomic (R23, Buffy A9). The bytes go to a temp file, fsync'd, then hard-linked to the name: the
+ *  link fails with EEXIST if the name exists (so two starts still make exactly one marker, Buffy A2) and the name never
+ *  shows a partial file. A file system without hard links falls back to a plain exclusive write (which can tear; a torn
+ *  marker is then read as MARKER_TORN). "replace": temp + fsync + rename. */
 function writeDurable(file, obj, mode) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const bytes = JSON.stringify(obj, null, 1) + "\n";
-  if (mode === "wx") { const fd = fs.openSync(file, "wx"); try { fs.writeSync(fd, bytes); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } }
-  else { const tmpf = `${file}.tmp-${process.pid}`; const fd = fs.openSync(tmpf, "wx"); try { fs.writeSync(fd, bytes); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } fs.renameSync(tmpf, file); }
+  if (mode === "wx") {
+    const tmpf = writeTemp(file, bytes);
+    try { fs.linkSync(tmpf, file); }
+    catch (e) {
+      if (!["EPERM", "ENOTSUP", "EOPNOTSUPP", "ENOSYS", "EXDEV"].includes(e?.code)) { fs.rmSync(tmpf, { force: true }); throw e; }
+      fs.rmSync(tmpf, { force: true });
+      const fd = fs.openSync(file, "wx"); try { fs.writeSync(fd, bytes); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    }
+    fs.rmSync(tmpf, { force: true });
+  } else { const tmpf = writeTemp(file, bytes); fs.renameSync(tmpf, file); }
   fsyncDir(path.dirname(file));
 }
 /** Moves a pre-reservation marker aside as <KIND>-<name> with a stamp: kept and committed with the outputs, never deleted. */
@@ -257,19 +286,33 @@ export async function runLive({ sheet, sheet_sha256, reg, cases, approval, prere
   if (startMarker) {   // B2: one study, one start (R22 fix for Kimi, Buffy A5, Claude chat B-R22-1: the pre-reservation state)
     const prior = readStartMarker(startMarker);
     if (prior) {
-      if (prior.state !== MARKER_PRE) throw new Error(`refused before any reservation or call: this study has already been started (${startMarker} exists, state ${prior.state}). Never type run twice; tell the curator`);
-      if (!resolvePreReservation) throw new Error(`refused before any reservation or call: an earlier start of this study stopped before its reservation was confirmed (${startMarker}, state ${MARKER_PRE}, sha256 ${prior.sha256}). Money may or may not be held on the ledger. Do not delete the file. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation ${prior.sha256}`);
+      if (prior.state !== MARKER_PRE && prior.state !== MARKER_TORN) throw new Error(`refused before any reservation or call: this study has already been started (${startMarker} exists, state ${prior.state}). Never type run twice; tell the curator`);
+      if (!resolvePreReservation) throw new Error(prior.state === MARKER_TORN
+        ? `refused before any reservation or call: the start marker ${startMarker} cannot be read (state ${MARKER_TORN}: its bytes are not JSON, sha256 ${prior.sha256}). Most likely an earlier start crashed while writing it, before any reservation; but read the ledger first. Do not delete the file. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation ${prior.sha256}`
+        : `refused before any reservation or call: an earlier start of this study stopped before its reservation was confirmed (${startMarker}, state ${MARKER_PRE}, sha256 ${prior.sha256}). Money may or may not be held on the ledger. Do not delete the file. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation ${prior.sha256}`);
       if (resolvePreReservation !== prior.sha256) throw new Error(`refused before any reservation or call: --resolve-pre-reservation ${resolvePreReservation} does not name the marker on disk (sha256 ${prior.sha256}); nothing changed`);
-      archiveMarker(startMarker, "ABANDONED", { ...prior.json, state: "abandoned-before-reservation", resolved_at: now(), resolved_marker_sha256: prior.sha256 });
+      archiveMarker(startMarker, "ABANDONED", prior.state === MARKER_TORN
+        ? { study_id: sheet.study_id, state: "abandoned-torn-marker", torn: true, torn_marker_bytes: prior.bytes.length, torn_marker_base64: prior.bytes.toString("base64"), resolved_at: now(), resolved_marker_sha256: prior.sha256 }
+        : { ...prior.json, state: "abandoned-before-reservation", resolved_at: now(), resolved_marker_sha256: prior.sha256 });
     }
     marker = { study_id: sheet.study_id, state: MARKER_PRE, out: outDir, written_at: now(), approved_at: approval?.approved_at ?? null, run_sheet_sha256: sheet_sha256 };
-    writeDurable(startMarker, marker, "wx");
+    try { writeDurable(startMarker, marker, "wx"); }
+    catch (e) {   // R23 Buffy A2: the losing one of two starts at once gets a sentence, not a raw EEXIST
+      if (e?.code !== "EEXIST") throw e;
+      const won = readStartMarker(startMarker);
+      throw new Error(`refused before any reservation or call: another start of this study wrote its start marker first (${startMarker}${won ? `, state ${won.state}, sha256 ${won.sha256}` : ", since moved aside"}). Only one start runs; tell the curator`);
+    }
   }
   if (reserve) {   // after every check, before the first call
     try { reserve(sheet.usd_cap); }
     catch (e) {
       // Only a refusal that is certain to have written nothing frees the study for a retry; anything else keeps the marker.
       if (marker && e?.nothingReserved === true) archiveMarker(startMarker, "REFUSED", { ...marker, state: "refused-before-reservation", refused_at: now(), reason: String(e.message).slice(0, 300) });
+      else if (marker) {   // R23 Buffy A5c: the first message already names the kept marker and the exact resolve step
+        const kept = readStartMarker(startMarker);
+        const tail = kept ? `. The start marker is kept: ${startMarker}, state ${kept.state}, sha256 ${kept.sha256}. Do not delete it. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation ${kept.sha256}` : "";
+        if (e instanceof Error) e.message += tail; else e = new Error(`${String(e)}${tail}`);
+      }
       throw e;
     }
   }
