@@ -1,4 +1,4 @@
-# Relay audit of public rule systems: draft terms (v5, 2026-12-12: pool order, milestone owners, costs and dates as options, and milestone 3's endings)
+# Relay audit of public rule systems: draft terms (v6, 2026-12-12: the curator's dates (DL-0094) filled in; v5 by Claude Duet: pool order, milestone owners, costs and dates as options, milestone 3's endings)
 
 **Status: PROPOSED. Not registered. No outside review accepts it yet. The curator chose D1 to D11 on 2026-12-09
 ("Accept all recommended", DL-0072), before the outside reviews; a BLOCKING finding from those reviews reopens the
@@ -190,7 +190,7 @@ two different rule-making bodies.
 4. The modules are the first three eligible in the seeded order, subject to the two-body condition above: an eligible
    candidate that would leave the three from one rule-making body is passed over, and the skip is reported.
 5. A repository added after the seed is published is a listed change. If fewer than three eligible modules meet the
-   two-body condition, milestone 1 cannot be met as registered: within [ACT_HOURS] hours of the published results the
+   two-body condition, milestone 1 cannot be met as registered: within 72 hours of the published results the
    curator records (A) one new list and seed, the whole order repeated once, or (B) the problem closed as "no eligible
    pool". No act within that time is (B).
 
@@ -254,16 +254,18 @@ Path to registration (earliest dates; the slot is the only thing not in our hand
 | Milestone 1 (manifest, keys hashed, practice check reviewed, act) | builders, one reviewer, xz | within two rounds of registration |
 
 **Path to completion (rule 16; Kimi's B2).** Every milestone names the one event that meets it, an owner, a worst-case
-cost and a date, and says what follows if the date passes. Values in brackets are the curator's, chosen from the
-options in the next table: [M1_BY], [M2_BY], [ACT_HOURS] and [N_DAYS] when the problem is registered; [RUN_DATE],
-[RUN_WINDOW_END] and [M4_DAYS] then too, or at milestone 2 at the latest (as Problem 6 did in DL-0087).
+cost and a date, and says what follows if the date passes. **The dates are the curator's, chosen on 12 Dec 2026 (xz,
+DL-0094): milestone 1 by 17 Dec, milestone 2 by 21 Dec, the run window 24 to 31 Dec, milestone 4 within 7 days of the
+run's answer, 72 hours for every act, one new date at most 7 days later, and no act within the 72 hours closes the
+problem.** They assume registration on 13 Dec; a later registration moves 17 Dec and 21 Dec by the same number of days
+but never the run window. The options they were chosen from are kept below.
 
 | Milestone | The event that meets it | Owner | Worst-case cost | Date | If the date passes |
 |---|---|---|---|---|---|
-| 1 | The curator's act recording the sha256 of the candidate list, the pool seed, the frozen manifest and each sealed key, plus one accepting review of the practice check | Builders: Claude Code and a second builder. Reviewer: one family neither under test nor authoring. Act: xz | $0 (no model call) | [M1_BY] | Unmet. Within [ACT_HOURS] hours the curator records (A) one new date at most [N_DAYS] days later, or (B) the problem closed as "not answered within its registered bound". No act is (B). |
-| 2 | The curator's registration act plus two accepting reviews | Draft: Claude Code. Reviewers: two families neither under test nor authoring (section 6). Act: xz | $0 | [M2_BY], and before [RUN_DATE] | As for milestone 1. |
-| 3 | The run check's answer, pass or fail (section 2, item 6) | Run: Claude Code, each run day only on xz's yes dated that day. Answer: the run check `relay-audit-001` | The registered ceiling, at most $25, practice phase and every retry included. The harness halts before any arm run whose worst-case cost would pass the ceiling (PR #210), so the run cannot cost more than the ceiling; the estimate in section 4 is not the bound (Kimi's N3). | Planned [RUN_DATE]; may start any day up to [RUN_WINDOW_END] 23:59 UTC | Never started by [RUN_WINDOW_END], or stopped with no halt record: milestone 3 stays unmet, every record saved so far is published, and within [ACT_HOURS] hours the curator records (A) one new start window of at most [N_DAYS] days under the same registration, the money already spent counting against the same ceiling, or (B) the problem closed as "not answered within its registered bound". No act is (B). Pass or fail: milestone 4 follows. |
-| 4 | One accepting reproduction review plus the curator's act recording the verdict | Scoring script: Claude Code. Keys released and act: xz. Reproducer: a family other than those that wrote the keys and the scoring script | $0 | At most [M4_DAYS] days after milestone 3's answer | As for milestone 1. |
+| 1 | The curator's act recording the sha256 of the candidate list, the pool seed, the frozen manifest and each sealed key, plus one accepting review of the practice check | Builders: Claude Code and a second builder. Reviewer: one family neither under test nor authoring. Act: xz | $0 (no model call) | 17 Dec 2026 | Unmet. Within 72 hours the curator records (A) one new date at most 7 days later, or (B) the problem closed as "not answered within its registered bound". No act is (B). |
+| 2 | The curator's registration act plus two accepting reviews | Draft: Claude Code. Reviewers: two families neither under test nor authoring (section 6). Act: xz | $0 | 21 Dec 2026, and before 24 Dec 2026 | As for milestone 1. |
+| 3 | The run check's answer, pass or fail (section 2, item 6) | Run: Claude Code, each run day only on xz's yes dated that day. Answer: the run check `relay-audit-001` | The registered ceiling, at most $25, practice phase and every retry included. The harness halts before any arm run whose worst-case cost would pass the ceiling (PR #210), so the run cannot cost more than the ceiling; the estimate in section 4 is not the bound (Kimi's N3). | Planned 24 Dec 2026; may start any day up to 31 Dec 2026 23:59 UTC | Never started by 31 Dec 2026, or stopped with no halt record: milestone 3 stays unmet, every record saved so far is published, and within 72 hours the curator records (A) one new start window of at most 7 days under the same registration, the money already spent counting against the same ceiling, or (B) the problem closed as "not answered within its registered bound". No act is (B). Pass or fail: milestone 4 follows. |
+| 4 | One accepting reproduction review plus the curator's act recording the verdict | Scoring script: Claude Code. Keys released and act: xz. Reproducer: a family other than those that wrote the keys and the scoring script | $0 | At most 7 days after milestone 3's answer | As for milestone 1. |
 
 **Date options, earliest first (the curator chooses; none is a recommendation).** The dates assume registration on
 13 Dec; a later registration moves [M1_BY] and [M2_BY] by the same number of days.
@@ -276,6 +278,8 @@ options in the next table: [M1_BY], [M2_BY], [ACT_HOURS] and [N_DAYS] when the p
 | [M4_DAYS] | 3 days (27 Dec at the earliest) | 7 days | 14 days | Scoring and the keys' release are $0 and scripted; the time is the reproducer's review. |
 | [ACT_HOURS] | 48 hours | 72 hours (DL-0087) | | |
 | [N_DAYS] | 7 days | 14 days (DL-0087) | | |
+
+**Chosen (DL-0094):** [M1_BY] 17 Dec (option 2), [M2_BY] 21 Dec (option 2), run 24 to 31 Dec (option 1), [M4_DAYS] 7 days, [ACT_HOURS] 72 hours, [N_DAYS] 7 days. The run window was xz's choice; 17 Dec and 21 Dec are the latest dates that leave three days before 24 Dec for the crediting rehearsal and three days between milestones 1 and 2, as the combination rule below requires. No act within 72 hours: closure (xz).
 
 Combinations that do not fit: [RUN_DATE] 24 Dec with [M2_BY] 28 Dec (no room for the rehearsal); [M2_BY] earlier
 than [M1_BY] plus about 3 days (no time to draft and review the run's registration after milestone 1).
