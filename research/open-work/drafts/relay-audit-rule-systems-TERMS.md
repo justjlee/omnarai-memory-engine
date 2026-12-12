@@ -194,6 +194,24 @@ two different rule-making bodies.
    curator records (A) one new list and seed, the whole order repeated once, or (B) the problem closed as "no eligible
    pool". No act within that time is (B).
 
+**Dated clarification and the curator's milestone-1 values, 12 Dec 2026 (DL-0105, relay #15; written before the
+seed is published).**
+- E6 order (option (a)): E1-E5, E7, E8 and the E6 census WITHOUT rule readings are run on the whole list and every
+  result is published. Then, in the seeded order, a rule reading is written for each candidate reached, and E6 is
+  applied with it (the rule-agreeing witness rule); a candidate whose rule-agreeing count falls below K is skipped and
+  the skip is reported, until three eligible modules from at least two rule-making bodies are found.
+- Variant of option (b) (DL-0102): one module per item, at most 500 lines as registered (section 2 item 1, E2): no
+  pairs, no module over 500 lines. Two modules per item stays the named redesign if step 5's (A) is ever needed.
+- Rule readings are written by the authoring family's builders (Anthropic: Claude chat for Python, Claude Duet for
+  JavaScript). Tax year for the Tax-Calculator extractions: 2024, layout as extracted (#274 dc87a58).
+- Practice check as built (#266 3473291: practice-fare, seed "practice-seed-1", K 8, share 1, sample 400).
+- K and the table share: set by the curator at the next relay, from the rule-agreeing census.
+- [POOL_LIST_SHA256] = f34a43996574d7737f800017a4d3e8457f21cb7d366513329b830a77cdb3c8c9, the file
+  research/open-work/relay-audit/CANDIDATE-LIST-2026-12-12.json (26 candidates), committed with this note.
+- [POOL_SEED] = the randomness of drand round 6722306 (the League of Entropy "default" chain, hash
+  8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce; the round at 2026-12-12 18:30:00 UTC), named here
+  before it exists: https://api.drand.sh/public/6722306.
+
 **The survey of 2026-12-09 below is preliminary.** It was done before any seed was published, through the GitHub API
 (existence, licence file, default-branch head, file sizes), to find candidates. It decides no candidate's eligibility
 and no order; every row is checked again at step 3. Not checked then: whether any module contains real errors, or
