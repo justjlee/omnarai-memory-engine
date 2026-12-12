@@ -286,7 +286,7 @@ export async function runLive({ sheet, sheet_sha256, reg, cases, approval, prere
   if (startMarker) {   // B2: one study, one start (R22 fix for Kimi, Buffy A5, Claude chat B-R22-1: the pre-reservation state)
     const prior = readStartMarker(startMarker);
     if (prior) {
-      if (prior.state !== MARKER_PRE && prior.state !== MARKER_TORN) throw new Error(`refused before any reservation or call: this study has already been started (${startMarker} exists, state ${prior.state}). Never type run twice; tell the curator`);
+      if (prior.state !== MARKER_PRE && prior.state !== MARKER_TORN) throw new Error(`refused before any reservation or call: this study has already been started (${startMarker} exists, state ${prior.state}, sha256 ${prior.sha256}). Never type run twice; tell the curator`);
       if (!resolvePreReservation) throw new Error(prior.state === MARKER_TORN
         ? `refused before any reservation or call: the start marker ${startMarker} cannot be read (state ${MARKER_TORN}: its bytes are not JSON, sha256 ${prior.sha256}). Most likely an earlier start crashed while writing it, before any reservation; but read the ledger first. Do not delete the file. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation ${prior.sha256}`
         : `refused before any reservation or call: an earlier start of this study stopped before its reservation was confirmed (${startMarker}, state ${MARKER_PRE}, sha256 ${prior.sha256}). Money may or may not be held on the ledger. Do not delete the file. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation ${prior.sha256}`);

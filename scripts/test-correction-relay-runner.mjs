@@ -414,3 +414,17 @@ test("P6-RUN-34 (Buffy A9) the marker's first write is atomic: temp file, fsync,
   assert.match(src, /fs\.linkSync\(tmpf, file\)/);
   assert.match(src, /writeDurable\(startMarker, marker, "wx"\)/);
 });
+
+test("P6-RUN-35 (Kimi K.A, Claude chat N-R24-1) a sequential second start after a started marker: the 'already been started' refusal names the marker's sha256, the sha256 of its raw bytes", async () => {
+  const marker = path.join(tmp(), "STARTED-correction-relay-001.json"), reserved = [];
+  const r = await run({ startMarker: marker, reserve: (u) => reserved.push(u) });
+  assert.equal(r.summary.calls, 48);
+  assert.equal(readStartMarker(marker).state, MARKER_STARTED);
+  let msg = null;
+  try { await run({ startMarker: marker, reserve: (u) => reserved.push(u) }); } catch (e) { msg = e.message; }
+  assert.ok(msg, "the second start is refused");
+  assert.match(msg, /already been started .* state started/);
+  assert.match(msg, /sha256 [0-9a-f]{64}/);
+  assert.equal(msg.match(/sha256 ([0-9a-f]{64})/)[1], sha(fs.readFileSync(marker)), "the printed hash is the marker file's bytes");
+  assert.deepEqual(reserved, [15]);
+});
