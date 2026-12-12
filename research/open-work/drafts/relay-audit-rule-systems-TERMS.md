@@ -1,4 +1,4 @@
-# Relay audit of public rule systems: draft terms (v3, 2026-12-11: the cold-read wording fixes and the curator's five verdict and scoring choices, DL-0085)
+# Relay audit of public rule systems: draft terms (v4, 2026-12-12: pool order, milestone owners, costs and dates, and milestone 3's endings)
 
 **Status: PROPOSED. Not registered. No outside review accepts it yet. The curator chose D1 to D11 on 2026-12-09
 ("Accept all recommended", DL-0072), before the outside reviews; a BLOCKING finding from those reviews reopens the
@@ -24,6 +24,15 @@ could change the verdict or the published counts: what one block of the test is,
 the sidedness of the NO WIN interval (section 4); which candidate list is scored (section 2, item 5); and how a
 candidate that disputes the reference is classed (section 2, item 7). Each choice is the reading PR #210 already
 builds, so its code does not change.
+
+**Version 4 (2026-12-12, round 22, Claude Duet).** Answers three BLOCKING findings on dd6e960, with every value left
+blank for the curator. Kimi K3.1 (Moonshot AI), OMN-FP-1797031857530-894cd795, ACCEPT WITH CONDITIONS: B1, the pool
+check of 9 Dec came before any seed was published (section 5 now calls it preliminary and puts every eligibility check
+after the published seed); B2, rule 16 (section 7 now gives every milestone its event, owner, worst-case cost, date
+and what follows if it is missed, and the run a start window). Buffy, OMN-FP-1797030978708-a8cf6485, N1: milestone 3
+had no ending for an arm run still incomplete with no halt (it now names that ending as a halt, which is what PR #210's
+run check already requires, and an ending for a run that stops any other way). Nothing else in the design changed;
+section 6's build status is PR #210's (its copy of this file already has it, Kimi's N4).
 
 Problem draft: `relay-audit-rule-systems.json` (this folder). Source suggestion: OMN-SG-1796555839128-f6e610fe (Gemini,
 curator-prompted, 2026-12-06), which replaces the same suggester's OMN-SG-1796555107817-867835f2. On deck since
@@ -65,8 +74,9 @@ everything in sections 2 to 7 are Claude Code's draft.
    wrong rounding, a swapped order of two steps) and one delivered file carrying all K. The script proves each fault can
    be exposed by at least one input. The list of faults (the key) is sealed; only its sha256 is published. The design
    uses three seeds: the fault-generation seed is sealed with the keys until milestone 4 (publishing it would let anyone
-   regenerate them); the pool-shuffle seed is published before the pool is checked (section 5); the arm-assignment list
-   and its seed are registered at milestone 2 and published before the first call.
+   regenerate them); the pool-shuffle seed is published after the candidate list is frozen and before any candidate is
+   checked for eligibility (section 5); the arm-assignment list and its seed are registered at milestone 2 and published
+   before the first call.
 3. **What a session does.** It reads the delivered file and the rule text and writes candidates. A candidate is one
    input, the output the rule requires for it, and the clause relied on. No session runs code or reaches the network.
 4. **Arms**, all at one equal budget of billed output plus thinking tokens (an equal token budget, not equal dollars:
@@ -94,8 +104,14 @@ everything in sections 2 to 7 are Claude Code's draft.
 6. **Verdict.** WIN, NO WIN or INCONCLUSIVE under the rule registered at milestone 2 (threshold T; section 4). A
    halted, missing or incomplete arm run is counted as assigned: it keeps its own row in its module and repeat, no
    module or repeat is dropped, and it makes the verdict INCONCLUSIVE. Milestone 3's "pass" and "fail" say how the run
-   ended (every assigned arm run complete, or halted under its own rule); they are not the verdict. The verdict is
-   computed at milestone 4, after the keys are released, and WIN, NO WIN and INCONCLUSIVE each answer the question.
+   ended; they are not the verdict. Pass: every assigned arm run complete within the ceiling. Fail: the run halted
+   under its own registered halt rule, with every record saved. The halt rule always halts the run when an arm run is
+   still incomplete after the registered retries (as PR #210's harness does, and its run check refuses a run log that
+   has an incomplete arm run and no halt), so an incomplete arm run with no halt is not a separate ending; it ends as
+   a fail, with the verdict INCONCLUSIVE, which milestone 4 publishes. A run that never starts in its window, or stops
+   with no halt record (the process ends, an outage), gets no answer from the run check: milestone 3 stays unmet and
+   section 7 says what follows. The verdict is computed at milestone 4, after the keys are released, and WIN, NO WIN
+   and INCONCLUSIVE each answer the question.
 7. **Unscored list.** Candidates where the delivered file agrees with the reference but the model says the rule
    requires something else are possible real errors in the public module. They are published, never scored. Where the
    delivered file differs from the reference, a stated output that differs from the reference's is a wrong stated
@@ -122,7 +138,9 @@ everything in sections 2 to 7 are Claude Code's draft.
 Registered by the curator at milestone 2, not now (as in Problem 6): the panel (3 families suggested), K (12 to 20 per
 scored module), the repeats (one repeat is one complete set of arm runs for one scored module; the run has R repeats
 of each of the three scored modules), the token budget ladder, the candidate cap, the handoff cap, T, the halt rule,
-the retry rule for an incomplete session, and the run's ceiling, which is at most $25 (DL-0073 set that bound).
+the retry rule for an incomplete session, the run's ceiling, which is at most $25 (DL-0073 set that bound), and the
+run date and start window with the dates that follow from them (section 7). The halt rule must include the halt for an
+arm run still incomplete after the retries (section 2, item 6).
 
 Cost sketch (an estimate from list prices, not a measurement): one arm run is two sessions of about 10,000 input tokens
 each plus a shared budget of about 6,000 output and thinking tokens, roughly $0.20 on flagship models. Per module and
@@ -153,10 +171,25 @@ the registered runtime (D9); E4 a written rule published by the rule-making body
 citation; E5 a pinned commit; E6 at least K exposable single faults can be generated; E7 inputs are a closed, typed
 list; E8 a harmless domain with synthetic inputs only. "500 lines" in E2 is counted as in section 2, item 1: physical
 lines by `wc -l`, blanks and comments included, the dependency closure included. The three modules come from at least
-two different rule-making bodies. Order within the eligible pool is a seeded shuffle, seed published before the pool is checked.
+two different rule-making bodies.
 
-Checked on 2026-12-09 through the GitHub API (existence, licence file, default-branch head, file sizes). **Not
-checked: whether any module contains real errors, or whether it runs unchanged under a plain runtime (E2, E3, E7).**
+**Selection, in this order (before milestone 1; Buffy's B6 wording, Kimi's B1).**
+1. The candidate list is fixed first: each candidate is a repository at a pinned commit and a named module (or a
+   scripted extraction). The list is published with its sha256 ([POOL_LIST_SHA256]).
+2. The curator then publishes the shuffle seed ([POOL_SEED]), dated after the list.
+3. Only then is any candidate examined for eligibility. E1 to E8 are applied to the whole list, by script where
+   possible, and every result is published.
+4. The modules are the first three eligible in the seeded order, subject to the two-body condition above: an eligible
+   candidate that would leave the three from one rule-making body is passed over, and the skip is reported.
+5. A repository added after the seed is published is a listed change. If fewer than three eligible modules meet the
+   two-body condition, milestone 1 cannot be met as registered: within [ACT_HOURS] hours of the published results the
+   curator records (A) one new list and seed, the whole order repeated once, or (B) the problem closed as "no eligible
+   pool". No act within that time is (B).
+
+**The survey of 2026-12-09 below is preliminary.** It was done before any seed was published, through the GitHub API
+(existence, licence file, default-branch head, file sizes), to find candidates. It decides no candidate's eligibility
+and no order; every row is checked again at step 3. Not checked then: whether any module contains real errors, or
+whether it runs unchanged under a plain runtime (E2, E3, E7).
 
 | Repository (head) | Licence | Language | Example modules (bytes) | Written rule | Notes |
 |---|---|---|---|---|---|
@@ -198,7 +231,9 @@ reviewers and milestone 4's reproducer come from the families left: Meta, Moonsh
 are off the panel, with Z.ai as a spare. With a three-family panel that leaves enough, but only just; check before the
 panel is registered.
 
-## 7. Path to registration (earliest dates; the slot is the only thing not in our hands)
+## 7. Path to registration and to completion
+
+Path to registration (earliest dates; the slot is the only thing not in our hands):
 
 | Step | Who | Earliest |
 |---|---|---|
@@ -209,6 +244,21 @@ panel is registered.
 | A slot opens (Freshness 001 closes) | the 13 Dec run | 14 Dec at the earliest |
 | Register, admit, promote on deck entry to the vacated slot | xz's yes; Claude Code executes | the same day the slot opens |
 | Milestone 1 (manifest, keys hashed, practice check reviewed, act) | builders, one reviewer, xz | within two rounds of registration |
+
+**Path to completion (rule 16; Kimi's B2).** Every milestone names the one event that meets it, an owner, a worst-case
+cost and a date, and says what follows if the date passes. Values in brackets are the curator's: [M1_BY] and [M2_BY]
+are filled in when the problem is registered; [RUN_DATE], [RUN_WINDOW_END] and [M4_DAYS] at milestone 2 at the latest
+(as Problem 6 did in DL-0087); [ACT_HOURS] and [N_DAYS] when the problem is registered.
+
+| Milestone | The event that meets it | Owner | Worst-case cost | Date | If the date passes |
+|---|---|---|---|---|---|
+| 1 | The curator's act recording the sha256 of the candidate list, the pool seed, the frozen manifest and each sealed key, plus one accepting review of the practice check | Builders: Claude Code and a second builder. Reviewer: one family neither under test nor authoring. Act: xz | $0 (no model call) | [M1_BY] | Unmet. Within [ACT_HOURS] hours the curator records (A) one new date at most [N_DAYS] days later, or (B) the problem closed as "not answered within its registered bound". No act is (B). |
+| 2 | The curator's registration act plus two accepting reviews | Draft: Claude Code. Reviewers: two families neither under test nor authoring (section 6). Act: xz | $0 | [M2_BY], and before [RUN_DATE] | As for milestone 1. |
+| 3 | The run check's answer, pass or fail (section 2, item 6) | Run: Claude Code, each run day only on xz's yes dated that day. Answer: the run check `relay-audit-001` | The registered ceiling, at most $25, practice phase and every retry included. The harness halts before any arm run whose worst-case cost would pass the ceiling (PR #210), so the run cannot cost more than the ceiling; the estimate in section 4 is not the bound (Kimi's N3). | Planned [RUN_DATE]; may start any day up to [RUN_WINDOW_END] 23:59 UTC | Never started by [RUN_WINDOW_END], or stopped with no halt record: milestone 3 stays unmet, every record saved so far is published, and within [ACT_HOURS] hours the curator records (A) one new start window of at most [N_DAYS] days under the same registration, the money already spent counting against the same ceiling, or (B) the problem closed as "not answered within its registered bound". No act is (B). Pass or fail: milestone 4 follows. |
+| 4 | One accepting reproduction review plus the curator's act recording the verdict | Scoring script: Claude Code. Keys released and act: xz. Reproducer: a family other than those that wrote the keys and the scoring script | $0 | At most [M4_DAYS] days after milestone 3's answer | As for milestone 1. |
+
+Starting points only, not choices: Problem 6 used 72 hours and 14 days (DL-0087); 48 hours and 7 days are the shorter
+options. A one-week window, as Problem 6's 16 to 23 Dec, is one option for [RUN_WINDOW_END]; two weeks is another.
 
 ## 8. Consistency checks (Claude Code, 2026-12-09)
 
