@@ -40,12 +40,14 @@
 //   node scripts/open-work-curator.mjs claim-subject <OMN-WORK-…> <OMN-WE-claim>
 //                                         prints the bound claim's {claim_event_id, footprint_id, content_sha256}: the ONLY
 //                                         subject a run receipt may carry (2026-12-12; a fake run's raw-run hash is refused)
-//   node scripts/open-work-curator.mjs p6-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> [--started-act <OMN-WE-act>]
+//   node scripts/open-work-curator.mjs p6-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> [--started-act <OMN-WE-act>] [--assignment <registration-r21/assignment.json>]
 //                                         Problem 6's run (correction-relay-001) → <run-dir>/work-receipt.json, sealed, for
 //                                         record-receipt (scripts/lib/run-crediting.mjs). --started-act: a started run with
 //                                         no summary (DL-0095/DL-0100), credited as fail on the curator's recorded act
 //   record-receipt refuses a TEST-ONLY / DRY-RUN receipt unless --allow-test-only (rehearsals on a local engine only),
-//   and checks an is1-data-only receipt's pins and subject (checkStageAReceipt).
+//   and checks an is1-data-only receipt's pins and subject (checkStageAReceipt), and binds it to the run's live
+//   call-log.json and raw-run.json (beside the receipt, or --call-log / --raw-run): KB-3, refused without them.
+//   Every receipt and run file is read with a parser that refuses duplicate keys (KB-2).
 //   add --yes to write, --env-file <path> to load the production Blob tokens, --curator <name> (default xz).
 //
 // Registration is a curator decision with a decision-log entry (DL) first. Binding records where a contribution
@@ -58,7 +60,7 @@ import { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord,
 import { WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, validateProblem, validateReceipt, isIntact, seal, WORK_PROBLEM_SCHEMA, deriveWorkPacket, openWorkRow } from "../api/_work.js";
 import { CRUX_VERIFIER, resultsSummaryInput } from "./lib/crux-core.mjs";
 import { FRESHNESS_VERIFIER } from "./lib/freshness-001-verifier.mjs";
-import { RUN_VERIFIERS, CORRECTION_RELAY_VERIFIER, IS1_DATA_ONLY_VERIFIER, correctionRelayReceipt, correctionRelayStartedRunReceipt, checkStageAReceipt, isTestOnlyReceipt } from "./lib/run-crediting.mjs";
+import { RUN_VERIFIERS, CORRECTION_RELAY_VERIFIER, IS1_DATA_ONLY_VERIFIER, P6_PINS, correctionRelayReceipt, correctionRelayStartedRunReceipt, checkStageAReceipt, isTestOnlyReceipt, parseScored } from "./lib/run-crediting.mjs";
 import { mintReceiptId } from "../api/_work.js";
 import { randomBytes } from "node:crypto";
 // Verifiers the curator tool can register (2026-12-09: Freshness 001 added; before, only crux-reask was known, which
@@ -70,7 +72,7 @@ import { planRevision, registerRevision, planReview, recordReview, planCompariso
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
 const opt = (name, dflt = null) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act"].includes(argv[i - 1])));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment"].includes(argv[i - 1])));
 const [cmd, ...args] = positional;
 const write = flag("--yes");
 const curator = opt("--curator", "xz");
@@ -202,7 +204,7 @@ async function main() {
     const act = opt("--started-act");
     const receipt = act
       ? correctionRelayStartedRunReceipt({ journalFiles: Object.fromEntries(readdirSync(path.join(dir, "journal")).sort().map((f) => [f, read(path.join("journal", f))])), curatorAct: { event_id: act, basis: "DL-0095/DL-0100" }, subject, id, executedAt })
-      : correctionRelayReceipt({ summaryBytes: read("summary.json"), recordsBytes: read("records.json"), runlogBytes: read("runlog.jsonl"), subject, id, executedAt, allowTestOnly: flag("--allow-test-only") });
+      : correctionRelayReceipt({ summaryBytes: read("summary.json"), recordsBytes: read("records.json"), runlogBytes: read("runlog.jsonl"), assignmentBytes: readFileSync(opt("--assignment", P6_PINS.assignment_path)), subject, id, executedAt, allowTestOnly: flag("--allow-test-only") });
     const out = path.join(dir, "work-receipt.json");
     (await import("node:fs")).writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n");
     say(`${receipt.result} receipt ${receipt.id} on ${claimEventId} written to ${out} (nothing recorded: run record-receipt next)`);
@@ -212,7 +214,7 @@ async function main() {
   if (cmd === "record-receipt") {
     const [problemId, claimEventId, file] = args;
     if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "") || !file) throw new Error("usage: record-receipt <OMN-WORK-…> <OMN-WE-claim> <receipt.json>");
-    const receipt = JSON.parse(readFileSync(file, "utf8"));
+    const receipt = parseScored(readFileSync(file), "receipt.json"); // KB-2: duplicate keys refused
     const errors = validateReceipt(receipt);
     if (errors.length || !isIntact(receipt)) throw new Error(`receipt is invalid or altered: ${errors.join("; ") || "integrity"}`);
     if (receipt.subject.claim_event_id !== claimEventId) throw new Error(`the receipt is about ${receipt.subject.claim_event_id}, not ${claimEventId}`);
@@ -220,7 +222,13 @@ async function main() {
     const pub = await loadPublicWork({ includeFootprints: false });
     const problem = pub.problems.find((p) => p.id === problemId);
     if (!problem) throw new Error(`${problemId} is not a public problem`);
-    if (receipt.verifier_id === IS1_DATA_ONLY_VERIFIER.id) checkStageAReceipt(receipt, { subject: await claimSubject(problemId, claimEventId), allowTestOnly: flag("--allow-test-only") });
+    let binding = null;
+    if (receipt.verifier_id === IS1_DATA_ONLY_VERIFIER.id) {
+      // KB-3: the run's live call log and raw run, beside the receipt unless named (--call-log, --raw-run).
+      const beside = (f) => { const p = opt(f === "call-log.json" ? "--call-log" : "--raw-run", path.join(path.dirname(file), f)); try { return readFileSync(p); } catch { return null; } };
+      binding = checkStageAReceipt(receipt, { subject: await claimSubject(problemId, claimEventId), allowTestOnly: flag("--allow-test-only"), callLogBytes: beside("call-log.json"), rawRunBytes: beside("raw-run.json") }).binding ?? null;
+      if (binding) say(`call log bound: call-log.json ${binding.call_log_sha256}, raw-run.json ${binding.raw_run_sha256}, run day ${binding.run_day} (publish both beside the receipt)`);
+    }
     const input = { problem_id: problemId, problem_revision: problem.revision, kind: receipt.result === "fail" ? "advance_refuted" : "advance_tested", claim_event_id: claimEventId, receipt };
     if (!write) return dry(`record a ${receipt.result} receipt on ${claimEventId} as ${input.kind}, then admit the event`, { ...input, receipt: { id: receipt.id, result: receipt.result, scope_note: receipt.scope_note } });
     const ev = await recordWorkEvent(input, { curator });

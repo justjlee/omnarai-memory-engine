@@ -16,17 +16,26 @@ import { CORRECTION_RELAY_VERIFIER, IS1_DATA_ONLY_VERIFIER, P6_PINS, correctionR
 const FX = "scripts/fixtures/run-crediting/";
 const fx = (f) => readFileSync(FX + f, "utf8");
 const sha = (b) => createHash("sha256").update(b).digest("hex");
-const RECORDS = Buffer.from('{"schema":"records","relays":[]}\n'), RUNLOG = Buffer.from('{"event":"start"}\n');
-// The dry run's real summary, with hashes pointed at small stand-in files (the real ones are 250+ KB).
-function summary(edit = (s) => s) {
-  const s = JSON.parse(fx("p6-dry-summary.json"));
+const RUNLOG = Buffer.from('{"event":"start"}\n');
+// The registered assignment (registration-r21/assignment.json at p6-runner-base, sha256 a84c305b…, copied as a fixture).
+const ASSIGNMENT = readFileSync(FX + "p6-assignment-r21.json");
+const ASSIGNED = Object.fromEntries(JSON.parse(ASSIGNMENT).relays.map((a) => [a.relay_id, a]));
+// records.json as the runner writes it (schema, run_id, one record per relay that ran, in position order), trimmed to
+// the fields the crediting path reads (the real file is 250+ KB).
+const recordsFor = (relays) => ({ schema: "correction-relay-records/0.3", run_id: "correction-relay-001",
+  relays: relays.filter((r) => r.end != null).map((r) => ({ relay_id: r.relay_id, first_family: ASSIGNED[r.relay_id]?.first_family, final_family: ASSIGNED[r.relay_id]?.final_family, end: r.end })) });
+let RECORDS = null; // the records.json bytes of the last summary() built
+// The dry run's real summary, with its records and run log pointed at the stand-ins above.
+function summary(edit = (s) => s, editRecords = (r) => r) {
+  const s = edit(JSON.parse(fx("p6-dry-summary.json")));
+  RECORDS = Buffer.from(JSON.stringify(editRecords(recordsFor(s.relays))) + "\n");
   s.records_sha256 = sha(RECORDS); s.runlog_sha256 = sha(RUNLOG);
-  return Buffer.from(JSON.stringify(edit(s)));
+  return Buffer.from(JSON.stringify(s));
 }
 const realRun = (s) => { s.preregistration.registered_commit_sha = "405d74ee99f81f6d6fb293f319ca1ba94d6f1c3a"; s.approval.approval_words = "Yes, run it today"; s.note = "registered run"; return s; };
 const SUBJ = { claim_event_id: "OMN-WE-1797090000000-aaaaaaaa", footprint_id: "OMN-FP-1797090000000-aaaaaaaa", content_sha256: "a".repeat(64) };
 const ID = "OMN-VR-1797090000001-bbbbbbbb", AT = "2026-12-16T23:00:00.000Z";
-const p6 = (s, extra = {}) => correctionRelayReceipt({ summaryBytes: s, recordsBytes: RECORDS, runlogBytes: RUNLOG, subject: SUBJ, id: ID, executedAt: AT, ...extra });
+const p6 = (s, extra = {}) => correctionRelayReceipt({ summaryBytes: s, recordsBytes: RECORDS, runlogBytes: RUNLOG, assignmentBytes: ASSIGNMENT, subject: SUBJ, id: ID, executedAt: AT, ...extra });
 
 test("[RC1] a dry run or TEST-ONLY approval never yields a creditable receipt", () => {
   assert.throws(() => p6(summary()), /TEST_ONLY/);
@@ -56,8 +65,9 @@ test("[RC3] halted under a registered run rule (h1, h3) with records saved → f
   }
   const odd = p6(summary((s) => { realRun(s); s.run_stop = "h9"; s.relays[23].end = null; return s; }));
   assert.equal(odd.result, "error");
-  const gap = p6(summary((s) => { realRun(s); s.relays[5].end = null; return s; }));
-  assert.equal(gap.result, "error", "no stop recorded but a relay unrun is not a registered ending");
+  // A relay unrun in the middle with no stop: the runner cannot write such records (it stops only by not starting
+  // later relays), so the records are refused, not credited (KB-1, 1.1).
+  assert.throws(() => p6(summary((s) => { realRun(s); s.relays[5].end = null; return s; })), /RECORDS_NOT_ASSIGNED/);
 });
 
 test("[RC4] the run must be the registered one: sheet, runner, clean tree, 24 relays, study id", () => {
@@ -66,6 +76,7 @@ test("[RC4] the run must be the registered one: sheet, runner, clean tree, 24 re
     [(s) => { s.code.files[P6_PINS.runner_path] = "1".repeat(64); }, /WRONG_RUNNER/],
     [(s) => { s.code.dirty = true; }, /DIRTY_TREE/],
     [(s) => { s.relays.pop(); }, /WRONG_ASSIGNMENT/],
+    [(s) => { s.registration_sha256["assignment.json"] = "0".repeat(64); }, /WRONG_ASSIGNMENT/],
     [(s) => { s.study_id = "correction-relay-002"; }, /WRONG_STUDY/],
     [(s) => { s.schema = "x"; }, /BAD_SUMMARY/],
   ];
@@ -74,8 +85,10 @@ test("[RC4] the run must be the registered one: sheet, runner, clean tree, 24 re
 
 test("[RC5] saved records must be the ones the summary names; the subject and time must be real", () => {
   const s = summary(realRun);
-  assert.throws(() => correctionRelayReceipt({ summaryBytes: s, recordsBytes: Buffer.from("x"), runlogBytes: RUNLOG, subject: SUBJ, id: ID, executedAt: AT }), /RECORDS_MISMATCH/);
-  assert.throws(() => correctionRelayReceipt({ summaryBytes: s, recordsBytes: RECORDS, runlogBytes: null, subject: SUBJ, id: ID, executedAt: AT }), /RUNLOG_MISMATCH/);
+  assert.throws(() => p6(s, { recordsBytes: Buffer.from("x") }), /RECORDS_MISMATCH/);
+  assert.throws(() => p6(s, { runlogBytes: null }), /RUNLOG_MISMATCH/);
+  assert.throws(() => p6(s, { assignmentBytes: null }), /WRONG_ASSIGNMENT/);
+  assert.throws(() => p6(s, { assignmentBytes: Buffer.from(ASSIGNMENT.toString().replace('"R01"', '"R99"')) }), /WRONG_ASSIGNMENT/);
   assert.throws(() => p6(s, { subject: { ...SUBJ, content_sha256: "short" } }), /BAD_SUBJECT/);
   assert.throws(() => p6(s, { id: "OMN-VR-1" }), /BAD_ID/);
   assert.throws(() => p6(s, { executedAt: "2026-12-12T12:00:00.000Z" }), /before the run ended/);
@@ -125,13 +138,13 @@ test("[RH1] Problem 6 (live revision 3): the run's pass or fail meets milestone 
   const derive = (evs, verifiers = [V]) => W.deriveWorkPacket({ problem: P, events: evs, publicFootprints: [RUN], verifiers });
   const M3 = 2;
   const claim = ev(P, "advance_claimed", { source: { footprint_id: RUN.id, content_sha256: RUN.integrity.content_sha256 } });
-  const mk = (edit) => correctionRelayReceipt({ summaryBytes: summary((s) => edit(realRun(s))), recordsBytes: RECORDS, runlogBytes: RUNLOG, subject: subjectOf(claim, RUN), id: W.mintReceiptId(++ms, bytes()), executedAt: AT });
+  const mk = (edit) => { const sb = summary((s) => edit(realRun(s))); return correctionRelayReceipt({ summaryBytes: sb, recordsBytes: RECORDS, runlogBytes: RUNLOG, assignmentBytes: ASSIGNMENT, subject: subjectOf(claim, RUN), id: W.mintReceiptId(++ms, bytes()), executedAt: AT }); };
   const pass = derive([claim, recorded(P, claim, mk((s) => s))]);
   assert.equal(pass.milestones[M3].met, true, "pass meets M3");
   const failed = derive([claim, recorded(P, claim, mk((s) => { s.run_stop = "h3"; for (const x of s.relays.slice(20)) x.end = null; return s; }))]);
   assert.equal(failed.milestones[M3].met, true, "a registered halt (fail) meets M3 (DL-0097)");
   assert.equal(failed.claims[0].state, "refuted", "fail refutes the RUN claim: it must never be a design claim");
-  const err = derive([claim, recorded(P, claim, mk((s) => { s.run_stop = "h9"; s.relays[0].end = null; return s; }))]);
+  const err = derive([claim, recorded(P, claim, mk((s) => { s.run_stop = "h9"; s.relays[23].end = null; return s; }))]);
   assert.equal(err.milestones[M3].met, false, "error never answers");
   const unregistered = derive([claim, recorded(P, claim, mk((s) => s))], []);
   assert.equal(unregistered.milestones[M3].met, false, "before this build: no registered verifier, no credit");
@@ -153,7 +166,7 @@ test("[RH2] Hand-over (live revision 4): Run 1's pass or fail meets milestone 2;
   };
   for (const result of ["pass", "fail"]) {
     const r = live(result);
-    assert.equal(checkStageAReceipt(r, { subject: subjectOf(claim, RUN1) }).result, result);
+    assert.throws(() => checkStageAReceipt(r, { subject: subjectOf(claim, RUN1) }), /NO_CALL_LOG/, "KB-3: never credited without the live call log");
     assert.equal(derive([claim, recorded(P, claim, r)]).milestones[M2].met, true, result);
   }
   assert.equal(derive([claim, recorded(P, claim, live("inconclusive"))]).milestones[M2].met, false, "inconclusive never answers");
@@ -175,4 +188,88 @@ test("[CLI] record-receipt refuses a TEST-ONLY receipt before touching any store
     assert.equal(d.status, 0, id);
     assert.deepEqual(JSON.parse(d.stdout.slice(d.stdout.indexOf("{"))), JSON.parse(JSON.stringify(RUN_VERIFIERS[id])));
   }
+});
+
+// ── Round 26 item KB (Kimi, Moonshot AI): three BLOCKING faults, each a regression test that fails on 1de252c and
+//    passes on the fixed head. Claude Code (Anthropic), 12 Dec 2026, relay #14.
+test("[KB-F1] one relay credited 24 times is refused: completion is recomputed from records.json against the registered assignment", () => {
+  // Kimi's exact fault: summary.relays = 24 copies of R01, every other field kept.
+  const r01x24 = (s) => { realRun(s); s.relays = Array.from({ length: 24 }, () => structuredClone(s.relays[0])); return s; };
+  assert.throws(() => p6(summary(r01x24)), /DUPLICATE_RELAY|SUMMARY_NOT_ASSIGNED/);
+  // An honest summary over records that hold R01 24 times.
+  assert.throws(() => p6(summary(realRun, (rec) => ({ ...rec, relays: rec.relays.map(() => ({ ...rec.relays[0] })) }))), /DUPLICATE_RELAY/);
+  // Records with the wrong families for a relay, or out of the assignment's order.
+  assert.throws(() => p6(summary(realRun, (rec) => { rec.relays[3].final_family = rec.relays[3].first_family; return rec; })), /RECORDS_NOT_ASSIGNED/);
+  assert.throws(() => p6(summary(realRun, (rec) => { [rec.relays[0], rec.relays[1]] = [rec.relays[1], rec.relays[0]]; return rec; })), /RECORDS_NOT_ASSIGNED/);
+  // The summary says completed where the saved record says halted.
+  assert.throws(() => p6(summary(realRun, (rec) => { rec.relays[7].end = "halted"; return rec; })), /SUMMARY_NOT_RECORDS/);
+  // A summary claiming 24 run over records holding 20 (and no stop): refused.
+  assert.throws(() => p6(summary(realRun, (rec) => ({ ...rec, relays: rec.relays.slice(0, 20) }))), /SUMMARY_NOT_RECORDS/);
+  // The honest run still passes, with the count taken from the records.
+  assert.match(p6(summary(realRun)).scope_note, /Relays run 24\/24 \(distinct, from records\)/);
+});
+
+test("[KB-F2] duplicate-key JSON is refused for every scored input (never last-wins)", () => {
+  // Kimi's KB-F2a: "study_id":"wrong-study","study_id":"correction-relay-001" in the P6 summary.
+  const s = summary(realRun).toString().replace('"study_id":"correction-relay-001"', '"study_id":"wrong-study","study_id":"correction-relay-001"');
+  assert.throws(() => p6(Buffer.from(s)), /DUPLICATE_KEY/);
+  // The same in records.json (hash recomputed so only the duplicate is wrong).
+  const sb = summary(realRun);
+  const rec = Buffer.from(RECORDS.toString().replace('"run_id":"correction-relay-001"', '"run_id":"x","run_id":"correction-relay-001"'));
+  const s2 = JSON.parse(sb); s2.records_sha256 = sha(rec);
+  assert.throws(() => p6(Buffer.from(JSON.stringify(s2)), { recordsBytes: rec }), /DUPLICATE_KEY/);
+  // A receipt with a duplicate key is refused by record-receipt before any store is touched.
+  const dir = mkdtempSync(path.join(tmpdir(), "rc-dup-"));
+  const f = path.join(dir, "r.json");
+  writeFileSync(f, fx("stage-a-E2E-1-receipt.json").replace('"result":"pass"', '"result":"fail","result":"pass"'));
+  const r = spawnSync(process.execPath, ["scripts/open-work-curator.mjs", "record-receipt", "OMN-WORK-1795552340807-e0ede0c4", "OMN-WE-1797040000000-0d0e0a0d", f], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr + r.stdout, /DUPLICATE_KEY/);
+});
+
+// A creditable (not TEST-ONLY) Stage A receipt over a raw run under the REGISTERED run id, built from the fake run's
+// committed call log (synthetic replies): exactly the shape of Kimi's KB-3 (test RL3 at #254).
+function stageA({ live = true, editLog = (l) => l, editRaw = (r) => r } = {}) {
+  const raw = editRaw(JSON.parse(fx("stage-a-E2E-1-raw-run.json")));
+  raw.run_id = "is1-handover-run1-001";
+  const rawBytes = Buffer.from(JSON.stringify(raw));
+  let log = JSON.parse(fx("stage-a-E2E-1-call-log.json"));
+  log.config = { ...log.config, run_id: raw.run_id, study_id: raw.study_id };
+  if (live) {
+    for (const c of log.calls) c.response.json.id = `resp-${c.seq}`;
+    log.live = { version: "test", plan_sha256: "1".repeat(64), approval_sha256: "2".repeat(64), run_day: raw.run_started_at.slice(0, 10), approved_by: "xz", registration_commit: "3".repeat(40) };
+  }
+  log = editLog(log);
+  const fake = JSON.parse(fx("stage-a-E2E-1-receipt.json"));
+  const { integrity, ...body } = fake;
+  const receipt = W.seal({ ...body, subject: SUBJ, scope_note: body.scope_note.replace("[DRY-RUN TEST-ONLY] ", "").replace("IS1-HANDOVER-RUN1-FAKE-dry-run", raw.run_id),
+    limitations: body.limitations.filter((l) => !/TEST-ONLY/.test(l)).map((l) => l.replace(/raw=[0-9a-f]{64}/, `raw=${sha(rawBytes)}`)) });
+  return { receipt, rawRunBytes: rawBytes, callLogBytes: Buffer.from(JSON.stringify(log)) };
+}
+
+test("[KB-F3] a creditable Stage A receipt needs the run's live call log, bound to the raw run it scored", () => {
+  const ok = stageA();
+  const chk = (x, extra = {}) => checkStageAReceipt(x.receipt, { subject: SUBJ, callLogBytes: x.callLogBytes, rawRunBytes: x.rawRunBytes, ...extra });
+  // Kimi's chain: the receipt alone (no call log) used to return {result: "pass", test_only: false}.
+  assert.throws(() => checkStageAReceipt(ok.receipt, { subject: SUBJ }), /NO_CALL_LOG/);
+  assert.throws(() => chk(ok, { rawRunBytes: undefined }), /NO_RAW_RUN/);
+  // The committed fake run's call log never went through the run-day gate: no live block.
+  assert.throws(() => chk(stageA({ live: false })), /NOT_LIVE/);
+  // A live block pasted onto fake-network replies is still refused.
+  assert.throws(() => chk(stageA({ editLog: (l) => { l.calls[4].response.json.id = "fake"; return l; } })), /FAKE_TRANSPORT/);
+  // One reply changed after the run: the raw run's text is not the call log's output.
+  assert.throws(() => chk(stageA({ editLog: (l) => { l.calls[2].output += " "; return l; } })), /CALL_LOG_MISMATCH/);
+  // A call missing from the log, or the log from another day than the approval.
+  assert.throws(() => chk(stageA({ editLog: (l) => { l.calls.pop(); return l; } })), /CALL_LOG_MISMATCH/);
+  assert.throws(() => chk(stageA({ editLog: (l) => { l.live.run_day = "2026-12-31"; return l; } })), /CALL_LOG_MISMATCH/);
+  // A raw run other than the one the receipt scored.
+  assert.throws(() => chk({ ...ok, rawRunBytes: Buffer.from(ok.rawRunBytes.toString() + " ") }), /RAW_RUN_MISMATCH/);
+  // Bound: the result stands and the binding names both files' sha256.
+  const b = chk(ok);
+  assert.equal(b.result, "pass");
+  assert.equal(b.test_only, false);
+  assert.equal(b.binding.raw_run_sha256, sha(ok.rawRunBytes));
+  assert.equal(b.binding.call_log_sha256, sha(ok.callLogBytes));
+  // TEST-ONLY receipts (rehearsals) are unchanged: no call log needed, never creditable.
+  assert.deepEqual(checkStageAReceipt(JSON.parse(fx("stage-a-E2E-1-receipt.json")), { allowTestOnly: true }), { result: "pass", test_only: true });
 });

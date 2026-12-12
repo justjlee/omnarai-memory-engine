@@ -14,13 +14,21 @@
 //      Each run's answer therefore goes on a claim of its own, never on a milestone-1 design claim.
 import { createHash } from "node:crypto";
 import { seal, isIntact, validateReceipt, RECEIPT_ID_RE } from "../../api/_work.js";
+// KB-2 (Kimi, round 26): every scored input is parsed with a parser that REFUSES duplicate keys at every depth
+// (JSON.parse keeps the last one silently). strictJSON is the registered Freshness supplement's parser, reused as is.
+import { strictJSON } from "./freshness-001-sensitivity.mjs";
 
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const HEX64 = /^[0-9a-f]{64}$/;
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 const fail = (code, msg) => { const e = new Error(`${code}: ${msg}`); e.code = code; throw e; };
 const need = (ok, code, msg) => { if (!ok) fail(code, msg); };
-const parse = (bytes, what) => { try { return JSON.parse(Buffer.isBuffer(bytes) ? bytes.toString("utf8") : bytes); } catch { return fail("BAD_JSON", `${what} is not JSON`); } };
+export function parseScored(bytes, what) {
+  if (bytes == null) return fail("BAD_JSON", `${what} is missing`);
+  try { return strictJSON(bytes, what); }
+  catch (e) { return fail(/duplicate key/.test(e.message) ? "DUPLICATE_KEY" : "BAD_JSON", /duplicate key/.test(e.message) ? `${what} has a duplicate key (refused, never last-wins): ${e.message.replace(/^.*duplicate key /, "")}` : `${what} is not JSON`); }
+}
+const parse = parseScored;
 const short = (h) => String(h || "").slice(0, 12);
 
 function checkSubject(s) {
@@ -41,7 +49,7 @@ export const CORRECTION_RELAY_VERIFIER = Object.freeze({
   id: "correction-relay-001",
   kind: "deterministic-test",
   description: "Problem 6 (OMN-WORK-1796741280284-96c523a1) milestone 3: reads the registered runner's summary.json, checks it against the registered run sheet and runner and the saved records' sha256, and answers pass (every assigned relay run) or fail (halted under a registered run halt rule with every record saved, or a started run that ended under DL-0095/DL-0100). It does not score the study (milestone 4). Claude Code (Anthropic), 12 Dec 2026; curator-prompted; initiated by xz.",
-  method: Object.freeze({ name: "correction-relay-run-to-receipt", version: "correction-relay-receipt/1.0" }),
+  method: Object.freeze({ name: "correction-relay-run-to-receipt", version: "correction-relay-receipt/1.1" }),
   lineage_id: null,
 });
 // The registered run (RUN-SHEET-001.json at p6-runner-base 405d74e; plan check passes there).
@@ -52,11 +60,51 @@ export const P6_PINS = Object.freeze({
   runner_sha256: "b02127e8403ce1b668bf82010bcfea1c0786a60a85793bc1b2212e4c3525f810",
   relays: 24,
   run_halts: Object.freeze(["h1", "h3"]),
+  // KB-1 (Kimi, round 26): the registered assignment (registration-r21/assignment.json, pinned by the run sheet) and
+  // the runner's records schema. Completion is recomputed from the saved records against this list, never from the
+  // summary's own flags.
+  assignment_path: "research/open-work/correction-relay/registration-r21/assignment.json",
+  assignment_sha256: "a84c305b21bc39bf0eaf93e1eb8382275f03017d75fb288e5c28a2de9672b529",
+  records_schema: "correction-relay-records/0.3",
 });
+
+// KB-1: which relays ran, recomputed from the registered assignment and the saved records (records.json), and checked
+// against the summary. A relay counts as run only if records.json holds exactly one record for it, with the assigned
+// families, at its assigned position; the run's records must be a prefix of the assignment in position order (the
+// runner stops only by not starting later relays); the summary must list every assigned relay once, in order, with the
+// same ending as its record, and null for every relay with no record.
+export function relaysFromRecords({ assignmentBytes, recordsBytes, summary, pins = P6_PINS }) {
+  need(assignmentBytes != null && sha256(assignmentBytes) === pins.assignment_sha256, "WRONG_ASSIGNMENT", `assignment.json ${short(assignmentBytes == null ? "" : sha256(assignmentBytes))} is not the registered ${short(pins.assignment_sha256)}`);
+  need(summary.registration_sha256?.["assignment.json"] === pins.assignment_sha256, "WRONG_ASSIGNMENT", "the summary's registration does not pin the registered assignment.json");
+  const assigned = parse(assignmentBytes, "assignment.json").relays;
+  need(Array.isArray(assigned) && assigned.length === pins.relays, "WRONG_ASSIGNMENT", `${assigned?.length} relays assigned, ${pins.relays} registered`);
+  const order = [...assigned].sort((a, b) => a.position - b.position);
+  const ids = order.map((a) => a.relay_id);
+  need(new Set(ids).size === ids.length && ids.every((x) => typeof x === "string" && x), "WRONG_ASSIGNMENT", "assigned relay ids are not unique");
+  const rec = parse(recordsBytes, "records.json");
+  need(rec.schema === pins.records_schema, "BAD_RECORDS", `records schema ${rec.schema}, expected ${pins.records_schema}`);
+  need(rec.run_id === pins.study_id, "BAD_RECORDS", `records are for run ${rec.run_id}`);
+  need(Array.isArray(rec.relays), "BAD_RECORDS", "records.json has no relays list");
+  const recIds = rec.relays.map((r) => r?.relay_id);
+  need(new Set(recIds).size === recIds.length, "DUPLICATE_RELAY", `records.json holds ${recIds.length} records for ${new Set(recIds).size} distinct relays`);
+  rec.relays.forEach((r, i) => {
+    const a = order[i];
+    need(a && r.relay_id === a.relay_id, "RECORDS_NOT_ASSIGNED", `record ${i + 1} is ${r.relay_id}; the assignment's relay at that position is ${a?.relay_id ?? "none"}`);
+    need(r.first_family === a.first_family && r.final_family === a.final_family, "RECORDS_NOT_ASSIGNED", `${r.relay_id}: families ${r.first_family}/${r.final_family}, assigned ${a.first_family}/${a.final_family}`);
+    need(typeof r.end === "string" && r.end, "RECORDS_NOT_ASSIGNED", `${r.relay_id}: a saved record with no ending`);
+  });
+  const sumRelays = Array.isArray(summary.relays) ? summary.relays : [];
+  need(sumRelays.length === ids.length && sumRelays.every((r, i) => r?.relay_id === ids[i]), "SUMMARY_NOT_ASSIGNED", "the summary does not list every assigned relay once, in position order");
+  sumRelays.forEach((r, i) => {
+    const want = i < rec.relays.length ? rec.relays[i].end : null;
+    need((r.end ?? null) === want, "SUMMARY_NOT_RECORDS", `${r.relay_id}: summary end ${r.end ?? null}, records ${want}`);
+  });
+  return { run: rec.relays.length, assigned: ids.length, distinct_run: new Set(recIds).size };
+}
 const isTestOnlySummary = (s) => s?.preregistration?.registered_commit_sha === "0000000" || /TEST-ONLY/i.test(s?.approval?.approval_words || "") || /^DRY RUN/i.test(s?.note || "");
 
 /** The runner's summary of a run that ended (normally or by a registered halt) → a sealed receipt. */
-export function correctionRelayReceipt({ summaryBytes, recordsBytes, runlogBytes, subject, id, executedAt, allowTestOnly = false, pins = P6_PINS }) {
+export function correctionRelayReceipt({ summaryBytes, recordsBytes, runlogBytes, assignmentBytes, subject, id, executedAt, allowTestOnly = false, pins = P6_PINS }) {
   const sub = checkSubject(subject);
   need(RECEIPT_ID_RE.test(id || ""), "BAD_ID", "receipt id must be OMN-VR-<13 digits>-<8 hex>");
   need(UTC.test(executedAt || ""), "BAD_TIME", "executedAt must be ISO-8601 UTC");
@@ -73,19 +121,19 @@ export function correctionRelayReceipt({ summaryBytes, recordsBytes, runlogBytes
   need(Date.parse(executedAt) >= Date.parse(s.ended_at), "BAD_TIME", "executedAt must not be before the run ended");
   const relays = Array.isArray(s.relays) ? s.relays : [];
   need(relays.length === pins.relays, "WRONG_ASSIGNMENT", `${relays.length} relays in the summary, ${pins.relays} registered`);
-  const run = relays.filter((r) => r.end != null).length;
+  const { run } = relaysFromRecords({ assignmentBytes, recordsBytes, summary: s, pins });
   let result, why;
-  if (s.run_stop == null && run === relays.length) { result = "pass"; why = "every assigned relay ran"; }
+  if (s.run_stop == null && run === relays.length) { result = "pass"; why = "every assigned relay ran (recomputed from records.json against the registered assignment)"; }
   else if (pins.run_halts.includes(s.run_stop)) { result = "fail"; why = `halted under registered run rule ${s.run_stop} with every record saved (hashes checked)`; }
   else { result = "error"; why = `run_stop=${s.run_stop ?? "none"} with ${relays.length - run} relay(s) unrun: not a registered ending`; }
   const tag = testOnly ? "[TEST-ONLY, not study evidence] " : "";
-  const scope_note = `${tag}Problem 6 milestone 3 answer (DL-0097: pass or fail; never an effect size): ${result}, ${why}. Relays run ${run}/${relays.length}; ends=${JSON.stringify(s.ends || {})}; calls=${s.calls}; usd_spent=${s.usd_spent}; sheet=${short(s.run_sheet_sha256)}; runner=${short(pins.runner_sha256)}; head=${short(s.code.git_head)}; records=${short(s.records_sha256)}; runlog=${short(s.runlog_sha256)}; ${s.started_at} to ${s.ended_at}. The study's verdict is scored at milestone 4, not here.`;
+  const scope_note = `${tag}Problem 6 milestone 3 answer (DL-0097: pass or fail; never an effect size): ${result}, ${why}. Relays run ${run}/${relays.length} (distinct, from records); ends=${JSON.stringify(s.ends || {})}; calls=${s.calls}; usd_spent=${s.usd_spent}; sheet=${short(s.run_sheet_sha256)}; runner=${short(pins.runner_sha256)}; head=${short(s.code.git_head)}; records=${short(s.records_sha256)}; runlog=${short(s.runlog_sha256)}; ${s.started_at} to ${s.ended_at}. The study's verdict is scored at milestone 4, not here.`;
   return sealChecked({
     schema: "verifier-receipt/1.0", id, verifier_id: CORRECTION_RELAY_VERIFIER.id, subject: sub, result,
     method: { ...CORRECTION_RELAY_VERIFIER.method }, scope_note: scope_note.slice(0, 1000),
     limitations: [
       ...(testOnly ? ["TEST-ONLY: built from a dry run or a TEST-ONLY approval for a rehearsal; never record it on the live engine."] : []),
-      "Checks the run's summary against the registered run sheet and reviewed runner by sha256 and the saved records and run log by sha256; it does not re-run the relays or re-read provider replies.",
+      "Checks the run's summary against the registered run sheet and reviewed runner by sha256 and the saved records and run log by sha256, and recomputes which relays ran from records.json against the registered assignment.json (distinct ids, assigned families, position order); it does not re-run the relays or re-read provider replies.",
       "Pass means every assigned relay ran; fail means the run halted under a registered run rule (h1 budget, h3 transport) with every record saved. Neither says whether the correction survived: that is milestone 4's scoring.",
       `Full hashes: run_sheet ${s.run_sheet_sha256}; records ${s.records_sha256}; runlog ${s.runlog_sha256}; git_head ${s.code.git_head}.`,
     ],
@@ -126,11 +174,50 @@ export const IS1_PINS = Object.freeze({
   verifier: "629f6ad6c4ce8ca265baacf09915b5766bb0a1b3256d6553f334342bd8a775f3",
   manifest: "0c0d55d8bffa342d7bac15b1d182aba128dbb121558f5cbdfc28ee8e0301a71f",
   commit: "26846544a87224031ffb1c82efad0ef5994e6b08",
+  run_id: "is1-handover-run1-001",
 });
+
+// KB-3 (Kimi, round 26): a Stage A receipt is credited only with the run's own live call log beside it, bound to the
+// raw-run bytes the receipt pins. Synthetic replies under the registered run id (test RL3) pass the verifier like real
+// ones, so provenance is checked here, at the crediting boundary, not left to the operator:
+//   - raw-run.json's sha256 is the receipt's "raw=" pin; its run id, harness commit and manifest are the registered ones;
+//   - call-log.json carries the block only runLive writes after the run-day gate (live: plan, approval, run day,
+//     registration commit), with the same run id, study, harness commit, manifest and run times as the raw run;
+//   - every raw-run record is exactly one call in the log (task, arm, model), with the same text hash (API_ERROR: no
+//     text), and no call came from the fake network (its responses carry id "fake").
+export function bindStageACallLog({ receipt, callLogBytes, rawRunBytes, pins = IS1_PINS }) {
+  need(callLogBytes != null, "NO_CALL_LOG", "a Stage A receipt is credited only with the run's live call-log.json beside it (KB-3)");
+  need(rawRunBytes != null, "NO_RAW_RUN", "a Stage A receipt is credited only with the run's raw-run.json beside it (KB-3)");
+  const pinLine = receipt.limitations.find((l) => l.startsWith("Pins:")) || "";
+  const rawSha = sha256(rawRunBytes);
+  need(pinLine.includes(`raw=${rawSha}`), "RAW_RUN_MISMATCH", `raw-run.json ${short(rawSha)} is not the raw run the receipt scored`);
+  const raw = parse(rawRunBytes, "raw-run.json"), log = parse(callLogBytes, "call-log.json");
+  need(raw.run_id === pins.run_id, "WRONG_RUN", `raw run ${raw.run_id} is not the registered ${pins.run_id}`);
+  need(raw.harness_commit === pins.commit && raw.task_manifest_sha256 === pins.manifest, "WRONG_PIN", "the raw run's harness commit or task manifest is not the registered one");
+  const L = log.live;
+  need(L && typeof L === "object" && HEX64.test(L.plan_sha256 || "") && HEX64.test(L.approval_sha256 || "") && /^\d{4}-\d{2}-\d{2}$/.test(L.run_day || "") && typeof L.approved_by === "string" && L.approved_by && /^[0-9a-f]{40}$/.test(L.registration_commit || ""),
+    "NOT_LIVE", "the call log has no live block (plan, approval, run day, approver, registration commit): it did not come through the run-day gate");
+  const c = log.config || {};
+  need(c.run_id === raw.run_id && c.study_id === raw.study_id && c.harness_commit === raw.harness_commit && log.manifest_sha256 === raw.task_manifest_sha256, "CALL_LOG_MISMATCH", "the call log's run id, study, harness commit or manifest differ from the raw run's");
+  need(log.run_started_at === raw.run_started_at && log.run_completed_at === raw.run_completed_at, "CALL_LOG_MISMATCH", "the call log's run times differ from the raw run's");
+  need(String(raw.run_started_at).slice(0, 10) === L.run_day, "CALL_LOG_MISMATCH", `the run started ${String(raw.run_started_at).slice(0, 10)}, the approval's run day is ${L.run_day}`);
+  const calls = Array.isArray(log.calls) ? log.calls : [], recs = Array.isArray(raw.records) ? raw.records : [];
+  need(calls.length === recs.length && recs.length > 0, "CALL_LOG_MISMATCH", `${calls.length} calls in the log, ${recs.length} records in the raw run`);
+  need(!calls.some((k) => k?.response?.json?.id === "fake"), "FAKE_TRANSPORT", "a call in the log came from the fake network");
+  const used = new Set();
+  for (const r of recs) {
+    const hits = calls.map((k, i) => [k, i]).filter(([k, i]) => !used.has(i) && k.task_id === r.task_id && k.arm === r.arm && k.model_id === r.model_id);
+    need(hits.length === 1, "CALL_LOG_MISMATCH", `${r.model_id}/${r.arm}/${r.task_id}: ${hits.length} matching calls in the log`);
+    const [k, i] = hits[0]; used.add(i);
+    const want = r.raw_text_sha256 === null ? null : sha256(String(k.output ?? ""));
+    need(r.raw_text_sha256 === null ? r.finish_code === "API_ERROR" : r.raw_text_sha256 === want, "CALL_LOG_MISMATCH", `${r.model_id}/${r.arm}/${r.task_id}: the raw run's text is not the call log's output`);
+  }
+  return { call_log_sha256: sha256(callLogBytes), raw_run_sha256: rawSha, run_day: L.run_day, plan_sha256: L.plan_sha256 };
+}
 const isTestOnlyReceipt = (r) => /TEST-ONLY|DRY-RUN/i.test([r?.scope_note || "", ...(r?.limitations || [])].join(" "));
 
 /** Checks a Stage A receipt before record-receipt: intact, this verifier's method, the registered pins, not TEST-ONLY. */
-export function checkStageAReceipt(receipt, { subject, pins = IS1_PINS, allowTestOnly = false } = {}) {
+export function checkStageAReceipt(receipt, { subject, pins = IS1_PINS, allowTestOnly = false, callLogBytes, rawRunBytes } = {}) {
   const errors = validateReceipt(receipt);
   need(!errors.length, "BAD_RECEIPT", errors.join("; "));
   need(isIntact(receipt), "ALTERED", "the receipt's integrity hash does not match its content");
@@ -146,7 +233,10 @@ export function checkStageAReceipt(receipt, { subject, pins = IS1_PINS, allowTes
     need(receipt.subject.claim_event_id === s.claim_event_id && receipt.subject.footprint_id === s.footprint_id && receipt.subject.content_sha256 === s.content_sha256,
       "SUBJECT_MISMATCH", "the receipt's subject is not the bound claim (did it copy the fake run's raw-run hash?)");
   }
-  return { result: receipt.result, test_only: isTestOnlyReceipt(receipt) };
+  const testOnly = isTestOnlyReceipt(receipt);
+  // KB-3: a creditable (not TEST-ONLY) receipt needs the live call log bound to the raw run it scored.
+  const binding = testOnly && callLogBytes == null ? null : bindStageACallLog({ receipt, callLogBytes, rawRunBytes, pins });
+  return { result: receipt.result, test_only: testOnly, ...(binding ? { binding } : {}) };
 }
 
 export const RUN_VERIFIERS = Object.freeze({ [CORRECTION_RELAY_VERIFIER.id]: CORRECTION_RELAY_VERIFIER, [IS1_DATA_ONLY_VERIFIER.id]: IS1_DATA_ONLY_VERIFIER });
