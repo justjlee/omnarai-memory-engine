@@ -1,4 +1,4 @@
-# Relay audit of public rule systems: draft terms (v7, 2026-12-12: registered now; dates redrawn around the instrument fix (DL-0096, DL-0098); v5 by Claude Duet: pool order, milestone owners, costs and dates as options, milestone 3's endings)
+# Relay audit of public rule systems: draft terms (v8, 2026-12-12: calibration pilot added (DL-0099); v7: registered now; dates redrawn around the instrument fix (DL-0096, DL-0098); v5 by Claude Duet: pool order, milestone owners, costs and dates as options, milestone 3's endings)
 
 **Status: PROPOSED. Not registered. No outside review accepts it yet. The curator chose D1 to D11 on 2026-12-09
 ("Accept all recommended", DL-0072), before the outside reviews; a BLOCKING finding from those reviews reopens the
@@ -260,6 +260,16 @@ problem is registered on 12 Dec; milestone 1, which includes fixing the fault pl
 10 Jan 2027 23:59 UTC; milestone 4 within 7 days of the run's answer; every act within 72 hours; one new date at most 7
 days later; no act within the 72 hours closes the problem.** The run has no fixed day because money, not work, sets it
 (xz: "as the budget allows"); the 10 Jan cutoff exists only so the problem can always end. Earlier options are kept below.
+
+**Calibration pilot, between milestones 1 and 2 (xz, 12 Dec 2026, DL-0099).** Not a milestone and not the run. After
+milestone 1, each panel family alone works the open-key practice module and one real module under a throwaway key
+(never a scored module's sealed key), at the lowest and highest rungs of the budget ladder. It passes only if, at the
+highest rung, no family finds nearly all the faults (more than about 75% of K; the exact bar is registered with the
+pilot), at the lowest rung no family finds none, and the families differ. Pass: milestone 2 sets the budget, K and T
+from the pilot's data. Fail: within 72 hours the curator records (A) one redesign of the material or (B) closure "not
+answered within its registered bound"; no act is (B). Worst case about $2, against the 30-day ceiling (not the run's
+$25), spent only on xz's yes dated that day, on the first day after milestone 1 that the budget allows. Why: no model
+has tried the task, the power sheet's 50% is an assumption, and the instrument check (PR #260) found ceiling risk.
 
 | Milestone | The event that meets it | Owner | Worst-case cost | Date | If the date passes |
 |---|---|---|---|---|---|
