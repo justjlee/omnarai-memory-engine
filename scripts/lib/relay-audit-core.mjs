@@ -385,37 +385,102 @@ export const faultLines = (site) => { const out = []; for (let l = site.line; l 
  *  K, seed, maxExposureRate and maxTableShare have no default (V7). A failure carries .kept (counts by kind) and
  *  .capped (table sites set aside by the cap). */
 export function planFaults({ source, seed, K, maxExposureRate, maxTableShare, exposure }) {
-  if (typeof seed !== "string" || !seed) throw new Error("planFaults: seed is required (non-empty text)");
-  if (!Number.isInteger(K) || K < 1) throw new Error("planFaults: K is required (a positive integer)");
-  if (!(typeof maxExposureRate === "number" && maxExposureRate > 0 && maxExposureRate <= 1)) throw new Error("planFaults: maxExposureRate is required (0 < rate ≤ 1)");
-  if (!(typeof maxTableShare === "number" && maxTableShare >= 0 && maxTableShare <= 1)) throw new Error("planFaults: maxTableShare is required (0 ≤ share ≤ 1; the registered cap on table-value faults as a share of K)");
-  if (typeof exposure !== "function") throw new Error("planFaults: exposure(site) is required");
-  const tableCap = Math.floor(maxTableShare * K + 1e-9);
+  checkPlanArgs("planFaults", { seed, K, maxExposureRate, maxTableShare, exposure });
   const rng = seededRandom(`${seed}|faults|${sha256(source)}`);
   const order = rng.shuffle(findFaultSites(source));
+  const { kept, rejected } = pickFaults({ order, K, maxExposureRate, maxTableShare, exposure, lineKey: (site, l) => l, who: "planFaults" });
+  const faults = kept.sort((a, b) => a.start - b.start).map((f, j) => ({ id: `F${String(j + 1).padStart(2, "0")}`, ...f }));
+  return { faults, rejected };
+}
+
+function checkPlanArgs(who, { seed, K, maxExposureRate, maxTableShare, exposure }) {
+  if (typeof seed !== "string" || !seed) throw new Error(`${who}: seed is required (non-empty text)`);
+  if (!Number.isInteger(K) || K < 1) throw new Error(`${who}: K is required (a positive integer)`);
+  if (!(typeof maxExposureRate === "number" && maxExposureRate > 0 && maxExposureRate <= 1)) throw new Error(`${who}: maxExposureRate is required (0 < rate ≤ 1)`);
+  if (!(typeof maxTableShare === "number" && maxTableShare >= 0 && maxTableShare <= 1)) throw new Error(`${who}: maxTableShare is required (0 ≤ share ≤ 1; the registered cap on table-value faults as a share of K)`);
+  if (typeof exposure !== "function") throw new Error(`${who}: exposure(site) is required`);
+}
+
+/** The draw both planters share: walk the seeded order and keep a site when its lines are free (lineKey says what
+ *  "the same line" means: a line number for one module, module and line for a pair), the table cap is not reached,
+ *  and exposure(site) shows it exposed, not too easy, with a witness. Throws with .kept and .capped when short. */
+function pickFaults({ order, K, maxExposureRate, maxTableShare, exposure, lineKey, who }) {
+  const tableCap = Math.floor(maxTableShare * K + 1e-9);
   const kept = [], rejected = [], lines = new Set();
   let tableKept = 0, capped = 0;
   for (const site of order) {
     if (kept.length === K) break;
-    if (faultLines(site).some((l) => lines.has(l))) { rejected.push({ ...site, reason: "line already carries a fault" }); continue; }
+    if (faultLines(site).some((l) => lines.has(lineKey(site, l)))) { rejected.push({ ...site, reason: "line already carries a fault" }); continue; }
     if (site.operator === "table-constant" && tableKept >= tableCap) { capped++; rejected.push({ ...site, reason: `table-value cap reached (${tableCap} of K ${K} at share ${maxTableShare})` }); continue; }
     const x = exposure(site);
-    if (!x || !Number.isInteger(x.exposed) || !Number.isInteger(x.sampled) || x.sampled < 1) throw new Error("planFaults: exposure(site) must return { exposed, sampled, witness }");
+    if (!x || !Number.isInteger(x.exposed) || !Number.isInteger(x.sampled) || x.sampled < 1) throw new Error(`${who}: exposure(site) must return { exposed, sampled, witness }`);
     if (x.exposed < 1) { rejected.push({ ...site, reason: x.reason || "no sampled input exposes it" }); continue; }
     if (x.exposed / x.sampled > maxExposureRate) { rejected.push({ ...site, reason: `exposed by ${x.exposed} of ${x.sampled} sampled inputs: too easy` }); continue; }
     if (x.witness === null || x.witness === undefined) { rejected.push({ ...site, reason: x.reason || "no witness input" }); continue; }
     kept.push({ ...site, exposed: x.exposed, sampled: x.sampled, witness: x.witness, ...(Number.isInteger(x.agreeing) ? { agreeing: x.agreeing } : {}) });
-    faultLines(site).forEach((l) => lines.add(l));
+    faultLines(site).forEach((l) => lines.add(lineKey(site, l)));
     if (site.operator === "table-constant") tableKept++;
   }
   if (kept.length < K) {
-    const err = new Error(`planFaults: only ${kept.length} usable faults found, ${K} needed (module too small or rate too strict)${capped ? `; table-value faults capped at ${tableCap} of K ${K}, ${capped} table site(s) set aside by the cap` : ""}`);
+    const err = new Error(`${who}: only ${kept.length} usable faults found, ${K} needed (module too small or rate too strict)${capped ? `; table-value faults capped at ${tableCap} of K ${K}, ${capped} table site(s) set aside by the cap` : ""}`);
     err.kept = Object.fromEntries(FAULT_KINDS.map((k) => [k, kept.filter((f) => f.operator === k).length]).filter(([, n]) => n));
+    if (kept.some((f) => f.module_id)) err.kept_by_module = kept.reduce((m, f) => ({ ...m, [f.module_id]: (m[f.module_id] || 0) + 1 }), {});
     err.capped = capped;
     throw err;
   }
-  const faults = kept.sort((a, b) => a.start - b.start).map((f, j) => ({ id: `F${String(j + 1).padStart(2, "0")}`, ...f }));
+  return { kept, rejected };
+}
+
+// ---------------------------------------------------------------- items of two modules (round 27, DL-0102 option b)
+export const PAIR_KEY_SCHEMA = "omnarai-relay-audit-pair-key/0.1";
+
+/** The two modules of an item, checked and put in one order (by module_id), so an item planted as (A, B) or (B, A)
+ *  gets the same draw and the same key. Exactly two modules with distinct ids and non-empty sources (V8). */
+export function pairModules(modules, who = "pair") {
+  if (!Array.isArray(modules) || modules.length !== 2) throw new Error(`${who}: an item has exactly two modules`);
+  for (const m of modules) {
+    if (!m || typeof m !== "object") throw new Error(`${who}: each module must be an object`);
+    if (typeof m.module_id !== "string" || !m.module_id) throw new Error(`${who}: module_id is required (non-empty text)`);
+    if (typeof m.source !== "string" || !m.source) throw new Error(`${who}: source is required for ${m.module_id}`);
+  }
+  if (modules[0].module_id === modules[1].module_id) throw new Error(`${who}: the two modules must have different module_ids`);
+  if (sha256(modules[0].source) === sha256(modules[1].source)) throw new Error(`${who}: the two modules must be different files`);
+  return [...modules].sort((a, b) => (a.module_id < b.module_id ? -1 : 1));
+}
+
+/** Pick K single faults across the two modules of one item, by seed. Each site belongs to one module (site.module_id)
+ *  and is judged by exposure(site) in its own module only. One seeded draw over both modules' sites; no two kept
+ *  faults share a line of the same module; table-value faults are capped at floor(maxTableShare × K) for the WHOLE
+ *  item. Ids F01… in module order (by module_id), then source order. Every number is required (V7). */
+export function planPairFaults({ modules, seed, K, maxExposureRate, maxTableShare, exposure }) {
+  const [a, b] = pairModules(modules, "planPairFaults");
+  checkPlanArgs("planPairFaults", { seed, K, maxExposureRate, maxTableShare, exposure });
+  const rng = seededRandom(`${seed}|pair-faults|${a.module_id}:${sha256(a.source)}|${b.module_id}:${sha256(b.source)}`);
+  const sites = [a, b].flatMap((m) => findFaultSites(m.source).map((s) => ({ module_id: m.module_id, ...s })));
+  const order = rng.shuffle(sites);
+  const { kept, rejected } = pickFaults({ order, K, maxExposureRate, maxTableShare, exposure, lineKey: (site, l) => `${site.module_id}:${l}`, who: "planPairFaults" });
+  const rank = (f) => (f.module_id === a.module_id ? 0 : 1);
+  const faults = kept.sort((x, y) => rank(x) - rank(y) || x.start - y.start).map((f, j) => ({ id: `F${String(j + 1).padStart(2, "0")}`, ...f }));
   return { faults, rejected };
+}
+
+/** ONE sealed key for an item of two modules: both references' sha256 and every fault with the module it sits in.
+ *  Its sha256 is what gets published before the run (one hash per item, not per file). */
+export function buildPairKey({ item_id, modules, seed, faults, test_only, max_table_share, witness_rule }) {
+  const [a, b] = pairModules(modules, "buildPairKey");
+  if (typeof item_id !== "string" || !item_id) throw new Error("buildPairKey: item_id is required (non-empty text)");
+  if (!(typeof max_table_share === "number" && max_table_share >= 0 && max_table_share <= 1)) throw new Error("buildPairKey: max_table_share is required");
+  const ids = new Set([a.module_id, b.module_id]);
+  for (const f of faults) if (!ids.has(f.module_id)) throw new Error(`buildPairKey: fault ${f.id} names a module outside the item`);
+  const key = { schema: PAIR_KEY_SCHEMA, planter: PLANTER_VERSION, item_id, modules: [a, b].map((m) => ({ module_id: m.module_id, reference_sha256: sha256(m.source) })), seed, test_only: test_only === true, max_table_share, ...(witness_rule ? { witness_rule } : {}), faults: faults.map(({ id, module_id, operator, line, end_line, start, end, original, replacement, exposed, sampled, witness, agreeing }) => ({ id, module_id, operator, line, ...(end_line !== undefined ? { end_line } : {}), start, end, original, replacement, exposed, sampled, witness, ...(agreeing !== undefined ? { agreeing } : {}) })) };
+  return { key, key_sha256: sha256(canonical(key)) };
+}
+
+/** The faults of one module of a pair key, without their module_id: what applyFaults needs for that module's file. */
+export function pairKeyFaultsOf(key, module_id) {
+  if (!key || key.schema !== PAIR_KEY_SCHEMA) throw new Error(`pairKeyFaultsOf: not a ${PAIR_KEY_SCHEMA} key`);
+  if (!key.modules.some((m) => m.module_id === module_id)) throw new Error(`pairKeyFaultsOf: ${module_id} is not in this item`);
+  return key.faults.filter((f) => f.module_id === module_id).map(({ module_id: _m, ...f }) => f);
 }
 
 /** The sealed key for one module: what was planted and where. Its sha256 is what gets published before the run. */

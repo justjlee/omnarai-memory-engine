@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { tokenizeJs, canonical, applyFaults, sampleInputs, seededRandom, planFaults, buildKey, schemaProblems, inputProblems, sha256, findFaultSites, FAULT_KINDS } from "./relay-audit-core.mjs";
+import { tokenizeJs, canonical, applyFaults, sampleInputs, seededRandom, planFaults, buildKey, schemaProblems, inputProblems, sha256, findFaultSites, FAULT_KINDS, planPairFaults, buildPairKey, pairModules, faultLines } from "./relay-audit-core.mjs";
 
 const FORBIDDEN_IDS = Object.freeze(["import", "require", "fetch", "process", "globalThis", "global", "eval", "Function", "Date", "setTimeout", "setInterval", "setImmediate", "queueMicrotask", "WebAssembly", "Worker", "XMLHttpRequest", "WebSocket", "performance", "crypto", "Deno", "Bun"]);
 
@@ -138,6 +138,12 @@ export function plantModule({ module_id, source, entry, schema, seed, K, sampleS
  *  seeded draw can fall short of. Nothing here depends on a seed beyond the sample, so it can be printed. */
 export function faultCensus({ module_id, source, entry, schema, seed, sampleSize, maxExposureRate, timeoutMs, oracle, tableShares = [] }) {
   if (!(typeof maxExposureRate === "number" && maxExposureRate > 0 && maxExposureRate <= 1)) throw new Error("faultCensus: maxExposureRate is required");
+  const { result, usable } = censusOf({ module_id, source, entry, schema, seed, sampleSize, maxExposureRate, timeoutMs, oracle });
+  return { ...result, max_K_by_table_share: Object.fromEntries(tableShares.map((s) => [String(s), reachK(usable, s, (site, l) => l)])) };
+}
+
+// One module's counts by kind and its usable sites (each tagged with module_id), on one sample.
+function censusOf({ module_id, source, entry, schema, seed, sampleSize, maxExposureRate, timeoutMs, oracle }) {
   const { inputs, agrees, exposure } = exposureContext({ module_id, source, entry, schema, seed, sampleSize, timeoutMs, oracle });
   const sites = findFaultSites(source);
   const blank = () => ({ sites: 0, breaks: 0, never_exposed: 0, too_easy: 0, usable: 0, ...(agrees ? { usable_rule_agreeing: 0 } : {}), usable_lines: 0 });
@@ -150,28 +156,87 @@ export function faultCensus({ module_id, source, entry, schema, seed, sampleSize
     if (x.exposed / x.sampled > maxExposureRate) { c.too_easy++; continue; }
     c.usable++;
     if (agrees && x.witness) c.usable_rule_agreeing++;
-    if (!agrees || x.witness) usable.push(site);
+    if (!agrees || x.witness) usable.push({ module_id, ...site });
   }
   for (const k of FAULT_KINDS) by[k].usable_lines = new Set(usable.filter((s) => s.operator === k).map((s) => s.line)).size;
-  // Largest K under a table share: try K from high to low; for each, greedily take non-table usable sites by line,
-  // then table sites up to floor(share × K), never two on a line (step-order spans count all their lines).
-  const reach = (share) => {
-    for (let K = usable.length; K >= 1; K--) {
-      const cap = Math.floor(share * K + 1e-9), taken = new Set();
-      let n = 0, tab = 0;
-      const take = (s) => { const ls = []; for (let l = s.line; l <= (s.end_line ?? s.line); l++) ls.push(l); if (ls.some((l) => taken.has(l))) return; ls.forEach((l) => taken.add(l)); n++; };
-      const single = usable.filter((s) => s.end_line === undefined || s.end_line === s.line);
-      const spans = usable.filter((s) => !(s.end_line === undefined || s.end_line === s.line));
-      for (const s of single.filter((s) => s.operator !== "table-constant")) take(s);
-      for (const s of single.filter((s) => s.operator === "table-constant")) { if (tab >= cap) break; const before = n; take(s); if (n > before) tab++; }
-      for (const s of spans) take(s);
-      if (n >= K) return K;
-    }
-    return 0;
-  };
   const totals = blank(); for (const k of FAULT_KINDS) for (const f of Object.keys(totals)) totals[f] += by[k][f];
   totals.usable_lines = new Set(usable.map((s) => s.line)).size;
-  return { sampled: inputs.length, max_exposure_rate: maxExposureRate, by_kind: by, totals, ...(agrees ? { oracle_agreeing_inputs: agrees.filter(Boolean).length } : {}), max_K_by_table_share: Object.fromEntries(tableShares.map((s) => [String(s), reach(s)])) };
+  return { result: { sampled: inputs.length, max_exposure_rate: maxExposureRate, by_kind: by, totals, ...(agrees ? { oracle_agreeing_inputs: agrees.filter(Boolean).length } : {}) }, usable, blank };
+}
+
+// Largest K under a table share: try K from high to low; for each, greedily take non-table usable sites by line,
+// then table sites up to floor(share × K), never two on a line (lineKey: the line, or module and line for a pair;
+// step-order spans count all their lines). An upper bound a seeded draw can fall short of.
+function reachK(usable, share, lineKey) {
+  for (let K = usable.length; K >= 1; K--) {
+    const cap = Math.floor(share * K + 1e-9), taken = new Set();
+    let n = 0, tab = 0;
+    const take = (s) => { const ls = faultLines(s).map((l) => lineKey(s, l)); if (ls.some((l) => taken.has(l))) return; ls.forEach((l) => taken.add(l)); n++; };
+    const single = usable.filter((s) => s.end_line === undefined || s.end_line === s.line);
+    const spans = usable.filter((s) => !(s.end_line === undefined || s.end_line === s.line));
+    for (const s of single.filter((s) => s.operator !== "table-constant")) take(s);
+    for (const s of single.filter((s) => s.operator === "table-constant")) { if (tab >= cap) break; const before = n; take(s); if (n > before) tab++; }
+    for (const s of spans) take(s);
+    if (n >= K) return K;
+  }
+  return 0;
+}
+
+// ================================================================= items of two modules (round 27, DL-0102 option b)
+// A module of a pair is { module_id, source, entry, schema, oracle? }. Both modules get the oracle or neither does,
+// so one witness rule covers the whole item.
+function pairContexts(modules, { seed, sampleSize, timeoutMs }, who) {
+  const pair = pairModules(modules, who);
+  const withOracle = pair.filter((m) => m.oracle !== undefined).length;
+  if (withOracle === 1) throw new Error(`${who}: give a rule-reading oracle for both modules or for neither (one witness rule covers the item)`);
+  return pair.map((m) => ({ m, ctx: exposureContext({ module_id: m.module_id, source: m.source, entry: m.entry, schema: m.schema, seed, sampleSize, timeoutMs, oracle: m.oracle }) }));
+}
+
+/** Plant K single faults across the two modules of one item (round 27). Each fault sits in one module and is judged
+ *  only there: its witness is an input to THAT module, exposing the fault where (with oracles) the rule reading and
+ *  the reference agree. One draw over both modules, no two faults on one line of a module, table-value faults capped
+ *  at floor(maxTableShare × K) for the item, ONE key for the item. Every number is required (V7). Returns the key,
+ *  one delivered file per module, one single-fault version per fault (of its own module) and the split by module. */
+export function plantPair({ item_id, modules, seed, K, sampleSize, maxExposureRate, maxTableShare, timeoutMs, test_only }) {
+  const ctx = pairContexts(modules, { seed, sampleSize, timeoutMs }, "plantPair");
+  const byId = Object.fromEntries(ctx.map((c) => [c.m.module_id, c]));
+  const exposure = (site) => byId[site.module_id].ctx.exposure(site);
+  const { faults, rejected } = planPairFaults({ modules: ctx.map((c) => c.m), seed, K, maxExposureRate, maxTableShare, exposure });
+  const oracle = ctx[0].ctx.agrees !== null;
+  const { key, key_sha256 } = buildPairKey({ item_id, modules: ctx.map((c) => c.m), seed, faults, test_only, max_table_share: maxTableShare, ...(oracle ? { witness_rule: ORACLE_WITNESS_RULE } : {}) });
+  const files = {}, singles = {};
+  for (const { m, ctx: c } of ctx) {
+    const mine = faults.filter((f) => f.module_id === m.module_id);
+    const delivered = applyFaults(m.source, mine);
+    const single = Object.fromEntries(mine.map((f) => [f.id, applyFaults(m.source, [f])]));
+    Object.assign(singles, single);
+    const del = evaluate({ source: delivered, entry: m.entry, inputs: c.inputs, timeoutMs });
+    const outs = Object.fromEntries(mine.map((f) => [f.id, evaluate({ source: single[f.id], entry: m.entry, inputs: c.inputs, timeoutMs })]));
+    let masked = 0, exposing = 0;
+    c.inputs.forEach((_, j) => { const any = mine.some((f) => outs[f.id][j] !== c.ref[j]); if (any) { exposing++; if (del[j] === c.ref[j]) masked++; } });
+    files[m.module_id] = { faults: mine.map((f) => f.id), delivered, delivered_sha256: sha256(delivered), masking: { inputs_exposing_a_single_fault: exposing, of_which_delivered_equals_reference: masked, sampled: c.inputs.length }, ...(c.agrees ? { oracle_agreement: { agreeing: c.agrees.filter(Boolean).length, sampled: c.inputs.length } } : {}) };
+  }
+  return { key, key_sha256, files, singles, rejected, split: Object.fromEntries(Object.entries(files).map(([id, f]) => [id, f.faults.length])) };
+}
+
+/** Counts by kind for one item of two modules (E6 per pair): each module's census on its own sample, the sums by
+ *  kind, and the largest K the item allows under each table share (table faults capped for the item, one fault per
+ *  line of each module). Nothing here depends on a seed beyond the samples, so it can be printed. */
+export function pairCensus({ modules, seed, sampleSize, maxExposureRate, timeoutMs, tableShares = [] }) {
+  if (!(typeof maxExposureRate === "number" && maxExposureRate > 0 && maxExposureRate <= 1)) throw new Error("pairCensus: maxExposureRate is required");
+  const pair = pairModules(modules, "pairCensus");
+  if (pair.filter((m) => m.oracle !== undefined).length === 1) throw new Error("pairCensus: give a rule-reading oracle for both modules or for neither (one witness rule covers the item)");
+  const per = pair.map((m) => ({ id: m.module_id, ...censusOf({ module_id: m.module_id, source: m.source, entry: m.entry, schema: m.schema, seed, sampleSize, maxExposureRate, timeoutMs, oracle: m.oracle }) }));
+  const blank = per[0].blank;
+  const by = Object.fromEntries(FAULT_KINDS.map((k) => { const c = blank(); for (const p of per) for (const f of Object.keys(c)) c[f] += p.result.by_kind[k][f]; return [k, c]; }));
+  const totals = blank(); for (const p of per) for (const f of Object.keys(totals)) totals[f] += p.result.totals[f];
+  const usable = per.flatMap((p) => p.usable);
+  const lineKey = (site, l) => `${site.module_id}:${l}`;
+  return {
+    modules: Object.fromEntries(per.map((p) => [p.id, { ...p.result, max_K_by_table_share: Object.fromEntries(tableShares.map((s) => [String(s), reachK(p.usable, s, (site, l) => l)])) }])),
+    by_kind: by, totals,
+    max_K_by_table_share: Object.fromEntries(tableShares.map((s) => [String(s), reachK(usable, s, lineKey)])),
+  };
 }
 
 /** Re-execute one arm run's valid candidates against reference, delivered and every single-fault version.
