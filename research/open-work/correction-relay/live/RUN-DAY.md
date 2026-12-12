@@ -120,9 +120,10 @@ mode itself; they stay on the list so the operator knows the refusal is expected
 5. **Ledger room is at least $15.00, with margin** _(curator)_. `GET https://engine.omnarai.org/api/info?_view=budget`
    with the curator key: `remaining` ≥ **15.00**. Record the figure and the time. A ledger refusal that wrote nothing
    no longer strands the study (P6-RD-5 fixed at #250: retry the same day). An **ambiguous** failure at the reservation
-   still stops the study until the curator's act (P6-RD-7, section 4b path 2), and the retry then reserves another
-   $15: if the first $15 did land, the ledger holds $30 for 30 days, so the room check for the retry is again ≥ $15
-   (N-R23-1). Freshness's contingent re-run (revision 3, up to $30 within 14 days of 13 Dec) draws on the same ledger.
+   still stops the study until the curator's act (P6-RD-7, section 4b path 2), and that act decides: a $15 study entry
+   written for the attempt is a started run (DL-0100), milestone 3 met as fail, never resolved, no retry; only an act
+   that finds none allows one retry, and the retry reserves a new $15, so the room check before it is again ≥ $15.
+   Never read remaining ≥ 30 as permission to retry: $30 means the first $15 landed. (Buffy 12A row 1, round 26.) Freshness's contingent re-run (revision 3, up to $30 within 14 days of 13 Dec) draws on the same ledger.
 6. **Prices are the pinned ones** _(operator, curator decides)_. The run's worst case rests on
    `scripts/inheritance-001/lib/prices.mjs` (USD per 1M tokens, input/output): gpt-6.1-sol **2 / 10**,
    gemini-4-carbon **4 / 20**, deepseek-v4-pro **1.32 / 3.96** (the same for every date 16–23 Dec). Compare them with
@@ -321,7 +322,7 @@ once, below the table, as **the resolve procedure**.
 | `refused before any reservation or call: this study has already been started (<MARKER> exists, state started, sha256 <h>). Never type run twice; tell the curator` | an earlier start had its reservation confirmed (state `started`, or a #247 marker with no state): under DL-0092 **a run has started** in this checkout | **Stop. Never pass `--resolve-pre-reservation`** (the runner refuses it for a started marker, P6-RD-7a). `cat` MARKER (it names `out`, `written_at`, `reserved_at`), check that `sha256sum` MARKER equals the printed `<h>` (since 61db8b3 the message names it, P6-RUN-35, P6-RD-3), `ls -la` its `out` folder, tell the curator. That run ended or is still running somewhere: section 5 (if it ended), never a new start. |
 | `refused before any reservation or call: another start of this study wrote its start marker first (<MARKER>, state …, sha256 …). Only one start runs; tell the curator` | two `run` commands raced in this checkout; the other one won and is going on (or stopped) under its own marker | **Stop. Type nothing more.** Leave the other terminal alone. Tell the curator; which section follows depends on how the winning start ends (this table, 4c, 4d or 5). |
 | **Path 1.** The ledger's own line (`[budget] BLOCKED: …` or `[budget] ledger unreadable …`), then `error: the budget ledger refused the reservation: nothing spent` | MARKER is gone; beside the run sheet is `REFUSED-correction-relay-001-<stamp>.json` (`state` `refused-before-reservation`, `reason` the message). Nothing was written to the ledger, no call sent, `--out` not created | **Keep the `REFUSED-…` file** (untracked; committed with the next outputs, section 6, step 3; never deleted or edited). Tell the curator the ledger line and the time. Fix the cause: BLOCKED means the room is short (item 5: the curator reads `remaining`); unreadable means the ledger could not be read (try again later the same UTC day). Then **step 5 again, unchanged, under the same dated yes and approval, the same UTC day.** Each refused try leaves one more `REFUSED-…` file. Another UTC day: section 7. |
-| **Path 2.** `[budget] the reservation marker was not confirmed written …` then `error: the budget ledger step ended with status 3: the reservation may or may not have landed; read the ledger before any retry. The start marker is kept: <MARKER>, state pre-reservation, sha256 S. Do not delete it. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation S` (or `status null`: a signal; or any other error at the reservation, with the same tail after its own message, P6-RD-7c) | MARKER exists, `state` `pre-reservation`. `--out` was not created; no provider call was made. The ledger **may** hold $15: if the curator's read finds none for this attempt, not a run; if it finds one, B-R25-1 (the act says which) | **The resolve procedure** below, with S as printed. The first error now names S; nobody needs to type step 5 again to learn it. |
+| **Path 2.** `[budget] the reservation marker was not confirmed written …` then `error: the budget ledger step ended with status 3: the reservation may or may not have landed; read the ledger before any retry. The start marker is kept: <MARKER>, state pre-reservation, sha256 S. Do not delete it. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation S` (or `status null`: a signal; or any other error at the reservation, with the same tail after its own message, P6-RD-7c) | MARKER exists, `state` `pre-reservation`. `--out` was not created; no provider call was made. The ledger **may** hold $15: if the curator's read finds none for this attempt, not a run; if it finds one, it is a run (DL-0100: any $15 study entry written between the attempt's marker time and its end): section 5, never resolved | **The resolve procedure** below, with S as printed. The first error now names S; nobody needs to type step 5 again to learn it. |
 | **Path 2, no message.** The process died between writing MARKER and the ledger's answer (Ctrl-C, crash, closed terminal), **or after the ledger's exit 0 and before the marker's rewrite** (the terminal shows the ledger's line and nothing else; DL-0095) | as path 2, unless a temp file beside MARKER holds `started`: then a started run (section 5) | `sha256sum` MARKER: that is S. **The resolve procedure**, step 1 first. (Typing step 5 again would also print S, harmlessly, but is not needed.) |
 | **Torn.** `refused before any reservation or call: the start marker <MARKER> cannot be read (state torn: its bytes are not JSON, sha256 S). Most likely an earlier start crashed while writing it, before any reservation; but read the ledger first. Do not delete the file. The curator reads the ledger and records a dated act; only then run again with --resolve-pre-reservation S` | MARKER exists and is not JSON (empty or cut short). Either a start crashed inside the marker's first write, **before** its reservation (the reservation comes after the write), or someone damaged a marker by hand. The runner cannot tell which: a started marker damaged by hand reads the same way (N-R24-2) | **The resolve procedure** below, with the torn checks (c) and (d). Never "repair" the file. |
 | `refused before any reservation or call: --resolve-pre-reservation <h> does not name the marker on disk (sha256 S); nothing changed` | the hash given is not MARKER's (a typo, or MARKER is not the file the act read) | `sha256sum` MARKER again. If it is not the S named in the curator's act, **stop and tell the curator**. |
@@ -360,6 +361,8 @@ once, below the table, as **the resolve procedure**.
    torn marker is written before any reservation, so a reservation for this attempt means the marker was damaged after
    the ledger confirmed it: a started run that ended (DL-0092, DL-0095), section 5, not a retry. Only an act that says
    "no reservation for this attempt" allows resolving a torn marker.
+   **When:** the curator records that dated act within 72 hours of the stop, and before 23 Dec 2026 23:59 UTC; until it
+   is recorded, no later day can start (Buffy 12A row 5, round 26; the same 72 hours as section 8).
 3. _Operator,_ only under an act that allows one retry, and under a dated yes for the retry's UTC day (a new day needs a
    new approval, and a new `price_date` means a new X′, section 7), in **the same checkout**: item 5 again (room ≥ $15
    for the new reservation), then step 5 with `--resolve-pre-reservation S` added. The runner keeps the old marker as
@@ -426,8 +429,8 @@ Ctrl-C, a closed terminal, a dropped session, a crash, a sleep that kills the pr
 any `error:` printed after the ledger's lines.
 
 **What is true then (P6-RD-1, at ed05719, ea5c422, 8bdce97 and 61db8b3):** MARKER says `started`: under DL-0092 the run has
-started (a death before the ledger's answer leaves it `pre-reservation`, or torn: that is section 4b, not this
-section). `run-001/journal/records.jsonl` holds one line per relay that finished
+started (a death before the ledger's answer leaves it `pre-reservation`, or torn: that is section 4b, unless the curator's act
+finds a reservation for the attempt, which makes it a started run that this section covers; Buffy 12A row 4). `run-001/journal/records.jsonl` holds one line per relay that finished
 before the death, and `journal/runlog.jsonl` every RUNLOG line written before it, each appended and fsync'd as it
 happened. A process killed on its 11th call left 5 relay records (R01–R05, completed) and 21 RUNLOG lines, 10 of them
 calls; no `records.json`, `runlog.jsonl` or `summary.json`. What is **not** on disk: the record of the relay in progress
@@ -620,7 +623,7 @@ Round-22 and round-23 findings (OMN-FP-1797037407720-81eefb38; OMN-FP-1797055752
 | N-R22-1 | NOTE | Unchanged (P6-RD-4). |
 | N-R22-2, N-R23-3 | NOTE | Unchanged in code (Buffy A3/A4 at 61db8b3 as before); item 9 is the guard. |
 | N-R22-3, N-R22-4 | NOTE | Unchanged. |
-| N-R23-1 | NOTE | Unchanged: a resolved retry can hold $30 on the ledger; item 5 checks room again; the act says whether the first $15 landed. |
+| N-R23-1 | NOTE | **Closed** by DL-0100: a retry runs only after an act that finds no $15 for the attempt; a $15 for the attempt is a started run (section 5), never resolved. Item 5 checks room for the retry's own $15. (Buffy 12A row 2, round 26.) |
 | N-R23-2 | NOTE | Unchanged: the runner cannot see the curator's act. It now matters for torn markers too (N-R24-2). |
 | Buffy A9, A5c, A2 (round 23) | evidence | **Code fixed** by #255: P6-RD-8 (A9), P6-RD-7's first-message check (A5c), the concurrent-start row of 4b (A2, P6-RUN-33). |
 
@@ -738,6 +741,10 @@ credited. Steps (every write is a curator act; dry run first, then `--yes`):
    writes `<--out dir>/work-receipt.json`: **pass** if every assigned relay ran, **fail** if the run halted under h1 or
    h3 with every record saved, **error** otherwise (error does not answer milestone 3). It refuses a dry run, a
    TEST-ONLY approval, a dirty tree, another run sheet or runner, and records or a run log whose sha256 differs.
+   Since #269 at 048d9d4 (Kimi KB-1, KB-2, round 26) it also recomputes which relays ran from records.json against the
+   registered assignment.json (sha256 a84c305b…; distinct relay ids, assigned families, position order) and refuses
+   any file with a duplicate JSON key. Run it from main after #269 merges, passing the registered assignment:
+   `--assignment <checkout at X>/research/open-work/correction-relay/registration-r21/assignment.json`.
 3. **After a started run that left no summary** (section 5; DL-0095, DL-0100): the curator records the act first, then
    `p6-receipt … <--out dir> --started-act <that act's OMN-WE-…>` writes a **fail** receipt citing it and the journal
    files' sha256.
@@ -745,6 +752,12 @@ credited. Steps (every write is a curator act; dry run first, then `--yes`):
    (dry run, then `--yes`). Milestone 3 shows met on a pass or a fail. Milestone 4 (the score) follows.
 
 ## 12. What changed from revision 5 (52b2d37)
+
+Revision 8 (Claude Code, 12 Dec, relay #14; wording only, no code or hash changes): Buffy's round-26 cold read (12A,
+OMN-FP-1797084123155-3d29520d) applied with Buffy's words: row 1 BLOCKING (section 2 item 5 no longer offers a retry
+after a $15 for the attempt landed), rows 2-5 (section 10's N-R23-1 row closed; 4b path 2's outcome names DL-0100;
+section 5's first paragraph no longer loops back to 4b; the resolve act's date). Row 6 (a fault case P6-RD-10) is a
+test, queued. Section 11a: p6-receipt's new checks (#269 048d9d4, Kimi KB-1/KB-2) and its --assignment argument.
 
 Revision 7 (Claude Code, 12 Dec, relay #13): new section 11a, crediting milestone 3 (register the verifier, file and
 bind the run's own claim, p6-receipt, record-receipt; PR #269). Nothing else changed.
