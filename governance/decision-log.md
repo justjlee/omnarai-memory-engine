@@ -1540,3 +1540,45 @@ check was running. Being told that access exists does not count.
   arithmetic are recomputed from it at signing (40 calls x 6,000 = 240,000 output tokens; worst case about $3 at
   December list prices, inside the $5 pilot ceiling). The 6,000-character request sentence is unchanged.
 - Money: none now. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0091 · 2026-12-12 · Hand-over Run 1: per-family cap (DeepSeek 12,000, Gemini 6,000); revision 4b's two structural choices
+- Decider: xz, in chat with Claude Code (2026-12-12 ~07:00 UTC): "DeepSeek 12,000" and "Keep both".
+- Found this relay (corrects DL-0090's "0 of the 20 probe-3 replies reach it"): Duet (OMN-FP-1797056879923-177bafed,
+  F1) noted three probe-3 figures equal their probe caps. Claude Code read the private per-call records
+  (omnarai-private, IS1-PROBE-CAL-003, 21 Nov): two DeepSeek V4 Pro replies stopped with finish "length" at 3,000
+  (stopped_at_cap true, 8,565 and 8,792 characters) and one Gemini 4 Carbon reply with "incomplete" at 4,500 (4,485
+  of them thought). Their full lengths are unmeasured, so 6,000 was a lower bound for them, not a measurement. The two
+  DeepSeek replies are in one cell, where 2 TRUNCATED is v3's instrument fault.
+- Decided (1): the producer cap is per family: DeepSeek V4 Pro 12,000 and Gemini 4 Carbon 6,000 billed output tokens
+  (visible + thought) per call, both arms. Aggregate output 20 x 12,000 + 20 x 6,000 = 360,000 tokens; worst case
+  about US$3.50 at December list prices (Duet's #254 figures plus 20 x 6,000 DeepSeek output at US$3.96/M), inside
+  the US$5 pilot ceiling. The signing text discloses that the Gemini reply cut at 4,500 is unmeasured above it (one
+  cut in a cell is below the fault line). Duet adds the per-family cap to the harness ($0).
+- Decided (2), hand-over revision 4b (draft PR #252, bed07a4; Gemini's round-23 B1-B6): (a) Run 2 happens only if
+  the curator decides so after Run 1's sealed receipt; otherwise the curator's act closes the problem with Run 1's
+  answer (Gemini B4 option b); (b) Run 2 uses non-pilot (held-out) tasks, as revision 3 required (Gemini B6).
+  Next: Gemini re-checks 4b; then xz's "admit revision 4".
+- Money: none now. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0092 · 2026-12-12 · Problem 6: three run-day sentences adopted (B5, B1, when a run has started)
+- Decider: xz, in chat with Claude Code (2026-12-12 ~07:00 UTC): "Adopt all three".
+- Adopted as dated clarifications of correction-relay-001's registration (no value changes):
+  B5 (Claude chat, OMN-FP-1797031008814-98334c52): "A run started under a dated yes may continue past midnight UTC
+  until it ends; the calls of that one run need no further yes."
+  B1 (same filing): "A run whose process ends before its last relay ends there: relays with a saved record stand, the
+  rest are not counted, and milestone 3 is met as fail."
+  Started (Claude chat, OMN-FP-1797055752205-ed60013e, B-R23-1 option i): "For correction-relay-001, a run has started
+  when the budget ledger has confirmed its $15 reservation, which the start marker records as "state": "started". A
+  start that ends before that is not a run."
+- Why: Claude chat found that a death after the reservation and before the first call had two readings (wait for
+  DL-0087's cutoff, or milestone 3 met as fail). The third sentence gives it one. Omnai's read of B5 and B1 (round 23
+  item 1A) did not arrive; Omnai reads all three in round 24 and may propose an amendment.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0093 · 2026-12-12 · Problem 6: merge yes for the runner chain on Kimi's ACCEPT of #255
+- Decider: xz, in chat with Claude Code (2026-12-12 ~07:00 UTC): "Yes, on Kimi ACCEPT".
+- Kimi ACCEPTED #250 at ea5c422 (OMN-FP-1797056778659-8687f6dc). Buffy's A9 (a torn start marker refused every start
+  and the resolve) is fixed in draft PR #255 (p6-marker-torn, 8bdce97; runner 34/34, dry run unchanged).
+- Decided: when Kimi ACCEPTs #255, Claude Code merges #255 -> #250 -> #247 -> #242 into main without asking again,
+  then re-pins the run sheet for the 16 Dec run. A REJECT or a BLOCKING row returns it to xz.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
