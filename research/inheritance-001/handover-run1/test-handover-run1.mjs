@@ -1,7 +1,7 @@
 // Tests for the Hand-over Run 1 Stage A harness, format read rule and treatment prompt. $0: fake network only.
 //   node --import ./scripts/lib/register-mem-blob.mjs --test research/inheritance-001/handover-run1/test-handover-run1.mjs
-// Claude Duet (Anthropic, Claude), round 22 item 8A; round 23 item 8A (cap 6,000, ceilings, live gate). curator-prompted;
-// initiated by xz.
+// Claude Duet (Anthropic, Claude), round 22 item 8A; round 23 item 8A (ceilings, live gate); round 24 item 8A (the
+// per-family cap of DL-0091: DeepSeek V4 Pro 12,000, Gemini 4 Carbon 6,000). curator-prompted; initiated by xz.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildArms } from "./prompts.mjs";
 import { readRuledOut } from "./ruled-out.mjs";
-import { runStageA, buildRawRun, finishCodeOf, loadFinishMap, reserveCheck, callOrder, validateRunConfig, preRunCheck, manifestForVerifier, V3, RUN_CONFIG_KEYS } from "./harness.mjs";
+import { runStageA, buildRawRun, finishCodeOf, loadFinishMap, reserveCheck, callOrder, validateRunConfig, preRunCheck, manifestForVerifier, producerCapOf, V3, RUN_CONFIG_KEYS } from "./harness.mjs";
 import { makeFakeSend, makeFakePost, SCENARIOS, differingProgram } from "./fake-network.mjs";
 import { runLive, liveProblems, runConfigSha256 } from "./live.mjs";
 import { runScenario, dryRunConfig, fakeClock } from "./run-fake.mjs";
@@ -109,36 +109,65 @@ test("[FM] frozen finish map: each row, errors, and unmapped reasons", () => {
 test("[RC] v3 item 5 reserve check against the run config's ceilings: at each ceiling allowed, one over refused", () => {
   const price = { in_per_m: 1e6, out_per_m: 0 }; // 1 USD per input token, to hit the dollar line exactly
   const z = { input_tokens: 0, output_tokens: 0, usd: 0 };
-  const ceilings = { input_tokens: 446464, output_tokens: 240000, usd: 5 };
+  const ceilings = { input_tokens: 446464, output_tokens: 360000, usd: 5 };
   const free = { in_per_m: 0, out_per_m: 0 };
-  assert.equal(V3.producer_cap_tokens, 6000); // DL-0090
+  assert.deepEqual(V3.producer_cap_tokens_by_model, { "deepseek-v4-pro": 12000, "gemini-4-carbon": 6000 }); // DL-0091
   assert.equal(reserveCheck({ ...z, input_tokens: 446464 - 10 }, { tin: 10, cap: 6000, price: free, fees: 0, ceilings }).ok, true);
   assert.equal(reserveCheck({ ...z, input_tokens: 446464 - 9 }, { tin: 10, cap: 6000, price: free, fees: 0, ceilings }).checks.input, false);
-  assert.equal(reserveCheck({ ...z, output_tokens: 240000 - 6000 }, { tin: 1, cap: 6000, price: free, fees: 0, ceilings }).ok, true);
-  assert.equal(reserveCheck({ ...z, output_tokens: 240000 - 5999 }, { tin: 1, cap: 6000, price: free, fees: 0, ceilings }).checks.output, false);
+  assert.equal(reserveCheck({ ...z, output_tokens: 360000 - 12000 }, { tin: 1, cap: 12000, price: free, fees: 0, ceilings }).ok, true);
+  assert.equal(reserveCheck({ ...z, output_tokens: 360000 - 11999 }, { tin: 1, cap: 12000, price: free, fees: 0, ceilings }).checks.output, false);
+  assert.equal(reserveCheck({ ...z, output_tokens: 360000 - 11999 }, { tin: 1, cap: 6000, price: free, fees: 0, ceilings }).ok, true); // a Gemini call still fits
   assert.equal(reserveCheck({ ...z, usd: 2 }, { tin: 2, cap: 6000, price, fees: 1, ceilings }).ok, true);
   assert.equal(reserveCheck({ ...z, usd: 2 }, { tin: 3, cap: 6000, price, fees: 1, ceilings }).checks.usd, false);
   assert.throws(() => reserveCheck(z, { tin: 1, cap: 6000, price: free, fees: 0 }), /no default/);
 });
 
-test("[RC-88] v3's 88,064 output aggregate (sized for 512) at a 6,000 cap: call 15 can never be made, so the run cannot start", () => {
-  const ceilings = { input_tokens: 446464, output_tokens: 88064, usd: 5 };
+// Walks the dry-run call order (the seed's order) and returns the first call whose whole cap no longer fits `ceiling`,
+// using reserveCheck itself, independently of preRunCheck's own arithmetic.
+function firstCallThatCannotFit(ceiling) {
+  const cfg = dryRunConfig({ harnessCommit: HC, manifestSha: MANIFEST.manifest_sha256 });
+  const slots = callOrder(cfg.pairing_seed, cfg.families.flatMap((f) => ARMS.taskIds.flatMap((task_id) => ["control", "treatment"].map((arm) => ({ family: f.family, model_id: f.model_id, task_id, arm })))));
+  const ceilings = { input_tokens: 446464, output_tokens: ceiling, usd: 5 };
   const free = { in_per_m: 0, out_per_m: 0 };
-  let billed = { input_tokens: 0, output_tokens: 0, usd: 0 }, n = 0;
-  while (reserveCheck(billed, { tin: 1, cap: 6000, price: free, fees: 0, ceilings }).ok) { n++; billed = { ...billed, output_tokens: billed.output_tokens + 6000 }; }
-  assert.equal(n, 14); // calls 1..14 fit even if each bills its whole cap; call 15 is refused
-  const config = { ...dryRunConfig({ harnessCommit: HC, manifestSha: MANIFEST.manifest_sha256 }), ceilings };
+  let billed = { input_tokens: 0, output_tokens: 0, usd: 0 };
+  for (let i = 0; i < slots.length; i++) {
+    const cap = producerCapOf(slots[i].model_id);
+    if (!reserveCheck(billed, { tin: 1, cap, price: free, fees: 0, ceilings }).ok) return i + 1;
+    billed = { ...billed, output_tokens: billed.output_tokens + cap };
+  }
+  return null;
+}
+
+test("[RC-88] v3's 88,064 output aggregate (sized for 512) under DL-0091's caps: call 11 can never be made, so the run cannot start", () => {
+  assert.equal(firstCallThatCannotFit(88064), 11);
+  const config = { ...dryRunConfig({ harnessCommit: HC, manifestSha: MANIFEST.manifest_sha256 }), ceilings: { input_tokens: 446464, output_tokens: 88064, usd: 5 } };
   const pre = preRunCheck(config);
   assert.equal(pre.ok, false);
-  assert.match(pre.fails.join(";"), /output: worst case 240000 \(40 x 6000\) > ceiling 88064; the call that would cross it is call 15/);
+  assert.match(pre.fails.join(";"), /output: worst case 360000 \(20 x 12000 \+ 20 x 6000\) > ceiling 88064; the call that would cross it is call 11/);
 });
 
-test("[PRE] pre-run worst case at the dry-run placeholders fits: 40 calls, 240,000 output tokens, under US$5.00", () => {
+test("[RC-240] DL-0090's 240,000 output aggregate (40 x 6,000) kept under DL-0091's caps: call 29 can never be made", () => {
+  assert.equal(firstCallThatCannotFit(240000), 29);
+  const config = { ...dryRunConfig({ harnessCommit: HC, manifestSha: MANIFEST.manifest_sha256 }), ceilings: { input_tokens: 446464, output_tokens: 240000, usd: 5 } };
+  const pre = preRunCheck(config);
+  assert.equal(pre.ok, false);
+  assert.match(pre.fails.join(";"), /output: worst case 360000 \(20 x 12000 \+ 20 x 6000\) > ceiling 240000; the call that would cross it is call 29/);
+  assert.equal(firstCallThatCannotFit(360000), null); // DL-0091's 360,000: every call fits
+  assert.equal(firstCallThatCannotFit(359999), 40);
+});
+
+test("[PRE] pre-run worst case at the dry-run placeholders fits: 40 calls, 20 x 12,000 + 20 x 6,000 = 360,000 output, US$3.503797", () => {
   const pre = preRunCheck(dryRunConfig({ harnessCommit: HC, manifestSha: MANIFEST.manifest_sha256 }));
   assert.equal(pre.ok, true);
   assert.equal(pre.worst.calls, 40);
-  assert.equal(pre.worst.output_tokens, 240000);
-  assert.ok(pre.worst.usd < 5 && pre.worst.usd > 2.5, String(pre.worst.usd));
+  assert.equal(pre.worst.input_tokens, 57668);
+  assert.equal(pre.worst.output_tokens, 360000);
+  assert.equal(pre.worst_output_sum, "20 x 12000 + 20 x 6000");
+  assert.deepEqual(pre.worst_output_tokens_by_family, { "gemini-4-carbon": 120000, "deepseek-v4-pro": 240000 });
+  // DL-0091's "about US$3.50": round 23's US$3.028597 plus 20 x 6,000 more DeepSeek output tokens at US$3.96 per million.
+  assert.equal(pre.worst.usd, 3.503797);
+  assert.equal(+(3.028597 + 20 * 6000 * 3.96 / 1e6).toFixed(6), 3.503797);
+  assert.deepEqual(pre.worst_usd_by_family, { "gemini-4-carbon": 2.515336, "deepseek-v4-pro": 0.988461 });
 });
 
 test("[CFG] every run config key is required (no defaults); a cap that cannot bound thought tokens is a no-go", () => {
@@ -151,7 +180,14 @@ test("[CFG] every run config key is required (no defaults); a cap that cannot bo
   assert.ok(validateRunConfig(dsThinking).some((e) => e.startsWith("PRE-REGISTRATION NO-GO")));
   assert.ok(validateRunConfig({ ...good, families: [good.families[0]] }).some((e) => e.includes("exactly 2")));
   assert.ok(validateRunConfig({ ...good, ceilings: { ...good.ceilings, usd: 5.01 } }).some((e) => e.startsWith("ceilings.usd")));
-  assert.ok(validateRunConfig({ ...good, ceilings: { ...good.ceilings, output_tokens: 5999 } }).some((e) => e.startsWith("ceilings.output_tokens")));
+  assert.ok(validateRunConfig({ ...good, ceilings: { ...good.ceilings, output_tokens: 11999 } }).some((e) => e.startsWith("ceilings.output_tokens"))); // below DeepSeek's 12,000
+  // DL-0091: a family whose model has no per-call cap cannot run (here a model caps.mjs allows, but DL-0091 does not name).
+  const claude = { ...good, families: [good.families[0], { family: "claude-sonnet-5-5", model_id: "claude-sonnet-5-5", provider: "anthropic", controls: { output_config: { effort: "medium" } } }],
+    price_sheet: { ...good.price_sheet, prices: { ...good.price_sheet.prices, "claude-sonnet-5-5": { in_per_m: 1, out_per_m: 1 } } },
+    input_token_rule: { ...good.input_token_rule, "claude-sonnet-5-5": { chars_per_token: 4, scale: 1.6 } } };
+  assert.deepEqual(validateRunConfig(claude), ["NO_PRODUCER_CAP: claude-sonnet-5-5 has no DL-0091 per-call cap"]);
+  assert.throws(() => producerCapOf("claude-sonnet-5-5"), (e) => e.code === "NO_PRODUCER_CAP");
+  assert.throws(() => producerCapOf("toString"), (e) => e.code === "NO_PRODUCER_CAP"); // no prototype keys
   assert.ok(validateRunConfig({ ...good, ceilings: { ...good.ceilings, extra: 1 } }).some((e) => e.includes("unknown ceilings key")));
   const { usd, ...noUsd } = good.ceilings;
   assert.ok(validateRunConfig({ ...good, ceilings: noUsd }).some((e) => e.startsWith("ceilings.usd")));
@@ -168,7 +204,8 @@ test("[ORD] call order: every slot once, set by the seed alone", () => {
 test("[E2E-1] fake network end to end: one send per slot, exact bundle keys, faults coded, verifier receipt", async () => {
   const r = await runScenario("E2E-1", { harnessCommit: HC });
   assert.equal(r.sends, 40); assert.equal(r.calls, 40);
-  assert.ok(r.log.calls.every((c) => c.sends === 1 && c.request.max_output_tokens === 6000));
+  assert.ok(r.log.calls.every((c) => c.sends === 1 && c.request.max_output_tokens === { "deepseek-v4-pro": 12000, "gemini-4-carbon": 6000 }[c.model_id]));
+  assert.equal(r.log.calls.filter((c) => c.request.max_output_tokens === 12000).length, 20);
   assert.deepEqual(Object.keys(r.built.rawRun), RAW_RUN_KEYS);
   for (const rec of r.built.rawRun.records) assert.deepEqual(Object.keys(rec), RAW_CALL_KEYS);
   const rec = (fam, arm, i) => r.built.rawRun.records.find((x) => x.family === fam && x.arm === arm && x.task_id === ARMS.taskIds[i]);
@@ -204,17 +241,36 @@ test("[FC-C1] billed 6,100 (visible 5,900 + thought 200) on a 6,000 cap -> cap_b
   assert.deepEqual(r.built.sidecar.cap_breaches, [`gemini-4-carbon/control/${ARMS.taskIds[0]}:6100`]);
 });
 
-test("[FC-T1-6000] a truncated reply bills exactly the 6,000 cap (Gemini 5,880 + 120 thought; DeepSeek 6,000) and is no breach", async () => {
+test("[FC-T1-6000] a truncated Gemini reply bills exactly its 6,000 cap (5,880 + 120 thought) and is no breach", async () => {
   const r = await runScenario("FC-IF1", { harnessCommit: HC });
   const t = r.log.calls.filter((c) => c.raw_finish_reason === "incomplete");
   assert.equal(t.length, 3);
   assert.ok(t.every((c) => c.usage.out === 6000 && !c.cap_breach));
 });
 
+test("[FC-IF2] the probe-3 pattern at the new cap: two DeepSeek control replies end \"length\" at 12,000 in one cell -> INSTRUMENT_FAULT, no breach", async () => {
+  const r = await runScenario("FC-IF2", { harnessCommit: HC });
+  const t = r.log.calls.filter((c) => c.family === "deepseek-v4-pro" && c.raw_finish_reason === "length");
+  assert.equal(t.length, 2);
+  assert.ok(t.every((c) => c.arm === "control" && c.usage.out === 12000 && c.request.max_output_tokens === 12000 && !c.cap_breach));
+  assert.equal(r.evaluation.reason_code, "INSTRUMENT_FAULT");
+  assert.deepEqual(r.built.sidecar.cap_breaches, []);
+});
+
+test("[FC-C2] each family is held to its own cap: DeepSeek 9,000 is no breach (it was one at 6,000), DeepSeek 12,100 is", async () => {
+  const r = await runScenario("FC-C2", { harnessCommit: HC });
+  const at = (i) => r.log.calls.find((c) => c.family === "deepseek-v4-pro" && c.arm === "treatment" && c.task_id === ARMS.taskIds[i]);
+  assert.equal(at(1).usage.out, 9000); assert.equal(at(1).cap_breach, false);
+  assert.equal(at(2).usage.out, 12100); assert.equal(at(2).cap_breach, true);
+  assert.deepEqual(r.built.sidecar.cap_breaches, [`deepseek-v4-pro/treatment/${ARMS.taskIds[2]}:12100`]);
+});
+
 test("[FC-X1] a transport timeout -> API_ERROR, sent once, charged its whole reserve", async () => {
   const r = await runScenario("FC-X1", { harnessCommit: HC });
   const c = r.log.calls.find((x) => x.family === "deepseek-v4-pro" && x.arm === "treatment" && x.task_id === ARMS.taskIds[0]);
   assert.equal(c.sends, 1); assert.equal(c.error.code, "TIMEOUT"); assert.equal(c.usage_source, "reserve (no usage returned)");
+  assert.equal(r.log.calls.length, 40);
+  assert.equal(c.request.max_output_tokens, 12000); // charged its own family's whole cap
   assert.equal(r.built.rawRun.records.find((x) => x.family === c.family && x.arm === c.arm && x.task_id === c.task_id).finish_code, "API_ERROR");
   assert.equal(r.sends, 40);
 });
@@ -272,12 +328,12 @@ function liveSetup(over = {}) {
   return { config, approval, registration, argv, env, fake, args: { config, approval, registration, argv, env, clock: fakeClock(), head: over.head ?? HC, dirty: over.dirty ?? false, post: fake.post } };
 }
 
-test("[LIVE-5] gate passed: 40 posts through the real transport, cap 6,000, documented controls, key only in a header, same bundle as the fake send", async () => {
+test("[LIVE-5] gate passed: 40 posts through the real transport, per-family caps (Gemini 6,000, DeepSeek 12,000) in each provider's field, documented controls, key only in a header, same bundle as the fake send", async () => {
   const s = liveSetup();
   const log = await runLive(s.args);
   assert.equal(s.fake.posts.length, 40);
   for (const p of s.fake.posts) {
-    assert.equal(p.max_output_tokens, 6000);
+    assert.equal(p.max_output_tokens, p.provider === "gemini" ? 6000 : 12000);
     assert.equal(p.key_in_header, true); assert.equal(p.key_in_url_or_body, false);
     if (p.provider === "gemini") { assert.equal(p.url, "https://generativelanguage.googleapis.com/v1beta/interactions"); assert.deepEqual(p.controls, { thinking_level: "low" }); assert.ok(p.header_names.includes("x-goog-api-key")); }
     else { assert.equal(p.url, "https://api.deepseek.com/chat/completions"); assert.deepEqual(p.controls, { thinking: { type: "disabled" } }); assert.ok(p.header_names.includes("authorization")); }

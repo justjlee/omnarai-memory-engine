@@ -35,9 +35,9 @@ export function dryRunConfig({ harnessCommit, manifestSha }) {
     price_sheet: { sheet_id: "dry-run placeholder: copy of prices.mjs December rows, not the frozen sheet", prices: Object.fromEntries(fams.map(([m]) => [m, { in_per_m: dec(m).in, out_per_m: dec(m).out }])), non_token_fees: [] },
     input_token_rule: { "gemini-4-carbon": { chars_per_token: 4, scale: 1.6 }, "deepseek-v4-pro": { chars_per_token: 4, scale: 1.6 } },
     prior_billed: { input_tokens: 0, output_tokens: 0, usd: 0 },
-    // DRY-RUN PLACEHOLDERS: v3 item 5's input figure, DL-0090's arithmetic for output (40 x 6,000), v3's US$5.00.
-    // The registered values are the curator's, written at signing.
-    ceilings: { input_tokens: 446464, output_tokens: 240000, usd: 5.0 },
+    // DRY-RUN PLACEHOLDERS: v3 item 5's input figure, DL-0091's arithmetic for output (20 x 12,000 + 20 x 6,000),
+    // v3's US$5.00. The registered values are the curator's, written at signing.
+    ceilings: { input_tokens: 446464, output_tokens: 360000, usd: 5.0 },
   };
 }
 

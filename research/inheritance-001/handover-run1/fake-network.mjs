@@ -1,7 +1,8 @@
 // Hand-over Run 1: a FAKE network for the Stage A harness. No key, no provider, no socket: `send` returns provider-shaped
 // response objects ({status, json, headers}) that go through the real adapters.mjs parseProviderResponse, so everything
 // after the socket is the code a live run would use. Claude Duet (Anthropic, Claude), round 22 item 8A; round 23 item 8A
-// (cap 6,000 per DL-0090; makeFakePost, a fake HTTPS post for the live path, handed to the real adapters.mjs transport).
+// (makeFakePost, a fake HTTPS post for the live path, handed to the real adapters.mjs transport); round 24 item 8A (the
+// per-family cap of DL-0091: DeepSeek V4 Pro 12,000, Gemini 4 Carbon 6,000).
 // curator-prompted; initiated by xz. Every reply here is SYNTHETIC; none is model output and none may enter a study.
 import { createHash } from "node:crypto";
 import { runProgram, parseValue, formatValue } from "../../../scripts/inheritance-001/lib/dsl.mjs";
@@ -51,7 +52,8 @@ function respond(provider, model, task, spec) {
     case "truncated": {
       const full = replyText(spec.arm === "treatment" ? "treatment-correct" : "control-correct", task);
       const text = full.slice(0, Math.floor(full.length / 3));
-      return provider === "gemini" ? geminiBody({ text, status: "incomplete", out: 5880, thought: 120, model }) : deepseekBody({ text, finish: "length", out: 6000, model });
+      // A truncated reply bills exactly its family's cap: Gemini 5,880 + 120 thought = 6,000; DeepSeek 12,000.
+      return provider === "gemini" ? geminiBody({ text, status: "incomplete", out: FAKE_CAPS[model] - 120, thought: 120, model }) : deepseekBody({ text, finish: "length", out: FAKE_CAPS[model], model });
     }
     case "refused": return provider === "gemini" ? geminiBody({ text: "", status: "SYNTHETIC_UNMAPPED_BLOCK", out: 0, thought: 0, model }) : deepseekBody({ text: "", finish: "content_filter", out: 0, model });
     case "raw-reason": return provider === "gemini" ? geminiBody({ text: replyText("control-correct", task), status: spec.raw, model }) : deepseekBody({ text: replyText("control-correct", task), finish: spec.raw, model });
@@ -62,7 +64,8 @@ function respond(provider, model, task, spec) {
   }
 }
 
-export const FAKE_CAP = 6000; // DL-0090
+// DL-0091, written out here (not imported from the harness) so the fake network checks the harness, not itself.
+export const FAKE_CAPS = Object.freeze({ "deepseek-v4-pro": 12000, "gemini-4-carbon": 6000 });
 
 // scenario(family, arm, taskIndex) -> spec. The fake network learns which slot a request is from the user text alone.
 export function makeFakeSend({ arms, scenario }) {
@@ -71,7 +74,7 @@ export function makeFakeSend({ arms, scenario }) {
   const taskById = new Map(arms.tasks.map((t) => [t.public.id, t]));
   const sent = [];
   const send = async (req) => {
-    if (req.max_output_tokens !== FAKE_CAP) throw new Error(`FAKE NETWORK: cap ${req.max_output_tokens} != ${FAKE_CAP}`);
+    if (req.max_output_tokens !== FAKE_CAPS[req.model_id]) throw new Error(`FAKE NETWORK: cap ${req.max_output_tokens} != ${FAKE_CAPS[req.model_id]} for ${req.model_id}`);
     const slot = bySha.get(sha(req.input.user));
     if (!slot) throw new Error("FAKE NETWORK: unknown user text");
     sent.push({ model_id: req.model_id, task_id: slot.id, arm: slot.arm });
@@ -101,6 +104,13 @@ export const SCENARIOS = Object.freeze({
   "FC-U2": (fam, arm, i) => (fam === "gemini-4-carbon" && arm === "control" && i === 0 ? { kind: "refused" } : SCENARIOS["E2E-1"](fam, arm, i)),
   // FC-C1: the provider bills 6,100 output tokens (visible 5,900 + thought 200) on a 6,000 cap -> cap_breach recorded.
   "FC-C1": (fam, arm, i) => (fam === "gemini-4-carbon" && arm === "control" && i === 0 ? { kind: "control-correct", out: 5900, thought: 200 } : SCENARIOS["E2E-1"](fam, arm, i)),
+  // FC-C2 (round 24): DeepSeek bills 9,000 output tokens on its 12,000 cap (no breach; it would have been one under
+  // DL-0090's single 6,000) and 12,100 on another call (a breach of its own family's cap).
+  "FC-C2": (fam, arm, i) => (fam === "deepseek-v4-pro" && arm === "treatment" && i === 1 ? { kind: "treatment-correct", out: 9000 }
+    : fam === "deepseek-v4-pro" && arm === "treatment" && i === 2 ? { kind: "treatment-correct", out: 12100 } : SCENARIOS["E2E-1"](fam, arm, i)),
+  // FC-IF2 (round 24): the probe-3 pattern at the new cap: two DeepSeek control replies end "length" in one cell, each
+  // billing exactly 12,000 -> v3 item 3 INSTRUMENT FAULT, no cap_breach.
+  "FC-IF2": (fam, arm, i) => (fam === "deepseek-v4-pro" && arm === "control" && (i === 0 || i === 1) ? { kind: "truncated" } : SCENARIOS["E2E-1"](fam, arm, i)),
   // FC-RS2: one call bills 440,000 input tokens (far above its estimate), so a later call's reserve check fails on the
   // input ceiling: the run stops before that call, nothing after it is sent, and the bundle is incomplete (no receipt).
   "FC-RS2": (fam, arm, i) => (fam === "gemini-4-carbon" && arm === "control" && i === 0 ? { kind: "control-correct", input: 440000 } : SCENARIOS["E2E-1"](fam, arm, i)),

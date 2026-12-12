@@ -1,20 +1,23 @@
 // Hand-over Run 1, Stage A producer harness. Claude Duet (Anthropic, Claude), round 22 item 8A; round 23 item 8A
-// (cap 6,000 per DL-0090, aggregate ceilings from the run config, pre-run no-go, four-key manifest for the verifier).
+// (aggregate ceilings from the run config, pre-run no-go, four-key manifest for the verifier); round 24 item 8A
+// (per-family cap per DL-0091: DeepSeek V4 Pro 12,000, Gemini 4 Carbon 6,000).
 // curator-prompted; initiated by xz. Draft for curator review; it registers nothing.
 //
 // What it does (hand-over v3, Stage A and item 5; Cleo correction 2; Gemini NOTE-R21-2/3/5):
 //   * both arms from frozen files (prompts.mjs: CAL-003 control, CAL-003 + treatment-addendum.txt);
 //   * one call per arm per task per family, max_attempts 1: one transport send per call, never a retry or replacement;
-//   * the producer cap 6,000 billed output tokens (visible + thought) per call, both arms (DL-0090, [CONTROL_CAP_CHOICE]
-//     option (i)), sent in the provider field that bounds visible plus thought output (caps.mjs), with the documented
-//     reasoning controls (Gemini thinking_level low, DeepSeek thinking disabled); billed output is read back as
-//     visible + thought (adapters.mjs parseProviderResponse) and any call billed over 6,000 is flagged cap_breach;
+//   * the producer cap per family, billed output tokens (visible + thought) per call, both arms (DL-0091, replacing
+//     DL-0090's single 6,000): DeepSeek V4 Pro 12,000, Gemini 4 Carbon 6,000. A family with no DL-0091 cap is refused.
+//     Each call's cap is sent in the provider field that bounds visible plus thought output (caps.mjs), with the
+//     documented reasoning controls (Gemini thinking_level low, DeepSeek thinking disabled); billed output is read back
+//     as visible + thought (adapters.mjs parseProviderResponse) and any call billed over its own family's cap is
+//     flagged cap_breach;
 //   * v3 item 5's three-part reserve check before every call: billed input + this input <= ceilings.input_tokens;
-//     billed output + 6,000 <= ceilings.output_tokens; billed cost + this reserve's cost + non-token fees <= ceilings.usd,
-//     priced on the run config's frozen price sheet. DL-0090: v3's aggregate output figure (88,064, sized for 512) is
-//     recomputed at signing, so the three aggregates are run-config values with no default (ceilings.usd at most v3's
-//     US$5.00). A pre-run no-go refuses to start when the planned calls' worst case does not fit all three ceilings
-//     (at 88,064 the 15th call could never be made: 15 x 6,000 = 90,000);
+//     billed output + this call's cap <= ceilings.output_tokens; billed cost + this reserve's cost + non-token fees
+//     <= ceilings.usd, priced on the run config's frozen price sheet. The three aggregates are run-config values with no
+//     default (ceilings.usd at most v3's US$5.00), recomputed at signing (DL-0090, DL-0091: 20 x 12,000 + 20 x 6,000 =
+//     360,000 output tokens). A pre-run no-go refuses to start when the planned calls' worst case does not fit all three
+//     ceilings, and names the call that would cross the output ceiling;
 //   * call order from the curator's pairing seed: sort by sha256(seed|order|family|task_id|arm) (NOTE-R21-3);
 //   * the raw provider finish reason kept verbatim; finish_code from finish-map.json (frozen; unmapped refuses);
 //   * ruled_out read from treatment replies by ruled-out.mjs (R-RO/0.1);
@@ -40,11 +43,12 @@ export const HARNESS_VERSION = "handover-run1-harness/0.2-draft";
 export const FINISH_MAP_PATH = join(HERE, "finish-map.json");
 const sha = (s) => createHash("sha256").update(s, "utf8").digest("hex");
 
-// Settled by hand-over v3 (item 5) and Stage A; not curator blanks.
-// producer_cap_tokens: DL-0090 (2026-12-12), 6,000 billed output tokens per call, both arms; it replaces v3's 512.
+// Settled by hand-over v3 (item 5), Stage A and the curator's acts; not curator blanks.
+// producer_cap_tokens_by_model: DL-0091 (2026-12-12), billed output tokens (visible + thought) per call, both arms,
+// per producer family; it replaces DL-0090's single 6,000, which replaced v3's 512.
 // max_usd: v3 item 5's all-in pilot ceiling; the run config's ceilings.usd may not exceed it.
 export const V3 = Object.freeze({
-  producer_cap_tokens: 6000,
+  producer_cap_tokens_by_model: Object.freeze({ "deepseek-v4-pro": 12000, "gemini-4-carbon": 6000 }),
   max_usd: 5.0,
   max_attempts: 1,
   arms: STAGE_A_ARMS, // ["control", "treatment"]
@@ -57,6 +61,12 @@ export const RUN_CONFIG_KEYS = Object.freeze([
   "families", "price_sheet", "input_token_rule", "prior_billed", "ceilings",
 ]);
 const CEILING_KEYS = ["input_tokens", "output_tokens", "usd"];
+
+// The per-call cap of one model (DL-0091). A model with no cap entry has no cap the run may use: refused, never defaulted.
+export function producerCapOf(model_id) {
+  if (!Object.hasOwn(V3.producer_cap_tokens_by_model, model_id)) throw Object.assign(new Error(`NO_PRODUCER_CAP: ${model_id} has no DL-0091 per-call cap`), { code: "NO_PRODUCER_CAP" });
+  return V3.producer_cap_tokens_by_model[model_id];
+}
 const FAMILY_KEYS = ["family", "model_id", "provider", "controls"];
 const HEX40 = /^[0-9a-f]{40}$/, HEX64 = /^[0-9a-f]{64}$/;
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
@@ -87,6 +97,8 @@ export function validateRunConfig(cfg) {
       if (c && !(c.cap_includes_reasoning === true || (c.cap_includes_reasoning === null && f.controls?.thinking?.type === "disabled"))) {
         e.push(`PRE-REGISTRATION NO-GO: ${f.model_id} cap does not bound thought tokens under these controls`);
       }
+      // DL-0091: every producer family runs under its own per-call cap; a model without one cannot run.
+      if (!Object.hasOwn(V3.producer_cap_tokens_by_model, f.model_id)) e.push(`NO_PRODUCER_CAP: ${f.model_id} has no DL-0091 per-call cap`);
       const p = cfg.price_sheet?.prices?.[f.model_id];
       if (!isObj(p) || !num(p.in_per_m) || !num(p.out_per_m)) e.push(`price_sheet.prices["${f.model_id}"] must be {in_per_m, out_per_m}`);
       const r = cfg.input_token_rule?.[f.model_id];
@@ -104,7 +116,8 @@ export function validateRunConfig(cfg) {
   else {
     for (const k of Object.keys(c)) if (!CEILING_KEYS.includes(k)) e.push(`unknown ceilings key ${k}`);
     if (!Number.isInteger(c.input_tokens) || c.input_tokens < 1) e.push("ceilings.input_tokens must be a positive integer");
-    if (!Number.isInteger(c.output_tokens) || c.output_tokens < V3.producer_cap_tokens) e.push(`ceilings.output_tokens must be an integer >= the per-call cap ${V3.producer_cap_tokens}`);
+    const capMax = Math.max(0, ...(Array.isArray(cfg.families) ? cfg.families : []).map((f) => V3.producer_cap_tokens_by_model[f?.model_id] ?? 0));
+    if (!Number.isInteger(c.output_tokens) || c.output_tokens < capMax) e.push(`ceilings.output_tokens must be an integer >= the largest per-call cap ${capMax}`);
     if (!(num(c.usd) && c.usd > 0 && c.usd <= V3.max_usd)) e.push(`ceilings.usd must be > 0 and <= v3's US$${V3.max_usd.toFixed(2)}`);
   }
   return e;
@@ -131,7 +144,8 @@ function plannedSlots(config, arms) {
   return callOrder(config.pairing_seed, slots).map((s) => {
     const user = (s.arm === "control" ? arms.control : arms.treatment).get(s.task_id);
     const tin = inputTokens(config.input_token_rule[s.model_id], arms.system.length + user.length);
-    return { ...s, user, tin, reserve_usd: priceUsd(config.price_sheet.prices[s.model_id], tin, V3.producer_cap_tokens) };
+    const cap = producerCapOf(s.model_id);
+    return { ...s, user, tin, cap, reserve_usd: priceUsd(config.price_sheet.prices[s.model_id], tin, cap) };
   });
 }
 
@@ -146,15 +160,23 @@ export function preRunCheck(config, arms = buildArms()) {
   const worst = {
     calls: planned.length,
     input_tokens: pb.input_tokens + planned.reduce((s, x) => s + x.tin, 0),
-    output_tokens: pb.output_tokens + planned.length * V3.producer_cap_tokens,
+    output_tokens: pb.output_tokens + planned.reduce((s, x) => s + x.cap, 0),
     usd: pb.usd + planned.reduce((s, x) => s + x.reserve_usd, 0) + fees,
   };
   const byFamily = Object.fromEntries(config.families.map((f) => [f.family, +planned.filter((x) => x.family === f.family).reduce((s, x) => s + x.reserve_usd, 0).toFixed(6)]));
+  // How the output worst case is made up, e.g. "20 x 12000 + 20 x 6000" (calls per cap, largest cap first).
+  const capCounts = new Map();
+  for (const x of planned) capCounts.set(x.cap, (capCounts.get(x.cap) || 0) + 1);
+  const outputSum = [...capCounts].sort((a, b) => b[0] - a[0]).map(([cap, n]) => `${n} x ${cap}`).join(" + ");
+  const outputByFamily = Object.fromEntries(config.families.map((f) => [f.family, planned.filter((x) => x.family === f.family).reduce((s, x) => s + x.cap, 0)]));
+  // The first call, in call order, whose whole cap would no longer fit the output ceiling.
+  let acc = pb.output_tokens, crossing = null;
+  for (let i = 0; i < planned.length; i++) { if (acc + planned[i].cap > c.output_tokens) { crossing = i + 1; break; } acc += planned[i].cap; }
   const fails = [];
   if (worst.input_tokens > c.input_tokens) fails.push(`input: worst case ${worst.input_tokens} > ceiling ${c.input_tokens}`);
-  if (worst.output_tokens > c.output_tokens) fails.push(`output: worst case ${worst.output_tokens} (${planned.length} x ${V3.producer_cap_tokens}) > ceiling ${c.output_tokens}; the call that would cross it is call ${Math.floor((c.output_tokens - pb.output_tokens) / V3.producer_cap_tokens) + 1}`);
+  if (worst.output_tokens > c.output_tokens) fails.push(`output: worst case ${worst.output_tokens} (${outputSum}) > ceiling ${c.output_tokens}; the call that would cross it is call ${crossing}`);
   if (worst.usd > c.usd + 1e-12) fails.push(`usd: worst case ${worst.usd.toFixed(6)} > ceiling ${c.usd}`);
-  return { ok: fails.length === 0, fails, worst: { ...worst, usd: +worst.usd.toFixed(6) }, worst_usd_by_family: byFamily, ceilings: c };
+  return { ok: fails.length === 0, fails, worst: { ...worst, usd: +worst.usd.toFixed(6) }, worst_output_sum: outputSum, worst_output_tokens_by_family: outputByFamily, worst_usd_by_family: byFamily, ceilings: c };
 }
 
 // Antigravity NOTE-1 (OMN-FP-1797038461218-fb09a406): only the verifier's four task_manifest keys reach it. The manifest
@@ -190,11 +212,11 @@ export async function runStageA({ config, send, clock }) {
   const runStartedAt = clock();
   for (let seq = 0; seq < ordered.length; seq++) {
     const s = ordered[seq];
-    const { user, tin } = s;
+    const { user, tin, cap } = s;
     const price = config.price_sheet.prices[s.model_id];
-    const rc = reserveCheck(billed, { tin, cap: V3.producer_cap_tokens, price, fees, ceilings: config.ceilings });
+    const rc = reserveCheck(billed, { tin, cap, price, fees, ceilings: config.ceilings });
     if (!rc.ok) { stopped = { seq, slot: { family: s.family, model_id: s.model_id, provider: s.provider, task_id: s.task_id, arm: s.arm, order_key: s.order_key }, reason: "RESERVE_CHECK_FAILED", checks: rc.checks, billed: { ...billed } }; break; }
-    const request = { provider: s.provider, model_id: s.model_id, input: { system: arms.system, user }, max_output_tokens: V3.producer_cap_tokens, timeout_ms: config.timeout_ms };
+    const request = { provider: s.provider, model_id: s.model_id, input: { system: arms.system, user }, max_output_tokens: cap, timeout_ms: config.timeout_ms };
     const startedAt = clock();
     let res = null, parsed, sends = 0;
     try { sends++; res = await send(request); parsed = parseProviderResponse(s.provider, res); }
@@ -202,7 +224,7 @@ export async function runStageA({ config, send, clock }) {
     const meta = parsed.provider_response_metadata || {};
     const usage = parsed.usage || null;
     // A call with no usage figures (error, timeout) is charged its whole reserve, the safe side for the ceilings.
-    const chargedIn = usage ? usage.in : tin, chargedOut = usage ? usage.out : V3.producer_cap_tokens;
+    const chargedIn = usage ? usage.in : tin, chargedOut = usage ? usage.out : cap;
     const costUsd = priceUsd(price, chargedIn, chargedOut);
     billed.input_tokens += chargedIn; billed.output_tokens += chargedOut; billed.usd += costUsd;
     calls.push({
@@ -215,7 +237,7 @@ export async function runStageA({ config, send, clock }) {
       provider_returned_model_id: parsed.provider_returned_model_id ?? null,
       output: typeof parsed.output === "string" ? parsed.output : null,
       usage, usage_source: usage ? "provider" : "reserve (no usage returned)",
-      cap_breach: Boolean(usage && usage.out > V3.producer_cap_tokens),
+      cap_breach: Boolean(usage && usage.out > cap),
       cost_usd: costUsd,
     });
   }
