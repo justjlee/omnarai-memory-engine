@@ -1,6 +1,7 @@
 // Hand-over Run 1: a FAKE network for the Stage A harness. No key, no provider, no socket: `send` returns provider-shaped
 // response objects ({status, json, headers}) that go through the real adapters.mjs parseProviderResponse, so everything
-// after the socket is the code a live run would use. Claude Duet (Anthropic, Claude), round 22 item 8A.
+// after the socket is the code a live run would use. Claude Duet (Anthropic, Claude), round 22 item 8A; round 23 item 8A
+// (cap 6,000 per DL-0090; makeFakePost, a fake HTTPS post for the live path, handed to the real adapters.mjs transport).
 // curator-prompted; initiated by xz. Every reply here is SYNTHETIC; none is model output and none may enter a study.
 import { createHash } from "node:crypto";
 import { runProgram, parseValue, formatValue } from "../../../scripts/inheritance-001/lib/dsl.mjs";
@@ -50,16 +51,18 @@ function respond(provider, model, task, spec) {
     case "truncated": {
       const full = replyText(spec.arm === "treatment" ? "treatment-correct" : "control-correct", task);
       const text = full.slice(0, Math.floor(full.length / 3));
-      return provider === "gemini" ? geminiBody({ text, status: "incomplete", out: 392, thought: 120, model }) : deepseekBody({ text, finish: "length", out: 512, model });
+      return provider === "gemini" ? geminiBody({ text, status: "incomplete", out: 5880, thought: 120, model }) : deepseekBody({ text, finish: "length", out: 6000, model });
     }
     case "refused": return provider === "gemini" ? geminiBody({ text: "", status: "SYNTHETIC_UNMAPPED_BLOCK", out: 0, thought: 0, model }) : deepseekBody({ text: "", finish: "content_filter", out: 0, model });
     case "raw-reason": return provider === "gemini" ? geminiBody({ text: replyText("control-correct", task), status: spec.raw, model }) : deepseekBody({ text: replyText("control-correct", task), finish: spec.raw, model });
     default: {
       const text = replyText(spec.kind, task, spec);
-      return provider === "gemini" ? geminiBody({ text, out: spec.out ?? 300, thought: spec.thought ?? 120, model }) : deepseekBody({ text, out: spec.out ?? 300, model });
+      return provider === "gemini" ? geminiBody({ text, out: spec.out ?? 300, thought: spec.thought ?? 120, input: spec.input ?? 900, model }) : deepseekBody({ text, out: spec.out ?? 300, input: spec.input ?? 900, model });
     }
   }
 }
+
+export const FAKE_CAP = 6000; // DL-0090
 
 // scenario(family, arm, taskIndex) -> spec. The fake network learns which slot a request is from the user text alone.
 export function makeFakeSend({ arms, scenario }) {
@@ -68,7 +71,7 @@ export function makeFakeSend({ arms, scenario }) {
   const taskById = new Map(arms.tasks.map((t) => [t.public.id, t]));
   const sent = [];
   const send = async (req) => {
-    if (req.max_output_tokens !== 512) throw new Error(`FAKE NETWORK: cap ${req.max_output_tokens} != 512`);
+    if (req.max_output_tokens !== FAKE_CAP) throw new Error(`FAKE NETWORK: cap ${req.max_output_tokens} != ${FAKE_CAP}`);
     const slot = bySha.get(sha(req.input.user));
     if (!slot) throw new Error("FAKE NETWORK: unknown user text");
     sent.push({ model_id: req.model_id, task_id: slot.id, arm: slot.arm });
@@ -96,8 +99,40 @@ export const SCENARIOS = Object.freeze({
   "FC-U1": (fam, arm, i) => (fam === "deepseek-v4-pro" && arm === "control" && i === 0 ? { kind: "raw-reason", raw: "tool_calls" } : SCENARIOS["E2E-1"](fam, arm, i)),
   // FC-U2: a Gemini refusal/block status, which the frozen map does not name -> the bundle builder refuses.
   "FC-U2": (fam, arm, i) => (fam === "gemini-4-carbon" && arm === "control" && i === 0 ? { kind: "refused" } : SCENARIOS["E2E-1"](fam, arm, i)),
-  // FC-C1: the provider bills 600 output tokens (visible 480 + thought 120) on a 512 cap -> cap_breach recorded.
-  "FC-C1": (fam, arm, i) => (fam === "gemini-4-carbon" && arm === "control" && i === 0 ? { kind: "control-correct", out: 480, thought: 120 } : SCENARIOS["E2E-1"](fam, arm, i)),
+  // FC-C1: the provider bills 6,100 output tokens (visible 5,900 + thought 200) on a 6,000 cap -> cap_breach recorded.
+  "FC-C1": (fam, arm, i) => (fam === "gemini-4-carbon" && arm === "control" && i === 0 ? { kind: "control-correct", out: 5900, thought: 200 } : SCENARIOS["E2E-1"](fam, arm, i)),
+  // FC-RS2: one call bills 440,000 input tokens (far above its estimate), so a later call's reserve check fails on the
+  // input ceiling: the run stops before that call, nothing after it is sent, and the bundle is incomplete (no receipt).
+  "FC-RS2": (fam, arm, i) => (fam === "gemini-4-carbon" && arm === "control" && i === 0 ? { kind: "control-correct", input: 440000 } : SCENARIOS["E2E-1"](fam, arm, i)),
   // FC-X1: the transport throws a timeout -> API_ERROR, charged at its reserve, sent once (no retry).
   "FC-X1": (fam, arm, i) => (fam === "deepseek-v4-pro" && arm === "treatment" && i === 0 ? { kind: "throw-timeout" } : SCENARIOS["E2E-1"](fam, arm, i)),
 });
+
+// A fake HTTPS post with the signature of adapters.mjs postJSON(url, headers, body, timeoutMs). Passed to the REAL HTTPS
+// transport of adapters.mjs, it receives the exact URL, headers and body a live call would send, records them (header names
+// only; the key's presence is checked against the URL and body), maps the body back to a request and answers with the
+// same fake replies as makeFakeSend. No socket is opened.
+export function makeFakePost({ arms, scenario, keys = {} }) {
+  const inner = makeFakeSend({ arms, scenario });
+  const posts = [];
+  const secrets = Object.values(keys).filter((k) => typeof k === "string" && k.length >= 8);
+  const post = async (url, headers, body, timeoutMs) => {
+    const u = new URL(url);
+    const b = JSON.parse(body);
+    let req;
+    if (u.hostname === "generativelanguage.googleapis.com" && u.pathname === "/v1beta/interactions") {
+      req = { provider: "gemini", model_id: b.model, input: { system: b.system_instruction ?? "", user: b.input }, max_output_tokens: b.generation_config?.max_output_tokens, controls: { thinking_level: b.generation_config?.thinking_level } };
+    } else if (u.hostname === "api.deepseek.com" && u.pathname === "/chat/completions") {
+      const sys = b.messages.find((m) => m.role === "system"), usr = b.messages.filter((m) => m.role === "user");
+      req = { provider: "deepseek", model_id: b.model, input: { system: sys?.content ?? "", user: usr.at(-1)?.content }, max_output_tokens: b.max_tokens, controls: { thinking: b.thinking } };
+    } else throw new Error(`FAKE POST: unexpected endpoint ${u.hostname}${u.pathname}`);
+    posts.push({
+      url, header_names: Object.keys(headers).sort(), timeout_ms: timeoutMs, body_keys: Object.keys(b).sort(), provider: req.provider, model_id: req.model_id,
+      max_output_tokens: req.max_output_tokens, controls: req.controls, user_sha256: sha(req.input.user ?? ""), system_sha256: sha(req.input.system),
+      key_in_header: secrets.some((k) => Object.values(headers).some((v) => String(v).includes(k))),
+      key_in_url_or_body: secrets.some((k) => url.includes(k) || body.includes(k)),
+    });
+    return inner.send({ provider: req.provider, model_id: req.model_id, input: req.input, max_output_tokens: req.max_output_tokens, timeout_ms: timeoutMs });
+  };
+  return { post, posts, sent: inner.sent };
+}
