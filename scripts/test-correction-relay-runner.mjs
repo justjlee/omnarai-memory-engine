@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { dryRun, loadSheet, checkRunDay, checkRunEnv, ledgerRefusal, readStartMarker, MARKER_PRE, MARKER_STARTED } from "./correction-relay-live.mjs";
+import { dryRun, loadSheet, checkRunDay, checkRunEnv, ledgerRefusal, readStartMarker, MARKER_PRE, MARKER_STARTED, MARKER_TORN } from "./correction-relay-live.mjs";
 import { deliveryProblem, isTransport } from "./lib/correction-relay-runner.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -317,4 +317,114 @@ test("P6-RUN-27 the ledger step's exit 3 means 'not confirmed', not 'refused'", 
   const src = fs.readFileSync("scripts/budget-preflight.mjs", "utf8");
   assert.match(src, /not confirmed written .*process\.exit\(3\)/);
   assert.match(fs.readFileSync("scripts/correction-relay-live.mjs", "utf8"), /if \(r\.status !== 0\) throw ledgerRefusal\(r\.status\)/);
+});
+
+// Round 23: Buffy's attacks on ea5c422 (branch buffy/r23-p6-attacks a5f8d916, research/open-work/p6-attacks/attack-round23.mjs).
+const TORN = '{\n "study_id": "correction-relay-001",\n "state": "pre-res';   // Buffy A9's exact bytes
+
+test("P6-RUN-28 (Buffy A9) a torn (unparseable) marker, or an empty one, refuses a plain start, naming its state and the sha256 of its raw bytes; 0 reservations", async () => {
+  for (const bytes of [TORN, ""]) {
+    const dir = tmp(), marker = path.join(dir, "STARTED-correction-relay-001.json"), reserved = [];
+    fs.writeFileSync(marker, bytes);
+    const m = readStartMarker(marker);
+    assert.equal(m.state, MARKER_TORN);
+    assert.equal(m.sha256, sha(Buffer.from(bytes)));
+    await assert.rejects(run({ startMarker: marker, reserve: (u) => reserved.push(u) }), new RegExp(`cannot be read \\(state torn.*sha256 ${m.sha256}.*--resolve-pre-reservation ${m.sha256}`));
+    assert.deepEqual(reserved, []);
+    assert.equal(fs.readFileSync(marker, "utf8"), bytes, "the torn file is left as it was");
+  }
+});
+
+test("P6-RUN-29 (Buffy A9) --resolve-pre-reservation with the torn marker's sha256 frees it: ABANDONED-… keeps the torn bytes; the run completes 48 calls with one reservation, and the new marker is started", async () => {
+  const dir = tmp(), marker = path.join(dir, "STARTED-correction-relay-001.json"), reserved = [];
+  fs.writeFileSync(marker, TORN);
+  const m = readStartMarker(marker);
+  const r = await run({ startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: m.sha256 });
+  assert.equal(r.summary.calls, 48);
+  assert.deepEqual(ends(r), { completed: 24 });
+  assert.deepEqual(reserved, [15]);
+  const ab = markerFiles(dir).filter((f) => f.startsWith("ABANDONED-"));
+  assert.equal(ab.length, 1);
+  const a = JSON.parse(fs.readFileSync(path.join(dir, ab[0]), "utf8"));
+  assert.equal(a.state, "abandoned-torn-marker"); assert.equal(a.torn, true);
+  assert.equal(a.resolved_marker_sha256, m.sha256);
+  assert.equal(Buffer.from(a.torn_marker_base64, "base64").toString("utf8"), TORN, "the torn bytes are kept exactly");
+  assert.equal(readStartMarker(marker).state, MARKER_STARTED);
+  await assert.rejects(run({ startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: m.sha256 }), /already been started/);
+  assert.deepEqual(reserved, [15]);
+});
+
+test("P6-RUN-30 (Buffy A9) a torn marker with a wrong --resolve-pre-reservation is refused; nothing changes", async () => {
+  const dir = tmp(), marker = path.join(dir, "STARTED-correction-relay-001.json"), reserved = [];
+  fs.writeFileSync(marker, TORN);
+  await assert.rejects(run({ startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: "0".repeat(64) }), /does not name the marker on disk/);
+  assert.deepEqual(reserved, []);
+  assert.deepEqual(markerFiles(dir), ["STARTED-correction-relay-001.json"]);
+  assert.equal(fs.readFileSync(marker, "utf8"), TORN);
+});
+
+test("P6-RUN-31 a started marker, a state-less ed05719 marker and a parseable non-object marker stay unfreeable, even with their own sha256", async () => {
+  for (const body of [JSON.stringify({ study_id: "correction-relay-001", state: "started" }), JSON.stringify({ study_id: "correction-relay-001" }), "null", "[1]"]) {
+    const dir = tmp(), marker = path.join(dir, "STARTED-correction-relay-001.json"), reserved = [];
+    fs.writeFileSync(marker, body);
+    assert.equal(readStartMarker(marker).state, MARKER_STARTED);
+    await assert.rejects(run({ startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: readStartMarker(marker).sha256 }), /already been started/);
+    assert.deepEqual(reserved, []);
+    assert.deepEqual(markerFiles(dir), ["STARTED-correction-relay-001.json"]);
+  }
+});
+
+test("P6-RUN-32 (Buffy A5c) the FIRST error after an unconfirmed reservation (exit 3, a signal, an untagged error) names the kept marker's sha256 and the exact resolve step", async () => {
+  for (const err of [ledgerRefusal(3), ledgerRefusal(null), new Error("something else")]) {
+    const dir = tmp(), marker = path.join(dir, "STARTED-correction-relay-001.json");
+    let msg = null;
+    try { await run({ startMarker: marker, reserve: () => { throw err; } }); } catch (e) { msg = e.message; }
+    const m = readStartMarker(marker);
+    assert.equal(m.state, MARKER_PRE);
+    assert.ok(msg.includes(`sha256 ${m.sha256}`), msg);
+    assert.ok(msg.includes(`--resolve-pre-reservation ${m.sha256}`), msg);
+  }
+  // A refusal that wrote nothing does not get the tail (its marker was moved aside).
+  let msg1 = null;
+  try { await run({ startMarker: path.join(tmp(), "STARTED-correction-relay-001.json"), reserve: () => { throw ledgerRefusal(1); } }); } catch (e) { msg1 = e.message; }
+  assert.doesNotMatch(msg1, /resolve-pre-reservation/);
+});
+
+test("P6-RUN-33 (Buffy A2, A9) two concurrent starts: exactly one reservation; the loser's message is a plain sentence naming the marker and its sha256; no temp file is left", async () => {
+  const dir = tmp(), marker = path.join(dir, "STARTED-correction-relay-001.json"), led = path.join(dir, "reservations.log");
+  const live = JSON.stringify(path.resolve("scripts/correction-relay-live.mjs"));
+  const code = (o) => `import fs from "node:fs"; const { dryRun } = await import(${live});
+try { const r = await dryRun({ outDir: ${JSON.stringify(o)}, startMarker: ${JSON.stringify(marker)}, reserve: (u) => fs.appendFileSync(${JSON.stringify(led)}, u + "\\n") }); console.log("OK " + r.summary.calls); } catch (e) { console.log("ERR " + e.message); }`;
+  const { spawn } = await import("node:child_process");
+  const go = (o) => new Promise((ok) => { const p = spawn(process.execPath, ["--input-type=module", "-e", code(o)]); let s = ""; p.stdout.on("data", (d) => (s += d)); p.stderr.on("data", (d) => (s += d)); p.on("close", () => ok(s.trim())); });
+  const outs = await Promise.all([go(path.join(dir, "o1")), go(path.join(dir, "o2"))]);
+  assert.deepEqual(fs.readFileSync(led, "utf8").split("\n").filter(Boolean), ["15"], "one reservation");
+  assert.equal(outs.filter((s) => /^OK 48$/.test(s)).length, 1, JSON.stringify(outs));
+  const lost = outs.find((s) => s.startsWith("ERR "));
+  assert.ok(lost, JSON.stringify(outs));
+  assert.doesNotMatch(lost, /EEXIST/);
+  assert.match(lost, /another start of this study wrote its start marker first|already been started|stopped before its reservation was confirmed/);
+  assert.match(lost, /sha256 [0-9a-f]{64}/);
+  assert.deepEqual(fs.readdirSync(dir).filter((f) => f.includes(".tmp-")), [], "the atomic write leaves no temp file");
+  assert.equal(readStartMarker(marker).state, MARKER_STARTED);
+});
+
+test("P6-RUN-34 (Buffy A9) the marker's first write is atomic: temp file, fsync, then an exclusive hard link (the name never shows a partial file)", () => {
+  const src = fs.readFileSync("scripts/correction-relay-live.mjs", "utf8");
+  assert.match(src, /fs\.linkSync\(tmpf, file\)/);
+  assert.match(src, /writeDurable\(startMarker, marker, "wx"\)/);
+});
+
+test("P6-RUN-35 (Kimi K.A, Claude chat N-R24-1) a sequential second start after a started marker: the 'already been started' refusal names the marker's sha256, the sha256 of its raw bytes", async () => {
+  const marker = path.join(tmp(), "STARTED-correction-relay-001.json"), reserved = [];
+  const r = await run({ startMarker: marker, reserve: (u) => reserved.push(u) });
+  assert.equal(r.summary.calls, 48);
+  assert.equal(readStartMarker(marker).state, MARKER_STARTED);
+  let msg = null;
+  try { await run({ startMarker: marker, reserve: (u) => reserved.push(u) }); } catch (e) { msg = e.message; }
+  assert.ok(msg, "the second start is refused");
+  assert.match(msg, /already been started .* state started/);
+  assert.match(msg, /sha256 [0-9a-f]{64}/);
+  assert.equal(msg.match(/sha256 ([0-9a-f]{64})/)[1], sha(fs.readFileSync(marker)), "the printed hash is the marker file's bytes");
+  assert.deepEqual(reserved, [15]);
 });
