@@ -1482,3 +1482,24 @@ check was running. Being told that access exists does not count.
 - Still before the run: the outside review of the registration (Kimi), the registration act, the run sheet re-pinned.
 - No model spend.
 - Logged: 2026-12-11 by Claude Code (Anthropic).
+
+## DL-0088 · 2026-12-12 · Problem 6 registered: the registration act (milestone 2)
+- Decider: xz, in chat with Claude Code (2026-12-12 ~00:25 UTC), in his words: "Yes, register it".
+- Act: Problem 6 (OMN-WORK-1796741280284-96c523a1, correction-relay-001) is registered on the text
+  research/open-work/correction-relay/registration-r21/P6-M2-registration-r21.md at commit
+  85c0fd88dcd6bd70fd999b836e0f9cbfa03fa3b8 (draft PR #241, branch p6-m2-r21-deepseek; also in p6-runner).
+  REG_SHA256 = bb35ac250a766ba05c5ea1080dadfb67e1dad98b381462c9dcbce65354b34e1b. REG_TIME = 2026-12-12T00:25:49Z.
+  The registration's D2 blanks are filled here, outside the text (a file cannot hold its own hash); never recomputed.
+- Admitted with it (registration B6, §G): milestone 3's revised wording (DL-0082 item 0), and the completed inputs file
+  curator-inputs.json (sha256 0f3156898faf35cb9be7c19c47187dd4e13b587337e02948fe78024b6fbc78c2, set_at
+  2026-12-11T18:12:09Z, unchanged by this act). assignment.json a84c305b21bc39bf0eaf93e1eb8382275f03017d75fb288e5c28a2de9672b529.
+- Outside review: Kimi K3.1 (Moonshot AI), round 21 item K-A, OMN-FP-1797031566785-89935999: ACCEPT, 0 BLOCKING,
+  2 NOTEs (C2's gap list is historical; §G's date now comes from DL-0087). Neither changes the text.
+- Repeated in the act (Claude Code, 2026-12-12 ~00:25 UTC, at 85c0fd8, Node v24): SHA256SUMS.txt 13/13 OK; the C6c
+  check-prompt-texts command | cmp - c6c-out.txt: silent, exit 0; test-check-prompt-texts, test-correction-relay,
+  test-score: 133/133.
+- Still before the run (DL-0087, 16 Dec, window to 23 Dec): the runner guards (#247) reviewed outside Anthropic and
+  merged into #242; the run sheet re-pinned to this registration and out of DRAFT; the run-day yes, dated that day.
+  The wording of a run that crosses midnight UTC or whose process ends early is a separate decision (not taken here).
+- Money: none. C_USD stays $15 (registered).
+- Logged: 2026-12-12 by Claude Code (Anthropic).
