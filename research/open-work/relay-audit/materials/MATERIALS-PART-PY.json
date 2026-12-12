@@ -732,7 +732,7 @@
     "ranges_from": "ranges from the module's own documented parameters, NOT from the rule text (decision 5 not applied): this row fails E3 by script before any input is sampled (the locked runner allows only 'import math' and calls entry(one dict)), so the ranges decide nothing; checked 2026-12-12 against the module at the listed commit",
     "fields": [
      {
-      "name": "RE4",
+      "name": "re4",
       "type": "integer",
       "min": 0,
       "max": 30000000,
@@ -740,7 +740,7 @@
       "source": "PAP input RE4 (cents); module's own parameter"
      },
      {
-      "name": "STKL",
+      "name": "stkl",
       "type": "integer",
       "min": 1,
       "max": 6,
@@ -748,7 +748,7 @@
       "source": "PAP input STKL"
      },
      {
-      "name": "LZZ",
+      "name": "lzz",
       "type": "integer",
       "min": 1,
       "max": 4,

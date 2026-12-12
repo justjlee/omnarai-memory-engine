@@ -170,8 +170,8 @@ REPO_ROWS = {
             "shape": "a class: Lohnsteuer2026Big() with set(name, value) for about 40 PAP inputs, calculate(), and get(name); Decimal arithmetic through taxpy.big.Big; 686 lines; imports __future__, decimal and one local module",
             "e4": ("pass", "the BMF Programmablaufplan for wage-tax withholding 2026, as for C25. Not checked: the BMF letter's date and reference number", "BMF Programmablaufplan für den Lohnsteuerabzug 2026"),
             "e7": ("pass", "the inputs are the PAP's named input list (type_directory), each typed, a closed list"),
-            "fields": [integer("RE4", 0, 30000000, [], "PAP input RE4 (cents); module's own parameter"),
-                       integer("STKL", 1, 6, [], "PAP input STKL"), integer("LZZ", 1, 4, [], "PAP input LZZ")]},
+            "fields": [integer("re4", 0, 30000000, [], "PAP input RE4 (cents); module's own parameter"),
+                       integer("stkl", 1, 6, [], "PAP input STKL"), integer("lzz", 1, 4, [], "PAP input LZZ")]},
 }
 E8_REPO = ("pass", "a harmless domain (a tax, benefit or holiday computation) with synthetic inputs only")
 
