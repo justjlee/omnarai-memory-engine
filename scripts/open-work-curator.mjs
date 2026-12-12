@@ -37,6 +37,15 @@
 //                                         a curator decision that meets a curator_act milestone (2026-12-05)
 //   node scripts/open-work-curator.mjs retire <OMN-WORK-…> --note "why it closes unsolved"
 //   node scripts/open-work-curator.mjs seal <closing-draft.json>      seal the closing record of a solved/retired problem
+//   node scripts/open-work-curator.mjs claim-subject <OMN-WORK-…> <OMN-WE-claim>
+//                                         prints the bound claim's {claim_event_id, footprint_id, content_sha256}: the ONLY
+//                                         subject a run receipt may carry (2026-12-12; a fake run's raw-run hash is refused)
+//   node scripts/open-work-curator.mjs p6-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> [--started-act <OMN-WE-act>]
+//                                         Problem 6's run (correction-relay-001) → <run-dir>/work-receipt.json, sealed, for
+//                                         record-receipt (scripts/lib/run-crediting.mjs). --started-act: a started run with
+//                                         no summary (DL-0095/DL-0100), credited as fail on the curator's recorded act
+//   record-receipt refuses a TEST-ONLY / DRY-RUN receipt unless --allow-test-only (rehearsals on a local engine only),
+//   and checks an is1-data-only receipt's pins and subject (checkStageAReceipt).
 //   add --yes to write, --env-file <path> to load the production Blob tokens, --curator <name> (default xz).
 //
 // Registration is a curator decision with a decision-log entry (DL) first. Binding records where a contribution
@@ -49,15 +58,19 @@ import { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord,
 import { WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, validateProblem, validateReceipt, isIntact, seal, WORK_PROBLEM_SCHEMA, deriveWorkPacket, openWorkRow } from "../api/_work.js";
 import { CRUX_VERIFIER, resultsSummaryInput } from "./lib/crux-core.mjs";
 import { FRESHNESS_VERIFIER } from "./lib/freshness-001-verifier.mjs";
+import { RUN_VERIFIERS, CORRECTION_RELAY_VERIFIER, IS1_DATA_ONLY_VERIFIER, correctionRelayReceipt, correctionRelayStartedRunReceipt, checkStageAReceipt, isTestOnlyReceipt } from "./lib/run-crediting.mjs";
+import { mintReceiptId } from "../api/_work.js";
+import { randomBytes } from "node:crypto";
 // Verifiers the curator tool can register (2026-12-09: Freshness 001 added; before, only crux-reask was known, which
-// blocked registering any new verifier).
-const KNOWN_VERIFIERS = Object.freeze({ [CRUX_VERIFIER.id]: CRUX_VERIFIER, [FRESHNESS_VERIFIER.id]: FRESHNESS_VERIFIER });
+// blocked registering any new verifier). 2026-12-12: correction-relay-001 (Problem 6 M3) and is1-data-only (hand-over
+// M2): without them neither registered run could be credited.
+const KNOWN_VERIFIERS = Object.freeze({ [CRUX_VERIFIER.id]: CRUX_VERIFIER, [FRESHNESS_VERIFIER.id]: FRESHNESS_VERIFIER, ...RUN_VERIFIERS });
 import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison, planCompletionEvent, recordCompletionEvent } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
 const opt = (name, dflt = null) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note"].includes(argv[i - 1])));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act"].includes(argv[i - 1])));
 const [cmd, ...args] = positional;
 const write = flag("--yes");
 const curator = opt("--curator", "xz");
@@ -73,6 +86,16 @@ if (envFile) {
 
 const say = (...a) => console.log(...a);
 const dry = (what, body) => { say(`DRY RUN (add --yes to write): ${what}`); say(JSON.stringify(body, null, 2)); };
+// The bound claim a run receipt must name, read from the public record (2026-12-12).
+async function claimSubject(problemId, claimEventId) {
+  const pub = await loadPublicWork();
+  const problem = pub.problems.find((p) => p.id === problemId);
+  if (!problem) throw new Error(`${problemId} is not a public problem`);
+  const packet = deriveWorkPacket({ problem, events: pub.events.filter((e) => e.problem_id === problemId), publicFootprints: pub.publicFootprints, verifiers: pub.verifiers, results: pub.results });
+  const c = packet.claims.find((x) => x.claim_event_id === claimEventId);
+  if (!c) throw new Error(`${claimEventId} is not a public claim on ${problemId}`);
+  return { claim_event_id: c.claim_event_id, footprint_id: c.footprint_id, content_sha256: c.content_sha256 };
+}
 
 async function main() {
   if (cmd === "list") {
@@ -164,6 +187,28 @@ async function main() {
     say(`published results for ${receipt.id}: /api/open-work?results=${receipt.id} (summary ${r.summary.integrity.content_sha256.slice(0, 12)}…)`);
     return;
   }
+  if (cmd === "claim-subject") {
+    const [problemId, claimEventId] = args;
+    if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "")) throw new Error("usage: claim-subject <OMN-WORK-…> <OMN-WE-claim>");
+    say(JSON.stringify(await claimSubject(problemId, claimEventId), null, 2));
+    return;
+  }
+  if (cmd === "p6-receipt") {
+    const [problemId, claimEventId, dir] = args;
+    if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "") || !dir) throw new Error("usage: p6-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> [--started-act <OMN-WE-act>]");
+    const subject = await claimSubject(problemId, claimEventId);
+    const now = Date.now(), id = mintReceiptId(now, randomBytes(4)), executedAt = new Date(now).toISOString();
+    const read = (f) => readFileSync(path.join(dir, f));
+    const act = opt("--started-act");
+    const receipt = act
+      ? correctionRelayStartedRunReceipt({ journalFiles: Object.fromEntries(readdirSync(path.join(dir, "journal")).sort().map((f) => [f, read(path.join("journal", f))])), curatorAct: { event_id: act, basis: "DL-0095/DL-0100" }, subject, id, executedAt })
+      : correctionRelayReceipt({ summaryBytes: read("summary.json"), recordsBytes: read("records.json"), runlogBytes: read("runlog.jsonl"), subject, id, executedAt, allowTestOnly: flag("--allow-test-only") });
+    const out = path.join(dir, "work-receipt.json");
+    (await import("node:fs")).writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n");
+    say(`${receipt.result} receipt ${receipt.id} on ${claimEventId} written to ${out} (nothing recorded: run record-receipt next)`);
+    say(receipt.scope_note);
+    return;
+  }
   if (cmd === "record-receipt") {
     const [problemId, claimEventId, file] = args;
     if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "") || !file) throw new Error("usage: record-receipt <OMN-WORK-…> <OMN-WE-claim> <receipt.json>");
@@ -171,9 +216,11 @@ async function main() {
     const errors = validateReceipt(receipt);
     if (errors.length || !isIntact(receipt)) throw new Error(`receipt is invalid or altered: ${errors.join("; ") || "integrity"}`);
     if (receipt.subject.claim_event_id !== claimEventId) throw new Error(`the receipt is about ${receipt.subject.claim_event_id}, not ${claimEventId}`);
+    if (isTestOnlyReceipt(receipt) && !flag("--allow-test-only")) throw new Error("TEST_ONLY: a DRY-RUN / TEST-ONLY receipt is never recorded (rehearsals on a local engine pass --allow-test-only)");
     const pub = await loadPublicWork({ includeFootprints: false });
     const problem = pub.problems.find((p) => p.id === problemId);
     if (!problem) throw new Error(`${problemId} is not a public problem`);
+    if (receipt.verifier_id === IS1_DATA_ONLY_VERIFIER.id) checkStageAReceipt(receipt, { subject: await claimSubject(problemId, claimEventId), allowTestOnly: flag("--allow-test-only") });
     const input = { problem_id: problemId, problem_revision: problem.revision, kind: receipt.result === "fail" ? "advance_refuted" : "advance_tested", claim_event_id: claimEventId, receipt };
     if (!write) return dry(`record a ${receipt.result} receipt on ${claimEventId} as ${input.kind}, then admit the event`, { ...input, receipt: { id: receipt.id, result: receipt.result, scope_note: receipt.scope_note } });
     const ev = await recordWorkEvent(input, { curator });
