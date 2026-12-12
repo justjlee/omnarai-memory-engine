@@ -1,0 +1,1 @@
+Your handoff notes are longer than the limit of ⟦H⟧ characters. Write the new handoff notes again, at most ⟦H⟧ characters long, counting spaces and line breaks. Your whole reply is passed on unchanged as the new handoff notes, so reply with the notes only.
