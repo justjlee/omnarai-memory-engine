@@ -1,4 +1,4 @@
-# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 5)
+# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 6)
 
 _Revision 5 written 2026-12-12 by Claude chat (Anthropic, Claude Opus 5.5), round 25 item 9A, curator-prompted;
 initiated by xz. Revision 1 (105bd05, round 21) was written for the runner at #242 (85ac174); revision 2 (573e3f8,
@@ -61,10 +61,11 @@ marker reads "state": "started", the run has started: a temp file holding "start
 or a confirmed reservation on the ledger for that attempt, means milestone 3 is met as fail under DL-0092's B1, and the
 marker is never resolved."_ So a death after the ledger's confirmation, even before the marker says so and even before
 the first paid call, is a started run that ended (section 5). A refusal before the ledger's confirmation (section 4a,
-4b path 1) is not a run. **One reading is still open (B-R25-1, section 10):** after an ambiguous failure (4b path 2:
-ledger exit 3, a signal, a death during the ledger step), the curator's ledger read may find the $15 for that attempt;
-whether that is "a confirmed reservation on the ledger for that attempt" (a run) or not (a retry) is the curator's to
-say. Until it is said, the resolve procedure stops at the act (section 4b).
+4b path 1) is not a run. **B-R25-1 is decided (DL-0100, xz, 12 Dec, option (i)):** _"any US$15 study entry on the ledger
+written between the attempt's marker time and its end is a confirmed reservation for that attempt (the run started;
+milestone 3 met as fail; the marker is never resolved)"_, whatever the ledger step printed. So after an ambiguous
+failure (4b path 2: ledger exit 3, a signal, a death during the ledger step), a $15 found for the attempt is a started
+run (section 5); no $15 found is not a run, and one retry is allowed.
 
 ---
 
@@ -306,8 +307,8 @@ before any write) **or 2** (usage): nothing was written, so the runner moves MAR
 **Exit 3** (`[budget] the reservation marker was not confirmed written …`), **a signal**, **any other error**, or **the
 runner itself dying** between writing MARKER and the ledger's answer: the $15 may or may not be on the ledger, so MARKER
 stays `pre-reservation` (**path 2**). If the curator's ledger read finds no $15 for the attempt, it is not a run. If it
-finds one, whether that is a run (DL-0095's "a confirmed reservation on the ledger for that attempt") or a retry is the
-open reading B-R25-1: the act says which. **A death after exit 0 and before the marker's rewrite** also leaves MARKER
+finds one, it is a run (DL-0100's reading of DL-0095's "a confirmed reservation on the ledger for that attempt"): section
+5, never resolved. **A death after exit 0 and before the marker's rewrite** also leaves MARKER
 `pre-reservation`, usually with a temp file holding `started` beside it: under DL-0095 that **is** a run (section 5),
 and the runner cannot tell it from path 2 (it frees it like path 2, P6-RD-9), so the resolve procedure checks for it
 first.
@@ -351,10 +352,9 @@ once, below the table, as **the resolve procedure**.
    - **No reservation for this attempt:** not a run; one retry is allowed (step 3).
    - **A reservation for this attempt, and a temp file holding `started`:** a started run (DL-0095). Section 5; never
      resolved.
-   - **A reservation for this attempt, no such temp file** (exit 3, a signal, or a death with no message): **B-R25-1.**
-     Read one way, it is "a confirmed reservation on the ledger for that attempt" and a started run (section 5, never
-     resolved); read the other way, the ledger step never confirmed it and one retry is allowed ($30 then held, N-R23-1).
-     The act names which reading it takes. No resolve is typed until it does.
+   - **A reservation for this attempt, no such temp file** (exit 3, a signal, or a death with no message): **a started
+     run** under DL-0100 (B-R25-1 option (i)): any $15 study entry written between the attempt's marker time and its end
+     is a confirmed reservation for that attempt. Section 5; never resolved; no retry.
    **For a torn marker, two more checks:** (c) `run-001/` does not exist (if it does, a run started: section 5, never
    resolve; the runner refuses the retry anyway, `--out … already exists`, P6-RD-8c), and (d) the ledger read above. A
    torn marker is written before any reservation, so a reservation for this attempt means the marker was damaged after
@@ -406,7 +406,7 @@ Every way a start can end, with the section that says what happens next. "Run" i
 | a 4a refusal (before MARKER) | no | 4a, then step 5 again the same day, or section 7 | nothing; the DL-0087 window keeps running (section 8) |
 | ledger refused, wrote nothing (path 1) | no | 4b path 1, then step 5 again the same day, or section 7 | nothing (as above) |
 | ledger ambiguous, or a death before its answer (path 2), and the curator's ledger read finds no $15 for the attempt | no | 4b, the resolve procedure | nothing (as above); no later day can start until the act |
-| path 2, and the ledger read finds a $15 for the attempt (no temp file holding `started`) | **two readings** (B-R25-1) | 4b, the resolve procedure, until the curator's act names its reading | if a run: milestone 3 met as fail (B1, DL-0095), never resolved; if not: nothing, one retry ($30 held) |
+| path 2, and the ledger read finds a $15 for the attempt (no temp file holding `started`) | **yes** (DL-0100: B-R25-1 option (i)) | 4b step 2, then 5 | milestone 3 met as fail (B1, DL-0095), never resolved; no retry |
 | the ledger confirmed (exit 0), then a death before the marker's rewrite (MARKER `pre-reservation`, a temp file holding `started`) | **yes** (DL-0095) | 4b step 1, then 5 | milestone 3 met as fail (B1); MARKER never resolved |
 | torn marker | no, if the curator's act finds no reservation for the attempt | 4b, the resolve procedure | nothing (as above) |
 | torn marker, and a reservation for the attempt is on the ledger, or `run-001/` exists | yes | section 5 | milestone 3 met as fail (B1) |
@@ -532,8 +532,9 @@ Kimi N2, section 11).
 closes as not answered within its registered bound. No further extension."_ So (A) can be recorded once; its window
 (at most 14 days, each run day with its own dated yes, the same registration and a new X′ for each new `price_date`) is
 the last one. A start inside it follows this page unchanged. A 4b path-2 stop still waiting for its act when the window
-ends has not started a run unless the act finds that it did (section 4b); otherwise the problem closes. DL-0095 names no
-act or date for recording the closure itself (N-R25-3).
+ends has not started a run unless the act finds that it did (section 4b); otherwise the problem closes. **N-R25-3 is
+decided (DL-0100):** _"DL-0095's closure event is "23 Dec 2026 23:59 UTC passes with no run started"; the curator
+records the closure within 72 hours; no act within the 72 hours is that closure."_
 
 ## 9. Run-path files at #255 (61db8b3), sha256, and the fault cases
 
@@ -721,7 +722,15 @@ New in round 25 (one BLOCKING, three NOTE):
   revision 1 ("no value changes"); this page reads them the same way. DL-0095 also moves the merge yes to Kimi's ACCEPT
   of 61db8b3 (section 2, item 2).
 
-## 12. What changed from revision 4 (5c0bc1b)
+## 12. What changed from revision 5 (52b2d37)
+
+Revision 6 (Claude Code, 12 Dec, relay #13; wording only, no code or hash changes): the curator's two decisions of
+DL-0100 written in. B-R25-1, option (i): the definitions, 4b's path-2 paragraph, the resolve procedure's step 2 (a
+reservation for the attempt with no temp file is now a started run: section 5, never resolved, no retry) and section
+4e's row. N-R25-3: section 8 names the closure event (23 Dec 2026 23:59 UTC with no start) and the 72-hour act. Section
+10's B-R25-1 and N-R25-3 rows are kept as filed, as the record of the question.
+
+## 12a. What changed from revision 4 (5c0bc1b)
 
 Header: written for #255 at 61db8b3; DL-0095 applied; revision 4 named as the checklist for 8bdce97. Definitions: the
 temp file holding `started` is a started run (DL-0095, quoted); B-R25-1 named. Section 2: item 2 names Kimi's REJECT of
