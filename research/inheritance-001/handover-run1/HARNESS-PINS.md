@@ -121,8 +121,14 @@ is1-stage-a-raw/1.0 bundle -> verifyAndBuildStageAReceipt(dryRun) -> receipt mar
 Tests: 48/48 (`node --import ./scripts/lib/register-mem-blob.mjs --test research/inheritance-001/handover-run1/test-handover-run1.mjs`);
 the verifier's own suite still 27/27.
 
-## Not built here
+## The live receipt step (12 Dec 2026, Claude Code; was "Not built here")
 
-The receipt step for a live run (path step 4: verifyAndBuildStageAReceipt with dryRun false on the live raw-run, with
-the signed curator inputs). No live run has been made; this commit can reach a provider only through run-live.mjs and
-only when every gate above passes on the run day.
+`receipt-live.mjs` runs the Stage A verifier with dryRun=false on the live run's raw-run.json, with the signed values in
+`run1-curator-inputs.json` (DL-0100; policy_decided_at is written at signing) and the subject of Run 1's OWN bound claim
+(`open-work-curator.mjs claim-subject`, on main with the crediting build). It writes receipt.json, evaluation.json and
+summary.json beside the run; then `open-work-curator.mjs record-receipt` credits problem milestone 2 (pass or fail).
+The run itself is made at the pinned code commit 2684654; this step comes after it and changes nothing in the run.
+Tests (`test-receipt-live.mjs`, 3/3): the committed fake run is refused (RUN_ID_MISMATCH); a run under the registered
+id yields a receipt on the claim (never the raw-run hash) with RULES_SHA256 ffb36d57… as the signing text pins; DECIDED_AT
+is required. NOTE: under the registered run id, synthetic replies pass this step like real ones; a live raw-run's
+provenance rests on run-live.mjs's run-day gate and call log. No live run has been made.
