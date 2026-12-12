@@ -221,6 +221,17 @@ seed is published).**
   text's own method (printed tables where the text says tables, e.g. 26 U.S.C. 32(f)(1)); reading-versus-reference
   disagreements go to the unscored list and are never planted. The 26 listed repositories may be fetched into local
   clones for E1-E8; the selection script's E1 licence phrase lists are accepted as built (#266 7df5012).
+- Dated note, 2026-12-12 ~22:00 UTC (relay #16, DL-0107, xz), fixed before any listed row is examined:
+  (1) NO ADAPTERS. A row runs only as named: the listed file (with its local import closure) under the locked Node or
+  Python runner, unchanged. No wrapper, entry function, page stripping or stub may be added; a row that does not run
+  so fails E3 (any other language, a module inside HTML, a null module). The one exception is the published scripted
+  extraction of rows C07, C08, C09 (scripts/relay-audit-py-build-tax-fixtures, #274 dc87a58), which copies Tax-Calculator
+  code byte for byte and was fixed before the seed.
+  (2) Census numbers for the selection: sample 600; max exposure rate 0.25; timeout 5000 ms; census seed
+  "relay-audit-census|4c253dc70687011b09f6eba9bc76cd75cdd1ee87a818d86f3af29a2b76149f1b".
+  (3) Input ranges come from the rule text: each number field covers every threshold the rule names plus one step
+  beyond the last; hints are those thresholds; each schema says where its ranges came from. The same rule for every row.
+  (4) Claude Code runs the official selection once and plants with a sealed planting seed, publishing each key sha256.
 
 **The survey of 2026-12-09 below is preliminary.** It was done before any seed was published, through the GitHub API
 (existence, licence file, default-branch head, file sizes), to find candidates. It decides no candidate's eligibility
