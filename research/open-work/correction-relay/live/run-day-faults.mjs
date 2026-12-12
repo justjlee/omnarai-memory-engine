@@ -4,14 +4,21 @@
 // Claude chat (Anthropic, Claude Opus 5.5). Round 21 item 9A wrote P6-RD-1..4 against #242 (85ac174); round 22 item 9A
 // points RD-2 and RD-3 at the guards #247 (ed05719) added to run mode (checkRunDay, the start marker), makes RD-1 and
 // RD-4 say what the journal holds, and adds RD-5 and RD-6 (what the start marker does when a start is refused).
+// Round 23 item 9A (revision 3, for #250 at ea5c422, the marker's pre-reservation state): RD-5's stub now throws what the
+// real ledger wrapper throws for a refusal that wrote nothing (ledgerRefusal(1), exported by correction-relay-live.mjs;
+// on a runner without that export it throws the plain Error #247's wrapper threw), and RD-7 is new: an ambiguous failure
+// (ledger exit 3, a signal, a plain Error, a process killed during the reservation) keeps the marker; only
+// --resolve-pre-reservation with that marker's sha256 frees it; a started marker is never freed.
 // Each line ends "as found" (the fault is there), "fixed" (the guard holds) or "OPEN" (a new gap, named in RUN-DAY.md).
-// On a runner without #247's guards (no checkRunDay export) RD-2, RD-3, RD-5 and RD-6 print "as found (no guard)".
+// On a runner without #247's guards (no checkRunDay export) RD-2, RD-3, RD-5 and RD-6 print "as found (no guard)"; on
+// one without #250's marker states (no ledgerRefusal export) RD-7 prints "as found (no states)".
 //
 //   node research/open-work/correction-relay/live/run-day-faults.mjs
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
@@ -21,10 +28,14 @@ const tmp = (n) => fs.mkdtempSync(path.join(os.tmpdir(), `p6rd-${n}-`));
 const files = (d) => (fs.existsSync(d) ? fs.readdirSync(d).sort() : null);
 const lines = (f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : null);
 const guarded = typeof L.checkRunDay === "function";
+const states = typeof L.ledgerRefusal === "function";   // #250: the marker's pre-reservation state
+const sha = (f) => (fs.existsSync(f) ? createHash("sha256").update(fs.readFileSync(f)).digest("hex") : null);
+const state = (f) => (fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, "utf8")).state ?? "(none)") : null);
+const beside = (f) => files(path.dirname(f)).filter((n) => !n.includes(".tmp-"));
 
 // One live-path start on the fake network, as run mode calls runLive (startMarker and reserve passed), with the
 // approval dated now. `env` and `reserve` can be replaced to make a start fail at a chosen point.
-async function start({ outDir, startMarker = null, reserve = () => {}, env = { OMNARAI_LAB_LIVE: "1" } }) {
+async function start({ outDir, startMarker = null, reserve = () => {}, env = { OMNARAI_LAB_LIVE: "1" }, resolvePreReservation = null }) {
   const loaded = L.loadSheet(ROOT), sheet = loaded.sheet;
   const reg = await L.loadRegistration(sheet, ROOT), set = await L.syntheticSet(ROOT);
   const post = await L.fakeNetwork({ T: reg.T, cases: set.cases });
@@ -32,7 +43,13 @@ async function start({ outDir, startMarker = null, reserve = () => {}, env = { O
   const argv = ["--live", "--yes", "--experiment", sheet.study_id, "--max-usd", String(sheet.usd_cap), "--max-calls", String(sheet.max_calls)];
   const keys = { OPENAI_API_KEY: "TEST-ONLY-openai", GEMINI_API_KEY: "TEST-ONLY-gemini", DEEPSEEK_API_KEY: "TEST-ONLY-deepseek" };
   return L.runLive({ sheet, sheet_sha256: loaded.sheet_sha256, reg, cases: set.cases, approval, preregistration: { status: "registered", registered_commit_sha: "0000000", study_id: sheet.study_id },
-    argv, env, keys, post, outDir, reserve, ...(guarded ? { startMarker } : {}) });
+    argv, env, keys, post, outDir, reserve, ...(guarded ? { startMarker } : {}), ...(states ? { resolvePreReservation } : {}) });
+}
+
+// P6-RD-7d's child: a live-path start that is killed (SIGKILL) inside the reservation step.
+if (process.argv[2] === "--child-rd7") {
+  await start({ outDir: process.argv[3], startMarker: process.argv[4], reserve: () => process.kill(process.pid, "SIGKILL") });
+  process.exit(0);
 }
 
 // P6-RD-1: the process dies on its 11th call (SIGKILL from inside, as a crash or a closed terminal would).
@@ -93,16 +110,19 @@ if (process.argv[2] === "--child-rd1") {
   }
 }
 
-// P6-RD-5 (new, round 22): the start marker is written, then the ledger refuses the reservation (nothing spent). Is a
-// second start the same day, after the cause is fixed (room restored), allowed?
+// P6-RD-5 (round 22; stub changed in round 23): the start marker is written, then the ledger refuses the reservation
+// and wrote nothing (budget-preflight exit 1: blocked or unreadable). The stub throws what the real wrapper throws for
+// that exit: ledgerRefusal(1) at #250, the plain Error at #247. Is a second start the same day allowed?
 {
   const marker = path.join(tmp("rd5m"), "STARTED-correction-relay-001.json"), reserved = [];
   let first = null, second = null;
-  try { await start({ outDir: path.join(tmp("rd5-1"), "run"), startMarker: marker, reserve: () => { throw new Error("the budget ledger refused the reservation: nothing spent"); } }); } catch (e) { first = e.message; }
-  const markerAfter = fs.existsSync(marker);
+  const refuse = () => { throw states ? L.ledgerRefusal(1) : new Error("the budget ledger refused the reservation: nothing spent"); };
+  try { await start({ outDir: path.join(tmp("rd5-1"), "run"), startMarker: marker, reserve: refuse }); } catch (e) { first = e.message; }
+  const markerAfter = fs.existsSync(marker), aside = beside(marker);
   try { await start({ outDir: path.join(tmp("rd5-2"), "run"), startMarker: marker, reserve: (u) => reserved.push(u) }); } catch (e) { second = e.message; }
-  console.log(`P6-RD-5 ledger refuses, then a retry: first "${first}"; marker left: ${markerAfter}; retry ${second ? `refused "${second.slice(0, 70)}…"` : "ran"}; reservations ${JSON.stringify(reserved)}`);
-  console.log(`  ${!guarded ? "as found (no guard): no marker; a retry runs" : markerAfter && second ? "OPEN: a start refused at the ledger (nothing spent) leaves a marker that refuses every later start; only an act can clear it" : "fixed: a start refused at the ledger can be retried"}`);
+  console.log(`P6-RD-5 ledger refuses (exit 1, nothing written), then a retry: first "${first}"; marker left: ${markerAfter}; beside it: ${JSON.stringify(aside)}; retry ${second ? `refused "${second.slice(0, 70)}…"` : "ran"}; reservations ${JSON.stringify(reserved)}; marker now ${state(marker)}`);
+  const refusedKept = aside.some((n) => /^REFUSED-correction-relay-001-\d+T?\d*Z?\.json$/.test(n));
+  console.log(`  ${!guarded ? "as found (no guard): no marker; a retry runs" : markerAfter && second ? "OPEN: a start refused at the ledger (nothing spent) leaves a marker that refuses every later start; only an act can clear it" : !second && refusedKept && reserved.length === 1 ? "fixed: the refused start is kept aside as REFUSED-correction-relay-001-<stamp>.json; the retry ran with one $15 reservation" : "OPEN: unexpected (see the line above)"}`);
 }
 
 // P6-RD-6 (new, round 22): the live caller refuses before the marker (OMNARAI_LAB_LIVE unset). Is the marker written?
@@ -113,3 +133,38 @@ if (process.argv[2] === "--child-rd1") {
   console.log(`P6-RD-6 SPEND_REFUSED (OMNARAI_LAB_LIVE unset): error "${String(first).slice(0, 80)}…"; marker written: ${fs.existsSync(marker)}; reservations ${JSON.stringify(reserved)}`);
   console.log(`  ${!guarded ? "as found (no guard)" : !fs.existsSync(marker) && first ? "fixed: refused before the marker; the corrected command may run again" : "OPEN: the marker is written before the caller's own refusal"}`);
 }
+
+// P6-RD-7 (new, round 23): an AMBIGUOUS failure at the reservation (the ledger may hold $15) keeps the marker. Four
+// ways: (a) budget-preflight exit 3 "write not confirmed", (b) the ledger step killed by a signal (status null),
+// (c) a plain Error from the wrapper, (d) the runner process itself SIGKILLed inside the reservation. For each: the
+// marker stays "pre-reservation"; a plain retry is refused naming the marker's sha256; a retry naming another sha256
+// is refused and changes nothing. Then, for (a) only: the retry naming the right sha256 runs (one new reservation) and
+// keeps the old marker as ABANDONED-…; and the now "started" marker cannot be freed by naming its sha256.
+if (!states) console.log("P6-RD-7 an ambiguous failure at the reservation\n  as found (no states): the marker has no pre-reservation state; see P6-RD-5");
+else {
+  const ways = [["a", "ledger exit 3", () => { throw L.ledgerRefusal(3); }], ["b", "ledger step killed by a signal", () => { throw L.ledgerRefusal(null); }], ["c", "plain Error", () => { throw new Error("spawn failed"); }], ["d", "runner SIGKILLed in the reservation", null]];
+  let ok = true;
+  for (const [id, label, fail] of ways) {
+    const dir = tmp(`rd7${id}m`), marker = path.join(dir, "STARTED-correction-relay-001.json"), reserved = [];
+    let first = null, plain = null, wrong = null;
+    if (fail) { try { await start({ outDir: path.join(tmp(`rd7${id}-1`), "run"), startMarker: marker, reserve: fail }); } catch (e) { first = e.message; } }
+    else { const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--child-rd7", path.join(tmp("rd7d-1"), "run"), marker], { encoding: "utf8" }); first = `child signal ${r.signal}`; }
+    const st = state(marker), h = sha(marker);
+    try { await start({ outDir: path.join(tmp(`rd7${id}-2`), "run"), startMarker: marker, reserve: (u) => reserved.push(u) }); } catch (e) { plain = e.message; }
+    try { await start({ outDir: path.join(tmp(`rd7${id}-3`), "run"), startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: "0".repeat(64) }); } catch (e) { wrong = e.message; }
+    const kept = st === L.MARKER_PRE && plain?.includes(h) && !!wrong && sha(marker) === h && reserved.length === 0;
+    ok &&= kept;
+    console.log(`P6-RD-7${id} ${label}: first "${String(first).slice(0, 80)}"; marker ${st}, sha256 ${h?.slice(0, 12)}…; plain retry ${plain ? "refused, names the sha256: " + plain.includes(h) : "RAN"}; wrong sha256 ${wrong ? "refused" : "RAN"}; marker unchanged: ${sha(marker) === h}; beside it: ${JSON.stringify(beside(marker))}; reservations ${JSON.stringify(reserved)}`);
+    if (id === "a") {
+      let right = null, again = null, calls = 0;
+      try { const r = await start({ outDir: path.join(tmp("rd7a-4"), "run"), startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: h }); calls = r.calls; } catch (e) { right = e.message; }
+      const abandoned = beside(marker).filter((n) => n.startsWith("ABANDONED-")), h2 = sha(marker), st2 = state(marker);
+      try { await start({ outDir: path.join(tmp("rd7a-5"), "run"), startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: h2 }); } catch (e) { again = e.message; }
+      const resolved = !right && calls === 48 && abandoned.length === 1 && st2 === L.MARKER_STARTED && !!again && reserved.length === 1;
+      ok &&= resolved;
+      console.log(`  7a resolved with its sha256: ${right ? `refused "${right.slice(0, 70)}"` : `ran, ${calls} calls`}; kept aside: ${JSON.stringify(abandoned)}; marker now ${st2}; resolving the started marker by its sha256: ${again ? "refused" : "RAN"}; reservations ${JSON.stringify(reserved)}`);
+    }
+  }
+  console.log(`  ${ok ? "fixed: every ambiguous failure keeps the marker; only the marker's own sha256 frees it, once, and a started marker is never freed" : "OPEN: see the lines above"}`);
+}
+
