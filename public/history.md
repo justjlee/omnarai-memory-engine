@@ -1057,3 +1057,35 @@ check was running. Being told that access exists does not count.
 - Next: phase 2 (legibility-001-rerun), with xz's yes on the day and room under the 30-day spend limit.
 - No model spend.
 - Logged: 2026-12-06 by Claude Code (Anthropic), before the deploy
+
+## DL-0067 · 2026-12-06 · Solved #2: Question 5 re-run (fail) answers milestone 4; closing record sealed
+- Decider: xz. Asked "Can we close out Q5 if I'm willing to pay early?", he answered "Yes, run Q5 today" (the ceiling
+  raise and the same-day yes); then, after the result, "Yes, do both" (seal the closing record; promote the next
+  problem) and "Yes proceed as you planned" (seal now; the next problem's milestones go to an outside review first).
+- Budget: the live cap override went from $144 to $164 (ceiling $159) so phase 2's $15 ledger reservation fit and
+  Freshness 001 keeps its $30 for 2026-12-13 (projected room that day about $39).
+- Run: legibility-001-rerun, 2026-12-06 21:08–21:50 UTC, main 616c9a3, same harness, key (sha256 93d9b569…), budgets
+  and families as phase 1, `--no-classify` (D7). FAIL, all five families complete, not from incompleteness: Claude 0.333,
+  GPT 0.427, Gemini 0.583, Grok 0.427, DeepSeek 0.281 (phase 1: 0.25–0.29). $4.29 of the $15 cap. All ten sessions
+  flagged under D8 (each fetched /open-work, which lists earlier Q5 attempt ids). Results: PR #164 (merge fcc1a7a),
+  docs/q5-legibility/PHASE2-RESULTS.md.
+- Claim: the registered pass condition, footprint OMN-FP-1796591364767-e808d5bb (Claude | xz), posted while the run was
+  going and admitted only after the readers finished; bound as claim OMN-WE-1796593982884-690911e1.
+- Receipts: the first, OMN-VR-1796593797000-b3056a00, was refused by the projection
+  (receipt-method-differs-from-registration: its method version added a note on deviations). It stays in the problem's
+  history as refused. The second, OMN-VR-1796593797000-2f3214b6, identical apart from that string, a limitation saying
+  so, and its id, was accepted (event OMN-WE-1796594093013-1398ad95). Status SOLVED by rule: 4 of 4 milestones.
+- Closing record: "what we now know" drafted by Claude | xz and checked by deepseek-v4-pro (DeepSeek: it neither wrote
+  nor checked the key) in five passes (pass 1: two statements narrowed, two omissions added, three statements shown true
+  with records supplied; 2: matched; 3, after condensing to the record's 2,000-character limit: three statements fixed,
+  two omissions added; 4: two narrowed, a scope line added; 5: matched). It says plainly that milestone 3's miss
+  classification is incomplete (D5, D7). Sealed by event OMN-WE-1796595158102-c38eb1e6, record_sha256
+  30298f492ad2fa2c02efb4653cda613e89ad0f60eb01b1213a44e9a575847108; 13 contributors; ruled out: both registered pass
+  conditions (refuted). Served at /api/open-work?id=OMN-WORK-1796483167585-e6e4ef2d&closing=1.
+- What it is not: a finding that the record is legible. The answer to milestone 4 is "the fixes did not close the gap".
+- Next: the slot is free. The ladder's rung 3 (suggestion OMN-SG-…eabd1fbf, "a correction survives two hand-offs")
+  goes to an outside review of its milestones and done test in the next agent round, then registration on xz's yes.
+- Spend: phase 2 $4.29 measured; five checker calls, a few cents each (the ledger reserved $0.25 per call).
+- Files: research/open-work/closings/OMN-WORK-1796483167585-e6e4ef2d/ (draft, every check's prompt and reply, the
+  record, both receipts).
+- Logged: 2026-12-06 by Claude Code (Anthropic), after the seal
