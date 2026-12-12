@@ -40,7 +40,16 @@ export function checkLiveCallLog({ callLogBytes, rawRunBytes, runId }) {
   if ((log.calls || []).some((c) => c?.response?.json?.id === "fake")) throw Object.assign(new Error("FAKE_TRANSPORT: a call in the log came from the fake network"), { code: "FAKE_TRANSPORT" });
   if (log.config?.run_id !== runId) throw Object.assign(new Error(`RUN_ID_MISMATCH: the call log is for ${log.config?.run_id}, the signed run is ${runId}`), { code: "RUN_ID_MISMATCH" });
   if (String(log.run_started_at).slice(0, 10) !== L.run_day) throw Object.assign(new Error(`CALL_LOG_MISMATCH: the run started ${String(log.run_started_at).slice(0, 10)}, the approval's run day is ${L.run_day}`), { code: "CALL_LOG_MISMATCH" });
-  const rebuilt = buildRawRun(log).rawRunBytes;
+  // B1 (crediting rehearsal, relay #15): run-live.mjs writes call-log.json with canonicalJSON, which sorts object keys,
+  // and buildRawRun takes its task order from the key order of log.prompts.user_text_sha256. Read back from the file,
+  // that order is alphabetical, not the plan's, so the rebuilt raw run never matched. Restore the plan's task order
+  // (the order prompts.mjs wrote the keys in) before rebuilding; a call log for another task set is refused.
+  const planOrder = buildArms().plan.tasks.map((t) => t.id);
+  const logged = log.prompts?.user_text_sha256 || {};
+  if (Object.keys(logged).length !== planOrder.length || planOrder.some((id) => !(id in logged)))
+    throw Object.assign(new Error("CALL_LOG_MISMATCH: the call log's tasks are not the plan's tasks"), { code: "CALL_LOG_MISMATCH" });
+  const ordered = { ...log, prompts: { ...log.prompts, user_text_sha256: Object.fromEntries(planOrder.map((id) => [id, logged[id]])) } };
+  const rebuilt = buildRawRun(ordered).rawRunBytes;
   if (Buffer.compare(Buffer.from(rebuilt), Buffer.isBuffer(rawRunBytes) ? rawRunBytes : Buffer.from(rawRunBytes)) !== 0)
     throw Object.assign(new Error("CALL_LOG_MISMATCH: raw-run.json is not what the call log rebuilds"), { code: "CALL_LOG_MISMATCH" });
   return log.live;
