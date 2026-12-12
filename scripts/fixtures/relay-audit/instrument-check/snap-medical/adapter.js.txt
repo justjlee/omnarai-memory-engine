@@ -1,0 +1,10 @@
+export function calc(input) {
+    const out = new MedicalExpensesDeduction({
+        'household_includes_elderly_or_disabled': input.household_includes_elderly_or_disabled,
+        'medical_expenses_for_elderly_or_disabled': input.medical_expenses_for_elderly_or_disabled,
+        'standard_medical_deduction': input.standard_medical_deduction,
+        'standard_medical_deduction_amount': input.standard_medical_deduction_amount,
+        'standard_medical_deduction_ceiling': input.standard_medical_deduction_ceiling,
+    }).calculate();
+    return { 'medical_deduction': out['result'] };
+}

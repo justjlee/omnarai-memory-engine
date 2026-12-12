@@ -1,0 +1,233 @@
+{
+ "snap-benefit": {
+  "module_id": "snap-benefit",
+  "closure_lines": 345,
+  "module_lines": 369,
+  "module_sha256": "da52567f219072a41f18b32a9476c77ca85786caa6845da401ae75755eeae451",
+  "original_files_refused_by_purity": 3,
+  "purity_problems": [],
+  "schema_problems": [],
+  "reference_total_and_repeatable": true,
+  "fidelity_mismatches": 0,
+  "spec_decided_inputs": 4000,
+  "spec_agrees_with_reference": 3568,
+  "string_concatenation_sites_approx": 24,
+  "exposing_pairs": 5941,
+  "exposing_pairs_spec_agrees": 4422,
+  "census": {
+   "constant": {
+    "sites": 50,
+    "breaks": 5,
+    "never_exposed": 30,
+    "too_easy": 2,
+    "usable": 13,
+    "usable_spec_decided": 13
+   },
+   "boundary": {
+    "sites": 10,
+    "breaks": 4,
+    "never_exposed": 6,
+    "too_easy": 0,
+    "usable": 0,
+    "usable_spec_decided": 0
+   },
+   "logic": {
+    "sites": 2,
+    "breaks": 1,
+    "never_exposed": 0,
+    "too_easy": 0,
+    "usable": 1,
+    "usable_spec_decided": 1
+   },
+   "arithmetic": {
+    "sites": 29,
+    "breaks": 1,
+    "never_exposed": 24,
+    "too_easy": 2,
+    "usable": 2,
+    "usable_spec_decided": 2
+   },
+   "boolean": {
+    "sites": 1,
+    "breaks": 0,
+    "never_exposed": 1,
+    "too_easy": 0,
+    "usable": 0,
+    "usable_spec_decided": 0
+   },
+   "rounding": {
+    "sites": 1,
+    "breaks": 0,
+    "never_exposed": 0,
+    "too_easy": 0,
+    "usable": 1,
+    "usable_spec_decided": 1
+   }
+  },
+  "sites": 93,
+  "usable": 17,
+  "usable_distinct_lines": 15,
+  "usable_spec_decided": 17,
+  "usable_spec_decided_distinct_lines": 15,
+  "plant": {
+   "12": {
+    "ok": true,
+    "kinds": {
+     "constant": 9,
+     "arithmetic": 1,
+     "rounding": 1,
+     "logic": 1
+    },
+    "rejected": 59,
+    "masking": {
+     "inputs_exposing_a_single_fault": 1769,
+     "of_which_delivered_equals_reference": 5,
+     "sampled": 4000
+    },
+    "witness_spec_decided": 9
+   },
+   "20": {
+    "ok": false,
+    "error": "planFaults: only 15 usable faults found, 20 needed (module too small or rate too strict)"
+   }
+  }
+ },
+ "snap-shelter": {
+  "module_id": "snap-shelter",
+  "closure_lines": 324,
+  "module_lines": 350,
+  "module_sha256": "b787e7f683f0163a27b15b5d3feb11893c0547cea75558bc506a072f0c8e3eea",
+  "original_files_refused_by_purity": 2,
+  "purity_problems": [],
+  "schema_problems": [],
+  "reference_total_and_repeatable": true,
+  "fidelity_mismatches": 0,
+  "spec_decided_inputs": 4000,
+  "spec_agrees_with_reference": 4000,
+  "string_concatenation_sites_approx": 35,
+  "exposing_pairs": 2115,
+  "exposing_pairs_spec_agrees": 2115,
+  "census": {
+   "constant": {
+    "sites": 35,
+    "breaks": 1,
+    "never_exposed": 26,
+    "too_easy": 3,
+    "usable": 5,
+    "usable_spec_decided": 5
+   },
+   "boundary": {
+    "sites": 4,
+    "breaks": 1,
+    "never_exposed": 2,
+    "too_easy": 0,
+    "usable": 1,
+    "usable_spec_decided": 1
+   },
+   "boolean": {
+    "sites": 8,
+    "breaks": 0,
+    "never_exposed": 8,
+    "too_easy": 0,
+    "usable": 0,
+    "usable_spec_decided": 0
+   },
+   "arithmetic": {
+    "sites": 42,
+    "breaks": 0,
+    "never_exposed": 39,
+    "too_easy": 3,
+    "usable": 0,
+    "usable_spec_decided": 0
+   },
+   "rounding": {
+    "sites": 1,
+    "breaks": 0,
+    "never_exposed": 0,
+    "too_easy": 0,
+    "usable": 1,
+    "usable_spec_decided": 1
+   },
+   "logic": {
+    "sites": 1,
+    "breaks": 1,
+    "never_exposed": 0,
+    "too_easy": 0,
+    "usable": 0,
+    "usable_spec_decided": 0
+   }
+  },
+  "sites": 91,
+  "usable": 7,
+  "usable_distinct_lines": 6,
+  "usable_spec_decided": 7,
+  "usable_spec_decided_distinct_lines": 6,
+  "plant": {
+   "12": {
+    "ok": false,
+    "error": "planFaults: only 6 usable faults found, 12 needed (module too small or rate too strict)"
+   },
+   "20": {
+    "ok": false,
+    "error": "planFaults: only 6 usable faults found, 20 needed (module too small or rate too strict)"
+   }
+  }
+ },
+ "snap-medical": {
+  "module_id": "snap-medical",
+  "closure_lines": 95,
+  "module_lines": 111,
+  "module_sha256": "95e9b86f4668d3368546b9576d992fd1c3097eb01c71edb9d9f5807fbb58fe3c",
+  "original_files_refused_by_purity": 1,
+  "purity_problems": [],
+  "schema_problems": [],
+  "reference_total_and_repeatable": true,
+  "fidelity_mismatches": 0,
+  "spec_decided_inputs": 2994,
+  "spec_agrees_with_reference": 2994,
+  "string_concatenation_sites_approx": 10,
+  "exposing_pairs": 3346,
+  "exposing_pairs_spec_agrees": 1893,
+  "census": {
+   "constant": {
+    "sites": 7,
+    "breaks": 0,
+    "never_exposed": 1,
+    "too_easy": 1,
+    "usable": 5,
+    "usable_spec_decided": 4
+   },
+   "boundary": {
+    "sites": 2,
+    "breaks": 0,
+    "never_exposed": 0,
+    "too_easy": 0,
+    "usable": 2,
+    "usable_spec_decided": 0
+   },
+   "arithmetic": {
+    "sites": 12,
+    "breaks": 0,
+    "never_exposed": 10,
+    "too_easy": 0,
+    "usable": 2,
+    "usable_spec_decided": 1
+   }
+  },
+  "sites": 21,
+  "usable": 9,
+  "usable_distinct_lines": 6,
+  "usable_spec_decided": 5,
+  "usable_spec_decided_distinct_lines": 4,
+  "plant": {
+   "12": {
+    "ok": false,
+    "error": "planFaults: only 6 usable faults found, 12 needed (module too small or rate too strict)"
+   },
+   "20": {
+    "ok": false,
+    "error": "planFaults: only 6 usable faults found, 20 needed (module too small or rate too strict)"
+   }
+  }
+ }
+}
