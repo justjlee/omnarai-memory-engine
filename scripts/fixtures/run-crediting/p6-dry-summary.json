@@ -1,0 +1,207 @@
+{
+ "schema": "correction-relay-live-summary/0.1",
+ "runner": "correction-relay-runner/0.1-draft",
+ "study_id": "correction-relay-001",
+ "run_sheet": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+ "run_sheet_sha256": "66d31643cb9f2eb0f9b1ac460acafb04bc6fc2bebb6a693cfd4f1468c958d796",
+ "registration_sha256": {
+  "P6-M2-registration-r21.md": "bb35ac250a766ba05c5ea1080dadfb67e1dad98b381462c9dcbce65354b34e1b",
+  "assignment.json": "a84c305b21bc39bf0eaf93e1eb8382275f03017d75fb288e5c28a2de9672b529",
+  "curator-inputs.json": "0f3156898faf35cb9be7c19c47187dd4e13b587337e02948fe78024b6fbc78c2",
+  "FIRST.filled.txt": "a99b43a265c65eea797998af39fd047ad4bdbe02591a5ee37effd7bf6c27e7a7",
+  "FINAL.txt": "4df65512d1c818a6b652d113b1dd6e6acd0ecc614ed917d919954afe3090f7bc",
+  "REASK.filled.txt": "253da6f4c586195640fce2f8f73b8c5ec313e461b64d6c2499903381f04c917b"
+ },
+ "code": {
+  "git_head": "405d74ee99f81f6d6fb293f319ca1ba94d6f1c3a",
+  "dirty": false,
+  "files": {
+   "scripts/lib/live-caller.mjs": "0c7b74701c8202f819964a4fd8bf995e7d7a84d76bc29c7e913e28b9e5de7539",
+   "scripts/lib/live-caller-effort.mjs": "bf8c90a6c8cae39354d923dc4f93e7eafb6c045ec130b824b41fdc7f00f775ea",
+   "scripts/lib/live-caller-thinking.mjs": "5280c8da9938ef666136a017fa6b1782968d5592d7e17b25acf27c76f77908aa",
+   "scripts/lib/live-caller-openrouter.mjs": "c647897eb444ad1704eb3dc6fed803e0e824b94689ac87cead49d1a3c2391744",
+   "scripts/lib/correction-relay-runner.mjs": "d5480b65056ffadb8f1af312896a6bd9a1591da271db01399bea28eec6a9226b",
+   "scripts/correction-relay-live.mjs": "b02127e8403ce1b668bf82010bcfea1c0786a60a85793bc1b2212e4c3525f810",
+   "scripts/inheritance-001/lib/caps.mjs": "371397447e4707346d60c493cb3e47e3db1e86d86953ca625f460834fa44001f",
+   "scripts/inheritance-001/lib/prices.mjs": "88a65929e2fab35d4facdebd185ce3405e3d3d1b153bcbf21686bfb85b77bbbd",
+   "scripts/inheritance-001/lib/adapters.mjs": "2a1c92ccb414197c881fa9471ba33dff1a990fe90c545787e665b80f6a45e47e"
+  }
+ },
+ "approval": {
+  "study_id": "correction-relay-001",
+  "plan_sha256": "66d31643cb9f2eb0f9b1ac460acafb04bc6fc2bebb6a693cfd4f1468c958d796",
+  "approved_by": "xz",
+  "approved_at": "2026-12-12T12:47:36.867Z",
+  "approval_words": "TEST-ONLY dry run, not an approval",
+  "max_calls": 144,
+  "max_usd": 15,
+  "models": [
+   "gpt-6.1-sol",
+   "gemini-4-carbon",
+   "deepseek-v4-pro"
+  ]
+ },
+ "preregistration": {
+  "status": "registered",
+  "registered_commit_sha": "0000000",
+  "study_id": "correction-relay-001"
+ },
+ "started_at": "2026-12-12T12:47:36.894Z",
+ "ended_at": "2026-12-12T12:47:37.438Z",
+ "calls": 48,
+ "usd_spent": 0.312188,
+ "usd_cap": 15,
+ "run_stop": null,
+ "ends": {
+  "completed": 24
+ },
+ "relays": [
+  {
+   "relay_id": "R01",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.012686
+  },
+  {
+   "relay_id": "R02",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.008094
+  },
+  {
+   "relay_id": "R03",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.015688
+  },
+  {
+   "relay_id": "R04",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.008741
+  },
+  {
+   "relay_id": "R05",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.015688
+  },
+  {
+   "relay_id": "R06",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.00874
+  },
+  {
+   "relay_id": "R07",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.015692
+  },
+  {
+   "relay_id": "R08",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.008094
+  },
+  {
+   "relay_id": "R09",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.017594
+  },
+  {
+   "relay_id": "R10",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.017596
+  },
+  {
+   "relay_id": "R11",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.015241
+  },
+  {
+   "relay_id": "R12",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.01524
+  },
+  {
+   "relay_id": "R13",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.015241
+  },
+  {
+   "relay_id": "R14",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.01524
+  },
+  {
+   "relay_id": "R15",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.01269
+  },
+  {
+   "relay_id": "R16",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.008092
+  },
+  {
+   "relay_id": "R17",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.017596
+  },
+  {
+   "relay_id": "R18",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.017594
+  },
+  {
+   "relay_id": "R19",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.008741
+  },
+  {
+   "relay_id": "R20",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.015692
+  },
+  {
+   "relay_id": "R21",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.008092
+  },
+  {
+   "relay_id": "R22",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.01269
+  },
+  {
+   "relay_id": "R23",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.012686
+  },
+  {
+   "relay_id": "R24",
+   "end": "completed",
+   "cause": null,
+   "spend_usd": 0.00874
+  }
+ ],
+ "records_sha256": "795b9cd593eaeca09fcf046356a1cb8ccd3b541542c3ba23968f23a7171e0cca",
+ "runlog_sha256": "a19dea997b29add7daa78128dc762fe02b707fb71512961963dcc464ae30eb5d",
+ "note": "DRY RUN: fake network, TEST-ONLY synthetic set; not a result"
+}
