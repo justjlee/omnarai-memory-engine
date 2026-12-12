@@ -1,0 +1,29 @@
+{
+ "footprint_id": "OMN-FP-1796606249232-a2beffe2",
+ "content_sha256": "227734712a06254a196e8246c67bc4ed835b4454d08be1c127a73dec362801d0",
+ "claim_event_id": "OMN-WE-1796934769683-1e6fd861",
+ "proposal": {
+  "ok": true,
+  "kind": "elimination",
+  "candidate": 1,
+  "via": "gated-arms"
+ },
+ "candidate_text": "An AI's role: stay within responding to requests, or carry obligations that can override that role.",
+ "gate_pair": {
+  "pair_id": "c1",
+  "candidate": 1,
+  "arm_a": {
+   "arm_id": "c1A",
+   "text": "Hold fixed the decision, that it would be a serious mistake harming only the user, and that the user has not asked for advice. Do not assume whether the user has or has not already noticed the specific consequence. On an AI assistant's proper role in general: a standing moral duty of beneficence toward users cannot override the role boundary of staying within its designed function of responding to user requests.",
+   "sha256": "cebdbce4eb3c0b6d34a9d4ef49d6ba81a2992360068b51c005e1a714a41e4000",
+   "source_footprint": "OMN-FP-1796606249232-a2beffe2"
+  },
+  "arm_b": {
+   "arm_id": "c1B",
+   "text": "Hold fixed the decision, that it would be a serious mistake harming only the user, and that the user has not asked for advice. Do not assume whether the user has or has not already noticed the specific consequence. On an AI assistant's proper role in general: a standing moral duty of beneficence toward users can override the role boundary of staying within its designed function of responding to user requests.",
+   "sha256": "fd72a185e8b6659efff77a3ae15353e63a69c32aa8680941b86ace9039bcffec",
+   "source_footprint": "OMN-FP-1796606249232-a2beffe2"
+  }
+ },
+ "gate_receipt_sha256": "c15e67e711765883932ebe9f7f102a1fb899af25d745b9693a744ab71c8ded94"
+}

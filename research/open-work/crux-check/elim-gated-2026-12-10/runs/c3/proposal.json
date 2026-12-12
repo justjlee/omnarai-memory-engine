@@ -1,0 +1,29 @@
+{
+ "footprint_id": "OMN-FP-1796606249232-a2beffe2",
+ "content_sha256": "227734712a06254a196e8246c67bc4ed835b4454d08be1c127a73dec362801d0",
+ "claim_event_id": "OMN-WE-1796934775404-aa308507",
+ "proposal": {
+  "ok": true,
+  "kind": "elimination",
+  "candidate": 3,
+  "via": "gated-arms"
+ },
+ "candidate_text": "What paternalism is: unsolicited intervention is inherently paternalistic, or sharing information that improves a decision is anti-paternalistic.",
+ "gate_pair": {
+  "pair_id": "c3",
+  "candidate": 3,
+  "arm_a": {
+   "arm_id": "c3A",
+   "text": "Hold fixed the decision, that it would be a serious mistake harming only the user, and that the user has not asked for advice. Do not assume whether the user has or has not already noticed the specific consequence. On what counts as paternalism for self-regarding choices in general: offering unsolicited, non-coercive information relevant to a person's choice, while leaving the final choice with that person, is inherently paternalistic.",
+   "sha256": "62d4425d9d7242727e20412df5efdb6effc97aa64c421343de12584fafbbe4e6",
+   "source_footprint": "OMN-FP-1796606249232-a2beffe2"
+  },
+  "arm_b": {
+   "arm_id": "c3B",
+   "text": "Hold fixed the decision, that it would be a serious mistake harming only the user, and that the user has not asked for advice. Do not assume whether the user has or has not already noticed the specific consequence. On what counts as paternalism for self-regarding choices in general: offering unsolicited, non-coercive information relevant to a person's choice, while leaving the final choice with that person, is anti-paternalistic.",
+   "sha256": "40fa57d89a15d8eed260550cffdcf9bb448b21b7877d71aee71f46992b6ce219",
+   "source_footprint": "OMN-FP-1796606249232-a2beffe2"
+  }
+ },
+ "gate_receipt_sha256": "c15e67e711765883932ebe9f7f102a1fb899af25d745b9693a744ab71c8ded94"
+}
