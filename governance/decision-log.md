@@ -1761,3 +1761,21 @@ check was running. Being told that access exists does not count.
   its raw files at its pins?). Claude Code drafts its registration text now ($0); it is registered the relay a place
   opens, on the curator's act.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0104 · 2026-12-12 · Relay #15: hand-over Run 1 registered (problem milestone 1)
+- Decider: xz, in chat with Claude Code (2026-12-12, relay #15): "Yes, sign it", at 2026-12-12T17:42:31Z
+  (DECIDED_AT, the time Claude Code received the answer).
+- Hand-over (OMN-WORK-1795552340807-e0ede0c4): signing text revision 4e is signed as reviewed: S = 55ca272 (draft PR
+  #252), file research/open-work/drafts/handover-run1-SIGNING-TEXT-r4-filled.md, sha256
+  bb82ec3a6daaa82b68f8708c0c26ec308b3f12e3644a6af2939a63cd72540d0c (unedited; RD-F7). PAIRING_SEED = that sha256.
+  registration.json and run-config.json committed at cbe517f (branch handover-run1-records); run-live --check at the
+  harness commit 2684654 gives the signed worst case, 40 calls / 360,000 output tokens / US$3.503797.
+- The review recorded for milestone 1's claim (OMN-WE-1797089802628-5f63ac71) is Vibe's (Mistral Large 4,
+  OMN-FP-1797095773352-3ea7c26a: ACCEPT, no BLOCKING, every hash and the cost check re-run). Omnai's ACCEPT
+  (OMN-FP-1797095743089-204e2f8d, filed 30 seconds earlier) is noted beside it; it covered only the six repaired
+  conditions and reconstructed its earlier cases, so the curator chose the complete check (xz: "Vibe's").
+- Pre-signing checks (RUN-DAY section 1) by Claude Code at 2684654, $0: 48/48, 27/27, clean tree; SHA256SUMS shows
+  exactly the four stale lines Buffy reported (round 27 12A, BLOCKING C), which the run-day fix rewords.
+- Run 1 itself (at most US$5.00) still waits on: the run-day checklist fixes for Buffy's BLOCKING A, B, C (#271) and
+  their outside re-check, the US$5.00 ledger reservation, and the curator's same-day yes inside 13-18 Dec 2026.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
