@@ -10,8 +10,10 @@
 //   node scripts/open-work-curator.mjs bind <OMN-WORK-…> <OMN-FP-…> attempt|claim [--kind advance|elimination] [--candidate <n>]
 //                                         binds an ADMITTED footprint to a problem (records the event and admits it);
 //                                         a claim may say which success-contract candidate it supports or eliminates
-//   node scripts/open-work-curator.mjs register-verifier crux-reask|<freshness id>   the crux check (scripts/lib/crux-core.mjs) or the
-//                                         Freshness 001 verifier (scripts/lib/freshness-001-verifier.mjs)
+//   node scripts/open-work-curator.mjs register-verifier crux-reask|<freshness id>|relay-audit-001   the crux check
+//                                         (scripts/lib/crux-core.mjs), the Freshness 001 verifier
+//                                         (scripts/lib/freshness-001-verifier.mjs) or the relay audit's run check
+//                                         (scripts/lib/relay-audit-verifier.mjs)
 //   node scripts/open-work-curator.mjs publish-results <run-dir> [--repository-copy "<repo>: <path>"]
 //                                         a recorded receipt's FULL results (every file of the run, verbatim) plus a
 //                                         rule-built summary, so every surface links them (2026-11-25). Run it right
@@ -49,9 +51,12 @@ import { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord,
 import { WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, validateProblem, validateReceipt, isIntact, seal, WORK_PROBLEM_SCHEMA, deriveWorkPacket, openWorkRow } from "../api/_work.js";
 import { CRUX_VERIFIER, resultsSummaryInput } from "./lib/crux-core.mjs";
 import { FRESHNESS_VERIFIER } from "./lib/freshness-001-verifier.mjs";
+import { RELAY_AUDIT_VERIFIER } from "./lib/relay-audit-verifier.mjs";
 // Verifiers the curator tool can register (2026-12-09: Freshness 001 added; before, only crux-reask was known, which
 // blocked registering any new verifier).
-const KNOWN_VERIFIERS = Object.freeze({ [CRUX_VERIFIER.id]: CRUX_VERIFIER, [FRESHNESS_VERIFIER.id]: FRESHNESS_VERIFIER });
+// 2026-12-09: relay-audit-001 added (draft; its problem is on deck, not registered: DL-0072). Registering a verifier
+// is still the curator's --yes.
+const KNOWN_VERIFIERS = Object.freeze({ [CRUX_VERIFIER.id]: CRUX_VERIFIER, [FRESHNESS_VERIFIER.id]: FRESHNESS_VERIFIER, [RELAY_AUDIT_VERIFIER.id]: RELAY_AUDIT_VERIFIER });
 import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison, planCompletionEvent, recordCompletionEvent } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
