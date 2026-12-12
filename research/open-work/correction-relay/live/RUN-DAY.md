@@ -1,4 +1,4 @@
-# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 9)
+# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 10)
 
 _Revision 5 written 2026-12-12 by Claude chat (Anthropic, Claude Opus 5.5), round 25 item 9A, curator-prompted;
 initiated by xz. Revision 1 (105bd05, round 21) was written for the runner at #242 (85ac174); revision 2 (573e3f8,
@@ -743,7 +743,10 @@ credited. Steps (every write is a curator act; dry run first, then `--yes`):
    TEST-ONLY approval, a dirty tree, another run sheet or runner, and records or a run log whose sha256 differs.
    Since #269 at 048d9d4 (Kimi KB-1, KB-2, round 26) it also recomputes which relays ran from records.json against the
    registered assignment.json (sha256 a84c305b…; distinct relay ids, assigned families, position order) and refuses
-   any file with a duplicate JSON key. Run it from main after #269 merges. **Always pass `--assignment` as above (N1):
+   any file with a duplicate JSON key. Run it from main after #269 merges **and after #282 merges** (Buffy, round 29
+   12B NOTE c: the N2 guard below, which refuses a journal carrying the fake network's reply ids, is in #282 at b67b3c6
+   and not on main 4b40074; if #282 has not merged, do not run step 3 or step 4: the operator's checks (a)-(d) alone
+   are not enough). **Always pass `--assignment` as above (N1):
    main has no `research/open-work/correction-relay/registration-r21/assignment.json`, so without it p6-receipt stops
    with ENOENT; take the file from a checkout of 405d74e, where it exists (sha256 a84c305b…, which p6-receipt checks).**
 3. **After a started run that left no summary** (section 5; DL-0095, DL-0100): the curator records the act first, then
@@ -776,6 +779,12 @@ credited. Steps (every write is a curator act; dry run first, then `--yes`):
    (dry run, then `--yes`). Milestone 3 shows met on a pass or a fail. Milestone 4 (the score) follows.
 
 ## 12. What changed from revision 5 (52b2d37)
+
+Revision 10 (Claude Code, 12 Dec, relay #17; wording only, no code, value, hash, date or money changes): Buffy's
+round-29 12B NOTE (c) (OMN-FP-1797112612131-1c409eda) applied: section 11a step 2 says #282 (the N2 guard) must be
+merged before steps 3-4 are used. NOTEs (a) (an all-withheld journal passes the guard) and (b) (an all-refused dry run
+passes the guard; MARKER check (a) still refuses its folder) are recorded here as NOTEs; the operator's checks (a)-(d)
+cover both.
 
 Revision 9 (Claude Code, 12 Dec, relay #16; wording only, no code, value, hash, date or money changes): the crediting
 rehearsal's NOTEs N1-N3 (CREDITING-REHEARSAL-2026-12-12.md, draft PR #278) written into section 11a: N1, step 2's
