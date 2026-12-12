@@ -729,8 +729,9 @@ verifier sits on a bound claim. Until PR #269 the verifier could not be register
 credited. Steps (every write is a curator act; dry run first, then `--yes`):
 
 1. **Before the run day:** `node scripts/open-work-curator.mjs register-verifier correction-relay-001 --env-file <keys>`
-   (after #269's outside review), then `--yes`. File ONE claim for the run itself ("Problem 6's registered run
-   correction-relay-001, as registered") and bind it as a claim. Never put the run's receipt on another claim: a fail
+   (after #269's outside review), then `--yes`. The run's own claim is filed and bound (DL-0101):
+   **OMN-WE-1797083219815-2edecb79** (footprint OMN-FP-1797083195119-e8e90502, content sha256 b477be3a…d110). Use
+   this claim id in steps 2-4. Never put the run's receipt on another claim: a fail
    receipt refutes the claim it sits on.
 2. **After a run that wrote summary.json** (completed, or stopped by h1/h3):
    `node scripts/open-work-curator.mjs p6-receipt OMN-WORK-1796741280284-96c523a1 <run claim OMN-WE-…> <--out dir> --env-file <keys>`
