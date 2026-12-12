@@ -16,6 +16,13 @@
 // its raw bytes; a started marker overwritten by hand is refused by the --out folder before the marker is read; a stray
 // temp file from a crash inside the marker's first write does not block a start. On a runner without #255 (no
 // MARKER_TORN export) RD-8 prints "as found (no torn state)".
+// Round 25 item 9A (revision 5, for #255 at 61db8b3; DL-0095): RD-3 also prints whether the "already been started"
+// refusal names the marker's sha256 (61db8b3 adds it; section 4b row 1 now uses it), and RD-9 is new: B-R24-1's window
+// made real. A child start whose ledger step confirms (the stub writes a ledger line) is killed inside the marker's
+// rewrite to "started", after its temp file is written and before the rename. Then: what is on disk, what a plain start
+// prints, and whether --resolve-pre-reservation with MARKER's sha256 is refused. Under DL-0095 that marker is a started
+// run that is never resolved; RD-9 prints "as found (the page is the guard)" when the runner still frees it, and
+// "fixed" if a later runner refuses it. On a runner without #255 RD-9 prints "as found (no torn state)".
 // Each line ends "as found" (the fault is there), "fixed" (the guard holds) or "OPEN" (a new gap, named in RUN-DAY.md).
 // On a runner without #247's guards (no checkRunDay export) RD-2, RD-3, RD-5 and RD-6 print "as found (no guard)"; on
 // one without #250's marker states (no ledgerRefusal export) RD-7 prints "as found (no states)".
@@ -60,6 +67,18 @@ if (process.argv[2] === "--child-rd7") {
   process.exit(0);
 }
 
+// P6-RD-9's child: a live-path start whose ledger step confirms the $15 (a line in <ledger>), then dies (SIGKILL) inside
+// the marker's rewrite to "started": the temp file is written and fsync'd, the rename never happens (B-R24-1).
+if (process.argv[2] === "--child-rd9") {
+  const [, , , out, marker, ledger] = process.argv;
+  const rename = fs.renameSync;
+  await start({ outDir: out, startMarker: marker, reserve: (u) => {
+    fs.appendFileSync(ledger, `${u}\n`);   // the ledger confirmed: exit 0
+    fs.renameSync = (a, b) => (path.resolve(b) === path.resolve(marker) ? process.kill(process.pid, "SIGKILL") : rename(a, b));
+  } });
+  process.exit(0);
+}
+
 // P6-RD-1: the process dies on its 11th call (SIGKILL from inside, as a crash or a closed terminal would).
 if (process.argv[2] === "--child-rd1") {
   let n = 0;
@@ -101,6 +120,7 @@ if (process.argv[2] === "--child-rd1") {
   }
   const total = reserved.reduce((a, b) => a + b, 0);
   console.log(`P6-RD-3 run started twice: reservations ${JSON.stringify(reserved)} = $${total}; calls ${calls}; second start: ${second ? `"${second.slice(0, 90)}…"` : "not refused"}`);
+  if (second) console.log(`  the refusal names the marker's sha256: ${second.includes(`sha256 ${sha(marker)}`)}`);
   console.log(`  ${reserved.length === 2 ? `as found${guarded ? "" : " (no guard)"}: the second start is not refused; worst case 2 x $11.76 = $23.52 > C_USD $15` : "fixed: the second start is refused before any reservation; one $15 reservation"}`);
 }
 
@@ -224,4 +244,25 @@ else {
     console.log(`P6-RD-8d a stray marker temp file, no marker: ${err ? `refused "${err.slice(0, 70)}"` : `ran, ${calls} calls`}; reservations ${JSON.stringify(reserved)}; marker now ${state(marker)}; temp file left as it was: ${fs.existsSync(`${marker}.tmp-99999-abcdefgh`)}`);
   }
   console.log(`  ${ok ? "fixed: a torn marker refuses every start until its own sha256 frees it, once, keeping its raw bytes; a corrupted started marker beside its own output folder is not freed; a stray temp file blocks nothing" : "OPEN: see the lines above"}`);
+}
+
+// P6-RD-9 (new, round 25): B-R24-1 on disk. The ledger confirmed the $15, then the process died inside the marker's
+// rewrite. DL-0095: "a temp file holding "started" beside a "pre-reservation" marker, or a confirmed reservation on the
+// ledger for that attempt, means milestone 3 is met as fail under DL-0092's B1, and the marker is never resolved."
+if (!torn) console.log("P6-RD-9 the ledger confirmed, then a death inside the marker's rewrite\n  as found (no torn state): see P6-RD-8");
+else {
+  const dir = tmp("rd9m"), marker = path.join(dir, "STARTED-correction-relay-001.json"), ledger = path.join(tmp("rd9l"), "ledger.txt"), out = path.join(tmp("rd9-1"), "run");
+  const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--child-rd9", out, marker, ledger], { encoding: "utf8" });
+  const temps = files(dir).filter((n) => n.includes(".tmp-"));
+  const tempStates = temps.map((n) => { try { return JSON.parse(fs.readFileSync(path.join(dir, n), "utf8")).state; } catch { return "unreadable"; } });
+  const st = state(marker), h = sha(marker), confirmed = lines(ledger)?.length ?? 0;
+  let plain = null, resolved = null, calls = 0;
+  const reserved = [];
+  try { await start({ outDir: path.join(tmp("rd9-2"), "run"), startMarker: marker, reserve: (u) => reserved.push(u) }); } catch (e) { plain = e.message; }
+  try { calls = (await start({ outDir: path.join(tmp("rd9-3"), "run"), startMarker: marker, reserve: (u) => reserved.push(u), resolvePreReservation: h })).calls; } catch (e) { resolved = e.message; }
+  console.log(`P6-RD-9 ledger confirmed, death inside the rewrite: child signal ${r.signal}; ledger lines ${confirmed}; MARKER ${st}, sha256 ${h?.slice(0, 12)}…; temp files ${JSON.stringify(tempStates)}; --out ${files(out) === null ? "not created" : JSON.stringify(files(out))}`);
+  console.log(`  plain start: ${plain ? `refused "${plain.slice(0, 110)}…"` : "RAN"}; names the sha256: ${!!plain?.includes(h)}; says the ledger confirmed or a run started: ${/started|confirmed/.test(plain ?? "") && !/stopped before its reservation was confirmed/.test(plain ?? "")}`);
+  console.log(`  --resolve-pre-reservation <MARKER's sha256>: ${resolved ? `refused "${resolved.slice(0, 90)}…"` : `RAN, ${calls} calls`}; new reservations ${JSON.stringify(reserved)}; total held on the ledger $${15 * confirmed + reserved.reduce((a, b) => a + b, 0)}`);
+  const setUp = r.signal === "SIGKILL" && confirmed === 1 && st === L.MARKER_PRE && tempStates.includes(L.MARKER_STARTED);
+  console.log(`  ${!setUp ? "OPEN: the B-R24-1 state was not produced (see the line above)" : resolved ? "fixed: a pre-reservation marker with a temp file holding started is not freed" : "as found (the page is the guard): the runner frees the marker DL-0095 says is never resolved, and a second $15 run starts; only RUN-DAY.md's resolve procedure and the curator's act stop it"}`);
 }
