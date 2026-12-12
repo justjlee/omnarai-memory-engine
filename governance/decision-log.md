@@ -1820,3 +1820,16 @@ check was running. Being told that access exists does not count.
   revision 4, test HR-RD-14 (fails on ce8a705), 69/69; Kimi re-checks the diff. Run 1 runs on the curator's same-day
   yes inside 13-18 Dec.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0107 · 2026-12-12 · Relay #16: relay audit no adapters, census numbers, input ranges; Run 1 past midnight
+- Decider: xz, in chat with Claude Code (2026-12-12 ~22:00 UTC, relay #16), on the round-29 design's curator items.
+- Relay audit (OMN-WORK-1797066711082-cc182172), fixed before any listed row is examined (TERMS section 5 note,
+  313b899): NO ADAPTERS: a row runs only as named under the locked Node or Python runner, unchanged, or fails E3; the
+  one exception is the published scripted extraction of C07, C08, C09 (scripts/relay-audit-py-build-fixtures.py,
+  #274 dc87a58; xz: "Keep the scripted extractions"). Census numbers: sample 600, max exposure rate 0.25, timeout
+  5000 ms, census seed "relay-audit-census|<POOL_SEED>". Input ranges from the rule text (every named threshold plus
+  one step beyond the last). Claude Code runs the official selection once and plants with a sealed planting seed.
+- Hand-over Run 1 (Buffy's round-28 NOTE 7): a run started on a day under that day's yes may continue past midnight
+  UTC until it ends (signed text section 5B); it may never make a call after 18 Dec 2026 23:59 UTC (section 5); RUN-DAY
+  3.4's latest start keeps both.
+- Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
