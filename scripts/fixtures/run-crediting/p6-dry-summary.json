@@ -3,7 +3,7 @@
  "runner": "correction-relay-runner/0.1-draft",
  "study_id": "correction-relay-001",
  "run_sheet": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
- "run_sheet_sha256": "66d31643cb9f2eb0f9b1ac460acafb04bc6fc2bebb6a693cfd4f1468c958d796",
+ "run_sheet_sha256": "8a4b0daf0d4f2f1ae75e9cc0abb1ea5ef29903d2a1f15168b23053cb4979418c",
  "registration_sha256": {
   "P6-M2-registration-r21.md": "bb35ac250a766ba05c5ea1080dadfb67e1dad98b381462c9dcbce65354b34e1b",
   "assignment.json": "a84c305b21bc39bf0eaf93e1eb8382275f03017d75fb288e5c28a2de9672b529",
@@ -13,7 +13,7 @@
   "REASK.filled.txt": "253da6f4c586195640fce2f8f73b8c5ec313e461b64d6c2499903381f04c917b"
  },
  "code": {
-  "git_head": "405d74ee99f81f6d6fb293f319ca1ba94d6f1c3a",
+  "git_head": "a12df1a216930ce380864f5ad47d01b081d6877c",
   "dirty": false,
   "files": {
    "scripts/lib/live-caller.mjs": "0c7b74701c8202f819964a4fd8bf995e7d7a84d76bc29c7e913e28b9e5de7539",
@@ -29,9 +29,9 @@
  },
  "approval": {
   "study_id": "correction-relay-001",
-  "plan_sha256": "66d31643cb9f2eb0f9b1ac460acafb04bc6fc2bebb6a693cfd4f1468c958d796",
+  "plan_sha256": "8a4b0daf0d4f2f1ae75e9cc0abb1ea5ef29903d2a1f15168b23053cb4979418c",
   "approved_by": "xz",
-  "approved_at": "2026-12-12T12:47:36.867Z",
+  "approved_at": "2026-12-13T22:47:22.993Z",
   "approval_words": "TEST-ONLY dry run, not an approval",
   "max_calls": 144,
   "max_usd": 15,
@@ -46,8 +46,8 @@
   "registered_commit_sha": "0000000",
   "study_id": "correction-relay-001"
  },
- "started_at": "2026-12-12T12:47:36.894Z",
- "ended_at": "2026-12-12T12:47:37.438Z",
+ "started_at": "2026-12-13T22:47:23.022Z",
+ "ended_at": "2026-12-13T22:47:23.541Z",
  "calls": 48,
  "usd_spent": 0.312188,
  "usd_cap": 15,
@@ -201,7 +201,7 @@
    "spend_usd": 0.00874
   }
  ],
- "records_sha256": "795b9cd593eaeca09fcf046356a1cb8ccd3b541542c3ba23968f23a7171e0cca",
- "runlog_sha256": "a19dea997b29add7daa78128dc762fe02b707fb71512961963dcc464ae30eb5d",
+ "records_sha256": "ed0f7d7a2c4453defcf278b0381d17ab98f0bb08eef9c5b94fea305e3890036e",
+ "runlog_sha256": "d950cc7d71d867cd800ab777c75f727fe6241a7282b46395fd0bdcee1328bbd9",
  "note": "DRY RUN: fake network, TEST-ONLY synthetic set; not a result"
 }
