@@ -4,25 +4,12 @@ cd "${GITHUB_WORKSPACE:-.}"
 echo "== target =="; git log -1 --oneline
 npm install --no-audit --no-fund >/dev/null 2>&1
 R="node --import ./scripts/lib/register-mem-blob.mjs"
-echo "== Q1 tests =="
-$R --test research/inheritance-001/handover-run2/test-handover-run2.mjs > /tmp/q1.txt 2>&1
-echo "test-exit=$?"
-grep -E "^ℹ (tests|pass|fail|cancelled)" /tmp/q1.txt
-echo "== Q2 fake run =="
-$R research/inheritance-001/handover-run2/run-fake.mjs --harness-commit 5d1b445c5b6d35c571fde5507bf9a557bc6d75d2 > /tmp/q2.txt 2>&1
-echo "fakerun-exit=$?"
-grep "REPORT.json sha256" /tmp/q2.txt
-echo "git status after fake run:"; git status --short; echo "(end git status)"
-sha256sum research/inheritance-001/handover-run2/fake-run/REPORT.json
-echo "== Q5/Q6 static checks =="
-echo "-- live.mjs network/key scan:"; grep -nE "fetch\(|https?://|api[_-]?key|Authorization|process\.env" research/inheritance-001/handover-run2/live.mjs || echo "none found"
-echo "-- endings in scorer.mjs:"; grep -nE "helped|not_helped|inconclusive|halted" research/inheritance-001/handover-run2/scorer.mjs | head -20
-echo "== Q7 options-numbers =="
-$R research/inheritance-001/handover-run2/options-numbers.mjs > /tmp/q7.txt 2>&1
-echo "options-exit=$?"
-grep -nE "min_difference|0\.29|nearly impossible|48 blocks" /tmp/q7.txt | head -20
-echo "== Q3/Q4 fault cases =="
-cat > /tmp/fault-vb.mjs <<'DRIVER'
+echo "== options-numbers chance table (48 blocks rows) =="
+$R research/inheritance-001/handover-run2/options-numbers.mjs > /tmp/q7.json 2>&1
+node -e 'const o=JSON.parse(require("fs").readFileSync("/tmp/q7.json","utf8"));for(const c of o.chance) if(c.blocks===48) console.log(JSON.stringify(c))'
+node -e 'console.log("max possible diff at 48 blocks, control 34/48:", (48-34)/48, "=", ((48-34)/48).toFixed(4))'
+echo "== fault cases, corrected =="
+cat > /tmp/fault-vb2.mjs <<'DRIVER'
 const W = process.env.GITHUB_WORKSPACE;
 const { setUp, testOnlyTasksBytes, run1Side } = await import(W + "/research/inheritance-001/handover-run2/run-fake.mjs");
 const { planRun2 } = await import(W + "/research/inheritance-001/handover-run2/harness.mjs");
@@ -32,29 +19,35 @@ const { buildTaskManifestFromPlan } = await import(W + "/scripts/inheritance-001
 const { createHash } = await import("node:crypto");
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const harnessCommit = "5d1b445c5b6d35c571fde5507bf9a557bc6d75d2";
+// FAULT-A v2: consumer gemini-4-carbon with its documented provider "gemini"
 try {
   const m = "gemini-4-carbon";
   const dec = PRICES[m].filter((x) => x.from <= "2026-12-12").at(-1);
   const overrides = (c) => {
-    c.consumer_families = [{ family: m, model_id: m, provider: "google", controls: controlsFor(m) }];
+    c.consumer_families = [{ family: m, model_id: m, provider: "gemini", controls: controlsFor(m) }];
     c.caps = { [m]: 3000 };
     c.price_sheet.prices = { [m]: { in_per_m: dec.in, out_per_m: dec.out } };
     c.input_token_rule = { [m]: { chars_per_token: 4, scale: 1.6 } };
     return c;
   };
   const setup = setUp({ harnessCommit, overrides });
+  console.log("FAULT-A v2: config validated OK, now planning...");
   planRun2({ config: setup.config, source: setup.source, heldOut: setup.heldOut });
-  console.log("FAULT-A (consumer from producer family): NOT REFUSED (BAD)");
+  console.log("FAULT-A v2 (consumer from producer family): NOT REFUSED (BAD)");
 } catch (e) {
-  console.log("FAULT-A (consumer from producer family) refused:", e.code || "", "|", String(e.message).slice(0, 400));
+  console.log("FAULT-A v2 (consumer from producer family) refused:", e.code || "", "|", String(e.message).slice(0, 400));
 }
+// FAULT-B v2: clone a test-only task but give it a Run 1 task id
 try {
   const run1 = run1Side();
+  const run1Ids = [...run1.sealedIndex.keys()];
+  console.log("Run 1 task id count:", run1Ids.length, "example:", run1Ids[0]);
   const tb = testOnlyTasksBytes(run1);
   const file = JSON.parse(tb.toString("utf8"));
-  const run1Task = [...run1.sealedIndex.values()][0];
-  console.log("FAULT-B injecting Run 1 task id:", run1Task.public.id);
-  file.tasks.push(run1Task);
+  const clone = JSON.parse(JSON.stringify(file.tasks[0]));
+  clone.public.id = run1Ids[0];
+  clone.sealed.task_id = run1Ids[0];
+  file.tasks.push(clone);
   const modBytes = Buffer.from(JSON.stringify(file), "utf8");
   const { manifest } = buildTaskManifestFromPlan({ study_id: file.draw_id, plan_sha256: file.draw_sha256 }, file.tasks);
   const overrides = (c) => {
@@ -62,17 +55,10 @@ try {
     return c;
   };
   setUp({ harnessCommit, overrides, tasksBytes: modBytes });
-  console.log("FAULT-B (Run 1 task as held-out): NOT REFUSED (BAD)");
+  console.log("FAULT-B v2 (Run 1 task id as held-out): NOT REFUSED (BAD)");
 } catch (e) {
-  console.log("FAULT-B (Run 1 task as held-out) refused:", e.code || "", "|", String(e.message).slice(0, 400));
-}
-try {
-  const overrides = (c) => { delete c.halt; return c; };
-  setUp({ harnessCommit, overrides });
-  console.log("FAULT-C (config key halt missing): NOT REFUSED (BAD)");
-} catch (e) {
-  console.log("FAULT-C (missing halt key) refused:", e.code || "", "|", String(e.message).slice(0, 200));
+  console.log("FAULT-B v2 (Run 1 task id as held-out) refused:", e.code || "", "|", String(e.message).slice(0, 400));
 }
 DRIVER
-$R /tmp/fault-vb.mjs
+$R /tmp/fault-vb2.mjs
 echo "== JOB DONE =="
