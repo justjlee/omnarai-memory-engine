@@ -166,12 +166,23 @@ export const creditedMilestones = (claim) => [...new Set(claim.reviews.filter((r
  *    review at all. The step says what the act is; it asks a newcomer for nothing they cannot give.
  *  - attempt: an unmet review milestone with no unmet curator_act and no claim open to review for it: a new claim is
  *    what it needs.
+ *  - wait-for-run (in `lead`, ahead of everything, 2026-12-13): the EARLIEST unmet milestone, when what it still
+ *    lacks is a registered run's answer and it has no review of its own to offer. Without it a run-only milestone gave
+ *    no step at all, so a LATER milestone's review became the first next step: on 13 Dec the front page told visitors
+ *    to "review milestone 4" of Problem 6 before milestone 3's run (16 Dec), and "review milestone 3" of the hand-over
+ *    problem while milestone 2's receipt was unrecorded. The later reviews stay listed after it, as before.
  * Reviews come first, then waits and attempts; each in milestone order, so the earliest unmet milestone leads.
  */
 export function reviewSteps(milestones, claims) {
   const live = claims.filter((c) => c.state !== "refuted" && c.state !== "superseded");
-  const reviews = [], rest = [];
-  if (!live.length) return { reviews, rest };
+  const lead = [], reviews = [], rest = [];
+  if (!live.length) return { lead, reviews, rest };
+  const first = milestones.find((m) => !m.met);
+  const run = first?.requirements.find((x) => x.kind === "answered_by_run" && !x.met);
+  if (run && !first.requirements.some((x) => x.kind === "accepted_by_reviewers" && !x.met)) {
+    const n = first.index + 1;
+    lead.push({ action: "wait-for-run", milestone: n, detail: `Milestone ${n} waits for a registered run: ${run.missing}. A visitor cannot start or approve it; its receipt is recorded here when it exists. Later milestones build on it.` });
+  }
   for (const m of milestones) {
     const at = m.requirements.findIndex((x) => x.kind === "accepted_by_reviewers" && !x.met);
     if (at < 0) continue;
@@ -190,7 +201,7 @@ export function reviewSteps(milestones, claims) {
       rest.push({ action: "attempt", milestone: n, detail: `Milestone ${n} is met by accepted review, but no live claim is open to review for it: ${credited.length === 1 ? "the one" : "each"} (${credited.join(", ")}) already credit${credited.length === 1 ? "s" : ""} another milestone. Leave a new claim that answers milestone ${n}'s own wording, then it can be reviewed.`, not_offered_claims: credited });
     }
   }
-  return { reviews, rest };
+  return { lead, reviews, rest };
 }
 
 /** open | solved | retired, from milestones, retirement and the last reopening. */

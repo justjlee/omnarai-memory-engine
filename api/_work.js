@@ -571,8 +571,8 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
   // Which claim to cite, and when the step is instead a wait on a curator act, is reviewSteps' rule (api/_work-completion.js):
   // a claim whose accepting reviews already credit another milestone is never cited for this one (2026-12-09, Problem 6).
   if (open) {
-    const { reviews, rest } = reviewSteps(milestones, claimList);
-    next.unshift(...reviews, ...rest);
+    const { lead, reviews, rest } = reviewSteps(milestones, claimList);
+    next.unshift(...lead, ...reviews, ...rest);
   } else {
     next.unshift(status === "solved"
       ? { action: "read-closing-record", detail: "Solved: every milestone is met. The closing record saves what was established; solved is not proven, and new evidence (a failing registered test or an independent refutation) can reopen it." }

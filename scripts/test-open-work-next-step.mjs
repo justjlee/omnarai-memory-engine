@@ -409,7 +409,7 @@ test("[N5] nothing open to review and nothing waiting: ask for a new claim, neve
   // a refuted claim is not live: with none left, the old no-claim wording applies and no review step is made
   const gone = derive(P, [c, review(P, c, DOT, [0]), review(P, c, GEM, [0], "refute")]);
   assert.deepEqual(ofAction(gone, "review-for-milestone"), []);
-  assert.deepEqual(C.reviewSteps(gone.milestones, gone.claims), { reviews: [], rest: [] });
+  assert.deepEqual(C.reviewSteps(gone.milestones, gone.claims), { lead: [], reviews: [], rest: [] });
 });
 
 test("[N6] pure, ordered, and inside the packet hash", () => {
@@ -425,4 +425,27 @@ test("[N6] pure, ordered, and inside the packet hash", () => {
   assert.notEqual(hashed.snapshot_sha256, a.snapshot_sha256);
   assert.deepEqual(hashed.next_actions.filter((x) => x.action === "review-for-milestone").map((x) => x.milestone), [1, 4], "before any review, milestone 1 leads and milestone 4 follows (its act is declared after its review); milestone 2 waits on its act");
   assert.deepEqual(hashed.next_actions.filter((x) => x.action === "wait-for-curator").map((x) => x.milestone), [2]);
+});
+
+test("[N7] an earliest unmet milestone that needs a run leads with wait-for-run; a later review never jumps ahead of it", () => {
+  // 13 Dec 2026, live: Problem 6 at 2 of 4 (milestone 3 = the registered run, 16 Dec) served "review milestone 4" as
+  // its first step, and the front page's card told visitors to take it. Nobody can review milestone 4 before the run.
+  const c = ev(P6, "advance_claimed", src(TASK)), c2 = ev(P6, "advance_claimed", src(OTHER));
+  const events = [c, c2, review(P6, c, DOT, [0, 1]),
+    ev(P6, "curator_act", { milestone: 0, note: ACT1, evidence: "ee169be" }), ev(P6, "curator_act", { milestone: 1, note: ACT2, evidence: "ee169bf" })];
+  const r = derive(P6, events);
+  assert.deepEqual(r.milestones.map((m) => m.met), [true, true, false, false], "fixture: milestones 1 and 2 met, the run not yet");
+  const first = W.firstNextAction(r);
+  assert.equal(first.action, "wait-for-run");
+  assert.equal(first.milestone, 3);
+  assert.match(first.detail, /^Milestone 3 waits for a registered run: a receipt from correction-relay-001 that answers it/);
+  assert.match(first.detail, /A visitor cannot start or approve it/);
+  assert.deepEqual(ofAction(r, "review-for-milestone").map((s) => s.milestone), [4], "milestone 4's review stays listed, after the wait");
+  assert.ok(r.next_actions.findIndex((x) => x.action === "wait-for-run") < r.next_actions.findIndex((x) => x.action === "review-for-milestone"));
+  // the milestone's own review need keeps it a review step (no wait): a run milestone that also asks for review is unchanged
+  const RV = problem([{ requires: [{ kind: "answered_by_run", verifier_id: "correction-relay-001" }, { kind: "accepted_by_reviewers", reviews_required: 1 }] }]);
+  const rv = derive(RV, [ev(RV, "advance_claimed", src(TASK))]);
+  assert.deepEqual(ofAction(rv, "wait-for-run"), []);
+  // once the earliest unmet milestone is a review one, no wait-for-run appears
+  assert.deepEqual(ofAction(derive(P6, [c]), "wait-for-run"), [], "milestone 1 unmet: its review leads, as before");
 });
