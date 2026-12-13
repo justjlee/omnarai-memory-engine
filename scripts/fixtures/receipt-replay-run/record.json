@@ -1,0 +1,37 @@
+{
+ "test_only": true,
+ "note": "TEST-ONLY fake public record for receipt-replay-run.mjs --fake-record; a URL not listed answers 404",
+ "urls": {
+  "https://engine.test-only.invalid/api/open-work?id=OMN-WORK-1790000000000-eeeeeeee": {
+   "status": 200,
+   "file": "record/packet.json"
+  },
+  "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/0000000000000000000000000000000000000000/research/open-work/receipt-replay/test-only/test-sum-rule.mjs": {
+   "status": 200,
+   "file": "record/research/open-work/receipt-replay/test-only/test-sum-rule.mjs"
+  },
+  "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/0000000000000000000000000000000000000000/research/open-work/receipt-replay/test-only/run-a/data.json": {
+   "status": 200,
+   "file": "record/research/open-work/receipt-replay/test-only/run-a/data.json"
+  },
+  "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/0000000000000000000000000000000000000000/research/open-work/receipt-replay/test-only/run-a/results.json": {
+   "status": 200,
+   "file": "record/research/open-work/receipt-replay/test-only/run-a/results.json"
+  },
+  "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/0000000000000000000000000000000000000000/research/open-work/receipt-replay/test-only/run-b/data.json": {
+   "status": 404
+  },
+  "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/0000000000000000000000000000000000000000/research/open-work/receipt-replay/test-only/run-b/results.json": {
+   "status": 200,
+   "file": "record/research/open-work/receipt-replay/test-only/run-b/results.json"
+  },
+  "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/0000000000000000000000000000000000000000/research/open-work/receipt-replay/test-only/run-c/data.json": {
+   "status": 200,
+   "file": "record/research/open-work/receipt-replay/test-only/run-c/data.json"
+  },
+  "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/0000000000000000000000000000000000000000/research/open-work/receipt-replay/test-only/run-c/results.json": {
+   "status": 200,
+   "file": "record/research/open-work/receipt-replay/test-only/run-c/results.json"
+  }
+ }
+}

@@ -1,0 +1,16 @@
+Hand-over format (Handover/0.3). Write your whole reply as one record in the layout below, at most 4,500 characters, with the sections in this order and nothing before the first line.
+HANDOVER/0.3
+TASK: one line saying what the task asks.
+LANGUAGE: the program language described in this request.
+PROGRAM:
+```program
+<your program: a JSON array of steps, as described above>
+```
+EXAMPLE: one shown example worked through your program: its input, then the output your program gives.
+RULED-OUT: exactly one program you checked and ruled out, in its own block, then the one shown example on which it fails.
+```ruled-out
+<a JSON array of steps in the same language>
+```
+RULED-OUT-EXAMPLE: <that example's position in task.examples, counting from 0; the number only>
+NOTES: optional, at most 400 characters, plain conclusions only, no step-by-step reasoning.
+The ruled-out program, run on that example's input, must give an output different from that example's stated output. Name exactly one shown example and never a hidden check. Write the block names program and ruled-out exactly as shown; only the first program block is scored.

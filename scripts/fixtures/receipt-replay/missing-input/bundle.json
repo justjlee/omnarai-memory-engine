@@ -1,0 +1,39 @@
+{
+ "schema": "receipt-replay-bundle/1",
+ "test_only": true,
+ "receipt_id": "OMN-VR-1790000000000-cccccccc",
+ "saved_by": "build-receipt-replay-fixtures.mjs (TEST-ONLY)",
+ "note": "TEST-ONLY demonstration 2 of 3: the run file data.json removed (declared missing). Expected row: CANNOT REPRODUCE naming it.",
+ "packet": {
+  "url": "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1790000000000-eeeeeeee (TEST-ONLY: synthetic)",
+  "file": "packet.json",
+  "sha256": "26d8b20681fc0609a163586a214cffe662ac80aac200eaaba058f3b70c66aceb"
+ },
+ "repository": {
+  "url": "https://github.com/justjlee/omnarai-memory-engine",
+  "commit": "0000000000000000000000000000000000000000"
+ },
+ "inputs": [
+  {
+   "role": "rule",
+   "path": "research/open-work/receipt-replay/test-only/test-sum-rule.mjs",
+   "commit": "0000000000000000000000000000000000000000",
+   "sha256": "01d34433671d1f2d22b08f78762bfc22c78c0a1b6db32e1a0b81c202b8a08610"
+  },
+  {
+   "role": "data",
+   "path": "research/open-work/receipt-replay/test-only/run/data.json",
+   "commit": "0000000000000000000000000000000000000000",
+   "missing": true,
+   "looked_at": [
+    "https://github.com/justjlee/omnarai-memory-engine/blob/0000000000000000000000000000000000000000/research/open-work/receipt-replay/test-only/run/data.json (TEST-ONLY: synthetic location)"
+   ]
+  },
+  {
+   "role": "results",
+   "path": "research/open-work/receipt-replay/test-only/run/results.json",
+   "commit": "0000000000000000000000000000000000000000",
+   "sha256": "58ee2e7d887f65536a628d26fdbe1d4421e24ae12ff663e447fd246da46f6c90"
+  }
+ ]
+}

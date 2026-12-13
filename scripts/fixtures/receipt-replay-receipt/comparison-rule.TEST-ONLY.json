@@ -1,0 +1,81 @@
+{
+ "schema": "receipt-replay-rule/1",
+ "test_only": true,
+ "title": "TEST-ONLY comparison rule for the three demonstration bundles (synthetic verifier test-sum-001)",
+ "never_compared": [
+  "receipt id",
+  "executed_at",
+  "event ids",
+  "recorded_by",
+  "signatures"
+ ],
+ "verifiers": {
+  "test-sum-001": {
+   "adapter": "test-sum",
+   "rule_source": [
+    {
+     "path": "research/open-work/receipt-replay/test-only/test-sum-rule.mjs",
+     "what": "score(items): pass at 40 or more"
+    }
+   ],
+   "inputs": [
+    {
+     "role": "rule"
+    },
+    {
+     "role": "data"
+    },
+    {
+     "role": "results"
+    }
+   ],
+   "fields": [
+    {
+     "name": "result",
+     "recorded": {
+      "from": "packet_test",
+      "pointer": "/result"
+     }
+    },
+    {
+     "name": "total[scope_note]",
+     "recompute_as": "total",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "total (\\d+) from (\\d+) items",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "count[scope_note]",
+     "recompute_as": "count",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "total (\\d+) from (\\d+) items",
+      "group": 2,
+      "type": "number"
+     }
+    },
+    {
+     "name": "total[results.json]",
+     "recompute_as": "total",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/total"
+     }
+    },
+    {
+     "name": "count[results.json]",
+     "recompute_as": "count",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/count"
+     }
+    }
+   ]
+  }
+ }
+}

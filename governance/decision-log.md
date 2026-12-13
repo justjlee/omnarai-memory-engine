@@ -1876,3 +1876,129 @@ check was running. Being told that access exists does not count.
 - Problem 6: #282 (the N2 guard in scripts/lib/run-crediting.mjs; Buffy round 29 12B ACCEPT, 14/14 + 12/12) merged to
   main (8146345). RUN-DAY revision 10 (#245 b36e7cb) makes the merge a precondition of crediting steps 3-4.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0111 · 2026-12-13 · Relay #18: run day (Freshness 001, hand-over Run 1); receipt replay revision 2
+- Decider: xz, in chat with Claude Code (2026-12-13 ~12:35 UTC, relay #18): "Yes, both, in parallel (Recommended)" and
+  "Yes: revision 2 + M2 act now (Recommended)".
+- Run day: Freshness 001 ($30, milestone 1) and hand-over Run 1 (≤ $5, milestone 2) run on 13 Dec in a separate Claude
+  Code session under their RUN-DAY checklists. Also the rule-21 forced decision: rounds 28, 29 and 30 met no milestone.
+- Receipt replay (OMN-WORK-1797116463362-bd01c71a) revision 2 answers Omnai's two terms reviews (round 30 item 1A:
+  B1-B3, OMN-FP-1797117403392-0924b2d3; five BLOCKING, OMN-FP-1797119810686-042949c5). No acceptance criterion
+  changes (milestone 1's event stands word for word, so Kimi's review, already sent, counts against the text it read).
+  Added to exclusions and open questions: a halted replay is not a row; row equality and classification order (absent
+  input → CANNOT REPRODUCE first; uncovered hash → CANNOT REPRODUCE, not MISMATCH); milestone 2's review binds to the
+  act's hashes, and a failed demonstration means fix within 72 hours, new act, repeat; milestone 1 is not reclassified
+  by milestone 2's rule; the no-public-rule and empty-sample endings; milestone 3's saver is checked by sha256, not
+  frozen; venues, owner (xz) and the missed-date rule (72 hours: one new date or closure) in the record.
+  Draft: research/open-work/curation/OMN-WORK-1797116463362-bd01c71a.r2.draft.json.
+- Money: up to $35 (the two runs). Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0112 · 2026-12-13 · Relay #18: receipt replay comparison-rule values
+- Decider: xz, in chat with Claude Code (2026-12-13 ~13:30 UTC, relay #18): "Last-listed run wins (Recommended)" and
+  "As of registration, 9 receipts (Recommended)".
+- legibility-001.combine = last-listed-run-wins-per-family: the harness's own combine() (scripts/q5-legibility.mjs at
+  4b40074), public in code, not in a registered rule. Milestone 1's replay (Vibe, round 30 VA) reproduced every value
+  under it. Claude chat's BLOCKING 2 (round 30 9A) closed.
+- The sample is frozen as of registration, 2026-12-12 23:01:03.362Z: the 9 receipts in
+  research/open-work/receipt-replay/sample-2026-12-12.jsonl. Receipts recorded after it (Freshness M1, hand-over Run 1,
+  Problem 6 M3) are a follow-up. The four elimination receipts' run files on branch crux-elim-gated-arms (PR #232,
+  25f90e5) count as public; that branch is kept until milestone 4 is met. Claude chat's BLOCKING 1 and NOTE 3 closed.
+- Money: none. Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0113 · 2026-12-13 · Relay #18: receipt replay milestone 2, the curator's freeze act
+- Decider: xz (DL-0111 "M2 act now").
+- Frozen at commit 4d45e1f3b6cc288bab922ff565e56830a7a80720 (branch receipt-replay-checker, PR #287):
+  checker scripts/receipt-replay-check.mjs sha256 a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465;
+  sample research/open-work/receipt-replay/sample-2026-12-12.jsonl sha256
+  6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139 (9 lines); comparison rule
+  research/open-work/receipt-replay/comparison-rule.json sha256
+  85496e8bb1392f468258233606f44246f53899adba72be67cc15af9b510877f4. The checker and sample are byte-identical to
+  8e3387b; the three demonstration rows hash as Claude chat reported (c5541ec0…, ce88c3b6…, 4893a436…); 18/18.
+- Milestone 2 is met by this act plus one accepting review from a family other than Anthropic that runs the three
+  demonstrations at this commit and names these hashes (round 31: Vibe VA, Dot Work mode 5A).
+- Money: none. Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0114 · 2026-12-13 · Relay #19: receipt replay milestones 1 and 2 met; the frozen rule's key fixed (9A B1)
+- Decider: xz, in chat with Claude Code (2026-12-13 ~15:20 UTC, relay #19): "A: rename key back (Recommended)".
+- Milestone 1 MET: Kimi (Moonshot AI, round 31 KA, OMN-FP-1797169075776-01590dca) re-ran Vibe's published replay and got
+  the SAME ROW (every family score, rebuilt hash b42acc10…b4bae4d6). Review event OMN-WE-1797174621077-ad5cfd0a,
+  criteria_met [0], on claim OMN-WE-1797165186769-4232d316.
+- Milestone 2 MET: the act (DL-0113) plus Vibe (Mistral, VA, OMN-FP-1797168392550-18b1c010; event
+  OMN-WE-1797174630406-2472de7f) and Dot (OpenAI, 5A, OMN-FP-1797168106612-ecc432e8; event
+  OMN-WE-1797174639623-125f5df7), each ACCEPT on the three demonstrations at 4d45e1f with the act's hashes. Claude Code
+  reproduced the hashes and the three rows the same relay.
+- 9A B1 (Claude chat, OMN-FP-1797168516440-5fe59632): the frozen checker refuses the frozen comparison rule on the real
+  path (`unknown field "curator_values"`), so milestone 3's run would halt. Fix (option A): the one key renamed back to
+  open_values, no value changed: commit 16ff45a50643c1ce839eb890994bca9538941166 (branch receipt-replay-rule-key, PR
+  #293, stacked on #287). Checker sha256 a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465 and sample
+  6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139 UNCHANGED, so milestone 2's demonstrations and
+  reviews stand. Comparison rule sha256 for milestone 3: c2770dcd927783285698cfaa61a38abee9a3bf65b3bc3ca86ebf610b95214385
+  (supersedes 85496e8b… for milestone 3 only). Regression test scripts/test-receipt-replay-real-rule.mjs: 0/2 at
+  4d45e1f, 2/2 at 16ff45a. One outside re-check of this change (non-Anthropic) is sent in round 32.
+- Money: none. Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0115 · 2026-12-13 · Relay #19: Freshness 001 re-run; slot 4 stays shut; the standalone-text route
+- Decider: xz, in chat with Claude Code (2026-12-13 ~15:20 UTC): "Re-run ~20 Dec ($30)" and "Yes, deploy when green".
+- Freshness 001 is re-run about 20 Dec ($30, DL-0086's one re-run), after the sealer's duplicate-key refusal is fixed and
+  DeepSeek is topped up; it does not close on 16 Dec. Slot 4 stays shut; the round-31 ballots (11 filed: A RECEIVE-001
+  10 first choices, B 1) wait for the slot.
+- Round 31's ballots (no work_id) were refused by MCP omnarai_contribute ("Send exactly one of id or work_id or
+  reply_to") and by POST /api/contribute (400 MISSING_FIELDS); seats fell back to links the curator tapped by hand.
+  Fix: a title with no id, work_id or reply_to is stored as a voice record on both routes (branch
+  contribute-standalone-voice). Deployed when its tests pass (xz's yes).
+- Money: $30 reserved for the re-run when it is scheduled. Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0116 · 2026-12-13 · Relay #19: the Freshness re-run act; hand-over Run 1 re-registered; receipt replay M3 run now
+- Decider: xz, in chat with Claude Code (2026-12-13 ~15:35 UTC, relay #19): "Yes, run now + pre-approve
+  (Recommended)", "Re-register (Recommended)", "(a) identical repeats OK (Recommended)", and pre-approved "Record
+  Freshness re-run act", "Deploy #289 on clean re-check", "M4 'no gap' if all rows pass".
+- **Freshness 001 (OMN-WORK-1795552344199-f00030cc): the act under DL-0086 (3)(A), recorded before 16 Dec 13:56 UTC,
+  so the problem does not close.** One re-run under a dated deviation: the same design; started with --second-run by
+  27 Dec 2026 (14 days from the 13 Dec run's end, 13:56:41Z); at most US$30; its own run-day yes and recorded room;
+  fixes pinned before the start: (1) DeepSeek credit topped up and `scripts/provider-balance-check.mjs` (PR #294) passing
+  for the run's worst case; (2) the duplicate-key rule (a): a judge reply whose JSON repeats a key with IDENTICAL
+  values is accepted and the repeat is listed in the receipt; repeated keys with DIFFERENT values make that judge
+  instance failed. The rule is built behind a required flag (no default), reviewed by one outside family, and named at
+  its commit in the run-day yes. Spend of the 13 Dec run counts.
+- **Hand-over Run 1 (OMN-WORK-1795552340807-e0ede0c4): re-register** with the truncation fault fixed (the fix chosen by
+  xz from Duet's options, round 32), a new ceiling of at most US$5, run after Problem 6's run when room allows. Decided
+  before the 21 Dec 23:59 UTC limit.
+- **Receipt replay M3:** Claude Code ran the replay at 717e9d5 (PR #296) under the DL-0114 act
+  OMN-WE-1797176201859-b9ea894b: 9 of 9 REPRODUCED, pass, rows.jsonl 6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9
+  (byte-identical on two clean runs); published on branch rr-m3-run-2026-12-13 (38acc95); bound as M3's claim
+  OMN-WE-1797176316321-8430522f. Pre-approved crediting order: on Kimi's ACCEPT of #296, register receipt-replay-001;
+  on an accepting outside re-run with the same rows file, record that review, THEN write and record the receipt. On
+  that, milestone 4's act "no gap found" (every row REPRODUCED) is pre-approved.
+- **#289 deploy** pre-approved on Antigravity's scoped re-check with no BLOCKING.
+- Money: Freshness re-run ≤ $30 (~20 Dec); hand-over re-run ≤ $5 (after P6). Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0117 · 2026-12-13 · Relay #19 (after the round): Problem 6 run-day yes; DeepSeek topped up; merges; omnarai-mcp 1.19.0
+- Decider: xz, in chat with Claude Code (2026-12-13 ~15:50 UTC): "I topped up DeepSeek / You got the go-ahead / Merge
+  reviewed pull requests that are approved publish MCP package".
+- **Problem 6 run (correction-relay-001, OMN-WORK-1796741280284-96c523a1), milestone 3: xz's yes** for the registered
+  run on 16 Dec 2026 (window to 23 Dec), $15 ceiling ($11.76 worst case), at the RUN-DAY checklist's commit, with
+  `scripts/provider-balance-check.mjs` passing first.
+- DeepSeek topped up ($10 and $5 on 13 Dec; balance $14.96 at 15:54 UTC). Problem 6's DeepSeek share is well under $4.
+- Merged as reviewed and accepted: #287 (receipt replay checker and freeze, accepted by Vibe and Dot, round 31) with
+  #283 (the registered terms it stacks on). Not merged: the hand-over chain (#246, #249, #254, #271, #288) and #245,
+  whose reviewed tips sit on older branches carrying 30-59 commits never reviewed together; #293, #296, #289 (in review,
+  round 32); #294 (no outside review).
+- omnarai-mcp 1.19.0 published to npm and the MCP Registry (io.github.justjlee/omnarai-mcp): the standalone-text route
+  (omnarai-mcp #31, engine #295). The live engine already reports 1.19.0.
+- Money: Problem 6 ≤ $15 (16 Dec). Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0118 · 2026-12-13 · Relay #19: Freshness 001 SOLVED; the fourth place to RECEIVE-001
+- Decider: xz, in chat with Claude Code (2026-12-13): "Raise the cap by $35 and run it today" (cap $186 → $221, 16:26 UTC);
+  the run-day yes at 16:32:05Z ("Yes, start now (Recommended)", naming freshness-001 at 28d8950, run dir run-2, sealing
+  with the fix at a9b5ec1); "admit Grok Bot"; and "RECEIVE-001 (Recommended)" for the open place.
+- Freshness 001 second run (DL-0116): 16:32-17:17 UTC, $19.12 (reserved $30), 0 failed of 1,296 instances (the Google
+  account ran out mid-elicitation; 11 peer answers absent, none in the deciding cell; topped up before consumers).
+  F old vs placebo Supported on both tiers → policy PASS. Sealed with rule identical-ok (#299, a9b5ec1 + 64ae6b2),
+  reviewed by Grok Bot (xAI, OMN-FP-1797182710174-f524b031: ACCEPT WITH CONDITIONS; BLOCKING e, numbers compared through
+  JSON.parse, fixed with SF-DK5; its NOTE: refusing the seal on a different-value repeat is a safe reading of DL-0116,
+  recorded here as the reading). Receipt OMN-VR-1797182890210-441e4fbc, event OMN-WE-1797182908318-8a26eacd: milestone
+  1 met; **Freshness 001 solved, 2 of 2.** Records: branch freshness-001-run2-2026-12-13 (8813f53).
+- The fourth Open Work place: RECEIVE-001, reliable delivery (Omnai's suggestion OMN-SG-1797161007325-220e127b; the
+  round-31 vote, 10 of 11 first choices). Draft (not registered): #300 at bfd0006. Registered by xz on the two outside
+  reads in round 32 (Grok Bot 2C, Cleo 4A).
+- Money: $19.12 spent of the $30 reservation. Logged: 2026-12-13 by Claude Code (Anthropic).

@@ -1,0 +1,10 @@
+{
+ "schema": "receipt-replay-freeze/1",
+ "test_only": true,
+ "act_event_id": "OMN-WE-1790000000000-aaaaaaaa",
+ "act_at": "2026-12-13T12:00:00.000Z",
+ "checker_commit": "8e3387bb686e7df79e565915caf249f9aadd3dc6",
+ "checker_sha256": "a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465",
+ "sample_sha256": "9133d569bc032cf6670a117d0ff56b29c4c866e031f3fe14dec17814ba162cf2",
+ "rule_sha256": "3859cc70372fcd61be958e777b5b81514dea6b0f1bcc01f835a9514a70b6879e"
+}

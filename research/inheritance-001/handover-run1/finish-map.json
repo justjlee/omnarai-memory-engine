@@ -1,0 +1,33 @@
+{
+  "schema": "handover-run1-finish-map/0.1-draft",
+  "rule": "finish_code = API_ERROR when the call raised or the provider returned an error (HTTP 4xx/5xx, timeout, transport error); otherwise finish_code = map[provider][raw_finish_reason]. raw_finish_reason is provider_response_metadata.finish_reason, else provider_response_metadata.stop_reason, from adapters.mjs parseProviderResponse, kept verbatim in the call log. A raw reason not in the map (including null) is UNMAPPED: the bundle builder refuses and names it; nothing is guessed. Changing any row changes this file's sha256.",
+  "map": {
+    "gemini": {
+      "completed": "NORMAL",
+      "incomplete": "TRUNCATED",
+      "failed": "API_ERROR",
+      "cancelled": "API_ERROR"
+    },
+    "deepseek": {
+      "stop": "NORMAL",
+      "length": "TRUNCATED",
+      "content_filter": "REFUSED",
+      "insufficient_system_resource": "API_ERROR",
+      "tool_calls": "API_ERROR"
+    }
+  },
+  "sources": {
+    "gemini": "Interactions API status (adapters.mjs: finish_reason = response.status). caps.mjs quotes the API reference: 'contains incomplete results (e.g. hitting max_tokens)'. probe.mjs STOPPED_AT_CAP already counts 'incomplete' as stopped at the cap.",
+    "deepseek": "chat/completions choices[0].finish_reason values stop, length, content_filter, insufficient_system_resource (DeepSeek API reference, create-chat-completion; not re-read today). probe.mjs STOPPED_AT_CAP counts 'length'."
+  },
+  "decided_by_the_curator": {
+    "when": "2026-12-12 (xz, hand-over Run 1 values sheet, row 14)",
+    "rows": [
+      "gemini failed -> API_ERROR",
+      "gemini cancelled -> API_ERROR",
+      "deepseek tool_calls -> API_ERROR (no tools are offered, so a tool call is a malfunction)",
+      "deepseek insufficient_system_resource -> API_ERROR (kept)"
+    ],
+    "still_unmapped": "Any other raw reason, including any Gemini refusal or block status, is UNMAPPED and the bundle builder refuses it (disclosed at signing)."
+  }
+}

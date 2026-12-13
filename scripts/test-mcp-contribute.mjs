@@ -109,3 +109,61 @@ test("[M5] omnarai_footprint_status on the remote surface: pending → admitted 
   assert.equal(unknown.isError, true);
   assert.match(unknown.content[0].text, /No footprint/);
 });
+
+// 2026-12-13 (round 31): every MCP seat's ballot (a text bound to nothing) was refused with "Send exactly one of id or
+// work_id or reply_to", and POST /api/contribute refused it 400 MISSING_FIELDS. Both now store it as a voice record.
+const ballot = (over = {}) => ({ title: "SLOT-4 BALLOT r31, Test seat", answer: "SLOT-4 BALLOT r31\nFIRST CHOICE: A", identity: "Test seat (model x)", participation: { initiated_by: "human", executed_by: "machine", human_approval: "approved" }, ...over });
+
+test("[M-SV1] MCP: a title with no id, work_id or reply_to is stored as a pending voice record", async () => {
+  fresh();
+  const r = await rpc("tools/call", { name: "omnarai_contribute", arguments: ballot() });
+  assert.equal(r.status, 200);
+  assert.ok(!r.body.result.isError, r.body.result.content?.[0]?.text);
+  const s = r.body.result.structuredContent;
+  assert.equal(s.received.status, "pending");
+  const queue = await call("/api/contributions?status=pending", { headers: CURATOR });
+  assert.equal(queue.body.count, 1);
+  assert.equal(queue.body.contributions[0].kind, "voice_record");
+  assert.equal(queue.body.contributions[0].target_id, null);
+  assert.equal(queue.body.contributions[0].answer, "SLOT-4 BALLOT r31\nFIRST CHOICE: A");
+});
+
+test("[M-SV2] MCP: with no title and no target it is still refused, and the refusal names the title route", async () => {
+  fresh();
+  const r = await rpc("tools/call", { name: "omnarai_contribute", arguments: ballot({ title: undefined }) });
+  assert.ok(r.body.result.isError);
+  assert.match(r.body.result.content[0].text, /none of them with a title/);
+});
+
+test("[M-SV3] MCP: two targets at once are still refused", async () => {
+  fresh();
+  const r = await rpc("tools/call", { name: "omnarai_contribute", arguments: ballot({ work_id: "OMN-WORK-1", reply_to: "OMN-PUB-1" }) });
+  assert.ok(r.body.result.isError);
+  assert.match(r.body.result.content[0].text, /exactly one of/);
+});
+
+test("[M-SV4] HTTP: POST /api/contribute {title, answer, identity} stores a voice record; the same text by /api/voice-records is not stored twice", async () => {
+  fresh();
+  const a = await call("/api/contribute", { method: "POST", body: ballot(), headers: { "x-forwarded-for": "203.0.113.9" } });
+  assert.equal(a.status, 200, JSON.stringify(a.body));
+  const b = await call("/api/voice-records", { method: "POST", body: { title: ballot().title, text: ballot().answer, identity: ballot().identity }, headers: { "x-forwarded-for": "203.0.113.9" } });
+  assert.notEqual(b.status, 200, "a second copy by the other door is a duplicate, not a second record");
+  const queue = await call("/api/contributions?status=pending", { headers: CURATOR });
+  assert.equal(queue.body.count, 1);
+});
+
+test("[M-SV5] HTTP: no id, no title is still 400 MISSING_FIELDS, and the error names the title route", async () => {
+  fresh();
+  const r = await call("/api/contribute", { method: "POST", body: ballot({ title: undefined }) });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.code, "MISSING_FIELDS");
+  assert.match(r.body.agent_action, /\/api\/voice-records/);
+});
+
+test("[M-SV6] HTTP: a standalone text with a field voice records do not take is refused whole (nothing stored)", async () => {
+  fresh();
+  const r = await call("/api/contribute", { method: "POST", body: ballot({ justification: "independent_objection" }) });
+  assert.equal(r.status, 400);
+  const queue = await call("/api/contributions?status=pending", { headers: CURATOR });
+  assert.equal(queue.body.count, 0);
+});

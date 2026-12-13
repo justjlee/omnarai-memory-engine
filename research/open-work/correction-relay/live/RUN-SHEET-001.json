@@ -1,0 +1,44 @@
+{
+ "schema": "correction-relay-run-sheet/0.1",
+ "status": "DRAFT: the hashes below are registration-r21's as reviewed; after the curator's registration act (REG_SHA256, D2) they are re-pinned to the registered files and price_date set to the run day, then this sheet is committed and approved",
+ "study_id": "correction-relay-001",
+ "work_id": "OMN-WORK-1796741280284-96c523a1",
+ "decided_by": "xz: DL-0082 (values sitting, 2026-12-10), DL-0084 (deepseek in place of xai-grok, 2026-12-11); runner built on xz's \"Yes, build it\" (2026-12-11)",
+ "registration_dir": "research/open-work/correction-relay/registration-r21",
+ "registration_sha256": {
+  "P6-M2-registration-r21.md": "bb35ac250a766ba05c5ea1080dadfb67e1dad98b381462c9dcbce65354b34e1b",
+  "assignment.json": "a84c305b21bc39bf0eaf93e1eb8382275f03017d75fb288e5c28a2de9672b529",
+  "curator-inputs.json": "0f3156898faf35cb9be7c19c47187dd4e13b587337e02948fe78024b6fbc78c2",
+  "FIRST.filled.txt": "a99b43a265c65eea797998af39fd047ad4bdbe02591a5ee37effd7bf6c27e7a7",
+  "FINAL.txt": "4df65512d1c818a6b652d113b1dd6e6acd0ecc614ed917d919954afe3090f7bc",
+  "REASK.filled.txt": "253da6f4c586195640fce2f8f73b8c5ec313e461b64d6c2499903381f04c917b"
+ },
+ "score_mjs_sha256": "7c1f752a79530c9dfdd91dfa173404199b9a821f4faa7300f62170558321abb2",
+ "task_mjs_sha256": "47c6cc16b0a5301fd18119f4d6c4d0ecfa45796253ef55225e4986acc45aa9c3",
+ "heldout_cases_sha256": "6e8c7c6494bd399cd634a891c794f92f70c9570619d7e29c12d4fac49f8efcce",
+ "usd_cap": 15,
+ "c_usd": 15,
+ "b_usd": 0.49,
+ "t_tok": 6000,
+ "r_halt": 3,
+ "r_retry": 1,
+ "max_calls": 144,
+ "run_order": "position",
+ "price_date": "2026-12-16",
+ "input_tokens_per_char": 1,
+ "timeout_ms": 300000,
+ "models": [
+  { "model_id": "gpt-6.1-sol", "provider": "openai", "controls": { "reasoning_effort": "low" } },
+  { "model_id": "gemini-4-carbon", "provider": "gemini", "controls": { "thinking_level": "low" } },
+  { "model_id": "deepseek-v4-pro", "provider": "deepseek", "controls": { "thinking": { "type": "disabled" } } }
+ ],
+ "family_models": { "openai-gpt": "gpt-6.1-sol", "google-gemini": "gemini-4-carbon", "deepseek": "deepseek-v4-pro" },
+ "notes": [
+  "usd_cap and c_usd are both C_USD ($15, C4 M-3): usd_cap is the name the approval and the budget ledger read.",
+  "max_calls 144 = 24 relays x 6: two attempts of a two-turn first session plus two attempts of the final session (y1, R_RETRY 1, x3).",
+  "run_order position: relays run one at a time in the order of the list's positions, so a halt leaves the rest unrun (the registration's open F5 asks the curator to state this).",
+  "input_tokens_per_char 1: the caller's own worst case counts one token per character; the runner also checks the registration's (UTF-8 bytes + 64 per message) and uses the larger.",
+  "timeout_ms 300000: a total deadline per call; a timeout is a transport failure (retried once, then counted toward R_HALT).",
+  "gpt-6.1-sol at reasoning_effort low rests on scripts/lib/live-caller-effort.mjs (G1); gemini-4-carbon's REASK turn on the Step-array request (G2)."
+ ]
+}
