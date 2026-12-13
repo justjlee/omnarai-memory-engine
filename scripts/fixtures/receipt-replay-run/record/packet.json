@@ -1,0 +1,93 @@
+{
+ "test_only": true,
+ "schema": "TEST-ONLY synthetic Open Work packet (only the fields the checker reads)",
+ "problem": {
+  "id": "OMN-WORK-1790000000000-eeeeeeee"
+ },
+ "claims": [
+  {
+   "claim_event_id": "OMN-WE-1790000000001-0000000a",
+   "footprint_id": "OMN-FP-1790000000001-0000000a",
+   "content_sha256": "187f3685bff3ebd066a8a9bd82348f7327d1f0df4f5d7250d90529ec4f6f1aa9",
+   "state": "claimed",
+   "tests": [
+    {
+     "event_id": "OMN-WE-1790000000004-dddddddd",
+     "receipt_id": "OMN-VR-1790000000001-aaaaaaa1",
+     "verifier_id": "test-sum-001",
+     "method": {
+      "name": "test-sum",
+      "version": "1"
+     },
+     "result": "pass",
+     "scope_note": "TEST-ONLY synthetic receipt: total 42 from 3 items; the rule passes at 40 or more.",
+     "limitations": [
+      "TEST-ONLY: a fixture for the receipt replay run, not a record of any run."
+     ],
+     "executed_at": "2026-12-13T00:00:00.000Z",
+     "receipt_sha256": "7531615f72ff9158b9db7d2c06fac85d3782c742fce86a0059999dd5e8ae5994",
+     "verifier_kind": "deterministic-test",
+     "cost": null,
+     "results": null,
+     "recorded_by": "TEST-ONLY"
+    }
+   ]
+  },
+  {
+   "claim_event_id": "OMN-WE-1790000000002-0000000b",
+   "footprint_id": "OMN-FP-1790000000002-0000000b",
+   "content_sha256": "9365203742fae4bc053f301edb9e2a22509b9138a83da2bc789068a8fdce595f",
+   "state": "claimed",
+   "tests": [
+    {
+     "event_id": "OMN-WE-1790000000005-dddddddd",
+     "receipt_id": "OMN-VR-1790000000002-bbbbbbb2",
+     "verifier_id": "test-sum-001",
+     "method": {
+      "name": "test-sum",
+      "version": "1"
+     },
+     "result": "pass",
+     "scope_note": "TEST-ONLY synthetic receipt: total 42 from 3 items; the rule passes at 40 or more.",
+     "limitations": [
+      "TEST-ONLY: a fixture for the receipt replay run, not a record of any run."
+     ],
+     "executed_at": "2026-12-13T00:00:00.000Z",
+     "receipt_sha256": "dc5a1991cfd5308d06f0b8c61d2d6b8329d26ebcfb02ed9b87c3ae66a883834a",
+     "verifier_kind": "deterministic-test",
+     "cost": null,
+     "results": null,
+     "recorded_by": "TEST-ONLY"
+    }
+   ]
+  },
+  {
+   "claim_event_id": "OMN-WE-1790000000003-0000000c",
+   "footprint_id": "OMN-FP-1790000000003-0000000c",
+   "content_sha256": "6becca20d16d299bf08381a41474fc632339c31ae29dafca46dc1f1d8fd4c078",
+   "state": "claimed",
+   "tests": [
+    {
+     "event_id": "OMN-WE-1790000000006-dddddddd",
+     "receipt_id": "OMN-VR-1790000000003-ccccccc3",
+     "verifier_id": "test-sum-001",
+     "method": {
+      "name": "test-sum",
+      "version": "1"
+     },
+     "result": "pass",
+     "scope_note": "TEST-ONLY synthetic receipt: total 42 from 3 items; the rule passes at 40 or more.",
+     "limitations": [
+      "TEST-ONLY: a fixture for the receipt replay run, not a record of any run."
+     ],
+     "executed_at": "2026-12-13T00:00:00.000Z",
+     "receipt_sha256": "46afbdfeed849f93cdc83a10aa3aed736b811749a9785d5d99c6bfe900c8322d",
+     "verifier_kind": "deterministic-test",
+     "cost": null,
+     "results": null,
+     "recorded_by": "TEST-ONLY"
+    }
+   ]
+  }
+ ]
+}
