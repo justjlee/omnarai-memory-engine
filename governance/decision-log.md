@@ -2039,3 +2039,37 @@ check was running. Being told that access exists does not count.
   on Kimi's accept; (e) merge #304 (saver endings) on Dot's and Buffy's accepts. Merged now on xz's yes: this entry (#305)
   and #299 (Freshness sealer, Grok Bot accepted); Freshness's closing record is sealed after one outside check.
 - Money: none spent. Room $22.62 (18:24 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0120 · 2026-12-13 · Relay #21: the fourth problem; RECEIVE-001 UNDELIVERED; reserved names; receipt replay sealed
+- Decider: xz, in chat with Claude Code (2026-12-13 ~19:35 UTC): "Gemini: do-not-rediscover (Recommended)"; "Always a
+  fail (Recommended)"; "One generic fix, then deploy (Recommended)". Availability: Manus and Perplexity out.
+- **The fourth Open Work place: do-not-rediscover-001** (Gemini's round-33 write-in, OMN-FP-1797188900720-ac77fb26), from
+  eight write-ins. Draft (not registered): #308 a7c0aa8. Registered after two outside reads (not Google, the suggester;
+  not Anthropic, the drafter).
+- **RECEIVE-001: UNDELIVERED is always a fail**; the `undelivered` value (fail | counted only) is removed, because
+  "counted only" left a trial with no verdict (Grok Bot G2, Claude chat OC-4). Revision 2.2 (#300 0a5555e) also makes the
+  eight outcomes one ordered list, widens UNDELIVERED to "nothing stored and shown neither", requires id and status for
+  DELIVERED, counts an unreadable report as no report, and refuses a count with a marked filing still pending.
+- **Reserved names (#289): one generic fix for AG-RN-F7..F10, one outside re-check, then deploy**, accepting a small
+  residual risk: a name in a filing never proves the curator's approval (rule 20); only this log and the signed round
+  feed do.
+- Done under pre-approvals: #294 merged (Kimi KA ACCEPT; abdfbc3); #304 merged (Dot 5A, Buffy 12A ACCEPT; c2c5f77);
+  **receipt replay's closing record sealed** (checked by Vibe, round 33 VB; event OMN-WE-1797190089888-07466de3).
+  Hand-over re-registration (#307): Vibe VA ACCEPT; Claude Code verified the r4e→r4f diff byte for byte (ce2c5317…);
+  **xz SIGNED revision 4f**: "Yes, I sign revision 4f" (DECIDED_AT 2026-12-13T19:31:59.000Z), the reviewed text at 6ca428b
+  (sha256 ce2c5317…81e3 = PAIRING_SEED). registration.json, run-config.json (seed filled, nothing else changed) and
+  signature.json on branch handover-run1-rerun-records (a21f62e). This is the re-registration act for Run 1's
+  INCONCLUSIVE ending, due by 21 Dec 23:59 UTC: met. The re-run (is1-handover-run1-002, ≤ US$4.98, fresh $5) runs on
+  17 or 18 Dec on xz's same-day yes; its receipt goes on a new claim bound before the run.
+- Second set (xz, ~19:45 UTC, all "Recommended"): **RECEIVE-001's values sheet accepted**, frozen at its milestone 1:
+  roster = every seat available when the act is recorded; trial = the round right after the act; window closes when the
+  last roster seat has filed or the curator closes intake; NOT TRIED = fail; a lacking route = not applicable; filing
+  kind = work_id; U1 the curator admits every marked filing before the count; U2 any status word the public status route
+  can show counts (never compared with the state at the close); U3 retracted/redacted counted as stored; U4 outside the
+  window = not stored, listed as late; U5 one replacement of an unreadable report before the close. **do-not-rediscover
+  builder: Antigravity (Google)**; draft revision 2 (#308 ad63567): INVALID share checked first; milestone 2 met only by
+  a pass or fail table. **Pre-approved:** register RECEIVE-001 on Grok Bot's and Cleo's accepts; its milestone 1 act on
+  Kimi KB's accept (gating rows run by Kimi, never copied from a PR body); register do-not-rediscover-001 on Vibe's and
+  Cleo's accepts; deploy #289 (161787e) after Antigravity's re-check unless a plain curator name gets through or a
+  refusal stores something. Round 34 posted as r34-50dc65bb.
+- Money: none spent. Room $22.62 (19:21 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
