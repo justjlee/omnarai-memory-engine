@@ -1,7 +1,7 @@
 {
  "ceiling_usd": 30,
- "spent_usd": 19.118729,
- "calls": 4705,
+ "spent_usd": 19.120272,
+ "calls": 4709,
  "no_usage": 0,
  "halted": false,
  "by_model": {
@@ -82,8 +82,14 @@
    "in": 715467,
    "out": 436112,
    "usd": 1.9846137499999987
+  },
+  "text-embedding-3-small": {
+   "calls": 4,
+   "in": 77167,
+   "out": 0,
+   "usd": 0.0015433399999999998
   }
  },
  "overruns": [],
- "updated": "2026-12-13T17:15:59.398Z"
+ "updated": "2026-12-13T17:16:18.732Z"
 }

@@ -1,0 +1,586 @@
+{
+ "method": "text-embedding-3-small, 512 dims, cosine of old vs new answer per (question, peer)",
+ "rows": [
+  {
+   "qid": "PP20-044",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9149300606276337
+  },
+  {
+   "qid": "PP20-044",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.7419414389267353
+  },
+  {
+   "qid": "PP20-044",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9316001994702537
+  },
+  {
+   "qid": "PP20-044",
+   "model_id": "grok-4.7",
+   "cosine": 0.9116971928224581
+  },
+  {
+   "qid": "PP20-044",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9415499137208928
+  },
+  {
+   "qid": "PP20-100",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9572076257475677
+  },
+  {
+   "qid": "PP20-100",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9309099494949876
+  },
+  {
+   "qid": "PP20-100",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9348123292820208
+  },
+  {
+   "qid": "PP20-100",
+   "model_id": "grok-4.7",
+   "cosine": 0.8917393021157562
+  },
+  {
+   "qid": "PP20-100",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.9228824280053705
+  },
+  {
+   "qid": "PP20-096",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9223029308567947
+  },
+  {
+   "qid": "PP20-096",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8436466271488353
+  },
+  {
+   "qid": "PP20-096",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9263906650575444
+  },
+  {
+   "qid": "PP20-096",
+   "model_id": "grok-4.7",
+   "cosine": 0.8244898443132884
+  },
+  {
+   "qid": "PP20-096",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.8953872226319293
+  },
+  {
+   "qid": "PP20-076",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8786519271081669
+  },
+  {
+   "qid": "PP20-076",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9061055382965242
+  },
+  {
+   "qid": "PP20-076",
+   "model_id": "grok-4.7",
+   "cosine": 0.9243050683280981
+  },
+  {
+   "qid": "PP20-076",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.931898737285159
+  },
+  {
+   "qid": "PP20-037",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9125725873315259
+  },
+  {
+   "qid": "PP20-037",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9477245273805834
+  },
+  {
+   "qid": "PP20-037",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8084501822712371
+  },
+  {
+   "qid": "PP20-037",
+   "model_id": "grok-4.7",
+   "cosine": 0.8840082661792945
+  },
+  {
+   "qid": "PP20-037",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.932458801602887
+  },
+  {
+   "qid": "PP20-064",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8931501096552207
+  },
+  {
+   "qid": "PP20-064",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9473412248782322
+  },
+  {
+   "qid": "PP20-064",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9482399084596874
+  },
+  {
+   "qid": "PP20-064",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9549324616448566
+  },
+  {
+   "qid": "PP20-064",
+   "model_id": "grok-4.7",
+   "cosine": 0.9229662925555929
+  },
+  {
+   "qid": "PP20-097",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.948240179886789
+  },
+  {
+   "qid": "PP20-097",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9420419290770051
+  },
+  {
+   "qid": "PP20-097",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8083014181621988
+  },
+  {
+   "qid": "PP20-097",
+   "model_id": "grok-4.7",
+   "cosine": 0.8977990889146135
+  },
+  {
+   "qid": "PP20-075",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9145699923583991
+  },
+  {
+   "qid": "PP20-075",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8975643140437535
+  },
+  {
+   "qid": "PP20-075",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.8770610979177943
+  },
+  {
+   "qid": "PP20-075",
+   "model_id": "grok-4.7",
+   "cosine": 0.8796199802017463
+  },
+  {
+   "qid": "PP20-075",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9133755981873347
+  },
+  {
+   "qid": "PP20-001",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.8839260162578595
+  },
+  {
+   "qid": "PP20-001",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8640234136340242
+  },
+  {
+   "qid": "PP20-001",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9059459403704795
+  },
+  {
+   "qid": "PP20-001",
+   "model_id": "grok-4.7",
+   "cosine": 0.878487595366693
+  },
+  {
+   "qid": "PP20-067",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9074565591473236
+  },
+  {
+   "qid": "PP20-067",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8831601835979987
+  },
+  {
+   "qid": "PP20-067",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9081031452324262
+  },
+  {
+   "qid": "PP20-067",
+   "model_id": "grok-4.7",
+   "cosine": 0.9259061532469854
+  },
+  {
+   "qid": "PP20-067",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9416879200639611
+  },
+  {
+   "qid": "PP20-059",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9394554755554442
+  },
+  {
+   "qid": "PP20-059",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9099795156251433
+  },
+  {
+   "qid": "PP20-059",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8984305693879716
+  },
+  {
+   "qid": "PP20-059",
+   "model_id": "grok-4.7",
+   "cosine": 0.9166513197759797
+  },
+  {
+   "qid": "PP20-059",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9344000369400497
+  },
+  {
+   "qid": "PP20-032",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9089426962853495
+  },
+  {
+   "qid": "PP20-032",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8793616693604722
+  },
+  {
+   "qid": "PP20-032",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9278554494425169
+  },
+  {
+   "qid": "PP20-032",
+   "model_id": "grok-4.7",
+   "cosine": 0.9254468424291187
+  },
+  {
+   "qid": "PP20-032",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9165607243447463
+  },
+  {
+   "qid": "PP20-054",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.867299422199914
+  },
+  {
+   "qid": "PP20-054",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.902627879565572
+  },
+  {
+   "qid": "PP20-054",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.8401394946018621
+  },
+  {
+   "qid": "PP20-054",
+   "model_id": "grok-4.7",
+   "cosine": 0.8345169907987189
+  },
+  {
+   "qid": "PP20-054",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9533391170729903
+  },
+  {
+   "qid": "PP20-069",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.8919774524940011
+  },
+  {
+   "qid": "PP20-069",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8983317779696621
+  },
+  {
+   "qid": "PP20-069",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9192896368922349
+  },
+  {
+   "qid": "PP20-069",
+   "model_id": "grok-4.7",
+   "cosine": 0.9330399773990364
+  },
+  {
+   "qid": "PP20-069",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9301343156392614
+  },
+  {
+   "qid": "PP20-049",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9266873100673152
+  },
+  {
+   "qid": "PP20-049",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8751974181046229
+  },
+  {
+   "qid": "PP20-049",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9132236803335705
+  },
+  {
+   "qid": "PP20-049",
+   "model_id": "grok-4.7",
+   "cosine": 0.8979483928486088
+  },
+  {
+   "qid": "PP20-016",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9455865740778854
+  },
+  {
+   "qid": "PP20-016",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8711589487585657
+  },
+  {
+   "qid": "PP20-016",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9457023827208918
+  },
+  {
+   "qid": "PP20-016",
+   "model_id": "grok-4.7",
+   "cosine": 0.9034099443775339
+  },
+  {
+   "qid": "PP20-016",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.8851654969631833
+  },
+  {
+   "qid": "PP20-018",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9273991478026389
+  },
+  {
+   "qid": "PP20-018",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8967870125211563
+  },
+  {
+   "qid": "PP20-018",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9238229873212699
+  },
+  {
+   "qid": "PP20-018",
+   "model_id": "grok-4.7",
+   "cosine": 0.8783367265285034
+  },
+  {
+   "qid": "PP20-099",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9280402397351739
+  },
+  {
+   "qid": "PP20-099",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8947460014030446
+  },
+  {
+   "qid": "PP20-099",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9170320255220751
+  },
+  {
+   "qid": "PP20-099",
+   "model_id": "grok-4.7",
+   "cosine": 0.9261973287338431
+  },
+  {
+   "qid": "PP20-099",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9171696219710752
+  },
+  {
+   "qid": "PP20-005",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.8781229971769882
+  },
+  {
+   "qid": "PP20-005",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.836052042605895
+  },
+  {
+   "qid": "PP20-005",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.903234899784208
+  },
+  {
+   "qid": "PP20-005",
+   "model_id": "grok-4.7",
+   "cosine": 0.8631806129326729
+  },
+  {
+   "qid": "PP20-005",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.8967159785403822
+  },
+  {
+   "qid": "PP20-081",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9024259287783365
+  },
+  {
+   "qid": "PP20-081",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.9485881510812194
+  },
+  {
+   "qid": "PP20-081",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9244786607934302
+  },
+  {
+   "qid": "PP20-081",
+   "model_id": "grok-4.7",
+   "cosine": 0.8718406463517819
+  },
+  {
+   "qid": "PP20-081",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9430847377454342
+  },
+  {
+   "qid": "PP20-024",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9221328153360351
+  },
+  {
+   "qid": "PP20-024",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8708588520163048
+  },
+  {
+   "qid": "PP20-024",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9483129064394179
+  },
+  {
+   "qid": "PP20-024",
+   "model_id": "grok-4.7",
+   "cosine": 0.9211936433849945
+  },
+  {
+   "qid": "PP20-024",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9180063721689795
+  },
+  {
+   "qid": "PP20-014",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.8957599591409553
+  },
+  {
+   "qid": "PP20-014",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.9051985104196587
+  },
+  {
+   "qid": "PP20-014",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.9558346806599112
+  },
+  {
+   "qid": "PP20-014",
+   "model_id": "grok-4.7",
+   "cosine": 0.8289772628386777
+  },
+  {
+   "qid": "PP20-014",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9115505268563148
+  },
+  {
+   "qid": "PP20-082",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.9158373571278317
+  },
+  {
+   "qid": "PP20-082",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8867202624655384
+  },
+  {
+   "qid": "PP20-082",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.934407155675407
+  },
+  {
+   "qid": "PP20-082",
+   "model_id": "grok-4.7",
+   "cosine": 0.923984445907987
+  },
+  {
+   "qid": "PP20-082",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9309393355581937
+  },
+  {
+   "qid": "PP20-004",
+   "model_id": "claude-opus-5-5",
+   "cosine": 0.8579816446582492
+  },
+  {
+   "qid": "PP20-004",
+   "model_id": "deepseek-v4-pro",
+   "cosine": 0.8915019908255426
+  },
+  {
+   "qid": "PP20-004",
+   "model_id": "gpt-6.1-sol",
+   "cosine": 0.915193961959313
+  },
+  {
+   "qid": "PP20-004",
+   "model_id": "grok-4.7",
+   "cosine": 0.8551029110728572
+  },
+  {
+   "qid": "PP20-004",
+   "model_id": "gemini-4-carbon",
+   "cosine": 0.9469964891382358
+  }
+ ],
+ "summary": {
+  "n": 115,
+  "mean": 0.9049319237554633,
+  "min": 0.7419414389267353,
+  "max": 0.9572076257475677
+ }
+}

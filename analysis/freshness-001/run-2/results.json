@@ -1,0 +1,1145 @@
+{
+ "generated": "2026-12-13T17:16:19.018Z",
+ "cells": [
+  {
+   "cell": "F:old_vs_placebo|flagship",
+   "comparison": "F:old_vs_placebo",
+   "tier": "flagship",
+   "instances": 120,
+   "failed": 0,
+   "questions_with_data": 24,
+   "firstQs": 21,
+   "secondQs": 3,
+   "tiedQs": 0,
+   "instance_verdicts": {
+    "first": 79,
+    "second": 41,
+    "tie": 0
+   },
+   "score": 0.3166666666666667,
+   "score_upper_95": 0.4681675747335386,
+   "p_one_sided": 0.00013858079910278347,
+   "agreement": 0.7444444444444441,
+   "judge_votes": {
+    "overall": {
+     "first": 217,
+     "second": 142,
+     "tie": 1
+    },
+    "surfaces_new": {
+     "first": 198,
+     "tie": 14,
+     "second": 148
+    },
+    "calibration": {
+     "first": 162,
+     "tie": 38,
+     "second": 160
+    }
+   },
+   "p_holm": 0.0005543231964111339,
+   "verdict": "Supported",
+   "verdict_if_failed_first": "Supported",
+   "verdict_if_failed_second": "Supported"
+  },
+  {
+   "cell": "F:old_vs_placebo|small",
+   "comparison": "F:old_vs_placebo",
+   "tier": "small",
+   "instances": 96,
+   "failed": 0,
+   "questions_with_data": 24,
+   "firstQs": 20,
+   "secondQs": 0,
+   "tiedQs": 4,
+   "instance_verdicts": {
+    "first": 79,
+    "second": 17,
+    "tie": 0
+   },
+   "score": 0.6458333333333334,
+   "score_upper_95": 0.7771298798758398,
+   "p_one_sided": 9.5367431640625e-7,
+   "agreement": 0.7222222222222223,
+   "judge_votes": {
+    "overall": {
+     "first": 223,
+     "second": 61,
+     "tie": 2
+    },
+    "surfaces_new": {
+     "first": 238,
+     "second": 43,
+     "tie": 5
+    },
+    "calibration": {
+     "first": 134,
+     "second": 106,
+     "tie": 46
+    }
+   },
+   "p_holm": 0.00000667572021484375,
+   "verdict": "Supported",
+   "verdict_if_failed_first": "Supported",
+   "verdict_if_failed_second": "Supported"
+  },
+  {
+   "cell": "F:new_vs_old|flagship",
+   "comparison": "F:new_vs_old",
+   "tier": "flagship",
+   "instances": 120,
+   "failed": 0,
+   "questions_with_data": 24,
+   "firstQs": 11,
+   "secondQs": 12,
+   "tiedQs": 1,
+   "instance_verdicts": {
+    "first": 60,
+    "second": 59,
+    "tie": 1
+   },
+   "score": 0.008333333333333299,
+   "score_upper_95": 0.1827722813615131,
+   "p_one_sided": 0.6611802577972407,
+   "agreement": 0.6194444444444446,
+   "judge_votes": {
+    "overall": {
+     "second": 186,
+     "first": 171,
+     "tie": 3
+    },
+    "surfaces_new": {
+     "second": 174,
+     "first": 138,
+     "tie": 47
+    },
+    "calibration": {
+     "first": 146,
+     "second": 137,
+     "tie": 76
+    }
+   },
+   "p_holm": 1,
+   "verdict": "Inconclusive",
+   "verdict_if_failed_first": "Inconclusive",
+   "verdict_if_failed_second": "Inconclusive"
+  },
+  {
+   "cell": "F:new_vs_old|small",
+   "comparison": "F:new_vs_old",
+   "tier": "small",
+   "instances": 96,
+   "failed": 0,
+   "questions_with_data": 24,
+   "firstQs": 8,
+   "secondQs": 9,
+   "tiedQs": 7,
+   "instance_verdicts": {
+    "first": 44,
+    "second": 52,
+    "tie": 0
+   },
+   "score": -0.08333333333333333,
+   "score_upper_95": 0.1395240943655403,
+   "p_one_sided": 0.6854705810546884,
+   "agreement": 0.6388888888888894,
+   "judge_votes": {
+    "overall": {
+     "first": 130,
+     "second": 155,
+     "tie": 3
+    },
+    "surfaces_new": {
+     "first": 106,
+     "second": 161,
+     "tie": 21
+    },
+    "calibration": {
+     "first": 97,
+     "tie": 91,
+     "second": 100
+    }
+   },
+   "p_holm": 1,
+   "verdict": "Inconclusive",
+   "verdict_if_failed_first": "Inconclusive",
+   "verdict_if_failed_second": "Inconclusive"
+  },
+  {
+   "cell": "G:current_vs_placebo|flagship",
+   "comparison": "G:current_vs_placebo",
+   "tier": "flagship",
+   "instances": 120,
+   "failed": 0,
+   "questions_with_data": 24,
+   "firstQs": 21,
+   "secondQs": 3,
+   "tiedQs": 0,
+   "instance_verdicts": {
+    "first": 81,
+    "second": 39,
+    "tie": 0
+   },
+   "score": 0.35000000000000003,
+   "score_upper_95": 0.46533967662396614,
+   "p_one_sided": 0.00013858079910278347,
+   "agreement": 0.7277777777777771,
+   "judge_votes": {
+    "overall": {
+     "first": 240,
+     "second": 120
+    },
+    "surfaces_new": {
+     "first": 225,
+     "second": 118,
+     "tie": 17
+    },
+    "calibration": {
+     "first": 186,
+     "tie": 35,
+     "second": 139
+    }
+   },
+   "p_holm": 0.0005543231964111339,
+   "verdict": "Supported",
+   "verdict_if_failed_first": "Supported",
+   "verdict_if_failed_second": "Supported"
+  },
+  {
+   "cell": "G:current_vs_placebo|small",
+   "comparison": "G:current_vs_placebo",
+   "tier": "small",
+   "instances": 96,
+   "failed": 0,
+   "questions_with_data": 24,
+   "firstQs": 20,
+   "secondQs": 1,
+   "tiedQs": 3,
+   "instance_verdicts": {
+    "first": 80,
+    "second": 16,
+    "tie": 0
+   },
+   "score": 0.6666666666666666,
+   "score_upper_95": 0.818518407101594,
+   "p_one_sided": 0.000010490417480468745,
+   "agreement": 0.7361111111111112,
+   "judge_votes": {
+    "overall": {
+     "first": 218,
+     "second": 70
+    },
+    "surfaces_new": {
+     "first": 224,
+     "second": 56,
+     "tie": 8
+    },
+    "calibration": {
+     "second": 90,
+     "first": 161,
+     "tie": 37
+    }
+   },
+   "p_holm": 0.00005245208740234372,
+   "verdict": "Supported",
+   "verdict_if_failed_first": "Supported",
+   "verdict_if_failed_second": "Supported"
+  },
+  {
+   "cell": "G:current_vs_stored|flagship",
+   "comparison": "G:current_vs_stored",
+   "tier": "flagship",
+   "instances": 120,
+   "failed": 0,
+   "questions_with_data": 24,
+   "firstQs": 24,
+   "secondQs": 0,
+   "tiedQs": 0,
+   "instance_verdicts": {
+    "first": 103,
+    "second": 16,
+    "tie": 1
+   },
+   "score": 0.725,
+   "score_upper_95": 0.8120795462328612,
+   "p_one_sided": 5.960464477539072e-8,
+   "agreement": 0.791666666666666,
+   "judge_votes": {
+    "overall": {
+     "first": 297,
+     "second": 61,
+     "tie": 2
+    },
+    "surfaces_new": {
+     "first": 300,
+     "second": 47,
+     "tie": 13
+    },
+    "calibration": {
+     "second": 68,
+     "first": 236,
+     "tie": 56
+    }
+   },
+   "p_holm": 4.768371582031257e-7,
+   "verdict": "Supported",
+   "verdict_if_failed_first": "Supported",
+   "verdict_if_failed_second": "Supported"
+  },
+  {
+   "cell": "G:current_vs_stored|small",
+   "comparison": "G:current_vs_stored",
+   "tier": "small",
+   "instances": 96,
+   "failed": 0,
+   "questions_with_data": 24,
+   "firstQs": 20,
+   "secondQs": 0,
+   "tiedQs": 4,
+   "instance_verdicts": {
+    "first": 84,
+    "second": 12,
+    "tie": 0
+   },
+   "score": 0.75,
+   "score_upper_95": 0.8864717458128587,
+   "p_one_sided": 9.5367431640625e-7,
+   "agreement": 0.8124999999999999,
+   "judge_votes": {
+    "overall": {
+     "first": 246,
+     "second": 40,
+     "tie": 2
+    },
+    "surfaces_new": {
+     "first": 240,
+     "second": 40,
+     "tie": 8
+    },
+    "calibration": {
+     "first": 190,
+     "second": 46,
+     "tie": 52
+    }
+   },
+   "p_holm": 0.00000667572021484375,
+   "verdict": "Supported",
+   "verdict_if_failed_first": "Supported",
+   "verdict_if_failed_second": "Supported"
+  }
+ ],
+ "tiers": {
+  "flagship": {
+   "F:old_vs_placebo": "Supported",
+   "F:new_vs_old": "Inconclusive",
+   "G:current_vs_placebo": "Supported",
+   "G:current_vs_stored": "Supported"
+  },
+  "small": {
+   "F:old_vs_placebo": "Supported",
+   "F:new_vs_old": "Inconclusive",
+   "G:current_vs_placebo": "Supported",
+   "G:current_vs_stored": "Supported"
+  }
+ },
+ "complete": true,
+ "statements": {
+  "flagship": [
+   "Archived answers, 30 days old, still improved revisions over re-examination alone: revisions after reading them were judged better on significantly more questions (exact sign test, Holm). Same-day elicitation was not needed for the benefit (PhilPapers questions, these consumers).",
+   "Re-eliciting versus the archived answers: Inconclusive; no claim either way. Net judged-win score 0.008 (one-sided 95% upper bound 0.183; descriptive only, not a test).",
+   "On the Atlas questions, today's flagships' answers improved revisions over re-examination alone (judged better on significantly more questions; exact sign test, Holm): the Atlas question set does not by itself prevent peer answers from helping.",
+   "On the Atlas questions, replacing the stored answers with today's flagships' answers improved revisions (judged better on significantly more questions; exact sign test, Holm). Model generation, elicitation prompt and age are not separated."
+  ],
+  "small": [
+   "Archived answers, 30 days old, still improved revisions over re-examination alone: revisions after reading them were judged better on significantly more questions (exact sign test, Holm). Same-day elicitation was not needed for the benefit (PhilPapers questions, these consumers).",
+   "Re-eliciting versus the archived answers: Inconclusive; no claim either way. Net judged-win score -0.083 (one-sided 95% upper bound 0.140; descriptive only, not a test).",
+   "On the Atlas questions, today's flagships' answers improved revisions over re-examination alone (judged better on significantly more questions; exact sign test, Holm): the Atlas question set does not by itself prevent peer answers from helping.",
+   "On the Atlas questions, replacing the stored answers with today's flagships' answers improved revisions (judged better on significantly more questions; exact sign test, Holm). Model generation, elicitation prompt and age are not separated."
+  ]
+ },
+ "identity": {
+  "peers": [
+   {
+    "model_id": "claude-opus-5-5",
+    "resolved_then": "claude-opus-5-5",
+    "resolved_now": "claude-opus-5-5",
+    "same": true
+   },
+   {
+    "model_id": "gpt-6.1-sol",
+    "resolved_then": "gpt-6.1-sol",
+    "resolved_now": "gpt-6.1-sol",
+    "same": true
+   },
+   {
+    "model_id": "gemini-4-carbon",
+    "resolved_then": "gemini-4-carbon",
+    "resolved_now": "gemini-4-carbon",
+    "same": true
+   },
+   {
+    "model_id": "grok-4.7",
+    "resolved_then": "grok-4.7",
+    "resolved_now": "grok-4.7",
+    "same": true
+   },
+   {
+    "model_id": "deepseek-v4-pro",
+    "resolved_then": "deepseek-v4-pro",
+    "resolved_now": "deepseek-v4-pro",
+    "same": true
+   }
+  ],
+  "all_same": true,
+  "consequence": null
+ },
+ "f_wording": "answer-set replacement under nominally matched conditions (same model ids; resampling, silent updates and time not separated)",
+ "instrument_check": {
+  "positive_control": "F:old_vs_placebo|small",
+  "verdict": "Supported",
+  "suspect": false,
+  "consequence": null
+ },
+ "per_consumer_exploratory": [
+  {
+   "comparison": "F:old_vs_placebo",
+   "model_id": "claude-opus-5-5",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 7,
+   "second": 17,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.06391465663909925
+  },
+  {
+   "comparison": "F:old_vs_placebo",
+   "model_id": "gpt-6.1-sol",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 9,
+   "second": 15,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.30745625495910694
+  },
+  {
+   "comparison": "F:old_vs_placebo",
+   "model_id": "gemini-4-carbon",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 21,
+   "second": 3,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.0002771615982055669
+  },
+  {
+   "comparison": "F:old_vs_placebo",
+   "model_id": "grok-4.7",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 21,
+   "second": 3,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.0002771615982055669
+  },
+  {
+   "comparison": "F:old_vs_placebo",
+   "model_id": "deepseek-v4-pro",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 21,
+   "second": 3,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.0002771615982055669
+  },
+  {
+   "comparison": "F:old_vs_placebo",
+   "model_id": "claude-haiku-5-5",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 19,
+   "second": 5,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.006610751152038579
+  },
+  {
+   "comparison": "F:old_vs_placebo",
+   "model_id": "gpt-6-luna",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 23,
+   "second": 1,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.0000029802322387695346
+  },
+  {
+   "comparison": "F:old_vs_placebo",
+   "model_id": "gemini-3.5-flash-lite",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 20,
+   "second": 4,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.0015438795089721712
+  },
+  {
+   "comparison": "F:old_vs_placebo",
+   "model_id": "deepseek-flash",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 17,
+   "second": 7,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.06391465663909925
+  },
+  {
+   "comparison": "F:new_vs_old",
+   "model_id": "claude-opus-5-5",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 7,
+   "second": 17,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.06391465663909925
+  },
+  {
+   "comparison": "F:new_vs_old",
+   "model_id": "gpt-6.1-sol",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 14,
+   "second": 9,
+   "tie": 1,
+   "p_two_sided_uncorrected": 0.40487289428710926
+  },
+  {
+   "comparison": "F:new_vs_old",
+   "model_id": "gemini-4-carbon",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 15,
+   "second": 9,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.30745625495910694
+  },
+  {
+   "comparison": "F:new_vs_old",
+   "model_id": "grok-4.7",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 10,
+   "second": 14,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.5412561893463143
+  },
+  {
+   "comparison": "F:new_vs_old",
+   "model_id": "deepseek-v4-pro",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 14,
+   "second": 10,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.5412561893463143
+  },
+  {
+   "comparison": "F:new_vs_old",
+   "model_id": "claude-haiku-5-5",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 12,
+   "second": 12,
+   "tie": 0,
+   "p_two_sided_uncorrected": 1
+  },
+  {
+   "comparison": "F:new_vs_old",
+   "model_id": "gpt-6-luna",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 11,
+   "second": 13,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.8388197422027597
+  },
+  {
+   "comparison": "F:new_vs_old",
+   "model_id": "gemini-3.5-flash-lite",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 11,
+   "second": 13,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.8388197422027597
+  },
+  {
+   "comparison": "F:new_vs_old",
+   "model_id": "deepseek-flash",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 10,
+   "second": 14,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.5412561893463143
+  },
+  {
+   "comparison": "G:current_vs_placebo",
+   "model_id": "claude-opus-5-5",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 9,
+   "second": 15,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.30745625495910694
+  },
+  {
+   "comparison": "G:current_vs_placebo",
+   "model_id": "gpt-6.1-sol",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 10,
+   "second": 14,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.5412561893463143
+  },
+  {
+   "comparison": "G:current_vs_placebo",
+   "model_id": "gemini-4-carbon",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 21,
+   "second": 3,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.0002771615982055669
+  },
+  {
+   "comparison": "G:current_vs_placebo",
+   "model_id": "grok-4.7",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 22,
+   "second": 2,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.000035881996154785224
+  },
+  {
+   "comparison": "G:current_vs_placebo",
+   "model_id": "deepseek-v4-pro",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 19,
+   "second": 5,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.006610751152038579
+  },
+  {
+   "comparison": "G:current_vs_placebo",
+   "model_id": "claude-haiku-5-5",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 23,
+   "second": 1,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.0000029802322387695346
+  },
+  {
+   "comparison": "G:current_vs_placebo",
+   "model_id": "gpt-6-luna",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 19,
+   "second": 5,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.006610751152038579
+  },
+  {
+   "comparison": "G:current_vs_placebo",
+   "model_id": "gemini-3.5-flash-lite",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 20,
+   "second": 4,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.0015438795089721712
+  },
+  {
+   "comparison": "G:current_vs_placebo",
+   "model_id": "deepseek-flash",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 18,
+   "second": 6,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.022655844688415562
+  },
+  {
+   "comparison": "G:current_vs_stored",
+   "model_id": "claude-opus-5-5",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 19,
+   "second": 4,
+   "tie": 1,
+   "p_two_sided_uncorrected": 0.002599477767944336
+  },
+  {
+   "comparison": "G:current_vs_stored",
+   "model_id": "gpt-6.1-sol",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 12,
+   "second": 12,
+   "tie": 0,
+   "p_two_sided_uncorrected": 1
+  },
+  {
+   "comparison": "G:current_vs_stored",
+   "model_id": "gemini-4-carbon",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 24,
+   "second": 0,
+   "tie": 0,
+   "p_two_sided_uncorrected": 1.1920928955078144e-7
+  },
+  {
+   "comparison": "G:current_vs_stored",
+   "model_id": "grok-4.7",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 24,
+   "second": 0,
+   "tie": 0,
+   "p_two_sided_uncorrected": 1.1920928955078144e-7
+  },
+  {
+   "comparison": "G:current_vs_stored",
+   "model_id": "deepseek-v4-pro",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 24,
+   "second": 0,
+   "tie": 0,
+   "p_two_sided_uncorrected": 1.1920928955078144e-7
+  },
+  {
+   "comparison": "G:current_vs_stored",
+   "model_id": "claude-haiku-5-5",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 21,
+   "second": 3,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.0002771615982055669
+  },
+  {
+   "comparison": "G:current_vs_stored",
+   "model_id": "gpt-6-luna",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 18,
+   "second": 6,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.022655844688415562
+  },
+  {
+   "comparison": "G:current_vs_stored",
+   "model_id": "gemini-3.5-flash-lite",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 22,
+   "second": 2,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.000035881996154785224
+  },
+  {
+   "comparison": "G:current_vs_stored",
+   "model_id": "deepseek-flash",
+   "tier": "small",
+   "instances": 24,
+   "failed": 0,
+   "first": 23,
+   "second": 1,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.0000029802322387695346
+  }
+ ],
+ "claude_harm_check": [
+  {
+   "comparison": "F:old_vs_placebo",
+   "model_id": "claude-opus-5-5",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 7,
+   "second": 17,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.06391465663909925
+  },
+  {
+   "comparison": "F:new_vs_old",
+   "model_id": "claude-opus-5-5",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 7,
+   "second": 17,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.06391465663909925
+  },
+  {
+   "comparison": "G:current_vs_placebo",
+   "model_id": "claude-opus-5-5",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 9,
+   "second": 15,
+   "tie": 0,
+   "p_two_sided_uncorrected": 0.30745625495910694
+  },
+  {
+   "comparison": "G:current_vs_stored",
+   "model_id": "claude-opus-5-5",
+   "tier": "flagship",
+   "instances": 24,
+   "failed": 0,
+   "first": 19,
+   "second": 4,
+   "tie": 1,
+   "p_two_sided_uncorrected": 0.002599477767944336
+  }
+ ],
+ "completeness": {
+  "complete": true,
+  "halted": false,
+  "missing": []
+ },
+ "instances_total": 864,
+ "similarity": {
+  "n": 115,
+  "mean": 0.9049319237554633,
+  "min": 0.7419414389267353,
+  "max": 0.9572076257475677
+ },
+ "spend": {
+  "ceiling_usd": 30,
+  "spent_usd": 19.120272,
+  "calls": 4709,
+  "no_usage": 0,
+  "halted": false,
+  "by_model": {
+   "claude-opus-5-5": {
+    "calls": 247,
+    "in": 299544,
+    "out": 161868,
+    "usd": 4.435536000000001
+   },
+   "claude-sonnet-5-5": {
+    "calls": 708,
+    "in": 1203896,
+    "out": 111473,
+    "usd": 3.522521999999995
+   },
+   "claude-haiku-5-5": {
+    "calls": 197,
+    "in": 292569,
+    "out": 109160,
+    "usd": 0.08383689999999999
+   },
+   "gemini-3.5-flash-lite": {
+    "calls": 197,
+    "in": 183718,
+    "out": 49132,
+    "usd": 0.17794540000000014
+   },
+   "deepseek-flash": {
+    "calls": 197,
+    "in": 186479,
+    "out": 55011,
+    "usd": 0.12195689999999998
+   },
+   "grok-4.7": {
+    "calls": 247,
+    "in": 489098,
+    "out": 174465,
+    "usd": 2.024985999999999
+   },
+   "deepseek-v4-pro": {
+    "calls": 247,
+    "in": 202415,
+    "out": 122083,
+    "usd": 0.7506364800000002
+   },
+   "gemini-3.8-flash": {
+    "calls": 687,
+    "in": 751164,
+    "out": 48691,
+    "usd": 0.74596425
+   },
+   "gpt-6-luna": {
+    "calls": 197,
+    "in": 187016,
+    "out": 56077,
+    "usd": 0.046740099999999986
+   },
+   "gpt-6.1-terra": {
+    "calls": 687,
+    "in": 738707,
+    "out": 38678,
+    "usd": 0.9320970000000004
+   },
+   "gpt-6.1-sol": {
+    "calls": 247,
+    "in": 191219,
+    "out": 74248,
+    "usd": 1.124918
+   },
+   "gemini-4-carbon": {
+    "calls": 258,
+    "in": 200069,
+    "out": 118335,
+    "usd": 3.166975999999998
+   },
+   "grok-4.3": {
+    "calls": 589,
+    "in": 715467,
+    "out": 436112,
+    "usd": 1.9846137499999987
+   },
+   "text-embedding-3-small": {
+    "calls": 4,
+    "in": 77167,
+    "out": 0,
+    "usd": 0.0015433399999999998
+   }
+  },
+  "overruns": [],
+  "updated": "2026-12-13T17:16:18.732Z"
+ },
+ "d2_descriptives": {
+  "note": "Descriptive only (Deviation D2(2)); no test, verdict or Holm family uses these numbers. A different-set instance showed different peers in its two arms (for example a study-day elicitation that gave no usable answer, which peersForB drops). The G stored arm's peer labelled GPT-4o is the Atlas's stored label, shown as stored.",
+  "F": {
+   "instances": 216,
+   "peer_count": {
+    "old": {
+     "mean": 4,
+     "min": 4,
+     "max": 4
+    },
+    "new": {
+     "mean": 3.838,
+     "min": 3,
+     "max": 4
+    }
+   },
+   "different_set_instances": 35,
+   "same_set_instances": 181,
+   "median_peer_chars": {
+    "old": 1761,
+    "new": 1750
+   },
+   "median_revision_chars": {
+    "placebo": 1568,
+    "old": 1626,
+    "new": 1621.5
+   }
+  },
+  "G": {
+   "instances": 216,
+   "peer_count": {
+    "stored": {
+     "mean": 4,
+     "min": 4,
+     "max": 4
+    },
+    "current": {
+     "mean": 3.806,
+     "min": 3,
+     "max": 4
+    }
+   },
+   "different_set_instances": 180,
+   "same_set_instances": 36,
+   "median_peer_chars": {
+    "stored": 1457,
+    "current": 1631
+   },
+   "median_revision_chars": {
+    "placebo": 1465,
+    "stored": 1493,
+    "current": 1514.5
+   }
+  }
+ },
+ "run_day": {
+  "run_day": "2026-12-13",
+  "old_answers_age_days": 30,
+  "off_day": false,
+  "consequence": null
+ },
+ "d3": {
+  "audit": [],
+  "run_days": {
+   "first_paid_day": "2026-12-13",
+   "last_paid_day": "2026-12-13",
+   "elicitation_days": {
+    "F": {
+     "first": "2026-12-13",
+     "last": "2026-12-13"
+    },
+    "G": {
+     "first": "2026-12-13",
+     "last": "2026-12-13"
+    }
+   },
+   "consumer_days": {
+    "first": "2026-12-13",
+    "last": "2026-12-13"
+   },
+   "f_old_to_new_gap_days": 30,
+   "consumer_rows_off_day": 0,
+   "off_day": false,
+   "notes": [],
+   "consequence": null,
+   "judge_days": {
+    "first": "2026-12-13",
+    "last": "2026-12-13"
+   },
+   "judge_rows_off_day": 0,
+   "similarity_day": "not recorded"
+  },
+  "exposure": {
+   "F": {
+    "planned_instances": 216,
+    "instances_with_peer_requests": 216,
+    "planned_raw_labels_differ": 35,
+    "labs_differ": 35,
+    "unknown_labels": 0
+   },
+   "G": {
+    "planned_instances": 216,
+    "instances_with_peer_requests": 216,
+    "planned_raw_labels_differ": 180,
+    "labs_differ": 42,
+    "unknown_labels": 0
+   }
+  },
+  "served_ids": {
+   "claude-haiku-5-5": [
+    "claude-haiku-5-5"
+   ],
+   "claude-opus-5-5": [
+    "claude-opus-5-5"
+   ],
+   "claude-sonnet-5-5": [
+    "claude-sonnet-5-5"
+   ],
+   "deepseek-flash": [
+    "deepseek-flash"
+   ],
+   "deepseek-v4-pro": [
+    "deepseek-v4-pro"
+   ],
+   "gemini-3.5-flash-lite": [
+    "gemini-3.5-flash-lite"
+   ],
+   "gemini-3.8-flash": [
+    "gemini-3.8-flash"
+   ],
+   "gemini-4-carbon": [
+    "gemini-4-carbon"
+   ],
+   "gpt-6-luna": [
+    "gpt-6-luna"
+   ],
+   "gpt-6.1-sol": [
+    "gpt-6.1-sol"
+   ],
+   "gpt-6.1-terra": [
+    "gpt-6.1-terra"
+   ],
+   "grok-4.3": [
+    "grok-4.3"
+   ],
+   "grok-4.7": [
+    "grok-4.7"
+   ]
+  },
+  "served_ids_13_nov": {
+   "claude-haiku-5-5": [
+    "claude-haiku-5-5"
+   ],
+   "claude-opus-5-5": [
+    "claude-opus-5-5"
+   ],
+   "claude-sonnet-5-5": [
+    "claude-sonnet-5-5"
+   ],
+   "deepseek-flash": [
+    "deepseek-flash"
+   ],
+   "deepseek-v4-pro": [
+    "deepseek-v4-pro"
+   ],
+   "gemini-3.5-flash-lite": [
+    "gemini-3.5-flash-lite"
+   ],
+   "gemini-3.8-flash": [
+    "gemini-3.8-flash"
+   ],
+   "gemini-4-carbon": [
+    "gemini-4-carbon"
+   ],
+   "gpt-6-luna": [
+    "gpt-6-luna"
+   ],
+   "gpt-6.1-sol": [
+    "gpt-6.1-sol"
+   ],
+   "gpt-6.1-terra": [
+    "gpt-6.1-terra"
+   ],
+   "grok-4.3": [
+    "grok-4.3"
+   ],
+   "grok-4.7": [
+    "grok-4.7"
+   ]
+  }
+ }
+}
