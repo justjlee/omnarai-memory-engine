@@ -10,6 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import https from "node:https";
 import * as mem from "./lib/mem-blob.mjs";
+import { put as routerPut, list as routerList, blobFetch } from "../api/_blob.js";
 import { call } from "./lib/invoke.mjs";
 import { GROWN } from "./lib/fixtures.mjs";
 import { importAdmittedFootprints } from "./inheritance-001/lib/footprint-import.mjs";
@@ -72,15 +73,19 @@ test("[I3] the Blob lab store is namespaced and write-once; grown memory and foo
   fresh();
   const grownBefore = JSON.stringify(mem.__read("memory/grown.json"));
   const fpBefore = mem.__dump("footprints/");
-  const store = createBlobLabStore({ put: mem.put, list: mem.list, studyId: "IS1-STUDY-INTEGRATION" });
+  // Through the engine's storage router (api/_blob.js), which classes research/ as private (api/_storage-classes.js);
+  // reads back through blobFetch (a private blob is not readable by a bare fetch); the store itself never names access (I5). Since ee238f3 the SDK stand-in, like the real SDK, refuses a raw put
+  // without access, so the store is wired as production would wire it.
+  const store = createBlobLabStore({ put: routerPut, list: routerList, fetchImpl: blobFetch, studyId: "IS1-STUDY-INTEGRATION" });
   const r = seal({ id: "IS1-RUN-0123456789ab", v: 1 });
   await store.put("run", r);
   await store.put("run", r);
   await assert.rejects(store.put("run", seal({ id: "IS1-RUN-0123456789ab", v: 2 })), RecordConflictError);
   await assert.rejects(store.put("run", seal({ id: "../../memory/grown", v: 1 })), /INVALID_RECORD_ID/);
   await assert.rejects(store.put("grown", r), /UNKNOWN_RECORD_KIND/);
-  assert.throws(() => createBlobLabStore({ put: mem.put, list: mem.list, studyId: "../x" }), /INVALID_STUDY_ID/);
-  const written = mem.__putLog.map((p) => p.pathname);
+  assert.throws(() => createBlobLabStore({ put: routerPut, list: routerList, studyId: "../x" }), /INVALID_STUDY_ID/);
+  const written = mem.__privatePutLog.map((p) => p.pathname);
+  assert.equal(mem.__putLog.filter((p) => p.pathname.startsWith(BLOB_NAMESPACE)).length, 0, "no lab record reaches the public store");
   assert.ok(written.length >= 1 && written.every((p) => p.startsWith(`${BLOB_NAMESPACE}IS1-STUDY-INTEGRATION/`)), JSON.stringify(written));
   assert.equal(JSON.stringify(mem.__read("memory/grown.json")), grownBefore);
   assert.deepEqual(mem.__dump("footprints/"), fpBefore);
