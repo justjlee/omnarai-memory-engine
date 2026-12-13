@@ -1,6 +1,6 @@
 { "study_id": "is1-handover-run1",
-  "run_id": "is1-handover-run1-001",
-  "harness_commit": "c459ce7ace0f1fda0315d3c743b006d19d6a65f8",
+  "run_id": "is1-handover-run1-002",
+  "harness_commit": "7461aff8458b9b732bedfacaaf816462bd681fc7",
   "task_manifest_sha256": "0c0d55d8bffa342d7bac15b1d182aba128dbb121558f5cbdfc28ee8e0301a71f",
   "pairing_seed": "PAIRING_SEED_FILLED_AT_SIGNING",
   "timeout_ms": 600000,

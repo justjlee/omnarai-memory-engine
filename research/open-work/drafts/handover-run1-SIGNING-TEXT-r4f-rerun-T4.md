@@ -24,14 +24,15 @@ PR #302 (Claude Duet, research/inheritance-001/handover-run1-rerun/TRUNCATION-OP
 with a fresh US$5.00 budget: Run 1's US$1.08 is not carried as prior billed.** Thinking settings stay as caps.mjs
 (Gemini thinking_level low; DeepSeek thinking disabled). Nothing else changes: the CAL-003 text (its 6,000-character
 sentence and 1,024-token reasoning allowance), the prices, the input ceiling, the finish map, the fault rule, the
-baselines, the §6 outcomes, the dates of §0 and every pin of §2 except HARNESS_COMMIT are revision 4e's.
+baselines, the §6 outcomes, the dates of §0 and every pin of §2 except HARNESS_COMMIT and RUN_ID are revision 4e's (RUN_ID is the re-run's own,
+is1-handover-run1-002, so its receipt never shares Run 1's id).
 
 What changed below this note, and only this (each change, old to new, is in
-research/open-work/drafts/handover-run1-SIGNING-TEXT-r4e-to-r4f.diff): §0 HARNESS_COMMIT, THOUGHT_CAP_GEMINI,
+research/open-work/drafts/handover-run1-SIGNING-TEXT-r4e-to-r4f.diff): §0 RUN_ID, HARNESS_COMMIT, THOUGHT_CAP_GEMINI,
 CONTROL_CAP_CHOICE, MAX_CALL_RESERVE, RUN_CONFIG (output ceiling 434,000; truncation_fix; prior_billed_basis "fresh";
 the worst-case figure it names); §5A "Output caps" and "The caps, settled" (the Gemini figure, the DL-0116 reference,
 the 434,000 aggregate and about US$4.98); §7 "Price sheet and reserve" (the Gemini figure). Worst case from the
-harness's own plan at c459ce7 (40 calls, Run 1's prices, prior billed 0): US$4.983797, Gemini 3.995336 + DeepSeek
+harness's own plan at 7461aff (40 calls, Run 1's prices, prior billed 0): US$4.983797, Gemini 3.995336 + DeepSeek
 0.988461, inside US$5.00; with Run 1's billed carried it would be US$6.064310 and the run would not start, which is why
 the budget choice is written into the run config. Problem-wide: US$1.08 spent + at most US$4.98 = at most US$6.06 of
 STOP_DOLLARS' US$15.00.
@@ -53,10 +54,10 @@ was met on 12 Dec 2026 and is not met again by this act; this registration's run
 
 | Blank | Value |
 |---|---|
-| RUN_ID | is1-handover-run1-001 |
+| RUN_ID | is1-handover-run1-002 (the re-run's own id, so its receipt never shares Run 1's is1-handover-run1-001) |
 | FORMAT_PATH | research/inheritance-001/handover-run1/HANDOVER-0.3-FORMAT.md |
 | FORMAT_SHA256 | 421e5b403b13270373f47f7fd186464556daf88ea15588b12dcbfe486bc6469c (unchanged: FORMAT_CAP_LINE (i) and FORMAT_CHOICES "as built" need no re-pin) |
-| HARNESS_COMMIT | **c459ce7** (c459ce7ace0f1fda0315d3c743b006d19d6a65f8; branch handover-run1-rereg-t4, draft PR #307; a CANDIDATE pin, adopted at signing after review). It is Run 1's harness at 2684654 plus three things: Duet's cap table as a parameter (#302 at 9925e9e; Run 1's own path byte-identical), main's receipt step (handover-run1/receipt-live.mjs), and the re-run's live path (handover-run1-rerun/run-live-rerun.mjs, which sends the T4 caps and refuses any config without truncation_fix and prior_billed_basis). Replaces 2684654, under which Run 1 ran on 13 Dec: 2684654 can only send DL-0091's caps. Every requirement §2 lists for the harness is unchanged, and every file the other §0 rows pin "at 2684654" (prices.mjs, finish-map.json, the pins file, the format file) is byte-identical at c459ce7. |
+| HARNESS_COMMIT | **7461aff** (7461aff8458b9b732bedfacaaf816462bd681fc7; branch handover-run1-rereg-t4, draft PR #307; a CANDIDATE pin, adopted at signing after review). It is Run 1's harness at 2684654 plus three things: Duet's cap table as a parameter (#302 at 9925e9e; Run 1's own path byte-identical), main's receipt step (handover-run1/receipt-live.mjs), and the re-run's live path (handover-run1-rerun/run-live-rerun.mjs, which sends the T4 caps and refuses any config without truncation_fix and prior_billed_basis). Replaces 2684654, under which Run 1 ran on 13 Dec: 2684654 can only send DL-0091's caps. Every requirement §2 lists for the harness is unchanged, and every file the other §0 rows pin "at 2684654" (prices.mjs, finish-map.json, the pins file, the format file) is byte-identical at 7461aff. |
 | PROMPT_TREATMENT_SHA256 | str b68caa6dc08079d9f6eb4402e61e726077724dc8569573096f03a01799818ee1, num 5747efdd46b5f003a21992ec2debf905762da809d1db1e7dcebdb2ee62d41c8b (candidate pins adopted) |
 | TASK_MANIFEST | the ten entries of research/inheritance-001/handover-run1-pins/HANDOVER-RUN1-PINS.json `task_manifest.tasks` at 2684654, in that order: IS1-TASK-765959f38906, -6f3cb55dad5a, -2035965581c4, -374715fecc12, -594010c7f105, -b8da78cf8a18, -3aa971f0909f, -17867b0d47c6 (str); IS1-TASK-02aedbd52156, -9af9707d2c7a (num); manifest_sha256 0c0d55d8bffa342d7bac15b1d182aba128dbb121558f5cbdfc28ee8e0301a71f |
 | PRODUCERS_1 | gemini-4-carbon (thinking_level low) and deepseek-v4-pro (thinking disabled), as caps.mjs and the audit sheet record them |

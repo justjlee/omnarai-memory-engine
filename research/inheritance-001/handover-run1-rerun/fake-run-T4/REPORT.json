@@ -1,6 +1,6 @@
 {
   "synthetic": "FAKE network: every reply is synthetic; nothing here is a run of any model",
-  "harness_commit": "c459ce7ace0f1fda0315d3c743b006d19d6a65f8",
+  "harness_commit": "7461aff8458b9b732bedfacaaf816462bd681fc7",
   "worst_case": {
     "option_id": "T4",
     "caps": {
@@ -64,7 +64,7 @@
       "result": "fail",
       "reason_code": "BASELINE_PASSED_CONTROL_NOT_BEATEN",
       "spend_gate_passed": false,
-      "raw_run_sha256": "c08089224393909e081b018d5f595e4bb2de445f1d0ecddde16964e5467a06c8"
+      "raw_run_sha256": "c71183ed435402f213b0eadef75e4f3880700ed8b2208faccd25c3ce092695e3"
     },
     "R32-IF-G": {
       "sends": 40,
@@ -98,7 +98,7 @@
       "result": "inconclusive",
       "reason_code": "INSTRUMENT_FAULT",
       "spend_gate_passed": false,
-      "raw_run_sha256": "10b22f415334a307d04b2a525a4d832879c4920e9f3c741e6b1d72af5de4319f"
+      "raw_run_sha256": "e750baf583dbfcb6b6ee67725a6e37c7e5bf9e564da6a467dd6c8b2e9e982717"
     },
     "R32-IF-D": {
       "sends": 40,
@@ -132,7 +132,7 @@
       "result": "inconclusive",
       "reason_code": "INSTRUMENT_FAULT",
       "spend_gate_passed": false,
-      "raw_run_sha256": "c5fe215c93be0c199a2854cae4a90da8703ad35277a5ecfd5a63a13056bacec2"
+      "raw_run_sha256": "6a0208563b61372b04ed255f85c1baab7ceb6d35c7182b1bd10e1f2ce70bc39c"
     },
     "R32-IF-MIX": {
       "sends": 40,
@@ -166,7 +166,7 @@
       "result": "inconclusive",
       "reason_code": "INSTRUMENT_FAULT",
       "spend_gate_passed": false,
-      "raw_run_sha256": "f732725d12aa4f2d4ddd019133f4f6189fb61fd432a9880f83adc009a3ef43e9"
+      "raw_run_sha256": "779fc706da09e38200c23a69f4e98579c9eea684d58cb7c23b1d3a82ed402cfa"
     },
     "R32-ONE-PER-CELL": {
       "sends": 40,
@@ -202,7 +202,7 @@
       "result": "fail",
       "reason_code": "PARTIAL_FAMILY_PASS",
       "spend_gate_passed": false,
-      "raw_run_sha256": "bfee29e21a5a77024114b6f697a0275b8549decdccfbbf580387b5742e6a2402"
+      "raw_run_sha256": "c7c1aa287ed38e4ddc810c9b3092ea9eaa7b3e3662f33a30ad1a6e14c37eb1d5"
     }
   }
 }
