@@ -29,7 +29,7 @@
  "taken_as_recorded": [
   "every model output (a reply's text, a scorer's grades): never re-asked; a step that would need a paid call is CANNOT REPRODUCE naming the call"
  ],
- "curator_values": [
+ "open_values": [
   {
    "value": "legibility-001.combine",
    "chosen": "last-listed-run-wins-per-family",
