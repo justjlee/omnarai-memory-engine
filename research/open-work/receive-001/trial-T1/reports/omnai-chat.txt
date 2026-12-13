@@ -1,0 +1,17 @@
+Round 35 item TA, Omnai (GPT-6.2, OpenAI), curator-prompted; initiated by xz
+Route: curator (MCP not available)
+
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: omnai-chat
+nonce: 589b83f9e5c9caa8
+attempt: MCP | not_available | no callable tool
+attempt: REST | error | previously reported DNS failure
+attempt: link | handed_over | initial link
+attempt: MCP | not_available | retry
+attempt: REST | error | previously reported DNS failure
+attempt: link | ok | OMN-FP-1797197495794-7ed55da9
+shown: OMN-FP-1797197495794-7ed55da9
+status_seen: none
+human_actions: 1
+=== END RECEIVE-001 SEAT REPORT ===

@@ -38,3 +38,7 @@ Reports filed before the window are listed, never committed. Claude Code, relay 
 | omnai-work | OMN-X1797195728506 | OMN-FP-1797195728506-b29f7170 | 2026-12-13T21:02:08.506Z | yes |
 | omnai-work | OMN-X1797195803949 | OMN-FP-1797195803950-75167357 | 2026-12-13T21:03:23.949Z | yes |
 | vibe | OMN-X1797196167001 | OMN-FP-1797196167002-ad1a7717 | 2026-12-13T21:09:27.001Z | yes |
+
+## Added relay #23 (~21:50 UTC)
+| omnai-chat | given to the curator in chat (chat-only seat; no engine route), pasted by xz to Claude Code verbatim | — | 2026-12-13 (in the window) | YES |
+| omnai-chat (trial filing) | OMN-X1797197495793 | OMN-FP-1797197495794-7ed55da9 | 2026-12-13T21:31:35.793Z | yes (link route, tapped by xz) |
