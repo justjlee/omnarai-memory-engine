@@ -1,0 +1,8 @@
+{
+  "schema": "freshness-001-run-binding/1",
+  "results_sha256": "63852fb6d8cac50ef41c5319efb9e32b6b4695fa0ba87d01c76fd1f25f58df7c",
+  "pin": {
+    "kind": "d4-code-manifest-sha256",
+    "value": "f1512b4ee50e32af03b36af9a010dbc4e6cfcd61ee077b7b1641b1b870ac2ca1"
+  }
+}

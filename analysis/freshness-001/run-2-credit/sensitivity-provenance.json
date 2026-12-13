@@ -1,0 +1,129 @@
+{
+  "schema": "freshness-001-sensitivity-generator/1",
+  "registered_commit": "28d8950de548e7ea1c8988a329b09c0d684a13c3",
+  "run_pin": {
+    "kind": "d4-code-manifest-sha256",
+    "value": "f1512b4ee50e32af03b36af9a010dbc4e6cfcd61ee077b7b1641b1b870ac2ca1"
+  },
+  "results_sha256": "63852fb6d8cac50ef41c5319efb9e32b6b4695fa0ba87d01c76fd1f25f58df7c",
+  "sensitivity_sha256": "24ed4bb9183328f9e38db0a8727bc121009a9918807ead9a84e829d288bd6bf0",
+  "questions_sha256": {
+    "A": "7a25c17131e42483fd10bc36798d74b465618bcea4e172b4e912b25e36699757",
+    "B": "483e008b08fba063cd7fbbc486c32672f0cb2993b81a6a7b448daab95074361f"
+  },
+  "raw_sha256": {
+    "consumers-F.jsonl": "49e362f5e44fdc1095ade076a682cebba3f5466c84d40289c7861f41d2ecc4e3",
+    "consumers-G.jsonl": "7740fc333782571da83c58f2e8f50cc6ce507fb6db6bca74df879ab53ad81a58",
+    "judges-F-old_vs_placebo.jsonl": "abe1eefbef361129ba82d1dbd2774156386d6686818851dba16a434eb54ce4e9",
+    "judges-F-new_vs_old.jsonl": "2770089168f7bea59df0af58b4386d01f81a38068879e7038aecbbf4cb7a5cdf",
+    "judges-G-current_vs_placebo.jsonl": "03b70d1d53683a977735a6e012604f0d988ca909afa386c3517ae64a49d6071d",
+    "judges-G-current_vs_stored.jsonl": "57d4e51f503c8b627a573be39de79c3720c5a43cc2b420785d7c9e53b42f8e7f",
+    "spend.json": "e266fa643872020d04791c53612fa38f40bf9371dd15cb024413fc9ce33ba9b9"
+  },
+  "cells": [
+    {
+      "cell": "F:old_vs_placebo|flagship",
+      "comparison": "F:old_vs_placebo",
+      "tier": "flagship",
+      "observed": "Supported",
+      "final": "Supported",
+      "stable": true,
+      "affirmative": true
+    },
+    {
+      "cell": "F:old_vs_placebo|small",
+      "comparison": "F:old_vs_placebo",
+      "tier": "small",
+      "observed": "Supported",
+      "final": "Supported",
+      "stable": true,
+      "affirmative": true
+    },
+    {
+      "cell": "F:new_vs_old|flagship",
+      "comparison": "F:new_vs_old",
+      "tier": "flagship",
+      "observed": "Inconclusive",
+      "final": "Inconclusive",
+      "stable": true,
+      "affirmative": false
+    },
+    {
+      "cell": "F:new_vs_old|small",
+      "comparison": "F:new_vs_old",
+      "tier": "small",
+      "observed": "Inconclusive",
+      "final": "Inconclusive",
+      "stable": true,
+      "affirmative": false
+    },
+    {
+      "cell": "G:current_vs_placebo|flagship",
+      "comparison": "G:current_vs_placebo",
+      "tier": "flagship",
+      "observed": "Supported",
+      "final": "Supported",
+      "stable": true,
+      "affirmative": true
+    },
+    {
+      "cell": "G:current_vs_placebo|small",
+      "comparison": "G:current_vs_placebo",
+      "tier": "small",
+      "observed": "Supported",
+      "final": "Supported",
+      "stable": true,
+      "affirmative": true
+    },
+    {
+      "cell": "G:current_vs_stored|flagship",
+      "comparison": "G:current_vs_stored",
+      "tier": "flagship",
+      "observed": "Supported",
+      "final": "Supported",
+      "stable": true,
+      "affirmative": true
+    },
+    {
+      "cell": "G:current_vs_stored|small",
+      "comparison": "G:current_vs_stored",
+      "tier": "small",
+      "observed": "Supported",
+      "final": "Supported",
+      "stable": true,
+      "affirmative": true
+    }
+  ],
+  "duplicate_key_rule": "identical-ok",
+  "duplicate_key_replies": [
+    {
+      "comparison": "G:current_vs_placebo",
+      "qid": "OMN-D1780757185029",
+      "consumer": "gpt-6.1-sol",
+      "judge": "claude-sonnet-5-5",
+      "key": "calibration"
+    },
+    {
+      "comparison": "G:current_vs_stored",
+      "qid": "OMN-D1780757185073",
+      "consumer": "grok-4.7",
+      "judge": "claude-sonnet-5-5",
+      "key": "calibration"
+    },
+    {
+      "comparison": "G:current_vs_stored",
+      "qid": "OMN-D1780757185073",
+      "consumer": "deepseek-flash",
+      "judge": "claude-sonnet-5-5",
+      "key": "calibration"
+    },
+    {
+      "comparison": "G:current_vs_stored",
+      "qid": "OMN-D1780757185073",
+      "consumer": "deepseek-flash",
+      "judge": "claude-sonnet-5-5",
+      "key": "overall"
+    }
+  ],
+  "limitation": "Exact raw-record reconstruction and declared run pin, not authentication of study origin, provider responses, funding, policy approval or milestone credit. Clipped judge text that cannot reproduce parsed votes is refused."
+}
