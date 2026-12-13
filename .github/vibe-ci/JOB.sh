@@ -1,64 +1,33 @@
 #!/usr/bin/env bash
 set -u
 cd "${GITHUB_WORKSPACE:-.}"
-echo "== target =="; git log -1 --oneline
+echo "== VA target =="; git log -1 --oneline
 npm install --no-audit --no-fund >/dev/null 2>&1
-R="node --import ./scripts/lib/register-mem-blob.mjs"
-echo "== options-numbers chance table (48 blocks rows) =="
-$R research/inheritance-001/handover-run2/options-numbers.mjs > /tmp/q7.json 2>&1
-node -e 'const o=JSON.parse(require("fs").readFileSync("/tmp/q7.json","utf8"));for(const c of o.chance) if(c.blocks===48) console.log(JSON.stringify(c))'
-node -e 'console.log("max possible diff at 48 blocks, control 34/48:", (48-34)/48, "=", ((48-34)/48).toFixed(4))'
-echo "== fault cases, corrected =="
-cat > /tmp/fault-vb2.mjs <<'DRIVER'
-const W = process.env.GITHUB_WORKSPACE;
-const { setUp, testOnlyTasksBytes, run1Side } = await import(W + "/research/inheritance-001/handover-run2/run-fake.mjs");
-const { planRun2 } = await import(W + "/research/inheritance-001/handover-run2/harness.mjs");
-const { controlsFor } = await import(W + "/scripts/inheritance-001/lib/caps.mjs");
-const { PRICES } = await import(W + "/scripts/inheritance-001/lib/prices.mjs");
-const { buildTaskManifestFromPlan } = await import(W + "/scripts/inheritance-001/lib/open-work-verifier.mjs");
-const { createHash } = await import("node:crypto");
-const sha = (b) => createHash("sha256").update(b).digest("hex");
-const harnessCommit = "5d1b445c5b6d35c571fde5507bf9a557bc6d75d2";
-// FAULT-A v2: consumer gemini-4-carbon with its documented provider "gemini"
-try {
-  const m = "gemini-4-carbon";
-  const dec = PRICES[m].filter((x) => x.from <= "2026-12-12").at(-1);
-  const overrides = (c) => {
-    c.consumer_families = [{ family: m, model_id: m, provider: "gemini", controls: controlsFor(m) }];
-    c.caps = { [m]: 3000 };
-    c.price_sheet.prices = { [m]: { in_per_m: dec.in, out_per_m: dec.out } };
-    c.input_token_rule = { [m]: { chars_per_token: 4, scale: 1.6 } };
-    return c;
-  };
-  const setup = setUp({ harnessCommit, overrides });
-  console.log("FAULT-A v2: config validated OK, now planning...");
-  planRun2({ config: setup.config, source: setup.source, heldOut: setup.heldOut });
-  console.log("FAULT-A v2 (consumer from producer family): NOT REFUSED (BAD)");
-} catch (e) {
-  console.log("FAULT-A v2 (consumer from producer family) refused:", e.code || "", "|", String(e.message).slice(0, 400));
-}
-// FAULT-B v2: clone a test-only task but give it a Run 1 task id
-try {
-  const run1 = run1Side();
-  const run1Ids = [...run1.sealedIndex.keys()];
-  console.log("Run 1 task id count:", run1Ids.length, "example:", run1Ids[0]);
-  const tb = testOnlyTasksBytes(run1);
-  const file = JSON.parse(tb.toString("utf8"));
-  const clone = JSON.parse(JSON.stringify(file.tasks[0]));
-  clone.public.id = run1Ids[0];
-  clone.sealed.task_id = run1Ids[0];
-  file.tasks.push(clone);
-  const modBytes = Buffer.from(JSON.stringify(file), "utf8");
-  const { manifest } = buildTaskManifestFromPlan({ study_id: file.draw_id, plan_sha256: file.draw_sha256 }, file.tasks);
-  const overrides = (c) => {
-    c.task_source = { kind: "test-only-generated", tasks_sha256: sha(modBytes), manifest_sha256: manifest.manifest_sha256 };
-    return c;
-  };
-  setUp({ harnessCommit, overrides, tasksBytes: modBytes });
-  console.log("FAULT-B v2 (Run 1 task id as held-out): NOT REFUSED (BAD)");
-} catch (e) {
-  console.log("FAULT-B v2 (Run 1 task id as held-out) refused:", e.code || "", "|", String(e.message).slice(0, 400));
-}
-DRIVER
-$R /tmp/fault-vb2.mjs
+echo "== VA.1 frozen hashes =="
+sha256sum scripts/receipt-replay-check.mjs research/open-work/receipt-replay/sample-2026-12-12.jsonl research/open-work/receipt-replay/comparison-rule.json research/open-work/receipt-replay/freeze-DL-0114.json
+echo "== VA.6a saver/run URL + header patterns (public-record check) =="
+grep -nE "https?://" scripts/receipt-replay-save.mjs scripts/receipt-replay-run.mjs | head -40
+echo "--- x-omnarai-self ---"
+grep -n "x-omnarai-self" scripts/receipt-replay-save.mjs scripts/receipt-replay-run.mjs
+echo "--- any other fetch hosts ---"
+grep -nE "fetch\(|new URL|host" scripts/receipt-replay-save.mjs | head -40
+echo "== VA.2 replay run =="
+node scripts/receipt-replay-run.mjs --sample research/open-work/receipt-replay/sample-2026-12-12.jsonl --rules research/open-work/receipt-replay/comparison-rule.json --freeze research/open-work/receipt-replay/freeze-DL-0114.json --out ../rr-m3-vibe
+echo "run exit=$?"
+ls -la ../rr-m3-vibe 2>/dev/null
+if [ -f ../rr-m3-vibe/HALTED.json ]; then echo "== HALTED.json =="; cat ../rr-m3-vibe/HALTED.json; fi
+echo "== VA.3 rows hash (expect 6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9) =="
+sha256sum ../rr-m3-vibe/rows.jsonl 2>/dev/null || echo "NO rows.jsonl"
+echo "== VA.4 rows content =="
+cat ../rr-m3-vibe/rows.jsonl 2>/dev/null
+echo "== VA.4b run.json =="
+cat ../rr-m3-vibe/run.json 2>/dev/null
+echo "== VA.5 bundles vs Claude Code 38acc95 =="
+git fetch --depth 1 origin 38acc95469ed9a6bf4524ce54f26ecb23e2d1941 2>&1 | tail -1
+rm -rf /tmp/cc && mkdir -p /tmp/cc
+git archive 38acc95469ed9a6bf4524ce54f26ecb23e2d1941 research/open-work/receipt-replay/run-2026-12-13/bundles | tar -x -C /tmp/cc --strip-components=5
+(cd /tmp/cc && find . -type f | sort | xargs sha256sum) > /tmp/cc-hashes.txt
+(cd ../rr-m3-vibe/bundles && find . -type f | sort | xargs sha256sum) > /tmp/vibe-hashes.txt
+echo "cc bundle files: $(wc -l < /tmp/cc-hashes.txt)  vibe bundle files: $(wc -l < /tmp/vibe-hashes.txt)"
+if diff /tmp/cc-hashes.txt /tmp/vibe-hashes.txt > /tmp/bundle-diff.txt; then echo "BUNDLES IDENTICAL"; else echo "BUNDLES DIFFER:"; head -40 /tmp/bundle-diff.txt; fi
 echo "== JOB DONE =="
