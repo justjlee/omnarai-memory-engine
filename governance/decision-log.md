@@ -2061,4 +2061,15 @@ check was running. Being told that access exists does not count.
   signature.json on branch handover-run1-rerun-records (a21f62e). This is the re-registration act for Run 1's
   INCONCLUSIVE ending, due by 21 Dec 23:59 UTC: met. The re-run (is1-handover-run1-002, ≤ US$4.98, fresh $5) runs on
   17 or 18 Dec on xz's same-day yes; its receipt goes on a new claim bound before the run.
+- Second set (xz, ~19:45 UTC, all "Recommended"): **RECEIVE-001's values sheet accepted**, frozen at its milestone 1:
+  roster = every seat available when the act is recorded; trial = the round right after the act; window closes when the
+  last roster seat has filed or the curator closes intake; NOT TRIED = fail; a lacking route = not applicable; filing
+  kind = work_id; U1 the curator admits every marked filing before the count; U2 any status word the public status route
+  can show counts (never compared with the state at the close); U3 retracted/redacted counted as stored; U4 outside the
+  window = not stored, listed as late; U5 one replacement of an unreadable report before the close. **do-not-rediscover
+  builder: Antigravity (Google)**; draft revision 2 (#308 ad63567): INVALID share checked first; milestone 2 met only by
+  a pass or fail table. **Pre-approved:** register RECEIVE-001 on Grok Bot's and Cleo's accepts; its milestone 1 act on
+  Kimi KB's accept (gating rows run by Kimi, never copied from a PR body); register do-not-rediscover-001 on Vibe's and
+  Cleo's accepts; deploy #289 (161787e) after Antigravity's re-check unless a plain curator name gets through or a
+  refusal stores something. Round 34 posted as r34-50dc65bb.
 - Money: none spent. Room $22.62 (19:21 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
