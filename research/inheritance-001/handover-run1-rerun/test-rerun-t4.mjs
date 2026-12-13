@@ -28,7 +28,7 @@ const T4 = Object.freeze({ "gemini-4-carbon": 9700, "deepseek-v4-pro": 12000 });
 
 // Run 1's registered run config (research/inheritance-001/handover-run1-live/run-config.json at cbe517f, sha256
 // 3245632c…c117), every value kept, with the curator's re-registration values: T4, prior billed 0 ("fresh"), and the
-// output ceiling 20 x 12,000 + 20 x 9,700 = 434,000.
+// output ceiling 20 x 12,000 + 20 x 9,700 = 434,000; and the re-run's own run id, is1-handover-run1-002.
 const RUN1_CONFIG = Object.freeze({
   study_id: "is1-handover-run1", run_id: "is1-handover-run1-001", harness_commit: "26846544a87224031ffb1c82efad0ef5994e6b08",
   task_manifest_sha256: "0c0d55d8bffa342d7bac15b1d182aba128dbb121558f5cbdfc28ee8e0301a71f", pairing_seed: "bb82ec3a6daaa82b68f8708c0c26ec308b3f12e3644a6af2939a63cd72540d0c", timeout_ms: 600000,
@@ -41,7 +41,8 @@ const RUN1_CONFIG = Object.freeze({
   prior_billed: { input_tokens: 0, output_tokens: 0, usd: 0 },
   ceilings: { input_tokens: 446464, output_tokens: 360000, usd: 5 },
 });
-const t4Config = (over = {}) => ({ ...structuredClone(RUN1_CONFIG), harness_commit: HC, pairing_seed: SEED, ceilings: { input_tokens: 446464, output_tokens: 434000, usd: 5 },
+const RERUN_ID = "is1-handover-run1-002";
+const t4Config = (over = {}) => ({ ...structuredClone(RUN1_CONFIG), run_id: RERUN_ID, harness_commit: HC, pairing_seed: SEED, ceilings: { input_tokens: 446464, output_tokens: 434000, usd: 5 },
   truncation_fix: { option_id: "T4", producer_cap_tokens_by_model: { ...T4 } }, prior_billed_basis: "fresh", ...over });
 
 test("[T4-ROW] the curator's choice is exactly row T4 of truncation-options.json; the config carries both new keys", () => {
@@ -152,12 +153,13 @@ test("[T4-LIVE-0] gate passes with every check met: 40 posts through the real tr
   assert.equal(log.live.plan_sha256, runConfigSha256(s.config));
   assert.deepEqual(log.truncation_fix, { option_id: "T4", producer_cap_tokens_by_model: T4 });
   assert.equal(log.prior_billed_basis, "fresh");
-  assert.equal(log.config.run_id, s.config.run_id);
+  assert.equal(log.config.run_id, RERUN_ID);
   assert.doesNotMatch(JSON.stringify(log), /FAKE-test-key/);
 });
 
 const LIVE_BAD = [
   ["T4-LIVE-1", "Run 1's registered config (no truncation_fix) on the re-run's command", () => ({ config: { ...structuredClone(RUN1_CONFIG), harness_commit: HC } }), /missing run config "truncation_fix"/],
+  ["T4-LIVE-1b", "the re-run config carrying Run 1's run id (is1-handover-run1-001)", () => { const config = t4Config({ run_id: RUN1_CONFIG.run_id }); return { config }; }, /run_id is1-handover-run1-001 is Run 1's/],
   ["T4-LIVE-2", "a placeholder pairing seed", () => ({ config: t4Config({ pairing_seed: "PAIRING_SEED_AT_SIGNING" }) }), /pairing_seed must be the signed file's sha256/],
   ["T4-LIVE-3", "registration names another seed", () => { const s = liveSetup(); return { registration: { ...s.registration, pairing_seed: "e".repeat(64) } }; }, /registration pairing_seed/],
   ["T4-LIVE-4", "registration names Run 1's harness commit", () => { const s = liveSetup(); return { registration: { ...s.registration, harness_commit: RUN1_CONFIG.harness_commit } }; }, /registration harness_commit/],
