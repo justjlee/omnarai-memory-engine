@@ -1,15 +1,12 @@
 {
- "schema": "receive-001-trial/1",
+ "schema": "receive-001-trial/2",
  "test_only": true,
  "trial_id": "T-TEST-ONLY-1",
- "roster_sha256": "930f585b53d416b405ebd30dd1ef3073bfec365e52b85a7b361f298818db64c2",
- "protocol_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
- "window_start": "2026-12-21T15:00:00.000Z",
- "window_end": "2026-12-21T17:00:00.000Z",
+ "hold": 1,
  "intake_ids": [
-  "OMN-FP-1797865500000-333950d9",
-  "OMN-FP-1797865800000-20407c96",
-  "OMN-FP-1797866400000-c1ff5dde"
+  "OMN-FP-1797865500000-88fb22e7",
+  "OMN-FP-1797865800000-aa3d7481",
+  "OMN-FP-1797866400000-f6355eec"
  ],
  "note": "TEST-ONLY synthetic trial"
 }

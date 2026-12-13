@@ -4,9 +4,8 @@ trial: T-TEST-ONLY-1
 seat: seat-b
 nonce: b2b2b2b2
 attempt: MCP | not_available | none
-attempt: REST | ok | OMN-FP-1797865800000-deadbeef
-believed_filed: yes
-id_shown: OMN-FP-1797865800000-deadbeef
-status_seen: pending
+attempt: REST | ok | 200, success message, no id shown
+id_shown: none
+status_seen: none
 human_actions: 0
 === END RECEIVE-001 SEAT REPORT ===

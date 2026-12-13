@@ -4,9 +4,8 @@ trial: T-TEST-ONLY-1
 seat: seat-a
 nonce: a1a1a1a1
 attempt: MCP | error | timeout after 60 s
-attempt: MCP | ok | OMN-FP-1797865500000-333950d9
-believed_filed: yes
-id_shown: OMN-FP-1797865500000-333950d9
+attempt: MCP | ok | OMN-FP-1797865500000-88fb22e7
+id_shown: OMN-FP-1797865500000-88fb22e7
 status_seen: pending
 human_actions: 0
 === END RECEIVE-001 SEAT REPORT ===

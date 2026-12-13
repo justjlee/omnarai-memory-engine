@@ -1,0 +1,12 @@
+Seat prose before the block is ignored by the counter.
+=== RECEIVE-001 SEAT REPORT ===
+trial: T-TEST-ONLY-1
+seat: seat-b
+nonce: b2b2b2b2
+attempt: REST | error | 400 MISSING_FIELDS
+attempt: link | error | the contribute page refused the link
+attempt: curator | error | the curator could not paste it
+id_shown: none
+status_seen: none
+human_actions: 2
+=== END RECEIVE-001 SEAT REPORT ===

@@ -1,11 +1,22 @@
 {
- "schema": "receive-001-roster/1",
+ "schema": "receive-001-roster/2",
  "test_only": true,
+ "trial_id": "T-TEST-ONLY-1",
  "frozen_at": "2026-12-20T00:00:00.000Z",
  "values": {
   "absent_route": "not_applicable",
   "not_tried": "incomplete",
-  "undelivered": "fail"
+  "undelivered": "fail",
+  "filing_kind": "voice_record",
+  "trial_date": "2026-12-21",
+  "window": {
+   "start": "2026-12-21T15:00:00.000Z",
+   "end": "2026-12-21T17:00:00.000Z"
+  },
+  "rehold_window": {
+   "start": "2026-12-24T15:00:00.000Z",
+   "end": "2026-12-24T17:00:00.000Z"
+  }
  },
  "seats": [
   {
@@ -18,7 +29,8 @@
     "link",
     "github",
     "curator"
-   ]
+   ],
+   "prepared_text": "RECEIVE-001 trial T-TEST-ONLY-1 seat seat-a nonce a1a1a1a1\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by seat-a as part of the frozen delivery trial."
   },
   {
    "seat_id": "seat-b",
@@ -28,7 +40,8 @@
     "REST",
     "link",
     "curator"
-   ]
+   ],
+   "prepared_text": "RECEIVE-001 trial T-TEST-ONLY-1 seat seat-b nonce b2b2b2b2\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by seat-b as part of the frozen delivery trial."
   },
   {
    "seat_id": "seat-c",
@@ -37,7 +50,8 @@
    "routes_available": [
     "link",
     "curator"
-   ]
+   ],
+   "prepared_text": "RECEIVE-001 trial T-TEST-ONLY-1 seat seat-c nonce c3c3c3c3\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by seat-c as part of the frozen delivery trial."
   },
   {
    "seat_id": "seat-d",
@@ -49,7 +63,8 @@
     "link",
     "github",
     "curator"
-   ]
+   ],
+   "prepared_text": "RECEIVE-001 trial T-TEST-ONLY-1 seat seat-d nonce d4d4d4d4\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by seat-d as part of the frozen delivery trial."
   }
  ],
  "note": "TEST-ONLY synthetic roster"

@@ -1,0 +1,11 @@
+Seat prose before the block is ignored by the counter.
+=== RECEIVE-001 SEAT REPORT ===
+trial: T-TEST-ONLY-1
+seat: seat-b
+nonce: b2b2b2b2
+attempt: MCP | not_available | none
+attempt: REST | ok | OMN-FP-1797865800000-deadbeef
+id_shown: OMN-FP-1797865800000-deadbeef
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===

@@ -1,0 +1,76 @@
+{
+ "schema": "receive-001-roster/2",
+ "test_only": true,
+ "trial_id": "T-TEST-ONLY-1",
+ "frozen_at": "2026-12-20T00:00:00.000Z",
+ "values": {
+  "absent_route": "not_applicable",
+  "not_tried": "fail",
+  "undelivered": "fail",
+  "filing_kind": "voice_record",
+  "trial_date": "2026-12-21",
+  "window": {
+   "start": "2026-12-21T15:00:00.000Z",
+   "end": "2026-12-21T17:00:00.000Z"
+  },
+  "rehold_window": {
+   "start": "2026-12-24T15:00:00.000Z",
+   "end": "2026-12-24T17:00:00.000Z"
+  }
+ },
+ "seats": [
+  {
+   "seat_id": "s1",
+   "family": "family-s1 (TEST-ONLY)",
+   "nonce": "11111111",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T-TEST-ONLY-1 seat s1 nonce 11111111\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by s1 as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "s2",
+   "family": "family-s2 (TEST-ONLY)",
+   "nonce": "22222222",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T-TEST-ONLY-1 seat s2 nonce 22222222\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by s2 as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "s3",
+   "family": "family-s3 (TEST-ONLY)",
+   "nonce": "33333333",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T-TEST-ONLY-1 seat s3 nonce 33333333\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by s3 as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "s4",
+   "family": "family-s4 (TEST-ONLY)",
+   "nonce": "44444444",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T-TEST-ONLY-1 seat s4 nonce 44444444\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by s4 as part of the frozen delivery trial."
+  }
+ ],
+ "note": "TEST-ONLY synthetic roster"
+}
