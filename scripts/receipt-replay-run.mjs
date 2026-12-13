@@ -7,8 +7,12 @@
 //                 bundles: [{receipt_id, manifest_sha256}], rows_sha256, started_at, finished_at, result}
 //                 result: "pass" when every row is REPRODUCED, "fail" when at least one is MISMATCH or CANNOT REPRODUCE
 //   HALTED.json  INSTEAD of rows.jsonl and run.json when the run stopped (network failure, timeout, server error, a
-//                checker refusal): {schema receipt-replay-halt/1, receipt_id, step, url_or_command, error}.
-//                A halted run is not an answer and gets no receipt (revision 2).
+//                redirect, a non-200 engine packet, a checker refusal): {schema receipt-replay-halt/1, receipt_id, step,
+//                url_or_command, error}. After a crash (an unexpected error once --out exists) it is {..., step "crash",
+//                url_or_command (where), error, at (ISO time)}. A halted or crashed run is not an answer and gets no
+//                receipt (revision 2; round 32 Buffy 12A B2).
+//                rows.jsonl and run.json are written under temporary names in --out and renamed into place only at the
+//                very end, run.json last, so a crash cannot leave a complete-looking rows.jsonl without run.json.
 //   bundles/     the saved bundles (NN-<receipt id>/), kept in every case so the run can be checked.
 // Open Work OMN-WORK-1797116463362-bd01c71a, milestone 3. Built by Claude (Anthropic, Claude chat; Claude Opus 5.5),
 // round 31 item 9A, curator-prompted; initiated by xz. $0: no model call, no key.
@@ -24,14 +28,19 @@
 //        --freeze <freeze.json> --out <new dir> [--test-only [--fake-record <record.json>]]
 // Every option but the TEST-ONLY ones is required; none has a default (V7). --fake-record serves a TEST-ONLY record from
 // local files instead of the network (allowed only with --test-only).
-// Exit 0: answered (pass or fail). Exit 3: halted (HALTED.json). Exit 2: refused, nothing written.
+// Exit codes:
+//   0  answered (pass or fail): rows.jsonl and run.json written
+//   2  refused, nothing written: a refusal (or any error) raised before --out was created
+//   3  halted: HALTED.json written (see above). Not an answer.
+//   4  stopped, files written; not an answer: an unexpected error after --out was created (an fs error, an unparseable
+//      checker line, a bug). HALTED.json has step "crash"; no rows.jsonl or run.json is left in place.
 // DO NOT run it on the real sample before receipt-replay-001 is registered: that is milestone 3's registered run.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { sha256, strictParse, canonicalJSON, validateRules, Refusal } from "./receipt-replay-check.mjs";
-import { parseSampleLine, planInputs, saveBundle, HALT_SCHEMA, PUBLIC_ENGINE, PUBLIC_REPO, DEFAULT_TIMEOUT_MS } from "./receipt-replay-save.mjs";
+import { parseSampleLine, planInputs, saveBundle, crashHalt, EXIT, HALT_SCHEMA, PUBLIC_ENGINE, PUBLIC_REPO, DEFAULT_TIMEOUT_MS } from "./receipt-replay-save.mjs";
 
 export const RUN_VERSION = "receipt-replay-run/1";
 export const RUN_SCHEMA = "receipt-replay-run/1";
@@ -56,7 +65,10 @@ export function readFreeze(file, { testOnly }) {
   return f;
 }
 
-/** A fetch that serves a TEST-ONLY record from local files: {"<url>": {status, file} | {status} | {timeout: true}}. */
+/**
+ * A fetch that serves a TEST-ONLY record from local files: {"<url>": {status, file, redirected?} | {status} | {timeout: true}
+ * | {network_error: true}}. redirected: true marks the answer as one a redirect produced (the saver must halt on it).
+ */
 export function fakeRecordFetch(recordFile) {
   const rec = strictParse(fs.readFileSync(recordFile, "utf8"), recordFile);
   if (rec.test_only !== true) refuse(`${recordFile}: a fake record must be marked test_only`);
@@ -66,13 +78,15 @@ export function fakeRecordFetch(recordFile) {
     if (!e) return { status: 404, arrayBuffer: async () => new ArrayBuffer(0) };
     if (e.timeout) return new Promise((_, rej) => { const fail = () => rej(signal.reason); if (signal.aborted) fail(); else signal.addEventListener("abort", fail); });
     if (e.network_error) throw new TypeError("fetch failed (TEST-ONLY network error)");
-    return { status: e.status, arrayBuffer: async () => { const b = e.file ? fs.readFileSync(path.join(base, e.file)) : Buffer.alloc(0); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); } };
+    return { status: e.status, redirected: e.redirected === true, url: e.redirected ? `${url}#TEST-ONLY-redirect-target` : url, arrayBuffer: async () => { const b = e.file ? fs.readFileSync(path.join(base, e.file)) : Buffer.alloc(0); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); } };
   };
 }
 
 /**
- * The run. Returns {result, rows, dir} when answered, {halted} when it stopped; throws Refusal when refused (nothing
- * written). `now` is injectable so tests can show that only the two times differ between runs.
+ * The run. Returns {result, rows, dir} when answered, {halted} when it stopped, {crashed} (HALTED.json step "crash") on an
+ * unexpected error once --out exists; throws Refusal when refused (nothing written). If even HALTED.json cannot be written
+ * after a crash, the error is rethrown marked filesWritten (the CLI exits 4, never 2). `now` is injectable so tests can
+ * show that only the two times differ between runs.
  */
 export async function runReplay({ sampleFile, rulesFile, freezeFile, outDir, testOnly = false, fetchImpl = globalThis.fetch, engine = PUBLIC_ENGINE, repo = PUBLIC_REPO, timeoutMs = DEFAULT_TIMEOUT_MS, now = () => new Date().toISOString() }) {
   for (const [k, v] of Object.entries({ sampleFile, rulesFile, freezeFile, outDir })) if (!v) refuse(`${k} is required; it has no default (V7)`);
@@ -94,6 +108,29 @@ export async function runReplay({ sampleFile, rulesFile, freezeFile, outDir, tes
   // rule validation (a halt: the frozen pair cannot answer, which is a fact about the run, not about the receipts).
   for (const l of lines) planInputs(l, rules, { testOnly });
   fs.mkdirSync(outDir, { recursive: true });
+  const ctx = { receipt_id: null, where: "preflight" };
+  try {
+    return await runInto({ outDir, rules, rulesFile, lines, freeze, got, testOnly, fetchImpl, engine, repo, timeoutMs, now, started_at, ctx });
+  } catch (e) {
+    // Buffy 12A B2: an error after --out exists is a crash (exit 4), never "refused". Nothing complete-looking stays.
+    try {
+      for (const f of [TMP_ROWS, TMP_RUN]) fs.rmSync(path.join(outDir, f), { force: true });
+      if (!fs.existsSync(path.join(outDir, "run.json"))) fs.rmSync(path.join(outDir, "rows.jsonl"), { force: true });
+    } catch { /* best effort; HALTED.json below still marks the folder as not an answer */ }
+    let at; try { at = now(); } catch { at = new Date().toISOString(); }
+    const h = crashHalt(ctx.receipt_id, ctx.where, e, at);
+    try { fs.writeFileSync(path.join(outDir, "HALTED.json"), `${JSON.stringify(h, null, 1)}\n`); } catch (w) {
+      const err = e instanceof Error ? e : new Error(String(e));
+      err.message += ` (and HALTED.json could not be written: ${w?.message || w})`;
+      err.filesWritten = outDir;
+      throw err;
+    }
+    return { crashed: h, error: e, dir: outDir };
+  }
+}
+const TMP_ROWS = ".rows.jsonl.tmp", TMP_RUN = ".run.json.tmp";
+
+async function runInto({ outDir, rules, rulesFile, lines, freeze, got, testOnly, fetchImpl, engine, repo, timeoutMs, now, started_at, ctx }) {
   const writeHalt = (h) => { fs.writeFileSync(path.join(outDir, "HALTED.json"), `${JSON.stringify(h, null, 1)}\n`); return { halted: h, dir: outDir }; };
   try { validateRules(rules, { testOnly }); } catch (e) {
     return writeHalt({ schema: HALT_SCHEMA, receipt_id: null, step: "preflight", url_or_command: `validateRules(${path.relative(ROOT, rulesFile)}) in ${path.relative(ROOT, CHECKER)} (sha256 ${got.checker_sha256})`, error: e.message });
@@ -101,11 +138,13 @@ export async function runReplay({ sampleFile, rulesFile, freezeFile, outDir, tes
 
   const rows = [], bundles = [];
   for (const [i, line] of lines.entries()) {
+    ctx.receipt_id = line.receipt_id; ctx.where = `save bundle ${i + 1} of ${lines.length}`;
     const bdir = path.join(outDir, "bundles", `${String(i + 1).padStart(2, "0")}-${line.receipt_id}`);
     const s = await saveBundle({ line, rules, outDir: bdir, fetchImpl, engine, repo, testOnly, timeoutMs });
     if (s.halt) return writeHalt(s.halt);
     bundles.push({ receipt_id: line.receipt_id, manifest_sha256: s.manifest_sha256 });
     const args = [CHECKER, "--bundle", bdir, "--rules", rulesFile, ...(testOnly ? ["--test-only"] : [])];
+    ctx.where = `node ${args.map((a) => path.relative(ROOT, a) || a).join(" ")}`;
     const c = spawnSync(process.execPath, args, { encoding: "utf8" });
     const out = c.stdout || "";
     if (c.status !== 0 || out.split("\n").filter(Boolean).length !== 1) {
@@ -115,15 +154,19 @@ export async function runReplay({ sampleFile, rulesFile, freezeFile, outDir, tes
     if (row.receipt_id !== line.receipt_id) return writeHalt({ schema: HALT_SCHEMA, receipt_id: line.receipt_id, step: "check", url_or_command: "row receipt_id", error: `checker printed a row for ${row.receipt_id}` });
     rows.push({ text: out.endsWith("\n") ? out : `${out}\n`, row: row.row });
   }
+  ctx.receipt_id = null; ctx.where = "write rows.jsonl and run.json";
   const rowsText = rows.map((r) => r.text).join("");
-  fs.writeFileSync(path.join(outDir, "rows.jsonl"), rowsText);
+  fs.writeFileSync(path.join(outDir, TMP_ROWS), rowsText);
   const result = rows.every((r) => r.row === "REPRODUCED") ? "pass" : "fail";
   const runJson = {
     schema: RUN_SCHEMA, ...(testOnly ? { test_only: true } : {}),
     sample_sha256: got.sample_sha256, rule_sha256: got.rule_sha256, checker_commit: freeze.checker_commit, checker_sha256: got.checker_sha256,
     bundles, rows_sha256: sha256(rowsText), started_at, finished_at: now(), result,
   };
-  fs.writeFileSync(path.join(outDir, "run.json"), `${JSON.stringify(runJson, null, 1)}\n`);
+  fs.writeFileSync(path.join(outDir, TMP_RUN), `${JSON.stringify(runJson, null, 1)}\n`);
+  // Both complete on disk: rename into place, run.json last (a crash between the two is cleaned up by the caller).
+  fs.renameSync(path.join(outDir, TMP_ROWS), path.join(outDir, "rows.jsonl"));
+  fs.renameSync(path.join(outDir, TMP_RUN), path.join(outDir, "run.json"));
   return { result, rows: rows.map((r) => r.row), dir: outDir, rows_sha256: runJson.rows_sha256 };
 }
 
@@ -139,9 +182,13 @@ async function main(argv) {
     sampleFile: arg("--sample"), rulesFile: arg("--rules"), freezeFile: arg("--freeze"), outDir: arg("--out"), testOnly,
     ...(fake ? { fetchImpl: fakeRecordFetch(fake), engine: "https://engine.test-only.invalid", timeoutMs: 200 } : {}),
   });
-  if (r.halted) { process.stderr.write(`${RUN_VERSION}: HALTED at ${r.halted.step} (${r.halted.receipt_id ?? "before any receipt"}): ${r.halted.error}\n`); process.exit(3); }
+  if (r.halted) { process.stderr.write(`${RUN_VERSION}: HALTED at ${r.halted.step} (${r.halted.receipt_id ?? "before any receipt"}): ${r.halted.error}\n`); process.exit(EXIT.halted); }
+  if (r.crashed) { process.stderr.write(`${RUN_VERSION}: STOPPED (crash) after files were written; not an answer (HALTED.json, step crash, at ${r.crashed.url_or_command}): ${r.crashed.error}\n${r.error?.stack || ""}\n`); process.exit(EXIT.crashed); }
   process.stdout.write(`${canonicalJSON({ result: r.result, rows: r.rows, rows_sha256: r.rows_sha256, dir: r.dir })}\n`);
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  main(process.argv.slice(2)).catch((e) => { process.stderr.write(`${e instanceof Refusal ? e.message : `${RUN_VERSION}: refused: ${e.stack || e}`}\n`); process.exit(2); });
+  main(process.argv.slice(2)).catch((e) => {
+    if (e?.filesWritten) { process.stderr.write(`${RUN_VERSION}: STOPPED (crash) after files were written; not an answer: ${e.stack || e}\n`); process.exit(EXIT.crashed); }
+    process.stderr.write(`${e instanceof Refusal ? e.message : `${RUN_VERSION}: refused, nothing written: ${e.stack || e}`}\n`); process.exit(EXIT.refused);
+  });
 }
