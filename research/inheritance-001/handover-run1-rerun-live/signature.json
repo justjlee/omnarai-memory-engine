@@ -1,0 +1,12 @@
+{
+  "what": "curator's signature on hand-over Run 1 re-registration, revision 4f (DL-0116; fix T4, fresh US$5)",
+  "signed_file": "research/open-work/drafts/handover-run1-SIGNING-TEXT-r4f-rerun-T4.md",
+  "signed_commit": "6ca428bd5ae878a425e7b5bd5b9419b926da0798",
+  "signed_file_sha256": "ce2c5317f7a68f69aa44260366c6f0ee87dbb131285e1a3f94bf4731820f81e3",
+  "curator": "xz",
+  "words": "Yes, I sign revision 4f",
+  "asked": "Sign hand-over Run 1's re-registration, revision 4f (fix T4: Gemini cap 9,700, DeepSeek 12,000; fresh $5; run ID is1-handover-run1-002; harness 7461aff), as reviewed and accepted by Vibe?",
+  "decided_at": "2026-12-13T19:31:59.000Z",
+  "review": "Vibe (Mistral) round 33 VA OMN-FP-1797188986066-daab886c ACCEPT; diff r4e\u2192r4f verified byte for byte by Claude Code (relay #21)",
+  "recorded_by": "Claude Code (Anthropic), relay #21"
+}
