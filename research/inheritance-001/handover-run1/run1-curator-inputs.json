@@ -1,0 +1,22 @@
+{
+  "_what": "Hand-over Run 1 curator inputs for the live receipt (receipt-live.mjs). Values: the signed text's section 0 and section 4 (DL-0100, 12 Dec 2026). policy_decided_at is written at signing (DECIDED_AT) and must be earlier than the run's first call; receipt-live.mjs refuses null. task_manifest is computed by the harness and checked against manifest_sha256.",
+  "policy_decided_at": null,
+  "run_pin": {
+    "run_id": "is1-handover-run1-001",
+    "expected_interpreter_sha256": "07b442fa8bbd62f70f527b6157b8eab26ce729a73d9c927d922b0a9e74df9f0f",
+    "expected_verifier_sha256": "629f6ad6c4ce8ca265baacf09915b5766bb0a1b3256d6553f334342bd8a775f3",
+    "harness_commit": "26846544a87224031ffb1c82efad0ef5994e6b08"
+  },
+  "manifest_sha256": "0c0d55d8bffa342d7bac15b1d182aba128dbb121558f5cbdfc28ee8e0301a71f",
+  "expected_tasks_per_family": 10,
+  "locked_baselines": {
+    "gemini-4-carbon": { "verified": 9, "assigned": 10, "source": "Baseline audit sheet OMN-FP-1796692514635-92149909 and OMN-FP-1796692526575-b647c236; accepted by Grok, round 14 item 7A", "task_manifest_sha256": "0c0d55d8bffa342d7bac15b1d182aba128dbb121558f5cbdfc28ee8e0301a71f" },
+    "deepseek-v4-pro": { "verified": 0, "assigned": 10, "source": "Baseline audit sheet OMN-FP-1796692514635-92149909 and OMN-FP-1796692526575-b647c236; accepted by Grok, round 14 item 7A", "task_manifest_sha256": "0c0d55d8bffa342d7bac15b1d182aba128dbb121558f5cbdfc28ee8e0301a71f" }
+  },
+  "min_families_beating_baseline": 2,
+  "outcome_baseline_pass_control_not_beaten": "fail",
+  "outcome_partial_family_pass": "fail",
+  "outcome_instrument_fault": "inconclusive",
+  "outcome_api_errors_decisive": "inconclusive",
+  "ruled_out_min_supported": 6
+}

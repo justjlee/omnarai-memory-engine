@@ -1,0 +1,525 @@
+{
+  "test_only": true,
+  "harness_commit": "5d1b445c5b6d35c571fde5507bf9a557bc6d75d2",
+  "config_sha256": "8f1649489fab51ebe64339f9d25502ad8fa67b2bafb5dca4a5c835b2c3803fe4",
+  "tasks_sha256": "217d2386e0e6361cec9587b4b50fe1e253026a2a859ef7c00d83527b5f55c065",
+  "scenarios": {
+    "E2E-1": {
+      "calls_sent": 40,
+      "planned": 40,
+      "stopped": null,
+      "call_log_sha256": "4a2e8f1173d135cdf84dd26af9e5604540a241ac5e3b34ea08b5fa73813b40a9",
+      "raw_run_sha256": "dc90876e3de6f0490ace922c88ba595f9b09c5cf5dbaee8c78e54244e7aae3c9",
+      "score_sha256": "02f1d565387265ca66f9ba751c47bed6a53e67af6e14e8064153d23e67844fa2",
+      "ending": "helped",
+      "cells": [
+        {
+          "family": "claude-sonnet-5-5",
+          "verdict": "helped",
+          "n_kept": 10,
+          "consumer_solved": 10,
+          "control_solved": 5,
+          "b": 5,
+          "c": 0,
+          "reasons": [],
+          "consumer": {
+            "pass": 10,
+            "fail": 0,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 5,
+            "fail": 5,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        },
+        {
+          "family": "gpt-6.1-sol",
+          "verdict": "not_helped",
+          "n_kept": 10,
+          "consumer_solved": 6,
+          "control_solved": 6,
+          "b": 0,
+          "c": 0,
+          "reasons": [],
+          "consumer": {
+            "pass": 6,
+            "fail": 4,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 6,
+            "fail": 4,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        }
+      ]
+    },
+    "FC-REF": {
+      "calls_sent": 40,
+      "planned": 40,
+      "stopped": null,
+      "call_log_sha256": "e2e9b76ae1d53e7149f9c7e947b93f3a17220a194b1b75ee327bedb2d072472c",
+      "raw_run_sha256": "cf118f97f956c7e25b490d513e211ea09434748b99d01e79306b46d5f7241099",
+      "score_sha256": "feb490817d7cff79134cc3ec2a1b56d388fe297333ed38f92af6e430fffee198",
+      "ending": "helped",
+      "cells": [
+        {
+          "family": "claude-sonnet-5-5",
+          "verdict": "helped",
+          "n_kept": 9,
+          "consumer_solved": 9,
+          "control_solved": 4,
+          "b": 5,
+          "c": 0,
+          "reasons": [],
+          "consumer": {
+            "pass": 10,
+            "fail": 0,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 4,
+            "fail": 5,
+            "abstain": 0,
+            "refused": 1,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        },
+        {
+          "family": "gpt-6.1-sol",
+          "verdict": "not_helped",
+          "n_kept": 9,
+          "consumer_solved": 6,
+          "control_solved": 6,
+          "b": 0,
+          "c": 0,
+          "reasons": [],
+          "consumer": {
+            "pass": 6,
+            "fail": 4,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 6,
+            "fail": 3,
+            "abstain": 0,
+            "refused": 1,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        }
+      ]
+    },
+    "FC-TRUNC": {
+      "calls_sent": 40,
+      "planned": 40,
+      "stopped": null,
+      "call_log_sha256": "a7aa93cac88bc95009638342a3612715d36a41e715414669b88a55b7e45e90f4",
+      "raw_run_sha256": "934a5e1aa0c208387a3b7a0d7c15dd35b3a914a775cecda28da0c65fec361360",
+      "score_sha256": "636550983bde9fd6261b59b70b9969cd9e98de6771118322f930c19f67e0ccaf",
+      "ending": "not_helped",
+      "cells": [
+        {
+          "family": "claude-sonnet-5-5",
+          "verdict": "not_helped",
+          "n_kept": 10,
+          "consumer_solved": 9,
+          "control_solved": 5,
+          "b": 4,
+          "c": 0,
+          "reasons": [],
+          "consumer": {
+            "pass": 9,
+            "fail": 0,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 1,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 5,
+            "fail": 5,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        },
+        {
+          "family": "gpt-6.1-sol",
+          "verdict": "not_helped",
+          "n_kept": 10,
+          "consumer_solved": 5,
+          "control_solved": 6,
+          "b": 0,
+          "c": 1,
+          "reasons": [],
+          "consumer": {
+            "pass": 5,
+            "fail": 4,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 1,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 6,
+            "fail": 4,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        }
+      ]
+    },
+    "FC-HALT": {
+      "calls_sent": 6,
+      "planned": 40,
+      "stopped": "HALT_API_ERRORS",
+      "call_log_sha256": "4ecf6277ebde7e97ff9ef5f0257a3440cae05501015416edea2e4bd5aa4e16a1",
+      "raw_run_sha256": "17028448c2ae598a68e5c3c4b3caeccffc01d5c5ee72fbaa3abfc621a6f9c00e",
+      "score_sha256": "8c0a2da309171fc822b418a901463ed615fc46f0242491b39c234566429b79cc",
+      "ending": "halted",
+      "cells": [
+        {
+          "family": "claude-sonnet-5-5",
+          "verdict": "inconclusive",
+          "n_kept": 0,
+          "consumer_solved": 0,
+          "control_solved": 0,
+          "b": 0,
+          "c": 0,
+          "reasons": [
+            "INCOMPLETE_BLOCKS: 10 of 10",
+            "NO_BLOCKS"
+          ],
+          "consumer": {
+            "pass": 1,
+            "fail": 0,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 9,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 1,
+            "fail": 1,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 8,
+            "family_mismatch": 0
+          }
+        },
+        {
+          "family": "gpt-6.1-sol",
+          "verdict": "inconclusive",
+          "n_kept": 0,
+          "consumer_solved": 0,
+          "control_solved": 0,
+          "b": 0,
+          "c": 0,
+          "reasons": [
+            "INCOMPLETE_BLOCKS: 10 of 10",
+            "NO_BLOCKS"
+          ],
+          "consumer": {
+            "pass": 0,
+            "fail": 0,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 2,
+            "missing": 8,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 0,
+            "fail": 0,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 1,
+            "missing": 9,
+            "family_mismatch": 0
+          }
+        }
+      ]
+    },
+    "FC-UNMAPPED": {
+      "calls_sent": 40,
+      "planned": 40,
+      "stopped": null,
+      "call_log_sha256": "af32969a2212a216005bd94d8b5980b93071b196639818b407412b539d13e4ea",
+      "bundle_error": {
+        "code": "UNMAPPED_FINISH_REASON",
+        "message": "UNMAPPED_FINISH_REASON: anthropic:\"pause_turn\" (claude-sonnet-5-5/control/IS1-TASK-070aed90faa0)"
+      }
+    },
+    "FC-TEXTREF": {
+      "calls_sent": 40,
+      "planned": 40,
+      "stopped": null,
+      "call_log_sha256": "18ee80548084450d6f9f3c6b5792dca7a7159ab9fa53ee2958c37553eeed663e",
+      "raw_run_sha256": "c90c57c060a791b157eb1ee236dc9a6618fde6918328426c8e74c3c741ff934b",
+      "score_sha256": "1c54d0eea0a7f7b3285c4ef46a237ca0c52885f00ba2baa6ce94c111c03fd2d4",
+      "ending": "helped",
+      "cells": [
+        {
+          "family": "claude-sonnet-5-5",
+          "verdict": "helped",
+          "n_kept": 10,
+          "consumer_solved": 10,
+          "control_solved": 4,
+          "b": 6,
+          "c": 0,
+          "reasons": [],
+          "consumer": {
+            "pass": 10,
+            "fail": 0,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 4,
+            "fail": 5,
+            "abstain": 1,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        },
+        {
+          "family": "gpt-6.1-sol",
+          "verdict": "not_helped",
+          "n_kept": 10,
+          "consumer_solved": 6,
+          "control_solved": 6,
+          "b": 0,
+          "c": 0,
+          "reasons": [],
+          "consumer": {
+            "pass": 6,
+            "fail": 4,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 6,
+            "fail": 4,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        }
+      ]
+    },
+    "FC-TIMEOUT": {
+      "calls_sent": 40,
+      "planned": 40,
+      "stopped": null,
+      "call_log_sha256": "be7cb07d955243e0aad38d221e8368ac8e832a6d78a8dc1ea8e5fb6cb1c494f4",
+      "raw_run_sha256": "cda58e5efb20bd219cd7417a5d117cbcdbcb03aa5674fbe784a92fc60065670f",
+      "score_sha256": "f3312720f439ec6e5cba42bba181a0c1d3ae544024bd8479569a219e44098011",
+      "ending": "inconclusive",
+      "cells": [
+        {
+          "family": "claude-sonnet-5-5",
+          "verdict": "inconclusive",
+          "n_kept": 9,
+          "consumer_solved": 9,
+          "control_solved": 4,
+          "b": 5,
+          "c": 0,
+          "reasons": [
+            "INCOMPLETE_BLOCKS: 1 of 10"
+          ],
+          "consumer": {
+            "pass": 9,
+            "fail": 0,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 1,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 5,
+            "fail": 5,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        },
+        {
+          "family": "gpt-6.1-sol",
+          "verdict": "not_helped",
+          "n_kept": 10,
+          "consumer_solved": 6,
+          "control_solved": 6,
+          "b": 0,
+          "c": 0,
+          "reasons": [],
+          "consumer": {
+            "pass": 6,
+            "fail": 4,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 6,
+            "fail": 4,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        }
+      ]
+    },
+    "FC-MISMATCH": {
+      "calls_sent": 40,
+      "planned": 40,
+      "stopped": null,
+      "call_log_sha256": "a79f38e1b61575911af581257b4c4c932d074782fa7f00b78bdf09b21051e7c0",
+      "raw_run_sha256": "b5fa0198ce766a7138b048e1e80e81e5786b4d4fed948cb3c3043d8a89942b72",
+      "score_sha256": "76153336b1bc2340a6786d841d1e579b6f1d19eff6ceacfccd79f3eedf19d3d9",
+      "ending": "helped",
+      "cells": [
+        {
+          "family": "claude-sonnet-5-5",
+          "verdict": "helped",
+          "n_kept": 10,
+          "consumer_solved": 10,
+          "control_solved": 5,
+          "b": 5,
+          "c": 0,
+          "reasons": [],
+          "consumer": {
+            "pass": 10,
+            "fail": 0,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          },
+          "control": {
+            "pass": 5,
+            "fail": 5,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        },
+        {
+          "family": "gpt-6.1-sol",
+          "verdict": "inconclusive",
+          "n_kept": 9,
+          "consumer_solved": 6,
+          "control_solved": 6,
+          "b": 0,
+          "c": 0,
+          "reasons": [
+            "INCOMPLETE_BLOCKS: 1 of 10"
+          ],
+          "consumer": {
+            "pass": 6,
+            "fail": 3,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 1
+          },
+          "control": {
+            "pass": 6,
+            "fail": 4,
+            "abstain": 0,
+            "refused": 0,
+            "truncated": 0,
+            "api_error": 0,
+            "missing": 0,
+            "family_mismatch": 0
+          }
+        }
+      ]
+    }
+  }
+}
