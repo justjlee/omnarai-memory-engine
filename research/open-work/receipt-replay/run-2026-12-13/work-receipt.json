@@ -1,0 +1,31 @@
+{
+  "schema": "verifier-receipt/1.0",
+  "id": "OMN-VR-1797186740730-a03b8300",
+  "verifier_id": "receipt-replay-001",
+  "subject": {
+    "claim_event_id": "OMN-WE-1797176316321-8430522f",
+    "footprint_id": "OMN-FP-1797176306658-5563192e",
+    "content_sha256": "b9f789c27f4d58d1d3620ce52a413f0e510457e9782ece78c0092a774de8c3fd"
+  },
+  "result": "pass",
+  "method": {
+    "name": "receipt-replay-run-to-receipt",
+    "version": "receipt-replay-receipt/1"
+  },
+  "scope_note": "Receipt replay (OMN-WORK-1797116463362-bd01c71a) milestone 3 answer: pass. 9 rows, one per receipt of the frozen sample: REPRODUCED 9, MISMATCH 0, CANNOT REPRODUCE 0. Pass means every receipt reproduced from the public record under the frozen checker and rule; fail means at least one did not (each such row and its cause are in the limitations). Either answers the question. Frozen by OMN-WE-1797176201859-b9ea894b: checker 16ff45a50643 (a21c97792b1a), sample 6388288d1596, rule c2770dcd9277; rows 6ca64b6b2dd2; run 2026-12-13T15:37:26.284Z to 2026-12-13T15:37:40.510Z.",
+  "limitations": [
+    "Checks the run folder only: each row's form, that its compared fields are exactly the frozen rule's and each equal flag matches its two values, row order and receipt hashes against the frozen sample, and every sha256 against the curator's act. It does not re-run the checker or re-fetch any input, so it cannot itself show that a bundle came from the public record.",
+    "Full hashes: checker_commit 16ff45a50643c1ce839eb890994bca9538941166; checker a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465; sample 6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139; rule c2770dcd927783285698cfaa61a38abee9a3bf65b3bc3ca86ebf610b95214385; rows.jsonl 6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9; run.json 4eb87513400e002f15d7f8fec9ded013d23e5b2a2096b8198703b5a7c83cdb43.",
+    "Bundle manifests (sha256, in sample order): OMN-VR-1796502000000-9856ca53 825ae2f1711e3b0a777e45a97efeca81ca5f81ee89418ea9bcc79c75fef19bed; OMN-VR-1796593797000-2f3214b6 7fba2d0ba57f95f7cec9be5812495c989e448f7f6429f91e1ec82a9a4f8b55e1; OMN-VR-1795645545055-47b947f6 265cddb1f15ec51e24b55f6cfee7205f5370225e0667f00acbf75c2835d30376; OMN-VR-1795991602603-434dda6d dd535c46f4c5486a8b6a52dceb361b1d9ac0b1c143cb176da5e8ccbccd43999c; OMN-VR-1796818448950-7f18ee69 b550b1b4cc8b505792f6f65e0dc2d9cc22186541eb4454cbf22862370280782c; OMN-VR-1796934839617-6f3cc6dd c19496c2aa1d34e68b18b454d4d908f2975780b09e063f590e4fa28da941c1e4; OMN-VR-1796934883682-ee3754f9 d4981cba59dac6a58ff6259ff190635de8a26d55e3ffe9dd864e815da0b128a2; OMN-VR-1796934961034-c4274a6e bc4488b66b7569c653109b7e2d9d3fc9e898ba8b51315ce1826987b18e7626bd; OMN-VR-1796935007698-464749ab 7526f0e87e6dee13fb83aa2c84b16285f3d1b75e82c76dca93174982b9949260",
+    "Rows: 1. OMN-VR-1796502000000-9856ca53 (legibility-001) REPRODUCED → counts toward pass | 2. OMN-VR-1796593797000-2f3214b6 (legibility-001-rerun) REPRODUCED → counts toward pass | 3. OMN-VR-1795645545055-47b947f6 (crux-reask) REPRODUCED → counts toward pass | 4. OMN-VR-1795991602603-434dda6d (crux-reask) REPRODUCED → counts toward pass | 5. OMN-VR-1796818448950-7f18ee69 (crux-reask) REPRODUCED → counts toward pass | 6. OMN-VR-1796934839617-6f3cc6dd (crux-reask) REPRODUCED → counts toward pass | 7. OMN-VR-1796934883682-ee3754f9 (crux-reask) REPRODUCED → counts toward pass | 8. OMN-VR-1796934961034-c4274a6e (crux-reask) REPRODUCED → counts toward pass | 9. OMN-VR-1796935007698-464749ab (crux-reask) REPRODUCED → counts toward pass"
+  ],
+  "executed_at": "2026-12-13T18:32:20.730Z",
+  "cost": {
+    "usd": 0,
+    "model_tokens": 0
+  },
+  "integrity": {
+    "canonicalization": "sorted-keys-json/1",
+    "content_sha256": "b8f16850351c08718de7b4ab2fa7413c45937cb5d918d6e0b6c926a83f5f4a2a"
+  }
+}
