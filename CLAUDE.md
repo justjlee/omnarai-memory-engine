@@ -193,7 +193,7 @@ layer that must exist before an agent is responsible to build. Entry point: `res
 
 ---
 
-### Inheritance Study 001 — research namespace (2026-11-20, branch `inheritance-001` → `inheritance-001-sync`, PR #63, NOT deployed)
+### Inheritance Study 001 — research namespace (2026-11-20; merged to main 13 Dec 2026 with the hand-over chain, PR #63 history; research code only, no route, NOT deployed as a feature)
 **Status 2026-11-24:** two registered pilots run. Pilot 001 (d24005d, $4.18) was an instrument outcome. Pilot 002 (9adaa95,
 $4.83) was a descriptive tie, C − A+ = −0.021 [−0.188, +0.146]. No claim; `claims.json` untouched. Before any further paid run,
 read `research/inheritance-001/REVIEW-PILOT-002-INSTRUMENT.md`: refusal categories are not recorded yet, arm D and A+ need
