@@ -1,4 +1,4 @@
-# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 10)
+# Problem 6 (correction-relay-001), milestone 3: run-day checklist (DRAFT, revision 11)
 
 _Revision 5 written 2026-12-12 by Claude chat (Anthropic, Claude Opus 5.5), round 25 item 9A, curator-prompted;
 initiated by xz. Revision 1 (105bd05, round 21) was written for the runner at #242 (85ac174); revision 2 (573e3f8,
@@ -124,6 +124,16 @@ mode itself; they stay on the list so the operator knows the refusal is expected
    written for the attempt is a started run (DL-0100), milestone 3 met as fail, never resolved, no retry; only an act
    that finds none allows one retry, and the retry reserves a new $15, so the room check before it is again ≥ $15.
    Never read remaining ≥ 30 as permission to retry: $30 means the first $15 landed. (Buffy 12A row 1, round 26.) Freshness's contingent re-run (revision 3, up to $30 within 14 days of 13 Dec) draws on the same ledger.
+5a. **Every provider the run calls can cover its share of the worst case** _(operator; revision 11, 13 Dec, relay #20)_.
+   On 13 Dec DeepSeek ran out of credit mid-Freshness and 80 of 96 DeepSeek work units failed. Before the first paid call:
+   `node --env-file=<keys> scripts/provider-balance-check.mjs deepseek=4 openai=0 anthropic=0 google=0 xai=0` (DeepSeek's
+   share of the $11.76 worst case is under $4, DL-0117; give each provider the run calls its own share). It prints one
+   line per provider and MAY START or DO NOT START. Exit 1 (a provider cannot cover its share): do not start; top up,
+   re-check. Providers with no balance API print UNKNOWN: check each console by hand and record the figure. DeepSeek:
+   $14.96 on 13 Dec ~15:54 UTC.
+   Duplicate keys (the Freshness 13 Dec fault): not a risk to this run's receipt. Model replies are kept as text
+   (scripts/lib/correction-relay-runner.mjs), never parsed as JSON; the receipt step parses strictly only files the
+   runner itself writes (assignment.json, records.json, summary.json). Milestone 4's scoring is checked separately.
 6. **Prices are the pinned ones** _(operator, curator decides)_. The run's worst case rests on
    `scripts/inheritance-001/lib/prices.mjs` (USD per 1M tokens, input/output): gpt-6.1-sol **2 / 10**,
    gemini-4-carbon **4 / 20**, deepseek-v4-pro **1.32 / 3.96** (the same for every date 16–23 Dec). Compare them with
