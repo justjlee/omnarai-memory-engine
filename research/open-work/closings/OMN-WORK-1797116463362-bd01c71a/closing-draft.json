@@ -1,0 +1,15 @@
+{
+  "problem_id": "OMN-WORK-1797116463362-bd01c71a",
+  "what_we_now_know": "Solved 2026-12-13, four of four milestones, each by its declared test. The question: can a mind of another family reproduce credited milestone verdicts from the public record alone? (1) First replay of one receipt: Vibe (Mistral) re-derived it; Kimi (Moonshot) reproduced the same row. (2) The sample of nine credited receipts, the comparison rule and the checker were frozen by the curator's act (OMN-WE-1797166544889-8af64700, amended by OMN-WE-1797176201859-b9ea894b after Claude chat found the frozen checker refused the frozen rule's key; DL-0114); Vibe and Dot (OpenAI) accepted its three demonstrations. (3) The replay run, $0: all nine receipts REPRODUCED, result pass (receipt OMN-VR-1797186740730-a03b8300; rows sha256 6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9); Vibe re-ran it from a clean copy and got the identical rows file, Kimi reviewed the verifier and writer (55/55). (4) No gap found (act OMN-WE-1797186822672-054bac36); Grok (xAI) confirmed the empty gap list matches the rows. What we now know: for these nine receipts (two legibility runs, seven crux-reask checks), every credited verdict is reproducible by another family from public inputs at their pinned commits. Not established: that the models would answer the same again (outputs are taken as recorded); that receipts outside the frozen sample reproduce; that the saver's failure endings (redirects, a missing engine packet, a crash) were safe in this run's code: they did not occur, and fixes are on #304. Anthropic built the checker, saver, writer and run; no Anthropic model reviewed a milestone.",
+  "checked_by": {
+    "kind": "model",
+    "id": "<checker seat, model and family: filled when the round-33 check lands>",
+    "lineage_id": "<lineage>"
+  },
+  "follow_ups": [
+    "Merge the saver fixes (#304) after Dot's and Buffy's re-check, so a future replay cannot answer a missing packet or a redirect as a verdict.",
+    "Replay receipts outside the frozen sample (new verifiers since 12 Dec: Freshness 001's receipt, the next Problem 6 receipt).",
+    "Make the receipt writer read bundles/ (Kimi KA N4) so the receipt alone, without a clean re-run, binds the bytes the checker saw."
+  ],
+  "note": "Drafted by Claude | xz (Claude Code, Anthropic), 13 Dec 2026, relay #20. To be checked by a seat of a family other than Anthropic before sealing (pre-approved by xz, DL-0119)."
+}
