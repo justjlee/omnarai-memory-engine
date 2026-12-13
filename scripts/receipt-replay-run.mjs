@@ -44,7 +44,8 @@ const refuse = (msg) => { throw new Refusal(`${RUN_VERSION}: refused: ${msg}`); 
 
 export function readFreeze(file, { testOnly }) {
   const f = strictParse(fs.readFileSync(file, "utf8"), file);
-  const keys = ["schema", "test_only", "act", "decision", "checker_commit", "checker_sha256", "sample_sha256", "rule_sha256", "note"];
+  // DL-0114 (relay #19): also the crediting writer's keys (act_event_id, act_at), so ONE freeze file serves the run and rr-receipt.
+  const keys = ["schema", "test_only", "act", "decision", "act_event_id", "act_at", "checker_commit", "checker_sha256", "sample_sha256", "rule_sha256", "note"];
   for (const k of Object.keys(f)) if (!keys.includes(k)) refuse(`${file}: unknown field ${JSON.stringify(k)}`);
   if (f.schema !== FREEZE_SCHEMA) refuse(`${file}: schema must be ${FREEZE_SCHEMA}`);
   if (f.test_only !== undefined && f.test_only !== true) refuse(`${file}: test_only may only be true`);

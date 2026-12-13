@@ -17,11 +17,11 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FX = path.join(ROOT, "scripts/fixtures/receipt-replay-run");
 const RECORD = path.join(FX, "record.json");
 const T = { sampleFile: path.join(FX, "sample.TEST-ONLY.jsonl"), rulesFile: path.join(ROOT, "scripts/fixtures/receipt-replay/comparison-rule.TEST-ONLY.json"), freezeFile: path.join(FX, "freeze.TEST-ONLY.json"), testOnly: true, engine: "https://engine.test-only.invalid", timeoutMs: 200 };
-const REAL = { sampleFile: path.join(ROOT, "research/open-work/receipt-replay/sample-2026-12-12.jsonl"), rulesFile: path.join(ROOT, "research/open-work/receipt-replay/comparison-rule.json"), freezeFile: path.join(ROOT, "research/open-work/receipt-replay/freeze-DL-0113.json") };
+const REAL = { sampleFile: path.join(ROOT, "research/open-work/receipt-replay/sample-2026-12-12.jsonl"), rulesFile: path.join(ROOT, "research/open-work/receipt-replay/comparison-rule.json"), freezeFile: path.join(ROOT, "research/open-work/receipt-replay/freeze-DL-0114.json") };
 const FROZEN = {
   "scripts/receipt-replay-check.mjs": "a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465",
   "research/open-work/receipt-replay/sample-2026-12-12.jsonl": "6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139",
-  "research/open-work/receipt-replay/comparison-rule.json": "85496e8bb1392f468258233606f44246f53899adba72be67cc15af9b510877f4",
+  "research/open-work/receipt-replay/comparison-rule.json": "c2770dcd927783285698cfaa61a38abee9a3bf65b3bc3ca86ebf610b95214385",
 };
 const RUN = path.join(ROOT, "scripts/receipt-replay-run.mjs");
 const SAVE = path.join(ROOT, "scripts/receipt-replay-save.mjs");
@@ -141,13 +141,12 @@ test("RS-09 a sample, rule or checker whose sha256 differs from the freeze is re
   await assert.rejects(runReplay({ ...REAL, freezeFile: rf, outDir: tmp(), fetchImpl: async () => { throw new Error("network"); } }), /sample_sha256 is 6388288d/);
 });
 
-test("RS-10 the frozen pair as of DL-0113: the run halts at preflight (the frozen checker refuses the frozen rule: curator_values) and fetches nothing", async () => {
+test("RS-10 the frozen set as of DL-0114 (rule key back to open_values, 16ff45a): preflight passes and the run reaches the network (the DL-0113 refusal, 9A B1, is gone)", async () => {
+  const urls = [];
   const out = tmp();
-  let calls = 0;
-  const r = await runReplay({ ...REAL, outDir: out, fetchImpl: async () => { calls++; throw new Error("network"); } });
-  assertHalted(r, out, "preflight", /rules: unknown field "curator_values"/);
-  assert.equal(calls, 0);
-  assert.equal(r.halted.receipt_id, null);
+  const r = await runReplay({ ...REAL, outDir: out, fetchImpl: async (u) => { urls.push(u); return { status: 503, arrayBuffer: async () => new ArrayBuffer(0) }; } });
+  assertHalted(r, out, "save:packet", /HTTP 503/);
+  assert.deepEqual(urls, ["https://engine.omnarai.org/api/open-work?id=OMN-WORK-1796483167585-e6e4ef2d"]);
 });
 
 test("RS-11 with the one key renamed back (option A, on a COPY with its own freeze), preflight passes and the run reaches the network", async () => {
