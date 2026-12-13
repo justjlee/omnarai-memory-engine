@@ -10,6 +10,7 @@ import { buildArms } from "./prompts.mjs";
 import { runStageA, buildRawRun, manifestForVerifier } from "./harness.mjs";
 import { makeFakeSend, SCENARIOS } from "./fake-network.mjs";
 import { dryRunConfig, fakeClock } from "./run-fake.mjs";
+import { canonicalJSON } from "../../../api/_footprints.js";
 
 const HERE = "research/inheritance-001/handover-run1/";
 const INPUTS = HERE + "run1-curator-inputs.json";
@@ -64,4 +65,31 @@ test("[RL4] KB-2 (Kimi, round 26): two policy_decided_at keys in the curator inp
   const f = join(dir, "inputs.json");
   writeFileSync(f, readFileSync(INPUTS, "utf8").replace('"policy_decided_at": null', '"policy_decided_at": null, "policy_decided_at": "2026-12-12T11:00:00.000Z"'));
   assert.throws(() => liveCuratorInputs(f), /duplicate/i);
+});
+
+test("[RL5] B1 (crediting rehearsal, relay #15): the call log as run-live.mjs WRITES it (canonicalJSON, keys sorted) rebuilds raw-run.json; the committed fake runs too", async () => {
+  const arms = buildArms();
+  const { manifest } = manifestForVerifier(arms);
+  const config = { ...dryRunConfig({ harnessCommit: C1, manifestSha: manifest.manifest_sha256 }), study_id: "is1-handover-run1", run_id: "is1-handover-run1-001" };
+  const fake = makeFakeSend({ arms, scenario: SCENARIOS["E2E-1"] });
+  const log = await runStageA({ config, send: fake.send, clock: fakeClock() });
+  const liveLog = { ...log, calls: log.calls.map((c) => ({ ...c, response: { ...c.response, json: { ...c.response.json, id: `resp-${c.seq}` } } })),
+    live: { version: "test", plan_sha256: "1".repeat(64), approval_sha256: "2".repeat(64), run_day: log.run_started_at.slice(0, 10), approved_by: "xz", registration_commit: "3".repeat(40) } };
+  // Exactly run-live.mjs line 49 and 51: call-log.json = canonicalJSON(log) + "\n"; raw-run.json from the in-memory log.
+  const callLogFile = canonicalJSON(liveLog) + "\n";
+  const rawRunFile = buildRawRun(liveLog).rawRunBytes;
+  const { curatorInputs, sealedIndex } = liveCuratorInputs(INPUTS, { decidedAt: "2026-12-12T11:00:00.000Z" });
+  const out = liveReceipt({ rawRunBytes: rawRunFile, callLogBytes: callLogFile, curatorInputs, sealedIndex, subject: SUBJ, executedAt: "2026-12-12T13:00:00.000Z", costUsd: 3.2 });
+  assert.equal(out.receipt.result, "pass");
+  // A call log for another task set is still refused.
+  const other = JSON.parse(callLogFile); const k = Object.keys(other.prompts.user_text_sha256)[0]; delete other.prompts.user_text_sha256[k];
+  assert.throws(() => liveReceipt({ rawRunBytes: rawRunFile, callLogBytes: canonicalJSON(other), curatorInputs, sealedIndex, subject: SUBJ, executedAt: "2026-12-12T13:00:00.000Z" }), /CALL_LOG_MISMATCH/);
+  // The committed fake runs' call logs (written by the same code) rebuild their committed raw runs once the plan order is restored.
+  const order = arms.plan.tasks.map((t) => t.id);
+  for (const d of ["E2E-1", "FC-C1", "FC-IF1", "FC-X1"]) {
+    const l = JSON.parse(readFileSync(`${HERE}fake-run/${d}/call-log.json`, "utf8"));
+    const u = l.prompts.user_text_sha256;
+    const rebuilt = buildRawRun({ ...l, prompts: { ...l.prompts, user_text_sha256: Object.fromEntries(order.map((id) => [id, u[id]])) } }).rawRunBytes;
+    assert.equal(Buffer.compare(Buffer.from(rebuilt), readFileSync(`${HERE}fake-run/${d}/raw-run.json`)), 0, d);
+  }
 });
