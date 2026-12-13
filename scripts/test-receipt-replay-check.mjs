@@ -205,9 +205,11 @@ test("RR-16 q5-legibility (real q5-legibility-core.mjs) on synthetic sessions ->
   assert.match(gone.missing.input, /^scored: a\/scored\.json/);
 });
 
-test("RR-17 the real comparison rule: legibility-001 refuses to run while its curator value `combine` is unset", async () => {
-  const rules = realRuleAsTest("legibility-001");
-  assert.equal(rules.verifiers["legibility-001"].params.combine, null);
+test("RR-17 the real comparison rule records the curator's combine value (DL-0112); a copy with it unset is refused", async () => {
+  const frozen = realRuleAsTest("legibility-001");
+  assert.equal(frozen.verifiers["legibility-001"].params.combine, "last-listed-run-wins-per-family");
+  const rules = JSON.parse(JSON.stringify(frozen));
+  rules.verifiers["legibility-001"].params.combine = null;
   const d = synthBundle({ verifier: "legibility-001", claim, files: { core: src("scripts/lib/q5-legibility-core.mjs") }, test: { method: { name: "q5", version: "1" }, result: "fail", scope_note: "TEST-ONLY", limitations: ["TEST-ONLY"], executed_at: "2026-12-12T00:00:00.000Z" } });
   await assert.rejects(check({ bundleDir: d, rules, testOnly: true }), /curator value legibility-001\.combine is not set/);
 });

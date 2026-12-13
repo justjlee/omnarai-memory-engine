@@ -1,7 +1,7 @@
 {
  "schema": "receipt-replay-rule/1",
- "title": "Receipt replay comparison rule, per verifier, for the sample as read on 12 Dec 2026 (not frozen; the freeze is milestone 2's act)",
- "status": "DRAFT for milestone 2 (OMN-WORK-1797116463362-bd01c71a). One curator value is open (legibility-001.combine); the checker refuses that verifier until it is set. Receipts that join the sample before the freeze need an entry here before the hash is recorded.",
+ "title": "Receipt replay comparison rule, per verifier, for the sample frozen as of registration (12 Dec 2026 23:01:03 UTC; milestone 2's act)",
+ "status": "FROZEN for milestone 2 (OMN-WORK-1797116463362-bd01c71a) by the curator's act (DL-0113). Curator values recorded: legibility-001.combine = last-listed-run-wins-per-family (DL-0112: the harness's own combine() at 4b40074, public in code, not in a registered rule); the sample is every admitted receipt on a public problem as of registration, 12 Dec 2026 23:01:03 UTC (DL-0112). A change to this file is a new milestone 2.",
  "built_by": "Claude (Anthropic, Claude chat; Claude Opus 5.5), round 30 item 9A, curator-prompted; initiated by xz",
  "engine_hash_rule": {
   "what": "content_sha256 = sha256 of sorted-keys JSON of the receipt without integrity. Rebuilt from the packet's test entry: schema \"verifier-receipt/1.0\", id = receipt_id, verifier_id, subject = the claim's {claim_event_id, footprint_id, content_sha256}, result, method, scope_note, limitations, executed_at, and cost when the packet shows one (cost null is tried as absent, then as null; the row says which).",
@@ -29,14 +29,22 @@
  "taken_as_recorded": [
   "every model output (a reply's text, a scorer's grades): never re-asked; a step that would need a paid call is CANNOT REPRODUCE naming the call"
  ],
- "open_values": [
+ "curator_values": [
   {
    "value": "legibility-001.combine",
-   "options": {
+   "chosen": "last-listed-run-wins-per-family",
+   "decision": "DL-0112",
+   "options_offered": {
     "last-listed-run-wins-per-family": "the harness's own combine() (scripts/q5-legibility.mjs at 4b40074): for each family, the sessions of the last listed run (phase1-rerun, then phase1) that has that family's sessions",
     "union-of-sessions": "every session from both directories enters verdict()"
    },
-   "why": "the receipt and the preregistration do not register which sessions of phase1/ and phase1-rerun/ the verdict used; the harness code does. Milestone 1's replay (Vibe) reports the rule it used and whether it is written anywhere public."
+   "note": "Public in code (scripts/q5-legibility.mjs combine() at 4b40074), not in a registered rule. Milestone 1's replay (Vibe, round 30 VA) reproduced every value under it."
+  },
+  {
+   "value": "sample freeze time",
+   "chosen": "2026-12-12T23:01:03.362Z (registration)",
+   "decision": "DL-0112",
+   "note": "Receipts recorded after it (Freshness M1, hand-over Run 1, Problem 6 M3) are a follow-up. The four elimination receipts' run files on branch crux-elim-gated-arms (PR #232, 25f90e5) count as public; that branch is kept until milestone 4 is met."
   }
  ],
  "verifiers": {
@@ -415,7 +423,7 @@
      "scored_phase1",
      "scored_phase1_rerun"
     ],
-    "combine": null
+    "combine": "last-listed-run-wins-per-family"
    },
    "fields": [
     {
