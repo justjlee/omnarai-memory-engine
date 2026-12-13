@@ -1,0 +1,116 @@
+# Inheritance Study 001 — Pilot 003 preregistration. DRAFT, NOT REGISTERED. Nothing here has run: no task drawn, no model
+# called, no money reserved. Written 2026-11-29 by Claude Code (Opus 5.5) on xz's decision C-6 ("Draft continuation", hand-over
+# OMN-HO-2026-11-29), from the design memo drafts/PILOT-003-continuation-design.md (Claude Fable 5.2) and the open repairs in
+# REVIEW-PILOT-002-INSTRUMENT.md §4 and REFUSAL-DIAGNOSTIC-001.md. It answers D20 ("redesign before any further paid run")
+# with a change of question, from transfer to continuation. Pilot 001 and 002's registered files are unchanged.
+# Before registration: xz approves this text and the plan; a calibration probe (stage 0, separately approved) fixes the
+# budget B; then this file is committed ALONE and pushed before any pilot call, as Pilot 002's was.
+protocol_id: omnarai.inheritance-study/0.2          # 0.2: adds the continuation arms; transfer arms are not run in this pilot
+study_id: IS1-STUDY-PILOT-003
+status: draft
+registered_at_utc: null
+registered_commit_sha: null
+investigators:
+  - xz (curator, Omnarai)
+  - Claude | xz (instrument)
+  - Claude Fable 5.2 (design memo, 2026-11-29)
+
+research_question: >-
+  When one piece of search-bound work is passed between minds of different model families, each with a third of the budget
+  a typical solve needs, does a hand-over record whose claims were independently checked let the relay solve more tasks
+  than one mind on one budget, and how much of the gap to one mind on the whole budget does it recover?
+
+why_not_repair_transfer: >-
+  Pilots 001 and 002 asked whether verified notes about some task families help a model on different families (transfer).
+  Pilot 002's consumer solved 69% cold and its contaminated arm scored highest, which says a capable consumer re-derives
+  methods and checks its own examples; inherited methods have little left to add. The project's stated purpose
+  (xz, 2026-11-21: "an environment in which useful intellectual work does not have to end when an intelligence does") is
+  continuation: the same problem, picked up by a mind with no memory of the last. It fails for different reasons and has a
+  natural ceiling (one mind with all the budget), so a null is interpretable.
+
+design:
+  pilot_only: true
+  task_domain: str                  # the existing program-induction language (scripts/inheritance-001/lib/dsl.mjs): 12 string ops, 44 op instances
+  task_steps: 5                     # longer than Pilot 002's 4 so search, not insight, is the cost; stage 0 may move this to 6 (LIMITS.maxSteps)
+  why_checkable: >-
+    Partial progress has a mechanical checker. An elimination ("no program of length <= L, with this prefix / over these
+    op instances, maps the examples") is verified by enumeration (enumeratePrograms; 44^3 = 85,184 programs at L = 3);
+    a partial program is verified by running it on the examples. Nothing in a record is judged by a model.
+  families_in_relay: [anthropic/claude-sonnet-5-5, openai/gpt-6.1-sol, google/gemini-4-carbon]   # families from the PROVIDER-RETURNED id
+  controls: { claude-sonnet-5-5: { output_config: { effort: medium } }, gpt-6.1-sol: { reasoning_effort: medium }, gemini-4-carbon: { api: interactions, thinking_level: low } }
+  session_budget_B_tokens: null     # fixed by stage 0 so S1 solves 20-35% and S3 solves 60-80% on public families; candidates 1000 / 1500 / 2000
+  budget_field: the provider-documented field that bounds ALL billed output, reasoning included (pilot/PROVIDER-CAPS.md, lib/caps.mjs)
+  relay_length: 3
+  session_frame: >-
+    Every session gets the same frame: the task's three examples, the language, its budget in words, and the instruction
+    to give <answer> if it is sure, and in every case to end with a RECORD block (JSON: eliminations, partial programs,
+    a free-text note). The note is shown to successors only in R-raw (it cannot be checked). A session that gives a
+    correct <answer> ends its chain.
+  arms:
+    S1:    { sessions: 1, budget: B,  receives: nothing, note: "is session 1 of the block's relay; no separate call" }
+    S3:    { sessions: 1, budget: 3B, receives: nothing, role: ceiling }
+    R-ver: { sessions: 3, budget: B each, receives: "the predecessors' RECORD items that pass the checker; failing items dropped", role: primary }
+    R-raw: { sessions: 3, budget: B each, receives: "the predecessors' RECORD blocks as written, unchecked, with the note" }
+    R-plc: { sessions: 3, budget: B each, receives: "a checker-passing record from a different task of the same length and family role" }
+    R-bad: { sessions: 3, budget: B each, receives: "R-ver's record with about a third of its eliminations replaced by false ones that exclude the true program's region, all shown as verified", role: instrument check }
+  shared_session_1: true            # one session-1 call per block serves S1 and all four relay arms (paired at the start)
+  rotation: every block uses one of the 6 orders of the three families; orders balanced across blocks; S3 is run by the order's last family
+  cross_family_only: true           # within a relay, no two consecutive sessions share a family
+  unit_of_randomization: block (task x family order); arm call order seeded
+  unit_of_analysis: task family (cluster)
+  context_budget_tokens: 1500       # the largest record a successor is shown (as Pilot 002)
+  timeout_seconds: 600
+  temperature: provider default (recorded)
+  calibration_stage: >-
+    stage 0, BEFORE registration, separately approved (pilot/PILOT-003-BUDGET.md): S1 and S3 on public calibration
+    families never reused, all three families; picks B and task_steps by a rule written into the probe plan first.
+
+primary_outcome: the chain's final <answer> exactly matches the hidden expected output on all hidden checks (as Pilot 002)
+secondary_outcomes:
+  - refusal and empty-reply rate by arm, session position and family (registered outcome, not scored as 0 in the primary)
+  - re-derivation: eliminations a successor restates that its record already contained (visible text only)
+  - realized output tokens per arm (the compute actually spent; reported for every comparison)
+  - record yield: share of RECORD items that pass the checker, by family
+missing_data: >-
+  Refusals (Anthropic reasoning_extraction included) and provider errors are missing for that session. Primary analysis on
+  blocks where every arm's chain completed; worst-case (missing = fail) and best-case (missing = solve) bounds reported;
+  the abstain-as-0 analysis kept as a sensitivity check (REFUSAL-DIAGNOSTIC-001 option 1). No re-running of single arms.
+primary_estimand: mean over held-out task families of mean paired solve(R-ver) - solve(S1)
+
+hypotheses:
+  P0_precondition: S3 - S1 is clearly positive (interval above 0). If not, the tasks are not budget-limited and nothing else is read.
+  H1: R-ver solves more than S1.
+  H2: R-ver solves more than R-plc (the record carries this problem's work, not just confidence).
+  H3: R-ver solves more than R-raw (checking the record matters).
+  H4_instrument: R-bad solves fewer than R-ver. If not, the instrument cannot see a poisoned record and no comparison is read.
+  recovery_descriptive: (R-ver - S1) / (S3 - S1), reported with its interval, never tested.
+
+analysis:
+  script: scripts/inheritance-001/lib/analyze.mjs plus a continuation module to be written and frozen before registration
+  confidence_interval: family-cluster percentile bootstrap, 2000 resamples, seed 11, 95%
+  test: two-sided sign-flip randomization on family means
+  multiplicity: Holm over H1-H3
+  alpha: 0.05
+  min_clusters_for_inference: 10    # the 24-block size below has 6 families: DESCRIPTIVE by construction; the 40-block size has 10
+  smallest_effect_of_interest: null # to be fixed before registration (proposal: 0.10 solve rate, in the memo's falsifier 2)
+  verdict_rule: supported only if registered, non-simulated, >= 10 families, interval above 0 and Holm p < 0.05
+
+falsifiers:                         # copied from the memo §5 so they can be pushed before any run
+  - S3 - S1 not clearly positive on calibration or in the pilot: the instrument cannot test continuation; claim nothing.
+  - R-ver - S1 interval lies below the smallest effect of interest: verified hand-over does not carry work forward on these tasks (a Ledger entry if registered and inferential).
+  - R-ver about equal to R-plc: any confident record helps as much; a prompt effect, not inheritance.
+  - R-bad at or above R-ver: the instrument cannot see poisoned records; no result is readable.
+scope_of_any_result: three families as relay members, one task domain, relays of three, sessions of one fixed budget
+
+instrument_work_before_registration:   # all $0, hermetic tests, none started
+  - RECORD schema and parser; the checker for eliminations (enumeration, with a hard bound on programs enumerated) and partial programs
+  - chain runner (shared session 1, early stop on a correct answer, cross-family orders, seeded call order)
+  - R-plc record pool and R-bad construction (false eliminations chosen to exclude the true program's region)
+  - realized-token accounting per arm; refusal stop_details kept (REVIEW-PILOT-002 item 1, already done)
+  - analysis module for the continuation estimands, frozen at a named commit
+
+registries: null                    # task manifest, family commitments, plan hash: filled when the set is drawn after stage 0
+sealed_material:
+  location: outside the repository, in xz's private folder on the curator's Mac (mode 600), as for Pilots 001 and 002
+budget: see pilot/PILOT-003-BUDGET.md (projection only; no cap proposed until stage 0 fixes B)
+deviations_log: research/inheritance-001/deviations.ndjson

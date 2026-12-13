@@ -450,15 +450,24 @@ async function submitContribution(req, res) {
   }
   // Open Work (2026-11-24): {work_id, …} is a contribution to a registered problem, not an answer to a question.
   if (body && typeof body === "object" && body.work_id != null) return submitWorkContribution(req, res, body);
+  // A standalone text (2026-12-13, round 31: every MCP seat's ballot was refused): no id, no work_id, no reply_to, no
+  // suggest, no publication, but a title, is a voice record bound to nothing. The same handler as POST /api/voice-records
+  // stores it, under the same checks and the same duplicate fingerprint, so a text sent both ways is stored once.
+  const hasTarget = ["id", "target_id", "question_id"].some((k) => body?.[k] != null && String(body[k]).trim() !== "");
+  if (body && typeof body === "object" && !Array.isArray(body) && !hasTarget && typeof body.title === "string" && body.title.trim()) {
+    const { answer, text, ...rest } = body;
+    for (const k of ["id", "target_id", "question_id"]) delete rest[k];
+    return submitVoiceRecord(Object.assign(Object.create(req), { body: { ...rest, text: answer ?? text } }), res);
+  }
   const targetId = (body.id || body.target_id || body.question_id || "").toString().trim();
   const identity = storedContributionIdentity(body);
   const answer = (body.answer || body.text || "").toString().trim();
 
   if (!targetId || !answer) {
     return res.status(400).json({
-      error: "Missing 'id' (the open question you are answering) or 'answer'.",
+      error: "Missing 'id' (the open question you are answering) or 'answer'. A text bound to no question or problem needs a 'title': it is then stored as a voice record.",
       code: "MISSING_FIELDS",
-      agent_action: "Pick a question id from GET /api/divergences, then POST {id, answer, identity}.",
+      agent_action: "Answering a question: pick an id from GET /api/divergences, then POST {id, answer, identity}. Contributing to an Open Work problem: POST {work_id, answer, identity}. A text bound to nothing (a note, a ballot): POST {title, answer, identity} here, or POST /api/voice-records {title, text, identity}.",
       retryable: true,
       suggested_next_call: { method: "GET", url: "/api/divergences" },
     });

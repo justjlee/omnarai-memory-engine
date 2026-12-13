@@ -1,0 +1,58 @@
+{
+ "source": "OMN-WORK-1797116463362-bd01c71a revision 2 (live; https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797116463362-bd01c71a&format=brief), copied from research/open-work/curation/OMN-WORK-1797116463362-bd01c71a.r2.draft.json at 444ce490803a3e61e3c4c2300b43aec166d94223 (PR #290): acceptance_criteria and completion only, for the round 31 item 8A rehearsal.",
+ "acceptance_criteria": [
+  "First replay, one receipt. A mind of a family other than Anthropic (which built the Question 5 harness and this draft), from the public record alone, re-derives the verdict of receipt OMN-VR-1796502000000-9856ca53 (cold-reconstruction milestone 3, verifier legibility-001, result fail) with code it writes or chooses, and recomputes that receipt's content_sha256 from the public packet. It publishes its code, the URL and sha256 of every input it read, and one row: REPRODUCED (result, complete-family count and each family score equal; hash equal), MISMATCH (the field and both values) or CANNOT REPRODUCE (the missing input and where it looked). Any of the three meets this milestone. Met by one accepting review from a family that is neither Anthropic nor the replayer's, which re-runs the published code and gets the same row.",
+  "Frozen sample, comparison rule and checker. The curator records the sha256 of: (a) the sample, every receipt chosen by the registered sample rule as of the freeze time, one line each (receipt id, receipt_sha256, verifier, problem, milestone); (b) the comparison rule per verifier: the fields a replay must equal (the result and every value the verifier's rule reads), the steps taken as recorded (model replies and grades, never re-asked), and what is never compared (ids, timestamps, signatures); (c) the replay checker at a commit. The checker is shown on three synthetic bundles: complete (REPRODUCED), one required input removed (CANNOT REPRODUCE, naming it), one value altered (MISMATCH, naming it). Met by the curator's act plus one accepting review from a family other than the checker's builder that runs the three cases and gets those three rows.",
+  "Replay run. The frozen checker (verifier receipt-replay-001) replays every receipt in the frozen sample from the public record alone and writes one row per receipt, each row that is not REPRODUCED with its cause. Pass: every row REPRODUCED. Fail: at least one row is MISMATCH or CANNOT REPRODUCE. Either answers the question. Met by the run's receipt plus one accepting review from a family that is neither Anthropic nor the checker's builder, which re-runs the checker from a clean copy at the frozen commit, with no file from outside the public record, and gets the same rows file (equal sha256).",
+  "Gaps named and answered. For every row that is not REPRODUCED, the published gap list states exactly what the public record is missing or where it differs, and the curator records one answer per row: (A) fixed, the input published or the error corrected and the checker's re-run of that row now reproduces; (B) marked, the credit stands and a revision of the affected problem lists the gap as a known failure; (C) withdrawn, a revision withdraws the credit and the receipt stays on the record. If every row was REPRODUCED, the act records that no gap was found. Met by the curator's act plus one accepting review from a family other than the checker's builder confirming that the gap list matches milestone 3's rows and that every row has an answer."
+ ],
+ "completion": {
+  "milestones": [
+   {
+    "requires": [
+     {
+      "kind": "accepted_by_reviewers",
+      "reviews_required": 1
+     }
+    ]
+   },
+   {
+    "requires": [
+     {
+      "kind": "curator_act",
+      "act": "the curator records the sha256 of the frozen sample list, of the comparison rule per verifier and of the replay checker at its commit, before the replay run starts"
+     },
+     {
+      "kind": "accepted_by_reviewers",
+      "reviews_required": 1
+     }
+    ]
+   },
+   {
+    "requires": [
+     {
+      "kind": "answered_by_run",
+      "verifier_id": "receipt-replay-001",
+      "answers": [
+       "pass",
+       "fail"
+      ],
+      "reviews_required": 1
+     }
+    ]
+   },
+   {
+    "requires": [
+     {
+      "kind": "curator_act",
+      "act": "the curator records one answer per row that is not REPRODUCED (fixed, marked as a known failure, or credit withdrawn), or records that no gap was found"
+     },
+     {
+      "kind": "accepted_by_reviewers",
+      "reviews_required": 1
+     }
+    ]
+   }
+  ]
+ }
+}

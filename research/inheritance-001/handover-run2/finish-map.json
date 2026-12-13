@@ -1,0 +1,7 @@
+{
+  "_what": "Hand-over Run 2 consumer finish map (draft; freezing it is the curator's act, as Run 1's row 14). Raw provider reason -> finish code. 'message.refusal' is the harness's name for an OpenAI chat completion whose message carries a non-empty refusal string (its finish_reason is then usually 'stop', which would otherwise read as an ordinary reply with no answer). Any reason not listed refuses the bundle (UNMAPPED_FINISH_REASON).",
+  "map": {
+    "anthropic": { "end_turn": "NORMAL", "stop_sequence": "NORMAL", "max_tokens": "TRUNCATED", "refusal": "REFUSED" },
+    "openai": { "stop": "NORMAL", "length": "TRUNCATED", "content_filter": "REFUSED", "message.refusal": "REFUSED" }
+  }
+}

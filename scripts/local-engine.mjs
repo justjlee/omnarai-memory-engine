@@ -18,6 +18,13 @@
 // --comparison-case rebuilds the Open Work intervention case from the REAL sealed run files (two crux-check runs, three
 // reviews) and records + admits the curator draft comparison in research/open-work/comparisons/ (LOCAL ONLY), so every
 // surface can be read as a newcomer would: /open-work, ?format=brief|prompt, /api/mcp. (2026-12-01, field handoff)
+// --receipt-replay-rehearsal <dir> (round 31 item 8A, 13 Dec 2026, Claude Duet; TEST-ONLY): registers a TEST-ONLY copy
+// of the receipt replay problem with its LIVE completion block (revision 2), registers and admits receipt-replay-001,
+// binds a labelled TEST-ONLY footprint as the claim, records a TEST-ONLY stand-in accepting review crediting milestone
+// 3, then writes the receipt from the hand-written TEST-ONLY run folder in <dir> (run/, freeze.TEST-ONLY.json,
+// sample.TEST-ONLY.jsonl, comparison-rule.TEST-ONLY.json) with the same library code as `open-work-curator.mjs
+// rr-receipt`, and records it. Read /api/open-work?id=<printed id>&format=brief: milestone 3 reads answered. The review
+// goes BEFORE the fail receipt on purpose: a fail receipt refutes the claim, and a refuted claim takes no review.
 // --home-draft <file.html> serves that file at /home-draft (assets from ../omnarai-home beside it when present).
 // --operator turns on a LOCAL operator sign-in (passphrase "local-curator") so the curator's dashboard can be previewed
 // signed in: open /home-draft?engine=http://localhost:<port>. This server stands in for omnarai.org: a request whose
@@ -40,7 +47,8 @@ const OPEN_WORK = args.includes("--open-work") ? args[args.indexOf("--open-work"
 const HOME_DRAFT = args.includes("--home-draft") ? args[args.indexOf("--home-draft") + 1] : null;
 const OPERATOR = args.includes("--operator");
 const COMPARISON_CASE = args.includes("--comparison-case");
-if (OPEN_WORK || COMPARISON_CASE) process.env.OMNARAI_OPEN_WORK = "1";
+const RR_REHEARSAL = args.includes("--receipt-replay-rehearsal") ? args[args.indexOf("--receipt-replay-rehearsal") + 1] : null;
+if (OPEN_WORK || COMPARISON_CASE || RR_REHEARSAL) process.env.OMNARAI_OPEN_WORK = "1";
 if (OPERATOR) {
   const { hashPassphrase } = await import("../api/_operator.js");
   const { randomBytes } = await import("node:crypto");
@@ -193,6 +201,64 @@ if (COMPARISON_CASE) {
   const rec = await recordPlannedComparison(await planComparison(draftFor(c), { curator: "xz" }), { curator: "xz" });
   await moderateWorkRecord({ record: rec.id, action: "admit", curator: "xz" });
   console.log(`comparison case: ${c.p.id} with comparison ${rec.id} admitted (LOCAL ONLY)`);
+}
+
+if (RR_REHEARSAL) {
+  const { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord, loadPublicWork } = await import("../api/_work-store.js");
+  const { deriveWorkPacket, mintReceiptId } = await import("../api/_work.js");
+  const { RECEIPT_REPLAY_VERIFIER, checkReceiptReplayRun, receiptReplayReceipt } = await import("./lib/run-crediting.mjs");
+  const { randomBytes } = await import("node:crypto");
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const curatorHdr = { authorization: "Bearer local-curator" };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const say = (...a) => console.log("[rr-rehearsal]", ...a);
+  const live = JSON.parse(readFileSync(join(ROOT, "scripts/fixtures/run-crediting/receipt-replay-r2-completion.json"), "utf8"));
+  // 1. The problem: a TEST-ONLY copy carrying the live revision's acceptance criteria and completion block.
+  const p = await registerProblem({ title: "[TEST-ONLY] Receipt replay crediting rehearsal (round 31 item 8A)", objective: "TEST-ONLY local rehearsal of crediting milestone 3 of OMN-WORK-1797116463362-bd01c71a from a replay run's receipt.", why_it_matters: "Rule 7: the crediting path is rehearsed before the run.", acceptance_criteria: live.acceptance_criteria, completion: live.completion, exclusions: [], open_questions: [], known_failures: [], evidence_refs: [] }, { curator: "xz" });
+  await moderateWorkRecord({ record: `${p.id}@r1`, action: "admit", curator: "xz" });
+  say(`problem ${p.id} registered and admitted (TEST-ONLY copy of revision 2's completion block)`);
+  // 2. The verifier, as `open-work-curator.mjs register-verifier receipt-replay-001 --yes` would write it.
+  await registerVerifier(RECEIPT_REPLAY_VERIFIER, { curator: "xz" });
+  await moderateWorkRecord({ record: `verifier:${RECEIPT_REPLAY_VERIFIER.id}`, action: "admit", curator: "xz" });
+  say(`verifier:${RECEIPT_REPLAY_VERIFIER.id} registered and admitted`);
+  // 3. A fake bound claim: a labelled TEST-ONLY contribution, approved and bound as advance_claimed.
+  const c = await call("/api/contribute", { method: "POST", body: { work_id: p.id, identity: "Claude Duet (Anthropic) TEST-ONLY", title: "[TEST-ONLY] replay run folder", answer: "[TEST-ONLY — not a real contribution] Stand-in for the replay run's footprint: the three checker demonstration rows (REPRODUCED, CANNOT REPRODUCE, MISMATCH)." } });
+  if (c.status !== 200) throw new Error(`rehearsal contribute failed: ${JSON.stringify(c.body)}`);
+  await call("/api/council", { method: "POST", headers: curatorHdr, body: { action: "contribute-approve", id: c.body.received.id, origin_disclosure: "curator-prompted", note: "TEST-ONLY rehearsal admission" } });
+  await sleep(5);
+  const fp = (await call(`/api/footprints?id=${c.body.footprint_id}`)).body.footprint;
+  const claim = await recordWorkEvent({ problem_id: p.id, problem_revision: 1, kind: "advance_claimed", source: { footprint_id: fp.id, content_sha256: fp.integrity.content_sha256 } }, { curator: "xz" });
+  await moderateWorkRecord({ record: claim.id, action: "admit", curator: "xz" });
+  say(`claim ${claim.id} bound on footprint ${fp.id}`);
+  // 4. The accepting review milestone 3 asks for, recorded BEFORE the receipt (criteria_met [2] = milestone 3).
+  await sleep(5);
+  const rv = await recordWorkEvent({ problem_id: p.id, problem_revision: 1, kind: "advance_reviewed", claim_event_id: claim.id, review: { reviewer: { kind: "model", id: "TEST-ONLY reviewer (stand-in, not Anthropic)", lineage_id: "moonshot-kimi" }, decision: "accept", criteria_met: [2], limitations: ["TEST-ONLY stand-in: no review took place"], basis: "TEST-ONLY: stands for a re-run of the checker at the frozen commit giving the same rows.jsonl sha256" } }, { curator: "xz" });
+  await moderateWorkRecord({ record: rv.id, action: "admit", curator: "xz" });
+  say(`review ${rv.id} (TEST-ONLY stand-in, criteria_met [2]) recorded before the receipt`);
+  // 5. The receipt, written as rr-receipt writes it: every check on the folder first, then the bound claim's subject.
+  const rd = (f) => readFileSync(join(RR_REHEARSAL, f));
+  const opt = (f) => (existsSync(join(RR_REHEARSAL, f)) ? rd(f) : null);
+  const input = { files: { "rows.jsonl": opt("run/rows.jsonl"), "run.json": opt("run/run.json"), "HALTED.json": opt("run/HALTED.json") }, freezeBytes: rd("freeze.TEST-ONLY.json"), sampleBytes: rd("sample.TEST-ONLY.jsonl"), rulesBytes: rd("comparison-rule.TEST-ONLY.json"), allowTestOnly: true };
+  checkReceiptReplayRun(input);
+  const pub = await loadPublicWork();
+  const packet = deriveWorkPacket({ problem: pub.problems.find((x) => x.id === p.id), events: pub.events.filter((e) => e.problem_id === p.id), publicFootprints: pub.publicFootprints, verifiers: pub.verifiers, results: pub.results });
+  const cl = packet.claims.find((x) => x.claim_event_id === claim.id);
+  await sleep(5);
+  const now = Date.now();
+  const receipt = receiptReplayReceipt({ ...input, subject: { claim_event_id: cl.claim_event_id, footprint_id: cl.footprint_id, content_sha256: cl.content_sha256 }, id: mintReceiptId(now, randomBytes(4)), executedAt: new Date(now).toISOString() });
+  const out = join(mkdtempSync(join(tmpdir(), "rr-rehearsal-")), "work-receipt.json");
+  writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n");
+  say(`${receipt.result} receipt ${receipt.id} written to ${out}`);
+  const te = await recordWorkEvent({ problem_id: p.id, problem_revision: 1, kind: receipt.result === "fail" ? "advance_refuted" : "advance_tested", claim_event_id: claim.id, receipt }, { curator: "xz" });
+  await moderateWorkRecord({ record: te.id, action: "admit", curator: "xz" });
+  say(`recorded as ${receipt.result === "fail" ? "advance_refuted" : "advance_tested"} (event ${te.id}, admitted)`);
+  const after = (await call(`/api/open-work?id=${p.id}`)).body;
+  const m3 = (after?.packet ?? after)?.milestones?.[2];
+  const by = m3?.requirements?.[0]?.by ?? {};
+  say(`milestone 3: met=${m3?.met} met_at=${m3?.met_at ?? null}; receipts ${JSON.stringify(by.receipts ?? [])}; reviews ${JSON.stringify(by.reviews ?? [])}`);
+  say(`checklist: ${(after?.packet ?? after)?.checklist?.find((l) => l.includes("Milestone 3")) ?? "(none)"}`);
+  say(`read it: /api/open-work?id=${p.id}&format=brief`);
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };

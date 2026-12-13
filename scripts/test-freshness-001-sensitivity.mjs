@@ -45,7 +45,7 @@ export function syntheticInput({ failed = true, allFailed = false, incomplete = 
   const spend = { halted: false, ceiling_usd: 30, spent_usd: 0, overruns: [] };
   raw["spend.json"] = encode(spend);
   const r = { ...analyse(instances, { complete }), generated: "2026-12-13T12:00:00.000Z", completeness: { complete, halted: false, missing: incomplete ? ["synthetic missing G slot"] : [] }, instances_total: instances.length, spend, run_day: { run_day: "2026-12-13", off_day: false }, d3: { audit: [] }, identity: {} };
-  return { resultsBytes: encode(r), rawFiles: raw, questionsABytes: qbytes.A, questionsBBytes: qbytes.B, codeManifestBytes: manifest, runPin: { kind: "d4-code-manifest-sha256", value: D4_SHA256 } };
+  return { resultsBytes: encode(r), rawFiles: raw, questionsABytes: qbytes.A, questionsBBytes: qbytes.B, codeManifestBytes: manifest, runPin: { kind: "d4-code-manifest-sha256", value: D4_SHA256 }, duplicateKeyRule: "identical-ok" };
 }
 function receiptInput(input) {
   const built = generateSensitivity(input);
@@ -172,7 +172,9 @@ test("SF-044 CLI end to end, tamper refusal before writes, no overwrites", () =>
     fs.writeFileSync(path.join(registered, "docs/freshness-001/D4-HASHES.txt"), manifest);
     for (const s of ["A", "B"]) fs.writeFileSync(path.join(registered, `docs/utility-v2/questions-${s}.json`), qbytes[s]);
     const o = syntheticInput(); for (const [f, b] of Object.entries(o.rawFiles)) fs.writeFileSync(path.join(run, f), b); fs.writeFileSync(path.join(run, "results.json"), o.resultsBytes);
-    const args = ["--import", path.join(root, "scripts/lib/freshness-001-verifier-offline.mjs"), path.join(root, "scripts/freshness-001-sensitivity.mjs"), "--run-dir", run, "--registered-root", registered, "--run-pin", D4_SHA256, "--out-dir", out];
+    const args = ["--import", path.join(root, "scripts/lib/freshness-001-verifier-offline.mjs"), path.join(root, "scripts/freshness-001-sensitivity.mjs"), "--run-dir", run, "--registered-root", registered, "--run-pin", D4_SHA256, "--duplicate-key-rule", "identical-ok", "--out-dir", out];
+    const noRule = args.filter((x, i) => !(x === "--duplicate-key-rule" || args[i - 1] === "--duplicate-key-rule"));
+    const n = spawnSync(process.execPath, noRule, { encoding: "utf8" }); assert.equal(n.status, 2); assert.match(n.stderr, /required: --duplicate-key-rule/); assert.equal(fs.existsSync(out), false);
     const a = spawnSync(process.execPath, args, { encoding: "utf8", env: { PATH: process.env.PATH } }); assert.equal(a.status, 0, a.stderr); assert.match(a.stdout, /checked 8 cells/);
     assert.deepEqual(fs.readFileSync(path.join(out, "sensitivity.json")), generateSensitivity(o).sensitivityBytes);
     assert.equal(spawnSync(process.execPath, args, { encoding: "utf8" }).status, 2);
@@ -268,4 +270,38 @@ test("SF-052 results.spend must equal raw spend.json byte-for-value; the $30 cei
   // Equal, under the ceiling: still seals the intact pass (SF-001's case).
   const ok = rawSpend(syntheticInput(), s => { s.spent_usd = 3.35; }); edit(ok, r => { r.spend.spent_usd = 3.35; });
   assert.equal(sealedFreshnessReceiptFromRaw(receiptInput(ok)).receipt.result, "pass");
+});
+
+// DL-0116 (xz, 13 Dec 2026): rule (a) "identical-ok". The 13 Dec run's sealer refused five judge replies that repeated a
+// key with the SAME value (claude-sonnet-5-5, "calibration"); each test below fails on main before this change.
+test("SF-DK1 a judge reply repeating a key with the SAME value is accepted under identical-ok and listed (provenance, receipt)", () => {
+  const o = syntheticInput(); mutateRows(o, judgeFile, xs => { const j = xs[1].judges[0]; j.raw = j.raw.replace(/"calibration":("[XY]")/, '"calibration":$1,"calibration":$1'); });
+  const b = generateSensitivity(o);
+  assert.equal(b.duplicateKeyReplies.length, 1);
+  assert.equal(b.duplicateKeyReplies[0].key, "calibration");
+  const prov = decode(b.provenanceBytes);
+  assert.equal(prov.duplicate_key_rule, "identical-ok");
+  assert.equal(prov.duplicate_key_replies.length, 1);
+  const r = sealedFreshnessReceiptFromRaw(receiptInput(o)).receipt;
+  assert.ok(r.limitations.some(l => /Duplicate-key rule identical-ok \(DL-0116\): 1 repeated key with an identical value, in 1 judge reply, accepted: .*"calibration"/.test(l)), JSON.stringify(r.limitations));
+});
+test("SF-DK2 the rule is required, with no default, and only identical-ok is accepted", () => {
+  for (const v of [undefined, null, "", "any-fails", "last-wins"]) { const o = syntheticInput(); o.duplicateKeyRule = v; assert.throws(() => generateSensitivity(o), /duplicateKeyRule is required/); }
+});
+test("SF-DK3 a repeated key with DIFFERENT values is still refused under identical-ok, at any depth", () => {
+  const o = syntheticInput(); mutateRows(o, judgeFile, xs => { const j = xs[1].judges[0]; j.raw = j.raw.replace(/"calibration":("[XY]")/, '"calibration":"tie","calibration":$1'); });
+  assert.throws(() => generateSensitivity(o), /DIFFERENT values/);
+  assert.throws(() => strictJSON('{"a":{"x":1,"x":2}}', "n", { identical: [] }), /DIFFERENT values/);
+  const seen = []; assert.deepEqual(strictJSON('{"a":{"x":[1,{"y":2}],"x":[1, {"y":2}]}}', "n", { identical: seen }), { a: { x: [1, { y: 2 }] } }); assert.deepEqual(seen, ["x"]);
+});
+test("SF-DK4 every other strict read is unchanged: results, raw rows and policy still refuse ANY duplicate", () => {
+  assert.throws(() => strictJSON('{"a":1,"a":1}'), /duplicate key a$/);
+  const o = syntheticInput(); o.resultsBytes = Buffer.from(o.resultsBytes.toString().replace('"complete": true', '"complete": true,"complete": true'));
+  assert.throws(() => generateSensitivity(o), /results duplicate key/);
+});
+
+test("SF-DK5 (Grok Bot 2B, BLOCKING e) different numbers are never 'identical': values compare by exact token text", () => {
+  for (const [a, b] of [["1e400", "1e401"], ["12345678901234567890", "12345678901234567891"], ["1", "1.0"], ["0", "-0"], ["0.1", "0.10"]])
+    assert.throws(() => strictJSON(`{"k":${a},"k":${b}}`, "n", { identical: [] }), /DIFFERENT values/, `${a} vs ${b}`);
+  const seen = []; strictJSON('{"k":1e400,"k":1e400,"s":"tie","s":"t\\u0069e"}', "n", { identical: seen }); assert.deepEqual(seen, ["k", "s"]);
 });
