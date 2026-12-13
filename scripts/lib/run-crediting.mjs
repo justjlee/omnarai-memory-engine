@@ -274,15 +274,17 @@ export const RECEIPT_REPLAY_VERIFIER = Object.freeze({
   cost_per_check_usd: RECEIPT_REPLAY_CHECKED_BY.cost_per_check_usd,
   checked_by: Object.freeze({ method: RECEIPT_REPLAY_CHECKED_BY.method, rules: RECEIPT_REPLAY_CHECKED_BY.rules }),
 });
-// The curator's milestone-2 act (OMN-WE-1797166544889-8af64700, DL-0113): the three frozen hashes and the checker commit.
+// The curator's milestone-2 act (OMN-WE-1797166544889-8af64700, DL-0113) as amended by DL-0114 (relay #19, 9A B1):
+// the rule's one key renamed back to open_values at 16ff45a, checker and sample bytes unchanged. The run reads all
+// three files at 16ff45a; research/open-work/receipt-replay/freeze-DL-0114.json (PR #291) carries these pins.
 export const RR_PINS = Object.freeze({
   problem_id: "OMN-WORK-1797116463362-bd01c71a",
   act_event_id: "OMN-WE-1797166544889-8af64700",
   act_at: "2026-12-13T12:55:44.889Z",
-  checker_commit: "4d45e1f3b6cc288bab922ff565e56830a7a80720",
+  checker_commit: "16ff45a50643c1ce839eb890994bca9538941166",
   checker_sha256: "a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465",
   sample_sha256: "6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139",
-  rule_sha256: "85496e8bb1392f468258233606f44246f53899adba72be67cc15af9b510877f4",
+  rule_sha256: "c2770dcd927783285698cfaa61a38abee9a3bf65b3bc3ca86ebf610b95214385",
 });
 const RR = Object.freeze({ freeze: "receipt-replay-freeze/1", run: "receipt-replay-run/1", row: "receipt-replay-row/1", checker: "receipt-replay-check/1" });
 // The checker's own TEST-ONLY demonstration (scripts/fixtures/receipt-replay at 8e3387b): its rule file and verifier.
