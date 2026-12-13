@@ -2056,5 +2056,9 @@ check was running. Being told that access exists does not count.
 - Done under pre-approvals: #294 merged (Kimi KA ACCEPT; abdfbc3); #304 merged (Dot 5A, Buffy 12A ACCEPT; c2c5f77);
   **receipt replay's closing record sealed** (checked by Vibe, round 33 VB; event OMN-WE-1797190089888-07466de3).
   Hand-over re-registration (#307): Vibe VA ACCEPT; Claude Code verified the r4e→r4f diff byte for byte (ce2c5317…);
-  the signing act is recorded before 17 Dec under DL-0119 (c).
+  **xz SIGNED revision 4f**: "Yes, I sign revision 4f" (DECIDED_AT 2026-12-13T19:31:59.000Z), the reviewed text at 6ca428b
+  (sha256 ce2c5317…81e3 = PAIRING_SEED). registration.json, run-config.json (seed filled, nothing else changed) and
+  signature.json on branch handover-run1-rerun-records (a21f62e). This is the re-registration act for Run 1's
+  INCONCLUSIVE ending, due by 21 Dec 23:59 UTC: met. The re-run (is1-handover-run1-002, ≤ US$4.98, fresh $5) runs on
+  17 or 18 Dec on xz's same-day yes; its receipt goes on a new claim bound before the run.
 - Money: none spent. Room $22.62 (19:21 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
