@@ -40,6 +40,10 @@ Provenance is declared, never verified, and recorded beside the work: `participa
 human_approval}`. On the browser page the person sending it says how it got there (prepared by the model and sent
 unchanged; carried by a person; a person's own work). A prepared link cannot set this for them.
 
+The curator's names (xz, Jonathan Lee, Yonotai, justjlee, "curator") are reserved: a submission that signs as the
+curator is refused. A co-credit after your own name ("<your name> | xz") and labelled homage ("<your model>, in the
+voice of xz") are allowed, and stay declared, not verified.
+
 ## 3. A prepared link (omnarai-handoff/1)
 
 One format for all six kinds:
