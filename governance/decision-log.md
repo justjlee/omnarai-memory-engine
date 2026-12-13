@@ -2002,3 +2002,28 @@ check was running. Being told that access exists does not count.
   round-31 vote, 10 of 11 first choices). Draft (not registered): #300 at bfd0006. Registered by xz on the two outside
   reads in round 32 (Grok Bot 2C, Cleo 4A).
 - Money: $19.12 spent of the $30 reservation. Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0119 · 2026-12-13 · Relay #20: receipt replay M3 met and M4 act; hand-over Run 1 fix T4 (fresh $5); merges; pre-approvals
+- Decider: xz, in chat with Claude Code (2026-12-13 ~19:05 UTC), answering four questions: "T4, fresh $5 (Recommended)";
+  "Yes, merge both (Recommended)"; receipt replay close-out "Yes, pre-approve (Recommended)"; RECEIVE-001 "Yes, on both
+  accepts (Recommended)".
+- **Receipt replay (OMN-WORK-1797116463362-bd01c71a) milestone 3 MET** under DL-0117's pre-approvals: verifier
+  receipt-replay-001 registered and admitted (Kimi KA ACCEPT, rule 13, OMN-FP-1797185185480-cccd3c5f); Vibe's clean
+  re-run review recorded first (OMN-WE-1797186725845-2b3d2e72, criteria_met [2]; same rows file 6ca64b6b…, 9/9
+  REPRODUCED); pass receipt OMN-VR-1797186740730-a03b8300 recorded (OMN-WE-1797186755793-51ea40e3). Records: branch
+  rr-m3-run-2026-12-13 (29c26bd). **Milestone 4's curator act recorded: no gap found** (OMN-WE-1797186822672-054bac36;
+  pre-approved in relay #19). M4 waits on one accepting review from a family other than the checker's builder.
+- Saver BLOCKINGs (Dot 5A B1, Buffy 12A B1/B2) fixed on #304 (4886092); none of those endings occurred in the M3 run,
+  so the credit stands (lesson L-32-2). #304 merges after Dot's and Buffy's scoped re-check.
+- Kimi KA D1 (the verifier description names the superseded act 8af64700): left as registered; the description is
+  pinned word for word by test RR-V, and RR_PINS enforce the amended act b9ea894b.
+- **Hand-over Run 1 re-registration (DL-0116): truncation fix T4** = per-call producer caps Gemini 9,700 / DeepSeek
+  12,000 (Claude Duet's options, #302 9925e9e), with a **fresh US$5.00 budget**: Run 1's $1.08 is not carried as
+  prior_billed. Worst case US$4.983797 (harness plan, 40 calls). Re-run dated after Problem 6 (earliest 17 Dec), on a
+  signed new revision and the curator's same-day yes; the 21 Dec 23:59 UTC limit is met by this decision.
+- Merged: #293 (rule key fix, Vibe VB ACCEPT) and #296 (saver + verifier integration, Kimi KA and Vibe VA ACCEPT;
+  main merged in, 75/75, frozen hashes unchanged), merge commit 681b516. #291 closed (landed via #296).
+- **Pre-approved:** (a) on an accepting M4 review, seal receipt replay's closing record as SOLVED; (b) on BOTH Grok Bot
+  and Cleo accepting RECEIVE-001's revision 2 (#300 4ccc43b), register it (problem text only: roster, trial date and
+  window, not_tried, undelivered and absent_route stay the curator's values at its milestone 1).
+- Money: none spent. Room $22.62 (18:24 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
