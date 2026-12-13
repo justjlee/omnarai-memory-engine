@@ -1,0 +1,36 @@
+After your answer, leave a short method note (under 120 words) for a future solver who will face DIFFERENT tasks of this general kind: what you looked for and how you checked it. If you state the transformation, include it in a ```program block. If you built on an inherited record, say which (for example: Builds on R2). Keep the whole reply under 6,000 characters; a longer reply is discarded.
+How to write the program so it can be checked: a JSON array of steps, applied in order to a string, inside a block that starts with three backticks and the word program on its own line and ends with three backticks.
+Use only these steps, with exactly these names and parameters:
+- {"op":"reverse"}: reverse the string. Example: abc -> cba
+- {"op":"caesar","k":K}: shift each lowercase letter K places forward in the alphabet, wrapping z to a; other characters unchanged (K from 1 to 25). Example with K=2: ayz -> cab
+- {"op":"rotate","k":K}: move the first K characters to the end (K is taken modulo the length) (K from 1 to 9). Example with K=2: abcde -> cdeab
+- {"op":"dedupe"}: keep only the first occurrence of each character. Example: banana -> ban
+- {"op":"sort"}: sort the characters by character code (uppercase before lowercase). Example: dcBa -> Bacd
+- {"op":"swapcase"}: swap upper and lower case. Example: aBc -> AbC
+- {"op":"double"}: write every character twice. Example: ab -> aabb
+- {"op":"evens"}: keep the characters at positions 0, 2, 4, …. Example: abcde -> ace
+- {"op":"mirror"}: append the reversed string. Example: ab -> abba
+- {"op":"vowelmask"}: replace every vowel (a, e, i, o, u, either case) with *. Example: Data -> D*t*
+- {"op":"rle"}: run-length encode: each run becomes the character followed by its length. Example: aaab -> a3b1
+- {"op":"interleave"}: split into a first half (the longer half when the length is odd) and a second half, then alternate their characters. Example: abcde -> adbec
+Example block:
+```program
+[{"op":"reverse"},{"op":"caesar","k":1}]
+```
+A program is checked by running it on hidden inputs of the same task; a program that only fits the shown examples, or uses any other step name, does not count.
+Hand-over format (Handover/0.3). Write your whole reply as one record in the layout below, at most 4,500 characters, with the sections in this order and nothing before the first line.
+HANDOVER/0.3
+TASK: one line saying what the task asks.
+LANGUAGE: the program language described in this request.
+PROGRAM:
+```program
+<your program: a JSON array of steps, as described above>
+```
+EXAMPLE: one shown example worked through your program: its input, then the output your program gives.
+RULED-OUT: exactly one program you checked and ruled out, in its own block, then the one shown example on which it fails.
+```ruled-out
+<a JSON array of steps in the same language>
+```
+RULED-OUT-EXAMPLE: <that example's position in task.examples, counting from 0; the number only>
+NOTES: optional, at most 400 characters, plain conclusions only, no step-by-step reasoning.
+The ruled-out program, run on that example's input, must give an output different from that example's stated output. Name exactly one shown example and never a hidden check. Write the block names program and ruled-out exactly as shown; only the first program block is scored.
