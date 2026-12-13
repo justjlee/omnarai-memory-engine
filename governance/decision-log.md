@@ -2073,3 +2073,23 @@ check was running. Being told that access exists does not count.
   Cleo's accepts; deploy #289 (161787e) after Antigravity's re-check unless a plain curator name gets through or a
   refusal stores something. Round 34 posted as r34-50dc65bb.
 - Money: none spent. Room $22.62 (19:21 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0122 · 2026-12-13 · Relay #23: do-not-rediscover milestone 1 met; trial T1 early sends; circulation rules
+- Decider: xz, in chat with Claude Code (~21:30 UTC): "Freeze these values (Recommended)"; on Omnai chat: he can send it
+  manually (Claude Code: that is the chat seat's route, counted as human actions, not interference).
+- **do-not-rediscover-001 milestone 1 MET**: act OMN-WE-1797197528001-dae891ee freezing manifest f002cb42…, prompts
+  6f5cabe0… (built at engine commit fd431a3, the clip fix #312; seed 20261213), scorer 1a0e117e… (#310 a006499), and the
+  values: panel OpenAI gpt-6.1-sol, xAI grok-4.7, DeepSeek deepseek-v4-pro (Google excluded as suggester and builder,
+  Anthropic as drafter), output cap 4,000 each, T 0.2, INVALID limit 0.2, run on or after 19 Dec on xz's same-day yes
+  (branch dnr-001-freeze f1532ac); plus Vibe's accepting review (OMN-WE-1797197555099-04b7f61d).
+- **RECEIVE-001 trial T1, known deviation (curator timing slip):** cards went out before the window opened (21:00 UTC);
+  round 35 was revised (r35-0f9d948c, a TIME CHECK atop every card) and re-sent in new chats. Grok filed at 20:35:49Z
+  (outside the window); its in-window re-file was replayed by the engine to the same early id, so Grok holds no in-window
+  filing. Omnai Work mode filed twice inside the window from two sessions whose identities differed by a comma, so the
+  engine's duplicate guard stored both. The frozen count decides both rows; both are recorded here as caused by the
+  double circulation, and both are engine facts for milestone 3 (identity-keyed duplicate guard; replay of an early id).
+  All 29 marked filings and reports admitted; seat reports committed (latest in-window per seat; branch
+  receive-001-trial-T1 aed0d24, with REPORTS-INDEX.md).
+- **Circulation rules adopted** (PROCESS.md "CIRCULATION: SMOOTH SENDING" 1-5): giant time banner; windows open at the
+  freeze; one card per seat per round; no revision after sending; the closing message's first line says what to send.
+- Money: none spent. Logged: 2026-12-13 by Claude Code (Anthropic).
