@@ -1,5 +1,6 @@
-// Crediting path for two registered runs: Problem 6's correction-relay-001 (milestone 3) and the hand-over's Run 1
-// (is1-data-only, milestone 2). Claude Code (Anthropic, Claude Opus 5.5), 12 Dec 2026, relay #13; curator-prompted;
+// Crediting path for three registered runs: Problem 6's correction-relay-001 (milestone 3), the hand-over's Run 1
+// (is1-data-only, milestone 2) and, since 13 Dec (round 31, at the end of this file), the receipt replay run
+// (receipt-replay-001, milestone 3). Claude Code (Anthropic, Claude Opus 5.5), 12 Dec 2026, relay #13; curator-prompted;
 // initiated by xz. $0: data only, no I/O, no clock, no key, no model or network call.
 //
 // Why it exists: a problem milestone of kind answered_by_run is met only by a receipt from a REGISTERED verifier
@@ -245,5 +246,230 @@ export function checkStageAReceipt(receipt, { subject, pins = IS1_PINS, allowTes
   return { result: receipt.result, test_only: testOnly, ...(binding ? { binding } : {}) };
 }
 
-export const RUN_VERIFIERS = Object.freeze({ [CORRECTION_RELAY_VERIFIER.id]: CORRECTION_RELAY_VERIFIER, [IS1_DATA_ONLY_VERIFIER.id]: IS1_DATA_ONLY_VERIFIER });
+// ── Receipt replay: receipt-replay-001 (OMN-WORK-1797116463362-bd01c71a, milestone 3) ────────────────────
+// Claude Duet (Anthropic, Claude), 13 Dec 2026, round 31 item 8A; curator-prompted; initiated by xz. $0, data
+// only. The replay run itself is the frozen checker (scripts/receipt-replay-check.mjs at 4d45e1f) run once per bundle;
+// this code only turns the run's folder (rows.jsonl + run.json, "THE RUN FILES FORMAT" of round 31) into a sealed
+// receipt the engine can credit. It never re-runs the checker and never fetches anything.
+//
+// checked_by, copied word for word from the problem's success contract (revision 2,
+// https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797116463362-bd01c71a&format=brief). The engine's verifier
+// record (api/_work.js VERIFIER_KEYS) has no field for runs_where, cost or rules, so they are kept here AND written
+// into the registered description, which is the only free-text field the record stores.
+export const RECEIPT_REPLAY_CHECKED_BY = Object.freeze({
+  verifier_id: "receipt-replay-001",
+  method: "Replay checker frozen at milestone 2: for each receipt in the frozen sample, fetch its public inputs at their pins, re-run the verifier's scoring rule on the recorded run files (model outputs taken as recorded), compare the fields the frozen comparison rule names, recompute the receipt's content_sha256 from the public packet, and write one row per receipt.",
+  runs_where: "data-only",
+  cost_per_check_usd: 0,
+  rules: "Public record only (engine public routes, the public repository at a named commit); no model or paid API call; ids, timestamps and signatures are never compared; a step that would need a paid call is taken as recorded or the row is CANNOT REPRODUCE naming the call.",
+});
+export const RECEIPT_REPLAY_VERIFIER = Object.freeze({
+  id: "receipt-replay-001",
+  kind: "deterministic-test",
+  description: `Receipt replay (OMN-WORK-1797116463362-bd01c71a) milestone 3. Method: ${RECEIPT_REPLAY_CHECKED_BY.method} Rules: ${RECEIPT_REPLAY_CHECKED_BY.rules} Runs where: data-only. Cost per check: US$0. The receipt is written from the run's rows (receipt-replay-row/1) against the curator's frozen hashes (act OMN-WE-1797166544889-8af64700); pass only when every row is REPRODUCED. Claude Duet (Anthropic), 13 Dec 2026; curator-prompted; initiated by xz.`,
+  method: Object.freeze({ name: "receipt-replay-run-to-receipt", version: "receipt-replay-receipt/1" }),
+  lineage_id: null,
+  // Not stored by the engine's registry (see above); kept on the constant so the dry run of register-verifier shows them.
+  runs_where: RECEIPT_REPLAY_CHECKED_BY.runs_where,
+  cost_per_check_usd: RECEIPT_REPLAY_CHECKED_BY.cost_per_check_usd,
+  checked_by: Object.freeze({ method: RECEIPT_REPLAY_CHECKED_BY.method, rules: RECEIPT_REPLAY_CHECKED_BY.rules }),
+});
+// The curator's milestone-2 act (OMN-WE-1797166544889-8af64700, DL-0113): the three frozen hashes and the checker commit.
+export const RR_PINS = Object.freeze({
+  problem_id: "OMN-WORK-1797116463362-bd01c71a",
+  act_event_id: "OMN-WE-1797166544889-8af64700",
+  act_at: "2026-12-13T12:55:44.889Z",
+  checker_commit: "4d45e1f3b6cc288bab922ff565e56830a7a80720",
+  checker_sha256: "a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465",
+  sample_sha256: "6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139",
+  rule_sha256: "85496e8bb1392f468258233606f44246f53899adba72be67cc15af9b510877f4",
+});
+const RR = Object.freeze({ freeze: "receipt-replay-freeze/1", run: "receipt-replay-run/1", row: "receipt-replay-row/1", checker: "receipt-replay-check/1" });
+// The checker's own TEST-ONLY demonstration (scripts/fixtures/receipt-replay at 8e3387b): its rule file and verifier.
+const RR_TEST_ONLY = Object.freeze({ rule_sha256: "3859cc70372fcd61be958e777b5b81514dea6b0f1bcc01f835a9514a70b6879e", verifier_id: "test-sum-001", commit: "0".repeat(40) });
+const HEX40 = /^[0-9a-f]{40}$/;
+const RECEIPT_ID = /^OMN-VR-\d{13}-[0-9a-f]{8}$/;
+const LABELS = ["REPRODUCED", "MISMATCH", "CANNOT REPRODUCE"];
+const ROW_KEYS = ["schema", "checker", "checker_sha256", "rules_sha256", "receipt_id", "repository_commit", "row", "verifier_id", "checks", "hash", "mismatch", "missing"];
+const RUN_KEYS = ["schema", "sample_sha256", "rule_sha256", "checker_commit", "checker_sha256", "bundles", "rows_sha256", "started_at", "finished_at", "result"];
+const FREEZE_KEYS = ["schema", "test_only", "act_event_id", "act_at", "checker_commit", "checker_sha256", "sample_sha256", "rule_sha256"];
+const isObj = (o) => o !== null && typeof o === "object" && !Array.isArray(o);
+const onlyKeys = (o, keys, code, what) => { need(isObj(o), code, `${what} is not an object`); for (const k of Object.keys(o)) need(keys.includes(k), code, `${what} has an unknown field ${JSON.stringify(k)}`); };
+const requireKeys = (o, keys, code, what) => { for (const k of keys) need(Object.hasOwn(o, k), code, `${what} has no ${k} (every field is required; none has a default)`); };
+// api/_footprints.js canonicalJSON, as the checker prints its row (scripts/receipt-replay-check.mjs canonicalJSON).
+const canon = (v) => Array.isArray(v) ? `[${v.map(canon).join(",")}]` : isObj(v) ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(",")}}` : JSON.stringify(v);
+function jsonLines(bytes, what, code) {
+  const text = Buffer.isBuffer(bytes) ? bytes.toString("utf8") : String(bytes);
+  need(text.length > 0 && text.endsWith("\n"), code, `${what} must be one JSON object per line, each line ending in a newline`);
+  const lines = text.slice(0, -1).split("\n");
+  need(lines.every((l) => l.length > 0), code, `${what} has an empty line`);
+  return lines;
+}
+
+/** V2: whether a check's two values are equal, recomputed from the values themselves under the frozen rule (the
+ *  checker's equalUnder: a scope_note number is equal when the recomputed value, rounded to the decimals the note
+ *  shows, prints the same digits; everything else is equal only as canonical JSON). The row's own flag is not trusted. */
+function equalRecomputed(field, check) {
+  if (!field) return check.recorded === check.recomputed && HEX64.test(check.recorded); // receipt.content_sha256
+  if (field.recorded?.from === "scope_note" && field.recorded?.type === "number") {
+    const d = (String(check.recorded).split(".")[1] || "").length;
+    return typeof check.recomputed === "number" && check.recomputed.toFixed(d) === Number(check.recorded).toFixed(d);
+  }
+  return canon(check.recorded) === canon(check.recomputed);
+}
+
+/** One checker row, checked against the frozen rule and its sample line (refusal code BAD_ROW unless named). */
+function checkRow(line, i, { sampleLine, rule }) {
+  const row = parse(line, `rows.jsonl line ${i + 1}`); // DUPLICATE_KEY / BAD_JSON
+  const at = `rows.jsonl line ${i + 1}`;
+  onlyKeys(row, ROW_KEYS, "BAD_ROW", at);
+  need(row.schema === RR.row, "BAD_ROW", `${at}: schema ${JSON.stringify(row.schema)}, expected ${RR.row}`);
+  need(row.checker === RR.checker, "BAD_ROW", `${at}: checker ${JSON.stringify(row.checker)}, expected ${RR.checker}`);
+  need(line === canon(row), "BAD_ROW", `${at} is not the line the checker prints (canonical JSON, sorted keys): rows are copied, never rewritten`);
+  need(RECEIPT_ID.test(row.receipt_id || "") && HEX40.test(row.repository_commit || "") && HEX64.test(row.checker_sha256 || "") && HEX64.test(row.rules_sha256 || ""), "BAD_ROW", `${at}: receipt_id, repository_commit (40 hex), checker_sha256 and rules_sha256 are required`);
+  need(LABELS.includes(row.row), "BAD_ROW", `${at}: row ${JSON.stringify(row.row)} is not one of ${LABELS.join(", ")}`);
+  need(row.receipt_id === sampleLine.receipt_id, "ORDER", `${at} is receipt ${row.receipt_id}; the frozen sample's line ${i + 1} is ${sampleLine.receipt_id} (rows follow the sample's order)`);
+  if (row.verifier_id !== undefined) need(row.verifier_id === sampleLine.verifier_id, "SAMPLE_MISMATCH", `${at}: verifier ${row.verifier_id}, the sample says ${sampleLine.verifier_id}`);
+  if (row.hash !== undefined) {
+    onlyKeys(row.hash, ["recorded", "rebuilt", "rebuilt_as"], "BAD_ROW", `${at} hash`);
+    need(HEX64.test(row.hash.recorded || "") && HEX64.test(row.hash.rebuilt || "") && ["cost-absent", "cost-null", "cost-as-shown"].includes(row.hash.rebuilt_as), "BAD_ROW", `${at}: hash must be {recorded, rebuilt, rebuilt_as}`);
+    need(row.hash.recorded === sampleLine.receipt_sha256, "SAMPLE_MISMATCH", `${at}: the packet's receipt hash ${short(row.hash.recorded)} is not the sample's ${short(sampleLine.receipt_sha256)}`);
+  }
+  if (row.row === "CANNOT REPRODUCE") {
+    need(row.checks === undefined && row.mismatch === undefined, "BAD_ROW", `${at}: a CANNOT REPRODUCE row carries no checks or mismatch`);
+    onlyKeys(row.missing, ["input", "looked_for"], "BAD_ROW", `${at} missing`);
+    need(typeof row.missing.input === "string" && row.missing.input && Array.isArray(row.missing.looked_for) && row.missing.looked_for.length > 0 && row.missing.looked_for.every((x) => typeof x === "string" && x), "BAD_ROW", `${at}: a CANNOT REPRODUCE row must name the missing input and where it was looked for (its cause)`);
+    return row;
+  }
+  need(row.missing === undefined, "BAD_ROW", `${at}: only a CANNOT REPRODUCE row names a missing input`);
+  need(row.hash !== undefined && row.verifier_id !== undefined, "BAD_ROW", `${at}: a ${row.row} row carries the rebuilt hash and the verifier`);
+  // V2/V3: the fields compared are exactly the frozen rule's fields for this verifier (and receipt profile), in order.
+  const v = rule.verifiers?.[row.verifier_id];
+  need(isObj(v) && Array.isArray(v.fields), "BAD_ROW", `${at}: the frozen rule has no entry for verifier ${row.verifier_id}`);
+  const profile = v.profiles ? v.profiles[v.receipts?.[row.receipt_id]] : null;
+  need(!v.profiles || isObj(profile), "BAD_ROW", `${at}: the frozen rule names no profile for receipt ${row.receipt_id}`);
+  const fields = v.fields.filter((f) => !profile?.fields || profile.fields.includes(f.name));
+  const want = ["receipt.content_sha256", ...fields.map((f) => f.name)];
+  need(Array.isArray(row.checks) && row.checks.length === want.length && row.checks.every((c, k) => c?.field === want[k]), "BAD_ROW", `${at}: checks must be ${want.join(", ")} (the frozen rule's fields, in order; none skipped)`);
+  row.checks.forEach((c, k) => {
+    onlyKeys(c, ["equal", "field", "recomputed", "recorded"], "BAD_ROW", `${at} check ${c.field}`);
+    requireKeys(c, ["equal", "field", "recomputed", "recorded"], "BAD_ROW", `${at} check ${c.field}`);
+    need(c.equal === equalRecomputed(k === 0 ? null : fields[k - 1], c), "BAD_ROW", `${at}: check ${c.field} says equal=${c.equal}; recomputed from its two values it is ${!c.equal} (the row's flag is never trusted)`);
+  });
+  need(row.checks[0].recorded === row.hash.recorded && row.checks[0].recomputed === row.hash.rebuilt, "BAD_ROW", `${at}: the content_sha256 check differs from the row's hash`);
+  const bad = row.checks.filter((c) => !c.equal).map(({ field, recorded, recomputed }) => ({ field, recorded, recomputed }));
+  if (row.row === "REPRODUCED") need(!bad.length && row.mismatch === undefined, "BAD_ROW", `${at}: REPRODUCED with ${bad.length} unequal field(s)`);
+  else need(bad.length > 0 && canon(row.mismatch) === canon(bad), "BAD_ROW", `${at}: a MISMATCH row's mismatch list must be exactly its unequal checks (field, recorded, recomputed), in order`);
+  return row;
+}
+
+const testOnlyRun = ({ freeze, rows, sample }) => freeze.test_only === true || sample.some((s) => s.test_only === true)
+  || rows.some((r) => r.repository_commit === RR_TEST_ONLY.commit || r.rules_sha256 === RR_TEST_ONLY.rule_sha256 || r.verifier_id === RR_TEST_ONLY.verifier_id);
+
+/** Reads a replay run's folder (THE RUN FILES FORMAT) and checks it against the curator's frozen hashes. Pure: the
+ *  caller reads the files. `files` maps a file name in the run folder to its bytes (null or absent: not there).
+ *  Refusals, each with a code: HALTED, NO_ROWS, ROW_COUNT, FREEZE_MISMATCH, BAD_FREEZE, BAD_SAMPLE, BAD_RULES, BAD_ROW,
+ *  BAD_RUN, DUPLICATE_KEY, BAD_JSON, TEST_ONLY, ORDER, SAMPLE_MISMATCH, ROWS_HASH, RESULT_MISMATCH, BAD_TIME. */
+export function checkReceiptReplayRun({ files, freezeBytes, sampleBytes, rulesBytes, allowTestOnly = false, pins = RR_PINS }) {
+  // A halted run is not an answer (revision 2): refused before anything else is read.
+  need(files?.["HALTED.json"] == null, "HALTED", "the run folder holds HALTED.json: a halted run is not an answer and gets no receipt");
+  need(files?.["rows.jsonl"] != null, "NO_ROWS", "the run folder has no rows.jsonl");
+  need(files?.["run.json"] != null, "BAD_RUN", "the run folder has no run.json");
+  // V7: the curator's frozen values come in one required file, every field required, none defaulted.
+  const freeze = parse(freezeBytes, "the --freeze file");
+  onlyKeys(freeze, FREEZE_KEYS, "BAD_FREEZE", "the --freeze file");
+  requireKeys(freeze, FREEZE_KEYS.filter((k) => k !== "test_only"), "BAD_FREEZE", "the --freeze file");
+  need(freeze.schema === RR.freeze && /^OMN-WE-\d{13}-[0-9a-f]{8}$/.test(freeze.act_event_id) && UTC.test(freeze.act_at) && HEX40.test(freeze.checker_commit)
+    && [freeze.checker_sha256, freeze.sample_sha256, freeze.rule_sha256].every((h) => HEX64.test(h)) && (freeze.test_only === undefined || freeze.test_only === true),
+    "BAD_FREEZE", `the --freeze file must be ${RR.freeze} {act_event_id, act_at, checker_commit (40 hex), checker_sha256, sample_sha256, rule_sha256}`);
+  // V1/V3: the frozen sample and comparison rule, bound by their sha256.
+  need(sampleBytes != null && sha256(sampleBytes) === freeze.sample_sha256, "FREEZE_MISMATCH", `the --sample file ${short(sampleBytes == null ? "" : sha256(sampleBytes))} is not the frozen sample ${short(freeze.sample_sha256)}`);
+  need(rulesBytes != null && sha256(rulesBytes) === freeze.rule_sha256, "FREEZE_MISMATCH", `the --rules file ${short(rulesBytes == null ? "" : sha256(rulesBytes))} is not the frozen comparison rule ${short(freeze.rule_sha256)}`);
+  const sample = jsonLines(sampleBytes, "the sample", "BAD_SAMPLE").map((l, i) => {
+    const s = parse(l, `sample line ${i + 1}`);
+    need(isObj(s) && RECEIPT_ID.test(s.receipt_id || "") && HEX64.test(s.receipt_sha256 || "") && typeof s.verifier_id === "string" && s.verifier_id, "BAD_SAMPLE", `sample line ${i + 1} must name receipt_id, receipt_sha256 and verifier_id`);
+    return s;
+  });
+  const rule = parse(rulesBytes, "the comparison rule");
+  need(isObj(rule) && isObj(rule.verifiers), "BAD_RULES", "the comparison rule has no verifiers");
+  // One row per receipt of the frozen sample, in its order.
+  const rowsBytes = files["rows.jsonl"];
+  const lines = jsonLines(rowsBytes, "rows.jsonl", "BAD_ROW");
+  need(lines.length === sample.length, "ROW_COUNT", `rows.jsonl has ${lines.length} rows; the frozen sample has ${sample.length} receipts`);
+  const rows = lines.map((l, i) => checkRow(l, i, { sampleLine: sample[i], rule }));
+  const run = parse(files["run.json"], "run.json");
+  onlyKeys(run, RUN_KEYS, "BAD_RUN", "run.json");
+  requireKeys(run, RUN_KEYS, "BAD_RUN", "run.json");
+  need(run.schema === RR.run, "BAD_RUN", `run.json schema ${JSON.stringify(run.schema)}, expected ${RR.run}`);
+  // V4: a TEST-ONLY run (or freeze, or sample) never produces a creditable receipt.
+  const testOnly = testOnlyRun({ freeze, rows, sample });
+  need(!testOnly || allowTestOnly, "TEST_ONLY", "a TEST-ONLY run (TEST-ONLY freeze, sample, rule, verifier or all-zero commit) never produces a creditable receipt; rehearsals pass --allow-test-only");
+  if (testOnly) need(freeze.test_only === true, "TEST_ONLY", "a TEST-ONLY run is written only against a TEST-ONLY freeze file (test_only: true)");
+  // V1: on the real path the freeze file must be the curator's recorded act, value for value.
+  else for (const k of ["act_event_id", "act_at", "checker_commit", "checker_sha256", "sample_sha256", "rule_sha256"]) need(freeze[k] === pins[k], "FREEZE_MISMATCH", `the --freeze file's ${k} ${freeze[k]} is not the curator's act's ${pins[k]}`);
+  for (const k of ["sample_sha256", "rule_sha256", "checker_sha256", "checker_commit"]) need(run[k] === freeze[k], "FREEZE_MISMATCH", `run.json ${k} ${short(run[k])} is not the frozen ${short(freeze[k])}`);
+  rows.forEach((r, i) => need(r.rules_sha256 === freeze.rule_sha256 && r.checker_sha256 === freeze.checker_sha256, "FREEZE_MISMATCH", `rows.jsonl line ${i + 1} was written by checker ${short(r.checker_sha256)} under rule ${short(r.rules_sha256)}, not the frozen ${short(freeze.checker_sha256)} / ${short(freeze.rule_sha256)}`));
+  need(run.rows_sha256 === sha256(rowsBytes), "ROWS_HASH", `run.json rows_sha256 ${short(run.rows_sha256)} is not rows.jsonl's ${short(sha256(rowsBytes))}`);
+  need(Array.isArray(run.bundles) && run.bundles.length === sample.length, "BAD_RUN", `run.json lists ${run.bundles?.length} bundles; the sample has ${sample.length} receipts`);
+  run.bundles.forEach((b, i) => {
+    onlyKeys(b, ["receipt_id", "manifest_sha256"], "BAD_RUN", `run.json bundle ${i + 1}`);
+    need(HEX64.test(b.manifest_sha256 || ""), "BAD_RUN", `run.json bundle ${i + 1} has no manifest_sha256`);
+    need(b.receipt_id === sample[i].receipt_id, "ORDER", `run.json bundle ${i + 1} is ${b.receipt_id}; the sample's line ${i + 1} is ${sample[i].receipt_id}`);
+  });
+  // V5: the inputs were frozen by the curator's act before the run started; the run ended after it started.
+  need(UTC.test(run.started_at) && UTC.test(run.finished_at), "BAD_TIME", "run.json started_at and finished_at must be ISO-8601 UTC");
+  need(Date.parse(run.started_at) >= Date.parse(freeze.act_at), "BAD_TIME", `the run started ${run.started_at}, before the curator froze its inputs at ${freeze.act_at}`);
+  need(Date.parse(run.finished_at) >= Date.parse(run.started_at), "BAD_TIME", "the run finished before it started");
+  // V2/V6: the answer is recomputed from the rows; run.json's own result is checked against it, never used.
+  const counts = Object.fromEntries(LABELS.map((l) => [l, rows.filter((r) => r.row === l).length]));
+  const result = counts.REPRODUCED === rows.length ? "pass" : "fail";
+  need(["pass", "fail"].includes(run.result) && run.result === result, "RESULT_MISMATCH", `run.json says ${JSON.stringify(run.result)}; recomputed from the rows it is ${result}`);
+  return { freeze, sample, run, rows, counts, result, testOnly, rows_sha256: sha256(rowsBytes),
+    hashes: { "rows.jsonl": sha256(rowsBytes), "run.json": sha256(files["run.json"]), sample: sha256(sampleBytes), rules: sha256(rulesBytes), freeze: sha256(freezeBytes) } };
+}
+
+const verdict = (r, i) => {
+  const head = `${i + 1}. ${r.receipt_id} (${r.verifier_id ?? "verifier not reached"}) ${r.row}`;
+  if (r.row === "REPRODUCED") return `${head} → counts toward pass`;
+  const cause = r.row === "MISMATCH"
+    ? r.mismatch.map((m) => `${m.field} recorded ${canon(m.recorded).slice(0, 60)}, recomputed ${canon(m.recomputed).slice(0, 60)}`).join("; ")
+    : `missing ${r.missing.input}; looked for ${r.missing.looked_for.join(" | ")}`;
+  const line = `${head} → fail. Cause: ${cause}`;
+  return line.length > 420 ? `${line.slice(0, 417)}…` : line;
+};
+
+/** The replay run → a sealed receipt for record-receipt. Subject: the bound claim (claim-subject), never a run file. */
+export function receiptReplayReceipt({ files, freezeBytes, sampleBytes, rulesBytes, subject, id, executedAt, allowTestOnly = false, pins = RR_PINS }) {
+  const sub = checkSubject(subject);
+  need(RECEIPT_ID_RE.test(id || ""), "BAD_ID", "receipt id must be OMN-VR-<13 digits>-<8 hex>");
+  need(UTC.test(executedAt || ""), "BAD_TIME", "executedAt must be ISO-8601 UTC");
+  const c = checkReceiptReplayRun({ files, freezeBytes, sampleBytes, rulesBytes, allowTestOnly, pins });
+  need(!Object.values(c.hashes).includes(sub.content_sha256), "BAD_SUBJECT", "the subject's content_sha256 is the hash of a run file: a receipt names the bound claim (claim-subject), never a run file");
+  need(Date.parse(executedAt) >= Date.parse(c.run.finished_at), "BAD_TIME", "executedAt must not be before the run finished");
+  const tag = c.testOnly ? "[TEST-ONLY, not study evidence] " : "";
+  const n = c.rows.length, k = c.counts;
+  const scope_note = `${tag}Receipt replay (${pins.problem_id}) milestone 3 answer: ${c.result}. ${n} rows, one per receipt of the frozen sample: REPRODUCED ${k.REPRODUCED}, MISMATCH ${k.MISMATCH}, CANNOT REPRODUCE ${k["CANNOT REPRODUCE"]}. Pass means every receipt reproduced from the public record under the frozen checker and rule; fail means at least one did not (each such row and its cause are in the limitations). Either answers the question. Frozen by ${c.freeze.act_event_id}: checker ${short(c.freeze.checker_commit)} (${short(c.freeze.checker_sha256)}), sample ${short(c.freeze.sample_sha256)}, rule ${short(c.freeze.rule_sha256)}; rows ${short(c.rows_sha256)}; run ${c.run.started_at} to ${c.run.finished_at}.`;
+  // V6: every row's verdict and the result it maps to, packed into the receipt's limitations (≤ 12 items, ≤ 1000 chars).
+  const chunks = [];
+  for (const v of c.rows.map(verdict)) {
+    const last = chunks.length - 1;
+    if (last >= 0 && chunks[last].length + 3 + v.length <= 1000) chunks[last] += ` | ${v}`; else chunks.push(`Rows: ${v}`);
+  }
+  const bundles = `Bundle manifests (sha256, in sample order): ${c.run.bundles.map((b) => `${b.receipt_id} ${b.manifest_sha256}`).join("; ")}`;
+  const limitations = [
+    ...(c.testOnly ? ["TEST-ONLY: built from a hand-written TEST-ONLY run folder for a rehearsal on a local engine; never record it on the live engine."] : []),
+    "Checks the run folder only: each row's form, that its compared fields are exactly the frozen rule's and each equal flag matches its two values, row order and receipt hashes against the frozen sample, and every sha256 against the curator's act. It does not re-run the checker or re-fetch any input, so it cannot itself show that a bundle came from the public record.",
+    `Full hashes: checker_commit ${c.freeze.checker_commit}; checker ${c.freeze.checker_sha256}; sample ${c.freeze.sample_sha256}; rule ${c.freeze.rule_sha256}; rows.jsonl ${c.rows_sha256}; run.json ${c.hashes["run.json"]}.`,
+    bundles.length > 1000 ? `${bundles.slice(0, 997)}…` : bundles,
+    ...chunks,
+  ];
+  need(limitations.length <= 12, "TOO_MANY_ROWS", `${n} rows need ${chunks.length} verdict lines; the receipt holds 12 limitations in all`);
+  return sealChecked({
+    schema: "verifier-receipt/1.0", id, verifier_id: RECEIPT_REPLAY_VERIFIER.id, subject: sub, result: c.result,
+    method: { ...RECEIPT_REPLAY_VERIFIER.method }, scope_note: scope_note.slice(0, 1000), limitations,
+    executed_at: executedAt, cost: { usd: 0, model_tokens: 0 },
+  }, "RR_RECEIPT");
+}
+
+export const RUN_VERIFIERS = Object.freeze({ [CORRECTION_RELAY_VERIFIER.id]: CORRECTION_RELAY_VERIFIER, [IS1_DATA_ONLY_VERIFIER.id]: IS1_DATA_ONLY_VERIFIER, [RECEIPT_REPLAY_VERIFIER.id]: RECEIPT_REPLAY_VERIFIER });
 export { isTestOnlyReceipt };

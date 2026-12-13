@@ -44,6 +44,12 @@
 //                                         Problem 6's run (correction-relay-001) → <run-dir>/work-receipt.json, sealed, for
 //                                         record-receipt (scripts/lib/run-crediting.mjs). --started-act: a started run with
 //                                         no summary (DL-0095/DL-0100), credited as fail on the curator's recorded act
+//   node scripts/open-work-curator.mjs rr-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> --freeze <file> --sample <file> --rules <file>
+//                                         the receipt replay run (receipt-replay-001, milestone 3) → <run-dir>/work-receipt.json,
+//                                         sealed, for record-receipt. --freeze: the curator's act as receipt-replay-freeze/1;
+//                                         --sample / --rules: the frozen sample and comparison rule (sha256 checked). Refuses
+//                                         HALTED.json, a row count other than the sample's, any hash other than the freeze's,
+//                                         a row that is not receipt-replay-row/1, duplicate keys, a TEST-ONLY run (13 Dec)
 //   record-receipt refuses a TEST-ONLY / DRY-RUN receipt unless --allow-test-only (rehearsals on a local engine only),
 //   and checks an is1-data-only receipt's pins and subject (checkStageAReceipt), and binds it to the run's live
 //   call-log.json and raw-run.json (beside the receipt, or --call-log / --raw-run): KB-3, refused without them.
@@ -53,26 +59,26 @@
 // Registration is a curator decision with a decision-log entry (DL) first. Binding records where a contribution
 // sits in a problem's history; it is not verification (tested and reviewed need a verifier receipt / an independent
 // review, recorded separately). Design: docs/open-work/DESIGN-OPEN-WORK-DOOR.md.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord, loadPublicWork, pendingTowardWork, planBinding, bindFootprint, publishResults } from "../api/_work-store.js";
 import { WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, validateProblem, validateReceipt, isIntact, seal, WORK_PROBLEM_SCHEMA, deriveWorkPacket, openWorkRow } from "../api/_work.js";
 import { CRUX_VERIFIER, resultsSummaryInput } from "./lib/crux-core.mjs";
 import { FRESHNESS_VERIFIER } from "./lib/freshness-001-verifier.mjs";
-import { RUN_VERIFIERS, CORRECTION_RELAY_VERIFIER, IS1_DATA_ONLY_VERIFIER, P6_PINS, correctionRelayReceipt, correctionRelayStartedRunReceipt, checkStageAReceipt, isTestOnlyReceipt, parseScored } from "./lib/run-crediting.mjs";
+import { RUN_VERIFIERS, CORRECTION_RELAY_VERIFIER, IS1_DATA_ONLY_VERIFIER, P6_PINS, RR_PINS, correctionRelayReceipt, correctionRelayStartedRunReceipt, checkStageAReceipt, isTestOnlyReceipt, parseScored, checkReceiptReplayRun, receiptReplayReceipt } from "./lib/run-crediting.mjs";
 import { mintReceiptId } from "../api/_work.js";
 import { randomBytes } from "node:crypto";
 // Verifiers the curator tool can register (2026-12-09: Freshness 001 added; before, only crux-reask was known, which
 // blocked registering any new verifier). 2026-12-12: correction-relay-001 (Problem 6 M3) and is1-data-only (hand-over
-// M2): without them neither registered run could be credited.
+// M2): without them neither registered run could be credited. 2026-12-13: receipt-replay-001 (receipt replay M3).
 const KNOWN_VERIFIERS = Object.freeze({ [CRUX_VERIFIER.id]: CRUX_VERIFIER, [FRESHNESS_VERIFIER.id]: FRESHNESS_VERIFIER, ...RUN_VERIFIERS });
 import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison, planCompletionEvent, recordCompletionEvent } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
 const opt = (name, dflt = null) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment"].includes(argv[i - 1])));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules"].includes(argv[i - 1])));
 const [cmd, ...args] = positional;
 const write = flag("--yes");
 const curator = opt("--curator", "xz");
@@ -211,6 +217,27 @@ async function main() {
     say(receipt.scope_note);
     return;
   }
+  if (cmd === "rr-receipt") {
+    // Round 31 item 8A: the receipt replay run → a sealed receipt. Every check on the run folder runs BEFORE the public
+    // record is read, so a refused folder never touches the store.
+    const [problemId, claimEventId, dir] = args;
+    const usage = "usage: rr-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> --freeze <file> --sample <file> --rules <file> [--allow-test-only]";
+    if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "") || !dir) throw new Error(usage);
+    for (const f of ["--freeze", "--sample", "--rules"]) if (!opt(f)) throw new Error(`${f} <file> is required; it has no default (V7). ${usage}`);
+    const inDir = (f) => { const p = path.join(dir, f); return existsSync(p) ? readFileSync(p) : null; };
+    const input = { files: { "rows.jsonl": inDir("rows.jsonl"), "run.json": inDir("run.json"), "HALTED.json": inDir("HALTED.json") }, freezeBytes: readFileSync(opt("--freeze")), sampleBytes: readFileSync(opt("--sample")), rulesBytes: readFileSync(opt("--rules")), allowTestOnly: flag("--allow-test-only") };
+    const checked = checkReceiptReplayRun(input);
+    if (!checked.testOnly && problemId !== RR_PINS.problem_id) throw new Error(`WRONG_PROBLEM: receipt-replay-001 answers ${RR_PINS.problem_id}, not ${problemId}`);
+    const subject = await claimSubject(problemId, claimEventId);
+    const now = Date.now();
+    const receipt = receiptReplayReceipt({ ...input, subject, id: mintReceiptId(now, randomBytes(4)), executedAt: new Date(now).toISOString() });
+    const out = path.join(dir, "work-receipt.json");
+    writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n");
+    say(`${receipt.result} receipt ${receipt.id} on ${claimEventId} written to ${out} (nothing recorded: run record-receipt next)`);
+    say(receipt.scope_note);
+    if (receipt.result === "fail") say("NOTE: a fail receipt refutes the claim it sits on, and a refuted claim takes no review. Milestone 3 needs one accepting review on this claim: record it BEFORE this receipt (see the PR for round 31 item 8A).");
+    return;
+  }
   if (cmd === "record-receipt") {
     const [problemId, claimEventId, file] = args;
     if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "") || !file) throw new Error("usage: record-receipt <OMN-WORK-…> <OMN-WE-claim> <receipt.json>");
@@ -299,7 +326,9 @@ async function main() {
     say(`recorded ${rec.id} (v${rec.version}, PRIVATE). Publish it with: admit ${rec.id}`);
     return;
   }
-  say(readFileSync(new URL(import.meta.url)).toString().split("\n").slice(1, 44).join("\n"));
+  // The usage text is the header comment, printed whole (2026-12-13: a fixed line count had cut off the last commands).
+  const head = readFileSync(new URL(import.meta.url)).toString().split("\n");
+  say(head.slice(1, head.findIndex((l, i) => i > 0 && !l.startsWith("//"))).join("\n"));
   process.exitCode = cmd ? 2 : 0;
 }
 
