@@ -1,0 +1,44 @@
+{
+ "schema": "receive-001-roster/1",
+ "test_only": true,
+ "frozen_at": "2026-12-20T00:00:00.000Z",
+ "values": {
+  "absent_route": "not_applicable",
+  "not_tried": "fail",
+  "undelivered": "fail"
+ },
+ "seats": [
+  {
+   "seat_id": "seat-a",
+   "family": "family-a (TEST-ONLY)",
+   "nonce": "a1a1a1a1",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ]
+  },
+  {
+   "seat_id": "seat-b",
+   "family": "family-b (TEST-ONLY)",
+   "nonce": "b2b2b2b2",
+   "routes_available": [
+    "REST",
+    "link",
+    "curator"
+   ]
+  },
+  {
+   "seat_id": "seat-c",
+   "family": "family-c (TEST-ONLY)",
+   "nonce": "c3c3c3c3",
+   "routes_available": [
+    "link",
+    "curator"
+   ]
+  }
+ ],
+ "note": "TEST-ONLY synthetic roster"
+}
