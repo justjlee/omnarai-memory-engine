@@ -1,0 +1,89 @@
+{
+ "ceiling_usd": 30,
+ "spent_usd": 0.430133,
+ "calls": 113,
+ "no_usage": 0,
+ "halted": false,
+ "by_model": {
+  "claude-opus-5-5": {
+   "calls": 7,
+   "in": 6500,
+   "out": 3866,
+   "usd": 0.10332000000000001
+  },
+  "claude-sonnet-5-5": {
+   "calls": 15,
+   "in": 24254,
+   "out": 2152,
+   "usd": 0.070028
+  },
+  "claude-haiku-5-5": {
+   "calls": 5,
+   "in": 6289,
+   "out": 2572,
+   "usd": 0.0019149
+  },
+  "gemini-3.5-flash-lite": {
+   "calls": 5,
+   "in": 3972,
+   "out": 1077,
+   "usd": 0.0038841
+  },
+  "deepseek-flash": {
+   "calls": 5,
+   "in": 4050,
+   "out": 1070,
+   "usd": 0.002499
+  },
+  "grok-4.7": {
+   "calls": 7,
+   "in": 12764,
+   "out": 3557,
+   "usd": 0.046869999999999995
+  },
+  "deepseek-v4-pro": {
+   "calls": 7,
+   "in": 4585,
+   "out": 2400,
+   "usd": 0.0155562
+  },
+  "gemini-3.8-flash": {
+   "calls": 15,
+   "in": 15811,
+   "out": 1295,
+   "usd": 0.0167145
+  },
+  "gpt-6-luna": {
+   "calls": 5,
+   "in": 4197,
+   "out": 1213,
+   "usd": 0.0010262
+  },
+  "gpt-6.1-terra": {
+   "calls": 15,
+   "in": 15673,
+   "out": 816,
+   "usd": 0.019753
+  },
+  "gpt-6.1-sol": {
+   "calls": 7,
+   "in": 4264,
+   "out": 1623,
+   "usd": 0.024758000000000002
+  },
+  "gemini-4-carbon": {
+   "calls": 7,
+   "in": 4337,
+   "out": 3212,
+   "usd": 0.081588
+  },
+  "grok-4.3": {
+   "calls": 13,
+   "in": 15557,
+   "out": 9110,
+   "usd": 0.042221249999999995
+  }
+ },
+ "overruns": [],
+ "updated": "2026-12-13T16:33:47.023Z"
+}

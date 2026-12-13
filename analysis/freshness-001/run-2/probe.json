@@ -1,0 +1,87 @@
+{
+ "date": "2026-12-13T16:33:47.027Z",
+ "question": "PP20-095",
+ "method": "remaining = Σ_consumers (probe instance: 4 consumer calls + 2 judged comparisons) × 48 + probe elicitation × 48 (24 `new` + 24 `current`). G's `stored` answers are shorter than fresh ones, so this errs high.",
+ "elicitation_usd": 0.08013,
+ "per_consumer": [
+  {
+   "model_id": "claude-opus-5-5",
+   "status": "ok",
+   "judged": "ok",
+   "consumer_usd": 0.0818,
+   "judges_usd": 0.01298,
+   "instance_usd": 0.09478
+  },
+  {
+   "model_id": "gpt-6.1-sol",
+   "status": "ok",
+   "judged": "ok",
+   "consumer_usd": 0.02043,
+   "judges_usd": 0.01729,
+   "instance_usd": 0.03772
+  },
+  {
+   "model_id": "gemini-4-carbon",
+   "status": "ok",
+   "judged": "ok",
+   "consumer_usd": 0.04081,
+   "judges_usd": 0.02025,
+   "instance_usd": 0.06106
+  },
+  {
+   "model_id": "grok-4.7",
+   "status": "ok",
+   "judged": "ok",
+   "consumer_usd": 0.03107,
+   "judges_usd": 0.01428,
+   "instance_usd": 0.04535
+  },
+  {
+   "model_id": "deepseek-v4-pro",
+   "status": "ok",
+   "judged": "ok",
+   "consumer_usd": 0.01086,
+   "judges_usd": 0.01631,
+   "instance_usd": 0.02718
+  },
+  {
+   "model_id": "claude-haiku-5-5",
+   "status": "ok",
+   "judged": "ok",
+   "consumer_usd": 0.00191,
+   "judges_usd": 0.01284,
+   "instance_usd": 0.01475
+  },
+  {
+   "model_id": "gpt-6-luna",
+   "status": "ok",
+   "judged": "ok",
+   "consumer_usd": 0.00102,
+   "judges_usd": 0.01903,
+   "instance_usd": 0.02005
+  },
+  {
+   "model_id": "gemini-3.5-flash-lite",
+   "status": "ok",
+   "judged": "ok",
+   "consumer_usd": 0.00388,
+   "judges_usd": 0.01947,
+   "instance_usd": 0.02334
+  },
+  {
+   "model_id": "deepseek-flash",
+   "status": "ok",
+   "judged": "ok",
+   "consumer_usd": 0.00249,
+   "judges_usd": 0.01535,
+   "instance_usd": 0.01784
+  }
+ ],
+ "incomplete": [],
+ "spent_so_far_usd": 0.43013,
+ "projected_remaining_usd": 20.2654,
+ "projected_total_usd": 20.6955,
+ "go_if_at_most_usd": 25,
+ "ceiling_usd": 30,
+ "decision": "GO"
+}
