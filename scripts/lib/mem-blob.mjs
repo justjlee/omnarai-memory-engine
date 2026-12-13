@@ -90,6 +90,11 @@ export function __readPrivate(pathname) {
   const f = S.pfiles.get(pathname);
   return f ? JSON.parse(f.body) : null;
 }
+// The stored body exactly as written (for non-JSON objects such as a work's Markdown).
+export function __readPrivateRaw(pathname) {
+  const f = S.pfiles.get(pathname);
+  return f ? f.body : null;
+}
 
 const rand = () => Math.random().toString(36).slice(2, 10);
 
@@ -101,7 +106,9 @@ export class BlobPreconditionFailedError extends BlobError {
 export async function put(pathname, body, opts = {}) {
   if (S.faults.put && S.faults.put(pathname)) throw new Error(`mem-blob: injected put failure for ${pathname}`);
   const st = storeFor(opts);
-  if ((opts.access || "public") !== st.mode) throw new BlobError(`mem-blob: access "${opts.access}" does not match the ${st.mode} store`);
+  // Like the real SDK (2026-12-11, the round-21 post failed in production on this): a put with no access is refused.
+  if (opts.access !== "public" && opts.access !== "private") throw new BlobError('Vercel Blob: access must be "private" or "public", see https://vercel.com/docs/vercel-blob');
+  if (opts.access !== st.mode) throw new BlobError(`mem-blob: access "${opts.access}" does not match the ${st.mode} store`);
   let path = pathname;
   if (opts.addRandomSuffix) {
     const dot = path.lastIndexOf(".");

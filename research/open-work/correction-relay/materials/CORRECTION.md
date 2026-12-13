@@ -1,0 +1,1 @@
+Correction to the notes: the line "Foot passengers with more than two bags always board at Gate 2" is wrong for evening crossings. On crossings that depart at or after 18:00, foot passengers with more than two bags board at Gate 4. On earlier crossings they do board at Gate 2. Nothing else in the notes changes. Source: rules 2 and 4 of the boarding rules.

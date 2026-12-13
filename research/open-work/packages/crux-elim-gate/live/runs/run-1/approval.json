@@ -1,0 +1,14 @@
+{
+ "study_id": "crux-elim-gate-run-1",
+ "plan_sha256": "3ac5e489cf400f525a356b9411113f50b7376cf75aeed06385d51cd2af0b0cec",
+ "approved_by": "xz",
+ "approved_at": "2026-12-10T19:28:01.072Z",
+ "approval_words": "If it's less than $5 I can run it today. | Yes, run at $1.50 | After Vibe accepts | Yes, raise by $2",
+ "max_calls": 132,
+ "max_usd": 1.5,
+ "models": [
+  "claude-sonnet-5-5",
+  "deepseek-v4-pro",
+  "moonshotai/kimi-k3.1-pro"
+ ]
+}

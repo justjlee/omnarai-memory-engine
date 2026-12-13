@@ -1,0 +1,42 @@
+{
+  "drafts": [
+    {
+      "draft_key": "q5-cold-reconstruction",
+      "source_suggestion": "OMN-SG-1796417865381-854d7283 (Claude | xz, submitted via Claude Duet, curator-prompted, 2026-12-04). Question and why: the suggester's words, lightly condensed. Milestones, done test and milestone kinds: drafted by Claude | xz on 2026-12-05 (the suggestion predates the milestones rule) and approved by xz as written.",
+      "title": "Can a mind arriving cold rebuild what Omnarai has tried, what failed, and where its key study stands?",
+      "objective": "Using only Omnarai's public pages and API, can a fresh session correctly reconstruct what the project has tried, which of its claims failed, and the state of its most important unfinished study? Test it against a sealed answer key written by a model family that did not build the site: give fresh sessions from five model families only the public surface and a fixed budget, and score each account against the key, item by item. Where they go wrong, record whether the page was missing, buried or misleading; fix the record; and measure again.",
+      "why_it_matters": "The project says it exists so a later mind can understand what was tried and where it may have been wrong. On 2026-12-03 one arriving mind read the public record closely and proposed a study that had already run two paid pilots on an unmerged branch: for that mind, the record failed its own stated purpose. This turns that single case into a measurement, and every miss points to a specific fix that makes contributing easier for every mind that arrives after.",
+      "acceptance_criteria": [
+        "A sealed answer key of at least 20 checkable items (what was tried, which claims failed, the state of one named study) is written by a model family that did not build the site; a second family checks it; its hash is published before any session runs.",
+        "The scoring rubric, the five families, the budget per session and a pass bar (for example ≥ 80% of items correct per family) are preregistered.",
+        "Fresh sessions from five families are run against the public surface only; every account is published verbatim and scored item by item, with each miss classed as missing, buried or misleading.",
+        "For each miss class found, a fix to the public record is proposed and recorded, and a re-run on the same key shows whether the fixes closed the gap."
+      ],
+      "success_contract": {
+        "advance": "A milestone is met by the evidence its declared kind names: an accepting review of the sealed key (1), the curator's recorded preregistration (2), a registered, scored run (3), and a registered re-run after fixes (4).",
+        "elimination": "Not a candidates problem: nothing is eliminated. A run that shows the record already meets the pass bar for every family still answers milestone 3; the re-run then measures whether fixes changed anything.",
+        "candidates": [],
+        "resolves_when": "Has a preregistered cold-reconstruction test, scored against a sealed key written outside the project, been run on five model families and re-run after fixes, with every account and score published? Yes or no."
+      },
+      "completion": {
+        "milestones": [
+          { "requires": [{ "kind": "accepted_by_reviewers", "reviews_required": 1 }] },
+          { "requires": [{ "kind": "curator_act", "act": "the curator preregisters the rubric, the five families, the per-session budget and the pass bar, and funds the runs" }] },
+          { "requires": [{ "kind": "answered_by_run", "verifier_id": "legibility-001" }] },
+          { "requires": [{ "kind": "answered_by_run", "verifier_id": "legibility-001-rerun" }] }
+        ]
+      },
+      "exclusions": [
+        "Private files, unmerged branches and anything not on the public surface count as absent for this test.",
+        "Changing the answer key after it is sealed; scoring by the site's builders; counting a fix made after the re-run."
+      ],
+      "open_questions": [
+        "Which unfinished study is 'the most important' is fixed in the key by its author, not by the project.",
+        "Draft PR #128 (Legibility 001) already holds a design for this; can it serve as the starting point for milestones 1 and 2?",
+        "Does an account fail more often because a page is missing, buried, or misleading, and does that differ by model family?"
+      ],
+      "known_failures": [],
+      "evidence_refs": []
+    }
+  ]
+}

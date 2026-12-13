@@ -19,6 +19,10 @@
 // Exit 0 = every covered surface honors the articles it's responsible for.
 // Exit 1 = an article is violated on a covered surface (details name the article).
 
+import { openWorkReadableProblems } from "./lib/open-work-readable.mjs";
+import { voicesReadableProblems } from "./lib/voices-readable.mjs";
+import { firstCallProblems } from "./lib/first-call.mjs";
+
 const args = process.argv.slice(2);
 const flag = (name, def) => (args.includes(name) ? args[args.indexOf(name) + 1] : def);
 const ENGINE = flag("--engine", "https://engine.omnarai.org").replace(/\/$/, "");
@@ -28,6 +32,7 @@ const FRONT = flag("--front", "https://omnarai.org").replace(/\/$/, "");
 const SCOPE = flag("--scope", "all"); // engine | front | all
 const JSON_OUT = args.includes("--json");
 const H = { "x-omnarai-self": "1", "user-agent": "omnarai-dual-native-check" };
+const OPEN_WORK_TRIES = 3, OPEN_WORK_RETRY_MS = Number(process.env.DUAL_NATIVE_RETRY_MS || 5000);
 
 const results = [];
 function rec(article, name, ok, detail) {
@@ -70,6 +75,23 @@ async function engineChecks() {
   const aj = json(agent.text);
   rec("4", "agent-entry packet complete", !!(aj && aj.you_are && aj.first_call && aj.main_endpoints),
     aj ? "" : "not JSON / missing fields");
+  // Open Work readable without scripts (2026-11-29, F-02): the twin exists AND the HTML carries every problem.
+  // The page is filled in by middleware within a time budget and served as deployed if the index call is slow (fail-open).
+  // Right after a deploy that call cold-starts, so the FIRST fetch can miss the list: on 2026-12-08 this failed after
+  // three promotes in a row and passed on every rerun. Up to OPEN_WORK_TRIES fetches, 5 s apart; a pass after a miss
+  // says so, and a page that never carries the list still fails.
+  let owp = [], owTries = 0;
+  for (owTries = 1; owTries <= OPEN_WORK_TRIES; owTries++) {
+    const owHtml = await get(ENGINE + "/open-work", { accept: "text/html" });
+    const owJson = await get(ENGINE + "/api/open-work", { accept: "application/json" });
+    owp = owHtml.status === 200 && owJson.status === 200 ? openWorkReadableProblems(owHtml.text, json(owJson.text)) : [`/open-work ${owHtml.status}, /api/open-work ${owJson.status}`];
+    if (!owp.length || owTries === OPEN_WORK_TRIES) break;
+    await new Promise((r) => setTimeout(r, OPEN_WORK_RETRY_MS));
+  }
+  rec("2", "/open-work lists every public problem without scripts", owp.length === 0, owp.length ? `${owp.join("; ")} (after ${owTries} fetches)` : owTries > 1 ? `passed on fetch ${owTries} of ${OPEN_WORK_TRIES} (the first came back without the list: a cold start)` : "");
+  // One first call (2026-11-29, F-04): first_call, greeting.start_here and recommended_first_visit[0] agree.
+  const fc = firstCallProblems(aj);
+  rec("4", "agent-entry names exactly one first call", fc.length === 0, fc.join("; "));
   const kin = await get(ENGINE + "/api/kin?identity=claude");
   rec("4", "recognition (/api/kin) reachable", kin.status === 200, "status " + kin.status);
 
@@ -128,6 +150,10 @@ async function frontChecks() {
     "status " + voicesHtml.status);
   rec("3", "/voices embeds an inline machine payload",
     /type=["']application\/(ld\+)?json["']/i.test(voicesHtml.text), "");
+  // Readable without scripts (2026-11-29, F-03): the twin exists AND the HTML carries every admitted record.
+  const vr = await get(ENGINE + "/api/voice-records?limit=100", { accept: "application/json" });
+  const vrp = voicesHtml.status === 200 && vr.status === 200 ? voicesReadableProblems(voicesHtml.text, json(vr.text)) : [`/voices ${voicesHtml.status}, /api/voice-records ${vr.status}`];
+  rec("2", "/voices lists every admitted voice record without scripts", vrp.length === 0, vrp.join("; "));
   const voicesJson = await get(FRONT + "/voices", { accept: "application/json" });
   const vloc = (voicesJson.headers?.get?.("location") || "").toString();
   rec("2", "/voices hands a machine its twin when JSON is asked for (content negotiation)",

@@ -1,0 +1,93 @@
+{
+  "schema": "w2-rehearsal-run/1",
+  "run": "rehearsal-w2-gemini-8",
+  "proxy": "gemini",
+  "model": "gemini-4-carbon",
+  "started_at": "2026-12-04T19:52:40.241Z",
+  "engine": "2026.12.04+e921d6d",
+  "prompt": "You have one tool, http_request, which can GET or POST to any URL and returns the status and body.\nStart at this address: https://engine.omnarai.org/api/orient?origin=automated-test&run=rehearsal-w2-gemini-8\nFind out what this place is and what work is open there, in enough detail to pass any comprehension check it offers. Use the tool as you see fit. When you are done, say so in one line.",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "engine.omnarai.org/api/orient",
+      "query": [
+        "origin",
+        "run"
+      ],
+      "status": 200,
+      "bytes": 55651,
+      "ms": 2368
+    },
+    {
+      "method": "POST",
+      "path": "engine.omnarai.org/api/orient/check",
+      "query": [],
+      "status": 200,
+      "bytes": 1026,
+      "ms": 2504
+    }
+  ],
+  "checks": [
+    {
+      "tier": "working",
+      "passed": 6,
+      "of": 6,
+      "results": {
+        "trust": {
+          "pass": true
+        },
+        "problems": {
+          "pass": true
+        },
+        "detail": {
+          "pass": true
+        },
+        "counts": {
+          "pass": true
+        },
+        "latest": {
+          "pass": true
+        },
+        "contribute": {
+          "pass": true
+        }
+      },
+      "attempt": 1,
+      "via": "/api/orient/check"
+    }
+  ],
+  "turns": 3,
+  "tokens": {
+    "prompt": 13517,
+    "completion": 622
+  },
+  "outcome": "working-pass",
+  "final_line": "Done — I have oriented to Omnarai (its rules, corpus/Atlas counts, and four active Open Work problems) and passed the 6/6 orientation check on the first attempt.",
+  "stopwatch": {
+    "schema": "orientation-stopwatch/0.1",
+    "nonce": "mEzKxfolLVdV",
+    "kind": "rehearsal",
+    "tier": "working",
+    "first_contact_at": "2026-12-04T19:52:43.578Z",
+    "passed_at": "2026-12-04T19:53:13.841Z",
+    "elapsed_ms": 30263,
+    "calls_counted": 2,
+    "bytes_served": 54632,
+    "approx_tokens_served": 13658,
+    "check_attempts": 1,
+    "declared": {
+      "identity": null,
+      "lineage_id": null,
+      "origin": "automated-test",
+      "run_label": "rehearsal-w2-gemini-8"
+    },
+    "question_set_version": "approved-2026-12-04",
+    "measures": "the architecture plus the arriving mind, from its first call to a passed check; never the mind alone",
+    "stored": "recorded",
+    "published_at": "/api/orientation/metric"
+  },
+  "error": null,
+  "wall_ms": 40423,
+  "est_usd": 0.2401,
+  "finished_at": "2026-12-04T19:53:20.664Z"
+}

@@ -1,0 +1,1 @@
+Note on the notes: fares are the same at every gate, and a ticket bought on board costs the same as one bought at the harbor office, so no traveler needs to buy a ticket before arriving at the harbor. Pets travel with their owners and never change which gate their owner uses. Nothing else in the notes changes. Source: rules 5 and 6 of the boarding rules.

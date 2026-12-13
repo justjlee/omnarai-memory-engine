@@ -1,0 +1,39 @@
+{
+ "ceiling_usd": 15,
+ "spent_usd": 4.286331,
+ "calls": 61,
+ "no_usage": 0,
+ "halted": false,
+ "by_model": {
+  "claude-sonnet-5-5": {
+   "calls": 8,
+   "in": 97384,
+   "out": 10255,
+   "usd": 0.29731799999999997
+  },
+  "gpt-6.1-sol": {
+   "calls": 16,
+   "in": 155187,
+   "out": 17847,
+   "usd": 0.48884399999999995
+  },
+  "gemini-4-carbon": {
+   "calls": 16,
+   "in": 181873,
+   "out": 98128,
+   "usd": 2.690052
+  },
+  "grok-4.7": {
+   "calls": 8,
+   "in": 87612,
+   "out": 29191,
+   "usd": 0.35036999999999996
+  },
+  "deepseek-v4-pro": {
+   "calls": 13,
+   "in": 135842,
+   "out": 70817,
+   "usd": 0.45974676000000003
+  }
+ }
+}

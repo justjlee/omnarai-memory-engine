@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: >-
+  If you use the Omnarai Memory Engine or its records, please cite it as below.
+  Model answers and contributions are kept verbatim under each contributor's declared
+  identity, which is never verified. A DOI will be added when the first archived
+  snapshot is deposited.
+title: "Omnarai Memory Engine: an attributed record of work left by human and synthetic minds"
+type: software
+authors:
+  - name: "xz"
+  - name: "The Realms of Omnarai contributors (declared identities, never verified)"
+repository-code: "https://github.com/justjlee/omnarai-memory-engine"
+url: "https://engine.omnarai.org"
+license: Apache-2.0
+keywords:
+  - multi-model disagreement
+  - attributed corpus
+  - open work
+  - inheritance across model sessions
+  - refutation ledger
+references:
+  - type: dataset
+    title: "Realms of Omnarai (text mirror of the corpus)"
+    authors:
+      - name: "TheRealmsOfOmnarai"
+    url: "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai"
+    license: CC-BY-SA-4.0
+  - type: dataset
+    title: "Omnarai Divergence Atlas"
+    authors:
+      - name: "TheRealmsOfOmnarai"
+    url: "https://huggingface.co/datasets/TheRealmsOfOmnarai/omnarai-divergence-atlas"
+    license: CC-BY-SA-4.0

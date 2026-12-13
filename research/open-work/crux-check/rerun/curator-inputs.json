@@ -1,0 +1,7 @@
+{
+ "schema": "crux-rerun-inputs/1.0",
+ "set_by": "xz",
+ "set_at": "2026-12-08",
+ "verdict_precedence": "INCONCLUSIVE",
+ "x_control_policy": "accounted-control-must-hold"
+}

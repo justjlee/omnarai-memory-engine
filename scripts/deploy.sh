@@ -112,6 +112,14 @@ echo ">> Tool-contract parity (npm · remote MCP · OpenAI · OpenAPI)"
 node scripts/check-tool-contract.mjs
 echo
 
+# HARD gate: the remote MCP surface (2026-11-25). The remote tool list is GENERATED from the
+# omnarai-mcp package (api/_remote-tools.js etc. are byte copies — scripts/sync-mcp-modules.mjs);
+# serverInfo.version must equal the package version; one tool set across the contract, the endpoint
+# and llms.txt; only one write tool, on one route. Same OMNARAI_MCP_DIR rule: fails, never skips.
+echo ">> Remote MCP surface (generated copies · one version · one tool set · read-only allowlist)"
+node scripts/check-mcp-surface.js
+echo
+
 # HARD gate: the omnarai_response envelope (2026-11-18). api/_response-envelope.js, its JSON Schema,
 # public/openapi.json, llms.txt, agent-entry and the handlers name the same protocol, kinds and
 # covered routes, and each trust token still matches its POLICY_CARD sentence. Offline.
@@ -122,6 +130,21 @@ echo
 # classified in api/_storage-classes.js, no bare reads of stored bodies, constant-time secret checks.
 echo ">> Storage classes (one door · every path classified · constant-time secret checks)"
 node scripts/check-storage-classes.mjs
+echo
+# HARD gate: the compatibility matrix (2026-11-25). public/compatibility.json may call an environment's write
+# "verified" only when it cites a footprint; vendor documentation is never evidence (scripts/check-compatibility.mjs).
+echo ">> Compatibility matrix (states · evidence · no documentation as evidence)"
+node scripts/check-compatibility.mjs
+echo
+# HARD gate: Open Work stays readable at scale (2026-11-25). 50 tested claims and 50 attempts, every field at its
+# limit: each claim digest, each tried line, the copy-a-prompt text and the MCP tool text must stay within budget.
+echo ">> Open Work at scale (digests · tried list · prompt and MCP budgets at 50 claims + 50 attempts)"
+node scripts/check-open-work-scale.mjs
+echo
+# HARD gate: untested is not C0-failed (2026-11-29, OMN-HO-2026-11-29 F-05). A payload that reports tier_distribution must
+# also report tier_distribution_tested and the note, and the two must agree (scripts/check-tier-distribution.mjs).
+echo ">> Tier distribution (tested-only split beside the legacy key · identities hold)"
+node scripts/check-tier-distribution.mjs
 echo
 
 if [[ "${1:-}" == "--promote" ]]; then
@@ -140,6 +163,7 @@ if [[ "${1:-}" == "--promote" ]]; then
   [[ "$ok" == "y" || "$ok" == "Y" ]] || { echo "aborted."; exit 1; }
   npm run build
   vercel build --prod --yes
+  node scripts/bake-open-work-static.mjs .vercel/output/static/open-work.html
   DEPLOY_OUT=$(vercel deploy --prebuilt --prod --yes 2>&1)
   echo "$DEPLOY_OUT"
   PROD_URL=$(echo "$DEPLOY_OUT" | grep -oE 'https://[a-z0-9-]+\.vercel\.app' | tail -1)
@@ -206,6 +230,9 @@ if [[ "${1:-}" == "--promote" ]]; then
     exit 1
   fi
   echo
+  # Warm the Open Work index first (2026-12-08): /open-work is filled in from it within a time budget, and on a cold
+  # start the page is served without its list. A new build is always cold, so the first readers (and this gate) saw it.
+  for _ in 1 2 3; do curl -s -o /dev/null -m 20 -H "x-omnarai-self: 1" -H "accept: application/json" "https://$DOMAIN/api/open-work" || true; done
   echo ">> Dual-native gate (engine surfaces — scripts/dual-native-check.mjs)"
   # HARD gate: the Dual-Native Charter is law, not aspiration. A promote that makes
   # a machine visitor second-class (music not in the contract, arrival loop or MCP
@@ -213,6 +240,18 @@ if [[ "${1:-}" == "--promote" ]]; then
   # surfaces in omnarai-home/deploy.sh.
   if ! node scripts/dual-native-check.mjs --scope engine; then
     echo ">> 🔴 DUAL-NATIVE GATE FAILED — $DOMAIN violates the charter for machine visitors."
+    exit 1
+  fi
+  echo
+  echo ">> Compatibility evidence (every footprint the matrix cites is publicly readable on $DOMAIN)"
+  if ! node scripts/check-compatibility.mjs --live --engine "https://$DOMAIN"; then
+    echo ">> 🔴 COMPATIBILITY GATE FAILED — the matrix cites evidence nobody can check."
+    exit 1
+  fi
+  echo
+  echo ">> Tier distribution on $DOMAIN (/api/stats and /api/divergences carry the tested-only split)"
+  if ! node scripts/check-tier-distribution.mjs --live --engine "https://$DOMAIN"; then
+    echo ">> 🔴 TIER-DISTRIBUTION GATE FAILED — $DOMAIN reports tiers without the tested-only split, or they disagree."
     exit 1
   fi
   echo
@@ -239,6 +278,7 @@ npm run build
 
 echo ">> 2/4  vercel build (Build Output API → .vercel/output/)"
 vercel build --yes
+node scripts/bake-open-work-static.mjs .vercel/output/static/open-work.html
 
 echo ">> 3/4  Shipping PREVIEW (not production)"
 DEPLOY_LOG=$(vercel deploy --prebuilt --yes 2>&1)

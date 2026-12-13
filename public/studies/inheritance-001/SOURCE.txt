@@ -1,0 +1,22 @@
+Verbatim copies of research/inheritance-001/ files from branch inheritance-001-sync (draft PR #63, not merged).
+Source commit: b8ece9094d291083d8152d370ca56348037bd563
+Copied: 2026-12-05 (Q5 milestone 4, fix 5). Never edited here; to refresh, copy again from the branch and update this list (scripts/test-q5-record-fixes.mjs checks these hashes).
+Full tree: https://github.com/justjlee/omnarai-memory-engine/tree/b8ece9094d291083d8152d370ca56348037bd563/research/inheritance-001
+
+sha256  file
+a42bf83f32aff0a5bbd639c416a84c25e6533c47abce9a86512f462f23f646a6  README.md
+422a196951df392b83d561d136a0b2dbcf75bdc91440938e7494da05ebfc6302  PROTOCOL.md
+6df1c3445e00e4f97aa703083fc3ce5ebe885883ac309818b9e8206a45feb41a  RESULTS-PILOT-002.md
+bb961aeb02e3a548a1603d3635af583943c86b880c1eb00f0f4b3db92917bb81  REVIEW-PILOT-002-INSTRUMENT.md
+82bf421803f5b6fefeabeee31eafbef8fd89215f392c416f1685cd9698102b2b  REFUSAL-DIAGNOSTIC-001.md
+690379de3b5f2d9304e227fe8632dcecbdec55590b886663fe105303b978e957  DESIGN-MEMO-PILOT-003-CONTINUATION.md
+f8a2db7010ec9ae0b2c5f19133efb059fb9dda971be5a6af8624352e3857ffa7  DECISIONS_REQUIRED.md
+d2b887f44b745f867fe13962ba553e39037f4be55a2cfa408f2e47c9abca8ca0  SESSION-REPORT-2026-11-20.md
+2f61b9761f74fcfefbf6f17dc421b1ac2fb38387272bcb6fcca4ae9017ae8d37  RECONCILIATION-2026-11-23.md
+07d81549000d8286b116cb50c0a288429a042fbc0bb728ab0753b38744f939df  BASELINE.md
+431aa50318113e358aa3111f3bf626faefce4cbe709570d6395c2b3a4ec47452  preregistration.draft.yaml
+b40b82a6ee10398496dac87baf5a47ab1abf160d01bf96f3660d7e948f864d70  preregistration-002.draft.yaml
+5698b8411068775ece0b2e1992ad3645526ea9ab956e72e218ef8a2ae1e8f643  preregistration-003.draft.yaml
+510abcfe8f18e4dfb2aaac91e6f64982b1b2076237789066255b934af3cc6f80  registration.json
+b92f0f88659329f943c65c3c95eeeaf0d365c96fd3b9736e5a14b989488d5d62  registration-002.json
+f94b90d40ba5505189bcb10cb82ed6e78decdbe305e00b33c890d5a04401b37d  deviations.ndjson

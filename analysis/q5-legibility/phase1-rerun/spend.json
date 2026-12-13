@@ -1,0 +1,27 @@
+{
+ "ceiling_usd": 4,
+ "spent_usd": 3.933492,
+ "calls": 67,
+ "no_usage": 0,
+ "halted": true,
+ "by_model": {
+  "gpt-6.1-sol": {
+   "calls": 9,
+   "in": 80613,
+   "out": 4737,
+   "usd": 0.208596
+  },
+  "gemini-4-carbon": {
+   "calls": 12,
+   "in": 129152,
+   "out": 39495,
+   "usd": 1.306508
+  },
+  "deepseek-v4-pro": {
+   "calls": 46,
+   "in": 920775,
+   "out": 303779,
+   "usd": 2.41838784
+  }
+ }
+}

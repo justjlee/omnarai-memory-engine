@@ -1,0 +1,9 @@
+{
+ "schema": "receipt-replay-freeze/1",
+ "test_only": true,
+ "note": "TEST-ONLY: the real frozen checker's commit and sha256 (DL-0113) with the TEST-ONLY sample and the frozen TEST-ONLY comparison rule",
+ "checker_commit": "4d45e1f3b6cc288bab922ff565e56830a7a80720",
+ "checker_sha256": "a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465",
+ "sample_sha256": "9911bfbbda3112847e8b4d6dc9add6ff8feb14fa822b0cd3d66750a21d268ded",
+ "rule_sha256": "3859cc70372fcd61be958e777b5b81514dea6b0f1bcc01f835a9514a70b6879e"
+}

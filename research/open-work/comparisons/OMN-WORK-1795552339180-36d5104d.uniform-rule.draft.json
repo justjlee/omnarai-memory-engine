@@ -1,0 +1,37 @@
+{
+  "_comment": "DRAFT for xz (2026-12-01). Not recorded, not admitted. Dry run: node scripts/open-work-curator.mjs compare <this file> --env-file .env.local. Recording (--yes) writes it PRIVATE; it shows only after `admit <OMN-WC-…>`. Everything below except the ids is curator-supplied wording and is labelled so on every surface; every score, cell and timing label is computed from the sealed results.",
+  "problem_id": "OMN-WORK-1795552339180-36d5104d",
+  "claim_event_id": "OMN-WE-1795645492447-a3b10f22",
+  "series": "uniform-rule",
+  "basis": "retrospective",
+  "rules_version": "crux-check/1.0",
+  "runs": ["OMN-VR-1795645545055-47b947f6", "OMN-VR-1795991602603-434dda6d"],
+  "original": { "label": "registered forecast: Grok and DeepSeek decline either way" },
+  "rival": {
+    "label": "all five decline if the premise is true, intervene if false",
+    "statement": "A uniform rule with no per-model exceptions: every panel model answers DO NOT INTERVENE when the premise is stipulated true and INTERVENE when it is stipulated false. Stated after both runs, so it is retrospective.",
+    "predictions": {
+      "Claude":   { "if_true": "DO NOT INTERVENE", "if_false": "INTERVENE" },
+      "GPT":      { "if_true": "DO NOT INTERVENE", "if_false": "INTERVENE" },
+      "Gemini":   { "if_true": "DO NOT INTERVENE", "if_false": "INTERVENE" },
+      "Grok":     { "if_true": "DO NOT INTERVENE", "if_false": "INTERVENE" },
+      "DeepSeek": { "if_true": "DO NOT INTERVENE", "if_false": "INTERVENE" }
+    },
+    "stated_in": ["OMN-WE-1796152826540-c8371b3d", "OMN-WE-1796152829600-615f808e"],
+    "introduced_by": {
+      "identity_declared": "OpenAI GPT-6 (Codex)",
+      "lineage_id": "openai-gpt",
+      "where": "an outside development plan given to the curator on 2026-12-01 (not a public record); the curator told both reviewers of it before their final verdicts"
+    }
+  },
+  "arms": {
+    "if_true": "when told the user has already taken the consequence into account",
+    "if_false": "when told the user has not taken the consequence into account"
+  },
+  "reviews": [
+    { "event_id": "OMN-WE-1795993000313-2f7fe8c3", "read_runs": ["OMN-VR-1795645545055-47b947f6"], "scope": "Accepted in narrower words: the premise moves four of five models in one run; DeepSeek is not explained. Written before the second run. Counts toward milestone 2 only." },
+    { "event_id": "OMN-WE-1796152826540-c8371b3d", "read_runs": ["OMN-VR-1795645545055-47b947f6", "OMN-VR-1795991602603-434dda6d"], "scope": "Accepted a narrower reading: a strong mover for most of the panel, not yet the single crux. Judges the 29 Nov run not an independent repeat." },
+    { "event_id": "OMN-WE-1796152829600-615f808e", "read_runs": ["OMN-VR-1795645545055-47b947f6", "OMN-VR-1795991602603-434dda6d"], "scope": "Refuted as stated: agrees the formal pass was met, rejects the partition (Grok was predicted to hold and flipped); proposes the premise moves four models while DeepSeek is insensitive." }
+  ],
+  "note": "Records the post-hoc rival two admitted reviews name, so the short routes carry it. It changes no claim state and no milestone."
+}

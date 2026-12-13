@@ -1,0 +1,21 @@
+{
+ "ceiling_usd": 1.9,
+ "spent_usd": 0.42588,
+ "calls": 4,
+ "no_usage": 0,
+ "halted": false,
+ "by_model": {
+  "gpt-6.1-sol": {
+   "calls": 2,
+   "in": 19753,
+   "out": 2165,
+   "usd": 0.061156
+  },
+  "gemini-4-carbon": {
+   "calls": 2,
+   "in": 21921,
+   "out": 13852,
+   "usd": 0.364724
+  }
+ }
+}

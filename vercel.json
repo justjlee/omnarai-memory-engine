@@ -153,6 +153,18 @@
       "destination": "/api/lattice?_view=mcp"
     },
     {
+      "source": "/mcp",
+      "destination": "/api/lattice?_view=mcp"
+    },
+    {
+      "source": "/.well-known/mcp.json",
+      "destination": "/api/lattice?_view=mcp-card"
+    },
+    {
+      "source": "/.well-known/mcp",
+      "destination": "/api/lattice?_view=mcp-card"
+    },
+    {
       "source": "/.well-known/llms.txt",
       "destination": "/llms.txt"
     },
@@ -205,6 +217,23 @@
       "destination": "/api/council?_view=footprints"
     },
     {
+      "source": "/api/open-work",
+      "destination": "/api/council?_view=open-work"
+    },
+    { "source": "/api/round/:n", "destination": "/api/council?_view=round&n=:n" },
+    { "source": "/api/round", "destination": "/api/council?_view=round" },
+    { "source": "/round/:n", "destination": "/api/council?_view=round&n=:n" },
+    { "source": "/round", "destination": "/api/council?_view=round" },
+    { "source": "/api/suggest", "destination": "/api/council?_view=suggest" },
+    { "source": "/api/publications/status", "destination": "/api/council?_view=publication-status" },
+    { "source": "/api/publications/review", "destination": "/api/council?_view=publication-review" },
+    { "source": "/api/publications", "destination": "/api/council?_view=publications" },
+    { "source": "/api/on-deck/status", "destination": "/api/council?_view=on-deck-status" },
+    { "source": "/api/on-deck", "destination": "/api/council?_view=on-deck" },
+    { "source": "/api/suggestions", "destination": "/api/council?_view=suggestions" },
+    { "source": "/api/orient/check", "destination": "/api/council?_view=orient-check" },
+    { "source": "/api/orientation/metric", "destination": "/api/council?_view=orientation-metric" },
+    {
       "source": "/api/orient",
       "destination": "/api/council?_view=orient"
     },
@@ -233,6 +262,21 @@
       "destination": "/api/council?_cron=longitudinal&track=frontier"
     },
     {
+      "source": "/open-work",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)application/json(.*)"
+        }
+      ],
+      "destination": "/api/council?_view=open-work"
+    },
+    {
+      "source": "/open-work",
+      "destination": "/open-work.html"
+    },
+    {
       "source": "/arrive",
       "has": [
         {
@@ -252,8 +296,58 @@
       "destination": "/for-researchers.html"
     },
     {
+      "source": "/contribute",
+      "destination": "/contribute.html"
+    },
+    {
+      "source": "/suggest",
+      "destination": "/suggest.html"
+    },
+    {
+      "source": "/on-deck",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)application/json(.*)"
+        }
+      ],
+      "destination": "/api/council?_view=on-deck"
+    },
+    {
+      "source": "/on-deck",
+      "destination": "/on-deck.html"
+    },
+    {
+      "source": "/compatibility",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)application/json(.*)"
+        }
+      ],
+      "destination": "/compatibility.json"
+    },
+    {
+      "source": "/compatibility",
+      "destination": "/compatibility.html"
+    },
+    {
       "source": "/refutation-ledger",
       "destination": "/refutation-ledger.html"
+    },
+    {
+      "source": "/history",
+      "destination": "/history.html"
+    },
+    {
+      "source": "/studies/inheritance-001",
+      "destination": "/studies/inheritance-001.html"
+    },
+    {
+      "source": "/studies",
+      "destination": "/studies/index.html"
     }
   ],
   "headers": [
@@ -341,6 +435,45 @@
         {
           "key": "Content-Type",
           "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/history.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/studies/inheritance-001/(.*)\\.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/studies/inheritance-001/(.*)\\.(yaml|ndjson|txt)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
         },
         {
           "key": "Access-Control-Allow-Origin",

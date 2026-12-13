@@ -21,10 +21,16 @@ const claims = { claims: Array.from({ length: 6 }, () => ({ evidence_level: "ref
 const frontHome = (o = {}) => `<html><script type="application/ld+json">{"description":"${o.records ?? 175} records hold ${o.answers ?? 902} verbatim model answers across 496 tension axes. Of the 47 records put through perturbation testing, 4 are paraphrase-robust and 2 clear both."}</script>
 <body><p><span data-live="records">${o.records ?? 175}</span> cross-model splits recorded. <span data-live="tested">47</span> tested, <span data-live="certified">6</span> certified, <span data-live="certified_strong">2</span> strongest, <span data-live="untested">${o.untested ?? 128}</span> untested.</p>
 <p>${o.word ?? "Six"} of this project's own load-bearing ideas were tested and did not hold. A corpus of 573 works.</p></body></html>`;
+// The engine front page's no-JS block (2026-11-29, F-01): live markers + the refuted-count sentence.
+const engineHome = (o = {}) => `<html><div id="static-content"><p>${o.word ?? "Six"} of this project's own load-bearing ideas were tested with a way to lose built in — and lost.</p>
+<li>Of <!--live:records-->${o.records ?? 175}<!--/live--> recorded splits, <!--live:tested-->47<!--/live--> tested. <!--live:untested-->${o.untested ?? 128}<!--/live--> have not been tested.</li></div></html>`;
 const explore = (tools = 12) => `<html><body><a href="https://engine.omnarai.org/api/mcp"><span>engine.omnarai.org/api/mcp</span> — paste into any MCP client. <span data-live="tools">${tools}</span> tools, no key.</a> <span data-live="works">573</span></body></html>`;
 const hfAtlas = `# Atlas\n**Version:** v1.2.0 · **Records:** 166\n**47 of 166 records have now been through the harness.** The premise was refuted.`;
 const hfText = `| **Live engine total works** | 573 |\nSix of its most attractive ideas were refuted. Last synced from live engine: 2026-10-10. Atlas v1.2.0, all 166 records.`;
 
+// The HF text mirror ships byte copies of these two engine files (build-hf-derivatives.py).
+const engineLlms = `**Current corpus:** 573 works (~530K words). Six of this project's most attractive ideas were refuted. ${TOOLS.join(" ")}`;
+const engineContext = "**Corpus:** 573 works (~530K words)";
 function world(over = {}) {
   const j = (o) => ({ status: 200, body: JSON.stringify(o) });
   const t = (s) => ({ status: 200, body: s });
@@ -34,9 +40,9 @@ function world(over = {}) {
     [`${F}/sitemap.xml`]: t(`<urlset><loc>${F}/</loc><loc>${F}/explore</loc></urlset>`),
     [`${E}/sitemap.xml`]: t(`<urlset><loc>${E}/llms.txt</loc></urlset>`),
     [`${F}/`]: t(frontHome()), [`${F}/explore`]: t(explore()), [`${F}/llms.txt`]: t("573 works"),
-    [`${E}/llms.txt`]: t(`**Current corpus:** 573 works (~530K words). ${TOOLS.join(" ")}`),
-    [`${E}/omnarai.context.md`]: t("**Corpus:** 573 works (~530K words)"),
+    [`${E}/llms.txt`]: t(engineLlms), [`${E}/omnarai.context.md`]: t(engineContext), [`${E}/`]: t(engineHome()),
     [`${HF}/omnarai-divergence-atlas/raw/main/README.md`]: t(hfAtlas), [`${HF}/realms-of-omnarai/raw/main/README.md`]: t(hfText),
+    [`${HF}/realms-of-omnarai/raw/main/llms.txt`]: t(engineLlms), [`${HF}/realms-of-omnarai/raw/main/omnarai.context.md`]: t(engineContext),
     "https://registry.npmjs.org/omnarai-mcp": j({ readme: "ships as eleven tools" }), "https://registry.npmjs.org/omnarai-mcp/latest": j({ version: "1.9.0" }),
     [`POST ${E}/api/mcp`]: t(`data: ${JSON.stringify({ result: { tools: TOOLS.map((name) => ({ name })) } })}`),
     ...over,
@@ -87,6 +93,20 @@ test("a wrong claim word and a wrong tool count are stale (exact, never lagging)
   assert.ok(stale.some((g) => g.quantity === "tools" && g.surface === "front:/explore" && g.got === "8"));
 });
 
+test("the 2026-11-24 defect: HF copies of llms.txt / context two refutations behind the card are caught", async () => {
+  // the card was refreshed by hand; the AI-reader copies beside it still said an older count
+  const old = engineLlms.replace("Six", "Four");
+  const r = await audit({ [`${HF}/realms-of-omnarai/raw/main/llms.txt`]: { status: 200, body: old } });
+  assert.equal(r.status, "out_of_sync");
+  const stale = r.facts.filter((g) => g.level === "fail");
+  assert.ok(stale.some((g) => g.surface === "hf:/realms-of-omnarai/llms.txt" && g.quantity === "refuted_word" && g.got === "Four"), JSON.stringify(stale));
+  assert.match(stale.find((g) => g.surface === "hf:/realms-of-omnarai/llms.txt").remedy, /build-hf-derivatives/);
+  // any other difference from the engine file is an advisory note, not a failure
+  const drift = await audit({ [`${HF}/realms-of-omnarai/raw/main/omnarai.context.md`]: { status: 200, body: engineContext + "\nolder paragraph" } });
+  assert.equal(drift.summary.stale, 0);
+  assert.ok(drift.facts.some((g) => g.surface === "hf:/realms-of-omnarai/omnarai.context.md" && g.quantity === "copy_currency" && g.level === "note"));
+});
+
 test("an unreachable source is NOT CHECKED — never counted as balanced, never hidden, and does not flip status", async () => {
   const r = await audit({ [`${E}/omnarai.context.md`]: { status: 500, body: "" } });
   assert.equal(r.summary.not_checked, 1);
@@ -132,4 +152,16 @@ test("summarize dedupes by (surface, quantity, stated value) and keeps the worst
   const { summary } = summarize([f("numbers", "fail"), f("stats", "drift"), f("currency", "fail")], ["front:/"]);
   assert.equal(summary.out_of_sync, 1);
   assert.equal(summary.stale, 1);
+});
+
+test("engine front page (F-01): a stale refuted-count word or a stale static figure is caught", async () => {
+  const ok = await audit();
+  assert.ok(ok.facts.some((g) => g.surface === "/" && g.quantity === "refuted_word" && g.level === "pass"), "the word is checked on /");
+  const stale = await audit({ [`${E}/`]: { status: 200, body: engineHome({ word: "Seven" }) } });
+  assert.equal(stale.status, "out_of_sync");
+  assert.ok(stale.facts.some((g) => g.surface === "/" && g.quantity === "refuted_word" && g.level !== "pass"));
+  const behind = await audit({ [`${E}/`]: { status: 200, body: engineHome({ records: 150, untested: 103 }) } });
+  assert.ok(behind.facts.some((g) => g.surface === "/" && g.quantity === "records" && g.level !== "pass"));
+  const missing = await audit({ [`${E}/`]: { status: 200, body: "<html>an older page with no sentence</html>" } });
+  assert.ok(missing.facts.some((g) => g.surface === "/" && g.quantity === "refuted_word" && g.level !== "pass"), "a page that drops the sentence is not in balance");
 });

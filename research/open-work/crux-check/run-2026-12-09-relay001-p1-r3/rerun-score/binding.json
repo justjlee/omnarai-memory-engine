@@ -1,0 +1,44 @@
+{
+ "schema": "crux-rerun-binding/1.0",
+ "entry": {
+  "version": "crux-rerun-score/1.0",
+  "path": "scripts/crux-rerun-score.mjs",
+  "sha256": "5702f300a2b9ece6fa9b7f220169dffd45cad98e08b02b4dd1741e52786aeef4"
+ },
+ "files": [
+  {
+   "name": "reconcile table",
+   "path": "research/open-work/crux-check/reconcile-v1/TABLE.json",
+   "sha256": "c5caaf7815eeb0b3015da67da0ecdf6871fb7516c97a244a17ffcec00ef17f50"
+  },
+  {
+   "name": "normalization (crux-check/1.0 core)",
+   "path": "scripts/lib/crux-core.mjs",
+   "sha256": "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1"
+  },
+  {
+   "name": "adapter",
+   "path": "scripts/lib/crux-reconcile-adapter.mjs",
+   "sha256": "bf437f3482de2ab2f6d7882b6d52a1ff61aab5b38bca7beb804a939490f89759"
+  },
+  {
+   "name": "adapter suite",
+   "path": "scripts/test-crux-reconcile-adapter.mjs",
+   "sha256": "d01c3df401cbad85fc8a55aa85bd7188ccb2d149145939702a6d227820189c49"
+  }
+ ],
+ "rules": {
+  "core_rules_version": "crux-check/1.0",
+  "core_rules_sha256": "94712f5b46916d425c0d8f7ca079b097ed7e009be4ccf45f06507d69e280fbb3",
+  "adapter_version": "crux-reconcile-adapter/1.1",
+  "adapter_sha256": "da0e013f2e18ecf00519957558c6858eb7301e3b9995c5113265fbf371c8eecb"
+ },
+ "curator_inputs": {
+  "schema": "crux-rerun-inputs/1.0",
+  "set_by": "xz",
+  "set_at": "2026-12-08",
+  "verdict_precedence": "INCONCLUSIVE",
+  "x_control_policy": "accounted-control-must-hold"
+ },
+ "binding_sha256": "763e8fd6cd3ca37648c90eee41e2aee5e656ec82fabec9eb62ae4103812723d8"
+}

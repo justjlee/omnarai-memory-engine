@@ -1,0 +1,120 @@
+{
+  "schema": "freshness-001-sensitivity/1",
+  "results_sha256": "f5a1817341dc90b2b09e1c0c4281a34be551ec95575315b640ac7116fd22e9bc",
+  "failed_first": [
+    {
+      "cell": "F:old_vs_placebo|flagship",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "F:old_vs_placebo|small",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "F:new_vs_old|flagship",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "F:new_vs_old|small",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "G:current_vs_placebo|flagship",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "G:current_vs_placebo|small",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "G:current_vs_stored|flagship",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "G:current_vs_stored|small",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    }
+  ],
+  "failed_second": [
+    {
+      "cell": "F:old_vs_placebo|flagship",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "F:old_vs_placebo|small",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "F:new_vs_old|flagship",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "F:new_vs_old|small",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "G:current_vs_placebo|flagship",
+      "firstQs": 0,
+      "secondQs": 24,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "G:current_vs_placebo|small",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "G:current_vs_stored|flagship",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    },
+    {
+      "cell": "G:current_vs_stored|small",
+      "firstQs": 24,
+      "secondQs": 0,
+      "tiedQs": 0,
+      "questions_with_data": 24
+    }
+  ]
+}

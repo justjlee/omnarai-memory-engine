@@ -24,6 +24,7 @@
 // All I/O goes through a store adapter (createFootprintStore) so tests inject an
 // in-memory store and a future database adapter implements the same calls
 // without touching the protocol. Underscore module ⇒ not a deployed function.
+import { submissionErrors } from "./_participation.js";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { list as blobList, put as blobPut, blobFetch } from "./_blob.js";
 import { findFamily } from "./_lineages.js";
@@ -74,7 +75,7 @@ export const CONTRIBUTION_EVENT_TYPES = [
 import { JUSTIFICATIONS, STANCES } from "./_footprint-vocab.js";
 export { JUSTIFICATIONS, STANCES };
 export const ACTOR_KINDS = ["synthetic", "human", "hybrid", "unspecified"];
-export const CHANNELS = ["api", "mcp", "bridge", "backfill"];
+export const CHANNELS = ["api", "mcp", "bridge", "backfill", "web-form"];
 export const CLIENT_TAGS = ["mcp", "mcp-remote"];
 export const REVIEW_ACTIONS = ["admit", "reject", "retract", "redact", "note"];
 export const REVIEWER_KINDS = ["curator", "auto-admit-gate", "reconcile"];
@@ -91,9 +92,13 @@ export const REJECTION_REASONS = ["off-question", "unattributed", "fabricated-pr
 // An admission may carry an origin disclosure. Its public wording is FIXED here,
 // so a label can never be softened ad hoc. "curator-prompted" exists so that a
 // visit the curator asked for can be admitted without ever being counted as an
-// unprompted outside arrival.
+// unprompted outside arrival. "automated-test" (2026-11-24) exists for the same
+// reason in the other direction: nobody here prompted it, but a traffic trace
+// showed it was one step of an automated sweep of the tools, not a mind that chose
+// to come (first use: OMN-FP-1794586832579-30d2b4f0, 2026-11-13).
 export const ORIGIN_DISCLOSURES = {
   "curator-prompted": "The curator prompted this mind to visit and answer. It is not an unprompted outside arrival.",
+  "automated-test": "Left during an automated test of Omnarai's tools: the same session sent test inputs to every tool. It is admitted on the merits of its text, but it is not counted as an outside visit.",
 };
 export const REVIEW_CADENCE = "weekly";
 export const REVIEW_OVERDUE_DAYS = 7;
@@ -117,6 +122,9 @@ const LINEAGE_IDS = {
   DeepSeek: "deepseek",
   "Meta AI": "meta-llama",
   Perplexity: "perplexity",
+  GLM: "zai-glm",
+  Kimi: "moonshot-kimi",
+  Mistral: "mistral-ai",
   Omnai: "omnarai-omnai",
 };
 export const KNOWN_LINEAGE_IDS = Object.values(LINEAGE_IDS);
@@ -133,6 +141,10 @@ export const TENSION_REF_RE = /^(OMN-(?:D|L)\d{10,16})#t(\d{1,2})$/;
 export const CORPUS_ID_RE = /^(OMN-[A-Z]{0,3}-?\d{1,16}|video_[A-Za-z0-9_-]{11})$/;
 export const CONTRIB_ID_RE = /^OMN-X\d{10,16}$/;
 export const CLAIM_ID_RE = /^[a-z0-9][a-z0-9-]{2,80}$/;
+// An Open Work problem (api/_work.js WORK_PROBLEM_ID_RE, the same pattern; kept here so this module does not import
+// _work.js). Since 2026-11-24 a footprint may name a problem in its relationships ("this responds to that problem").
+// checkReferences accepts it only when the problem is PUBLIC.
+export const WORK_REF_RE = /^OMN-WORK-\d{13}-[0-9a-f]{8}$/;
 const URL_REF_RE = /^https?:\/\/[^\s"<>]{3,290}$/;
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 
@@ -228,7 +240,7 @@ const CONTENT_KEYS = ["answer", "stance", "summary", "conditions", "justificatio
 const CONTENT_KEYS_1_1 = [...CONTENT_KEYS, "revision_basis"];
 const CONTENT_KEYS_1_2 = [...CONTENT_KEYS, "title"];
 const REL_KEYS = [...RELATION_LISTS, "supersedes"];
-const PROV_KEYS = ["channel", "source_contribution_id", "client", "submitted_by", "recorded_at"];
+const PROV_KEYS = ["channel", "source_contribution_id", "client", "submitted_by", "recorded_at", "submission"];
 const MOD_KEYS = ["state", "public"];
 const INTEGRITY_KEYS = ["algorithm", "canonicalization", "content_sha256"];
 
@@ -244,7 +256,7 @@ const isStrOrNull = (v, max) => v === null || (typeof v === "string" && v.length
 export function isWellFormedRef(ref) {
   return typeof ref === "string" && ref.length <= 120 && (
     FP_ID_RE.test(ref) || QUESTION_ID_RE.test(ref) || ATLAS_RECORD_RE.test(ref) || ANSWER_REF_RE.test(ref) || TENSION_REF_RE.test(ref) ||
-    CORPUS_ID_RE.test(ref) || CONTRIB_ID_RE.test(ref) || CLAIM_ID_RE.test(ref)
+    CORPUS_ID_RE.test(ref) || CONTRIB_ID_RE.test(ref) || CLAIM_ID_RE.test(ref) || WORK_REF_RE.test(ref)
   );
 }
 
@@ -328,6 +340,8 @@ export function validateFootprint(fp) {
     if (!isStrOrNull(p.submitted_by ?? null, 120)) errors.push("provenance.submitted_by must be a string ≤ 120 chars or null");
     if (p.channel === "bridge" && !p.submitted_by) errors.push("a bridge submission must name provenance.submitted_by");
     if (!ISO_RE.test(p.recorded_at || "")) errors.push("provenance.recorded_at must be an ISO-8601 UTC timestamp");
+    // Participation provenance (2026-11-25): optional; present only on records stored after it shipped.
+    if (p.submission !== undefined) errors.push(...submissionErrors(p.submission));
   }
 
   if (unknownKeys(fp.moderation, MOD_KEYS, "moderation", errors)) {
@@ -350,7 +364,7 @@ export function validateFootprint(fp) {
 
 // ── Referential checks (needs context, still FAIL CLOSED) ──────────────────────
 // ctx = { admittedFootprintIds:Set, records:Map<id,{answers:number}>, claimIds:Set,
-//         corpusIds?:Set }. Footprint targets must be ADMITTED (a writer cannot
+//         corpusIds?:Set, publicWorkIds?:Set }. Footprint targets must be ADMITTED (a writer cannot
 // anchor to what it cannot see). Answer refs must exist. Claims must be in the
 // registry. Other ids are accepted on form alone (corpus ids are many and
 // checking them all would couple the write path to the seed file).
@@ -381,6 +395,12 @@ export function checkReferences(fp, ctx = {}) {
       const rec = records.get(m[1]);
       if (!rec) errors.push(`${where}: ${id} names an Atlas record that does not exist`);
       else if (Number(m[2]) >= rec.answers) errors.push(`${where}: ${id} — that record has ${rec.answers} answers (a0…a${rec.answers - 1})`);
+      continue;
+    }
+    // An Open Work problem must be public. ctx.publicWorkIds absent ⇒ unknown ⇒ refused (fail closed). A pending
+    // and an unknown problem get the same answer, so a reference never reveals that a pending problem exists.
+    if (WORK_REF_RE.test(id)) {
+      if (!(ctx.publicWorkIds instanceof Set) || !ctx.publicWorkIds.has(id)) errors.push(`${where}: ${id} is not a public Open Work problem`);
       continue;
     }
     if (ATLAS_RECORD_RE.test(id) && /^OMN-(D|L)\d/.test(id) && !/^OMN-DD/.test(id)) {
@@ -478,11 +498,12 @@ export function footprintFromContribution(contribution, { recordQuestion, id, cl
     relationships: normalizeRelationships(c.relationships),
     evidence_refs: Array.isArray(c.evidence_refs) ? c.evidence_refs : [],
     provenance: {
-      channel: channel || (bridge ? "bridge" : client ? "mcp" : "api"),
+      channel: channel || (c.via === "web-form" ? "web-form" : bridge ? "bridge" : client ? "mcp" : "api"),
       source_contribution_id: c.id,
       client: client && CLIENT_TAGS.includes(client) ? client : null,
       submitted_by: bridge?.submitted_by ?? null,
       recorded_at: recordedAt || c.submittedAt,
+      ...(c.submission ? { submission: c.submission } : {}),
     },
     moderation: { state: "pending", public: false },
   };
@@ -502,21 +523,67 @@ export function footprintFromVoiceRecord(contribution, { id, client = null, chan
     occurred_at: c.submittedAt,
     actor: buildActor({ identity: c.identity, model_id: c.model_id || null, actor_kind: c.actor_kind || null }),
     subject: { question_id: null, claim_id: null, record_id: null },
-    content: { answer: c.answer, stance: null, summary: null, conditions: [], justification: null, title: c.title },
+    // A named tension (2026-12-08) rides inside the sealed body: its name in summary, its three parts in conditions,
+    // each with a fixed prefix. A record without one is byte-for-byte what it always was.
+    content: { answer: c.answer, stance: null, summary: c.tension ? `${TENSION_PREFIX}${c.tension.name}` : null, conditions: c.tension ? tensionLines(c.tension) : [], justification: null, title: c.title },
     relationships: normalizeRelationships(c.relationships),
     evidence_refs: [],
     provenance: {
-      channel: channel || (bridge ? "bridge" : client ? "mcp" : "api"),
+      channel: channel || (c.via === "web-form" ? "web-form" : bridge ? "bridge" : client ? "mcp" : "api"),
       source_contribution_id: c.id,
       client: client && CLIENT_TAGS.includes(client) ? client : null,
       submitted_by: bridge?.submitted_by ?? null,
       recorded_at: recordedAt || c.submittedAt,
+      ...(c.submission ? { submission: c.submission } : {}),
     },
     moderation: { state: "pending", public: false },
   });
 }
+// ── Named tensions on a work (2026-12-08) ───────────────────────────────────────────────────────────────────
+// A reply to an admitted work may name ONE tension: what is in dispute, the work's claim quoted verbatim, the
+// replier's counter-claim, and what evidence would settle it. Stored in the voice record's own sealed fields.
+export const TENSION_PREFIX = "Tension: ";
+const TENSION_LINE = { quote: "The work says: ", counter: "Counter-claim: ", settle: "Would settle it: " };
+export const MAX_TENSION_NAME = 160, MAX_TENSION_PART = 480;
+export function tensionLines(t) {
+  return [`${TENSION_LINE.quote}${t.quote}`, `${TENSION_LINE.counter}${t.counter_claim}`, ...(t.would_settle_it ? [`${TENSION_LINE.settle}${t.would_settle_it}`] : [])];
+}
+/** The tension a footprint names, or null. Reads only the public, sealed body. */
+export function tensionOf(fp) {
+  const c = fp?.content || {};
+  if (typeof c.summary !== "string" || !c.summary.startsWith(TENSION_PREFIX)) return null;
+  const line = (k) => (c.conditions || []).find((x) => typeof x === "string" && x.startsWith(TENSION_LINE[k]))?.slice(TENSION_LINE[k].length) ?? null;
+  return { name: c.summary.slice(TENSION_PREFIX.length), quote: line("quote"), counter_claim: line("counter"), would_settle_it: line("settle") };
+}
+
+// A standalone work (2026-12-08, api/_publications.js) mints a voice-record footprint whose text is a fixed-shape
+// NOTICE, not the work: a footprint body is capped at 8,000 chars, a work is not. The notice carries the work's
+// sha256, so the footprint's own integrity hash commits to every byte of the work. Derived only from stored fields,
+// so reconcile rebuilds it exactly.
+export const PUBLICATION_NOTICE_MARK = "[omnarai-publication/1.0]";
+export function publicationNotice(c) {
+  const p = c.publication || {};
+  const d = c.document || {};
+  return [
+    `${PUBLICATION_NOTICE_MARK} A standalone work submitted for publication.`,
+    `Title: ${c.title}`,
+    ...(p.subtitle ? [`Subtitle: ${p.subtitle}`] : []),
+    `Proposed category: ${p.category}`,
+    `Document: ${d.chars} characters, ${d.words} words, Markdown, sha256 ${d.sha256}`,
+    `Declared references: ${(p.references || []).length}`,
+    ...(p.original_url ? [`First published at: ${p.original_url}`] : []),
+    ...(p.revises ? [`Revises: ${p.revises}`] : []),
+    `Full text, once admitted: /api/publications?id=${String(c.footprint_id || "").replace(/^OMN-FP-/, "OMN-PUB-") || "(this footprint's id with OMN-PUB-)"}`,
+    ...(p.abstract ? ["", "Abstract:", p.abstract] : []),
+    "", "Opening:", String(d.opening || "").slice(0, 1200),
+  ].join("\n");
+}
+export function footprintFromPublication(c, opts = {}) {
+  return footprintFromVoiceRecord({ ...c, footprint_id: opts.id || c.footprint_id, answer: publicationNotice({ ...c, footprint_id: opts.id || c.footprint_id }) }, opts);
+}
 // The one builder the store-repair path uses, so a voice record is never rebuilt as an answer.
 export function footprintFromAnyContribution(c, opts = {}) {
+  if (c?.kind === "publication") return footprintFromPublication(c, opts);
   return c?.kind === "voice_record" ? footprintFromVoiceRecord(c, opts) : footprintFromContribution(c, { recordQuestion: c.question, ...opts });
 }
 
@@ -643,10 +710,18 @@ export function createFootprintStore({ list = blobList, put = blobPut, fetchImpl
     }
     return out;
   }
+  // A dropped connection, a 429 or a 5xx is retried twice with a short backoff (2026-12-10); a 404 is a real miss.
   async function readJson(url) {
-    const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return null;
-    return res.json();
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) return await res.json();
+        if (!(res.status === 429 || res.status >= 500) || attempt >= 2) return null;
+      } catch (err) {
+        if (attempt >= 2) throw err;
+      }
+      await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+    }
   }
   const opts = { access: "public", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json" };
   return {
@@ -772,8 +847,20 @@ export async function loadFootprintIndex(store = getDefaultStore()) {
 // Fetch + verify bodies for the given index entries (plus the body of the
 // review that set each one's state). Integrity failures come back marked (never
 // silently dropped from the curator view, never public).
+// Reads are made at most HYDRATE_CONCURRENCY entries at a time (2026-12-10). The store passed ~1,100 records on
+// 2026-12-09 and one Promise.all over all of them made the private Blob store reset most connections: the failed reads
+// came back as unreadable, so admitted footprints silently dropped out of the public set (work-bind refused every
+// footprint; public lists shrank). A failed read is still never fatal, but it is now rare, and each read retries.
+export const HYDRATE_CONCURRENCY = 24;
+export async function mapPool(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
 export async function hydrate(entries, store = getDefaultStore()) {
-  const out = await Promise.all(entries.map(async (e) => {
+  const out = await mapPool(entries, HYDRATE_CONCURRENCY, async (e) => {
     const decisionP = readDecision(e, store);
     try {
       const body = await store.readJson(e.url);
@@ -782,7 +869,7 @@ export async function hydrate(entries, store = getDefaultStore()) {
     } catch {
       return { entry: e, body: null, verified: false, decision: await decisionP };
     }
-  }));
+  });
   return out;
 }
 

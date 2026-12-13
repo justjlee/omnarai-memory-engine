@@ -19,6 +19,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const SCAN = [["src", [".js", ".jsx"]], ["api", [".js"]], ["public", [".md", ".html", ".txt"]]];
+// Single files outside those folders that are served to readers (2026-11-29: the engine front page's no-JS text).
+const SCAN_FILES = ["index.html"];
 const NEGATED = /\b(?:not|never|nor|no)[\s-]+(?:yet\s+|been\s+|be\s+|is\s+|are\s+)*certified\b|\buncertified\b/i;
 
 const RULES = [
@@ -50,6 +52,7 @@ function* walk(dir, exts) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const all = [];
   for (const [dir, exts] of SCAN) for (const f of walk(join(ROOT, dir), exts)) all.push(...scanText(readFileSync(f, "utf8"), f.slice(ROOT.length)));
+  for (const f of SCAN_FILES) all.push(...scanText(readFileSync(join(ROOT, f), "utf8"), "/" + f));
   if (all.length) {
     console.error(`🔴 check-tier-language: ${all.length} line(s) upgrade a certification tier`);
     for (const h of all) console.error(`  ${h.file}:${h.line} [${h.rule}] ${h.say}\n      ${h.text}`);

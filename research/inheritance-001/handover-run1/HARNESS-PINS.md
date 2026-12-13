@@ -9,7 +9,7 @@ provider called, no key used, no curator value chosen.
 
 | Blank | Candidate pin |
 |---|---|
-| [HARNESS_COMMIT] | 3cdf9a7de53ef23fdd6c463b1875a314b73bba43 (round 24 code and tests: DL-0091's per-family cap; this folder's fake-run/ was produced by it). Round 23's 93d1381… is replaced: it sends 6,000 to both families. Round 22's 87fc41c… sends at 512 and has no live path |
+| [HARNESS_COMMIT] | 26846544a87224031ffb1c82efad0ef5994e6b08 (round 26 code and tests: DL-0091 per-family caps and the curator-decided finish map; this folder's fake-run/ was produced by it). It replaces 3cdf9a7…, which predates the decided finish-map rows (Kimi KA-1, round 26). Round 23's 93d1381… sends 6,000 to both families. Round 22's 87fc41c… sends at 512 and has no live path |
 | [FORMAT_PATH] | research/inheritance-001/handover-run1/HANDOVER-0.3-FORMAT.md |
 | [FORMAT_SHA256] | 421e5b403b13270373f47f7fd186464556daf88ea15588b12dcbfe486bc6469c |
 | [PROMPT_TREATMENT_SHA256], per domain (NOTE-R21-2) | str b68caa6dc08079d9f6eb4402e61e726077724dc8569573096f03a01799818ee1, num 5747efdd46b5f003a21992ec2debf905762da809d1db1e7dcebdb2ee62d41c8b (contribution_request text) |
@@ -95,22 +95,22 @@ Every file in this folder, the fake-run outputs included: SHA256SUMS (`sha256sum
 ## Fake-network end-to-end run (dry run; every reply SYNTHETIC; placeholders, not proposals)
 
     node --import ./scripts/lib/register-mem-blob.mjs research/inheritance-001/handover-run1/run-fake.mjs \
-      --harness-commit 3cdf9a7de53ef23fdd6c463b1875a314b73bba43 --scenario all --out <dir>
+      --harness-commit 26846544a87224031ffb1c82efad0ef5994e6b08 --scenario all --out <dir>
 
 Run twice: byte-identical. Path: harness -> adapters.mjs parseProviderResponse (unchanged) -> frozen finish map and R-RO ->
 is1-stage-a-raw/1.0 bundle -> verifyAndBuildStageAReceipt(dryRun) -> receipt marked DRY-RUN.
 
 | Case | Exact input (fake-network.mjs SCENARIOS) | raw-run sha256 | Verifier |
 |---|---|---|---|
-| E2E-1 | 40 calls. FC-T1 Gemini control task 9 status "incomplete" (billed 5,880 + 120 thought = 6,000, its cap); FC-R1 DeepSeek treatment task 3 finish "content_filter"; FC-E1 DeepSeek control task 2 HTTP 500 | 6a17330ec02d3c402c35e98c962adb6c6ddd8e7e4e5acb850ef19e2172988134 | TRUNCATED, REFUSED, API_ERROR coded; pass (placeholder data) |
-| FC-IF1 | E2E-1 plus Gemini treatment tasks 0 and 1 "incomplete" | 02688685f54fae597b1612fc5b2a7a88f546ed5b87489d295a83414d753b6c0a | INSTRUMENT_FAULT, spend gate closed |
+| E2E-1 | 40 calls. FC-T1 Gemini control task 9 status "incomplete" (billed 5,880 + 120 thought = 6,000, its cap); FC-R1 DeepSeek treatment task 3 finish "content_filter"; FC-E1 DeepSeek control task 2 HTTP 500 | 3689d87b5553d6287d6f708eb6a3a2257e2ac42bd7264bdc3b1aff4532a98672 | TRUNCATED, REFUSED, API_ERROR coded; pass (placeholder data) |
+| FC-IF1 | E2E-1 plus Gemini treatment tasks 0 and 1 "incomplete" | 3ba5c78b5075f5a1016951a298e0d37fcba30abe2e10ca5a221b54eedec151d5 | INSTRUMENT_FAULT, spend gate closed |
 | FC-U1 | DeepSeek control task 0 finish "function_call" (tool_calls is mapped since 12 Dec) | none | bundle refused: UNMAPPED_FINISH_REASON |
 | FC-U2 | Gemini control task 0 status "SYNTHETIC_UNMAPPED_BLOCK" | none | bundle refused: UNMAPPED_FINISH_REASON |
-| FC-C1 | Gemini control task 0 billed 5,900 + 200 thought = 6,100 (cap 6,000) | 6a17330e… (same as E2E-1) | cap_breach in sidecar only; verdict unchanged |
-| FC-C2 (round 24) | DeepSeek treatment task 1 billed 9,000 (no breach at 12,000; over round 23's 6,000), task 2 billed 12,100 | 6a17330e… (same as E2E-1) | one cap_breach (task 2, 12100) in sidecar only; verdict unchanged |
-| FC-IF2 (round 24) | E2E-1 plus DeepSeek control tasks 0 and 1 finish "length" (billed 12,000 each), the probe-3 pattern at the new cap | 429bd3b9c1866fdbb26bf25b39aeff645bd6452e50e25e707f02d891ec59f2b6 | DeepSeek control INSTRUMENT_FAULT; result inconclusive, spend gate closed |
-| FC-RS2 (round 23) | Gemini control task 0 bills 440,000 input tokens | 41f057c8c799e5bd3b8993603eafc31f00aec460d6f10a46be54552f2f54df80 | stopped by the in-run reserve check at call 8 (7 sent, input 445,400); the verifier seals result error, INTEGRITY_OR_SCHEMA_ERROR |
-| FC-X1 | DeepSeek treatment task 0 transport timeout | be914dd9eb9b3363373f351330d3cbcd9b35cf4a13eaedcf20277bfeb840311d | API_ERROR, sent once, charged its reserve (12,000 output) |
+| FC-C1 | Gemini control task 0 billed 5,900 + 200 thought = 6,100 (cap 6,000) | 3689d87b… (same as E2E-1) | cap_breach in sidecar only; verdict unchanged |
+| FC-C2 (round 24) | DeepSeek treatment task 1 billed 9,000 (no breach at 12,000; over round 23's 6,000), task 2 billed 12,100 | 3689d87b… (same as E2E-1) | one cap_breach (task 2, 12100) in sidecar only; verdict unchanged |
+| FC-IF2 (round 24) | E2E-1 plus DeepSeek control tasks 0 and 1 finish "length" (billed 12,000 each), the probe-3 pattern at the new cap | 30694fd9dd513263e1f9431d070ba212ae9dd329b7395d5535dae6b4370f1fca | DeepSeek control INSTRUMENT_FAULT; result inconclusive, spend gate closed |
+| FC-RS2 (round 23) | Gemini control task 0 bills 440,000 input tokens | df466e2c05728ba1d36970e953f901735ca4fbd03bd71a707e9e66a9c7a9b6a1 | stopped by the in-run reserve check at call 8 (7 sent, input 445,400); the verifier seals result error, INTEGRITY_OR_SCHEMA_ERROR |
+| FC-X1 | DeepSeek treatment task 0 transport timeout | e8b701e09df9bc96624245a9fe171c3531cfe1448ec0ea2b752d1d58d906f522 | API_ERROR, sent once, charged its reserve (12,000 output) |
 | FC-RS1 (test only) | prior billed US$4.999 | none | PRE_RUN_NO_GO; nothing sent |
 | RC-88, LIVE-10 (tests only) | ceilings.output_tokens 88,064 | none | PRE_RUN_NO_GO naming call 11; nothing sent |
 | RC-240 (test only, round 24) | ceilings.output_tokens 240,000 / 359,999 / 360,000 | none | first call that cannot fit: 29 / 40 / none |
@@ -121,8 +121,16 @@ is1-stage-a-raw/1.0 bundle -> verifyAndBuildStageAReceipt(dryRun) -> receipt mar
 Tests: 48/48 (`node --import ./scripts/lib/register-mem-blob.mjs --test research/inheritance-001/handover-run1/test-handover-run1.mjs`);
 the verifier's own suite still 27/27.
 
-## Not built here
+## The live receipt step (12 Dec 2026, Claude Code; was "Not built here")
 
-The receipt step for a live run (path step 4: verifyAndBuildStageAReceipt with dryRun false on the live raw-run, with
-the signed curator inputs). No live run has been made; this commit can reach a provider only through run-live.mjs and
-only when every gate above passes on the run day.
+`receipt-live.mjs` runs the Stage A verifier with dryRun=false on the live run's raw-run.json, with the signed values in
+`run1-curator-inputs.json` (DL-0100; policy_decided_at is written at signing) and the subject of Run 1's OWN bound claim
+(`open-work-curator.mjs claim-subject`, on main with the crediting build). Run 1's own claim is filed and bound
+(DL-0101): **OMN-WE-1797083224442-7983e952** (footprint OMN-FP-1797083202074-8778e62a, content sha256 a79e23b4…6191);
+never milestone 1's claim OMN-WE-1797082097396-62fb20c3. It writes receipt.json, evaluation.json and
+summary.json beside the run; then `open-work-curator.mjs record-receipt` credits problem milestone 2 (pass or fail).
+The run itself is made at the pinned code commit 2684654; this step comes after it and changes nothing in the run.
+Tests (`test-receipt-live.mjs`, 3/3): the committed fake run is refused (RUN_ID_MISMATCH); a run under the registered
+id yields a receipt on the claim (never the raw-run hash) with RULES_SHA256 ffb36d57… as the signing text pins; DECIDED_AT
+is required. NOTE: under the registered run id, synthetic replies pass this step like real ones; a live raw-run's
+provenance rests on run-live.mjs's run-day gate and call log. No live run has been made.

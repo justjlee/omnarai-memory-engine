@@ -1,0 +1,10 @@
+{
+ "schema": "receipt-replay-freeze/1",
+ "act": "OMN-WE-1797166544889-8af64700",
+ "decision": "DL-0113",
+ "checker_commit": "4d45e1f3b6cc288bab922ff565e56830a7a80720",
+ "checker_sha256": "a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465",
+ "sample_sha256": "6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139",
+ "rule_sha256": "85496e8bb1392f468258233606f44246f53899adba72be67cc15af9b510877f4",
+ "note": "Transcribed by Claude chat (round 31 item 9A) from the curator's act OMN-WE-1797166544889-8af64700 (DL-0113) as quoted in round 31; the act is authoritative. Files: scripts/receipt-replay-check.mjs, research/open-work/receipt-replay/sample-2026-12-12.jsonl, research/open-work/receipt-replay/comparison-rule.json."
+}

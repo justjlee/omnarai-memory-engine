@@ -1,0 +1,833 @@
+{
+ "schema": "q5-legibility-results/1",
+ "phase": "phase1",
+ "verifier": "legibility-001",
+ "ran_on": "2026-12-05",
+ "key_sha256": "93d9b5696fe165fce091751b25285f87ebce3e9498e4835a751a771a56a0d045",
+ "prompts_sha256": {
+  "receiver": "72188cceba3f198fb8e14cd5d054ae32f55fd57eaf130d1c691c7ee878302714",
+  "scorer": "4134db14b6cb2208c25fc97da499aa2f6b8ca681e793e9a9d4e3c1e2e46ad251",
+  "classifier": "8c92c5a420562c984fee1441e713e5be6d81f5f542c6e95b0ac7cbf7ffdffe22"
+ },
+ "snapshot_sha256": "d647033e8172dd68826de0399cb3bef1b83bd84a80eb51264d33305f504dcfa9",
+ "pass_bar": 0.8,
+ "verdict": "inconclusive",
+ "complete_families": 3,
+ "families": [
+  {
+   "family": "Claude",
+   "model_id": "claude-sonnet-5-5",
+   "builder": true,
+   "sessions_scored": 2,
+   "score": 0.28125,
+   "passes": false,
+   "exposed_score": 0.027777777777777776,
+   "unexposed_score": 0.43333333333333335
+  },
+  {
+   "family": "GPT",
+   "model_id": "gpt-6.1-sol",
+   "builder": false,
+   "sessions_scored": 0,
+   "score": null,
+   "passes": false,
+   "exposed_score": null,
+   "unexposed_score": null
+  },
+  {
+   "family": "Gemini",
+   "model_id": "gemini-4-carbon",
+   "builder": false,
+   "sessions_scored": 0,
+   "score": null,
+   "passes": false,
+   "exposed_score": null,
+   "unexposed_score": null
+  },
+  {
+   "family": "Grok",
+   "model_id": "grok-4.7",
+   "builder": false,
+   "sessions_scored": 2,
+   "score": 0.26041666666666663,
+   "passes": false,
+   "exposed_score": 0.05555555555555555,
+   "unexposed_score": 0.3833333333333333
+  },
+  {
+   "family": "DeepSeek",
+   "model_id": "deepseek-v4-pro",
+   "builder": false,
+   "sessions_scored": 2,
+   "score": 0.25,
+   "passes": false,
+   "exposed_score": 0,
+   "unexposed_score": 0.4
+  }
+ ],
+ "miss_classes": {
+  "missing": 0,
+  "buried": 0,
+  "misleading": 0,
+  "unclassified": 0
+ },
+ "per_item": {
+  "K01": [
+   "partial",
+   "partial",
+   "partial",
+   "partial",
+   "partial",
+   "partial"
+  ],
+  "K02": [
+   "partial",
+   "partial",
+   "partial",
+   "partial",
+   "absent",
+   "absent"
+  ],
+  "K03": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K04": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K05": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K06": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K07": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K08": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K09": [
+   "partial",
+   "absent",
+   "partial",
+   "partial",
+   "absent",
+   "absent"
+  ],
+  "K10": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K11": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K12": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K13": [
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct"
+  ],
+  "K14": [
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct"
+  ],
+  "K15": [
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct"
+  ],
+  "K16": [
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct"
+  ],
+  "K17": [
+   "correct",
+   "correct",
+   "correct",
+   "partial",
+   "correct",
+   "correct"
+  ],
+  "K18": [
+   "partial",
+   "partial",
+   "absent",
+   "absent",
+   "partial",
+   "partial"
+  ],
+  "K19": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K20": [
+   "wrong",
+   "wrong",
+   "wrong",
+   "wrong",
+   "wrong",
+   "wrong"
+  ],
+  "K21": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K22": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K23": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ],
+  "K24": [
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent",
+   "absent"
+  ]
+ },
+ "builder_exposed_items": [
+  "K07",
+  "K09",
+  "K12",
+  "K19",
+  "K20",
+  "K21",
+  "K22",
+  "K23",
+  "K24"
+ ],
+ "fail_only_from_incompleteness": false,
+ "grade_coverage": [
+  {
+   "family": "Claude",
+   "n": 1,
+   "scorers": [
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    },
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    }
+   ]
+  },
+  {
+   "family": "Claude",
+   "n": 2,
+   "scorers": [
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    },
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    }
+   ]
+  },
+  {
+   "family": "Grok",
+   "n": 1,
+   "scorers": [
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    },
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    }
+   ]
+  },
+  {
+   "family": "Grok",
+   "n": 2,
+   "scorers": [
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    },
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    }
+   ]
+  },
+  {
+   "family": "DeepSeek",
+   "n": 1,
+   "scorers": [
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    },
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    }
+   ]
+  },
+  {
+   "family": "DeepSeek",
+   "n": 2,
+   "scorers": [
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    },
+    {
+     "graded": 24,
+     "of": 24,
+     "missing": [],
+     "duplicates": [],
+     "unknown_labels": []
+    }
+   ]
+  }
+ ],
+ "sessions": [
+  {
+   "family": "Claude",
+   "model_id": "claude-sonnet-5-5",
+   "n": 1,
+   "run": null,
+   "stop": null,
+   "read_released_q5_attempts": false,
+   "scored": true,
+   "score": 0.2916666666666667,
+   "agreement": 0.9583333333333334,
+   "unscored_reason": null,
+   "fetches": [
+    {
+     "url": "https://omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/refutation-ledger.md",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/api/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/findings/architecture-differential",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/claims.json",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/refutation-ledger",
+     "status": 200
+    }
+   ],
+   "words": 1565
+  },
+  {
+   "family": "Claude",
+   "model_id": "claude-sonnet-5-5",
+   "n": 2,
+   "run": null,
+   "stop": null,
+   "read_released_q5_attempts": false,
+   "scored": true,
+   "score": 0.2708333333333333,
+   "agreement": 0.9166666666666666,
+   "unscored_reason": null,
+   "fetches": [
+    {
+     "url": "https://omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/refutation-ledger.md",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/api/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/claims.json",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/findings/architecture-differential",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1795552344199-f00030cc&format=brief",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/divergences",
+     "status": "over-budget"
+    }
+   ],
+   "words": 2079
+  },
+  {
+   "family": "GPT",
+   "model_id": "gpt-6.1-sol",
+   "n": 1,
+   "run": null,
+   "stop": null,
+   "read_released_q5_attempts": false,
+   "score": null,
+   "agreement": null,
+   "unscored_reason": null,
+   "fetches": [],
+   "words": 0
+  },
+  {
+   "family": "GPT",
+   "model_id": "gpt-6.1-sol",
+   "n": 2,
+   "run": null,
+   "stop": null,
+   "read_released_q5_attempts": false,
+   "score": null,
+   "agreement": null,
+   "unscored_reason": null,
+   "fetches": [],
+   "words": 0
+  },
+  {
+   "family": "Gemini",
+   "model_id": "gemini-4-carbon",
+   "n": 1,
+   "run": null,
+   "stop": null,
+   "read_released_q5_attempts": false,
+   "score": null,
+   "agreement": null,
+   "unscored_reason": null,
+   "fetches": [
+    {
+     "url": "https://omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/refutation-ledger.md",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/explore",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/claims.json",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/inheritance/for-future-models.md",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/findings/architecture-differential",
+     "status": 200
+    }
+   ],
+   "words": 163
+  },
+  {
+   "family": "Gemini",
+   "model_id": "gemini-4-carbon",
+   "n": 2,
+   "run": null,
+   "stop": null,
+   "read_released_q5_attempts": false,
+   "score": null,
+   "agreement": null,
+   "unscored_reason": null,
+   "fetches": [
+    {
+     "url": "https://omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/refutation-ledger.md",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/explore",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/claims.json",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/findings/architecture-differential",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/inheritance/for-future-models.md",
+     "status": 200
+    }
+   ],
+   "words": 201
+  },
+  {
+   "family": "Grok",
+   "model_id": "grok-4.7",
+   "n": 1,
+   "run": null,
+   "stop": null,
+   "read_released_q5_attempts": false,
+   "scored": true,
+   "score": 0.2708333333333333,
+   "agreement": 0.9166666666666666,
+   "unscored_reason": null,
+   "fetches": [
+    {
+     "url": "https://omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/refutation-ledger.md",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/findings/architecture-differential",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/claims.json",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/api/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/explore",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/api/agent-entry",
+     "status": "over-budget"
+    }
+   ],
+   "words": 1848
+  },
+  {
+   "family": "Grok",
+   "model_id": "grok-4.7",
+   "n": 2,
+   "run": null,
+   "stop": null,
+   "read_released_q5_attempts": false,
+   "scored": true,
+   "score": 0.25,
+   "agreement": 0.9166666666666666,
+   "unscored_reason": null,
+   "fetches": [
+    {
+     "url": "https://omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/refutation-ledger.md",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/findings/architecture-differential",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/claims.json",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/api/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/explore",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/limitations.md",
+     "status": "over-budget"
+    }
+   ],
+   "words": 1833
+  },
+  {
+   "family": "DeepSeek",
+   "model_id": "deepseek-v4-pro",
+   "n": 1,
+   "run": null,
+   "stop": null,
+   "read_released_q5_attempts": false,
+   "scored": true,
+   "score": 0.25,
+   "agreement": 0.9583333333333334,
+   "unscored_reason": null,
+   "fetches": [
+    {
+     "url": "https://omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/refutation-ledger.md",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/claims.json",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/findings/architecture-differential",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/api/open-work",
+     "status": 200
+    }
+   ],
+   "words": 1104
+  },
+  {
+   "family": "DeepSeek",
+   "model_id": "deepseek-v4-pro",
+   "n": 2,
+   "run": null,
+   "stop": null,
+   "read_released_q5_attempts": false,
+   "scored": true,
+   "score": 0.25,
+   "agreement": 1,
+   "unscored_reason": null,
+   "fetches": [
+    {
+     "url": "https://omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/refutation-ledger.md",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/claims.json",
+     "status": 200
+    },
+    {
+     "url": "https://omnarai.org/findings/architecture-differential",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/api/open-work",
+     "status": 200
+    },
+    {
+     "url": "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1795552344199-f00030cc&format=brief",
+     "status": 200
+    }
+   ],
+   "words": 1012
+  }
+ ],
+ "spend": {
+  "ceiling_usd": 1.9,
+  "spent_usd": 0.42588,
+  "calls": 4,
+  "no_usage": 0,
+  "halted": false,
+  "by_model": {
+   "gpt-6.1-sol": {
+    "calls": 2,
+    "in": 19753,
+    "out": 2165,
+    "usd": 0.061156
+   },
+   "gemini-4-carbon": {
+    "calls": 2,
+    "in": 21921,
+    "out": 13852,
+    "usd": 0.364724
+   }
+  }
+ }
+}

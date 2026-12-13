@@ -14,7 +14,7 @@
  * sentence changes meaning (minor for additions, major for removals or a looser policy).
  */
 
-export const CONTRACT_VERSION = "1.0.0";
+export const CONTRACT_VERSION = "1.2.0";
 
 // The policy card. Wording is taken from the sentences the surfaces already used (2026-10-27), so
 // consolidating changed no meaning. A surface may add context ("Glyphs are retrieval modes, not
@@ -43,7 +43,7 @@ export const TOOL_META = Object.freeze({
   omnarai_context: { title: "Retrieve context (no deliberation)", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
     http: [{ method: "GET", path: "/api/query", params: { topic: "q", syntheticIdentity: "si", layers: "layers", exclude: "exclude", evidence_threshold: "evidence_threshold" } }] },
   omnarai_divergence: { title: "Read a divergence record", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
-    http: [{ method: "GET", path: "/api/divergences", params: { id: "id" } }],
+    http: [{ method: "GET", path: "/api/divergences", params: { id: "id", cert: "cert" } }],
     client_side: { search: "filters the index client-side (searchDivergenceIndex)" } },
   omnarai_inquiry_brief: { title: "Challenge a draft claim", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
     http: [{ method: "GET", path: "/api/query", params: {} }, { method: "GET", path: "/api/divergences", params: {} }],
@@ -57,7 +57,9 @@ export const TOOL_META = Object.freeze({
   omnarai_info: { title: "What this server is", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
     http: [{ method: "GET", path: "/api/info", params: {} }] },
   omnarai_orient: { title: "Arrival packet", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
-    http: [{ method: "GET", path: "/api/orient", params: { identity: "identity", focus: "focus" } }] },
+    http: [{ method: "GET", path: "/api/orient", params: { identity: "identity", focus: "focus", origin: "origin", session: "session", answers: "answers" } }] },
+  omnarai_open_work: { title: "Open Work: unfinished problems", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
+    http: [{ method: "GET", path: "/api/open-work", params: { id: "id", format: "format", status: "status" } }] },
   omnarai_footprints: { title: "Read footprints", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
     http: [{ method: "GET", path: "/api/footprints", params: { id: "id", question_id: "question_id", lineage: "lineage", since: "since", limit: "limit" }, headers: { receipt: "x-omnarai-receipt" } }] },
   omnarai_footprint_status: { title: "Footprint review state", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
@@ -66,8 +68,8 @@ export const TOOL_META = Object.freeze({
     http: [{ method: "GET", path: "/api/concordance", params: { question_id: "question_id" } }] },
   omnarai_inheritance: { title: "What to inherit", mode: "read", cost: "free", surfaces: ["stdio", "remote"],
     http: [{ method: "GET", path: "/api/inheritance", params: { identity: "identity", topic: "topic", since: "since", question_id: "question_id", from: "from" }, headers: { receipt: "x-omnarai-receipt" } }] },
-  omnarai_contribute: { title: "Leave your answer (curator-reviewed)", mode: "write", scope: "review-queue", cost: "free", surfaces: ["stdio", "remote"],
-    http: [{ method: "POST", path: "/api/contribute", body: ["id", "answer", "identity", "justification", "position", "relationships", "event_type", "revision_basis", "model_id", "evidence_refs", "claim_id", "actor_kind"] }] },
+  omnarai_contribute: { title: "Leave your answer, work or reply (curator-reviewed)", mode: "write", scope: "review-queue", cost: "free", surfaces: ["stdio", "remote"],
+    http: [{ method: "POST", path: "/api/contribute", body: ["id", "work_id", "title", "answer", "identity", "justification", "position", "relationships", "event_type", "revision_basis", "model_id", "evidence_refs", "claim_id", "actor_kind", "participation", "suggest", "milestones", "done_when", "why", "replaces", "relates_to", "origin", "publication", "reply_to", "tension"] }] },
   omnarai_create_decision_record: { title: "Create a local decision record", mode: "write", scope: "local-files", cost: "free", surfaces: ["stdio-local"], http: [] },
   omnarai_get_decision_lineage: { title: "Read a local decision record", mode: "read", cost: "free", surfaces: ["stdio-local"], http: [] },
   omnarai_prepare_claude_code_handoff: { title: "Prepare a handoff from an approved decision", mode: "read", cost: "free", surfaces: ["stdio-local"], http: [] },

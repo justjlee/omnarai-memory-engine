@@ -25,6 +25,8 @@ export const STORAGE_CLASSES = Object.freeze({
   "positions/derived/": "public",
   "proposals/": "public",
   "tensions/": "public",
+  // 2026-12-09: the curator's rounds for the agent team, published as written (api/_team-rounds.js).
+  "team-rounds/": "public",
 
   // ── private (server-mediated reads only) ──
   "budget/": "private",
@@ -38,7 +40,9 @@ export const STORAGE_CLASSES = Object.freeze({
   "jobs/": "private",
   "memory/contributions.json": "private",
   "operator-auth/": "private",
+  "orientation/": "private",
   "plays/": "private",
+  "publications/": "private",
   "positions/reviews/": "private",
   "question-declined/": "private",
   "question-proposals/": "private",
@@ -46,7 +50,15 @@ export const STORAGE_CLASSES = Object.freeze({
   // runs are reviewed before anything is published; sealed task material never enters Blob at all.
   "research/": "private",
   "sessions/": "private",
+  // W3 (2026-12-04): visitor suggestions for Open Work and their dated status entries. Private: the public on-deck
+  // list is derived on read from entries the curator placed on deck (api/_suggestions.js).
+  "suggestions/": "private",
   "telemetry/": "private",
+  // Continuance handoff 2026-11-23 (not wired to any write route): Open Work records and future
+  // representation-neutral primaries. Private until a curator admits a record; reads are server-mediated.
+  // (research/ is registered on the inheritance-001 branch.)
+  "work/": "private",
+  "expressions/": "private",
 });
 
 const ENTRIES = Object.entries(STORAGE_CLASSES).sort((a, b) => b[0].length - a[0].length);

@@ -160,3 +160,169 @@ export function visitorsInWindow(frontDoorEvents, sweepers, fromIso, hours) {
 }
 
 export const sum = (arr, pick) => arr.reduce((s, x) => s + (pick(x) || 0), 0);
+
+// ── The machine ladder (2026-11-29) ───────────────────────────────────────────
+// Omnarai is built for machine visitors first, so they get counted — but by what they DID, not by
+// how many requests they sent. One registry bot sent 1,110 requests in a week; that is one service
+// finding us, not 1,110 visits. Every machine is counted once per window, on the highest step it
+// reached:
+//   found  — a directory, index or search crawler listed or read us (counted per SERVICE, by name,
+//            because crawler fleets rotate addresses)
+//   looked — a machine connected (MCP handshake, tool list) or read a page/endpoint, and stopped there
+//   used   — a machine asked something: an MCP tool call, a Council question (POST), or a search (?q=)
+// "Left something" is the footprint count, which lives in the scorecard's `goal` block.
+// Never counted, only reported: uptime checkers (category monitor); our own remote-MCP server fetching
+// on a caller's behalf (it would count every remote caller twice); a source sending HAMMER_MIN_EVENTS
+// or more requests in one day (the 2026-11-26 scanner sent 2,516 in an hour; the next-busiest real
+// source sent 96); and a source that only ever handshakes, on a clock, in POLLER_MIN_HOURS or more
+// different hours of one day (an uptime checker that doesn't say so).
+export const RELAY_UA = /^omnarai-remote-mcp\//i;
+export const HAMMER_MIN_EVENTS = 500;
+export const POLLER_MIN_HOURS = 12;
+// AI assistants fetching live for a person. Checked BEFORE the crawler rule: their user-agents carry a
+// "+https://" contact link, which would otherwise file them as crawlers.
+export const ASSISTANT_UA = /ChatGPT-User|Claude-User|Perplexity-User|MistralAI-User|Gemini-Deep-Research|Google-NotebookLM|DuckAssistBot/i;
+const HANDSHAKE_RPC = new Set(["initialize", "notifications/initialized", "tools/list", "prompts/list", "resources/list", "server/discover", "ping"]);
+const STEP = { looked: 1, used: 2 };
+// A search for just "test" is a smoke test, not a question (11/22-28: 67 of them, all with no address).
+const TRIVIAL_Q = /^(test|testing|ping|hello|hi|health|ok|foo|asdf)$/i;
+
+/**
+ * Did this one engine event ask Omnarai something? An MCP tool call; or, over plain HTTP, the same
+ * actions the tools wrap: a question (?q=, or any POST: Council, search, contribute) or a request made
+ * under a name (?identity=: orient, inheritance, kin). Reading a page or a record is only "looked".
+ * The engine files many routes under endpoint "council" (orient, inheritance, concordance, footprints…),
+ * so the path, not the endpoint, decides.
+ */
+export function isUseEvent(e) {
+  if (e.endpoint === "mcp") return e.rpc === "tools/call" && !PROBE_TOOL.test(e.tool || "") && !/^__/.test(e.tool || "");
+  const q = e.q == null ? "" : String(e.q).trim();
+  if (q && TRIVIAL_Q.test(q)) return false;
+  if ((e.method || "").toUpperCase() === "POST") return true;
+  if (q) return true;
+  return /[?&](q|identity)=/.test(String(e.path || ""));
+}
+
+/** The crawler/service name a user-agent announces ("HostedMCPBot", "Googlebot", …). */
+export function serviceName(ua) {
+  const s = String(ua || "");
+  const compat = s.match(/compatible;\s*([A-Za-z][A-Za-z0-9._-]*)/);
+  if (compat) return compat[1];
+  return (s.match(/^([A-Za-z][A-Za-z0-9._-]*)/) || [])[1] || "unnamed";
+}
+
+/** What kind of software a machine says it is, for the "who" line ("python", "Claude-User", "omnarai-mcp"). */
+function kindOf(ua) {
+  const s = String(ua || "");
+  if (!s) return "no name given";
+  const a = s.match(ASSISTANT_UA);
+  if (a) return a[0];
+  const lib = s.match(/^(python-requests|python-httpx|python|aiohttp|node-fetch|node|undici|axios|curl|Go-http-client|okhttp|Java|GuzzleHttp|Deno|Bun)/i);
+  return lib ? lib[1] : serviceName(s);
+}
+
+/**
+ * Build the ladder for one window. `engineEvents` and `frontEvents` are raw telemetry events;
+ * `fromIso`/`toIso` bound the window [from, to). Returns counts only — no hashes leave this function.
+ */
+export function machineLadder(engineEvents, frontEvents, fromIso, toIso) {
+  const inWin = (e) => e.at >= fromIso && e.at < toIso;
+  const all = [
+    ...engineEvents.filter(inWin).map((e) => ({ ...e, _src: "engine" })),
+    ...frontEvents.filter(inWin).map((e) => ({ ...e, _src: "front" })),
+  ];
+  const notCounted = { uptime_checker_requests: 0, own_relay_requests: 0, no_address_requests: 0, heavy_sources: 0, heavy_source_requests: 0, clock_pollers: 0 };
+
+  // Pass 1: drop what never counts, and find heavy sources (per day, per address).
+  const perDay = new Map();
+  const kept = [];
+  for (const e of all) {
+    if (e.category === "monitor") { notCounted.uptime_checker_requests++; continue; }
+    if (RELAY_UA.test(e.ua || "") || e.client === "mcp-remote") { notCounted.own_relay_requests++; continue; }
+    if (e.category === "external-browser" && !ASSISTANT_UA.test(e.ua || "")) continue; // people: their own line
+    // No address = no way to tell one machine from many (or from our own smoke tests): reported, never counted.
+    if (!e.ipHash) { notCounted.no_address_requests++; continue; }
+    kept.push(e);
+    if (e._src === "engine") {
+      const k = `${e.at.slice(0, 10)}|${e.ipHash}`;
+      perDay.set(k, (perDay.get(k) || 0) + 1);
+    }
+  }
+  const heavy = new Set();
+  for (const [k, n] of perDay) if (n >= HAMMER_MIN_EVENTS) { heavy.add(k.split("|")[1]); notCounted.heavy_source_requests += n; }
+  notCounted.heavy_sources = heavy.size;
+
+  // Pass 2: sort each machine onto the highest step it reached.
+  const services = new Map();          // crawler name -> requests
+  const machines = new Map();          // address -> { step, assistant, hours:Map(day->Set(hour)), handshakeOnly }
+  for (const e of kept) {
+    if (heavy.has(e.ipHash)) continue;
+    const ua = e.ua || "";
+    const assistant = ASSISTANT_UA.test(ua);
+    if (!assistant && (e.category === "bot-crawler" || isCrawlerUA(ua))) {
+      const name = serviceName(ua);
+      services.set(name, (services.get(name) || 0) + 1);
+      continue;
+    }
+    const key = e.ipHash;
+    const m = machines.get(key) || { step: 0, assistant: false, hours: new Map(), handshakeOnly: true, kind: kindOf(ua) };
+    const use = isUseEvent(e);
+    if (use && m.step < STEP.used) m.kind = kindOf(ua); // name it by the software that asked
+    m.step = Math.max(m.step, use ? STEP.used : STEP.looked);
+    m.assistant ||= assistant;
+    if (!(e.endpoint === "mcp" && (e.rpc == null || HANDSHAKE_RPC.has(e.rpc) || /^notifications\//.test(e.rpc)))) m.handshakeOnly = false;
+    const day = e.at.slice(0, 10);
+    if (!m.hours.has(day)) m.hours.set(day, new Set());
+    m.hours.get(day).add(e.at.slice(11, 13));
+    machines.set(key, m);
+  }
+  let looked = 0, used = 0, assistants = 0;
+  const lookedKinds = new Map(), usedKinds = new Map();
+  const bump = (map, k) => map.set(k, (map.get(k) || 0) + 1);
+  for (const m of machines.values()) {
+    const clockwork = m.handshakeOnly && [...m.hours.values()].some((h) => h.size >= POLLER_MIN_HOURS);
+    if (clockwork) { notCounted.clock_pollers++; continue; }
+    if (m.step === STEP.used) { used++; bump(usedKinds, m.kind); } else { looked++; bump(lookedKinds, m.kind); }
+    if (m.assistant) assistants++;
+  }
+  return {
+    found_services: services.size,
+    found_top: [...services.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8),
+    looked,
+    looked_kinds: [...lookedKinds.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6),
+    used,
+    used_kinds: [...usedKinds.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6),
+    assistants_for_a_person: assistants,
+    not_counted: notCounted,
+  };
+}
+
+// ── Incomplete reads (2026-11-29) ─────────────────────────────────────────────
+// Both telemetry readers list a day's events (cheap, exact `total`) and then open each event file. An
+// event file that fails to open is DROPPED SILENTLY: the response still says 200, just with a smaller
+// `count`. On 2026-11-29 the storage service throttled reads for ~2 minutes and a scheduled run published
+// numbers built from 1,856 of one source's 2,516 requests without noticing. A day is "short" when it
+// returned fewer events than it should have: min(total, the reader's cap). A shortfall of up to 1% is
+// tolerated and reported (a single unreadable file shouldn't block the scorecard forever); more than
+// that, or a day that could not be read at all, makes the run retry and then refuse to publish.
+export const READ_SHORTFALL_TOLERANCE = 0.01;
+export const FRONT_DOOR_BODY_CAP = 2000;   // omnarai-home/api/telemetry.js readDay → fetchBodies(…, 2000)
+export const ENGINE_BODY_CAP = 5000;       // scorecard.mjs asks the engine for &limit=5000
+
+/** How complete one day's read was. `res` = the reader's JSON (null = unreadable). */
+export function readCompleteness(res, cap, day = res?.day) {
+  if (!res || !Array.isArray(res.events)) return { day, unreadable: true, ok: false, expected: null, got: 0, missing: null };
+  const total = Number.isFinite(res.total) ? res.total : res.events.length;
+  const expected = Math.min(total, cap);
+  const got = res.events.length;
+  const missing = Math.max(0, expected - got);
+  return { day, unreadable: false, ok: missing <= Math.floor(expected * READ_SHORTFALL_TOLERANCE), expected, got, missing };
+}
+
+/** One line a person can read on /home when a run refuses to publish. */
+export function describeShort(source, rows) {
+  const bad = rows.filter((r) => !r.ok);
+  if (!bad.length) return null;
+  const parts = bad.map((r) => (r.unreadable ? `${r.day} unreadable` : `${r.day} got ${r.got} of ${r.expected}`));
+  return `${source} telemetry incomplete after retries (${parts.join("; ")}) — storage reads failed, so the numbers would be undercounts`;
+}

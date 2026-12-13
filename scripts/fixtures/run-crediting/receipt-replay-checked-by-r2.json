@@ -1,0 +1,7 @@
+{
+ "verifier_id": "receipt-replay-001",
+ "method": "Replay checker frozen at milestone 2: for each receipt in the frozen sample, fetch its public inputs at their pins, re-run the verifier's scoring rule on the recorded run files (model outputs taken as recorded), compare the fields the frozen comparison rule names, recompute the receipt's content_sha256 from the public packet, and write one row per receipt.",
+ "runs_where": "data-only",
+ "cost_per_check_usd": 0,
+ "rules": "Public record only (engine public routes, the public repository at a named commit); no model or paid API call; ids, timestamps and signatures are never compared; a step that would need a paid call is taken as recorded or the row is CANNOT REPRODUCE naming the call."
+}

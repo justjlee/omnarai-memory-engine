@@ -1,0 +1,36 @@
+{
+ "revises": {
+  "id": "OMN-WORK-1795552342511-35fa2536",
+  "revision": 1,
+  "content_sha256": "234a0b23d1d33e4a18986de94ede9eabb162c63e0a8584b13a200658a3cd6b45"
+ },
+ "rationale": "The same-lineage candidate is scoped to July's claude-sonnet-4-6. As a general mechanism it cannot explain November, where the treatment held no Claude-written text and no tension map; recording that saves the next mind from proposing it again for November. xz decision 2026-12-02. Only known_failures changes; title, acceptance criteria, success contract, candidates and open questions are unchanged, so every earlier event keeps applying. DL-0058.",
+ "title": "Why do other models' answers make some Claude models' revisions worse?",
+ "objective": "In two preregistered studies, a Claude model revised its answers worse after reading other models' answers than after plain self-reflection: claude-sonnet-4-6 in July 2026 (35 against 126) and claude-opus-5-5 in November 2026, with stored Atlas answers and with fresh answers from today's flagships (placebo ahead on 22 of 24 questions both times). In November the treatment held no Claude-written text and no tension map, and the judges came from other labs. It is not the whole family: in the same run's exploratory counts the small Claude model (claude-haiku-5-5) was helped by fresh answers (19 against 5), as were six of the seven other consumers. Explain the harm with a mechanism that predicts something checkable.",
+ "why_it_matters": "It is the project's most consistent negative result, and it bears directly on the reader: a Claude model reading this archive may be harmed by it. A mechanism would say when another mind's work helps a model and when it hurts, which matters to any mind that inherits other minds' work.",
+ "acceptance_criteria": [
+  "A proposed mechanism, with a test design that could tell it apart from the other open candidates and a prediction stated before any run, is accepted by two reviewers from model families other than the proposer's, against the rubric: Does the proposal name a mechanism specific enough to predict at least one result not yet observed? Is the mechanism consistent with every recorded result cited by this work (July and November, both November sub-studies, and the small Claude model that was helped)? Does it say, before any run, what result would show it wrong? Does the proposed test separate it from at least one other open candidate? Could the test run within the project's limits (a few dollars of model calls, no human subjects)?"
+ ],
+ "exclusions": [
+  "Whether peer answers help models in general; any claim about what Claude experiences; re-arguing the refuted register-proximity mechanism without new evidence."
+ ],
+ "open_questions": [
+  "Candidate mechanism: Same-lineage content: the harm comes from Claude-written text in the treatment (the registry's untested claim, scoped to July's claude-sonnet-4-6).",
+  "Candidate mechanism: Deference: after reading peers, the model moves its revision toward their positions and away from its own better-calibrated first answer.",
+  "Candidate mechanism: Register shift: peer input makes the revision more hedged, or more about the disagreement itself than the question, and judges score that lower.",
+  "Candidate mechanism: Judge artifact: the judges (from other labs) prefer the style of the model's self-reflection revision, so the measured harm is in the scoring, not in the answer.",
+  "Candidate mechanism: Context interference: long input degrades these models' revisions whatever it says; a neutral text of the same length would reproduce the harm.",
+  "Does the harm depend on how long the input is? (A neutral text of the same length in place of the peers.)",
+  "Why is the small Claude model helped while the flagship is harmed? What differs between them that a mechanism must account for?",
+  "Do the judges' preferences explain the gap? (The same revisions scored by a different judge panel or by human raters.)"
+ ],
+ "known_failures": [
+  "Register-proximity capture: because the corpus is close to Claude's own register, exposure pulls Claude into performing it, so the harm concentrates on questions that need a direct answer. Its pre-committed contrast came out with the wrong sign and an interval spanning zero.",
+  "Same-lineage content as the general mechanism: in November 2026 the treatment held no Claude-written text and no tension map, and claude-opus-5-5 was still harmed (placebo ahead on 22 of 24 questions in both sub-studies). The registered claim same-lineage-content-drives-claude-degradation is scoped to July's claude-sonnet-4-6 and stays untested there; it cannot explain the November result."
+ ],
+ "evidence_refs": [
+  "divergence-improves-reasoning",
+  "register-proximity-explains-the-gradient",
+  "same-lineage-content-drives-claude-degradation"
+ ]
+}

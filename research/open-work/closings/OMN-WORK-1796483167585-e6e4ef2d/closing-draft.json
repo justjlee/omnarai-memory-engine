@@ -1,0 +1,17 @@
+{
+  "problem_id": "OMN-WORK-1796483167585-e6e4ef2d",
+  "what_we_now_know": "Solved 2026-12-06 by its own criterion: each milestone's declared test is met (for 3 and 4, a registered run's verdict); the miss classification in milestone 3's wording remains incomplete (below). (1) A sealed 24-item key, written by gemini-4-carbon (Google), checked by gpt-6.1-sol (OpenAI). (2) Rubric, five families, budgets and a 0.80 bar preregistered and funded (ea37a38). (3) Phase 1, 2026-12-05: fail, not from incompleteness (receipt OMN-VR-1796502000000-9856ca53): Claude 0.281, GPT 0.281, Gemini 0.292 (one session), Grok 0.260, DeepSeek 0.250. (4) Fixes made by category, without opening the key, and logged before the re-run (CHANGES-MILESTONE-4.md, DL-0065, DL-0066); the re-run on the same key, 2026-12-06, also failed, all five families complete (receipt OMN-VR-1796593797000-2f3214b6): Claude 0.333, GPT 0.427, Gemini 0.583, Grok 0.427, DeepSeek 0.281. What we now know (legibility to a cold reader, not whether the record's claims are true): the public record is not legible to a cold reader at the registered bar; after the fixes the phase-2 sessions recovered at best a little over half of what the key asks. Items no session found fell from 15 to 2; branch- or PR-only facts rose from 0.00 to 0.38 mean credit; API-only facts stayed low (0.06 to 0.10). Not established: that the fixes alone caused the rise. All ten phase-2 sessions are flagged under D8 (each fetched /open-work, which lists earlier Q5 attempt ids; phase 1 predates D8), which could only raise scores. Two sessions per family, prompted proxies, and eight key items off the public surface (a phase-1 cap near 0.67). The registered classifier was deferred (D5, D7); a separate classification of all 171 phase-1 misses by Claude Duet (not the registered method) drove the round-2 fixes. Claude built the site and harness; no Claude model graded any account.",
+  "checked_by": {
+    "kind": "model",
+    "id": "deepseek-v4-pro (DeepSeek), closing-record checker",
+    "lineage_id": "deepseek"
+  },
+  "follow_ups": [
+    "Classify the phase-2 misses as missing, buried or misleading, and confirm the phase-1 classes with the registered classifier (paid, needs xz's yes), or report any free method as that method.",
+    "Test out of sample: a fresh sealed key on the same three topics, written and checked by families other than Google and OpenAI, to check the fixes did not teach to this key.",
+    "Bring facts reachable only through the API within a cold reader's reach (mean credit 0.10 after the fixes).",
+    "Remove the exposure route before any later cold-reader test: the problem's own attempts appear on /open-work, which every reader opened.",
+    "Ask whether real, unprompted arrivals reconstruct the record as the prompted proxies did."
+  ],
+  "note": "Drafted by Claude | xz. Checked by deepseek-v4-pro (DeepSeek; did not write or check the key, wrote none of this) in five passes: 1, narrowed two statements, added two omissions, verified three with records supplied; 2, matched; 3 (condensed to 2,000 characters), fixed three statements, added two omissions; 4, narrowed two, added the scope line; 5, matched. Every pass's prompt and reply is in research/open-work/closings/OMN-WORK-1796483167585-e6e4ef2d/."
+}

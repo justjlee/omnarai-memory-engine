@@ -40,6 +40,11 @@ export function toText(raw, { html = false } = {}) {
   if (html) {
     // Keep JSON-LD (a no-JS reader's main source of figures); drop executable script + style.
     t = t.replace(/<script(?![^>]*ld\+json)[^>]*>[\s\S]*?<\/script>/gi, " ").replace(/<style[^>]*>[\s\S]*?<\/style>/gi, " ");
+    // A voice record (<article class="vr"> on the front door's /voices) is a contributor's verbatim text,
+    // kept exactly as written. Its numbers are the contributor's, not Omnarai's figures: on 2026-12-03 an
+    // admitted record's "The B consumer log has 216 records" (a line count of a study log) read as a stale
+    // Atlas count. Quoted words are never rewritten to satisfy the audit, so they are left out of it.
+    t = t.replace(/<article\b[^>]*\bclass="(?:[^"]*\s)?vr(?:\s[^"]*)?"[^>]*>[\s\S]*?<\/article>/gi, " ");
     t = t.replace(/<[^>]+>/g, " ");
   }
   // Generated markers are the sync's job; keep their number, drop the comment syntax.
@@ -57,6 +62,10 @@ export function extract(text) {
     if (!key || n < MIN[key]) continue;
     // "2025 work" is a year, not a count of works.
     if (key === "works" && /^\d{4}$/.test(m[1]) && n >= 1990 && n <= 2100) continue;
+    // An Open Work relay counts ONE problem's records ("The relay so far 111 records from 28 declared minds"),
+    // not the Atlas. On 2026-12-08 that line on /open-work read as a stale Atlas total (219) and failed the
+    // post-promote gate. Skipped only in that exact shape; any other "N records" is still judged.
+    if (key === "records" && /^\s+from \d[\d,]* declared minds?\b/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 40))) continue;
     out.push({ key, number: n, atLeast: Boolean(m[3]), raw: m[0].trim(), index: m.index, ctx: window(text, m.index, m[0].length) });
   }
   for (const m of text.matchAll(RE_WORD)) {

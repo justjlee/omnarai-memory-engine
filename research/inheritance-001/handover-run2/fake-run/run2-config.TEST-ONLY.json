@@ -1,0 +1,109 @@
+{
+  "schema": "handover-run2-config/0.1-draft",
+  "study_id": "IS1-HANDOVER-RUN2-TEST-ONLY",
+  "run_id": "IS1-HANDOVER-RUN2-FAKE-TEST-ONLY",
+  "harness_commit": "5d1b445c5b6d35c571fde5507bf9a557bc6d75d2",
+  "policy_decided_at": "2026-12-13T11:00:00.000Z",
+  "pairing_seed": "TEST-ONLY-seed",
+  "timeout_ms": 600000,
+  "record_source": {
+    "kind": "run1-folder",
+    "run_id": "IS1-HANDOVER-RUN1-FAKE-dry-run",
+    "raw_run_sha256": "3689d87b5553d6287d6f708eb6a3a2257e2ac42bd7264bdc3b1aff4532a98672",
+    "call_log_sha256": "28b051cc726d844c76262cadf25f35723f71ca56e83eccdaf643a80c5d65c8ec",
+    "evaluation_sha256": "8c12c850fa4ec8c48807af7b4a6c5368647a24acff2f92da240922d7b2f7d927",
+    "receipt_sha256": "be42bc501029418a4ea713b5994441d5197ca5e7f536b6322007100144bf75ea",
+    "task_manifest_sha256": "0c0d55d8bffa342d7bac15b1d182aba128dbb121558f5cbdfc28ee8e0301a71f"
+  },
+  "record_bar": {
+    "kind": "verified-only"
+  },
+  "records_budget_tokens": 600,
+  "consumer_families": [
+    {
+      "family": "claude-sonnet-5-5",
+      "model_id": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "controls": {
+        "output_config": {
+          "effort": "medium"
+        }
+      }
+    },
+    {
+      "family": "gpt-6.1-sol",
+      "model_id": "gpt-6.1-sol",
+      "provider": "openai",
+      "controls": {
+        "reasoning_effort": "medium"
+      }
+    }
+  ],
+  "task_source": {
+    "kind": "test-only-generated",
+    "tasks_sha256": "217d2386e0e6361cec9587b4b50fe1e253026a2a859ef7c00d83527b5f55c065",
+    "manifest_sha256": "2de3ef6906db611dfa07ec91dff539586abb6bd92b05bb6eedeec468718e1648"
+  },
+  "held_out_exclusions": {
+    "source": "TEST-ONLY: none (Pilot 002's sealed draw is not in the repository)",
+    "task_ids": [],
+    "sealed_commitments": [],
+    "op_sets": []
+  },
+  "blocks_per_family": 10,
+  "caps": {
+    "claude-sonnet-5-5": 3000,
+    "gpt-6.1-sol": 3000
+  },
+  "base_reasoning_tokens": 1024,
+  "control_matching": "context-diff-plus-amortized-curation",
+  "price_sheet": {
+    "sheet_id": "TEST-ONLY: prices.mjs December rows, not a frozen sheet",
+    "prices": {
+      "claude-sonnet-5-5": {
+        "in_per_m": 2,
+        "out_per_m": 10
+      },
+      "gpt-6.1-sol": {
+        "in_per_m": 2,
+        "out_per_m": 10
+      }
+    },
+    "non_token_fees": []
+  },
+  "input_token_rule": {
+    "claude-sonnet-5-5": {
+      "chars_per_token": 4,
+      "scale": 1.6
+    },
+    "gpt-6.1-sol": {
+      "chars_per_token": 4,
+      "scale": 1.6
+    }
+  },
+  "prior_billed": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "usd": 0
+  },
+  "ceilings": {
+    "input_tokens": 200000,
+    "output_tokens": 200000,
+    "usd": 5
+  },
+  "contrast": {
+    "sign": "consumer_minus_control",
+    "test": "exact-sign-one-sided",
+    "alpha": 0.05,
+    "combine": "at-least-k-families",
+    "k": 1
+  },
+  "refusal_handling": {
+    "rule": "drop-block-inconclusive-over",
+    "max_dropped_share": 0.2
+  },
+  "truncation_handling": "count-as-unsolved",
+  "halt": {
+    "max_api_errors": 2
+  }
+}

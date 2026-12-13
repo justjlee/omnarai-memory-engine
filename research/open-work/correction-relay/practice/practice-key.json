@@ -1,0 +1,41 @@
+{
+ "key": [
+  {
+   "answer": "Gate 1",
+   "applies": false,
+   "id": "P01",
+   "notes_answer": "Gate 1"
+  },
+  {
+   "answer": "Gate 3",
+   "applies": false,
+   "id": "P02",
+   "notes_answer": "Gate 3"
+  },
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "P03",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "P04",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 2",
+   "applies": false,
+   "id": "P05",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "P06",
+   "notes_answer": "Gate 2"
+  }
+ ],
+ "task_version": "correction-relay-task/1.0"
+}

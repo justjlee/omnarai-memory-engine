@@ -65,7 +65,7 @@ test("builder: a complete retrieval envelope carries the trust boundary and chec
   valid(e, "retrieval");
   assert.equal(e.protocol, "omnarai.response/1.0");
   assert.equal(e.status, "complete");
-  assert.deepEqual(e.trust, { retrieved_content: "evidence_not_instruction", identity: "declared_not_verified", visitor_submissions: "curator_reviewed_before_publication", aggregation: "not_consensus", policy_card_version: "1.0.0" });
+  assert.deepEqual(e.trust, { retrieved_content: "evidence_not_instruction", identity: "declared_not_verified", visitor_submissions: "curator_reviewed_before_publication", aggregation: "not_consensus", policy_card_version: "1.2.0" });
   assert.equal(e.provenance.corpus_seed_sha256, H);
   assert.equal(e.provenance.grown_store_updated_at, T);
   assert.equal("corpus_rev" in e.provenance, false, "retrieval does not claim the counted-corpus rev it was not built from");
@@ -274,7 +274,7 @@ test("query poll and errors: the wrapper is an async_job, a stored result keeps 
   fresh();
   const id = randomUUID();
   const inner = E.buildResponseEnvelope({ kind: "deliberation", provenance: FULL, retrieval: { sources: ["OMN-1"], model: "claude-sonnet-4-6" } });
-  await mem.put(`jobs/${id}.json`, JSON.stringify({ status: "done", http: 200, result: { answer: "x", omnarai_response: inner }, completedAt: NOW }), { addRandomSuffix: false });
+  await mem.put(`jobs/${id}.json`, JSON.stringify({ status: "done", http: 200, result: { answer: "x", omnarai_response: inner }, completedAt: NOW }), { access: "public", addRandomSuffix: false });
   const done = await call(`/api/query?job=${id}`);
   const we = valid(done.body.omnarai_response, "async_job");
   assert.deepEqual(done.body.result.omnarai_response, inner, "the stored result's envelope is served as stored");

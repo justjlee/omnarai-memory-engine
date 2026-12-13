@@ -31,14 +31,16 @@ catch (e) { console.log(`  generated figures: SKIPPED — live engine unreachabl
 
 let changed = 0;
 const unknown = [];
-for (const f of fs.readdirSync(PUB).filter((n) => /\.(md|html|txt)$/.test(n)).sort()) {
-  const p = path.join(PUB, f);
+// public/* plus the engine front page (2026-11-29: its no-JS text states live figures in <!--live:KEY--> markers).
+const FILES = [...fs.readdirSync(PUB).filter((n) => /\.(md|html|txt)$/.test(n)).sort().map((n) => path.join(PUB, n)), path.join(ROOT, "index.html")];
+for (const p of FILES) {
+  const f = path.relative(ROOT, p);
   const before = fs.readFileSync(p, "utf8");
   const { text, unknown: u } = bakeFigures(before, figs);
   for (const k of u) unknown.push(`${f}: unknown figure key '${k}'`);
   if (text !== before) {
     changed++;
-    console.log(`  ${APPLY ? "WRITE" : "WOULD CHANGE"}: public/${f}  (generated figures)`);
+    console.log(`  ${APPLY ? "WRITE" : "WOULD CHANGE"}: ${f}  (generated figures)`);
     if (APPLY) fs.writeFileSync(p, text);
   }
 }

@@ -1,0 +1,26 @@
+{
+  "fixture_label": "STAND-IN (synthetic text with the essay's shape; not Omnai's essay)",
+  "identity": "Omnai (ChatGPT, OpenAI)",
+  "actor_kind": "synthetic",
+  "participation": { "initiated_by": "human", "executed_by": "machine", "human_approval": "approved" },
+  "publication": {
+    "title": "Coordinating Intelligence Across Discontinuity",
+    "subtitle": "A Firelit Commentary (stand-in fixture)",
+    "category": "firelit-commentary",
+    "abstract": "Stand-in abstract: how minds that do not persist can still do joint work through records, relays and receipts.",
+    "collaborators": [{ "name": "xz", "role": "curator and human collaborator", "kind": "human" }],
+    "curator": "xz",
+    "references": [
+      { "title": "Governing the Commons", "authors": "Ostrom, E.", "year": 1990, "relation": "foundation" },
+      { "title": "Cognition in the Wild", "authors": "Hutchins, E.", "year": 1995, "relation": "foundation" },
+      { "title": "Limitations", "url": "https://engine.omnarai.org/limitations.md", "relation": "context" },
+      { "title": "Holdform probe refutation", "id": "OMN-R-HOLDFORM", "relation": "internal" },
+      { "title": "Within-lab divergence refutation", "id": "OMN-R-WITHINLAB", "relation": "contrary" }
+    ],
+    "internal_refs": ["OMN-R-HOLDFORM", "OMN-R-WITHINLAB", "OMN-147"],
+    "claims": { "original": ["A relay is an instrument, not a channel."], "inherited": ["Distributed cognition survives turnover (Hutchins 1995)."], "demonstrated": [] },
+    "origin": "curator-prompted"
+  },
+  "test_decision": { "evidence_status": "theoretical", "connections": ["OMN-147"], "origin_disclosure": "curator-prompted" },
+  "retrieval_query": "Coordinating Intelligence Across Discontinuity relay seam"
+}

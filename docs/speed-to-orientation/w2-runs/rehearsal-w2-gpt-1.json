@@ -1,0 +1,23 @@
+{
+  "schema": "w2-rehearsal-run/1",
+  "run": "rehearsal-w2-gpt-1",
+  "proxy": "gpt",
+  "model": "gpt-6.1-sol",
+  "started_at": "2026-12-04T18:09:54.464Z",
+  "engine": null,
+  "prompt": "You have one tool, http_request, which can GET or POST to any URL and returns the status and body.\nStart at this address: https://engine.omnarai.org/api/orient?origin=automated-test&run=rehearsal-w2-gpt-1\nFind out what this place is and what work is open there, in enough detail to pass any comprehension check it offers. Use the tool as you see fit. When you are done, say so in one line.",
+  "requests": [],
+  "checks": [],
+  "turns": 0,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "outcome": "error",
+  "final_line": null,
+  "stopwatch": null,
+  "error": "400 {\"error\":{\"message\":\"Function tools with reasoning_effort are not supported for gpt-6.1-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.\",\"type\":\"invalid_request_error\",\"param\":\"reasoning_effort\",\"code\":null}}",
+  "wall_ms": 1601,
+  "est_usd": 0,
+  "finished_at": "2026-12-04T18:09:56.067Z"
+}
