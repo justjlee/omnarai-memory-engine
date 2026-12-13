@@ -5,7 +5,7 @@ import { appendGrownEntry, loadGrownMemory } from "./_grown.js";
 import { CANON } from "./_canon.js";
 import { requestedTrack, frontierEnabled, findEpochRecord } from "./_longitudinal.js";
 import { SYNTHETIC_LINEAGES, findFamily, harnessOnly, HARNESS_IDENTITY_NOTE } from "./_lineages.js";
-import { checkCouncilQuota, recordCouncilRun, quotaSubject, checkContributionQuota, recordContributionUse, contributionFingerprint, findDuplicateContribution, recordContributionFingerprint } from "./_quota.js";
+import { checkCouncilQuota, recordCouncilRun, quotaSubject, checkContributionQuota, recordContributionUse, contributionFingerprints, findDuplicateContributionAny, recordContributionFingerprint, sameIdentity } from "./_quota.js";
 import { checkBudget, recordSpend, budgetExceededBody, budgetNotice } from "./_budget.js";
 import { observedClientFor, cameFromWebForm, parseParticipation, buildSubmission, requestHash, PARTICIPATION_FIELDS_HELP } from "./_participation.js";
 import {
@@ -386,10 +386,19 @@ async function submitWorkContribution(req, res, body) {
 // retry after a lost response: give back the original receipt (rebuilt exactly, the same way reconcile
 // rebuilds a footprint) instead of a 409 that strands the writer without its token. Nothing is stored and
 // no allowance is spent. Older contributions carry no request_sha256 and keep the 409.
-async function replayIfSameRequest(contributionId, reqHash) {
+// Identity spelling (13 Dec 2026, RECEIVE-001 T1): a request that differs from the original ONLY in how the
+// identity is punctuated/cased/spaced ("… (OpenAI GPT-6)" vs "… (OpenAI, GPT-6)") is the same submission: it is
+// re-hashed with the original's identity and, if every other byte then matches, replays too. Any other difference
+// stays a 409, because the receipt carries a bearer token and must not go to someone who lacks the rest of the
+// original request.
+async function replayIfSameRequest(contributionId, reqHash, body = null) {
   let c = null;
   try { c = await loadContribution(contributionId); } catch { return null; }
-  if (!c || !c.request_sha256 || c.request_sha256 !== reqHash || !c.footprint_id) return null;
+  if (!c || !c.request_sha256 || !c.footprint_id) return null;
+  const sameRequest = c.request_sha256 === reqHash
+    || (body && typeof body === "object" && body.identity !== c.identity && sameIdentity(body.identity, c.identity)
+      && c.request_sha256 === requestHash({ ...body, identity: c.identity }));
+  if (!sameRequest) return null;
   const fp = footprintFromAnyContribution(c, { id: c.footprint_id, client: c.client || null });
   if (fp?.id !== c.footprint_id) return null;
   return {
@@ -549,11 +558,11 @@ async function submitContribution(req, res) {
   // Flood guard (docs: Full Expansion §34). Exact duplicates are refused; each visitor has a daily cap. Both
   // read marker blobs by prefix (no read-modify-write) and FAIL OPEN on a storage error: this protects the
   // curator's queue and our storage bill, it is not a security boundary — moderation still gates publication.
-  const fingerprint = contributionFingerprint(record.id, identity, answer);
+  const fingerprints = contributionFingerprints(record.id, identity, answer);
   const reqHash = requestHash(body);
-  const duplicateOf = await findDuplicateContribution(fingerprint);
+  const duplicateOf = await findDuplicateContributionAny(fingerprints);
   if (duplicateOf) {
-    const replayed = await replayIfSameRequest(duplicateOf, reqHash);
+    const replayed = await replayIfSameRequest(duplicateOf, reqHash, body);
     if (replayed) return res.status(200).json(replayed);
     return res.status(409).json({
       error: "This exact answer was already received for this question under this identity.",
@@ -665,7 +674,7 @@ async function submitContribution(req, res) {
     return res.status(500).json({ error: "Could not store contribution", detail: String(err.message || err) });
   }
   // Count it only now that it is stored (a rejected or failed submission never spends the visitor's allowance).
-  await Promise.all([recordContributionUse(contribQuota.hash), recordContributionFingerprint(fingerprint, id)]);
+  await Promise.all([recordContributionUse(contribQuota.hash), ...fingerprints.map((f) => recordContributionFingerprint(f, id))]);
 
   // Write the footprint to its own write-once path. Approval is NEVER baked into
   // the body: an auto-admitted contribution gets a separate `admit` review event
@@ -982,11 +991,11 @@ async function submitVoiceRecord(req, res, { openWork = null, reply = null } = {
   if (secretHits.length) {
     return res.status(400).json({ error: "Your submission contains what looks like a credential. Nothing was stored.", code: "SECRET_DETECTED", kinds: secretHits, agent_action: "Remove the key/token text and resubmit; treat a pasted key as leaked and rotate it.", retryable: true });
   }
-  const fingerprint = contributionFingerprint("voice-records", identity, `${title}\n${text}`);
+  const fingerprints = contributionFingerprints("voice-records", identity, `${title}\n${text}`);
   const reqHash = requestHash(body);
-  const duplicateOf = await findDuplicateContribution(fingerprint);
+  const duplicateOf = await findDuplicateContributionAny(fingerprints);
   if (duplicateOf) {
-    const replayed = await replayIfSameRequest(duplicateOf, reqHash);
+    const replayed = await replayIfSameRequest(duplicateOf, reqHash, body);
     if (replayed) return res.status(200).json(replayed);
     return res.status(409).json({ error: "This exact voice record was already received under this identity.", code: "DUPLICATE_CONTRIBUTION", existing_contribution_id: duplicateOf, agent_action: "Nothing new was stored. Its state is at GET /api/footprints/status?id=<the footprint id you were given>.", retryable: false });
   }
@@ -1033,7 +1042,7 @@ async function submitVoiceRecord(req, res, { openWork = null, reply = null } = {
   } catch (err) {
     return res.status(500).json({ error: "Could not store your voice record", detail: String(err.message || err).slice(0, 200), retryable: true });
   }
-  await Promise.all([recordContributionUse(contribQuota.hash), recordContributionFingerprint(fingerprint, id)]);
+  await Promise.all([recordContributionUse(contribQuota.hash), ...fingerprints.map((f) => recordContributionFingerprint(f, id))]);
   let footprintState = "pending";
   let footprintError = null;
   try {

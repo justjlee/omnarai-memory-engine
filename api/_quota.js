@@ -217,6 +217,37 @@ export function contributionFingerprint(targetId, identity, answer) {
   return createHash("sha256").update(`${targetId}\n${normForDedupe(identity)}\n${normForDedupe(answer)}`).digest("hex").slice(0, 32);
 }
 
+// Identity normalization (13 Dec 2026, RECEIVE-001 trial T1): one seat filed the same answer twice from two
+// sessions as "Omnai Work mode (OpenAI GPT-6)" and "Omnai Work mode (OpenAI, GPT-6)", and the case/whitespace
+// fold above let both through. Punctuation that only decorates a name (, . ; : ( ) [ ] { } quotes ! ?) becomes a
+// space before folding, so it separates words but never joins them ("GPT-4.1" stays apart from "GPT-41").
+// Letters, digits and hyphens are kept: identities that differ in any word stay different seats.
+const IDENTITY_PUNCT = /[,.;:()[\]{}"'`!?]/g;
+export function normalizeIdentity(s) {
+  return normForDedupe(String(s || "").replace(IDENTITY_PUNCT, " "));
+}
+/** Fingerprints a submission is checked and recorded under: the identity-normalized one first, then the legacy
+ *  (pre-13-Dec) one when it differs, so markers written before the fix still catch a repeat. Identities with no
+ *  folded punctuation have one fingerprint, equal to the legacy one. */
+export function contributionFingerprints(targetId, identity, answer) {
+  const fresh = createHash("sha256").update(`${targetId}\n${normalizeIdentity(identity)}\n${normForDedupe(answer)}`).digest("hex").slice(0, 32);
+  const legacy = contributionFingerprint(targetId, identity, answer);
+  return fresh === legacy ? [fresh] : [fresh, legacy];
+}
+/** True when two declared identities are the same after normalization (the replay rule's identity test). */
+export function sameIdentity(a, b) {
+  return typeof a === "string" && typeof b === "string" && normalizeIdentity(a) === normalizeIdentity(b);
+}
+
+/** The first earlier contribution found under any of the fingerprints, or null. Never throws. */
+export async function findDuplicateContributionAny(fps) {
+  for (const fp of fps) {
+    const hit = await findDuplicateContribution(fp);
+    if (hit) return hit;
+  }
+  return null;
+}
+
 /** The id of an earlier identical contribution, or null. Never throws (a read failure is "not a duplicate"). */
 export async function findDuplicateContribution(fp) {
   try {
