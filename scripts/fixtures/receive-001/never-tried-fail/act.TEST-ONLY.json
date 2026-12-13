@@ -2,8 +2,8 @@
  "schema": "receive-001-act/1",
  "test_only": true,
  "recorded_at": "2026-12-20T01:00:00.000Z",
- "roster_sha256": "f74e919b330a3d22d29cf8d4e24b518743361c89185710612aa072feaab1b6e7",
+ "roster_sha256": "6096ff8a5099f9575eafd8bcee5c520afd54e8059ea76422d3c37d9c5ae7b18c",
  "protocol_sha256": "6e12d9a8ae0e92a5ac12ab5f1d040b73517bff45791348432b892e6c5a1bcf20",
- "script_sha256": "61321d4ab205d63d17e6e207af1f1ef310e679b284b75927ff12836eccd93e2d",
+ "script_sha256": "22aacc6fa4e30b2b86b84762aed2e8cc312a11bdae1ba0c057f2ebc3af76f4af",
  "note": "TEST-ONLY synthetic act"
 }

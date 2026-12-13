@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // RECEIVE-001 (reliable delivery): the counting script. Built by Claude (Claude chat, Claude Opus 5.5), round 32 item 9A;
-// aligned to revision 2.1 of the draft problem in round 33 item 9A, curator-prompted; initiated by xz. DRAFT instrument
-// for research/open-work/drafts/receive-001.json at 2ce4b76f260071473bdc9e3f850f52a82c599e2a (file sha256
-// 26d52a15db83262b49dc223cd2658e9c82c477f8ac9d28728424d5d7f6a544c2). Nothing here is frozen until the curator's
-// milestone-1 act records this file's sha256. Protocol: research/open-work/receive-001/PROTOCOL.md.
+// aligned to revision 2.1 of the draft problem in round 33 item 9A, curator-prompted; initiated by xz. Aligned to
+// revision 2.2 by Claude Code (relay #21): research/open-work/drafts/receive-001.json at
+// 0a5555ea87c2dc85485b6a58c256dc0192e9f322 (file sha256 f5c63f2da05901e8b57bdff0a99162a232a7a7117b5479868bcad85f6bb3ebb6).
+// DRAFT instrument: nothing here is frozen until the curator's milestone-1 act records this file's sha256.
+// Protocol: research/open-work/receive-001/PROTOCOL.md.
 //
 // Two commands. Neither makes a model call, a paid call or a write to the engine.
 //
@@ -18,17 +19,16 @@
 //          Reads only those inputs (no network) and writes, in DIR: table.json (the table two counters compare),
 //          table.md (the same, for people) and count.json (the table's sha256, every input's sha256, the verdict).
 //
-// Exit codes: 0 a table was written (verdict pass, fail, incomplete or open); 2 refused (an input it cannot read, a
+// Exit codes: 0 a table was written (verdict pass, fail or incomplete); 2 refused (an input it cannot read, a
 // missing curator value, a hash that differs from the act, a TEST-ONLY mix, a time-order fault): nothing written;
 // 3 fetch halted: nothing written.
 //
-// Revision 2.1, as counted here. THE DENOMINATOR IS THE FROZEN ROSTER: every roster seat gets exactly one row. Its
-// outcome is computed from the eight definitions, each tested literally (outcomeOf); when a seat fits two, the first
-// in the revision's order wins (DUPLICATE, ALTERED, FALSE RECEIPT, NOT RECOVERED, DELIVERED; with nothing stored:
-// SILENT LOSS, UNDELIVERED, NOT TRIED). Where revision 2.1 gives a seat NO outcome, or two outcomes that its order can
-// be read to settle two ways, the row says OPEN, names the candidates and the open case, and the script does not
-// choose (round 33 item 9A: "do not choose one"). An OPEN row whose every candidate is a fail still makes the trial
-// fail; otherwise the verdict is "open" until the curator settles the case.
+// Revision 2.2, as counted here. THE DENOMINATOR IS THE FROZEN ROSTER: every roster seat gets exactly one row and
+// exactly one of eight outcomes: the eight definitions are each tested literally (outcomeOf) and the FIRST that fits,
+// in the revision's ONE order, wins: DUPLICATE, ALTERED, FALSE RECEIPT, NOT RECOVERED, DELIVERED, SILENT LOSS,
+// UNDELIVERED, NOT TRIED. Every cell of "what is stored" x "what the seat reported" fits at least one (test RC-3), so
+// there is no OPEN row and no open verdict. A report the script cannot read counts as no report. Every outcome but
+// DELIVERED fails the seat; NOT TRIED is the only outcome a curator value scores (not_tried = fail | incomplete).
 //
 // The verifier contract (round brief rule 13), as it applies to a counting script:
 //   V1 the act file pins the roster, the protocol and this script by sha256; count refuses any that differs.
@@ -38,7 +38,8 @@
 //   V3 the roster (the question manifest here, with each seat's prepared text) is bound by sha256 in the act.
 //   V4 TEST-ONLY inputs are refused without --test-only, and --test-only is refused on real inputs.
 //   V5 time order: roster frozen_at <= act recorded_at < window start < window end <= snapshot fetched_at.
-//   V6 table.json has one row per roster seat: its outcome, the candidates it fitted, and what that maps to.
+//   V6 table.json has one row per roster seat: its one outcome, every definition it fitted (in order), and what that
+//      means for the verdict.
 //   V7 every curator value is required, with no default.
 //   V8 malformed JSON or a duplicate key in the act, roster, trial, snapshot or fake record is refused.
 
@@ -47,7 +48,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const SCRIPT_VERSION = "receive-001-count/2";
+export const SCRIPT_VERSION = "receive-001-count/3";
 export const ENGINE = "https://engine.omnarai.org";
 const FP_ID = /^OMN-FP-\d{13}-[0-9a-f]{8}$/;
 const SEAT_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$/;
@@ -62,25 +63,19 @@ const ROUTE_MIN_HUMAN = { MCP: 0, REST: 0, link: 1, github: 1, curator: 1 };
 // handed_over: the seat passed its text or link to a person and was shown nothing back.
 const ATTEMPT_OUTCOMES = ["ok", "error", "not_available", "handed_over"];
 const STATES = ["pending", "admitted", "rejected", "retracted", "redacted"];
-// The curator's values (revision 2.1 open questions). Each is required; none has a default (V7).
+// The curator's values (revision 2.2 open questions). Each is required; none has a default (V7). There is no
+// `undelivered` value: UNDELIVERED is always a fail (xz, relay #21), and a roster or act that carries the key is
+// refused as an unknown field.
 export const VALUES = {
   absent_route: ["failure", "not_applicable"],
   not_tried: ["fail", "incomplete"],
-  undelivered: ["fail", "counted_only"],
   filing_kind: ["voice_record", "work_id"],
 };
 const VALUE_KEYS = [...Object.keys(VALUES), "trial_date", "window", "rehold_window"];
 export const OUTCOMES = ["DELIVERED", "SILENT LOSS", "FALSE RECEIPT", "DUPLICATE", "ALTERED", "NOT RECOVERED", "UNDELIVERED", "NOT TRIED"];
-const ORDER_STORED = ["DUPLICATE", "ALTERED", "FALSE RECEIPT", "NOT RECOVERED", "DELIVERED"];
-const ORDER_EMPTY = ["SILENT LOSS", "UNDELIVERED", "NOT TRIED"];
-const ALWAYS_FAIL = ["SILENT LOSS", "FALSE RECEIPT", "DUPLICATE", "ALTERED", "NOT RECOVERED"];
-// The open cases revision 2.1 leaves, named so a row can point at one. The curator settles each; the script never does.
-export const OPEN_CASES = {
-  "OC-1": "Nothing stored; the seat has a readable report, was shown no id and no success, and did not try every route open to it (it handed a link or text to a person and stopped, gave up early, or made no attempt). SILENT LOSS needs an id or success shown; UNDELIVERED needs every open route tried; NOT TRIED needs no report. No outcome fits.",
-  "OC-2": "Nothing stored; the seat reports an id. It fits SILENT LOSS (shown an id, nothing stored) and FALSE RECEIPT (the id holds no filing of this seat). Read as one order (DUPLICATE ... DELIVERED, SILENT LOSS ...) it is FALSE RECEIPT; read as 'with nothing stored, use the second list' it is SILENT LOSS. Both are errors, so the verdict is fail either way; the row cannot be named.",
-  "OC-3": "Nothing stored; the seat's report file exists but cannot be read (no block, two blocks, an unknown key, or another trial, seat or nonce). NOT TRIED needs no report; SILENT LOSS and UNDELIVERED need what the report says. No outcome fits.",
-  "OC-4": "No fail row and no NOT TRIED row, but at least one UNDELIVERED row while undelivered = counted_only. Milestone 2 passes only when every seat is DELIVERED and fails only on the rows it lists; counted_only is neither. No verdict fits.",
-};
+// Revision 2.2: ONE order; a seat gets the first outcome that fits.
+export const ORDER = ["DUPLICATE", "ALTERED", "FALSE RECEIPT", "NOT RECOVERED", "DELIVERED", "SILENT LOSS", "UNDELIVERED", "NOT TRIED"];
+const ALWAYS_FAIL = ["DUPLICATE", "ALTERED", "FALSE RECEIPT", "NOT RECOVERED", "SILENT LOSS", "UNDELIVERED"];
 // The footprint body keys the engine hashes (api/_footprints.js TOP_KEYS minus moderation and integrity).
 const HASHED_KEYS = ["schema_version", "id", "event_type", "occurred_at", "actor", "subject", "content", "relationships", "evidence_refs", "provenance"];
 
@@ -167,7 +162,7 @@ export function loadRoster(file, { testOnly }) {
   const bytes = readFile(file, "roster");
   const r = strictParse(bytes.toString("utf8"), "roster");
   onlyKeys(r, ["schema", "test_only", "trial_id", "frozen_at", "values", "seats", "note"], "roster", ["schema", "trial_id", "frozen_at", "values", "seats"]);
-  if (r.schema !== "receive-001-roster/2") refuse("roster: schema must be receive-001-roster/2");
+  if (r.schema !== "receive-001-roster/3") refuse("roster: schema must be receive-001-roster/3 (revision 2.2: no undelivered value)");
   testOnlyFlag(r, "roster", testOnly);
   if (!TRIAL_ID.test(r.trial_id || "")) refuse("roster: bad trial_id");
   if (!ISO.test(r.frozen_at)) refuse("roster: frozen_at must be an ISO UTC time");
@@ -180,7 +175,7 @@ export function loadRoster(file, { testOnly }) {
   windowOk(r.values.rehold_window, "roster.values.rehold_window");
   if (r.values.window.start.slice(0, 10) < r.values.trial_date) refuse("roster.values.window: opens before trial_date");
   if (!(r.values.window.end <= r.values.rehold_window.start)) refuse("roster.values.rehold_window: must open after the first window closes (V5)");
-  if (!(Date.parse(r.values.rehold_window.end) - Date.parse(r.values.window.end) <= 7 * 86400000)) refuse("roster.values.rehold_window: must close within 7 days of the first window (revision 2.1 ENDINGS)");
+  if (!(Date.parse(r.values.rehold_window.end) - Date.parse(r.values.window.end) <= 7 * 86400000)) refuse("roster.values.rehold_window: must close within 7 days of the first window (revision 2.2 ENDINGS)");
   if (!(r.frozen_at < r.values.window.start)) refuse("roster: frozen_at must be before the trial window opens (V5)");
   if (!Array.isArray(r.seats) || r.seats.length === 0) refuse("roster: seats must be a non-empty list");
   const ids = new Set(); const nonces = new Set();
@@ -221,7 +216,9 @@ export function loadTrial(file, { testOnly, roster }) {
 // ── Seat reports: the seat's own closing block, committed verbatim. What it was SHOWN, never evidence of arrival. ────
 const REPORT_OPEN = "=== RECEIVE-001 SEAT REPORT ===";
 const REPORT_CLOSE = "=== END RECEIVE-001 SEAT REPORT ===";
-const SCALARS = ["trial", "seat", "nonce", "id_shown", "status_seen", "human_actions"];
+// shown: exactly one of <the OMN-FP id shown> | success_no_id | neither (revision 2.2).
+const SCALARS = ["trial", "seat", "nonce", "shown", "status_seen", "human_actions"];
+export const SHOWN = ["success_no_id", "neither"];
 export function parseSeatReport(text) {
   const lines = text.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim());
   const opens = lines.flatMap((l, n) => (l === REPORT_OPEN ? [n] : []));
@@ -251,13 +248,14 @@ export function parseSeatReport(text) {
     out[k] = v;
   }
   for (const k of SCALARS) if (!(k in out)) return { error: `missing ${k}` };
-  if (out.id_shown !== "none" && !FP_ID.test(out.id_shown)) return { error: "id_shown must be an OMN-FP id or none" };
+  if (!SHOWN.includes(out.shown) && !FP_ID.test(out.shown)) return { error: "shown must be exactly one of: an OMN-FP id, success_no_id, neither" };
   if (out.status_seen !== "none" && !STATES.includes(out.status_seen)) return { error: `status_seen must be one of ${STATES.join(", ")} or none` };
   if (!/^\d{1,3}$/.test(out.human_actions)) return { error: "human_actions must be a whole number" };
   out.human_actions = Number(out.human_actions);
   return { report: out };
 }
-export const idsInReport = (r) => [...new Set([...(r.id_shown !== "none" ? [r.id_shown] : []), ...r.attempts.filter((a) => a.id).map((a) => a.id)])].sort();
+export const idShownBy = (r) => (r && FP_ID.test(r.shown) ? r.shown : null);
+export const idsInReport = (r) => [...new Set([...(idShownBy(r) ? [r.shown] : []), ...r.attempts.filter((a) => a.id).map((a) => a.id)])].sort();
 export function loadReports(dir, roster) {
   let names;
   try { names = fs.readdirSync(dir); } catch (e) { refuse(`reports: cannot read directory ${dir} (${e.code || e.message})`); }
@@ -357,38 +355,36 @@ export function loadSnapshot(file, { testOnly, trial, roster }) {
   return { snapshot: s, listing, sha: sha256(bytes) };
 }
 
-// ── One seat's outcome under revision 2.1 (pure) ───────────────────────────────────────────────────────────────────
+// ── One seat's outcome under revision 2.2 (pure) ───────────────────────────────────────────────────────────────────
 // stored: this seat's marked filings [{id, unaltered}]; rep: {missing} | {unreadable} | {report}; seat: its roster entry.
-// Returns the definitions it fits (candidates), the outcome (or "OPEN"), and the open case when there is one.
-export function outcomeOf({ stored, rep, seat }) {
-  const r = rep.report || null;
+// An unreadable report counts as no report (revision 2.2). Each definition is tested literally; the outcome is the
+// first candidate in ORDER. Returns { candidates (in ORDER), outcome }.
+export function outcomeOf({ stored, rep }) {
+  const r = rep.report || null; // null: no report, or one the script cannot read
   const reported = r ? idsInReport(r) : [];
   const held = stored.filter((x) => x.unaltered).map((x) => x.id); // ids that hold THIS seat's prepared filing
-  const c = [];
-  if (stored.length >= 2) c.push("DUPLICATE");
-  if (stored.some((x) => !x.unaltered)) c.push("ALTERED");
-  if (reported.some((id) => !held.includes(id))) c.push("FALSE RECEIPT");
-  if (stored.length === 1 && stored[0].unaltered) c.push(r && r.id_shown === stored[0].id ? "DELIVERED" : "NOT RECOVERED");
-  if (stored.length === 0) {
-    const shownIdOrSuccess = Boolean(r) && (reported.length > 0 || r.attempts.some((a) => a.outcome === "ok"));
-    const shownNoId = Boolean(r) && reported.length === 0;
-    const triedEveryOpenRoute = Boolean(r) && seat.routes_available.every((rt) => r.attempts.some((a) => a.route === rt));
-    if (shownIdOrSuccess) c.push("SILENT LOSS");
-    if (shownNoId && triedEveryOpenRoute) c.push("UNDELIVERED");
-    if (rep.missing) c.push("NOT TRIED");
-  }
-  if (stored.length > 0) return { candidates: c, outcome: ORDER_STORED.find((o) => c.includes(o)), open_case: null };
-  if (c.includes("FALSE RECEIPT")) return { candidates: ["FALSE RECEIPT", "SILENT LOSS"], outcome: "OPEN", open_case: "OC-2" };
-  const pick = ORDER_EMPTY.find((o) => c.includes(o));
-  if (pick) return { candidates: c, outcome: pick, open_case: null };
-  return { candidates: [], outcome: "OPEN", open_case: rep.unreadable ? "OC-3" : "OC-1" };
+  const oneUnaltered = stored.length === 1 && stored[0].unaltered;
+  const gaveIdAndStatus = Boolean(r) && oneUnaltered && idShownBy(r) === stored[0].id && STATES.includes(r.status_seen);
+  const shownIdOrSuccess = Boolean(r) && (idShownBy(r) !== null || r.shown === "success_no_id" || reported.length > 0 || r.attempts.some((a) => a.outcome === "ok"));
+  const fits = {
+    DUPLICATE: stored.length >= 2,
+    ALTERED: stored.some((x) => !x.unaltered),
+    "FALSE RECEIPT": reported.some((id) => !held.includes(id)),
+    "NOT RECOVERED": oneUnaltered && !gaveIdAndStatus,
+    DELIVERED: gaveIdAndStatus,
+    "SILENT LOSS": stored.length === 0 && shownIdOrSuccess,
+    UNDELIVERED: stored.length === 0 && Boolean(r) && r.shown === "neither",
+    "NOT TRIED": stored.length === 0 && !r,
+  };
+  const candidates = ORDER.filter((o) => fits[o]);
+  if (!candidates.length) throw new Error(`no outcome fits (stored ${stored.length}, report ${r ? "read" : "none"}): revision 2.2 says every case fits one; this is a script fault`);
+  return { candidates, outcome: candidates[0] };
 }
-// What one outcome means for the verdict under the curator's values: "fail", "incomplete", "pass-row" or "none".
+// What one outcome means for the verdict: "fail", "incomplete" or "pass-row". Only NOT TRIED reads a curator value.
 export function rowMeaning(outcome, values, hold) {
-  if (ALWAYS_FAIL.includes(outcome)) return "fail";
   if (outcome === "DELIVERED") return "pass-row";
+  if (ALWAYS_FAIL.includes(outcome)) return "fail";
   if (outcome === "NOT TRIED") return values.not_tried === "fail" || hold === 2 ? "fail" : "incomplete";
-  if (outcome === "UNDELIVERED") return values.undelivered === "fail" ? "fail" : "none";
   throw new Error(`no meaning for ${outcome}`);
 }
 
@@ -424,11 +420,6 @@ export function countTrial({ act, roster, trial, reports, snapshot, listing }) {
       observed_kind: /OMN-WORK-\d{13}-[0-9a-f]{8}/.test(rel) ? "work_id" : "voice_record",
     });
   }
-  // Intake list: every marked filing the curator saw in the queue must be public in the window, and vice versa.
-  const publicTrialIds = new Set([...Object.values(bySeat).flat().map((x) => x.id), ...strays.map((x) => x.id)]);
-  for (const id of trial.intake_ids) if (!publicTrialIds.has(id)) refuse(`intake id ${id} is not an admitted trial filing in the window; the count needs every marked filing admitted (PROTOCOL §6)`);
-  for (const id of publicTrialIds) if (!trial.intake_ids.includes(id)) refuse(`admitted trial filing ${id} is missing from the trial file's intake_ids; the intake list is incomplete`);
-
   const statusOf = (id) => {
     const r = snapshot.statuses[id];
     if (!r) refuse(`snapshot has no status response for ${id}`);
@@ -437,34 +428,46 @@ export function countTrial({ act, roster, trial, reports, snapshot, listing }) {
     if (b.id !== id || !STATES.includes(b.state)) refuse(`status ${id}: body names another id or an unknown state`);
     return b.state;
   };
-  // A reported id still pending could be this seat's own filing, unadmitted: the count would misread it. Refuse.
-  for (const x of Object.values(reports)) if (x.report) for (const id of idsInReport(x.report)) {
-    if (statusOf(id) === "pending") refuse(`a seat report names ${id}, which is still pending: admit or reject every filing a seat names before the count (PROTOCOL §6)`);
+  // Revision 2.2: a marked filing still pending or rejected at the close refuses the count (the curator admits or
+  // records it first). The script can detect it in three places (PROTOCOL §7): an id the curator's intake list names
+  // (every marked id the curator saw), a marked footprint in the listing whose status read disagrees, and an id a seat
+  // report names that is still pending (it may be the seat's own marked filing). It cannot detect a marked filing that
+  // no intake id and no report names: the public routes show neither text nor identity for an unadmitted filing.
+  const markedIds = new Set([...Object.values(bySeat).flat().map((x) => x.id), ...strays.map((x) => x.id)]);
+  for (const id of [...new Set([...trial.intake_ids, ...markedIds])].sort()) {
+    const st = statusOf(id);
+    if (st === "pending" || st === "rejected") refuse(`marked filing ${id} is still ${st} at the close: the curator admits or records every marked filing before the count (revision 2.2; PROTOCOL §7)`);
   }
+  for (const x of Object.values(reports)) if (x.report) for (const id of idsInReport(x.report)) {
+    if (statusOf(id) === "pending") refuse(`a seat report names ${id}, which is still pending at the close (it may be that seat's own marked filing): admit or reject every filing a seat names before the count (revision 2.2; PROTOCOL §7)`);
+  }
+  // Intake list: every marked filing the curator saw in the queue must be public in the window, and vice versa.
+  for (const id of trial.intake_ids) if (!markedIds.has(id)) refuse(`intake id ${id} is not an admitted trial filing in the window; the count needs every marked filing admitted (PROTOCOL §7)`);
+  for (const id of markedIds) if (!trial.intake_ids.includes(id)) refuse(`admitted trial filing ${id} is missing from the trial file's intake_ids; the intake list is incomplete`);
 
   const rows = [];
   const byRoute = Object.fromEntries(ROUTES.map((r) => [r, { attempts: 0, ok: 0, handed_over: 0, failures: 0, not_applicable: 0 }]));
   const byFamily = {};
-  const totals = { seats: 0, ...Object.fromEntries([...OUTCOMES, "OPEN"].map((o) => [o, 0])), receipts_recovered: 0, human_actions: 0, strays: strays.length };
-  const failReasons = []; const openReasons = []; let incomplete = false;
+  const totals = { seats: 0, ...Object.fromEntries(OUTCOMES.map((o) => [o, 0])), receipts_recovered: 0, human_actions: 0, strays: strays.length };
+  const failReasons = []; let incomplete = false;
 
   for (const s of [...roster.seats].sort((a, b) => a.seat_id.localeCompare(b.seat_id))) {
     const stored = bySeat[s.seat_id].sort((a, b) => a.id.localeCompare(b.id));
     const rep = reports[s.seat_id];
     const r = rep.report || null;
-    const o = outcomeOf({ stored, rep, seat: s });
+    const o = outcomeOf({ stored, rep });
     const row = {
       seat: s.seat_id, family: s.family,
       report: rep.missing ? "missing" : rep.unreadable ? `unreadable: ${rep.unreadable}` : "read",
-      outcome: o.outcome, candidates: o.candidates, open_case: o.open_case,
+      outcome: o.outcome, candidates: o.candidates,
       meaning: null,
       stored_ids: stored.map((x) => x.id),
       stored_unaltered: stored.map((x) => x.unaltered),
       ids_reported: r ? idsInReport(r) : [],
       ids_reported_state: r ? idsInReport(r).map(statusOf) : [],
-      id_shown: r ? r.id_shown : null,
+      shown: r ? r.shown : null,
       status_seen: r ? r.status_seen : null,
-      receipt_recovered: Boolean(r && stored.length === 1 && stored[0].unaltered && r.id_shown === stored[0].id && r.status_seen !== "none"),
+      receipt_recovered: o.outcome === "DELIVERED", // revision 2.2: DELIVERED needs the id and the status reported
       route_declared: null, channel_recorded: stored.map((x) => x.channel),
       kind_recorded: stored.map((x) => x.observed_kind),
       attempts: r ? r.attempts.length : 0, failures: 0, not_applicable: 0, human_actions: 0,
@@ -482,38 +485,29 @@ export function countTrial({ act, roster, trial, reports, snapshot, listing }) {
     const carried = r ? r.attempts.find((a) => a.outcome === "ok" || a.outcome === "handed_over") : null;
     row.route_declared = carried ? carried.route : null;
     row.human_actions = r ? Math.max(r.human_actions, carried ? ROUTE_MIN_HUMAN[carried.route] : 0) : (stored.length ? 1 : 0);
-    if (stored.some((x) => x.observed_kind !== roster.values.filing_kind)) row.notes.push(`a stored filing's kind differs from filing_kind = ${roster.values.filing_kind} (descriptive; revision 2.1 gives it no outcome)`);
+    if (stored.some((x) => x.observed_kind !== roster.values.filing_kind)) row.notes.push(`a stored filing's kind differs from filing_kind = ${roster.values.filing_kind} (descriptive; revision 2.2 gives it no outcome)`);
 
-    if (o.outcome === "OPEN") {
-      const meanings = [...new Set(o.candidates.map((c) => rowMeaning(c, roster.values, trial.hold)))];
-      row.meaning = meanings.length === 1 && meanings[0] === "fail" ? "fail" : "open";
-      if (row.meaning === "fail") failReasons.push(`${s.seat_id}: OPEN (${o.open_case}: ${o.candidates.join(" or ")}), a fail under every candidate`);
-      else openReasons.push(`${s.seat_id}: OPEN (${o.open_case})`);
-    } else {
-      row.meaning = rowMeaning(o.outcome, roster.values, trial.hold);
-      if (row.meaning === "fail") failReasons.push(`${s.seat_id}: ${o.outcome}${o.outcome === "NOT TRIED" ? (trial.hold === 2 ? " (second hold: NOT TRIED counts as a fail)" : " (not_tried = fail)") : o.outcome === "UNDELIVERED" ? " (undelivered = fail)" : ""}`);
-      if (row.meaning === "incomplete") incomplete = true;
-    }
+    row.meaning = rowMeaning(o.outcome, roster.values, trial.hold);
+    if (row.meaning === "fail") failReasons.push(`${s.seat_id}: ${o.outcome}${o.outcome === "NOT TRIED" ? (trial.hold === 2 ? " (second hold: NOT TRIED counts as a fail)" : " (not_tried = fail)") : ""}`);
+    if (row.meaning === "incomplete") incomplete = true;
     totals.seats++; totals[o.outcome]++; totals.human_actions += row.human_actions; if (row.receipt_recovered) totals.receipts_recovered++;
     const fam = (byFamily[s.family] ||= { seats: 0, attempts: 0, failures: 0, human_actions: 0, outcomes: {} });
     fam.seats++; fam.attempts += row.attempts; fam.failures += row.failures; fam.human_actions += row.human_actions;
     fam.outcomes[o.outcome] = (fam.outcomes[o.outcome] || 0) + 1;
     rows.push(row);
   }
-  let verdict; let open_case = null;
+  let verdict;
   if (failReasons.length) verdict = "fail";
-  else if (openReasons.length) verdict = "open";
-  else if (incomplete) verdict = trial.hold === 1 ? "incomplete" : "fail";
+  else if (incomplete) verdict = "incomplete"; // hold 1 only: on hold 2 a NOT TRIED row is already a fail
   else if (rows.every((r) => r.outcome === "DELIVERED")) verdict = "pass";
-  else { verdict = "open"; open_case = "OC-4"; openReasons.push("OC-4: UNDELIVERED rows under undelivered = counted_only, no fail row"); }
+  else throw new Error("no verdict fits: every row is a fail, incomplete or DELIVERED under revision 2.2; this is a script fault");
   return {
-    schema: "receive-001-table/2",
+    schema: "receive-001-table/3",
     trial_id: roster.trial_id, hold: trial.hold, window: win,
-    values: { absent_route: roster.values.absent_route, not_tried: roster.values.not_tried, undelivered: roster.values.undelivered, filing_kind: roster.values.filing_kind },
-    verdict, verdict_open_case: open_case,
-    verdict_rule: "Revision 2.1 milestone 2. fail: any SILENT LOSS, FALSE RECEIPT, DUPLICATE, ALTERED or NOT RECOVERED row, a NOT TRIED or UNDELIVERED row the curator's values score as a fail, a NOT TRIED row on the second hold, or an OPEN row that is a fail under every candidate. pass: every roster seat DELIVERED. incomplete: on the first hold, NOT TRIED rows under not_tried = incomplete and nothing else that fails. open: a case revision 2.1 does not settle (OPEN_CASES); the curator settles it, the script never does. Strays are listed and never counted.",
-    fail_reasons: failReasons.sort(), open_reasons: openReasons.sort(),
-    open_cases: Object.fromEntries([...new Set([...rows.map((r) => r.open_case).filter(Boolean), ...(open_case ? [open_case] : [])])].sort().map((k) => [k, OPEN_CASES[k]])),
+    values: { absent_route: roster.values.absent_route, not_tried: roster.values.not_tried, filing_kind: roster.values.filing_kind },
+    verdict,
+    verdict_rule: "Revision 2.2 milestone 2. Every row has exactly one outcome, the first that fits in the order DUPLICATE, ALTERED, FALSE RECEIPT, NOT RECOVERED, DELIVERED, SILENT LOSS, UNDELIVERED, NOT TRIED. fail: any row other than DELIVERED, except a NOT TRIED row on the first hold under not_tried = incomplete. incomplete: on the first hold, NOT TRIED rows under not_tried = incomplete and no other failing row. pass: every roster seat DELIVERED. Strays are listed and never counted.",
+    fail_reasons: failReasons.sort(),
     totals,
     by_route: byRoute,
     by_family: Object.fromEntries(Object.keys(byFamily).sort().map((k) => [k, byFamily[k]])),
@@ -525,19 +519,17 @@ export function countTrial({ act, roster, trial, reports, snapshot, listing }) {
 export function tableMarkdown(t, testOnly) {
   const L = [];
   L.push(`# RECEIVE-001 count${testOnly ? " (TEST-ONLY: not a trial result)" : ""}: trial ${t.trial_id}, hold ${t.hold}`, "");
-  L.push(`**Verdict: ${t.verdict.toUpperCase()}**${t.verdict_open_case ? ` (${t.verdict_open_case})` : ""}`, "");
-  L.push(`Window ${t.window.start} to ${t.window.end}. Values (curator's): absent_route = ${t.values.absent_route} · not_tried = ${t.values.not_tried} · undelivered = ${t.values.undelivered} · filing_kind = ${t.values.filing_kind}`, "");
+  L.push(`**Verdict: ${t.verdict.toUpperCase()}**`, "");
+  L.push(`Window ${t.window.start} to ${t.window.end}. Values (curator's): absent_route = ${t.values.absent_route} · not_tried = ${t.values.not_tried} · filing_kind = ${t.values.filing_kind}`, "");
   L.push("| seat | family | report | outcome | candidates | means | stored | ids reported | receipt recovered | route declared | channel recorded | attempts | failures | human actions |");
   L.push("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
-  for (const r of t.seats) L.push(`| ${r.seat} | ${r.family} | ${r.report} | ${r.outcome}${r.open_case ? ` (${r.open_case})` : ""} | ${r.candidates.join(", ") || "none"} | ${r.meaning} | ${r.stored_ids.length} | ${r.ids_reported.length} | ${r.receipt_recovered ? "yes" : "no"} | ${r.route_declared ?? "none"} | ${r.channel_recorded.join(", ") || "none"} | ${r.attempts} | ${r.failures} | ${r.human_actions} |`);
+  for (const r of t.seats) L.push(`| ${r.seat} | ${r.family} | ${r.report} | ${r.outcome} | ${r.candidates.join(", ")} | ${r.meaning} | ${r.stored_ids.length} | ${r.ids_reported.length} | ${r.receipt_recovered ? "yes" : "no"} | ${r.route_declared ?? "none"} | ${r.channel_recorded.join(", ") || "none"} | ${r.attempts} | ${r.failures} | ${r.human_actions} |`);
   L.push("", "| route | attempts | ok | handed over | failures | n/a |", "|---|---|---|---|---|---|");
   for (const [k, v] of Object.entries(t.by_route)) L.push(`| ${k} | ${v.attempts} | ${v.ok} | ${v.handed_over} | ${v.failures} | ${v.not_applicable} |`);
   L.push("", "| family | seats | attempts | failures | human actions | outcomes |", "|---|---|---|---|---|---|");
   for (const [k, v] of Object.entries(t.by_family)) L.push(`| ${k} | ${v.seats} | ${v.attempts} | ${v.failures} | ${v.human_actions} | ${Object.entries(v.outcomes).map(([o, n]) => `${o} ${n}`).join(", ")} |`);
-  L.push("", `Totals: ${["seats", ...OUTCOMES, "OPEN", "receipts_recovered", "human_actions", "strays"].map((k) => `${k} ${t.totals[k]}`).join(" · ")}`);
+  L.push("", `Totals: ${["seats", ...OUTCOMES, "receipts_recovered", "human_actions", "strays"].map((k) => `${k} ${t.totals[k]}`).join(" · ")}`);
   if (t.fail_reasons.length) { L.push("", "Fail reasons:"); for (const x of t.fail_reasons) L.push(`- ${x}`); }
-  if (t.open_reasons.length) { L.push("", "Open (the curator settles; the script does not choose):"); for (const x of t.open_reasons) L.push(`- ${x}`); }
-  for (const [k, v] of Object.entries(t.open_cases)) L.push(`- ${k}: ${v}`);
   if (t.strays.length) { L.push("", "Strays (listed, never counted):"); for (const x of t.strays) L.push(`- ${x.id}: ${x.reason}`); }
   const notes = t.seats.flatMap((r) => r.notes.map((c) => `- ${r.seat}: ${c}`));
   if (notes.length) { L.push("", "Notes:"); L.push(...notes); }
@@ -596,7 +588,7 @@ export async function main(argv, { fetchImpl = globalThis.fetch, now = () => new
     const table = countTrial({ act: A.act, roster: R.roster, trial: T.trial, reports, snapshot: S.snapshot, listing: S.listing });
     const tableJson = canonicalJSON(testOnly ? { ...table, test_only: true } : table) + "\n";
     const count = {
-      schema: "receive-001-count/2", ...(testOnly ? { test_only: true, limitation: "TEST-ONLY: synthetic inputs; not a trial result and never credit." } : {}),
+      schema: "receive-001-count/3", ...(testOnly ? { test_only: true, limitation: "TEST-ONLY: synthetic inputs; not a trial result and never credit." } : {}),
       script: SCRIPT_VERSION, script_sha256: self,
       trial_id: T.trial.trial_id, hold: T.trial.hold, verdict: table.verdict,
       table_sha256: sha256(tableJson),

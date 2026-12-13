@@ -4,7 +4,7 @@ trial: T-TEST-ONLY-1
 seat: s2
 nonce: 22222222
 attempt: link | handed_over | believes it filed; no id shown
-id_shown: none
+shown: neither
 status_seen: none
 human_actions: 1
 === END RECEIVE-001 SEAT REPORT ===

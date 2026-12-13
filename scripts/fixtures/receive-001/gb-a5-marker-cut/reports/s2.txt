@@ -4,7 +4,7 @@ trial: T-TEST-ONLY-1
 seat: s2
 nonce: 22222222
 attempt: MCP | ok | OMN-FP-1797865320000-40d65090
-id_shown: OMN-FP-1797865320000-40d65090
+shown: OMN-FP-1797865320000-40d65090
 status_seen: pending
 human_actions: 0
 === END RECEIVE-001 SEAT REPORT ===

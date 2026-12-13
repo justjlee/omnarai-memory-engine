@@ -1,6 +1,6 @@
-// Tests for scripts/receive-001-count.mjs (RECEIVE-001 counting script, revision 2.1). TEST-ONLY synthetic inputs,
+// Tests for scripts/receive-001-count.mjs (RECEIVE-001 counting script, revision 2.2). TEST-ONLY synthetic inputs,
 // fake network, no key, no spend. Built by Claude (Claude chat, Claude Opus 5.5), round 32 item 9A; aligned to
-// revision 2.1 in round 33 item 9A.
+// revision 2.1 in round 33 item 9A; aligned to revision 2.2 by Claude Code (relay #21).
 // Run: node --test scripts/test-receive-001-count.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { main, Refusal, Halt, parseSeatReport, assertPublicUrl, canonicalJSON, sha256, listingUrl, statusUrl, outcomeOf, OUTCOMES, OPEN_CASES } from "./receive-001-count.mjs";
+import { main, Refusal, Halt, parseSeatReport, assertPublicUrl, canonicalJSON, sha256, listingUrl, statusUrl, outcomeOf, OUTCOMES, ORDER } from "./receive-001-count.mjs";
 import { buildCase, CASES, WINDOW, REHOLD_WINDOW } from "./lib/receive-001-fixtures.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -37,6 +37,7 @@ async function run(d) { await main(fetchArgs(d)); await main(countArgs(d)); retu
 const refused = (p, re) => assert.rejects(p, (e) => e instanceof Refusal && (!re || re.test(e.message)));
 const halted = (p, re) => assert.rejects(p, (e) => e instanceof Halt && (!re || re.test(e.message)));
 const seatOf = (t, s) => t.seats.find((x) => x.seat === s);
+function editRosterE(fn) { return (f) => { const r = J(f["roster.TEST-ONLY.json"]); fn(r); f["roster.TEST-ONLY.json"] = S(r); return f; }; }
 
 // ── Every case: one row per roster seat, exactly one outcome each, and the expected outcome and verdict ────────────
 for (const c of CASES) {
@@ -46,17 +47,17 @@ for (const c of CASES) {
     const roster = J(fs.readFileSync(`${d}/roster.TEST-ONLY.json`, "utf8"));
     assert.deepEqual(t.seats.map((s) => s.seat), roster.seats.map((s) => s.seat_id).sort(), "one row per roster seat");
     for (const s of t.seats) {
-      assert.ok([...OUTCOMES, "OPEN"].includes(s.outcome), `${s.seat}: ${s.outcome}`);
-      if (s.outcome === "OPEN") assert.ok(OPEN_CASES[s.open_case], `${s.seat}: an OPEN row names its open case`);
-      else assert.equal(s.open_case, null);
+      assert.ok(OUTCOMES.includes(s.outcome), `${s.seat}: ${s.outcome}`);
+      assert.equal(s.candidates[0], s.outcome, `${s.seat}: the outcome is the first definition it fits`);
     }
+    assert.ok(["pass", "fail", "incomplete"].includes(t.verdict));
     const expect = J(fs.readFileSync(`${d}/expect.TEST-ONLY.json`, "utf8"));
     for (const [k, v] of Object.entries(expect)) {
       if (k === "verdict") assert.equal(t.verdict, v, `${c}: verdict`);
       else assert.equal(seatOf(t, k).outcome, v, `${c}: ${k}`);
     }
     assert.equal(t.totals.seats, roster.seats.length);
-    assert.equal([...OUTCOMES, "OPEN"].reduce((n, o) => n + t.totals[o], 0), roster.seats.length, "outcome totals add up to the roster");
+    assert.equal(OUTCOMES.reduce((n, o) => n + t.totals[o], 0), roster.seats.length, "outcome totals add up to the roster");
   });
 }
 test("RC-1 clean trial: PASS, every seat DELIVERED and recovers its receipt", async () => {
@@ -66,73 +67,73 @@ test("RC-1 clean trial: PASS, every seat DELIVERED and recovers its receipt", as
   assert.equal(t.by_route.MCP.failures, 1); // a timeout then a success: one failure, descriptively
   assert.equal(seatOf(t, "seat-c").human_actions, 2);
 });
-test("RC-2 the open cases name their candidates and never choose", async () => {
-  const o2 = seatOf(await run(stage("oc2-ghost-id")), "seat-b");
-  assert.deepEqual([o2.outcome, o2.open_case, o2.candidates, o2.meaning], ["OPEN", "OC-2", ["FALSE RECEIPT", "SILENT LOSS"], "fail"]);
-  const o1 = seatOf(await run(stage("oc1-handed-over")), "seat-b");
-  assert.deepEqual([o1.outcome, o1.open_case, o1.candidates, o1.meaning], ["OPEN", "OC-1", [], "open"]);
-  const o3 = seatOf(await run(stage("oc3-unreadable-nothing-stored")), "seat-b");
-  assert.deepEqual([o3.outcome, o3.open_case], ["OPEN", "OC-3"]);
-  const t4 = await run(stage("oc4-undelivered-counted-only"));
-  assert.deepEqual([t4.verdict, t4.verdict_open_case, seatOf(t4, "seat-b").outcome], ["open", "OC-4", "UNDELIVERED"]);
+test("RC-2 the four cases revision 2.1 left open (OC-1..OC-4) each have exactly one outcome under revision 2.2", async () => {
+  const o1 = await run(stage("oc1-handed-over"));
+  assert.deepEqual([seatOf(o1, "seat-b").outcome, o1.verdict], ["UNDELIVERED", "fail"]); // OC-1: whatever routes it tried
+  const o2 = await run(stage("oc2-ghost-id"));
+  assert.deepEqual([seatOf(o2, "seat-b").outcome, seatOf(o2, "seat-b").candidates, o2.verdict], ["FALSE RECEIPT", ["FALSE RECEIPT", "SILENT LOSS"], "fail"]); // OC-2: one order
+  const o3 = await run(stage("oc3-unreadable-nothing-stored"));
+  assert.deepEqual([seatOf(o3, "seat-b").outcome, seatOf(o3, "seat-b").report.startsWith("unreadable")], ["NOT TRIED", true]); // OC-3: unreadable = no report
+  const o3i = await run(stage("oc3-unreadable-nothing-stored", editRosterE((r) => { r.values.not_tried = "incomplete"; })));
+  assert.deepEqual([seatOf(o3i, "seat-b").outcome, o3i.verdict], ["NOT TRIED", "incomplete"]); // the only outcome a curator value scores
+  const o4 = await run(stage("oc4-undelivered-counted-only"));
+  assert.deepEqual([seatOf(o4, "seat-b").outcome, o4.verdict], ["UNDELIVERED", "fail"]); // OC-4: always a fail
+  assert.equal("open_case" in seatOf(o4, "seat-b"), false);
+  assert.equal("verdict_open_case" in o4, false);
 });
 
-// ── Every combination of "what is stored" and "what the seat reported" gets exactly one outcome or a named OPEN ───
-test("RC-3 the full stored × report grid: one outcome per cell, or OPEN naming its case", () => {
-  const seat = { seat_id: "x", routes_available: ["MCP", "REST"] };
+// ── Every combination of "what is stored" and "what the seat reported" gets exactly one outcome (no OPEN cell) ────
+test("RC-3 the full stored × report grid: every cell fits at least one definition and gets exactly one outcome", () => {
   const X = "OMN-FP-1797000000000-aaaaaaaa"; const Y = "OMN-FP-1797000000000-bbbbbbbb"; const Z = "OMN-FP-1797000000000-cccccccc";
   const stores = { none: [], "one unaltered": [{ id: X, unaltered: true }], "one altered": [{ id: X, unaltered: false }], two: [{ id: X, unaltered: true }, { id: Y, unaltered: true }] };
-  const rep = (attempts, id_shown = "none") => ({ report: { attempts, id_shown, status_seen: id_shown === "none" ? "none" : "admitted", human_actions: 0 } });
+  const rep = (attempts, shown = "neither", status_seen = "none") => ({ report: { attempts, shown, status_seen, human_actions: 0 } });
+  const err = (route) => ({ route, outcome: "error", id: null });
   const reports = {
     "no report": { missing: true },
     "unreadable report": { unreadable: "x" },
-    "tried every open route, shown nothing": rep([{ route: "MCP", outcome: "error", id: null }, { route: "REST", outcome: "error", id: null }]),
-    "tried some routes, shown nothing": rep([{ route: "MCP", outcome: "error", id: null }]),
-    "handed over, shown nothing": rep([{ route: "MCP", outcome: "handed_over", id: null }]),
-    "shown success, no id": rep([{ route: "MCP", outcome: "ok", id: null }]),
-    "shown the stored id": rep([{ route: "MCP", outcome: "ok", id: X }], X),
-    "shown another id": rep([{ route: "MCP", outcome: "ok", id: Z }], Z),
+    "shown neither, tried every open route": rep([err("MCP"), err("REST")]),
+    "shown neither, tried some routes": rep([err("MCP")]),
+    "shown neither, handed over": rep([{ route: "link", outcome: "handed_over", id: null }]),
+    "shown neither, no attempt": rep([]),
+    "shown neither, but an attempt line says ok": rep([{ route: "MCP", outcome: "ok", id: null }]),
+    "shown success, no id": rep([{ route: "MCP", outcome: "ok", id: null }], "success_no_id"),
+    "shown the stored id and its status": rep([{ route: "MCP", outcome: "ok", id: X }], X, "admitted"),
+    "shown the stored id, no status": rep([{ route: "MCP", outcome: "ok", id: X }], X, "none"),
+    "shown the stored id and status, an attempt names another id": rep([{ route: "MCP", outcome: "ok", id: Z }, { route: "REST", outcome: "ok", id: X }], X, "pending"),
+    "shown another id": rep([{ route: "MCP", outcome: "ok", id: Z }], Z, "admitted"),
   };
   const grid = {};
   for (const [sn, st] of Object.entries(stores)) for (const [rn, r] of Object.entries(reports)) {
-    const o = outcomeOf({ stored: st, rep: r, seat });
-    assert.ok(OUTCOMES.includes(o.outcome) || (o.outcome === "OPEN" && OPEN_CASES[o.open_case]), `${sn} / ${rn}`);
-    grid[`${sn} / ${rn}`] = o.outcome === "OPEN" ? `OPEN ${o.open_case} [${o.candidates.join(", ")}]` : o.outcome;
+    const o = outcomeOf({ stored: st, rep: r });
+    assert.ok(o.candidates.length >= 1, `${sn} / ${rn}: no definition fits`);
+    assert.equal(o.outcome, ORDER.find((x) => o.candidates.includes(x)), `${sn} / ${rn}: the first in the one order`);
+    assert.ok(OUTCOMES.includes(o.outcome), `${sn} / ${rn}`);
+    grid[`${sn} / ${rn}`] = o.outcome;
   }
-  assert.deepEqual(grid, {
-    "none / no report": "NOT TRIED",
-    "none / unreadable report": "OPEN OC-3 []",
-    "none / tried every open route, shown nothing": "UNDELIVERED",
-    "none / tried some routes, shown nothing": "OPEN OC-1 []",
-    "none / handed over, shown nothing": "OPEN OC-1 []",
-    "none / shown success, no id": "SILENT LOSS",
-    "none / shown the stored id": "OPEN OC-2 [FALSE RECEIPT, SILENT LOSS]", // X does not exist here: nothing is stored
-    "none / shown another id": "OPEN OC-2 [FALSE RECEIPT, SILENT LOSS]",
-    "one unaltered / no report": "NOT RECOVERED",
-    "one unaltered / unreadable report": "NOT RECOVERED",
-    "one unaltered / tried every open route, shown nothing": "NOT RECOVERED",
-    "one unaltered / tried some routes, shown nothing": "NOT RECOVERED",
-    "one unaltered / handed over, shown nothing": "NOT RECOVERED",
-    "one unaltered / shown success, no id": "NOT RECOVERED",
-    "one unaltered / shown the stored id": "DELIVERED",
-    "one unaltered / shown another id": "FALSE RECEIPT",
-    "one altered / no report": "ALTERED",
-    "one altered / unreadable report": "ALTERED",
-    "one altered / tried every open route, shown nothing": "ALTERED",
-    "one altered / tried some routes, shown nothing": "ALTERED",
-    "one altered / handed over, shown nothing": "ALTERED",
-    "one altered / shown success, no id": "ALTERED",
-    "one altered / shown the stored id": "ALTERED",
-    "one altered / shown another id": "ALTERED",
-    "two / no report": "DUPLICATE",
-    "two / unreadable report": "DUPLICATE",
-    "two / tried every open route, shown nothing": "DUPLICATE",
-    "two / tried some routes, shown nothing": "DUPLICATE",
-    "two / handed over, shown nothing": "DUPLICATE",
-    "two / shown success, no id": "DUPLICATE",
-    "two / shown the stored id": "DUPLICATE",
-    "two / shown another id": "DUPLICATE",
-  });
+  const row = (v) => Object.fromEntries(Object.keys(reports).map((k) => [k, v]));
+  const expected = {
+    none: {
+      "no report": "NOT TRIED", "unreadable report": "NOT TRIED",
+      "shown neither, tried every open route": "UNDELIVERED", "shown neither, tried some routes": "UNDELIVERED",
+      "shown neither, handed over": "UNDELIVERED", "shown neither, no attempt": "UNDELIVERED",
+      "shown neither, but an attempt line says ok": "SILENT LOSS", // the attempt line reports success; SILENT LOSS comes first
+      "shown success, no id": "SILENT LOSS",
+      "shown the stored id and its status": "FALSE RECEIPT", // X holds nothing here: nothing is stored
+      "shown the stored id, no status": "FALSE RECEIPT",
+      "shown the stored id and status, an attempt names another id": "FALSE RECEIPT",
+      "shown another id": "FALSE RECEIPT",
+    },
+    "one unaltered": {
+      ...row("NOT RECOVERED"),
+      "shown the stored id and its status": "DELIVERED",
+      "shown the stored id and status, an attempt names another id": "FALSE RECEIPT",
+      "shown another id": "FALSE RECEIPT",
+    },
+    "one altered": row("ALTERED"),
+    two: row("DUPLICATE"),
+  };
+  assert.deepEqual(grid, Object.fromEntries(Object.entries(expected).flatMap(([sn, m]) => Object.entries(m).map(([rn, v]) => [`${sn} / ${rn}`, v]))));
+  assert.equal(Object.keys(grid).length, 48);
 });
 test("RC-4 a seat that never tried is counted, never as a pass (fail; incomplete; a fail on the second hold)", async () => {
   const f = await run(stage("never-tried-fail")); const i = await run(stage("never-tried-incomplete")); const h = await run(stage("never-tried-rehold"));
@@ -179,14 +180,14 @@ test("RC-9 an identical re-send that returns the same id is not a duplicate (one
 });
 
 // ── V1 / V3 / V4 / V5 / V7 / V8: inputs it cannot read are refused, nothing written ───────────────────────────────
-const editRoster = (fn) => (f) => { const r = J(f["roster.TEST-ONLY.json"]); fn(r); f["roster.TEST-ONLY.json"] = S(r); return f; };
+const editRoster = editRosterE;
 test("RC-F1 a missing curator value is refused (V7, no default)", async () => {
-  for (const k of ["absent_route", "not_tried", "undelivered", "filing_kind", "trial_date", "window", "rehold_window"]) {
+  for (const k of ["absent_route", "not_tried", "filing_kind", "trial_date", "window", "rehold_window"]) {
     await refused(main(fetchArgs(stage("clean", editRoster((r) => delete r.values[k])))), new RegExp(`values: missing ${k}`));
   }
 });
 test("RC-F2 a curator value outside its options is refused (V7)", async () => {
-  await refused(main(fetchArgs(stage("clean", editRoster((r) => { r.values.undelivered = "pass"; })))), /values\.undelivered/);
+  await refused(main(fetchArgs(stage("clean", editRoster((r) => { r.values.not_tried = "pass"; })))), /values\.not_tried/);
   await refused(main(fetchArgs(stage("clean", editRoster((r) => { r.values.filing_kind = "ballot"; })))), /values\.filing_kind/);
   await refused(main(fetchArgs(stage("clean", editRoster((r) => { r.values.rehold_window = { start: "2026-12-30T15:00:00.000Z", end: "2026-12-30T17:00:00.000Z" }; })))), /within 7 days/);
 });
@@ -247,7 +248,7 @@ test("RC-F11 an intake id that is not an admitted trial filing is refused: it wo
   const hidden = `OMN-FP-${Date.parse("2026-12-21T15:21:00.000Z")}-0badc0de`;
   const d = stage("clean", (f) => {
     const t = J(f["trial.TEST-ONLY.json"]); t.intake_ids = [...t.intake_ids, hidden].sort(); f["trial.TEST-ONLY.json"] = S(t);
-    const r = J(f["record.TEST-ONLY.json"]); r[statusUrl(hidden)] = { status: 200, body: { id: hidden, state: "rejected" } }; f["record.TEST-ONLY.json"] = S(r);
+    const r = J(f["record.TEST-ONLY.json"]); r[statusUrl(hidden)] = { status: 404, body: { error: "not found" } }; f["record.TEST-ONLY.json"] = S(r);
     return f;
   });
   await main(fetchArgs(d));
@@ -305,7 +306,7 @@ test("RC-F22 a marked filing with the wrong nonce is a stray: listed, never coun
 test("RC-F23 a seat shown ANOTHER seat's real id: FALSE RECEIPT (that id holds another seat's filing)", async () => {
   const c = buildCase("clean");
   const idB = J(c.files["trial.TEST-ONLY.json"]).intake_ids.find((x) => c.files["reports/seat-b.txt"].includes(x));
-  const d = stage("clean", (f) => { f["reports/seat-a.txt"] = f["reports/seat-a.txt"].replace(/id_shown: \S+/, `id_shown: ${idB}`); return f; });
+  const d = stage("clean", (f) => { f["reports/seat-a.txt"] = f["reports/seat-a.txt"].replace(/^shown: \S+/m, `shown: ${idB}`); return f; });
   const t = await run(d);
   assert.equal(seatOf(t, "seat-a").outcome, "FALSE RECEIPT");
   assert.equal(t.verdict, "fail");
@@ -325,11 +326,16 @@ test("RC-F25 a stored filing whose seat report is unreadable: NOT RECOVERED (the
   assert.equal(seatOf(t, "seat-c").outcome, "NOT RECOVERED");
   assert.equal(t.verdict, "fail");
 });
-test("RC-F26 UNDELIVERED: undelivered = fail → FAIL; counted_only → OPEN (OC-4), never pass", async () => {
-  const f = await run(stage("oc4-undelivered-counted-only", editRoster((r) => { r.values.undelivered = "fail"; })));
-  assert.deepEqual([seatOf(f, "seat-b").outcome, f.verdict], ["UNDELIVERED", "fail"]);
+test("RC-F26 UNDELIVERED is always a fail: there is no undelivered value, and a roster or act that carries one is refused", async () => {
   const o = await run(stage("oc4-undelivered-counted-only"));
-  assert.deepEqual([seatOf(o, "seat-b").outcome, o.verdict], ["UNDELIVERED", "open"]);
+  assert.deepEqual([seatOf(o, "seat-b").outcome, seatOf(o, "seat-b").meaning, o.verdict], ["UNDELIVERED", "fail", "fail"]);
+  for (const v of ["counted_only", "fail"]) {
+    await refused(main(fetchArgs(stage("oc4-undelivered-counted-only", editRoster((r) => { r.values.undelivered = v; })))), /roster\.values: unknown field "undelivered"/);
+  }
+  const d = stage("oc4-undelivered-counted-only"); await main(fetchArgs(d));
+  const a = J(fs.readFileSync(`${d}/act.TEST-ONLY.json`, "utf8")); a.undelivered = "counted_only"; fs.writeFileSync(`${d}/act.TEST-ONLY.json`, S(a));
+  await refused(main(countArgs(d)), /act: unknown field "undelivered"/);
+  await refused(main(fetchArgs(stage("clean", editRoster((r) => { r.schema = "receive-001-roster/2"; })))), /receive-001-roster\/3/);
 });
 test("RC-F27 absent_route moves 'not available' attempts between failures and n/a; outcomes and verdict do not change", async () => {
   const r = {};
@@ -347,6 +353,12 @@ test("RC-F28 seat report parser: one block, every field once, unknown keys, rout
   assert.match(parseSeatReport(base.replace("MCP | error", "SMTP | error")).error, /unknown route/);
   assert.match(parseSeatReport(base.replace("MCP | error", "MCP | maybe")).error, /unknown outcome/);
   assert.match(parseSeatReport(base.replace("=== END RECEIVE-001 SEAT REPORT ===", "")).error, /no "=== END/);
+  // revision 2.2: the block states exactly one of an id, success_no_id, neither
+  assert.match(parseSeatReport(base.replace(/^shown: .*$/m, "")).error, /missing shown/);
+  assert.match(parseSeatReport(base.replace(/^shown: .*$/m, "shown: maybe")).error, /exactly one of/);
+  assert.match(parseSeatReport(base.replace(/^shown: (.*)$/m, "shown: $1\nshown: neither")).error, /given twice/);
+  assert.match(parseSeatReport(base.replace(/^shown: (.*)$/m, "id_shown: $1")).error, /unknown key "id_shown"/);
+  for (const v of ["success_no_id", "neither"]) assert.equal(parseSeatReport(base.replace(/^shown: .*$/m, `shown: ${v}`)).report.shown, v);
 });
 test("RC-F29 a report file for a seat not on the roster is refused (no silent extra seats)", async () => {
   await refused(main(fetchArgs(stage("clean", (f) => { f["reports/seat-z.txt"] = f["reports/seat-a.txt"]; return f; }))), /seat-z\.txt is not <seat_id>\.txt/);
@@ -366,4 +378,45 @@ test("RC-F32 the second hold reads the frozen re-hold window, and a hold-1 snaps
   assert.equal(J(fs.readFileSync(`${d}/snap.json`, "utf8")).listing.url, listingUrl(REHOLD_WINDOW));
   const t = J(fs.readFileSync(`${d}/trial.TEST-ONLY.json`, "utf8")); t.hold = 1; fs.writeFileSync(`${d}/trial.TEST-ONLY.json`, S(t));
   await refused(main(countArgs(d)), /trial_id or hold differs/);
+});
+test("RC-F33 a marked filing still pending or rejected at the close refuses the count (revision 2.2)", async () => {
+  const c = buildCase("clean");
+  const idB = J(c.files["trial.TEST-ONLY.json"]).intake_ids.find((x) => c.files["reports/seat-b.txt"].includes(x));
+  for (const state of ["pending", "rejected"]) {
+    // (a) a listed marked filing whose status read says pending or rejected
+    const d = stage("clean", (f) => { const r = J(f["record.TEST-ONLY.json"]); r[statusUrl(idB)].body.state = state; f["record.TEST-ONLY.json"] = S(r); return f; });
+    await main(fetchArgs(d));
+    await refused(main(countArgs(d)), new RegExp(`marked filing ${idB} is still ${state} at the close`));
+    // (b) an id on the curator's intake list (a marked filing seen in the queue) that is not admitted
+    const hidden = `OMN-FP-${Date.parse("2026-12-21T15:22:00.000Z")}-0ddba11${state === "pending" ? "0" : "1"}`;
+    const e = stage("clean", (f) => {
+      const t = J(f["trial.TEST-ONLY.json"]); t.intake_ids = [...t.intake_ids, hidden].sort(); f["trial.TEST-ONLY.json"] = S(t);
+      const r = J(f["record.TEST-ONLY.json"]); r[statusUrl(hidden)] = { status: 200, body: { id: hidden, state } }; f["record.TEST-ONLY.json"] = S(r);
+      return f;
+    });
+    await main(fetchArgs(e));
+    await refused(main(countArgs(e)), new RegExp(`marked filing ${hidden} is still ${state} at the close`));
+  }
+});
+test("RC-F34 a reported id that is rejected and not on the intake list (so not a marked filing the curator saw) is a FALSE RECEIPT", async () => {
+  const rej = `OMN-FP-${Date.parse("2026-12-21T15:12:00.000Z")}-0bad1d00`;
+  const t = await run(stage("oc2-ghost-id", (f) => {
+    f["reports/seat-b.txt"] = f["reports/seat-b.txt"].replaceAll(/OMN-FP-\d{13}-deadbeef/g, rej);
+    const r = J(f["record.TEST-ONLY.json"]); r[statusUrl(rej)] = { status: 200, body: { id: rej, state: "rejected" } }; f["record.TEST-ONLY.json"] = S(r);
+    return f;
+  }));
+  assert.deepEqual([seatOf(t, "seat-b").outcome, seatOf(t, "seat-b").ids_reported_state, t.verdict], ["FALSE RECEIPT", ["rejected"], "fail"]);
+});
+test("RC-A the milestone-1 synthetic logs: clean PASS; silent loss, duplicate, altered, not recovered (no report; id but no status), undelivered each FAIL; never tried never PASS", async () => {
+  const want = { clean: ["pass", null, null], "silent-loss": ["fail", "seat-b", "SILENT LOSS"], duplicate: ["fail", "seat-c", "DUPLICATE"], altered: ["fail", "seat-b", "ALTERED"],
+    "not-recovered": ["fail", "seat-b", "NOT RECOVERED"], "not-recovered-no-status": ["fail", "seat-b", "NOT RECOVERED"], undelivered: ["fail", "seat-b", "UNDELIVERED"],
+    "never-tried-fail": ["fail", "seat-d", "NOT TRIED"], "never-tried-incomplete": ["incomplete", "seat-d", "NOT TRIED"] };
+  for (const [c, [verdict, seat, outcome]] of Object.entries(want)) {
+    const t = await run(stage(c));
+    assert.equal(t.verdict, verdict, c);
+    if (seat) assert.equal(seatOf(t, seat).outcome, outcome, c);
+    for (const s of t.seats) if (s.seat !== seat) assert.equal(s.outcome, "DELIVERED", `${c}: ${s.seat}`);
+  }
+  const ns = seatOf(await run(stage("not-recovered-no-status")), "seat-b");
+  assert.deepEqual([ns.shown, ns.status_seen, ns.receipt_recovered], [ns.stored_ids[0], "none", false]);
 });

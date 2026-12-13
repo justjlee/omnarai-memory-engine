@@ -5,7 +5,7 @@ seat: seat-b
 nonce: b2b2b2b2
 attempt: MCP | not_available | none
 attempt: REST | ok | 200, success message, no id shown
-id_shown: none
+shown: success_no_id
 status_seen: none
 human_actions: 0
 === END RECEIVE-001 SEAT REPORT ===

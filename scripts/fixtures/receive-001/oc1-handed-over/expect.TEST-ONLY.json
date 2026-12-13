@@ -1,4 +1,4 @@
 {
- "seat-b": "OPEN",
- "verdict": "open"
+ "seat-b": "UNDELIVERED",
+ "verdict": "fail"
 }
