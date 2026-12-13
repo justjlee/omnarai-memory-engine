@@ -1,0 +1,52 @@
+{
+ "schema": "receipt-replay-bundle/1",
+ "receipt_id": "OMN-VR-1796934883682-ee3754f9",
+ "saved_by": "receipt-replay-save/1",
+ "note": "inputs derived from the frozen comparison rule and the sample line's run_files (commit 25f90e5032f02f41ff691c0eecee1ad9de326322); HTTP 404 = declared missing",
+ "packet": {
+  "url": "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1795552339180-36d5104d",
+  "file": "packet.json",
+  "sha256": "92289f279a61a763fc2f9e99cddb9bfaf13a0abaa5b81b6cebddaa65fea0e21b"
+ },
+ "repository": {
+  "url": "https://github.com/justjlee/omnarai-memory-engine",
+  "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322"
+ },
+ "inputs": [
+  {
+   "role": "core",
+   "path": "scripts/lib/crux-core.mjs",
+   "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+   "sha256": "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/611dee567fc7b776e8775d20a61517ee991fe3de/scripts/lib/crux-core.mjs"
+  },
+  {
+   "role": "replies",
+   "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/replies.jsonl",
+   "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+   "sha256": "ecd769136f123688e83201b0fc3e7a4c195531377b2b7814a2e9eb95dab6a383",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/25f90e5032f02f41ff691c0eecee1ad9de326322/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/replies.jsonl"
+  },
+  {
+   "role": "proposal",
+   "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/proposal.json",
+   "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+   "sha256": "7163f4174f5997363bd411a6510b8c1e9a55e5537ae2f41102f8103be5cab320",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/25f90e5032f02f41ff691c0eecee1ad9de326322/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/proposal.json"
+  },
+  {
+   "role": "score",
+   "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/score.json",
+   "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+   "sha256": "8621cb5b96a8c67646ba406c2ea3bda19f51254915459804fad4b660618cec24",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/25f90e5032f02f41ff691c0eecee1ad9de326322/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/score.json"
+  },
+  {
+   "role": "cells",
+   "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+   "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+   "sha256": "7f13baea22bc72b570e6046436fb714790aa43bbf4a61fa81408cc007fc6858a",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/25f90e5032f02f41ff691c0eecee1ad9de326322/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json"
+  }
+ ]
+}

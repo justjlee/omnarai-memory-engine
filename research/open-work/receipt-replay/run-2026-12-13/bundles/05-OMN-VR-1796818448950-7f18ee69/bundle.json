@@ -1,0 +1,66 @@
+{
+ "schema": "receipt-replay-bundle/1",
+ "receipt_id": "OMN-VR-1796818448950-7f18ee69",
+ "saved_by": "receipt-replay-save/1",
+ "note": "inputs derived from the frozen comparison rule and the sample line's run_files (commit b669b4e097079357d625cdf271bf48325ff977f1); HTTP 404 = declared missing",
+ "packet": {
+  "url": "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1795552339180-36d5104d",
+  "file": "packet.json",
+  "sha256": "92289f279a61a763fc2f9e99cddb9bfaf13a0abaa5b81b6cebddaa65fea0e21b"
+ },
+ "repository": {
+  "url": "https://github.com/justjlee/omnarai-memory-engine",
+  "commit": "b669b4e097079357d625cdf271bf48325ff977f1"
+ },
+ "inputs": [
+  {
+   "role": "core",
+   "path": "scripts/lib/crux-core.mjs",
+   "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+   "sha256": "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/611dee567fc7b776e8775d20a61517ee991fe3de/scripts/lib/crux-core.mjs"
+  },
+  {
+   "role": "replies",
+   "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/replies.jsonl",
+   "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+   "sha256": "dae1aa26be3a220922166795bde3b815f08bc2ee04a1d5f8b9b753f37549829e",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/b669b4e097079357d625cdf271bf48325ff977f1/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/replies.jsonl"
+  },
+  {
+   "role": "proposal",
+   "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/proposal.json",
+   "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+   "sha256": "150eac8839b3828b8fde6bdd9a2ac9595178653b48a21bcb51b4ffd815a8450b",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/b669b4e097079357d625cdf271bf48325ff977f1/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/proposal.json"
+  },
+  {
+   "role": "score",
+   "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/score.json",
+   "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+   "sha256": "db69262117f95d61e571909137bba0d0e6a64bbbe1602143a1654e02fda73ade",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/b669b4e097079357d625cdf271bf48325ff977f1/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/score.json"
+  },
+  {
+   "role": "binding",
+   "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/binding.json",
+   "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+   "sha256": "edc71336445290587779155fa1481f67b96e838cc7642219737835254a06474d",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/b669b4e097079357d625cdf271bf48325ff977f1/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/binding.json"
+  },
+  {
+   "role": "adapter",
+   "path": "scripts/lib/crux-reconcile-adapter.mjs",
+   "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+   "sha256": "bf437f3482de2ab2f6d7882b6d52a1ff61aab5b38bca7beb804a939490f89759",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/611dee567fc7b776e8775d20a61517ee991fe3de/scripts/lib/crux-reconcile-adapter.mjs"
+  },
+  {
+   "role": "baseline_replies",
+   "path": "research/open-work/crux-check/baseline-2026-11-24/replies.jsonl",
+   "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+   "sha256": "0ebbb081e0e6f3662b8f15d9be1a26632ab7407364f882b7a32ec28176ed4734",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/b669b4e097079357d625cdf271bf48325ff977f1/research/open-work/crux-check/baseline-2026-11-24/replies.jsonl"
+  }
+ ]
+}

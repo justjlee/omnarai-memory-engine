@@ -1,0 +1,52 @@
+{
+ "schema": "receipt-replay-bundle/1",
+ "receipt_id": "OMN-VR-1796502000000-9856ca53",
+ "saved_by": "receipt-replay-save/1",
+ "note": "inputs derived from the frozen comparison rule and the sample line's run_files (commit 4b400745d22324925cbc96667641e0423cfeeba1); HTTP 404 = declared missing",
+ "packet": {
+  "url": "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1796483167585-e6e4ef2d",
+  "file": "packet.json",
+  "sha256": "f159f3c727fc6adc7fd568a1441940df1f08cd567ffea043f3be1a15c8e7d0cd"
+ },
+ "repository": {
+  "url": "https://github.com/justjlee/omnarai-memory-engine",
+  "commit": "4b400745d22324925cbc96667641e0423cfeeba1"
+ },
+ "inputs": [
+  {
+   "role": "core",
+   "path": "scripts/lib/q5-legibility-core.mjs",
+   "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+   "sha256": "1adb66b7e56a48a1e54b507e4747c14e164a3222d0be7acf2421d39b72be3d42",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/4b400745d22324925cbc96667641e0423cfeeba1/scripts/lib/q5-legibility-core.mjs"
+  },
+  {
+   "role": "key",
+   "path": "docs/q5-legibility/key/key-v3.canonical.json",
+   "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+   "sha256": "93d9b5696fe165fce091751b25285f87ebce3e9498e4835a751a771a56a0d045",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/4b400745d22324925cbc96667641e0423cfeeba1/docs/q5-legibility/key/key-v3.canonical.json"
+  },
+  {
+   "role": "scored_phase1",
+   "path": "analysis/q5-legibility/phase1/scored.json",
+   "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+   "sha256": "c642ac69d9e1d8c31190657fa6344b37c1151122a99c3cacab0d5dbe231228bb",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/4b400745d22324925cbc96667641e0423cfeeba1/analysis/q5-legibility/phase1/scored.json"
+  },
+  {
+   "role": "scored_phase1_rerun",
+   "path": "analysis/q5-legibility/phase1-rerun/scored.json",
+   "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+   "sha256": "a1b44d1cb3f54ff5a306067f7f45aee41c62d61bfb70caa6acbf1593e0311858",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/4b400745d22324925cbc96667641e0423cfeeba1/analysis/q5-legibility/phase1-rerun/scored.json"
+  },
+  {
+   "role": "results",
+   "path": "analysis/q5-legibility/phase1-combined/results.json",
+   "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+   "sha256": "938aa873482edb6d63f3813212ed795364553807991365dc641e8677871a1dc0",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/4b400745d22324925cbc96667641e0423cfeeba1/analysis/q5-legibility/phase1-combined/results.json"
+  }
+ ]
+}

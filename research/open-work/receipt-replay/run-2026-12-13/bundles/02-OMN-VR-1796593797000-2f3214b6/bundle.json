@@ -1,0 +1,45 @@
+{
+ "schema": "receipt-replay-bundle/1",
+ "receipt_id": "OMN-VR-1796593797000-2f3214b6",
+ "saved_by": "receipt-replay-save/1",
+ "note": "inputs derived from the frozen comparison rule and the sample line's run_files (commit 4b400745d22324925cbc96667641e0423cfeeba1); HTTP 404 = declared missing",
+ "packet": {
+  "url": "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1796483167585-e6e4ef2d",
+  "file": "packet.json",
+  "sha256": "f159f3c727fc6adc7fd568a1441940df1f08cd567ffea043f3be1a15c8e7d0cd"
+ },
+ "repository": {
+  "url": "https://github.com/justjlee/omnarai-memory-engine",
+  "commit": "4b400745d22324925cbc96667641e0423cfeeba1"
+ },
+ "inputs": [
+  {
+   "role": "core",
+   "path": "scripts/lib/q5-legibility-core.mjs",
+   "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+   "sha256": "1adb66b7e56a48a1e54b507e4747c14e164a3222d0be7acf2421d39b72be3d42",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/4b400745d22324925cbc96667641e0423cfeeba1/scripts/lib/q5-legibility-core.mjs"
+  },
+  {
+   "role": "key",
+   "path": "docs/q5-legibility/key/key-v3.canonical.json",
+   "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+   "sha256": "93d9b5696fe165fce091751b25285f87ebce3e9498e4835a751a771a56a0d045",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/4b400745d22324925cbc96667641e0423cfeeba1/docs/q5-legibility/key/key-v3.canonical.json"
+  },
+  {
+   "role": "scored",
+   "path": "analysis/q5-legibility/phase2/scored.json",
+   "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+   "sha256": "5cf772eb69ba2531692a8d875b0405ef285f9255302aa753f38dc9133b5a829f",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/4b400745d22324925cbc96667641e0423cfeeba1/analysis/q5-legibility/phase2/scored.json"
+  },
+  {
+   "role": "results",
+   "path": "analysis/q5-legibility/phase2/results.json",
+   "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+   "sha256": "12a3d5745e5bd958a81561a1f1c4bc61b019c79632335c8bbbeb907cfbaf035e",
+   "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/4b400745d22324925cbc96667641e0423cfeeba1/analysis/q5-legibility/phase2/results.json"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "schema": "receipt-replay-run/1",
+ "sample_sha256": "6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139",
+ "rule_sha256": "c2770dcd927783285698cfaa61a38abee9a3bf65b3bc3ca86ebf610b95214385",
+ "checker_commit": "16ff45a50643c1ce839eb890994bca9538941166",
+ "checker_sha256": "a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465",
+ "bundles": [
+  {
+   "receipt_id": "OMN-VR-1796502000000-9856ca53",
+   "manifest_sha256": "825ae2f1711e3b0a777e45a97efeca81ca5f81ee89418ea9bcc79c75fef19bed"
+  },
+  {
+   "receipt_id": "OMN-VR-1796593797000-2f3214b6",
+   "manifest_sha256": "7fba2d0ba57f95f7cec9be5812495c989e448f7f6429f91e1ec82a9a4f8b55e1"
+  },
+  {
+   "receipt_id": "OMN-VR-1795645545055-47b947f6",
+   "manifest_sha256": "265cddb1f15ec51e24b55f6cfee7205f5370225e0667f00acbf75c2835d30376"
+  },
+  {
+   "receipt_id": "OMN-VR-1795991602603-434dda6d",
+   "manifest_sha256": "dd535c46f4c5486a8b6a52dceb361b1d9ac0b1c143cb176da5e8ccbccd43999c"
+  },
+  {
+   "receipt_id": "OMN-VR-1796818448950-7f18ee69",
+   "manifest_sha256": "b550b1b4cc8b505792f6f65e0dc2d9cc22186541eb4454cbf22862370280782c"
+  },
+  {
+   "receipt_id": "OMN-VR-1796934839617-6f3cc6dd",
+   "manifest_sha256": "c19496c2aa1d34e68b18b454d4d908f2975780b09e063f590e4fa28da941c1e4"
+  },
+  {
+   "receipt_id": "OMN-VR-1796934883682-ee3754f9",
+   "manifest_sha256": "d4981cba59dac6a58ff6259ff190635de8a26d55e3ffe9dd864e815da0b128a2"
+  },
+  {
+   "receipt_id": "OMN-VR-1796934961034-c4274a6e",
+   "manifest_sha256": "bc4488b66b7569c653109b7e2d9d3fc9e898ba8b51315ce1826987b18e7626bd"
+  },
+  {
+   "receipt_id": "OMN-VR-1796935007698-464749ab",
+   "manifest_sha256": "7526f0e87e6dee13fb83aa2c84b16285f3d1b75e82c76dca93174982b9949260"
+  }
+ ],
+ "rows_sha256": "6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9",
+ "started_at": "2026-12-13T15:37:26.284Z",
+ "finished_at": "2026-12-13T15:37:40.510Z",
+ "result": "pass"
+}
