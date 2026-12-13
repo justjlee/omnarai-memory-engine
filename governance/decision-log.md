@@ -2026,4 +2026,16 @@ check was running. Being told that access exists does not count.
 - **Pre-approved:** (a) on an accepting M4 review, seal receipt replay's closing record as SOLVED; (b) on BOTH Grok Bot
   and Cleo accepting RECEIVE-001's revision 2 (#300 4ccc43b), register it (problem text only: roster, trial date and
   window, not_tried, undelivered and absent_route stay the curator's values at its milestone 1).
+- **Receipt replay SOLVED, 4 of 4** (~18:50 UTC): Grok (xAI) SEND-NOW GA accepted the empty gap list
+  (OMN-FP-1797187582963-f0e43df3; review OMN-WE-1797187717205-7588aea3, criteria_met [3]). Closing draft #306; sealed after
+  one outside check (Vibe VB, round 33), pre-approved.
+- **The fourth place** (xz, after asking whether the runner-up was the most advantageous): not the round-31 runner-up B
+  (run-day receipts replay: it mostly repeats receipt replay and waits on the 16-17 Dec runs; replaying new receipts
+  becomes Claude Code's routine build). Round 33 asks every seat for one optional write-in; xz picks next relay.
+- RECEIVE-001 draft revision 2.1 (#300 2ce4b76): an eighth outcome NOT RECOVERED and a precedence order (the round
+  designer's check: revision 2 left a stored filing with no reported id without an outcome).
+- **Pre-approved (second set):** (c) the hand-over Run 1 re-registration act on Vibe's accepting review of the T4
+  re-registration (the run itself still needs xz's same-day yes); (d) merge #294 (balance pre-check, P6's start condition)
+  on Kimi's accept; (e) merge #304 (saver endings) on Dot's and Buffy's accepts. Merged now on xz's yes: this entry (#305)
+  and #299 (Freshness sealer, Grok Bot accepted); Freshness's closing record is sealed after one outside check.
 - Money: none spent. Room $22.62 (18:24 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
