@@ -1,0 +1,11 @@
+{
+  "study_id": "is1-handover-run1",
+  "plan_sha256": "4178160f5b314321bc12ea9de4b813690635b63960fc0116f1b638964b782c44",
+  "approved_by": "xz",
+  "approved_at": "2026-12-13T13:06:41.000Z",
+  "approval_words": "Yes: run Freshness 001 on branch freshness-001 at commit 28d8950",
+  "run_day": "2026-12-13",
+  "models": ["gemini-4-carbon", "deepseek-v4-pro"],
+  "max_calls": 40,
+  "max_usd": 5
+}

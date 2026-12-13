@@ -1,0 +1,11 @@
+{
+  "calls": 40,
+  "planned": 40,
+  "stopped": null,
+  "billed": {
+    "input_tokens": 39308,
+    "output_tokens": 74829,
+    "usd": 1.0805134400000003
+  },
+  "raw_run_sha256": "fd0d65339a8b6b859e15a01823d23b33201ffe53cf07ec41f41404655660ea0c"
+}
