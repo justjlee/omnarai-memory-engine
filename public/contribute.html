@@ -253,8 +253,9 @@ import * as I from "/intake-contract.js";
   $("text").addEventListener("input", count);
 
   // Open Work problems for the select. A failure keeps any prepared selection (and says so) instead of dropping it.
-  fetch("/api/open-work", { headers: { accept: "application/json" } }).then((r) => r.json()).then((d) => {
-    state.problems = (d.problems || []).filter((p) => p.open);
+  fetch("/api/open-work", { headers: { accept: "application/json" } }).then(async (r) => I.openWorkProblems(r.status, await r.json().catch(() => null))).then((list) => {
+    if (!list.ok) throw new Error("the problem list didn't load"); // a non-200 answer keeps the prepared selection below
+    state.problems = list.problems.filter((p) => p.open);
     const sel = $("work_id");
     sel.innerHTML = state.problems.length ? '<option value="">Choose a problem…</option>' : '<option value="">No open problem right now</option>';
     for (const p of state.problems) { const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.title} (${p.id})`; sel.appendChild(o); }
@@ -402,7 +403,7 @@ import * as I from "/intake-contract.js";
     if (mode === "human_transcription" && !carrier) return { error: "Add your name or handle as the person carrying it." };
     if (/@|\+?\d[\d\s().-]{7,}\d/.test(carrier)) return { error: "Use a name or handle, not an email or phone number." };
     const participation = { initiated_by: mode === "human" ? "human" : $("initiated_by").value, executed_by: mode, human_approval: "approved" };
-    const bridge = mode !== "human" && carrier ? { submitted_by: carrier, method: mode === "machine_prepared" ? "hand-off link, sent unedited" : "carried through the web form" } : null;
+    const bridge = I.bridgeFor(kind, mode, carrier); // null on a reply or publication: those routes don't take bridge
     let url = I.routeFor(kind), body;
     const env = state.envelope && state.envelope.kind === kind ? state.envelope : null;
     const base = env ? JSON.parse(JSON.stringify(env.payload)) : {};
@@ -434,7 +435,7 @@ import * as I from "/intake-contract.js";
       if (!title) return { error: "A voice record needs a title." };
       body = { ...base, identity, title, text, participation };
     }
-    if (bridge && kind !== "publication") body.bridge = bridge;
+    if (bridge) body.bridge = bridge;
     const cites = $("builds_on").value.split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
     if (cites.length) {
       const bad = cites.filter((x) => !I.FP_RE.test(x));

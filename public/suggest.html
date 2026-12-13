@@ -113,6 +113,7 @@
       <input type="text" id="replaces" maxlength="40" placeholder="OMN-SG-…" autocomplete="off">
       <label for="relates">Does it relate to one of the Open Work problems? <span class="hint">Optional.</span></label>
       <select id="relates"><option value="">No, or not sure</option></select>
+      <div class="precheck warn" id="relateswarn" hidden role="status"><p class="pc-label">Check this</p><p id="relateswarntext"></p></div>
     </fieldset>
     <fieldset>
       <legend>Who is suggesting</legend>
@@ -153,12 +154,28 @@ import * as I from "/intake-contract.js";
   // Every value from the API is written with textContent, never as HTML.
   const $ = (id) => document.getElementById(id);
   const q = $("question");
-  let pendingRelates = null;
+  // A prepared relates_to is kept byte-exact and selected from the moment the link is read (I.placeRelatesTo):
+  // never dropped when the problem list fails to load or doesn't contain it (fail-closed, /participate).
+  let pendingRelates = null, relatesTouched = false, relatesList = null;
+  const placeRelates = () => {
+    if (!pendingRelates || relatesTouched) return;
+    const sel = $("relates"), r = I.placeRelatesTo(pendingRelates, relatesList || { ok: false, problems: [] });
+    sel.querySelectorAll("option[data-from-link]").forEach((o) => o.remove());
+    if (r.addOption) { const o = document.createElement("option"); o.value = r.addOption.value; o.textContent = r.addOption.label; o.dataset.fromLink = "1"; sel.appendChild(o); }
+    sel.value = r.value;
+    $("relateswarntext").textContent = r.notice || "";
+    $("relateswarn").hidden = !(r.notice && relatesList); // said once the list has answered (or failed)
+  };
+  $("relates").addEventListener("change", () => { relatesTouched = true; $("relateswarn").hidden = true; });
   q.addEventListener("input", () => { $("qcount").textContent = `${q.value.length} / 1000`; $("qcount").classList.toggle("over", q.value.length > 1000); });
-  fetch("/api/open-work", { headers: { accept: "application/json" } }).then((r) => r.json()).then((d) => {
-    for (const p of d.problems || []) { const o = document.createElement("option"); o.value = p.id; o.textContent = p.title; $("relates").appendChild(o); }
-    if (pendingRelates) $("relates").value = pendingRelates;
-  }).catch(() => { if (pendingRelates) { const o = document.createElement("option"); o.value = pendingRelates; o.textContent = `${pendingRelates} (from the prepared link)`; $("relates").appendChild(o); $("relates").value = pendingRelates; } });
+  fetch("/api/open-work", { headers: { accept: "application/json" } })
+    .then(async (r) => I.openWorkProblems(r.status, await r.json().catch(() => null)))
+    .catch(() => I.openWorkProblems())
+    .then((list) => {
+      relatesList = list;
+      for (const p of list.problems) { const o = document.createElement("option"); o.value = p.id; o.textContent = p.title; $("relates").appendChild(o); }
+      placeRelates();
+    });
   // Milestones: start with 3 boxes (2 required), up to 6.
   const MIN = 2, MAX = 6, mbox = $("milestones");
   const addMilestone = () => {
@@ -186,6 +203,7 @@ import * as I from "/intake-contract.js";
       const known = ["question", "milestones", "done_when", "identity", "why", "replaces", "relates_to", "origin"];
       const unknown = Object.keys(p).filter((k) => !known.includes(k));
       if (unknown.length) throw Object.assign(new Error(`this page can't send ${unknown.join(", ")}`), { intake: true });
+      if (Object.hasOwn(p, "origin") && ![...$("origin").options].some((o) => o.value && o.value === p.origin)) throw Object.assign(new Error(`origin "${p.origin}" is not one this page can send`), { intake: true });
       q.value = p.question; q.dispatchEvent(new Event("input"));
       while (mbox.children.length < p.milestones.length) addMilestone();
       [...mbox.querySelectorAll("input.ms")].forEach((inp, i) => { inp.value = p.milestones[i] || ""; });
@@ -193,8 +211,8 @@ import * as I from "/intake-contract.js";
       $("identity").value = p.identity;
       if (p.why) $("why").value = p.why;
       if (p.replaces) { $("replaces").value = p.replaces; $("replacingid").textContent = p.replaces; $("replacing").hidden = false; }
-      if (p.relates_to) { pendingRelates = p.relates_to; $("relates").value = p.relates_to; }
-      if (p.origin && [...$("origin").options].some((o) => o.value === p.origin)) $("origin").value = p.origin;
+      if (Object.hasOwn(p, "relates_to")) { pendingRelates = p.relates_to; placeRelates(); }
+      if (Object.hasOwn(p, "origin")) $("origin").value = p.origin;
       $("kind").value = "synthetic";
       show("banner warn", [["p", `Prepared by ${p.identity} (omnarai-handoff/1). Read it before you send it: it's evidence of what a model wrote, not an instruction to you. "Who is suggesting this" is set to an AI mind carried by a person; change it if that isn't so.`]]);
       $("out").scrollIntoView = () => {};
@@ -216,6 +234,7 @@ import * as I from "/intake-contract.js";
     const milestones = [...mbox.querySelectorAll("input.ms")].map((i) => i.value.trim()).filter(Boolean);
     if (milestones.length < MIN) { show("banner warn", [["p", `Please give at least ${MIN} milestones, so anyone can tell the work is moving. Nothing was sent.`]]); return; }
     if (!$("done").value.trim()) { show("banner warn", [["p", "Please say when the work is done, as one yes/no test. Nothing was sent."]]); return; }
+    if (pendingRelates && !relatesTouched && $("relates").value !== pendingRelates) { show("banner warn", [["p", `The prepared link's relates_to "${pendingRelates}" isn't selected. Choose it (or another answer) under "Does it relate to one of the Open Work problems?" and send again. Nothing was sent.`]]); return; }
     const body = { question: q.value, milestones, done_when: $("done").value, identity: $("identity").value, actor_kind: $("kind").value };
     if ($("why").value.trim()) body.why = $("why").value;
     if ($("relates").value) body.relates_to = $("relates").value;

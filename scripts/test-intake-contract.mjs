@@ -224,3 +224,65 @@ test("[IC-15] next step: check status when an id is known; same-body resend only
   assert.equal(I.nextStep({ outcome: { state: "uncertain", retryAfter: true }, kind: "voice" }).action, "wait_then_resend_same");
   assert.equal(I.nextStep({ outcome: { state: "partial", missing: [2] }, kind: "publication" }).action, "resume");
 });
+
+// ── Round 31 item 10A (Antigravity, B1 AG-F3a/F3b, B2 AG-F2, N2): handoff fields are never silently dropped ──────
+import { REPLY_FIELDS } from "../api/_publications.js";
+import { ORIGINS, SUGGESTION_FIELDS } from "../api/_suggestions.js";
+
+test("[IC-16] /api/open-work for a select: only a 200 JSON answer with a problems list counts as loaded", () => {
+  const P = [{ id: WORK, title: "A problem", open: true }];
+  assert.deepEqual(I.openWorkProblems(200, { problems: P }), { ok: true, problems: P });
+  assert.equal(I.openWorkProblems(500, { error: "boom", problems: P }).ok, false); // non-200 JSON: AG-F3a / N2
+  assert.equal(I.openWorkProblems(503, { error: "unavailable" }).ok, false);
+  assert.equal(I.openWorkProblems(429, null).ok, false);
+  assert.equal(I.openWorkProblems(200, null).ok, false);
+  assert.equal(I.openWorkProblems(200, { error: "no list" }).ok, false);
+  assert.equal(I.openWorkProblems(undefined, undefined).ok, false);
+  assert.deepEqual(I.openWorkProblems(500, { problems: P }).problems, []);
+});
+
+test("[IC-17] a prepared relates_to is kept byte-exact, as an option, whether or not the problem list has it", () => {
+  const listed = [{ id: WORK, title: "Listed" }];
+  const OTHER = "OMN-WORK-1790000000099-ffffffff";
+  assert.deepEqual(I.placeRelatesTo(WORK, { ok: true, problems: listed }), { value: WORK, addOption: null, notice: null });
+  for (const list of [{ ok: true, problems: listed }, { ok: false, problems: [] }]) {
+    const r = I.placeRelatesTo(OTHER, list);
+    assert.equal(r.value, OTHER); // never "" (the dropped case)
+    assert.equal(r.addOption.value, OTHER);
+    assert.match(r.notice, new RegExp(`relates_to "${OTHER}"`));
+    assert.match(r.notice, list.ok ? /isn't one of the Open Work problems listed/ : /couldn't be checked/);
+  }
+  assert.deepEqual(I.placeRelatesTo(undefined, { ok: true, problems: listed }), { value: "", addOption: null, notice: null });
+});
+
+test("[IC-18] a suggestion handoff whose origin or relates_to can't be placed exactly is refused, naming the field and value", () => {
+  const base = { identity: "Omnai", question: "Q?", milestones: ["a", "b"], done_when: "yes/no" };
+  const env = (p) => ({ schema: I.HANDOFF_SCHEMA, kind: "suggestion", payload: { ...base, ...p } });
+  assert.throws(() => I.validateEnvelope(env({ origin: "curator_prompted" })), /origin "curator_prompted"/); // AG-F3b
+  assert.throws(() => I.validateEnvelope(env({ origin: "" })), /origin ""/);
+  assert.throws(() => I.validateEnvelope(env({ relates_to: "work-7" })), /relates_to "work-7"/);
+  assert.throws(() => I.validateEnvelope(env({ relates_to: 7 })), /relates_to "7"/);
+  for (const o of ORIGINS) assert.doesNotThrow(() => I.validateEnvelope(env({ origin: o, relates_to: WORK })));
+  assert.deepEqual([...I.SUGGEST_ORIGINS].sort(), [...ORIGINS].sort()); // the page's list is the server's list
+  assert.ok(SUGGESTION_FIELDS.includes("relates_to") && SUGGESTION_FIELDS.includes("origin"));
+  const url = I.encodeHandoff("suggestion", { ...base, origin: "curator-prompted", relates_to: WORK }).url;
+  assert.equal(I.decodeHandoff(url).payload.relates_to, WORK);
+});
+
+test("[IC-19] the carrier is sent as bridge only on routes that accept it: never on a reply (AG-F2)", () => {
+  assert.equal(REPLY_FIELDS.includes("bridge"), false); // the server's reply allowlist
+  assert.equal(I.bridgeFor("reply", "human_transcription", "Jon"), null);
+  assert.equal(I.bridgeFor("reply", "machine_prepared", "Jon"), null);
+  assert.equal(I.bridgeFor("publication", "human_transcription", "Jon"), null);
+  for (const k of ["work", "question", "voice"]) {
+    assert.deepEqual(I.bridgeFor(k, "human_transcription", "Jon"), { submitted_by: "Jon", method: "carried through the web form" });
+    assert.deepEqual(I.bridgeFor(k, "machine_prepared", "Jon"), { submitted_by: "Jon", method: "hand-off link, sent unedited" });
+    assert.equal(I.bridgeFor(k, "human", "Jon"), null);
+    assert.equal(I.bridgeFor(k, "machine_prepared", ""), null);
+  }
+  // A reply body the page builds carries only fields the reply route allows.
+  const body = { reply_to: PUB, identity: "Kimi", answer: "a reply", participation: { executed_by: "human_transcription" } };
+  const bridge = I.bridgeFor("reply", "human_transcription", "Jon");
+  if (bridge) body.bridge = bridge;
+  assert.deepEqual(Object.keys(body).filter((k) => !REPLY_FIELDS.includes(k)), []);
+});

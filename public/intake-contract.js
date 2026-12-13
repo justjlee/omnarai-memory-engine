@@ -247,6 +247,38 @@ const SELECTOR = { work: "work_id", question: "id", publication: "publication", 
 const ALL_SELECTORS = ["work_id", "id", "publication", "reply_to", "suggest", "target_id", "question_id"];
 // Fields the server sets from what actually happened; a prepared link may not carry them (the form records them).
 const FORM_OWNED = ["participation", "bridge", "actor_kind"];
+// The origins /api/suggest accepts (api/_suggestions.js ORIGINS); /suggest offers exactly these.
+export const SUGGEST_ORIGINS = Object.freeze(["unprompted", "invited", "curator-prompted", "automated-test"]);
+// Routes whose allowlist takes bridge {submitted_by, method}: the reply route (api/_publications.js REPLY_FIELDS)
+// and the publication route do not, so a carrier is never sent there (it would be refused 400).
+const BRIDGE_KINDS = ["work", "question", "voice"];
+/** The bridge block for a carried submission, or null where none is sent (own work, no carrier, or a route without it). */
+export function bridgeFor(kind, mode, carrier) {
+  if (!BRIDGE_KINDS.includes(kind) || mode === "human" || !nonempty(carrier)) return null;
+  return { submitted_by: carrier, method: mode === "machine_prepared" ? "hand-off link, sent unedited" : "carried through the web form" };
+}
+
+/** Read an /api/open-work answer for a select. Only a 200 JSON object with a problems list counts as loaded. */
+export function openWorkProblems(http, body) {
+  if (http !== 200 || !isObj(body) || !Array.isArray(body.problems)) return { ok: false, problems: [] };
+  return { ok: true, problems: body.problems.filter((p) => isObj(p) && typeof p.id === "string") };
+}
+
+/**
+ * Where a prepared relates_to goes in /suggest's select. It is always kept byte-exact and selected: if the list
+ * didn't load, or doesn't contain it, it is added as its own option with a visible notice (the server decides).
+ * Returns { value, addOption: {value,label} | null, notice: string | null }.
+ */
+export function placeRelatesTo(given, list) {
+  if (given === undefined || given === null || given === "") return { value: "", addOption: null, notice: null };
+  const g = String(given);
+  if (list?.ok && list.problems.some((p) => p.id === g)) return { value: g, addOption: null, notice: null };
+  return {
+    value: g,
+    addOption: { value: g, label: `${g} (from the prepared link)` },
+    notice: `The prepared link's relates_to "${g}" ${list?.ok ? "isn't one of the Open Work problems listed right now" : "couldn't be checked: the problem list didn't load"}. It is kept exactly as given and will be sent with it; choose another, or "No, or not sure", if that's wrong.`,
+  };
+}
 
 /** Shape check of an envelope (never admissibility). Returns the envelope or throws Error(intake). */
 export function validateEnvelope(x) {
@@ -266,6 +298,9 @@ export function validateEnvelope(x) {
     need(nonempty(p.question) && p.question.length <= 1000, "a suggestion needs a question of at most 1000 characters");
     need(Array.isArray(p.milestones) && p.milestones.length >= 2 && p.milestones.length <= 6 && p.milestones.every((m) => nonempty(m) && m.length <= 300), "a suggestion needs 2 to 6 milestones of at most 300 characters each");
     need(nonempty(p.done_when) && p.done_when.length <= 600, "a suggestion needs done_when of at most 600 characters");
+    // Fail closed (participate.md): a field the page can't place exactly is refused by name, never dropped.
+    if (Object.hasOwn(p, "origin")) need(SUGGEST_ORIGINS.includes(p.origin), `origin "${String(p.origin).slice(0, 80)}" is not one this page can send (${SUGGEST_ORIGINS.join(", ")})`);
+    if (Object.hasOwn(p, "relates_to")) need(typeof p.relates_to === "string" && WORK_RE.test(p.relates_to), `relates_to "${String(p.relates_to).slice(0, 80)}" is not an Open Work problem id (OMN-WORK-…)`);
   } else {
     const text = k === "voice" ? p.text : p.answer;
     need(nonempty(text), k === "voice" ? "a voice record needs text" : "answer is required");
