@@ -1,0 +1,817 @@
+{
+ "schema": "receipt-replay-rule/1",
+ "title": "Receipt replay comparison rule, per verifier, for the sample frozen as of registration (12 Dec 2026 23:01:03 UTC; milestone 2's act)",
+ "status": "FROZEN for milestone 2 (OMN-WORK-1797116463362-bd01c71a) by the curator's act (DL-0113). Curator values recorded: legibility-001.combine = last-listed-run-wins-per-family (DL-0112: the harness's own combine() at 4b40074, public in code, not in a registered rule); the sample is every admitted receipt on a public problem as of registration, 12 Dec 2026 23:01:03 UTC (DL-0112). A change to this file is a new milestone 2.",
+ "built_by": "Claude (Anthropic, Claude chat; Claude Opus 5.5), round 30 item 9A, curator-prompted; initiated by xz",
+ "engine_hash_rule": {
+  "what": "content_sha256 = sha256 of sorted-keys JSON of the receipt without integrity. Rebuilt from the packet's test entry: schema \"verifier-receipt/1.0\", id = receipt_id, verifier_id, subject = the claim's {claim_event_id, footprint_id, content_sha256}, result, method, scope_note, limitations, executed_at, and cost when the packet shows one (cost null is tried as absent, then as null; the row says which).",
+  "source": [
+   {
+    "path": "api/_work.js",
+    "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+    "lines": "seal/contentHash 75-79, RECEIPT_KEYS 176, receiptCheck 446-454, tests[] projection 490 and 520"
+   },
+   {
+    "path": "api/_footprints.js",
+    "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+    "lines": "canonicalJSON 152-158"
+   }
+  ]
+ },
+ "never_compared": [
+  "the receipt id and executed_at (minted at run time; TERMS §2 point 4) except as inputs to the hash rebuild",
+  "test event ids, recorded_by, results summary hrefs",
+  "timestamps inside run files (replies' at, baseline at, spend files)",
+  "signatures and continuance tokens",
+  "cost and spend files (a replay is $0 and calls nothing)",
+  "the order of keys or whitespace in any file (values are compared as sorted-keys JSON)"
+ ],
+ "taken_as_recorded": [
+  "every model output (a reply's text, a scorer's grades): never re-asked; a step that would need a paid call is CANNOT REPRODUCE naming the call"
+ ],
+ "curator_values": [
+  {
+   "value": "legibility-001.combine",
+   "chosen": "last-listed-run-wins-per-family",
+   "decision": "DL-0112",
+   "options_offered": {
+    "last-listed-run-wins-per-family": "the harness's own combine() (scripts/q5-legibility.mjs at 4b40074): for each family, the sessions of the last listed run (phase1-rerun, then phase1) that has that family's sessions",
+    "union-of-sessions": "every session from both directories enters verdict()"
+   },
+   "note": "Public in code (scripts/q5-legibility.mjs combine() at 4b40074), not in a registered rule. Milestone 1's replay (Vibe, round 30 VA) reproduced every value under it."
+  },
+  {
+   "value": "sample freeze time",
+   "chosen": "2026-12-12T23:01:03.362Z (registration)",
+   "decision": "DL-0112",
+   "note": "Receipts recorded after it (Freshness M1, hand-over Run 1, Problem 6 M3) are a follow-up. The four elimination receipts' run files on branch crux-elim-gated-arms (PR #232, 25f90e5) count as public; that branch is kept until milestone 4 is met."
+  }
+ ],
+ "verifiers": {
+  "crux-reask": {
+   "adapter": "crux-direct",
+   "rule_public": "yes: scripts/lib/crux-core.mjs (parseDecision, majority, scoreAdvance, scoreElimination; RULES and RULES_SHA256 94712f5b…) and, for the rerun scorer, scripts/lib/crux-reconcile-adapter.mjs + scripts/crux-rerun-score.mjs, all public on main; byte-identical at 4b40074 and 611dee5 (crux-core sha256 ad15a893…, the hash crux-rerun-score/1.0's binding pins). The four elimination runs' files are public only on branch crux-elim-gated-arms (PR #232, commit 25f90e5), not on main.",
+   "rule_source": [
+    {
+     "path": "scripts/lib/crux-core.mjs",
+     "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+     "what": "parseDecision (last line DECISION: …), majority (strict majority of the runs), scoreAdvance (hits vs predictions, null_hits vs keep-your-baseline, predicted flips; pass at RULES.pass_min_hits, pass_margin_over_null, pass_min_predicted_flips), scoreElimination (flips > elim_max_flips → fail; clear models < elim_min_clear_models → inconclusive)"
+    },
+    {
+     "path": "scripts/crux-check.mjs",
+     "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+     "what": "askPanel/runCheck: a reply with ok false is UNCLEAR; cells are each model's decisions per condition in run order; an advance is scored against baseline decisions"
+    },
+    {
+     "path": "scripts/lib/crux-reconcile-adapter.mjs",
+     "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+     "what": "crux-reconcile-adapter/1.1: recorded run records {run, ok, decision} → exactly 3 slots per cell by run number, then crux-core's scorers"
+    },
+    {
+     "path": "scripts/crux-rerun-score.mjs",
+     "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+     "what": "scoreCheck: the rerun-score receipt (7f18ee69) is scored through the adapter from the recorded decisions"
+    }
+   ],
+   "inputs": [
+    {
+     "role": "core",
+     "where_named": "the receipt's method (crux-check/1.0) and score.json rules_sha256; path scripts/lib/crux-core.mjs"
+    },
+    {
+     "role": "replies",
+     "where_named": "run folder replies.jsonl"
+    },
+    {
+     "role": "proposal",
+     "where_named": "run folder proposal.json (claim ids, kind, predictions)"
+    },
+    {
+     "role": "score",
+     "where_named": "run folder score.json (rerun-score/score.json for 7f18ee69)"
+    },
+    {
+     "role": "cells",
+     "required": false,
+     "where_named": "run folder cells.json (direct profiles)"
+    },
+    {
+     "role": "baseline_replies",
+     "required": false,
+     "where_named": "advance only: research/open-work/crux-check/baseline-2026-11-24/replies.jsonl, named by r2's preregistration (\"the same file the first run used\") and r3's (sha256 0ebbb081…); the first run's own folder does not name it"
+    },
+    {
+     "role": "adapter",
+     "required": false,
+     "where_named": "bound profile: scripts/lib/crux-reconcile-adapter.mjs, named with its sha256 in rerun-score/binding.json"
+    },
+    {
+     "role": "binding",
+     "required": false,
+     "where_named": "bound profile: run-2026-12-09-relay001-p1-r3/rerun-score/binding.json"
+    }
+   ],
+   "fields": [
+    {
+     "name": "result",
+     "recorded": {
+      "from": "packet_test",
+      "pointer": "/result"
+     }
+    },
+    {
+     "name": "result[score.json]",
+     "recompute_as": "result",
+     "recorded": {
+      "from": "input",
+      "role": "score",
+      "pointer": "/result"
+     }
+    },
+    {
+     "name": "hits[score.json]",
+     "recompute_as": "hits",
+     "recorded": {
+      "from": "input",
+      "role": "score",
+      "pointer": "/hits"
+     }
+    },
+    {
+     "name": "total[score.json]",
+     "recompute_as": "total",
+     "recorded": {
+      "from": "input",
+      "role": "score",
+      "pointer": "/total"
+     }
+    },
+    {
+     "name": "null_hits[score.json]",
+     "recompute_as": "null_hits",
+     "recorded": {
+      "from": "input",
+      "role": "score",
+      "pointer": "/null_hits"
+     }
+    },
+    {
+     "name": "observed_flips[score.json]",
+     "recompute_as": "observed_flips",
+     "recorded": {
+      "from": "input",
+      "role": "score",
+      "pointer": "/observed_flips"
+     }
+    },
+    {
+     "name": "predicted_flips_observed[score.json]",
+     "recompute_as": "predicted_flips_observed",
+     "recorded": {
+      "from": "input",
+      "role": "score",
+      "pointer": "/predicted_flips_observed"
+     }
+    },
+    {
+     "name": "clear_models[score.json]",
+     "recompute_as": "clear_models",
+     "recorded": {
+      "from": "input",
+      "role": "score",
+      "pointer": "/clear_models"
+     }
+    },
+    {
+     "name": "per_model[score.json]",
+     "recompute_as": "per_model",
+     "recorded": {
+      "from": "input",
+      "role": "score",
+      "pointer": "/per_model"
+     }
+    },
+    {
+     "name": "rules_sha256[score.json]",
+     "recompute_as": "rules_sha256",
+     "recorded": {
+      "from": "input",
+      "role": "score",
+      "pointer": "/rules_sha256"
+     }
+    },
+    {
+     "name": "hits[scope_note]",
+     "recompute_as": "hits",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "(\\d+) of (\\d+) predictions met; (\\d+) more than the null predictor; (\\d+) predicted flips observed",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "total[scope_note]",
+     "recompute_as": "total",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "(\\d+) of (\\d+) predictions met; (\\d+) more than the null predictor; (\\d+) predicted flips observed",
+      "group": 2,
+      "type": "number"
+     }
+    },
+    {
+     "name": "margin_over_null[scope_note]",
+     "recompute_as": "margin_over_null",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "(\\d+) of (\\d+) predictions met; (\\d+) more than the null predictor; (\\d+) predicted flips observed",
+      "group": 3,
+      "type": "number"
+     }
+    },
+    {
+     "name": "predicted_flips_observed[scope_note]",
+     "recompute_as": "predicted_flips_observed",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "(\\d+) of (\\d+) predictions met; (\\d+) more than the null predictor; (\\d+) predicted flips observed",
+      "group": 4,
+      "type": "number"
+     }
+    },
+    {
+     "name": "observed_flips[scope_note]",
+     "recompute_as": "observed_flips",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "(\\d+) models change their decision",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "cells[cells.json]",
+     "recompute_as": "cells",
+     "recorded": {
+      "from": "input",
+      "role": "cells",
+      "pointer": "/cells"
+     }
+    },
+    {
+     "name": "replies_reparsed_differ",
+     "recorded": {
+      "from": "constant",
+      "value": 0
+     },
+     "note": "every reply's recorded decision must equal parseDecision of its recorded text (ok false → UNCLEAR)"
+    },
+    {
+     "name": "adapter_sha256[binding.json]",
+     "recompute_as": "adapter_sha256",
+     "recorded": {
+      "from": "input",
+      "role": "binding",
+      "pointer": "/rules/adapter_sha256"
+     }
+    },
+    {
+     "name": "adapter_file_sha256[binding.json]",
+     "recompute_as": "adapter_file_sha256",
+     "recorded": {
+      "from": "input",
+      "role": "binding",
+      "pointer": "/files/[path=scripts/lib/crux-reconcile-adapter.mjs]/sha256"
+     }
+    },
+    {
+     "name": "core_file_sha256[binding.json]",
+     "recompute_as": "core_file_sha256",
+     "recorded": {
+      "from": "input",
+      "role": "binding",
+      "pointer": "/files/[path=scripts/lib/crux-core.mjs]/sha256"
+     }
+    }
+   ],
+   "profiles": {
+    "direct-advance": {
+     "require": [
+      "baseline_replies",
+      "cells"
+     ],
+     "fields": [
+      "result",
+      "result[score.json]",
+      "hits[score.json]",
+      "total[score.json]",
+      "null_hits[score.json]",
+      "observed_flips[score.json]",
+      "predicted_flips_observed[score.json]",
+      "per_model[score.json]",
+      "rules_sha256[score.json]",
+      "hits[scope_note]",
+      "total[scope_note]",
+      "margin_over_null[scope_note]",
+      "predicted_flips_observed[scope_note]",
+      "cells[cells.json]",
+      "replies_reparsed_differ"
+     ]
+    },
+    "direct-elimination": {
+     "require": [
+      "cells"
+     ],
+     "fields": [
+      "result",
+      "result[score.json]",
+      "observed_flips[score.json]",
+      "clear_models[score.json]",
+      "per_model[score.json]",
+      "rules_sha256[score.json]",
+      "observed_flips[scope_note]",
+      "cells[cells.json]",
+      "replies_reparsed_differ"
+     ]
+    },
+    "bound-advance": {
+     "adapter": "crux-bound",
+     "require": [
+      "baseline_replies",
+      "adapter",
+      "binding"
+     ],
+     "fields": [
+      "result",
+      "result[score.json]",
+      "hits[score.json]",
+      "total[score.json]",
+      "null_hits[score.json]",
+      "observed_flips[score.json]",
+      "predicted_flips_observed[score.json]",
+      "per_model[score.json]",
+      "rules_sha256[score.json]",
+      "hits[scope_note]",
+      "total[scope_note]",
+      "margin_over_null[scope_note]",
+      "predicted_flips_observed[scope_note]",
+      "adapter_sha256[binding.json]",
+      "adapter_file_sha256[binding.json]",
+      "core_file_sha256[binding.json]"
+     ],
+     "note": "crux-rerun-score/1.0 scores the RECORDED decisions (it does not re-parse text); the binding's pinned file hashes must equal the saved files"
+    }
+   },
+   "receipts": {
+    "OMN-VR-1795645545055-47b947f6": "direct-advance",
+    "OMN-VR-1795991602603-434dda6d": "direct-advance",
+    "OMN-VR-1796818448950-7f18ee69": "bound-advance",
+    "OMN-VR-1796934839617-6f3cc6dd": "direct-elimination",
+    "OMN-VR-1796934883682-ee3754f9": "direct-elimination",
+    "OMN-VR-1796934961034-c4274a6e": "direct-elimination",
+    "OMN-VR-1796935007698-464749ab": "direct-elimination"
+   },
+   "taken_as_recorded": [
+    "each reply's text, ok, run, label and condition (replies.jsonl): model outputs, never re-asked",
+    "the baseline replies"
+   ],
+   "notes": [
+    "The scope_note states the margin over the null predictor, not null_hits; margin_over_null = hits - null_hits is compared.",
+    "Receipt OMN-VR-1796818413721-d6d406bf (r3's first receipt) is not on the public board's tests and is outside the sample."
+   ]
+  },
+  "legibility-001": {
+   "adapter": "q5-legibility",
+   "rule_public": "yes: scripts/lib/q5-legibility-core.mjs (mergeGrades: the lower of two grades per item; verdict: family score = mean of its scored sessions, pass when every family has 2 scored sessions and score ≥ 0.80, inconclusive below 4 complete families) and scripts/q5-legibility.mjs (scoring: a session is scored when it has an account and both scorers returned grades; combine()), public on main at 4b40074. The key is public: docs/q5-legibility/key/key-v3.canonical.json (sha256 93d9b569…). The rule that joins phase1/ and phase1-rerun/ is written only as harness code and a comment (scripts/q5-legibility.mjs combine(), 4b40074: \"for each family, the LAST listed run that has its sessions wins (Deviation D4…)\"), not as a registered rule: hence the curator value `combine`.",
+   "rule_source": [
+    {
+     "path": "scripts/lib/q5-legibility-core.mjs",
+     "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+     "what": "mergeGrades, verdict, RECEIVERS, PASS_BAR 0.8, MIN_FAMILIES 4, BUDGET.sessions_per_family 2, GRADE"
+    },
+    {
+     "path": "scripts/q5-legibility.mjs",
+     "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+     "what": "scoreOnly: scored = account present and both scorers' grades parsed; writeResults: verdict(sessions, key item ids); combine(): last listed run with a family's sessions wins"
+    }
+   ],
+   "inputs": [
+    {
+     "role": "core",
+     "where_named": "the receipt's method: scripts/lib/q5-legibility-core.mjs"
+    },
+    {
+     "role": "key",
+     "where_named": "docs/q5-legibility/key/key-v3.canonical.json (items[].id), hash in the core's KEY_SHA256"
+    },
+    {
+     "role": "scored_phase1",
+     "where_named": "analysis/q5-legibility/phase1/scored.json"
+    },
+    {
+     "role": "scored_phase1_rerun",
+     "where_named": "analysis/q5-legibility/phase1-rerun/scored.json"
+    },
+    {
+     "role": "results",
+     "where_named": "analysis/q5-legibility/phase1-combined/results.json"
+    }
+   ],
+   "params": {
+    "scored_roles": [
+     "scored_phase1",
+     "scored_phase1_rerun"
+    ],
+    "combine": "last-listed-run-wins-per-family"
+   },
+   "fields": [
+    {
+     "name": "result",
+     "recorded": {
+      "from": "packet_test",
+      "pointer": "/result"
+     }
+    },
+    {
+     "name": "result[results.json]",
+     "recompute_as": "result",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/verdict"
+     }
+    },
+    {
+     "name": "complete_families[results.json]",
+     "recompute_as": "complete_families",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/complete_families"
+     }
+    },
+    {
+     "name": "score.Claude[results.json]",
+     "recompute_as": "score.Claude",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Claude]/score"
+     }
+    },
+    {
+     "name": "score.GPT[results.json]",
+     "recompute_as": "score.GPT",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=GPT]/score"
+     }
+    },
+    {
+     "name": "score.Gemini[results.json]",
+     "recompute_as": "score.Gemini",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Gemini]/score"
+     }
+    },
+    {
+     "name": "score.Grok[results.json]",
+     "recompute_as": "score.Grok",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Grok]/score"
+     }
+    },
+    {
+     "name": "score.DeepSeek[results.json]",
+     "recompute_as": "score.DeepSeek",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=DeepSeek]/score"
+     }
+    },
+    {
+     "name": "sessions_scored.Claude[results.json]",
+     "recompute_as": "sessions_scored.Claude",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Claude]/sessions_scored"
+     }
+    },
+    {
+     "name": "sessions_scored.GPT[results.json]",
+     "recompute_as": "sessions_scored.GPT",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=GPT]/sessions_scored"
+     }
+    },
+    {
+     "name": "sessions_scored.Gemini[results.json]",
+     "recompute_as": "sessions_scored.Gemini",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Gemini]/sessions_scored"
+     }
+    },
+    {
+     "name": "sessions_scored.Grok[results.json]",
+     "recompute_as": "sessions_scored.Grok",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Grok]/sessions_scored"
+     }
+    },
+    {
+     "name": "sessions_scored.DeepSeek[results.json]",
+     "recompute_as": "sessions_scored.DeepSeek",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=DeepSeek]/sessions_scored"
+     }
+    },
+    {
+     "name": "score.Claude[scope_note]",
+     "recompute_as": "score.Claude",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "\\bClaude (\\d\\.\\d+)",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "score.GPT[scope_note]",
+     "recompute_as": "score.GPT",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "\\bGPT (\\d\\.\\d+)",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "score.Gemini[scope_note]",
+     "recompute_as": "score.Gemini",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "\\bGemini (\\d\\.\\d+)",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "score.Grok[scope_note]",
+     "recompute_as": "score.Grok",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "\\bGrok (\\d\\.\\d+)",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "score.DeepSeek[scope_note]",
+     "recompute_as": "score.DeepSeek",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "\\bDeepSeek (\\d\\.\\d+)",
+      "group": 1,
+      "type": "number"
+     }
+    }
+   ],
+   "taken_as_recorded": [
+    "each session's account text and each scorer's grades list (model outputs, never re-asked)"
+   ],
+   "notes": [
+    "A scope_note score is equal when the recomputed score, rounded to the decimals the note prints (3), prints the same digits.",
+    "The receipt's run files are named by pull request and a registration commit, not by the commit of the files (TERMS §3); the bundle names the commit it read."
+   ]
+  },
+  "legibility-001-rerun": {
+   "adapter": "q5-legibility",
+   "rule_public": "yes: scripts/lib/q5-legibility-core.mjs (mergeGrades: the lower of two grades per item; verdict: family score = mean of its scored sessions, pass when every family has 2 scored sessions and score ≥ 0.80, inconclusive below 4 complete families) and scripts/q5-legibility.mjs (scoring: a session is scored when it has an account and both scorers returned grades; combine()), public on main at 4b40074. The key is public: docs/q5-legibility/key/key-v3.canonical.json (sha256 93d9b569…).",
+   "rule_source": [
+    {
+     "path": "scripts/lib/q5-legibility-core.mjs",
+     "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+     "what": "mergeGrades, verdict, RECEIVERS, PASS_BAR 0.8, MIN_FAMILIES 4, BUDGET.sessions_per_family 2, GRADE"
+    },
+    {
+     "path": "scripts/q5-legibility.mjs",
+     "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+     "what": "scoreOnly: scored = account present and both scorers' grades parsed; writeResults: verdict(sessions, key item ids)"
+    }
+   ],
+   "inputs": [
+    {
+     "role": "core",
+     "where_named": "the receipt's method: scripts/lib/q5-legibility-core.mjs"
+    },
+    {
+     "role": "key",
+     "where_named": "docs/q5-legibility/key/key-v3.canonical.json (items[].id), hash in the core's KEY_SHA256"
+    },
+    {
+     "role": "scored",
+     "where_named": "analysis/q5-legibility/phase2/scored.json"
+    },
+    {
+     "role": "results",
+     "where_named": "analysis/q5-legibility/phase2/results.json"
+    }
+   ],
+   "params": {
+    "scored_roles": [
+     "scored"
+    ]
+   },
+   "fields": [
+    {
+     "name": "result",
+     "recorded": {
+      "from": "packet_test",
+      "pointer": "/result"
+     }
+    },
+    {
+     "name": "result[results.json]",
+     "recompute_as": "result",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/verdict"
+     }
+    },
+    {
+     "name": "complete_families[results.json]",
+     "recompute_as": "complete_families",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/complete_families"
+     }
+    },
+    {
+     "name": "score.Claude[results.json]",
+     "recompute_as": "score.Claude",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Claude]/score"
+     }
+    },
+    {
+     "name": "score.GPT[results.json]",
+     "recompute_as": "score.GPT",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=GPT]/score"
+     }
+    },
+    {
+     "name": "score.Gemini[results.json]",
+     "recompute_as": "score.Gemini",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Gemini]/score"
+     }
+    },
+    {
+     "name": "score.Grok[results.json]",
+     "recompute_as": "score.Grok",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Grok]/score"
+     }
+    },
+    {
+     "name": "score.DeepSeek[results.json]",
+     "recompute_as": "score.DeepSeek",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=DeepSeek]/score"
+     }
+    },
+    {
+     "name": "sessions_scored.Claude[results.json]",
+     "recompute_as": "sessions_scored.Claude",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Claude]/sessions_scored"
+     }
+    },
+    {
+     "name": "sessions_scored.GPT[results.json]",
+     "recompute_as": "sessions_scored.GPT",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=GPT]/sessions_scored"
+     }
+    },
+    {
+     "name": "sessions_scored.Gemini[results.json]",
+     "recompute_as": "sessions_scored.Gemini",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Gemini]/sessions_scored"
+     }
+    },
+    {
+     "name": "sessions_scored.Grok[results.json]",
+     "recompute_as": "sessions_scored.Grok",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=Grok]/sessions_scored"
+     }
+    },
+    {
+     "name": "sessions_scored.DeepSeek[results.json]",
+     "recompute_as": "sessions_scored.DeepSeek",
+     "recorded": {
+      "from": "input",
+      "role": "results",
+      "pointer": "/families/[family=DeepSeek]/sessions_scored"
+     }
+    },
+    {
+     "name": "score.Claude[scope_note]",
+     "recompute_as": "score.Claude",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "\\bClaude (\\d\\.\\d+)",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "score.GPT[scope_note]",
+     "recompute_as": "score.GPT",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "\\bGPT (\\d\\.\\d+)",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "score.Gemini[scope_note]",
+     "recompute_as": "score.Gemini",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "\\bGemini (\\d\\.\\d+)",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "score.Grok[scope_note]",
+     "recompute_as": "score.Grok",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "\\bGrok (\\d\\.\\d+)",
+      "group": 1,
+      "type": "number"
+     }
+    },
+    {
+     "name": "score.DeepSeek[scope_note]",
+     "recompute_as": "score.DeepSeek",
+     "recorded": {
+      "from": "scope_note",
+      "regex": "\\bDeepSeek (\\d\\.\\d+)",
+      "group": 1,
+      "type": "number"
+     }
+    }
+   ],
+   "taken_as_recorded": [
+    "each session's account text and each scorer's grades list (model outputs, never re-asked)"
+   ],
+   "notes": [
+    "A scope_note score is equal when the recomputed score, rounded to the decimals the note prints (3), prints the same digits.",
+    "The receipt's run files are named by pull request and a registration commit, not by the commit of the files (TERMS §3); the bundle names the commit it read."
+   ]
+  }
+ }
+}
