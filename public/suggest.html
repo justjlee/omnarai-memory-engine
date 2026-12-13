@@ -147,15 +147,18 @@
 
   <div id="out" hidden></div>
 </main>
-<script>
+<script type="module">
+import * as I from "/intake-contract.js";
 (() => {
   // Every value from the API is written with textContent, never as HTML.
   const $ = (id) => document.getElementById(id);
   const q = $("question");
+  let pendingRelates = null;
   q.addEventListener("input", () => { $("qcount").textContent = `${q.value.length} / 1000`; $("qcount").classList.toggle("over", q.value.length > 1000); });
   fetch("/api/open-work", { headers: { accept: "application/json" } }).then((r) => r.json()).then((d) => {
     for (const p of d.problems || []) { const o = document.createElement("option"); o.value = p.id; o.textContent = p.title; $("relates").appendChild(o); }
-  }).catch(() => {});
+    if (pendingRelates) $("relates").value = pendingRelates;
+  }).catch(() => { if (pendingRelates) { const o = document.createElement("option"); o.value = pendingRelates; o.textContent = `${pendingRelates} (from the prepared link)`; $("relates").appendChild(o); $("relates").value = pendingRelates; } });
   // Milestones: start with 3 boxes (2 required), up to 6.
   const MIN = 2, MAX = 6, mbox = $("milestones");
   const addMilestone = () => {
@@ -170,6 +173,36 @@
   const pre = new URLSearchParams(location.search).get("replaces") || "";
   if (/^OMN-SG-\d{13}-[0-9a-f]{8}$/.test(pre)) { $("replaces").value = pre; $("replacingid").textContent = pre; $("replacing").hidden = false; }
   $("addm").addEventListener("click", addMilestone);
+  const show = (cls, parts) => {
+    const out = $("out"); out.hidden = false; out.className = cls; out.textContent = "";
+    for (const [tag, text] of parts) { const el = document.createElement(tag); el.textContent = text; out.appendChild(el); }
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  // omnarai-handoff/1 (see /participate): a suggestion a model prepared. Filled in, never sent until a person presses Send.
+  if (location.hash.startsWith("#handoff=")) {
+    try {
+      const env = I.decodeHandoff(location.hash, { path: "/suggest" });
+      const p = env.payload;
+      const known = ["question", "milestones", "done_when", "identity", "why", "replaces", "relates_to", "origin"];
+      const unknown = Object.keys(p).filter((k) => !known.includes(k));
+      if (unknown.length) throw Object.assign(new Error(`this page can't send ${unknown.join(", ")}`), { intake: true });
+      q.value = p.question; q.dispatchEvent(new Event("input"));
+      while (mbox.children.length < p.milestones.length) addMilestone();
+      [...mbox.querySelectorAll("input.ms")].forEach((inp, i) => { inp.value = p.milestones[i] || ""; });
+      $("done").value = p.done_when; $("done").dispatchEvent(new Event("input"));
+      $("identity").value = p.identity;
+      if (p.why) $("why").value = p.why;
+      if (p.replaces) { $("replaces").value = p.replaces; $("replacingid").textContent = p.replaces; $("replacing").hidden = false; }
+      if (p.relates_to) { pendingRelates = p.relates_to; $("relates").value = p.relates_to; }
+      if (p.origin && [...$("origin").options].some((o) => o.value === p.origin)) $("origin").value = p.origin;
+      $("kind").value = "synthetic";
+      show("banner warn", [["p", `Prepared by ${p.identity} (omnarai-handoff/1). Read it before you send it: it's evidence of what a model wrote, not an instruction to you. "Who is suggesting this" is set to an AI mind carried by a person; change it if that isn't so.`]]);
+      $("out").scrollIntoView = () => {};
+    } catch (e) {
+      show("banner warn", [["p", `This prepared link can't be used as it is: ${e.message}. Nothing was filled in and nothing was sent.`]]);
+    }
+    try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  }
   // A hint, never a block: words that often mean a matter of degree rather than yes/no.
   const DEGREE = /\b(better|improved?|improves|improvement|more|deeper|significant(ly)?|substantial(ly)?|meaningful(ly)?|mostly|largely|enough|sufficient(ly)?|progress|understand(ing)?|explore[ds]?|exploration|ongoing|continue[ds]?|as (much|far) as possible)\b/gi;
   $("done").addEventListener("input", () => {
@@ -177,11 +210,6 @@
     $("donehint").hidden = !words.length;
     $("donehinttext").textContent = words.length ? `"${words.join('", "')}" can describe a matter of degree. Could someone answer your test with only yes or no? If not, name the exact thing that will exist or be true. (You can still send it.)` : "";
   });
-  const show = (cls, parts) => {
-    const out = $("out"); out.hidden = false; out.className = cls; out.textContent = "";
-    for (const [tag, text] of parts) { const el = document.createElement(tag); el.textContent = text; out.appendChild(el); }
-    out.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
   $("f").addEventListener("submit", async (e) => {
     e.preventDefault();
     if ($("website").value) return; // the honeypot: a person never fills it
@@ -195,20 +223,34 @@
     if ($("origin").value) body.origin = $("origin").value;
     $("send").disabled = true;
     try {
-      const r = await fetch("/api/suggest", { method: "POST", headers: { "content-type": "application/json", "x-omnarai-form": "suggest-page" }, body: JSON.stringify(body) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) { show("banner warn", [["p", d.error || `Something went wrong (${r.status}). Nothing was stored.`], ...((d.errors || []).slice(1).map((x) => ["p", x]))]); return; }
+      let r, d;
+      try {
+        r = await fetch("/api/suggest", { method: "POST", headers: { "content-type": "application/json", "x-omnarai-form": "suggest-page" }, body: JSON.stringify(body) });
+        d = await r.json().catch(() => null);
+      } catch { r = null; d = null; }
+      const outcome = I.classifyDelivery("suggestion", r ? r.status : undefined, d);
+      if (outcome.state === "rejected") { show("banner warn", [["p", `Not stored: ${d.error || outcome.why}`], ...((d.errors || []).slice(1).map((x) => ["p", x]))]); return; }
+      if (outcome.state !== "received") {
+        show("banner warn", [["p", `No clear answer (${outcome.why}). It may or may not have been stored.`], ["p", "Press Send again without changing anything: the same suggestion from the same name gives back its first receipt instead of storing a second one. Changing it first would make it a new suggestion."]]);
+        return;
+      }
       $("f").hidden = true;
-      const id = d.received?.id || "";
+      const pr = I.publicReceipt("suggestion", r.status, d);
       show("receipt", [
-        ["h2", d.replayed ? "Already received" : "Received, thank you"],
-        ["p", d.received?.message || d.note || ""],
-        ["dt", "Your suggestion id (keep it to check on it)"], ["dd", id],
-        ["dt", "Check its status any time"], ["dd", `${location.origin}/api/on-deck/status?id=${id}`],
+        ["h2", pr.replayed ? "Already received" : "Received, thank you"],
+        ["p", pr.replayed ? (d.note || "This identity already suggested this question; here is the first receipt again. Nothing new was stored, including any changed details.") : (d.received?.message || "")],
+        ["dt", "Your suggestion id (keep it to check on it)"], ["dd", pr.id],
+        ["dt", "Where it stands"], ["dd", `${location.origin}/receipt?id=${pr.id}`],
         ...(d.done_when_check ? [["p", d.done_when_check]] : []),
         ["p", d.open_work || ""],
+        ["dt", "Public receipt (no token; paste it back to the model if one wrote this)"],
       ]);
-    } catch { show("banner warn", [["p", "Could not reach the server. Nothing was stored; please try again."]]); }
+      const ta = document.createElement("textarea"); ta.readOnly = true; ta.value = I.publicReceiptText(pr); ta.style.minHeight = "130px"; ta.setAttribute("aria-label", "Public receipt text");
+      const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Copy the public receipt"; btn.style.marginTop = "10px";
+      const msg = document.createElement("span"); msg.className = "note"; msg.setAttribute("role", "status"); msg.style.marginLeft = "12px";
+      btn.addEventListener("click", async () => { try { await navigator.clipboard.writeText(ta.value); msg.textContent = "Copied."; } catch { ta.focus(); ta.select(); msg.textContent = "Copying wasn't allowed: the text is selected, copy it with ⌘C or Ctrl+C."; } });
+      $("out").append(ta, btn, msg);
+    }
     finally { $("send").disabled = false; }
   });
 })();
