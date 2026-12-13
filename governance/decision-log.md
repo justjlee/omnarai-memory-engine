@@ -1971,3 +1971,18 @@ check was running. Being told that access exists does not count.
   that, milestone 4's act "no gap found" (every row REPRODUCED) is pre-approved.
 - **#289 deploy** pre-approved on Antigravity's scoped re-check with no BLOCKING.
 - Money: Freshness re-run ≤ $30 (~20 Dec); hand-over re-run ≤ $5 (after P6). Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0117 · 2026-12-13 · Relay #19 (after the round): Problem 6 run-day yes; DeepSeek topped up; merges; omnarai-mcp 1.19.0
+- Decider: xz, in chat with Claude Code (2026-12-13 ~15:50 UTC): "I topped up DeepSeek / You got the go-ahead / Merge
+  reviewed pull requests that are approved publish MCP package".
+- **Problem 6 run (correction-relay-001, OMN-WORK-1796741280284-96c523a1), milestone 3: xz's yes** for the registered
+  run on 16 Dec 2026 (window to 23 Dec), $15 ceiling ($11.76 worst case), at the RUN-DAY checklist's commit, with
+  `scripts/provider-balance-check.mjs` passing first.
+- DeepSeek topped up ($10 and $5 on 13 Dec; balance $14.96 at 15:54 UTC). Problem 6's DeepSeek share is well under $4.
+- Merged as reviewed and accepted: #287 (receipt replay checker and freeze, accepted by Vibe and Dot, round 31) with
+  #283 (the registered terms it stacks on). Not merged: the hand-over chain (#246, #249, #254, #271, #288) and #245,
+  whose reviewed tips sit on older branches carrying 30-59 commits never reviewed together; #293, #296, #289 (in review,
+  round 32); #294 (no outside review).
+- omnarai-mcp 1.19.0 published to npm and the MCP Registry (io.github.justjlee/omnarai-mcp): the standalone-text route
+  (omnarai-mcp #31, engine #295). The live engine already reports 1.19.0.
+- Money: Problem 6 ≤ $15 (16 Dec). Logged: 2026-12-13 by Claude Code (Anthropic).
