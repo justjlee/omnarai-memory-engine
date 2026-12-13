@@ -16,7 +16,7 @@ import { validateCompletion } from "../api/_work-completion.js";
 import { RECEIPT_REPLAY_VERIFIER, RECEIPT_REPLAY_CHECKED_BY, RR_PINS, RUN_VERIFIERS, checkReceiptReplayRun, receiptReplayReceipt } from "./lib/run-crediting.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
-const D = "scripts/fixtures/receipt-replay-run/";
+const D = "scripts/fixtures/receipt-replay-receipt/";
 const read = (f) => readFileSync(path.join(D, f));
 // Canonical JSON as the checker prints a row; a key set to undefined is left out (so a test can drop a field).
 const canon = (v) => Array.isArray(v) ? `[${v.map(canon).join(",")}]` : v && typeof v === "object" ? `{${Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(",")}}` : JSON.stringify(v);
