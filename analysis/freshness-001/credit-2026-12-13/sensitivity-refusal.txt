@@ -1,0 +1,4 @@
+2026-12-13T13:57Z, main b669b4e: node scripts/freshness-001-sensitivity.mjs --run-dir <run> --registered-root <freshness-001 28d8950> --run-pin f1512b4ee50e32af03b36af9a010dbc4e6cfcd61ee077b7b1641b1b870ac2ca1 --out-dir <dir>
+exit 2
+FRESHNESS_SENSITIVITY_CLI: FRESHNESS_SENSITIVITY: G:current_vs_placebo/OMN-D1780757185053/grok-4.7 raw reply duplicate key calibration
+No supplement written; no receipt sealed; nothing recorded on the board.
