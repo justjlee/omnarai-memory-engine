@@ -1,0 +1,39 @@
+{
+  "schema": "verifier-receipt/1.0",
+  "id": "OMN-VR-1797182890210-441e4fbc",
+  "verifier_id": "freshness-001",
+  "subject": {
+    "claim_event_id": "OMN-WE-1796818883013-fd65023e",
+    "footprint_id": "OMN-FP-1796818855944-0bc23a93",
+    "content_sha256": "4c0623a9907952f195fcc77fd6d48c2285a68b36098c8cf370fa23dc05f8bd84"
+  },
+  "result": "pass",
+  "method": {
+    "name": "freshness-001-analysis-to-receipt",
+    "version": "freshness-001-verifier-draft/0.2"
+  },
+  "scope_note": "Data-only freshness-001-verifier-draft/0.2; results sha256=63852fb6d8cac50ef41c5319efb9e32b6b4695fa0ba87d01c76fd1f25f58df7c; policy sha256=4c38219ab8e527270bb88cb745316a5d896270f8e8d111afc68266789f5d04a1. Cells: A=F:old_vs_placebo,B=F:new_vs_old,C=G:current_vs_placebo,D=G:current_vs_stored; f=flagship,s=small; cell=observed>effective: A/f=Supported>pass; A/s=Supported>pass. Selected 2/8; gates=none; claim_scope=answer-set-comparison; decided=2026-12-09T16:13:12.272Z; generated=2026-12-13T17:16:19.018Z. Predicate only; not causes, absence of benefit, M1 sufficiency, completion or live registration.",
+  "limitations": [
+    "Artifact-level check: observed counts and agreement are reported inputs, not reconstructed from raw calls; sensitivity counts likewise need independent provenance review.",
+    "Only Supported and Re-elicited answers better are scientifically confirmatory. Stable descriptive verdicts use the explicit curator receipt mapping, not a scientific upgrade. Unstable cells contribute inconclusive; incomplete runs and suspect instruments force the whole receipt inconclusive.",
+    "Not supported is descriptive, not a finding of no benefit. Receipt fail denotes only the explicit curator predicate, never scientific refutation or a claim that an arm does not help.",
+    "F measures answer-set replacement; resampling, silent provider changes and elapsed time are not separated. Nominal ids do not prove unchanged weights or serving.",
+    "G does not separate model generation, elicitation prompt and age. The study establishes no unique cause, live-relay policy, update schedule or operational trade-off.",
+    "Sign-test validity assumes independent question outcomes. Descriptive net scores, t bounds, identity, similarity, D2-D4 audits, spend amounts and study-day authorization are not certified here.",
+    "Caller-supplied subject, timestamps, archive references and curator identity are not authenticated. The curator-supplied post-run sidecar provides only syntactic/hash binding of results to the policy's selected pin, not origin authentication, proof of preregistration or run provenance; independent run-origin checking is required. It does not alter runner output. No completion block, M1 determination or registry write is made.",
+    "Draft: curator-prompted; initiated by xz; Manus (OpenAI ChatGPT; exact model identifier unavailable). Synthetic tests are not study evidence.",
+    "Artifacts: sensitivity sha256=24ed4bb9183328f9e38db0a8727bc121009a9918807ead9a84e829d288bd6bf0; run binding sha256=b065138a05ec44802c9d6d6c5f840fc2453c77a5e3226ee75918ef4f0931ea82; policy archive=omnarai-memory-engine@91e1c33:research/open-work/freshness-001/m1-policy.json; run binding archive=omnarai-memory-engine@b4e5e54:analysis/freshness-001/run-2-credit/run-binding.json; run pin=d4-code-manifest-sha256:f1512b4ee50e32af03b36af9a010dbc4e6cfcd61ee077b7b1641b1b870ac2ca1. Digests bind exact raw artifact bytes; archive references are caller-supplied, not fetched or authenticated.",
+    "Timing: results.generated=2026-12-13T17:16:19.018Z; policy.decided_at=2026-12-09T16:13:12.272Z; decision_timing=before-study-day. before-study-day requires decided_at < 2026-12-13T00:00:00Z; before-results-generated requires decided_at <= results.generated (equality allowed); disclose-only imposes no decided/generated ordering. Every mode requires executed_at >= both timestamps.",
+    "Raw reconstruction 245d255e1ad78aab01b01d4b87a1358dc41dc334ad12b63bee9f98523dc592d1. All 8 cells, observed>policy-map/selected-effective: F:old_vs_placebo|flagship=Supported>pass/pass; F:old_vs_placebo|small=Supported>pass/pass; F:new_vs_old|flagship=Inconclusive>inconclusive/not-selected; F:new_vs_old|small=Inconclusive>inconclusive/not-selected; G:current_vs_placebo|flagship=Supported>pass/not-selected; G:current_vs_placebo|small=Supported>pass/not-selected; G:current_vs_stored|flagship=Supported>pass/not-selected; G:current_vs_stored|small=Supported>pass/not-selected. Incomplete or suspect-instrument gates still force the whole receipt inconclusive. Synthetic fabrication and origin are not authenticated.",
+    "Duplicate-key rule identical-ok (DL-0116): 4 repeated keys with an identical value, in 3 judge replies, accepted: G:current_vs_placebo/OMN-D1780757185029/gpt-6.1-sol/claude-sonnet-5-5 \"calibration\"; G:current_vs_stored/OMN-D1780757185073/grok-4.7/claude-sonnet-5-5 \"calibration\"; G:current_vs_stored/OMN-D1780757185073/deepseek-flash/claude-sonnet-5-5 \"calibration\"; G:current_vs_stored/OMN-D1780757185073/deepseek-flash/claude-sonnet-5-5 \"overall\"."
+  ],
+  "executed_at": "2026-12-13T17:28:10.210Z",
+  "cost": {
+    "usd": 0,
+    "model_tokens": 0
+  },
+  "integrity": {
+    "canonicalization": "sorted-keys-json/1",
+    "content_sha256": "0e23914f7d893c37d745f11a3c903c355055ebb2ce7fc06f76a27e7d81d3528a"
+  }
+}
