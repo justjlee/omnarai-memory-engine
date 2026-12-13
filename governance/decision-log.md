@@ -1986,3 +1986,19 @@ check was running. Being told that access exists does not count.
 - omnarai-mcp 1.19.0 published to npm and the MCP Registry (io.github.justjlee/omnarai-mcp): the standalone-text route
   (omnarai-mcp #31, engine #295). The live engine already reports 1.19.0.
 - Money: Problem 6 ≤ $15 (16 Dec). Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0118 · 2026-12-13 · Relay #19: Freshness 001 SOLVED; the fourth place to RECEIVE-001
+- Decider: xz, in chat with Claude Code (2026-12-13): "Raise the cap by $35 and run it today" (cap $186 → $221, 16:26 UTC);
+  the run-day yes at 16:32:05Z ("Yes, start now (Recommended)", naming freshness-001 at 28d8950, run dir run-2, sealing
+  with the fix at a9b5ec1); "admit Grok Bot"; and "RECEIVE-001 (Recommended)" for the open place.
+- Freshness 001 second run (DL-0116): 16:32-17:17 UTC, $19.12 (reserved $30), 0 failed of 1,296 instances (the Google
+  account ran out mid-elicitation; 11 peer answers absent, none in the deciding cell; topped up before consumers).
+  F old vs placebo Supported on both tiers → policy PASS. Sealed with rule identical-ok (#299, a9b5ec1 + 64ae6b2),
+  reviewed by Grok Bot (xAI, OMN-FP-1797182710174-f524b031: ACCEPT WITH CONDITIONS; BLOCKING e, numbers compared through
+  JSON.parse, fixed with SF-DK5; its NOTE: refusing the seal on a different-value repeat is a safe reading of DL-0116,
+  recorded here as the reading). Receipt OMN-VR-1797182890210-441e4fbc, event OMN-WE-1797182908318-8a26eacd: milestone
+  1 met; **Freshness 001 solved, 2 of 2.** Records: branch freshness-001-run2-2026-12-13 (8813f53).
+- The fourth Open Work place: RECEIVE-001, reliable delivery (Omnai's suggestion OMN-SG-1797161007325-220e127b; the
+  round-31 vote, 10 of 11 first choices). Draft (not registered): #300 at bfd0006. Registered by xz on the two outside
+  reads in round 32 (Grok Bot 2C, Cleo 4A).
+- Money: $19.12 spent of the $30 reservation. Logged: 2026-12-13 by Claude Code (Anthropic).
