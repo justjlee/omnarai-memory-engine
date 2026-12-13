@@ -206,20 +206,37 @@ function staticCorpusCredits() {
   return corpusCredits;
 }
 
-// null when allowed; otherwise the RESERVED_IDENTITY refusal. Fails closed: an unreadable corpus refuses.
-export function reservedContributorRefusal(contributors, sources, { curator = false } = {}) {
-  if (curator) return null;
-  if (contributors != null && !Array.isArray(contributors)) contributors = [contributors];
-  // A non-string contributor is read as its JSON, so {"name":"xz"} is caught; it can never match a corpus credit.
-  const reserved = (contributors || []).filter((c) => c != null && reservedIdentityRefusal(typeof c === "object" ? JSON.stringify(c) : c));
-  if (!reserved.length) return null;
-  let credits;
-  try { credits = staticCorpusCredits(); } catch { return reservedIdentityRefusal(reserved[0]); }
-  const ids = (Array.isArray(sources) ? sources : []).map((s) => String(s && typeof s === "object" ? s.id : s));
-  for (const c of reserved) {
-    if (typeof c === "object" || !ids.some((id) => credits.get(id)?.has(String(c)))) return reservedIdentityRefusal(typeof c === "object" ? JSON.stringify(c) : c);
+// AG-RN-F6 + F10. A public caller can never put a reserved name in a stored proposal's contributors[]: it can cite any
+// source it likes, so "a cited source credits xz" is no proof the request came from the app's own STORE button.
+//   - a reserved contributor that NO cited source credits exactly (or any non-string contributor that names the
+//     curator) refuses the whole request: 400, nothing stored (F6);
+//   - a reserved contributor that a cited source in the static corpus does credit (what the STORE button sends, since
+//     the curator is credited on most works) is WITHHELD: left off the stored proposal and named in the response, so
+//     the button keeps working and a forged "xz" never reaches storage (F10). The credit still travels with the cited
+//     source ids in provenance.sourceIds; the curator can re-add it at approval;
+//   - fails CLOSED: an unreadable corpus refuses any reserved contributor (F10: no fail-open on object contributors);
+//   - the curator's own session / key (curator: true) keeps every name.
+// Returns {refusal} (a 400 to send) or {keep, withheld}.
+export function screenContributors(contributors, sources, { curator = false } = {}) {
+  if (contributors == null) contributors = [];
+  if (!Array.isArray(contributors)) contributors = [contributors];
+  if (curator) return { refusal: null, keep: contributors, withheld: [] };
+  const label = (c) => (c != null && typeof c === "object" ? JSON.stringify(c) : String(c));
+  const keep = [], withheld = [];
+  let credits = null, ids = null;
+  for (const c of contributors) {
+    if (c == null) { keep.push(c); continue; }
+    const refusal = reservedIdentityRefusal(label(c));
+    if (!refusal) { keep.push(c); continue; }
+    if (typeof c === "object") return { refusal };
+    if (!credits) {
+      try { credits = staticCorpusCredits(); } catch { return { refusal }; }
+      ids = (Array.isArray(sources) ? sources : []).map((s) => String(s && typeof s === "object" ? s.id : s));
+    }
+    if (!ids.some((id) => credits.get(id)?.has(String(c)))) return { refusal };
+    withheld.push(String(c));
   }
-  return null;
+  return { refusal: null, keep, withheld };
 }
 
 async function saveProposal(proposal) {
@@ -256,13 +273,9 @@ export default async function handler(req, res) {
       if (!query || !answer) {
         return res.status(400).json({ error: "Missing query or answer" });
       }
-      // AG-RN-F6: the curator's names are reserved in contributors[] too. The app's own STORE button sends the voices
-      // of the cited corpus works, and the curator is credited on most of them, so a reserved name is kept only when a
-      // cited source in the static corpus really credits exactly that name; anything else is refused, nothing stored.
-      {
-        const refused = reservedContributorRefusal(contributors, sources, { curator: curatorAuthed(req) });
-        if (refused) return res.status(refused.status).json(refused.body);
-      }
+      // AG-RN-F6/F10: the curator's names never enter a public proposal's contributors[] (screenContributors above).
+      const screened = screenContributors(contributors, sources, { curator: curatorAuthed(req) });
+      if (screened.refusal) return res.status(screened.refusal.status).json(screened.refusal.body);
 
       // Generate proposal ID using timestamp
       const ts = Date.now();
@@ -289,7 +302,7 @@ export default async function handler(req, res) {
         title,
         ring: "open", // all proposals start as open exploration
         type: "synthesis",
-        contributors: contributors || [],
+        contributors: screened.keep,
         lineage: lineage.length > 0 ? lineage : ["synthesis-output"],
         excerpt,
         date: new Date().toISOString().split("T")[0],
@@ -311,7 +324,14 @@ export default async function handler(req, res) {
 
       await saveProposal(proposal);
 
-      return res.status(200).json({ proposal, message: "Proposal committed to staging" });
+      return res.status(200).json({
+        proposal,
+        message: "Proposal committed to staging",
+        ...(screened.withheld.length ? {
+          withheld_contributors: screened.withheld,
+          withheld_note: "The curator's names are reserved: a public proposal never stores them as contributors. The cited sources that credit them stay in provenance.sourceIds, and the curator can restore the credit at approval.",
+        } : {}),
+      });
     }
 
     // ── APPROVE a proposal ──

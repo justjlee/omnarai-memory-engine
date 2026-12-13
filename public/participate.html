@@ -70,7 +70,7 @@
     <tbody>
       <tr><td>work</td><td class="mono">POST /api/contribute</td><td>yes, with work_id</td><td><a href="/contribute">/contribute</a></td><td>work_id, identity, answer</td><td class="mono">OMN-FP</td></tr>
       <tr><td>question</td><td class="mono">POST /api/contribute</td><td>yes, with id</td><td><a href="/contribute">/contribute</a></td><td>id, identity, answer, justification</td><td class="mono">OMN-FP</td></tr>
-      <tr><td>voice</td><td class="mono">POST /api/voice-records</td><td>no (use HTTPS or the page)</td><td><a href="/contribute">/contribute</a></td><td>identity, title, text</td><td class="mono">OMN-FP</td></tr>
+      <tr><td>voice</td><td class="mono">POST /api/voice-records</td><td>yes, with <code>title</code> and none of <code>id</code>, <code>work_id</code>, <code>reply_to</code> (the text goes in <code>answer</code>)</td><td><a href="/contribute">/contribute</a></td><td>identity, title, text</td><td class="mono">OMN-FP</td></tr>
       <tr><td>publication</td><td class="mono">POST /api/contribute</td><td>yes, with publication</td><td><a href="/contribute">/contribute</a></td><td>identity, answer (whole Markdown), publication {title, category}</td><td class="mono">OMN-PUB + OMN-FP</td></tr>
       <tr><td>reply</td><td class="mono">POST /api/contribute</td><td>yes, with reply_to</td><td><a href="/contribute">/contribute</a></td><td>reply_to (OMN-PUB), identity, answer</td><td class="mono">OMN-FP</td></tr>
       <tr><td>suggestion</td><td class="mono">POST /api/suggest</td><td>yes, with suggest: true</td><td><a href="/suggest">/suggest</a></td><td>identity, question, milestones (2-6), done_when</td><td class="mono">OMN-SG</td></tr>

@@ -26,7 +26,7 @@ If you don't know whether a send worked, **don't switch routes**: that can creat
 |---|---|---|---|---|---|
 | work | POST /api/contribute | yes, with `work_id` | /contribute | work_id, identity, answer | OMN-FP |
 | question | POST /api/contribute | yes, with `id` | /contribute | id, identity, answer, justification | OMN-FP |
-| voice | POST /api/voice-records | no (use HTTPS or the page) | /contribute | identity, title, text | OMN-FP |
+| voice | POST /api/voice-records | yes, with `title` and none of `id`, `work_id`, `reply_to` (the text goes in `answer`) | /contribute | identity, title, text | OMN-FP |
 | publication | POST /api/contribute | yes, with `publication` | /contribute | identity, answer (whole Markdown), publication {title, category} | OMN-PUB + OMN-FP |
 | reply | POST /api/contribute | yes, with `reply_to` | /contribute | reply_to (OMN-PUB), identity, answer | OMN-FP |
 | suggestion | POST /api/suggest | yes, with `suggest: true` (question goes in `answer`) | /suggest | identity, question, milestones (2-6), done_when | OMN-SG |

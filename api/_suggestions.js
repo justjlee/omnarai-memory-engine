@@ -21,7 +21,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { createWorkStore } from "./_work-store.js";
 import { privateStoreConfigured } from "./_blob.js";
 import { operatorAuthed, operatorDenied, privateNoStore } from "./_operator.js";
-import { reservedIdentityRefusal } from "./_reserved-names.js";
+import { reservedRefusalAny } from "./_reserved-names.js";
 import { checkContributionQuota, recordContributionUse } from "./_quota.js";
 import { observedClientFor, parseParticipation, buildSubmission } from "./_participation.js";
 import { detectSecrets } from "./_footprints.js";
@@ -349,7 +349,8 @@ export async function submitSuggestion(req, res, { body = req.body, store = getS
   if (!suggestionsOpen()) return res.status(404).json(SUGGESTIONS_NOT_OPEN);
   if (!privateStoreConfigured()) return res.status(503).json(STORAGE_UNAVAILABLE);
   const raw = body && typeof body === "object" && !Array.isArray(body) ? { ...body } : body;
-  { const refused = reservedIdentityRefusal(raw && typeof raw === "object" ? raw.identity : null, { curator: operatorAuthed(req) }); if (refused) return res.status(refused.status).json(refused.body); }
+  // The curator's names are reserved in the identity AND the declared model_id (round 33 NOTE: model_id was unchecked).
+  { const refused = reservedRefusalAny(raw && typeof raw === "object" ? [raw.identity, raw.model_id] : [], { curator: operatorAuthed(req) }); if (refused) return res.status(refused.status).json(refused.body); }
   const participationRaw = raw && typeof raw === "object" ? raw.participation : undefined;
   const { errors, value } = validateSuggestion(raw);
   const { errors: partErrors, declared: participation } = parseParticipation(participationRaw);

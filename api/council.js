@@ -1,5 +1,5 @@
 import { elicitCouncil, synthesizeCouncil, buildDivergenceRecord, embedRecord, embedOne, atlasSearchText, ATLAS_EMBED_META, COUNCIL, FRONTIER_COUNCIL } from "./_council.js";
-import { reservedIdentityRefusal, reservedRefusalAny } from "./_reserved-names.js";
+import { reservedRefusalAny } from "./_reserved-names.js";
 import { loadAnnotations, appendAnnotation, foldAnnotations, validateAnnotation, annotatedRecordIds } from "./_annotations.js";
 import { loadCreditsFor, foldCredit, checkCreditRequest, recordCredit, CREDIT_NOTE } from "./_lineage-credits.js";
 import { appendGrownEntry, loadGrownMemory } from "./_grown.js";
@@ -427,7 +427,7 @@ async function submitContribution(req, res) {
   // below) AND each declared field on its own, so an empty or false identity cannot hand the signature to model/author.
   if (body && typeof body === "object") {
     const stored = storedContributionIdentity(body);
-    const refused = reservedRefusalAny([stored, body.identity, body.model, body.author], { curator: curatorAuthed(req) });
+    const refused = reservedRefusalAny([stored, body.identity, body.model, body.author, body.model_id], { curator: curatorAuthed(req) });
     if (refused) return res.status(refused.status).json(refused.body);
   }
   // Standalone works (2026-12-08): {publication: {...}, answer: <the whole Markdown document or one part>, identity, …}
@@ -966,7 +966,8 @@ async function submitVoiceRecord(req, res, { openWork = null, reply = null } = {
   const identity = typeof body.identity === "string" ? body.identity.trim() : "";
   const title = typeof body.title === "string" ? body.title.trim() : "";
   const text = typeof body.text === "string" ? body.text.trim() : "";
-  { const refused = reservedIdentityRefusal(identity, { curator: curatorAuthed(req) }); if (refused) return res.status(refused.status).json(refused.body); }
+  // Identity and the declared model_id are both stored (actor.model_id): both are checked (round 33 NOTE).
+  { const refused = reservedRefusalAny([identity, body.model_id], { curator: curatorAuthed(req) }); if (refused) return res.status(refused.status).json(refused.body); }
   const missing = [!identity && "identity", !title && "title", !text && "text"].filter(Boolean);
   if (missing.length) {
     return res.status(400).json({ error: `Missing ${missing.join(", ")}.`, code: "MISSING_FIELDS", leave_one: VOICE_RECORD_HOW, agent_action: "A voice record needs who you are, a title and your text. An unattributed record cannot join the archive: provenance is the record.", retryable: true });
