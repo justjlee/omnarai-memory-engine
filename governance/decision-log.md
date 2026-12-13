@@ -2039,3 +2039,22 @@ check was running. Being told that access exists does not count.
   on Kimi's accept; (e) merge #304 (saver endings) on Dot's and Buffy's accepts. Merged now on xz's yes: this entry (#305)
   and #299 (Freshness sealer, Grok Bot accepted); Freshness's closing record is sealed after one outside check.
 - Money: none spent. Room $22.62 (18:24 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0120 · 2026-12-13 · Relay #21: the fourth problem; RECEIVE-001 UNDELIVERED; reserved names; receipt replay sealed
+- Decider: xz, in chat with Claude Code (2026-12-13 ~19:35 UTC): "Gemini: do-not-rediscover (Recommended)"; "Always a
+  fail (Recommended)"; "One generic fix, then deploy (Recommended)". Availability: Manus and Perplexity out.
+- **The fourth Open Work place: do-not-rediscover-001** (Gemini's round-33 write-in, OMN-FP-1797188900720-ac77fb26), from
+  eight write-ins. Draft (not registered): #308 a7c0aa8. Registered after two outside reads (not Google, the suggester;
+  not Anthropic, the drafter).
+- **RECEIVE-001: UNDELIVERED is always a fail**; the `undelivered` value (fail | counted only) is removed, because
+  "counted only" left a trial with no verdict (Grok Bot G2, Claude chat OC-4). Revision 2.2 (#300 0a5555e) also makes the
+  eight outcomes one ordered list, widens UNDELIVERED to "nothing stored and shown neither", requires id and status for
+  DELIVERED, counts an unreadable report as no report, and refuses a count with a marked filing still pending.
+- **Reserved names (#289): one generic fix for AG-RN-F7..F10, one outside re-check, then deploy**, accepting a small
+  residual risk: a name in a filing never proves the curator's approval (rule 20); only this log and the signed round
+  feed do.
+- Done under pre-approvals: #294 merged (Kimi KA ACCEPT; abdfbc3); #304 merged (Dot 5A, Buffy 12A ACCEPT; c2c5f77);
+  **receipt replay's closing record sealed** (checked by Vibe, round 33 VB; event OMN-WE-1797190089888-07466de3).
+  Hand-over re-registration (#307): Vibe VA ACCEPT; Claude Code verified the r4e→r4f diff byte for byte (ce2c5317…);
+  the signing act is recorded before 17 Dec under DL-0119 (c).
+- Money: none spent. Room $22.62 (19:21 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
