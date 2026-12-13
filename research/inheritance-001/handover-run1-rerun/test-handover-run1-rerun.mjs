@@ -22,10 +22,12 @@ const IDS = OPTIONS.options.map((o) => o.option_id);
 const capsOf = (id) => ({ ...OPTIONS.options.find((o) => o.option_id === id).producer_cap_tokens_by_model });
 const sum = (o) => Object.values(o).reduce((s, x) => s + x, 0);
 // A dry-run config (placeholders from run-fake.mjs) carrying one option; the output ceiling is the option's smallest.
+// Relay #20 (Claude Code): it also carries prior_billed_basis "fresh" (prior_billed 0), now a required key; R32-PRIOR
+// carries "run1-carried".
 function rerunConfig(id, over = {}) {
   const base = dryRunConfig({ harnessCommit: HC, manifestSha: MANIFEST.manifest_sha256 });
   const caps = capsOf(id);
-  return { ...base, ceilings: { ...base.ceilings, output_tokens: 20 * sum(caps) }, truncation_fix: { option_id: id, producer_cap_tokens_by_model: caps }, ...over };
+  return { ...base, ceilings: { ...base.ceilings, output_tokens: 20 * sum(caps) }, truncation_fix: { option_id: id, producer_cap_tokens_by_model: caps }, prior_billed_basis: "fresh", ...over };
 }
 
 async function runAndVerify(id, scenario) {
@@ -120,7 +122,7 @@ test("[R32-PRIOR] if Run 1's billed totals are carried as prior_billed, only T1 
   const rows = worstCaseByOption({ ...rerunConfig("T1"), prior_billed: prior });
   assert.deepEqual(rows.map((r) => [r.option_id, r.ok_at_usd_ceiling, r.worst.usd]), [["T1", true, 4.98431], ["T2", true, 4.95071], ["T3", false, 5.78431], ["T4", false, 6.06431], ["T5", false, 5.70911], ["T6", false, 5.95071]]);
   const fake = makeFakeSendForCaps({ arms: ARMS, scenario: RERUN_SCENARIOS["R32-CLEAN"], caps: capsOf("T3") });
-  const cfg = rerunConfig("T3", { prior_billed: prior }); cfg.ceilings = { ...cfg.ceilings, output_tokens: 494829 };
+  const cfg = rerunConfig("T3", { prior_billed: prior, prior_billed_basis: "run1-carried" }); cfg.ceilings = { ...cfg.ceilings, output_tokens: 494829 };
   await assert.rejects(runStageARerun({ config: cfg, send: fake.send, clock: fakeClock() }), (e) => e.code === "PRE_RUN_NO_GO" && /usd: worst case 5\.784310/.test(e.message));
   assert.equal(fake.sent.length, 0);
 });
