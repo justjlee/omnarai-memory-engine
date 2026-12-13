@@ -31,15 +31,16 @@ const rowsOf = (d) => read(d, "rows.jsonl").trim().split("\n").map((l) => JSON.p
 const RAW = "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/" + "0".repeat(40) + "/research/open-work/receipt-replay/test-only/";
 const PACKET_URL = "https://engine.test-only.invalid/api/open-work?id=OMN-WORK-1790000000000-eeeeeeee";
 /** The fake record with some URLs overridden: {url: {status} | {timeout: true} | {network_error: true}}. */
-function variant(overrides) {
+function variantFile(overrides) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rrrec-"));
   fs.cpSync(FX, dir, { recursive: true });
   const f = path.join(dir, "record.json");
   const rec = JSON.parse(fs.readFileSync(f, "utf8"));
   Object.assign(rec.urls, overrides);
   fs.writeFileSync(f, JSON.stringify(rec, null, 1));
-  return fakeRecordFetch(f);
+  return f;
 }
+const variant = (overrides) => fakeRecordFetch(variantFile(overrides));
 const assertHalted = (r, out, step, errRe) => {
   assert.ok(r.halted, "the run halted");
   assert.equal(r.halted.step, step);
@@ -99,13 +100,9 @@ test("RS-05 a network failure -> HALTED.json", async () => {
   assertHalted(r, out, "save:input:results", /^network failure: fetch failed/);
 });
 
-test("RS-06 the engine packet: 503 halts at save:packet; 404 is a declared-missing packet (CANNOT REPRODUCE)", async () => {
+test("RS-06 the engine packet: 503 halts at save:packet (its 404 also halts: RS-23)", async () => {
   const out = tmp();
   assertHalted(await runReplay({ ...T, outDir: out, fetchImpl: variant({ [PACKET_URL]: { status: 503 } }) }), out, "save:packet", /HTTP 503/);
-  const out2 = tmp();
-  const r = await runReplay({ ...T, outDir: out2, fetchImpl: variant({ [PACKET_URL]: { status: 404 } }) });
-  assert.deepEqual(r.rows, ["CANNOT REPRODUCE", "CANNOT REPRODUCE", "CANNOT REPRODUCE"]);
-  assert.match(rowsOf(out2)[0].missing.input, /^engine packet \(/);
 });
 
 test("RS-07 a status that is neither 200 nor 404 (403, 429, 301 left unfollowed) halts; it is not evidence the file is missing", async () => {
@@ -249,6 +246,86 @@ test("RS-20 saveBundle refuses a non-https engine and a non-empty folder", async
   await assert.rejects(saveBundle({ line, rules, outDir: tmp(), engine: "http://x", testOnly: true }), /https/);
   const out = tmp(); fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, "x"), "");
   await assert.rejects(saveBundle({ line, rules, outDir: out, engine: "https://e.invalid", testOnly: true, fetchImpl: fakeRecordFetch(RECORD) }), /not empty/);
+});
+
+test("RS-22 Dot 5A B1: redirects are not followed; a 3xx or a redirected 404/200 halts before the 404/200 rules", async () => {
+  // The fetch option itself: never "follow".
+  const seen = [];
+  await getPublic(async (u, o) => { seen.push(o); return { status: 200, arrayBuffer: async () => new ArrayBuffer(0) }; }, "u", { timeoutMs: 100 });
+  assert.ok(["manual", "error"].includes(seen[0].redirect), `redirect option is ${seen[0].redirect}`);
+  // Fault case 1: {status: 404, redirected: true} is NOT a declared-missing file.
+  const r404 = await getPublic(async () => ({ status: 404, redirected: true, url: "https://elsewhere.invalid/x", arrayBuffer: async () => new ArrayBuffer(0) }), "u", { timeoutMs: 100 });
+  assert.equal(r404.missing, undefined); assert.match(r404.halt, /^redirected answer \(final HTTP 404 from https:\/\/elsewhere\.invalid\/x\)/);
+  // Fault case 2: {status: 200, redirected: true} is NOT the pinned bytes.
+  const r200 = await getPublic(async () => ({ status: 200, redirected: true, url: "https://elsewhere.invalid/y", arrayBuffer: async () => new TextEncoder().encode("other bytes").buffer }), "u", { timeoutMs: 100 });
+  assert.equal(r200.bytes, undefined); assert.match(r200.halt, /^redirected answer \(final HTTP 200 /);
+  // A bare 302 (what "manual" hands back) halts too.
+  assert.match((await getPublic(async () => ({ status: 302 }), "u", { timeoutMs: 100 })).halt, /^HTTP 302 \(neither 200 nor 404: a redirect, not followed/);
+  // Through the run: a redirected 404 on run-b/data.json (otherwise a CANNOT REPRODUCE row) and a redirected 200 on
+  // run-a/data.json (otherwise REPRODUCED) both halt with HALTED.json and no rows.
+  const o1 = tmp();
+  assertHalted(await runReplay({ ...T, outDir: o1, fetchImpl: variant({ [`${RAW}run-b/data.json`]: { status: 404, redirected: true } }) }), o1, "save:input:data", /^redirected answer \(final HTTP 404 /);
+  const o2 = tmp();
+  assertHalted(await runReplay({ ...T, outDir: o2, fetchImpl: variant({ [`${RAW}run-a/data.json`]: { status: 200, redirected: true, file: "record/research/open-work/receipt-replay/test-only/run-a/data.json" } }) }), o2, "save:input:data", /^redirected answer \(final HTTP 200 /);
+});
+
+test("RS-23 Buffy 12A B1: a 404 from the ENGINE PACKET route halts at save:packet (exit 3, HALTED.json, no rows.jsonl or run.json); it is not a declared-missing input", async () => {
+  const out = tmp();
+  const r = await runReplay({ ...T, outDir: out, fetchImpl: variant({ [PACKET_URL]: { status: 404 } }) });
+  assertHalted(r, out, "save:packet", /^HTTP 404 for the engine packet: the packet is not an input file/);
+  assert.equal(r.halted.receipt_id, "OMN-VR-1790000000001-aaaaaaa1");
+  assert.equal(r.halted.url_or_command, PACKET_URL);
+  assert.ok(!fs.existsSync(path.join(out, "bundles/01-OMN-VR-1790000000001-aaaaaaa1/bundle.json")), "no bundle with a missing packet");
+  // The CLI: exit 3, not an answer.
+  const o2 = tmp();
+  const cli = spawnSync(process.execPath, [RUN, "--sample", T.sampleFile, "--rules", T.rulesFile, "--freeze", T.freezeFile, "--out", o2, "--test-only", "--fake-record", variantFile({ [PACKET_URL]: { status: 404 } })], { encoding: "utf8" });
+  assert.equal(cli.status, 3, cli.stderr);
+  assert.equal(cli.stdout, "");
+  assert.equal(JSON.parse(read(o2, "HALTED.json")).step, "save:packet");
+  assert.ok(!fs.existsSync(path.join(o2, "rows.jsonl")) && !fs.existsSync(path.join(o2, "run.json")));
+  // Input files keep revision 2's rule: 404 = declared missing (RS-02), anything else non-200 = halt (RS-03, RS-07).
+});
+
+test("RS-24 Buffy 12A B2: an error after --out exists is a crash (exit 4, HALTED.json step crash with a time), never 'refused' (exit 2); rows.jsonl never stands without run.json", async () => {
+  // Fault case: a TEST-ONLY sample line whose run folder is the rule FILE's path (".../test-sum-rule.mjs/"), so saving
+  // its data.json must make a folder where test-sum-rule.mjs was just written: an fs error (EEXIST/ENOTDIR) after files exist.
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "rrcrash-"));
+  const l = JSON.parse(read(FX, "sample.TEST-ONLY.jsonl").split("\n")[0]);
+  const runDir = "research/open-work/receipt-replay/test-only/test-sum-rule.mjs/";
+  const text = `${JSON.stringify({ ...l, run_files: { ...l.run_files, paths: [runDir] } })}\n`;
+  const s = path.join(d, "sample.jsonl"); fs.writeFileSync(s, text);
+  const f = path.join(d, "freeze.json"); fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(read(FX, "freeze.TEST-ONLY.json")), sample_sha256: sha256(text) }));
+  const rec = variantFile({ [`${RAW}test-sum-rule.mjs/data.json`]: { status: 200, file: "record/research/open-work/receipt-replay/test-only/run-a/data.json" } });
+  const crashed = (out, cli) => {
+    assert.equal(cli.status, 4, cli.stderr);
+    assert.doesNotMatch(cli.stderr, /refused/);
+    assert.match(cli.stderr, /STOPPED \(crash\) after files were written; not an answer/);
+    const h = JSON.parse(read(out, "HALTED.json"));
+    assert.deepEqual(Object.keys(h), ["schema", "receipt_id", "step", "url_or_command", "error", "at"]);
+    assert.equal(h.schema, "receipt-replay-halt/1"); assert.equal(h.step, "crash"); assert.equal(h.receipt_id, l.receipt_id);
+    assert.match(h.error, /EEXIST|ENOTDIR/); assert.match(h.at, /^\d{4}-\d\d-\d\dT/);
+    assert.ok(!fs.existsSync(path.join(out, "rows.jsonl")) && !fs.existsSync(path.join(out, "run.json")));
+  };
+  const o1 = tmp();
+  crashed(o1, spawnSync(process.execPath, [RUN, "--sample", s, "--rules", T.rulesFile, "--freeze", f, "--out", o1, "--test-only", "--fake-record", rec], { encoding: "utf8" }));
+  // saveBundle on the same line marks the error filesWritten (the saver CLI then exits 4, not 2). The saver CLI itself
+  // has no fake record, so it is not run here (it would read the network).
+  const rules = JSON.parse(fs.readFileSync(T.rulesFile, "utf8"));
+  const bd = tmp();
+  await assert.rejects(saveBundle({ line: parseSampleLine(text, "crash"), rules, outDir: bd, engine: T.engine, testOnly: true, timeoutMs: 200, fetchImpl: fakeRecordFetch(rec) }), (e) => e.filesWritten === bd && /EEXIST|ENOTDIR/.test(e.message));
+  assert.ok(!fs.existsSync(path.join(bd, "bundle.json")));
+  // In-process: rows.jsonl and run.json are renamed into place only at the end, run.json last. A crash at that last
+  // step (now() throws when finished_at is taken) leaves neither, and no temp file: only HALTED.json and the bundles.
+  let calls = 0;
+  const o2 = tmp();
+  const r = await runReplay({ ...T, outDir: o2, fetchImpl: fakeRecordFetch(RECORD), now: () => { calls += 1; if (calls === 2) throw new Error("TEST-ONLY clock failure"); return "2026-12-13T00:00:00.000Z"; } });
+  assert.ok(r.crashed, "the run reports a crash");
+  assert.equal(r.crashed.step, "crash"); assert.equal(r.crashed.url_or_command, "write rows.jsonl and run.json"); assert.match(r.crashed.error, /TEST-ONLY clock failure/);
+  assert.deepEqual(fs.readdirSync(o2).sort(), ["HALTED.json", "bundles"]);
+  // A refusal before anything is written is still exit 2 and writes nothing into a non-empty --out.
+  const o3 = tmp(); fs.mkdirSync(o3, { recursive: true }); fs.writeFileSync(path.join(o3, "x"), "");
+  const ref = spawnSync(process.execPath, [RUN, "--sample", T.sampleFile, "--rules", T.rulesFile, "--freeze", T.freezeFile, "--out", o3, "--test-only", "--fake-record", RECORD], { encoding: "utf8" });
+  assert.equal(ref.status, 2); assert.match(ref.stderr, /is not empty/); assert.deepEqual(fs.readdirSync(o3), ["x"]);
 });
 
 after(() => {

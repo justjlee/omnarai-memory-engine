@@ -10,8 +10,14 @@
 //   each input file     GET https://raw.githubusercontent.com/<repo>/<40-hex commit>/<path>
 //
 // What it does with each answer (Omnai's B1, revision 2: a halted replay is not a negative row):
+//   a redirect           redirects are NEVER followed (fetch option redirect: "manual"). A 3xx answer, or any answer
+//                        marked redirected, is a HALT, decided before the 404/200 rules below (round 32, Dot 5A B1): a
+//                        redirected 404 is not evidence the file is missing and a redirected 200 is not the pinned bytes.
 //   HTTP 200             the bytes are saved as served; bundle.json records their sha256
-//   HTTP 404             the file is declared missing, with every URL tried (the checker then writes CANNOT REPRODUCE)
+//   HTTP 404             an INPUT FILE is declared missing, with every URL tried (the checker then writes CANNOT
+//                        REPRODUCE). The ENGINE PACKET is not an input file: a 404 for it is a HALT at step save:packet
+//                        like any other non-200 (round 32, Buffy 12A B1), so a packet route that is down or renamed can
+//                        never turn every row into CANNOT REPRODUCE and the run into a "fail" answer.
 //   anything else        a network failure, a timeout, a server error (5xx) or any other status: NOT declared missing.
 //                        The save stops and returns a halt: {schema receipt-replay-halt/1, receipt_id, step,
 //                        url_or_command, error}. A halt is not an answer and gets no receipt.
@@ -24,7 +30,13 @@
 // Usage (one sample line; the run script receipt-replay-run.mjs calls saveBundle() for every line):
 //   node scripts/receipt-replay-save.mjs --sample <sample.jsonl> --line <n, 1-based> --rules <comparison-rule.json>
 //        --out <new empty dir> [--test-only]
-// Exit 0: a bundle was written. Exit 3: halted (HALTED.json written in --out). Exit 2: refused, nothing written.
+// Exit codes (the same in receipt-replay-run.mjs):
+//   0  a bundle was written (bundle.json is written last, under a temporary name renamed into place)
+//   2  refused, nothing written: a refusal (or any error) raised before --out was created
+//   3  halted: HALTED.json written in --out (a redirect, a non-200 packet, a timeout, ...). Not an answer.
+//   4  stopped, files written; not an answer: an unexpected error (a crash: an fs error, a bug) AFTER --out was created.
+//      HALTED.json {schema receipt-replay-halt/1, receipt_id, step "crash", url_or_command, error, at} is written in --out
+//      (Buffy 12A B2: a crash after files exist is never reported as "refused").
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +47,7 @@ export const HALT_SCHEMA = "receipt-replay-halt/1";
 export const PUBLIC_ENGINE = "https://engine.omnarai.org";
 export const PUBLIC_REPO = "justjlee/omnarai-memory-engine";
 export const DEFAULT_TIMEOUT_MS = 30000;
+export const EXIT = Object.freeze({ answered: 0, refused: 2, halted: 3, crashed: 4 });
 
 const HEX40 = /^[0-9a-f]{40}$/;
 const RECEIPT_ID = /^OMN-VR-\d{13}-[0-9a-f]{8}$/;
@@ -127,7 +140,10 @@ export function planInputs(line, rules, { testOnly }) {
 export const packetUrl = (engine, problemId) => `${engine}/api/open-work?id=${problemId}`;
 export const rawUrl = (repo, commit, p) => `https://raw.githubusercontent.com/${repo}/${commit}/${p}`;
 
-/** One GET. Returns {bytes} on 200, {missing: true} on 404, {halt: "<cause>"} on anything else. Never throws. */
+/**
+ * One GET, redirects not followed. Returns {bytes} on a direct 200, {missing: true} on a direct 404, {halt: "<cause>"} on
+ * anything else: a 3xx or an answer marked redirected (checked first), a timeout, a network failure, any other status.
+ */
 export async function getPublic(fetchImpl, url, { headers = {}, timeoutMs }) {
   // A plain (ref'd) timer, not AbortSignal.timeout(): the latter does not keep the process alive, so a stalled request
   // with nothing else pending would end the process with no HALTED.json instead of halting the run.
@@ -137,10 +153,13 @@ export async function getPublic(fetchImpl, url, { headers = {}, timeoutMs }) {
   try {
     let res;
     try {
-      res = await fetchImpl(url, { headers, redirect: "follow", signal: ctl.signal });
+      res = await fetchImpl(url, { headers, redirect: "manual", signal: ctl.signal });
     } catch (e) {
       return { halt: timedOut() ? `timeout after ${timeoutMs} ms` : `network failure: ${e?.message || e}` };
     }
+    // Redirects first (Dot 5A B1): a 3xx, an opaque redirect (status 0 in browsers) or an answer marked redirected halts.
+    if (res.redirected === true) return { halt: `redirected answer (final HTTP ${res.status}${res.url ? ` from ${res.url}` : ""}): redirects are not followed; not evidence that the file is missing or served` };
+    if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) return { halt: `HTTP ${res.status} (neither 200 nor 404: a redirect, not followed; not evidence that the file is missing)` };
     if (res.status === 404) return { missing: true };
     if (res.status !== 200) return { halt: res.status >= 500 ? `server error: HTTP ${res.status}` : `HTTP ${res.status} (neither 200 nor 404: not evidence that the file is missing)` };
     try {
@@ -153,6 +172,10 @@ export async function getPublic(fetchImpl, url, { headers = {}, timeoutMs }) {
   }
 }
 
+/** The HALTED.json of a crash (exit 4): an unexpected error after files were written. Not an answer. */
+export const crashHalt = (receiptId, where, e, at) => ({ schema: HALT_SCHEMA, receipt_id: receiptId ?? null, step: "crash", url_or_command: where, error: String(e?.message || e), at });
+const isoNow = () => new Date().toISOString();
+
 /**
  * Saves one receipt's bundle into outDir (created; must not exist or be empty). Returns
  *   {bundle: <dir>, manifest_sha256}   when a bundle was written (inputs may be declared missing: that is a row, later)
@@ -164,13 +187,26 @@ export async function saveBundle({ line, rules, outDir, fetchImpl = globalThis.f
   const { inputs: plan } = planInputs(line, rules, { testOnly });
   if (fs.existsSync(outDir) && fs.readdirSync(outDir).length) refuse(`${outDir} is not empty`);
   fs.mkdirSync(outDir, { recursive: true });
+  try {
+    return await saveInto({ line, outDir, plan, fetchImpl, engine, repo, testOnly, timeoutMs });
+  } catch (e) {
+    // Anything thrown once outDir exists is marked, so no caller can report it as "refused, nothing written".
+    const err = e instanceof Error ? e : new Error(String(e));
+    err.filesWritten = outDir;
+    throw err;
+  }
+}
+
+async function saveInto({ line, outDir, plan, fetchImpl, engine, repo, testOnly, timeoutMs }) {
   const halt = (step, url, error) => ({ halt: { schema: HALT_SCHEMA, receipt_id: line.receipt_id, step, url_or_command: url, error } });
 
   const pUrl = packetUrl(engine, line.problem_id);
   const pk = await getPublic(fetchImpl, pUrl, { headers: { "x-omnarai-self": "1" }, timeoutMs });
   if (pk.halt) return halt("save:packet", pUrl, pk.halt);
-  const packet = pk.missing ? { url: pUrl, missing: true, looked_at: [pUrl] } : { url: pUrl, file: "packet.json", sha256: sha256(pk.bytes) };
-  if (!pk.missing) fs.writeFileSync(path.join(outDir, "packet.json"), pk.bytes);
+  // Buffy 12A B1: the packet is not an input file. Its 404 halts (it never becomes a declared-missing packet).
+  if (pk.missing) return halt("save:packet", pUrl, "HTTP 404 for the engine packet: the packet is not an input file, so a 404 is a halt, not a declared-missing row");
+  const packet = { url: pUrl, file: "packet.json", sha256: sha256(pk.bytes) };
+  fs.writeFileSync(path.join(outDir, "packet.json"), pk.bytes);
 
   const inputs = [];
   for (const x of plan) {
@@ -190,7 +226,9 @@ export async function saveBundle({ line, rules, outDir, fetchImpl = globalThis.f
     packet, repository: { url: `https://github.com/${repo}`, commit: line.run_files.commit }, inputs,
   };
   const text = `${JSON.stringify(bundle, null, 1)}\n`;
-  fs.writeFileSync(path.join(outDir, "bundle.json"), text);
+  // Written under a temporary name and renamed into place last, so a crash never leaves a complete-looking bundle.json.
+  fs.writeFileSync(path.join(outDir, ".bundle.json.tmp"), text);
+  fs.renameSync(path.join(outDir, ".bundle.json.tmp"), path.join(outDir, "bundle.json"));
   return { bundle: outDir, manifest_sha256: sha256(text) };
 }
 
@@ -206,10 +244,23 @@ async function main(argv) {
   const testOnly = argv.includes("--test-only");
   const line = parseSampleLine(lines[n - 1], `${arg("--sample")} line ${n}`);
   const rules = strictParse(fs.readFileSync(arg("--rules"), "utf8"), arg("--rules"));
-  const r = await saveBundle({ line, rules, outDir: arg("--out"), testOnly });
-  if (r.halt) { fs.writeFileSync(path.join(arg("--out"), "HALTED.json"), `${JSON.stringify(r.halt, null, 1)}\n`); process.stderr.write(`${SAVER_VERSION}: halted at ${r.halt.step}: ${r.halt.error}\n`); process.exit(3); }
-  process.stdout.write(`${r.bundle} ${r.manifest_sha256}\n`);
+  const out = arg("--out");
+  let saved = false;
+  try {
+    const r = await saveBundle({ line, rules, outDir: out, testOnly });
+    saved = true;
+    if (r.halt) { fs.writeFileSync(path.join(out, "HALTED.json"), `${JSON.stringify(r.halt, null, 1)}\n`); process.stderr.write(`${SAVER_VERSION}: halted at ${r.halt.step}: ${r.halt.error}\n`); process.exit(EXIT.halted); }
+    process.stdout.write(`${r.bundle} ${r.manifest_sha256}\n`);
+  } catch (e) {
+    // Raised before saveBundle made --out (a refusal, nothing written): exit 2 below. Raised after (saveBundle marks it
+    // filesWritten): a crash, exit 4, never "refused".
+    if (!e?.filesWritten && !saved) throw e;
+    const h = crashHalt(line.receipt_id, `receipt-replay-save --line ${n} --out ${out}`, e, isoNow());
+    try { fs.writeFileSync(path.join(out, "HALTED.json"), `${JSON.stringify(h, null, 1)}\n`); } catch (w) { h.error += ` (HALTED.json could not be written: ${w?.message || w})`; }
+    process.stderr.write(`${SAVER_VERSION}: STOPPED (crash) after files were written; not an answer: ${h.error}\n${e?.stack || ""}\n`);
+    process.exit(EXIT.crashed);
+  }
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  main(process.argv.slice(2)).catch((e) => { process.stderr.write(`${e instanceof Refusal ? e.message : `${SAVER_VERSION}: refused: ${e.stack || e}`}\n`); process.exit(2); });
+  main(process.argv.slice(2)).catch((e) => { process.stderr.write(`${e instanceof Refusal ? e.message : `${SAVER_VERSION}: refused, nothing written: ${e.stack || e}`}\n`); process.exit(EXIT.refused); });
 }
