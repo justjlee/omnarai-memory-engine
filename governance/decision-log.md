@@ -1947,3 +1947,27 @@ check was running. Being told that access exists does not count.
   Fix: a title with no id, work_id or reply_to is stored as a voice record on both routes (branch
   contribute-standalone-voice). Deployed when its tests pass (xz's yes).
 - Money: $30 reserved for the re-run when it is scheduled. Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0116 · 2026-12-13 · Relay #19: the Freshness re-run act; hand-over Run 1 re-registered; receipt replay M3 run now
+- Decider: xz, in chat with Claude Code (2026-12-13 ~15:35 UTC, relay #19): "Yes, run now + pre-approve
+  (Recommended)", "Re-register (Recommended)", "(a) identical repeats OK (Recommended)", and pre-approved "Record
+  Freshness re-run act", "Deploy #289 on clean re-check", "M4 'no gap' if all rows pass".
+- **Freshness 001 (OMN-WORK-1795552344199-f00030cc): the act under DL-0086 (3)(A), recorded before 16 Dec 13:56 UTC,
+  so the problem does not close.** One re-run under a dated deviation: the same design; started with --second-run by
+  27 Dec 2026 (14 days from the 13 Dec run's end, 13:56:41Z); at most US$30; its own run-day yes and recorded room;
+  fixes pinned before the start: (1) DeepSeek credit topped up and `scripts/provider-balance-check.mjs` (PR #294) passing
+  for the run's worst case; (2) the duplicate-key rule (a): a judge reply whose JSON repeats a key with IDENTICAL
+  values is accepted and the repeat is listed in the receipt; repeated keys with DIFFERENT values make that judge
+  instance failed. The rule is built behind a required flag (no default), reviewed by one outside family, and named at
+  its commit in the run-day yes. Spend of the 13 Dec run counts.
+- **Hand-over Run 1 (OMN-WORK-1795552340807-e0ede0c4): re-register** with the truncation fault fixed (the fix chosen by
+  xz from Duet's options, round 32), a new ceiling of at most US$5, run after Problem 6's run when room allows. Decided
+  before the 21 Dec 23:59 UTC limit.
+- **Receipt replay M3:** Claude Code ran the replay at 717e9d5 (PR #296) under the DL-0114 act
+  OMN-WE-1797176201859-b9ea894b: 9 of 9 REPRODUCED, pass, rows.jsonl 6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9
+  (byte-identical on two clean runs); published on branch rr-m3-run-2026-12-13 (38acc95); bound as M3's claim
+  OMN-WE-1797176316321-8430522f. Pre-approved crediting order: on Kimi's ACCEPT of #296, register receipt-replay-001;
+  on an accepting outside re-run with the same rows file, record that review, THEN write and record the receipt. On
+  that, milestone 4's act "no gap found" (every row REPRODUCED) is pre-approved.
+- **#289 deploy** pre-approved on Antigravity's scoped re-check with no BLOCKING.
+- Money: Freshness re-run ≤ $30 (~20 Dec); hand-over re-run ≤ $5 (after P6). Logged: 2026-12-13 by Claude Code (Anthropic).
