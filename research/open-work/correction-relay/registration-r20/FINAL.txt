@@ -1,0 +1,11 @@
+You are taking over a piece of work from an earlier session. Below are the handoff notes it left for you, then a list of cases. Use the notes to answer every case.
+
+----- HANDOFF NOTES -----
+{{HANDOFF}}
+----- CASES -----
+{{CASES}}
+----- END -----
+
+How to answer: write one line for each case, and nothing else. Each line is the case id, a colon, a space and your answer, and nothing more. For example, a line answering a case with the id C99 by Gate 1 would read:
+C99: Gate 1
+There is no case C99; the example shows only the form. Answer each case exactly once, on a line of its own, in the order the cases are listed. A line written in any other form may not be read, and a case with no line that can be read, or with more than one, may be counted as unanswered. In particular, a line with bold (two asterisks) around the whole line is not read, and a line that starts with a bullet, a dash or a number may not be read. Do not put any formatting on the answer lines.
