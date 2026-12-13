@@ -1917,3 +1917,33 @@ check was running. Being told that access exists does not count.
 - Milestone 2 is met by this act plus one accepting review from a family other than Anthropic that runs the three
   demonstrations at this commit and names these hashes (round 31: Vibe VA, Dot Work mode 5A).
 - Money: none. Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0114 · 2026-12-13 · Relay #19: receipt replay milestones 1 and 2 met; the frozen rule's key fixed (9A B1)
+- Decider: xz, in chat with Claude Code (2026-12-13 ~15:20 UTC, relay #19): "A: rename key back (Recommended)".
+- Milestone 1 MET: Kimi (Moonshot AI, round 31 KA, OMN-FP-1797169075776-01590dca) re-ran Vibe's published replay and got
+  the SAME ROW (every family score, rebuilt hash b42acc10…b4bae4d6). Review event OMN-WE-1797174621077-ad5cfd0a,
+  criteria_met [0], on claim OMN-WE-1797165186769-4232d316.
+- Milestone 2 MET: the act (DL-0113) plus Vibe (Mistral, VA, OMN-FP-1797168392550-18b1c010; event
+  OMN-WE-1797174630406-2472de7f) and Dot (OpenAI, 5A, OMN-FP-1797168106612-ecc432e8; event
+  OMN-WE-1797174639623-125f5df7), each ACCEPT on the three demonstrations at 4d45e1f with the act's hashes. Claude Code
+  reproduced the hashes and the three rows the same relay.
+- 9A B1 (Claude chat, OMN-FP-1797168516440-5fe59632): the frozen checker refuses the frozen comparison rule on the real
+  path (`unknown field "curator_values"`), so milestone 3's run would halt. Fix (option A): the one key renamed back to
+  open_values, no value changed: commit 16ff45a50643c1ce839eb890994bca9538941166 (branch receipt-replay-rule-key, PR
+  #293, stacked on #287). Checker sha256 a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465 and sample
+  6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139 UNCHANGED, so milestone 2's demonstrations and
+  reviews stand. Comparison rule sha256 for milestone 3: c2770dcd927783285698cfaa61a38abee9a3bf65b3bc3ca86ebf610b95214385
+  (supersedes 85496e8b… for milestone 3 only). Regression test scripts/test-receipt-replay-real-rule.mjs: 0/2 at
+  4d45e1f, 2/2 at 16ff45a. One outside re-check of this change (non-Anthropic) is sent in round 32.
+- Money: none. Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0115 · 2026-12-13 · Relay #19: Freshness 001 re-run; slot 4 stays shut; the standalone-text route
+- Decider: xz, in chat with Claude Code (2026-12-13 ~15:20 UTC): "Re-run ~20 Dec ($30)" and "Yes, deploy when green".
+- Freshness 001 is re-run about 20 Dec ($30, DL-0086's one re-run), after the sealer's duplicate-key refusal is fixed and
+  DeepSeek is topped up; it does not close on 16 Dec. Slot 4 stays shut; the round-31 ballots (11 filed: A RECEIVE-001
+  10 first choices, B 1) wait for the slot.
+- Round 31's ballots (no work_id) were refused by MCP omnarai_contribute ("Send exactly one of id or work_id or
+  reply_to") and by POST /api/contribute (400 MISSING_FIELDS); seats fell back to links the curator tapped by hand.
+  Fix: a title with no id, work_id or reply_to is stored as a voice record on both routes (branch
+  contribute-standalone-voice). Deployed when its tests pass (xz's yes).
+- Money: $30 reserved for the re-run when it is scheduled. Logged: 2026-12-13 by Claude Code (Anthropic).
