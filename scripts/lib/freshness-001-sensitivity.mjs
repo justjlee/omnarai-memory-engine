@@ -31,19 +31,28 @@ function utf8(bytes, name) {
 }
 // JSON.parse validates the grammar; a second token walk rejects duplicate keys at EVERY depth,
 // including escaped spellings such as "qid" and "q\\u0069d". No reviver can detect these.
-export function strictJSON(bytes, name = "JSON") {
+// DL-0116 (xz, 13 Dec 2026, rule (a) "identical-ok"): ONLY when the caller passes `identical` (an array), a key repeated
+// with an IDENTICAL value (same canonical JSON) is accepted and pushed to that array; a repeat with a different value is
+// still refused. Without it (every other caller), any duplicate is refused, as before.
+export function strictJSON(bytes, name = "JSON", { identical = null } = {}) {
   const s = utf8(bytes, name); let value;
   try { value = JSON.parse(s); } catch { throw new Error(`FRESHNESS_SENSITIVITY: ${name} malformed JSON`); }
   const tokens = s.match(/"(?:[^"\\]|\\[\s\S])*"|[{}\[\]:,]|[^\s{}\[\]:,]+/g) || [];
   let i = 0;
+  const canon = (from, to) => JSON.stringify(JSON.parse(tokens.slice(from, to).join("")));
   function walk() {
     const t = tokens[i++];
     if (t === "{") {
-      const seen = new Set();
+      const seen = new Map();
       if (tokens[i] === "}") { i++; return; }
       while (true) {
-        const key = JSON.parse(tokens[i++]);
-        need(!seen.has(key), `${name} duplicate key ${key}`); seen.add(key); i++; walk();
+        const key = JSON.parse(tokens[i++]); i++;
+        const from = i; walk(); const v = canon(from, i);
+        if (seen.has(key)) {
+          need(Array.isArray(identical), `${name} duplicate key ${key}`);
+          need(seen.get(key) === v, `${name} duplicate key ${key} with DIFFERENT values (rule identical-ok: refused, never last-wins)`);
+          identical.push(key);
+        } else seen.set(key, v);
         if (tokens[i++] === "}") return;
       }
     } else if (t === "[") {
@@ -108,7 +117,7 @@ function firstObjectText(raw) {
   }
   return null;
 }
-function judgeOutcome(r, consumer, comparison) {
+function judgeOutcome(r, consumer, comparison, repeats) {
   const name = `${comparison}/${r.qid}/${r.model_id}`, isX = firstIsX(comparison, r.qid, r.model_id);
   need(r.firstIsX === isX, `${name} X/Y order differs from registered seed`);
   const roster = judgesFor(consumer.lab).map(j => j.model_id);
@@ -121,7 +130,11 @@ function judgeOutcome(r, consumer, comparison) {
     const fragment = firstObjectText(j.raw);
     if (fragment) {
       // Malformed replies remain failed parses; duplicate-key replies are refused, never last-wins.
-      try { strictJSON(fragment, `${name} raw reply`); } catch (e) { if (/duplicate key/.test(e.message)) throw e; }
+      // DL-0116 rule (a): a key repeated with the SAME value is accepted and listed; a different value is refused (the
+      // registered harness counted the reply last-wins, so failing only that judge here would contradict results.json).
+      const dupKeys = [];
+      try { strictJSON(fragment, `${name} raw reply`, { identical: dupKeys }); } catch (e) { if (/duplicate key/.test(e.message)) throw e; }
+      for (const key of dupKeys) repeats.push({ comparison, qid: r.qid, consumer: r.model_id, judge: j.judge, key });
     }
     const p = a.ok && !a.refusal ? parseVerdict(j.raw, isX) : null;
     const map = v => v === "treatment" ? "first" : v === "placebo" ? "second" : v;
@@ -145,7 +158,10 @@ function checkCell(actual, expected) {
   for (const k of ["first", "second", "tie"]) need(actual.instance_verdicts[k] === expected.instance_verdicts[k], `${expected.cell} instance tally differs from raw reconstruction`);
 }
 /** Required bytes only. No implicit policy, curator values, timestamps, clock or storage. */
-export function generateSensitivity({ resultsBytes, rawFiles, questionsABytes, questionsBBytes, codeManifestBytes, runPin }) {
+export const DUPLICATE_KEY_RULES = Object.freeze(["identical-ok"]);
+export function generateSensitivity({ resultsBytes, rawFiles, questionsABytes, questionsBBytes, codeManifestBytes, runPin, duplicateKeyRule }) {
+  need(DUPLICATE_KEY_RULES.includes(duplicateKeyRule), `duplicateKeyRule is required, one of ${DUPLICATE_KEY_RULES.join(", ")} (DL-0116); no default`);
+  const repeats = [];
   exactKeys(runPin, ["kind", "value"], "runPin");
   need(runPin.kind === "d4-code-manifest-sha256" && runPin.value === D4_SHA256, "required runPin must equal registered D4 manifest");
   need(hash(codeManifestBytes) === D4_SHA256, "code manifest bytes do not match registered pin");
@@ -188,7 +204,7 @@ export function generateSensitivity({ resultsBytes, rawFiles, questionsABytes, q
       need(usable.get(`${c.substudy}/${x.qid}/${x.model_id}`), `${file} judge attached to failed consumer`);
       const when = utc(j.date, `${file}.date`);
       need(when >= utc(x.date, "consumer.date") && when <= generated && j.date.slice(0, 10) === "2026-12-13", `${file} judge time order/study day invalid`);
-      map.set(key, judgeOutcome(j, x, c.id));
+      map.set(key, judgeOutcome(j, x, c.id, repeats));
     }
     for (const x of consumers[c.substudy]) {
       const base = { comparison: c.id, qid: x.qid, model_id: x.model_id, tier: x.tier }, outcome = map.get(`${x.qid}/${x.model_id}`);
@@ -206,8 +222,9 @@ export function generateSensitivity({ resultsBytes, rawFiles, questionsABytes, q
   const sensitivityBytes = encoded(supplement), audit = inspectResults(resultsBytes, { sensitivityBytes });
   const runBinding = { schema: "freshness-001-run-binding/1", results_sha256: hash(resultsBytes), pin: { ...runPin } };
   const provenance = { schema: VERSION, registered_commit: REGISTERED_COMMIT, run_pin: { ...runPin }, results_sha256: hash(resultsBytes), sensitivity_sha256: hash(sensitivityBytes), questions_sha256: QUESTION_HASHES, raw_sha256: Object.fromEntries(RAW_FILES.map(f => [f, hash(rawFiles[f])])), cells: audit.cells,
+    duplicate_key_rule: duplicateKeyRule, duplicate_key_replies: repeats,
     limitation: "Exact raw-record reconstruction and declared run pin, not authentication of study origin, provider responses, funding, policy approval or milestone credit. Clipped judge text that cannot reproduce parsed votes is refused." };
-  return { sensitivityBytes, runBindingBytes: encoded(runBinding), provenanceBytes: encoded(provenance), audit };
+  return { sensitivityBytes, runBindingBytes: encoded(runBinding), provenanceBytes: encoded(provenance), audit, duplicateKeyReplies: repeats };
 }
 /** Rebuild every count before accepting an externally supplied supplement, even if verdicts stay unchanged. */
 export function verifySensitivity(input, sensitivityBytes) {
