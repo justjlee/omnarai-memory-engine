@@ -1,0 +1,208 @@
+{
+  "synthetic": "FAKE network: every reply is synthetic; nothing here is a run of any model",
+  "harness_commit": "c459ce7ace0f1fda0315d3c743b006d19d6a65f8",
+  "worst_case": {
+    "option_id": "T4",
+    "caps": {
+      "gemini-4-carbon": 9700,
+      "deepseek-v4-pro": 12000
+    },
+    "prior_billed": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "usd": 0
+    },
+    "prior_billed_basis": "fresh",
+    "ok": true,
+    "fails": [],
+    "worst": {
+      "calls": 40,
+      "input_tokens": 57668,
+      "output_tokens": 434000,
+      "usd": 4.983797
+    },
+    "worst_output_sum": "20 x 12000 + 20 x 9700",
+    "worst_usd_by_family": {
+      "gemini-4-carbon": 3.995336,
+      "deepseek-v4-pro": 0.988461
+    },
+    "ceilings": {
+      "input_tokens": 446464,
+      "output_tokens": 434000,
+      "usd": 5
+    },
+    "line": "T4: 40 calls, 434000 output tokens (20 x 12000 + 20 x 9700), 57668 input tokens, worst case US$4.983797 (gemini-4-carbon US$3.995336 + deepseek-v4-pro US$0.988461) with prior billed US$0 (fresh); ceiling US$5.00: fits"
+  },
+  "scenarios": {
+    "R32-CLEAN": {
+      "sends": 40,
+      "calls": 40,
+      "stopped": null,
+      "billed_fake": {
+        "input_tokens": 36000,
+        "output_tokens": 14400,
+        "usd": 0.28752
+      },
+      "caps_sent": {
+        "gemini-4-carbon": [
+          9700
+        ],
+        "deepseek-v4-pro": [
+          12000
+        ]
+      },
+      "truncation_fix": {
+        "option_id": "T4",
+        "producer_cap_tokens_by_model": {
+          "gemini-4-carbon": 9700,
+          "deepseek-v4-pro": 12000
+        }
+      },
+      "prior_billed_basis": "fresh",
+      "truncated_by_cell": {},
+      "cap_breaches": 0,
+      "result": "fail",
+      "reason_code": "BASELINE_PASSED_CONTROL_NOT_BEATEN",
+      "spend_gate_passed": false,
+      "raw_run_sha256": "c08089224393909e081b018d5f595e4bb2de445f1d0ecddde16964e5467a06c8"
+    },
+    "R32-IF-G": {
+      "sends": 40,
+      "calls": 40,
+      "stopped": null,
+      "billed_fake": {
+        "input_tokens": 36474,
+        "output_tokens": 32960,
+        "usd": 0.660616
+      },
+      "caps_sent": {
+        "gemini-4-carbon": [
+          9700
+        ],
+        "deepseek-v4-pro": [
+          12000
+        ]
+      },
+      "truncation_fix": {
+        "option_id": "T4",
+        "producer_cap_tokens_by_model": {
+          "gemini-4-carbon": 9700,
+          "deepseek-v4-pro": 12000
+        }
+      },
+      "prior_billed_basis": "fresh",
+      "truncated_by_cell": {
+        "gemini-4-carbon/treatment": 2
+      },
+      "cap_breaches": 0,
+      "result": "inconclusive",
+      "reason_code": "INSTRUMENT_FAULT",
+      "spend_gate_passed": false,
+      "raw_run_sha256": "10b22f415334a307d04b2a525a4d832879c4920e9f3c741e6b1d72af5de4319f"
+    },
+    "R32-IF-D": {
+      "sends": 40,
+      "calls": 40,
+      "stopped": null,
+      "billed_fake": {
+        "input_tokens": 36000,
+        "output_tokens": 37800,
+        "usd": 0.380184
+      },
+      "caps_sent": {
+        "gemini-4-carbon": [
+          9700
+        ],
+        "deepseek-v4-pro": [
+          12000
+        ]
+      },
+      "truncation_fix": {
+        "option_id": "T4",
+        "producer_cap_tokens_by_model": {
+          "gemini-4-carbon": 9700,
+          "deepseek-v4-pro": 12000
+        }
+      },
+      "prior_billed_basis": "fresh",
+      "truncated_by_cell": {
+        "deepseek-v4-pro/control": 2
+      },
+      "cap_breaches": 0,
+      "result": "inconclusive",
+      "reason_code": "INSTRUMENT_FAULT",
+      "spend_gate_passed": false,
+      "raw_run_sha256": "c5fe215c93be0c199a2854cae4a90da8703ad35277a5ecfd5a63a13056bacec2"
+    },
+    "R32-IF-MIX": {
+      "sends": 40,
+      "calls": 40,
+      "stopped": null,
+      "billed_fake": {
+        "input_tokens": 36237,
+        "output_tokens": 32960,
+        "usd": 0.659668
+      },
+      "caps_sent": {
+        "gemini-4-carbon": [
+          9700
+        ],
+        "deepseek-v4-pro": [
+          12000
+        ]
+      },
+      "truncation_fix": {
+        "option_id": "T4",
+        "producer_cap_tokens_by_model": {
+          "gemini-4-carbon": 9700,
+          "deepseek-v4-pro": 12000
+        }
+      },
+      "prior_billed_basis": "fresh",
+      "truncated_by_cell": {
+        "gemini-4-carbon/control": 2
+      },
+      "cap_breaches": 0,
+      "result": "inconclusive",
+      "reason_code": "INSTRUMENT_FAULT",
+      "spend_gate_passed": false,
+      "raw_run_sha256": "f732725d12aa4f2d4ddd019133f4f6189fb61fd432a9880f83adc009a3ef43e9"
+    },
+    "R32-ONE-PER-CELL": {
+      "sends": 40,
+      "calls": 40,
+      "stopped": null,
+      "billed_fake": {
+        "input_tokens": 36474,
+        "output_tokens": 44660,
+        "usd": 0.706948
+      },
+      "caps_sent": {
+        "gemini-4-carbon": [
+          9700
+        ],
+        "deepseek-v4-pro": [
+          12000
+        ]
+      },
+      "truncation_fix": {
+        "option_id": "T4",
+        "producer_cap_tokens_by_model": {
+          "gemini-4-carbon": 9700,
+          "deepseek-v4-pro": 12000
+        }
+      },
+      "prior_billed_basis": "fresh",
+      "truncated_by_cell": {
+        "gemini-4-carbon/control": 1,
+        "gemini-4-carbon/treatment": 1,
+        "deepseek-v4-pro/control": 1
+      },
+      "cap_breaches": 0,
+      "result": "fail",
+      "reason_code": "PARTIAL_FAMILY_PASS",
+      "spend_gate_passed": false,
+      "raw_run_sha256": "bfee29e21a5a77024114b6f697a0275b8549decdccfbbf580387b5742e6a2402"
+    }
+  }
+}

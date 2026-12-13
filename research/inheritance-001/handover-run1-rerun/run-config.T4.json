@@ -1,0 +1,17 @@
+{ "study_id": "is1-handover-run1",
+  "run_id": "is1-handover-run1-001",
+  "harness_commit": "c459ce7ace0f1fda0315d3c743b006d19d6a65f8",
+  "task_manifest_sha256": "0c0d55d8bffa342d7bac15b1d182aba128dbb121558f5cbdfc28ee8e0301a71f",
+  "pairing_seed": "PAIRING_SEED_FILLED_AT_SIGNING",
+  "timeout_ms": 600000,
+  "families": [
+    { "family": "gemini-4-carbon", "model_id": "gemini-4-carbon", "provider": "gemini", "controls": { "thinking_level": "low" } },
+    { "family": "deepseek-v4-pro", "model_id": "deepseek-v4-pro", "provider": "deepseek", "controls": { "thinking": { "type": "disabled" } } } ],
+  "price_sheet": { "sheet_id": "scripts/inheritance-001/lib/prices.mjs at 2684654, sha256 88a65929e2fab35d4facdebd185ce3405e3d3d1b153bcbf21686bfb85b77bbbd",
+    "prices": { "gemini-4-carbon": { "in_per_m": 4, "out_per_m": 20 }, "deepseek-v4-pro": { "in_per_m": 1.32, "out_per_m": 3.96 } },
+    "non_token_fees": [] },
+  "input_token_rule": { "gemini-4-carbon": { "chars_per_token": 4, "scale": 1.6 }, "deepseek-v4-pro": { "chars_per_token": 4, "scale": 1.6 } },
+  "prior_billed": { "input_tokens": 0, "output_tokens": 0, "usd": 0 },
+  "ceilings": { "input_tokens": 446464, "output_tokens": 434000, "usd": 5 },
+  "truncation_fix": { "option_id": "T4", "producer_cap_tokens_by_model": { "gemini-4-carbon": 9700, "deepseek-v4-pro": 12000 } },
+  "prior_billed_basis": "fresh" }
