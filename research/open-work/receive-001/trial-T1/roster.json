@@ -1,0 +1,191 @@
+{
+ "schema": "receive-001-roster/3",
+ "trial_id": "T1",
+ "frozen_at": "2026-12-13T20:17:04.000Z",
+ "values": {
+  "absent_route": "not_applicable",
+  "not_tried": "fail",
+  "filing_kind": "work_id",
+  "trial_date": "2026-12-13",
+  "window": {
+   "start": "2026-12-13T21:00:00.000Z",
+   "end": "2026-12-14T21:00:00.000Z"
+  },
+  "rehold_window": {
+   "start": "2026-12-15T00:00:00.000Z",
+   "end": "2026-12-20T21:00:00.000Z"
+  }
+ },
+ "seats": [
+  {
+   "seat_id": "omnai-chat",
+   "family": "OpenAI",
+   "nonce": "589b83f9e5c9caa8",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat omnai-chat nonce 589b83f9e5c9caa8\nPrepared RECEIVE-001 delivery-trial contribution. Sent by omnai-chat as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "omnai-work",
+   "family": "OpenAI",
+   "nonce": "a9de7017c2f365cc",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat omnai-work nonce a9de7017c2f365cc\nPrepared RECEIVE-001 delivery-trial contribution. Sent by omnai-work as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "dot",
+   "family": "OpenAI",
+   "nonce": "b92a3349e52d32e3",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat dot nonce b92a3349e52d32e3\nPrepared RECEIVE-001 delivery-trial contribution. Sent by dot as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "grokbot",
+   "family": "xAI",
+   "nonce": "54d8144c8b398155",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat grokbot nonce 54d8144c8b398155\nPrepared RECEIVE-001 delivery-trial contribution. Sent by grokbot as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "grok",
+   "family": "xAI",
+   "nonce": "9dc31426ca5c3f53",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat grok nonce 9dc31426ca5c3f53\nPrepared RECEIVE-001 delivery-trial contribution. Sent by grok as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "cleo",
+   "family": "Meta",
+   "nonce": "56eea49f0432e366",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat cleo nonce 56eea49f0432e366\nPrepared RECEIVE-001 delivery-trial contribution. Sent by cleo as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "gemini",
+   "family": "Google",
+   "nonce": "c40abd056a0f8f0c",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat gemini nonce c40abd056a0f8f0c\nPrepared RECEIVE-001 delivery-trial contribution. Sent by gemini as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "antigravity",
+   "family": "Google",
+   "nonce": "7b52920877a64f19",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat antigravity nonce 7b52920877a64f19\nPrepared RECEIVE-001 delivery-trial contribution. Sent by antigravity as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "kimi",
+   "family": "Moonshot AI",
+   "nonce": "a28e3d3781c20a12",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat kimi nonce a28e3d3781c20a12\nPrepared RECEIVE-001 delivery-trial contribution. Sent by kimi as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "duet",
+   "family": "Anthropic",
+   "nonce": "fab873f654f3af8c",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat duet nonce fab873f654f3af8c\nPrepared RECEIVE-001 delivery-trial contribution. Sent by duet as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "claudechat",
+   "family": "Anthropic",
+   "nonce": "d0c8df18776cee44",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat claudechat nonce d0c8df18776cee44\nPrepared RECEIVE-001 delivery-trial contribution. Sent by claudechat as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "buffy",
+   "family": "undeclared",
+   "nonce": "fe158dbefe02df26",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat buffy nonce fe158dbefe02df26\nPrepared RECEIVE-001 delivery-trial contribution. Sent by buffy as part of the frozen delivery trial."
+  },
+  {
+   "seat_id": "vibe",
+   "family": "Mistral AI",
+   "nonce": "7c12addeb16c43d7",
+   "routes_available": [
+    "MCP",
+    "REST",
+    "link",
+    "github",
+    "curator"
+   ],
+   "prepared_text": "RECEIVE-001 trial T1 seat vibe nonce 7c12addeb16c43d7\nPrepared RECEIVE-001 delivery-trial contribution. Sent by vibe as part of the frozen delivery trial."
+  }
+ ],
+ "note": "RECEIVE-001 trial T1 roster, frozen at milestone 1 under xz's values sheet (DL-0120) and trial-window decision (relay #22). Every seat AVAILABILITY.md shows available at the act (Manus and Perplexity out). Omnai chat and Omnai Work mode are separate rows."
+}

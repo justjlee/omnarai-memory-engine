@@ -1,0 +1,8 @@
+{
+ "schema": "receive-001-act/1",
+ "recorded_at": "2026-12-13T20:17:12.000Z",
+ "roster_sha256": "a444ab06de83a0037c45d61eb4c8de9944c1531fa07af6ffe96e6e77b06d449a",
+ "protocol_sha256": "6f918b5955621dff17675aa806f982f4cd9c77c5fa36ba6076f2f22dcef40ce0",
+ "script_sha256": "22aacc6fa4e30b2b86b84762aed2e8cc312a11bdae1ba0c057f2ebc3af76f4af",
+ "note": "RECEIVE-001 milestone 1: the curator's act freezing protocol, roster (with values) and counting script at 9f08daf. Pre-approved by xz (DL-0120) on Kimi KB's ACCEPT; recorded by Claude Code, relay #22. U1: every marked filing is admitted before the count (no records-it path)."
+}
