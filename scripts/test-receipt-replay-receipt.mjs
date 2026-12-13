@@ -293,3 +293,10 @@ test("[RR-CLI] register-verifier receipt-replay-001 dry-runs (no --yes); rr-rece
   const h = cli(...args, "--allow-test-only"); assert.equal(h.status, 1); assert.match(h.stderr, /HALTED/);
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("[RR-F15] relay #19 integration: run.json's test_only mark (written by #291's run script) makes the run TEST-ONLY; any other value is refused", () => {
+  const { v, pins } = synthetic();
+  const withRun = (extra) => ({ ...v, files: { ...v.files, "run.json": Buffer.from(JSON.stringify({ ...JSON.parse(v.files["run.json"]), ...extra }, null, 1) + "\n") } });
+  refused(withRun({ test_only: true }), "TEST_ONLY", { pins });
+  refused(withRun({ test_only: false }), "BAD_RUN", { pins });
+});

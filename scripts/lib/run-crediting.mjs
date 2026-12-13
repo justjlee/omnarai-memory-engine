@@ -365,7 +365,7 @@ function checkRow(line, i, { sampleLine, rule }) {
   return row;
 }
 
-const testOnlyRun = ({ freeze, rows, sample }) => freeze.test_only === true || sample.some((s) => s.test_only === true)
+const testOnlyRun = ({ freeze, rows, sample, run }) => run?.test_only === true || freeze.test_only === true || sample.some((s) => s.test_only === true)
   || rows.some((r) => r.repository_commit === RR_TEST_ONLY.commit || r.rules_sha256 === RR_TEST_ONLY.rule_sha256 || r.verifier_id === RR_TEST_ONLY.verifier_id);
 
 /** Reads a replay run's folder (THE RUN FILES FORMAT) and checks it against the curator's frozen hashes. Pure: the
@@ -400,11 +400,14 @@ export function checkReceiptReplayRun({ files, freezeBytes, sampleBytes, rulesBy
   need(lines.length === sample.length, "ROW_COUNT", `rows.jsonl has ${lines.length} rows; the frozen sample has ${sample.length} receipts`);
   const rows = lines.map((l, i) => checkRow(l, i, { sampleLine: sample[i], rule }));
   const run = parse(files["run.json"], "run.json");
-  onlyKeys(run, RUN_KEYS, "BAD_RUN", "run.json");
+  // Relay #19 integration: the run script (#291) marks a TEST-ONLY run with test_only: true. Allowed only as true; it
+  // makes the run TEST-ONLY (V4), never creditable.
+  onlyKeys(run, [...RUN_KEYS, "test_only"], "BAD_RUN", "run.json");
   requireKeys(run, RUN_KEYS, "BAD_RUN", "run.json");
+  need(run.test_only === undefined || run.test_only === true, "BAD_RUN", "run.json test_only may only be true");
   need(run.schema === RR.run, "BAD_RUN", `run.json schema ${JSON.stringify(run.schema)}, expected ${RR.run}`);
   // V4: a TEST-ONLY run (or freeze, or sample) never produces a creditable receipt.
-  const testOnly = testOnlyRun({ freeze, rows, sample });
+  const testOnly = testOnlyRun({ freeze, rows, sample, run });
   need(!testOnly || allowTestOnly, "TEST_ONLY", "a TEST-ONLY run (TEST-ONLY freeze, sample, rule, verifier or all-zero commit) never produces a creditable receipt; rehearsals pass --allow-test-only");
   if (testOnly) need(freeze.test_only === true, "TEST_ONLY", "a TEST-ONLY run is written only against a TEST-ONLY freeze file (test_only: true)");
   // V1: on the real path the freeze file must be the curator's recorded act, value for value.
