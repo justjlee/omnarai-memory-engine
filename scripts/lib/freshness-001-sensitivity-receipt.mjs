@@ -22,7 +22,8 @@ export function sealedFreshnessReceiptFromRaw(input) {
   const note = `Raw reconstruction ${hash(built.provenanceBytes)}. All 8 cells, observed>policy-map/selected-effective: ${cells.join("; ")}. Incomplete or suspect-instrument gates still force the whole receipt inconclusive. Synthetic fabrication and origin are not authenticated.`;
   const { integrity, ...body } = output.receipt;
   const reps = built.duplicateKeyReplies;
-  const dupNote = `Duplicate-key rule ${input.duplicateKeyRule} (DL-0116): ${reps.length} judge repl${reps.length === 1 ? "y" : "ies"} repeated a key with the same value and ${reps.length === 1 ? "was" : "were"} accepted${reps.length ? `: ${reps.map(x => `${x.comparison}/${x.qid}/${x.consumer}/${x.judge} "${x.key}"`).join("; ")}` : ""}.`;
+  const replies = new Set(reps.map(x => `${x.comparison}/${x.qid}/${x.consumer}/${x.judge}`)).size;
+  const dupNote = `Duplicate-key rule ${input.duplicateKeyRule} (DL-0116): ${reps.length} repeated key${reps.length === 1 ? "" : "s"} with an identical value, in ${replies} judge repl${replies === 1 ? "y" : "ies"}, accepted${reps.length ? `: ${reps.map(x => `${x.comparison}/${x.qid}/${x.consumer}/${x.judge} "${x.key}"`).join("; ")}` : ""}.`;
   body.limitations = [...body.limitations, note, dupNote];
   const errors = validateReceipt(body);
   if (errors.length) throw new Error(`FRESHNESS_SENSITIVITY: ${errors.join("; ")}`);

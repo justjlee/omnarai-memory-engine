@@ -39,7 +39,10 @@ export function strictJSON(bytes, name = "JSON", { identical = null } = {}) {
   try { value = JSON.parse(s); } catch { throw new Error(`FRESHNESS_SENSITIVITY: ${name} malformed JSON`); }
   const tokens = s.match(/"(?:[^"\\]|\\[\s\S])*"|[{}\[\]:,]|[^\s{}\[\]:,]+/g) || [];
   let i = 0;
-  const canon = (from, to) => JSON.stringify(JSON.parse(tokens.slice(from, to).join("")));
+  // Round 32 2B (Grok Bot, BLOCKING e): never compare values through JSON.parse, which collapses different numbers
+  // (1e400 vs 1e401, 12345678901234567890 vs …91). Strings compare by their decoded text ("tie" = "t\u0069e"); every
+  // other token (numbers, true/false/null, punctuation) by its exact text, so 1 and 1.0 count as DIFFERENT (refused).
+  const canon = (from, to) => tokens.slice(from, to).map((t) => (t[0] === '"' ? JSON.stringify(JSON.parse(t)) : t)).join("");
   function walk() {
     const t = tokens[i++];
     if (t === "{") {

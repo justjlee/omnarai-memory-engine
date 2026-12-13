@@ -283,7 +283,7 @@ test("SF-DK1 a judge reply repeating a key with the SAME value is accepted under
   assert.equal(prov.duplicate_key_rule, "identical-ok");
   assert.equal(prov.duplicate_key_replies.length, 1);
   const r = sealedFreshnessReceiptFromRaw(receiptInput(o)).receipt;
-  assert.ok(r.limitations.some(l => /Duplicate-key rule identical-ok \(DL-0116\): 1 judge reply repeated a key with the same value and was accepted: .*"calibration"/.test(l)), JSON.stringify(r.limitations));
+  assert.ok(r.limitations.some(l => /Duplicate-key rule identical-ok \(DL-0116\): 1 repeated key with an identical value, in 1 judge reply, accepted: .*"calibration"/.test(l)), JSON.stringify(r.limitations));
 });
 test("SF-DK2 the rule is required, with no default, and only identical-ok is accepted", () => {
   for (const v of [undefined, null, "", "any-fails", "last-wins"]) { const o = syntheticInput(); o.duplicateKeyRule = v; assert.throws(() => generateSensitivity(o), /duplicateKeyRule is required/); }
@@ -298,4 +298,10 @@ test("SF-DK4 every other strict read is unchanged: results, raw rows and policy 
   assert.throws(() => strictJSON('{"a":1,"a":1}'), /duplicate key a$/);
   const o = syntheticInput(); o.resultsBytes = Buffer.from(o.resultsBytes.toString().replace('"complete": true', '"complete": true,"complete": true'));
   assert.throws(() => generateSensitivity(o), /results duplicate key/);
+});
+
+test("SF-DK5 (Grok Bot 2B, BLOCKING e) different numbers are never 'identical': values compare by exact token text", () => {
+  for (const [a, b] of [["1e400", "1e401"], ["12345678901234567890", "12345678901234567891"], ["1", "1.0"], ["0", "-0"], ["0.1", "0.10"]])
+    assert.throws(() => strictJSON(`{"k":${a},"k":${b}}`, "n", { identical: [] }), /DIFFERENT values/, `${a} vs ${b}`);
+  const seen = []; strictJSON('{"k":1e400,"k":1e400,"s":"tie","s":"t\\u0069e"}', "n", { identical: seen }); assert.deepEqual(seen, ["k", "s"]);
 });

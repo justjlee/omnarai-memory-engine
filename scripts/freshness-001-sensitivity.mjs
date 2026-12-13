@@ -28,7 +28,8 @@ function main() {
   for (const f of Object.keys(files)) if (fs.existsSync(path.join(out, f))) throw new Error(`refuses to overwrite: ${path.join(out, f)}`);
   fs.mkdirSync(out, { recursive: true });
   for (const [f, bytes] of Object.entries(files)) { fs.writeFileSync(path.join(out, f), bytes, { flag: "wx" }); console.log(`${hash(bytes)}  ${path.join(out, f)}`); }
-  console.log(`duplicate-key rule ${opts["--duplicate-key-rule"]}: ${built.duplicateKeyReplies.length} judge repl(ies) with an identical repeated key accepted`);
+  const nRep = new Set(built.duplicateKeyReplies.map(x => `${x.comparison}/${x.qid}/${x.consumer}/${x.judge}`)).size;
+  console.log(`duplicate-key rule ${opts["--duplicate-key-rule"]}: ${built.duplicateKeyReplies.length} repeated key(s) with an identical value accepted, in ${nRep} judge repl(ies)`);
   console.log(`checked ${built.audit.cells.length} cells; complete=${built.audit.complete}; instrument_suspect=${built.audit.instrument_suspect}; data-only, no milestone credit`);
 }
 try { main(); } catch (e) { console.error(`FRESHNESS_SENSITIVITY_CLI: ${e.message}`); process.exitCode = 2; }
