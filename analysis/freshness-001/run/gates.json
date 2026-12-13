@@ -2,5 +2,9 @@
  "preflight.json": {
   "sha256": "fc1c48453e1c7be71514b26b30b3b690a0a5d9ba3a70a9cf6837f5977938feb6",
   "recorded_at": "2026-12-13T13:07:55.511Z"
+ },
+ "probe.json": {
+  "sha256": "8d37e88fc22bab2bd69520700772b9f2788dac05dccd6d2e95497588f14968e7",
+  "recorded_at": "2026-12-13T13:12:52.564Z"
  }
 }
