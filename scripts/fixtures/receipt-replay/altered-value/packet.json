@@ -1,0 +1,37 @@
+{
+ "test_only": true,
+ "schema": "TEST-ONLY synthetic Open Work packet (only the fields the checker reads)",
+ "problem": {
+  "id": "OMN-WORK-1790000000000-eeeeeeee"
+ },
+ "claims": [
+  {
+   "claim_event_id": "OMN-WE-1790000000000-aaaaaaaa",
+   "footprint_id": "OMN-FP-1790000000000-bbbbbbbb",
+   "content_sha256": "eb000c760bb2d093c4fb457d90dcbe20b8772febc04c698f9471832bbd857b35",
+   "state": "claimed",
+   "tests": [
+    {
+     "event_id": "OMN-WE-1790000000001-dddddddd",
+     "receipt_id": "OMN-VR-1790000000000-cccccccc",
+     "verifier_id": "test-sum-001",
+     "method": {
+      "name": "test-sum",
+      "version": "1"
+     },
+     "result": "pass",
+     "scope_note": "TEST-ONLY synthetic receipt: total 42 from 3 items; the rule passes at 40 or more.",
+     "limitations": [
+      "TEST-ONLY: a fixture for the receipt replay checker, not a record of any run."
+     ],
+     "executed_at": "2026-12-12T00:00:00.000Z",
+     "receipt_sha256": "5230cde8c293f67ea96c5996e48065a844b484f03800b3a25b6654bd87181e8b",
+     "verifier_kind": "deterministic-test",
+     "cost": null,
+     "results": null,
+     "recorded_by": "TEST-ONLY"
+    }
+   ]
+  }
+ ]
+}
