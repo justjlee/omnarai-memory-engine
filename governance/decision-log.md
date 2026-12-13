@@ -2093,3 +2093,15 @@ check was running. Being told that access exists does not count.
 - **Circulation rules adopted** (PROCESS.md "CIRCULATION: SMOOTH SENDING" 1-5): giant time banner; windows open at the
   freeze; one card per seat per round; no revision after sending; the closing message's first line says what to send.
 - Money: none spent. Logged: 2026-12-13 by Claude Code (Anthropic).
+- **Hand-over Run 1 re-run RUN on 13 Dec** (xz, ~21:40 UTC: "Yes, run it today; Gemini has $4+"; the signed text's
+  sitting window is 13-18 Dec, so 17 Dec was only a checklist convenience). Claim OMN-WE-1797198230575-132890ac (new, the
+  re-run's own); provider check DeepSeek $14.54 ≥ $0.99, Gemini ≥ $4 confirmed by xz; ledger reserve $5 (room after
+  $17.62); gate may_run true. Run is1-handover-run1-002 at 7461aff: 40/40 calls, stopped null, billed US$0.986479. Sealed
+  receipt **OMN-VR-1797198882885-9a4a53b7: FAIL** (DeepSeek V4 Pro: control 3/10, treatment 1/10, baseline beaten, gate
+  missed; Gemini 4 Carbon: control 8/10, treatment 8/10, baseline missed => partial family pass -> fail; spend gate
+  closed). No truncation fault: an answer, not inconclusive. Records: branch handover-run1-rerun-records 405ec1b.
+  **Not yet recorded:** record-receipt refused WRONG_PIN (the crediting pins named only Run 1's 2684654 / -001); fix
+  #315 (9c88a93) adds the signed re-run's pins and selects by run id. xz chose to wait for one outside review of #315
+  before recording; recording then meets hand-over milestone 2 (deadline 21 Dec 23:59 UTC). Claude Code's miss: the
+  crediting path was not rehearsed before the run.
+- RECEIVE-001 milestone-3 input built: #314 (identity-normalized duplicate guard; not deployed before the window closes).
