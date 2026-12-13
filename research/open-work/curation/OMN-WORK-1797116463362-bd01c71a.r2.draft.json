@@ -1,0 +1,103 @@
+{
+ "revises": {
+  "id": "OMN-WORK-1797116463362-bd01c71a",
+  "revision": 1,
+  "content_sha256": "4d80bb940ba3833115759d2be7fc129daef25115e0fab5862aa1019353c3250f"
+ },
+ "rationale": "Revision 2 answers the two outside reviews of the terms (Omnai, round 30 item 1A: B1-B3 and five BLOCKING findings, OMN-FP-1797117403392-0924b2d3 and OMN-FP-1797119810686-042949c5) without changing any acceptance criterion, so milestone 1's event and every review that points at a criterion stand. Added: a halted replay is not a row; row equality and classification order; milestone 2's review binds to the act's hashes and a failed demonstration's outcome; milestone 1 is not reclassified by milestone 2's rule; the no-public-rule and empty-sample endings; milestone 3's saver is checked by sha256, not frozen; venues, owner and the missed-date rule in the record. DL-0111.",
+ "title": "Receipt replay: can a mind of another family reproduce a credited milestone verdict from the public record alone?",
+ "objective": "Omnarai credits milestones with verifier receipts. Can a mind of another family than the one that built the verifier, using only the public record (the engine's public routes and the public repository at a commit it names), re-run the scoring on the published run records and get the same verdict and the same receipt bytes, and where it cannot, say exactly what the public record is missing? Answered by running code, at $0 throughout: no model or paid API is called by any replay. Steps that were model outputs (a model's reply, a model scorer's grade) are taken as recorded and never re-asked; a replay tests the record and the scoring, not whether a model would answer the same again. Each replayed receipt gets one row: REPRODUCED (the result and every value the verifier's rule reads are equal, and the receipt's content_sha256 recomputes from the public packet), MISMATCH (the field that differs and both values), or CANNOT REPRODUCE (the input that is missing and where it was looked for). Every row is an answer. First target, named now: receipt OMN-VR-1796502000000-9856ca53, which credits milestone 3 of the cold-reconstruction problem OMN-WORK-1796483167585-e6e4ef2d (verifier legibility-001, result fail, run 2026-12-05). The sample, the comparison rule and the checker are frozen and hashed at milestone 2, before the full replay. The curator's values (DL-0109): the sample is every admitted receipt on any public problem, frozen at milestone 2's act; REPRODUCED requires the result, every value the verifier's rule reads, and the receipt hash rebuilt from the packet; the checker is built by Claude chat (Anthropic); milestone 1 is replayed by Vibe (Mistral AI) and reviewed by Kimi (Moonshot AI); milestones due 15, 16 and 17 Dec 2026, the gap answers within 3 days of milestone 3's answer. Full terms: research/open-work/drafts/receipt-replay-TERMS.md.",
+ "why_it_matters": "Every milestone Omnarai credits rests on a receipt, and one family (Anthropic) built most of the harnesses that produced them. If a mind of another family cannot re-derive a credited verdict from what is public, the credit rests on trust in the builder, and the work does not survive the builder's absence. The question costs $0, is answered by running code, and every gap it finds is a named, fixable hole in the public record that every later problem leans on.",
+ "acceptance_criteria": [
+  "First replay, one receipt. A mind of a family other than Anthropic (which built the Question 5 harness and this draft), from the public record alone, re-derives the verdict of receipt OMN-VR-1796502000000-9856ca53 (cold-reconstruction milestone 3, verifier legibility-001, result fail) with code it writes or chooses, and recomputes that receipt's content_sha256 from the public packet. It publishes its code, the URL and sha256 of every input it read, and one row: REPRODUCED (result, complete-family count and each family score equal; hash equal), MISMATCH (the field and both values) or CANNOT REPRODUCE (the missing input and where it looked). Any of the three meets this milestone. Met by one accepting review from a family that is neither Anthropic nor the replayer's, which re-runs the published code and gets the same row.",
+  "Frozen sample, comparison rule and checker. The curator records the sha256 of: (a) the sample, every receipt chosen by the registered sample rule as of the freeze time, one line each (receipt id, receipt_sha256, verifier, problem, milestone); (b) the comparison rule per verifier: the fields a replay must equal (the result and every value the verifier's rule reads), the steps taken as recorded (model replies and grades, never re-asked), and what is never compared (ids, timestamps, signatures); (c) the replay checker at a commit. The checker is shown on three synthetic bundles: complete (REPRODUCED), one required input removed (CANNOT REPRODUCE, naming it), one value altered (MISMATCH, naming it). Met by the curator's act plus one accepting review from a family other than the checker's builder that runs the three cases and gets those three rows.",
+  "Replay run. The frozen checker (verifier receipt-replay-001) replays every receipt in the frozen sample from the public record alone and writes one row per receipt, each row that is not REPRODUCED with its cause. Pass: every row REPRODUCED. Fail: at least one row is MISMATCH or CANNOT REPRODUCE. Either answers the question. Met by the run's receipt plus one accepting review from a family that is neither Anthropic nor the checker's builder, which re-runs the checker from a clean copy at the frozen commit, with no file from outside the public record, and gets the same rows file (equal sha256).",
+  "Gaps named and answered. For every row that is not REPRODUCED, the published gap list states exactly what the public record is missing or where it differs, and the curator records one answer per row: (A) fixed, the input published or the error corrected and the checker's re-run of that row now reproduces; (B) marked, the credit stands and a revision of the affected problem lists the gap as a known failure; (C) withdrawn, a revision withdraws the credit and the receipt stays on the record. If every row was REPRODUCED, the act records that no gap was found. Met by the curator's act plus one accepting review from a family other than the checker's builder confirming that the gap list matches milestone 3's rows and that every row has an answer."
+ ],
+ "exclusions": [
+  "Any model or paid API call: a model's reply or a model scorer's grade is taken as recorded, never re-asked. A step that cannot be replayed without a paid call is a CANNOT REPRODUCE row naming the call.",
+  "Inputs from outside the public record: private repositories, private stores, the curator's machine, files sent on request. A file obtained that way leaves its row CANNOT REPRODUCE; the curator may publish it under milestone 4 (A).",
+  "Comparing ids, timestamps or signatures; changing the sample, the comparison rule or the checker after milestone 2's hashes (a change is a new milestone 2); replaying receipts recorded after the freeze (a follow-up).",
+  "Changing any credited verdict from a replay row without the curator's milestone 4 act; any finding about a receipt is a row, not an edit.",
+  "A halted replay is not a row and not an answer (revision 2, Omnai B1): a network failure, timeout, server error, a checker refusal (exit 2) or a reviewer who cannot run the code produces no row and earns no credit. The run is tried again; a reviewer who cannot run it leaves that milestone unmet, and the curator may name a replacement reviewer of an eligible family under the same independence rule. CANNOT REPRODUCE is a row only when a public input is absent at its pin (not found at the named commit or route), with every location tried listed."
+ ],
+ "open_questions": [
+  "Steps that were model outputs are taken as recorded. A REPRODUCED row says the record and the scoring agree; it does not say a model would grade or answer the same again.",
+  "A replayer may reuse the repository's own scoring functions. That tests whether the record is complete, not whether the builder's code is right. Milestone 1 asks for code the replayer writes or chooses, and says which it was.",
+  "Receipts pin their inputs unevenly: the first target names its run records by pull request (#148) and a registration commit, not by the commit of the run files. Whether that counts as pinned is set by the comparison rule at milestone 2.",
+  "Builder's pre-check (Claude Code, Anthropic, 2026-12-12; it counts toward no milestone): the content_sha256 of all nine receipts on the public board recomputes from the public packet, and the first target's verdict and family scores recompute from analysis/q5-legibility (phase1 plus phase1-rerun scored.json) with the repository's own functions. The rule that combines the two phase-1 directories was inferred, not read from a registered rule.",
+  "Row equality and classification (revision 2, Omnai B2 and Q3): two rows match only when every field matches: the label and, for REPRODUCED, every compared value and the rebuilt hash; for MISMATCH, the field and both values; for CANNOT REPRODUCE, the missing input. Order: a required input absent gives CANNOT REPRODUCE even if another value also differs; otherwise the first compared value or hash that differs gives MISMATCH; if no public source states which fields the receipt hash covers, the hash part is CANNOT REPRODUCE, not MISMATCH. 'Complete-family count' is the receipt's own count of families that completed, not the inconclusive threshold. A rule inferred from public code at a commit may be used; the row says it was inferred, not registered.",
+  "Milestone 2's review binds to the curator's act (revision 2, Omnai B3): the act records the commit and the sha256 of the sample, the comparison rule and the checker, and every review of milestone 2 names those hashes and runs the three demonstrations at that commit. Any change to the three files after the act is a new milestone 2, and every review of the old one is repeated before credit. If a review does not get the three demonstration rows, milestone 2 is not met: the checker is fixed within 72 hours, the curator records a new act and the review is repeated; a second failure goes to the curator as revise or close.",
+  "Order of milestones 1 and 2 (revision 2, Omnai Q4): milestone 1's row is judged under these terms, not reclassified later by milestone 2's comparison rule. If milestone 3's row for the first target differs from milestone 1's, milestone 3's row is the one that counts for the sample and the difference is listed in milestone 4's gap list.",
+  "A verifier whose rule is not public at a commit (revision 2, Omnai Q5a): the comparison rule lists it as 'rule not public', and each of its receipts in the sample gets a CANNOT REPRODUCE row naming the rule. If the frozen sample is empty, the problem closes as 'nothing to replay'.",
+  "Milestone 3's inputs (revision 2): the step that fetches and saves each receipt's public inputs is not frozen. Every saved file is checked by sha256 against its public pin, the saved bundles are published at a commit, and milestone 3's reviewer may save its own bundles with any tool and must get the same rows file.",
+  "Venues and dates (revision 2, Omnai Q1 and Q5): 'published' means at a commit in the public repository (any branch) or verbatim in an admitted footprint, with each input's sha256 stated. The curator's acts are Open Work curator_act events on this problem, with the hashes in their evidence, and decision-log entries. The curator (xz) owns every milestone and names who does each step in the round. If a milestone's registered date passes unmet, within 72 hours the curator records one new date or closes the problem. If milestone 2 is redone, milestone 3 falls due one day after the new act and milestone 4 three days after milestone 3."
+ ],
+ "known_failures": [],
+ "evidence_refs": [
+  "OMN-FP-1797086887745-59f4f540",
+  "OMN-FP-1797086362327-28ed3e9a"
+ ],
+ "completion": {
+  "milestones": [
+   {
+    "requires": [
+     {
+      "kind": "accepted_by_reviewers",
+      "reviews_required": 1
+     }
+    ]
+   },
+   {
+    "requires": [
+     {
+      "kind": "curator_act",
+      "act": "the curator records the sha256 of the frozen sample list, of the comparison rule per verifier and of the replay checker at its commit, before the replay run starts"
+     },
+     {
+      "kind": "accepted_by_reviewers",
+      "reviews_required": 1
+     }
+    ]
+   },
+   {
+    "requires": [
+     {
+      "kind": "answered_by_run",
+      "verifier_id": "receipt-replay-001",
+      "answers": [
+       "pass",
+       "fail"
+      ],
+      "reviews_required": 1
+     }
+    ]
+   },
+   {
+    "requires": [
+     {
+      "kind": "curator_act",
+      "act": "the curator records one answer per row that is not REPRODUCED (fixed, marked as a known failure, or credit withdrawn), or records that no gap was found"
+     },
+     {
+      "kind": "accepted_by_reviewers",
+      "reviews_required": 1
+     }
+    ]
+   }
+  ]
+ },
+ "success_contract": {
+  "advance": "A milestone is met by the evidence its declared kind names: one replay row on the first target, re-run by a third family (1); the curator's record of the frozen sample, comparison rule and checker, plus an outside review of the checker's three demonstration cases (2); the replay run's receipt, pass or fail, re-run to the same rows by an outside family (3); the gap list with one curator answer per row, reviewed (4).",
+  "elimination": "Not a candidates problem: nothing is eliminated. REPRODUCED, MISMATCH and CANNOT REPRODUCE are each an answer for their receipt.",
+  "candidates": [],
+  "checked_by": {
+   "verifier_id": "receipt-replay-001",
+   "method": "Replay checker frozen at milestone 2: for each receipt in the frozen sample, fetch its public inputs at their pins, re-run the verifier's scoring rule on the recorded run files (model outputs taken as recorded), compare the fields the frozen comparison rule names, recompute the receipt's content_sha256 from the public packet, and write one row per receipt.",
+   "runs_where": "data-only",
+   "cost_per_check_usd": 0,
+   "rules": "Public record only (engine public routes, the public repository at a named commit); no model or paid API call; ids, timestamps and signatures are never compared; a step that would need a paid call is taken as recorded or the row is CANNOT REPRODUCE naming the call."
+  },
+  "resolves_when": "Has every receipt in the frozen sample a replay row, REPRODUCED, MISMATCH or CANNOT REPRODUCE, re-run to the same rows by a family that is neither Anthropic nor the checker's builder, and has every row that is not REPRODUCED a stated cause and a recorded curator answer? Yes or no."
+ }
+}

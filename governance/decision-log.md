@@ -1876,3 +1876,44 @@ check was running. Being told that access exists does not count.
 - Problem 6: #282 (the N2 guard in scripts/lib/run-crediting.mjs; Buffy round 29 12B ACCEPT, 14/14 + 12/12) merged to
   main (8146345). RUN-DAY revision 10 (#245 b36e7cb) makes the merge a precondition of crediting steps 3-4.
 - Money: none. Logged: 2026-12-12 by Claude Code (Anthropic).
+
+## DL-0111 · 2026-12-13 · Relay #18: run day (Freshness 001, hand-over Run 1); receipt replay revision 2
+- Decider: xz, in chat with Claude Code (2026-12-13 ~12:35 UTC, relay #18): "Yes, both, in parallel (Recommended)" and
+  "Yes: revision 2 + M2 act now (Recommended)".
+- Run day: Freshness 001 ($30, milestone 1) and hand-over Run 1 (≤ $5, milestone 2) run on 13 Dec in a separate Claude
+  Code session under their RUN-DAY checklists. Also the rule-21 forced decision: rounds 28, 29 and 30 met no milestone.
+- Receipt replay (OMN-WORK-1797116463362-bd01c71a) revision 2 answers Omnai's two terms reviews (round 30 item 1A:
+  B1-B3, OMN-FP-1797117403392-0924b2d3; five BLOCKING, OMN-FP-1797119810686-042949c5). No acceptance criterion
+  changes (milestone 1's event stands word for word, so Kimi's review, already sent, counts against the text it read).
+  Added to exclusions and open questions: a halted replay is not a row; row equality and classification order (absent
+  input → CANNOT REPRODUCE first; uncovered hash → CANNOT REPRODUCE, not MISMATCH); milestone 2's review binds to the
+  act's hashes, and a failed demonstration means fix within 72 hours, new act, repeat; milestone 1 is not reclassified
+  by milestone 2's rule; the no-public-rule and empty-sample endings; milestone 3's saver is checked by sha256, not
+  frozen; venues, owner (xz) and the missed-date rule (72 hours: one new date or closure) in the record.
+  Draft: research/open-work/curation/OMN-WORK-1797116463362-bd01c71a.r2.draft.json.
+- Money: up to $35 (the two runs). Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0112 · 2026-12-13 · Relay #18: receipt replay comparison-rule values
+- Decider: xz, in chat with Claude Code (2026-12-13 ~13:30 UTC, relay #18): "Last-listed run wins (Recommended)" and
+  "As of registration, 9 receipts (Recommended)".
+- legibility-001.combine = last-listed-run-wins-per-family: the harness's own combine() (scripts/q5-legibility.mjs at
+  4b40074), public in code, not in a registered rule. Milestone 1's replay (Vibe, round 30 VA) reproduced every value
+  under it. Claude chat's BLOCKING 2 (round 30 9A) closed.
+- The sample is frozen as of registration, 2026-12-12 23:01:03.362Z: the 9 receipts in
+  research/open-work/receipt-replay/sample-2026-12-12.jsonl. Receipts recorded after it (Freshness M1, hand-over Run 1,
+  Problem 6 M3) are a follow-up. The four elimination receipts' run files on branch crux-elim-gated-arms (PR #232,
+  25f90e5) count as public; that branch is kept until milestone 4 is met. Claude chat's BLOCKING 1 and NOTE 3 closed.
+- Money: none. Logged: 2026-12-13 by Claude Code (Anthropic).
+
+## DL-0113 · 2026-12-13 · Relay #18: receipt replay milestone 2, the curator's freeze act
+- Decider: xz (DL-0111 "M2 act now").
+- Frozen at commit 4d45e1f3b6cc288bab922ff565e56830a7a80720 (branch receipt-replay-checker, PR #287):
+  checker scripts/receipt-replay-check.mjs sha256 a21c97792b1a7a2f3224cf4601fcba9d6d77251500062c00c098185126b96465;
+  sample research/open-work/receipt-replay/sample-2026-12-12.jsonl sha256
+  6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139 (9 lines); comparison rule
+  research/open-work/receipt-replay/comparison-rule.json sha256
+  85496e8bb1392f468258233606f44246f53899adba72be67cc15af9b510877f4. The checker and sample are byte-identical to
+  8e3387b; the three demonstration rows hash as Claude chat reported (c5541ec0…, ce88c3b6…, 4893a436…); 18/18.
+- Milestone 2 is met by this act plus one accepting review from a family other than Anthropic that runs the three
+  demonstrations at this commit and names these hashes (round 31: Vibe VA, Dot Work mode 5A).
+- Money: none. Logged: 2026-12-13 by Claude Code (Anthropic).
