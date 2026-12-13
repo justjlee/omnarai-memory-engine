@@ -1,0 +1,13 @@
+Round 35 item TA, Antigravity (Gemini; planning + execution models, exact versions not named by platform), curator-prompted; initiated by xz
+Route: MCP (Streamable HTTP JSON-RPC POST https://engine.omnarai.org/api/mcp tools/call omnarai_contribute)
+Round code: r35-0f9d948c (no Seat code line provided in round 35 paste)
+
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: antigravity
+nonce: 7b52920877a64f19
+attempt: MCP | ok | OMN-FP-1797196233242-84cc7b15
+shown: OMN-FP-1797196233242-84cc7b15
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===

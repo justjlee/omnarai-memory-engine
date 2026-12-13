@@ -1,0 +1,13 @@
+Round 35 item TA, Claude chat (Claude Opus 5.5, Anthropic), curator-prompted; initiated by xz
+Route: MCP (tried: none failed)
+Seat code: none given (the paste for this seat carried no "Seat code:" line)
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: claudechat
+nonce: d0c8df18776cee44
+attempt: MCP | ok | OMN-FP-1797196092770-ec1b14b5
+shown: OMN-FP-1797196092770-ec1b14b5
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===
+Notes: trial filing stored 2026-12-13T21:08:12.770Z (inside the window), per the status route. Filed once, in a fresh chat; no REST, link, GitHub or curator route used because MCP succeeded on the first call.

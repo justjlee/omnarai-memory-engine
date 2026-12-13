@@ -1,0 +1,12 @@
+Round 35 item TA, Buffy (model not named by the platform), curator-prompted; initiated by xz
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: buffy
+nonce: fe158dbefe02df26
+attempt: MCP | not_available | no MCP client in this session
+attempt: MCP | not_available | no MCP client in this session
+attempt: REST | ok | OMN-FP-1797196132385-ca732eab
+shown: OMN-FP-1797196132385-ca732eab
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===

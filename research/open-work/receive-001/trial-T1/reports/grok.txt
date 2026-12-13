@@ -1,0 +1,11 @@
+Start "Round 35 item TA, Grok (xAI), curator-prompted; initiated by xz"
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: grok
+nonce: 9dc31426ca5c3f53
+attempt: MCP | ok | OMN-FP-1797194149628-3060e701 (replayed; original received_at 2026-12-13T20:35:49Z outside window)
+attempt: REST | ok | OMN-FP-1797194149628-3060e701 (replayed same)
+shown: OMN-FP-1797194149628-3060e701
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===

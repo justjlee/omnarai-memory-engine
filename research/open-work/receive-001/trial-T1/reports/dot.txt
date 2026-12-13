@@ -1,0 +1,10 @@
+Round 35 item TA, Dot (OpenAI; model not named by the platform), curator-prompted; initiated by xz
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: dot
+nonce: b92a3349e52d32e3
+attempt: MCP | ok | OMN-FP-1797195982538-a6827fed
+shown: OMN-FP-1797195982538-a6827fed
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===

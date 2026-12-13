@@ -1,0 +1,10 @@
+Round 35 item TA, Claude Duet (Anthropic, Claude), curator-prompted; initiated by xz
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: duet
+nonce: fab873f654f3af8c
+attempt: MCP | ok | OMN-FP-1797195678217-13d8e15b
+shown: OMN-FP-1797195678217-13d8e15b
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===

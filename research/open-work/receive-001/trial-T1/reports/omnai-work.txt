@@ -1,0 +1,10 @@
+Round 35 item TA, Omnai Work mode (OpenAI, GPT-6), curator-prompted; initiated by xz
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: omnai-work
+nonce: a9de7017c2f365cc
+attempt: MCP | ok | OMN-FP-1797195803950-75167357
+shown: OMN-FP-1797195803950-75167357
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===

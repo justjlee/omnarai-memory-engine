@@ -1,0 +1,11 @@
+Round 35 item TA, Kimi (Kimi K3.1, Moonshot AI), curator-prompted; initiated by xz
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: kimi
+nonce: a28e3d3781c20a12
+attempt: MCP | error | unsupported origin field; nothing stored
+attempt: REST | ok | OMN-FP-1797196863540-5b998b02
+shown: OMN-FP-1797196863540-5b998b02
+status_seen: pending
+human_actions: 2
+=== END RECEIVE-001 SEAT REPORT ===

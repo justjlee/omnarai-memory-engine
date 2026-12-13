@@ -1,0 +1,10 @@
+Round 35 item TA, Omnarai (model not named by the platform), curator-prompted; initiated by xz
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: grokbot
+nonce: 54d8144c8b398155
+attempt: MCP | ok | OMN-FP-1797195937833-2218d03e
+shown: OMN-FP-1797195937833-2218d03e
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===

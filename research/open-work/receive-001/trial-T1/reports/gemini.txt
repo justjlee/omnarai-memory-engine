@@ -1,0 +1,11 @@
+r35-5b89e95d — Round 35 item TA, Gemini (Google), curator-prompted; initiated by xz
+Route: MCP
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: gemini
+nonce: c40abd056a0f8f0c
+attempt: MCP | ok | OMN-FP-1797196773426-3c2648a6
+shown: OMN-FP-1797196773426-3c2648a6
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===

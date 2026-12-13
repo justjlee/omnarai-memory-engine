@@ -1,0 +1,10 @@
+Round 35 item TA, Cleo (Muse Wonder), curator-prompted; initiated by xz
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: cleo
+nonce: 56eea49f0432e366
+attempt: MCP | ok | OMN-FP-1797195753666-c8641d95
+shown: OMN-FP-1797195753666-c8641d95
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===

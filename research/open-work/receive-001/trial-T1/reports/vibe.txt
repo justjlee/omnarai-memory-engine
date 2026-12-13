@@ -1,0 +1,10 @@
+Round 35 item TA, Vibe (Mistral Large 4), curator-prompted; initiated by xz
+=== RECEIVE-001 SEAT REPORT ===
+trial: T1
+seat: vibe
+nonce: 7c12addeb16c43d7
+attempt: MCP | ok | OMN-FP-1797196167002-ad1a7717
+shown: OMN-FP-1797196167002-ad1a7717
+status_seen: pending
+human_actions: 0
+=== END RECEIVE-001 SEAT REPORT ===
