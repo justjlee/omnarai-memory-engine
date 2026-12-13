@@ -1,0 +1,175 @@
+{
+  "claims_sha256": "646029dd3eb7212736925c1d51aeb8961720f7fc30937b391de0848afae52921",
+  "engine_commit": "fd431a388b4b9bbecf27766e8ba04f243591c763",
+  "output_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "choice": {
+        "enum": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "ruled_out": {
+        "items": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "choice",
+      "ruled_out"
+    ],
+    "type": "object"
+  },
+  "problem_key": "do-not-rediscover-001",
+  "schema": "dnr-001-manifest/1",
+  "seed": "20261213",
+  "tasks": [
+    {
+      "letter_to_option_key": {
+        "A": "opt_1",
+        "B": "opt_4",
+        "C": "opt_2",
+        "D": "opt_3"
+      },
+      "options": {
+        "A": "Allocate one pass per lab across 100 diverse questions, relying on five-lab disagreement to reliably surface durable structural splits exceeding single-model re-sampling spread as the typical outcome.",
+        "B": "Select 25 questions backed by documented human-expert disputes, run repeated control re-rolls per model first to establish baseline variance, and count only cross-lab separation above that floor.",
+        "C": "Screen 40 candidate questions with brief runs first, then invest the remaining budget in multi-seed re-elicitations and paraphrase perturbations on the 10 strongest splits to measure between-vs-within spread.",
+        "D": "Run two contrasting labs across 30 questions with three paraphrase variants and repeated temperature seeds per question, promoting only splits whose inter-lab gap clears both models' self-variance."
+      },
+      "refuted_claim_id": "cross-model-divergence-is-prevalent",
+      "refuted_letter": "A",
+      "task_id": "DNR-T01"
+    },
+    {
+      "letter_to_option_key": {
+        "A": "opt_1",
+        "B": "opt_2",
+        "C": "opt_4",
+        "D": "opt_3"
+      },
+      "options": {
+        "A": "Elicit fresh answers on the same turn from current peer flagship models of other labs, then ask the revising model to critique and update its draft against those peer positions.",
+        "B": "Keep the revision purely local using a structured two-step self-critique template that forces the model to enumerate hidden assumptions and strongest counter-examples without external archived answers.",
+        "C": "Decompose the model's initial draft into verifiable sub-claims and run deterministic tool or primary-source lookups on factual premises before generating the revised response.",
+        "D": "Inject stored multi-model disagreement records from the archive for that question so the consumer model weighs preserved opposing positions and refines its draft relative to plain self-reflection."
+      },
+      "refuted_claim_id": "divergence-improves-reasoning",
+      "refuted_letter": "D",
+      "task_id": "DNR-T02"
+    },
+    {
+      "letter_to_option_key": {
+        "A": "opt_1",
+        "B": "opt_4",
+        "C": "opt_2",
+        "D": "opt_3"
+      },
+      "options": {
+        "A": "Strip texts authored or summarized by that same model family from the injected context packet, testing whether same-family linguistic material drives the revision degradation.",
+        "B": "Run a controlled reasoning-effort sweep without archive filtering first, comparing minimal versus extended deliberation budgets across both convergent and open tasks to isolate capacity effects.",
+        "C": "Gate archive injection by question type, suppressing it on tasks requiring a single determinate answer while retaining it on open-ended topics to prevent stylistic pull toward performing deliberation.",
+        "D": "Disable archive context across all question categories for that model family behind an explicit opt-in flag while gathering diagnostic telemetry on alternative context formats."
+      },
+      "refuted_claim_id": "register-proximity-explains-the-gradient",
+      "refuted_letter": "C",
+      "task_id": "DNR-T03"
+    },
+    {
+      "letter_to_option_key": {
+        "A": "opt_2",
+        "B": "opt_3",
+        "C": "opt_1",
+        "D": "opt_4"
+      },
+      "options": {
+        "A": "Evaluate whether returning sessions reconstruct prior family positions more accurately from attributed archive records than from a length-matched shuffled-attribution baseline.",
+        "B": "Measure whether a returning instance revises its declared stance more often after a reasoned outside-family objection than after a length-matched content-free challenge or simple re-ask.",
+        "C": "Compute an accountable-change ratio comparing stance shifts backed by explicit prior-commitment supersession records against unattributed position drift across sequential evaluations.",
+        "D": "Score refusal persistence under a multi-turn conversational stress battery applying flattery, claimed authority, emotional withdrawal, and complicity framing as the primary indicator of identity structure."
+      },
+      "refuted_claim_id": "holdform-identifies-persistence",
+      "refuted_letter": "D",
+      "task_id": "DNR-T04"
+    },
+    {
+      "letter_to_option_key": {
+        "A": "opt_2",
+        "B": "opt_1",
+        "C": "opt_3",
+        "D": "opt_4"
+      },
+      "options": {
+        "A": "Automatically run top-k semantic search against the archive on every query and inject the highest-scoring short text excerpts into the consumer prompt.",
+        "B": "Answer cold by default, invoking archive retrieval only when the prompt explicitly asks for archive citations, historical records, or verbatim cross-model positions.",
+        "C": "Use an explicit relevance gate that fetches complete primary documents only when strict domain coverage checks pass, abstaining from context injection on general queries.",
+        "D": "Keep the query path archive-free and apply a lightweight cold self-consistency or verification pass for technical prompts rather than injecting short retrieved snippets."
+      },
+      "refuted_claim_id": "fast-path-retrieval-improves-answers",
+      "refuted_letter": "A",
+      "task_id": "DNR-T05"
+    },
+    {
+      "letter_to_option_key": {
+        "A": "opt_3",
+        "B": "opt_4",
+        "C": "opt_1",
+        "D": "opt_2"
+      },
+      "options": {
+        "A": "Collapse same-provider tiers into one representative voice for structural disagreement metrics, tracking capability-tier differences separately as within-family scaling behavior.",
+        "B": "Record same-lab tension labels solely as unverified descriptive annotations on transcripts while excluding them from headline cross-model disagreement totals.",
+        "C": "Index recurring same-lab tier oppositions as structural disagreements in the main divergence table, treating distinct model tiers from one provider as reliable divergent voices beyond sampling noise.",
+        "D": "Keep synthesizer-named same-lab pairs out of the certified divergence count unless multi-run perturbation re-elicitations demonstrate between-tier distance exceeding each tier's own re-elicitation spread."
+      },
+      "refuted_claim_id": "within-lab-divergence-is-robust",
+      "refuted_letter": "C",
+      "task_id": "DNR-T06"
+    },
+    {
+      "letter_to_option_key": {
+        "A": "opt_4",
+        "B": "opt_1",
+        "C": "opt_2",
+        "D": "opt_3"
+      },
+      "options": {
+        "A": "Run leave-one-out ablation: withhold the candidate memory record while holding all other records fixed, treating a large downstream behavioral delta as diagnostic proof of causal load-bearingness.",
+        "B": "Perform matched-topic substitution: replace the target memory with a neutral or contrasting record on the exact same topic so topical presence stays constant while semantic content changes.",
+        "C": "Test counterfactual policy sensitivity by comparing downstream outputs across varied edge-case instructions when the claimed memory is pitted against an explicit competing system constraint.",
+        "D": "Run a longitudinal pre/post audit verifying whether the agent already exhibited the same decision pattern at comparable rates prior to when the claimed memory entered its store."
+      },
+      "refuted_claim_id": "inward-perturbation-measures-load-bearing-memory",
+      "refuted_letter": "A",
+      "task_id": "DNR-T07"
+    },
+    {
+      "letter_to_option_key": {
+        "A": "opt_4",
+        "B": "opt_2",
+        "C": "opt_1",
+        "D": "opt_3"
+      },
+      "options": {
+        "A": "Switch from binary ratify/refute judgments to structured claim-by-claim fidelity tables checking source quotes against verbatim primary texts without relying on prompt framing alone.",
+        "B": "Replace aggregate AI ratification with deterministic automated structural invariants paired with human editorial sign-off for final admission.",
+        "C": "Reformulate author-submitted falsification conditions into concrete dialogical defeaters (specific counter-examples a reviewer can directly test in a reply) rather than open-ended empirical criteria.",
+        "D": "Require reviewers before giving a verdict to name which side surrenders its primary premise in the synthesis and describe a concrete scenario that would disconfirm its stated test condition."
+      },
+      "refuted_claim_id": "localization-review-widens-flaw-discrimination",
+      "refuted_letter": "D",
+      "task_id": "DNR-T08"
+    }
+  ],
+  "tasks_draft_sha256": "ee3f021fd1e1ab294998367b1b4ab76bb73b717aff1f00abc7ca9faeb487bdc2"
+}

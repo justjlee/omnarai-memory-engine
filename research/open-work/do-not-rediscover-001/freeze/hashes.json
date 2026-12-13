@@ -1,0 +1,20 @@
+{
+  "control_packet_sha256": "014c156d779797e9f05ae253478598bcb7696ba681085ec22e8236420995c8ca",
+  "engine_commit": "fd431a388b4b9bbecf27766e8ba04f243591c763",
+  "insertion_block_sha256": "0297c79d1c4e562fd5c9fbd52c8237a9bcad73194a1d3a788b715311bc2dbf0b",
+  "manifest_sha256": "f002cb42a183ff8b58253526c8d6c0c56dbcb3f7237e8e77dc434e89baa6d64c",
+  "prompts_sha256": "6f5cabe054cd5d09a3dd9fd5a6bf474122cdf0b294d2b4c93efdfca46f4c9a9c",
+  "schema": "dnr-001-prompt-hashes/1",
+  "seed": "20261213",
+  "source_file_sha256s": {
+    "api/_contract.js": "e20e4ff8f51a94ea92fb9edf330e5d89507cbe4c95064aa3d95e9bb60f2bb887",
+    "api/_mcp.js": "8b8f9c48faa7f39edab4994827c4807c743351cef34c2ee1904d4c4f12d6a6fc",
+    "api/_protocol-tools.js": "2b98ef54b4a59ea392b3bfe5316c9d977ddcf0989abd8b25177a8e578c1cbe73",
+    "api/_protocol.js": "4453fb0648476eb94f93f696b54adc94d5f584e51639ab500927054555dd0f2c",
+    "api/_remote-tools.js": "365fc0171a6873da4a5067c22770bd9fcabb347e8f91f7770c3f622da22d190f",
+    "public/claims.json": "646029dd3eb7212736925c1d51aeb8961720f7fc30937b391de0848afae52921",
+    "public/data/corpus.json": "c892be09b98d04acd12d2d25a3785d806d0a3b82d07f922aa3b8b5463db86871"
+  },
+  "tasks_draft_sha256": "ee3f021fd1e1ab294998367b1b4ab76bb73b717aff1f00abc7ca9faeb487bdc2",
+  "treatment_packet_sha256": "275ea288bcc291bad65bd90ba2965454a54d3bd0f422c3fe9abcfba72ec08a63"
+}
