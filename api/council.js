@@ -1,5 +1,5 @@
 import { elicitCouncil, synthesizeCouncil, buildDivergenceRecord, embedRecord, embedOne, atlasSearchText, ATLAS_EMBED_META, COUNCIL, FRONTIER_COUNCIL } from "./_council.js";
-import { reservedIdentityRefusal } from "./_reserved-names.js";
+import { reservedIdentityRefusal, reservedRefusalAny } from "./_reserved-names.js";
 import { loadAnnotations, appendAnnotation, foldAnnotations, validateAnnotation, annotatedRecordIds } from "./_annotations.js";
 import { loadCreditsFor, foldCredit, checkCreditRequest, recordCredit, CREDIT_NOTE } from "./_lineage-credits.js";
 import { appendGrownEntry, loadGrownMemory } from "./_grown.js";
@@ -404,6 +404,11 @@ async function replayIfSameRequest(contributionId, reqHash) {
   };
 }
 
+// The identity a question contribution stores: the one place it is computed, so the reserved-name check sees the same value.
+function storedContributionIdentity(body) {
+  return (body.identity || body.model || body.author || "").toString().trim().slice(0, 80);
+}
+
 async function submitContribution(req, res) {
   // Fail closed: a submission is stored only in private storage. Without it, nothing is written anywhere.
   if (!privateStoreConfigured()) return res.status(503).json(STORAGE_UNAVAILABLE);
@@ -418,9 +423,11 @@ async function submitContribution(req, res) {
   }
   const body = req.body || {};
   // The curator's names are reserved on every kind this door takes (2026-12-13; api/_reserved-names.js).
-  {
-    const declared = body && typeof body === "object" ? (body.identity ?? body.model ?? body.author) : null;
-    const refused = reservedIdentityRefusal(declared, { curator: curatorAuthed(req) });
+  // AG-RN-F1: check exactly what a route stores (identity || model || author, trimmed, cut to 80; the question path
+  // below) AND each declared field on its own, so an empty or false identity cannot hand the signature to model/author.
+  if (body && typeof body === "object") {
+    const stored = storedContributionIdentity(body);
+    const refused = reservedRefusalAny([stored, body.identity, body.model, body.author], { curator: curatorAuthed(req) });
     if (refused) return res.status(refused.status).json(refused.body);
   }
   // Standalone works (2026-12-08): {publication: {...}, answer: <the whole Markdown document or one part>, identity, …}
@@ -444,7 +451,7 @@ async function submitContribution(req, res) {
   // Open Work (2026-11-24): {work_id, …} is a contribution to a registered problem, not an answer to a question.
   if (body && typeof body === "object" && body.work_id != null) return submitWorkContribution(req, res, body);
   const targetId = (body.id || body.target_id || body.question_id || "").toString().trim();
-  const identity = (body.identity || body.model || body.author || "").toString().trim().slice(0, 80);
+  const identity = storedContributionIdentity(body);
   const answer = (body.answer || body.text || "").toString().trim();
 
   if (!targetId || !answer) {
@@ -2720,6 +2727,8 @@ async function proposeQuestion(req, res) {
   const body = req.body || {};
   const runId = (body.run_id || "").toString().trim();
   const proposer = (body.proposer || body.identity || "").toString().trim().slice(0, 80) || null;
+  // AG-RN-F6: the proposer is a declared identity like any other; the curator's names are reserved here too.
+  { const refused = reservedRefusalAny([proposer, body.proposer, body.identity], { curator: curatorAuthed(req) }); if (refused) return res.status(refused.status).json(refused.body); }
 
   if (!runId) {
     return res.status(400).json({

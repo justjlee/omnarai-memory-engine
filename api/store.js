@@ -2,6 +2,9 @@ import { put, list, del, blobFetch } from "./_blob.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { appendGrownEntry } from "./_grown.js";
 import { curatorAuthed, CURATOR_ONLY } from "./_curator.js";
+import { readFileSync } from "fs";
+import { join } from "path";
+import { reservedIdentityRefusal } from "./_reserved-names.js";
 
 // Each proposal is stored as a separate blob: proposal-{id}.json
 // This avoids race conditions on concurrent writes.
@@ -193,6 +196,32 @@ function recordStatusChange(proposal, next, ground, extra = {}) {
   return proposal;
 }
 
+// Static corpus credits, read only when a proposal names a reserved contributor (id → exact contributor strings).
+let corpusCredits = null;
+function staticCorpusCredits() {
+  if (corpusCredits) return corpusCredits;
+  const raw = JSON.parse(readFileSync(join(process.cwd(), "public", "data", "corpus.json"), "utf-8"));
+  const entries = Array.isArray(raw) ? raw : (raw.entries || raw.works || []);
+  corpusCredits = new Map(entries.filter((e) => e && e.id).map((e) => [String(e.id), new Set((e.contributors || []).map(String))]));
+  return corpusCredits;
+}
+
+// null when allowed; otherwise the RESERVED_IDENTITY refusal. Fails closed: an unreadable corpus refuses.
+export function reservedContributorRefusal(contributors, sources, { curator = false } = {}) {
+  if (curator) return null;
+  if (contributors != null && !Array.isArray(contributors)) contributors = [contributors];
+  // A non-string contributor is read as its JSON, so {"name":"xz"} is caught; it can never match a corpus credit.
+  const reserved = (contributors || []).filter((c) => c != null && reservedIdentityRefusal(typeof c === "object" ? JSON.stringify(c) : c));
+  if (!reserved.length) return null;
+  let credits;
+  try { credits = staticCorpusCredits(); } catch { return reservedIdentityRefusal(reserved[0]); }
+  const ids = (Array.isArray(sources) ? sources : []).map((s) => String(s && typeof s === "object" ? s.id : s));
+  for (const c of reserved) {
+    if (typeof c === "object" || !ids.some((id) => credits.get(id)?.has(String(c)))) return reservedIdentityRefusal(typeof c === "object" ? JSON.stringify(c) : c);
+  }
+  return null;
+}
+
 async function saveProposal(proposal) {
   const key = BLOB_PREFIX + proposal.id + ".json";
   await put(key, JSON.stringify(proposal, null, 2), {
@@ -226,6 +255,13 @@ export default async function handler(req, res) {
 
       if (!query || !answer) {
         return res.status(400).json({ error: "Missing query or answer" });
+      }
+      // AG-RN-F6: the curator's names are reserved in contributors[] too. The app's own STORE button sends the voices
+      // of the cited corpus works, and the curator is credited on most of them, so a reserved name is kept only when a
+      // cited source in the static corpus really credits exactly that name; anything else is refused, nothing stored.
+      {
+        const refused = reservedContributorRefusal(contributors, sources, { curator: curatorAuthed(req) });
+        if (refused) return res.status(refused.status).json(refused.body);
       }
 
       // Generate proposal ID using timestamp
