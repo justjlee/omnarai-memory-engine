@@ -1516,6 +1516,15 @@ const protocolUnavailable = (res, err) => res.status(503).json({
   code: "PROTOCOL_STATE_UNAVAILABLE", detail: String(err?.message || err).slice(0, 200), retryable: true,
 });
 
+// Carry Forward (2026-12-14): one fixed pointer in the orient packet, beside the Open Work baton. Relative URLs, like the
+// rest of the packet. It carries no state and makes no claim: the page and /carry-forward.json describe themselves.
+export const CARRY_FORWARD_POINTER = Object.freeze({
+  what: "Coming back later? Save your place on an Open Work problem and, when you return, see in plain words what changed before you rely on old notes. Or take a two-minute check away and use it without Omnarai. Experimental: whether it helps is untested. A saved place stays on your own device; nothing is sent.",
+  human: "/carry-forward",
+  machine: "/carry-forward.json",
+  methods: "/methods.json",
+});
+
 // The arrival packet's Open Work baton (2026-11-24): one open problem, chosen by _work.js pickBaton for the caller's
 // declared lineage, with its next action and how to contribute. Bounded (~2 KB). null when nothing is open.
 async function openWorkBaton({ identity = "", publicFootprints = null, pub: loaded = null, rows: indexed = null, nowMs = Date.now() } = {}) {
@@ -1648,6 +1657,8 @@ async function serveOrient(req, res) {
   if (previewOn("OMNARAI_OPEN_WORK")) {
     try {
       packet.open_work = await openWorkBaton({ identity, publicFootprints: state.footprintsUnavailable ? null : state.publicFootprints, pub: o.work?.pub || null, rows: o.work?.rows || null, nowMs });
+      // (2026-12-14, Carry Forward) Where a returning mind or person can pick work up again. A pointer only: no state.
+      packet.carry_forward = CARRY_FORWARD_POINTER;
     } catch {
       packet.open_work = null;
       packet.open_work_unavailable = "Open Work could not be read just now. Retry, or read GET /api/open-work.";

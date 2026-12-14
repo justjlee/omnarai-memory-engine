@@ -142,3 +142,14 @@ the full newcomer path (start → problem → Save my place → See what changed
 unticking one box, keyboard from the first Tab to the first choice. Two bugs found and fixed in the browser: a list
 printing its style name, and the phone-only back link showing on desktop. The Vercel preview still shows the earlier
 version; redeploy the preview to see this one there.
+
+## Entry-point gaps closed (14 Dec 2026, later)
+
+- **Front-door patch wording** now matches the page: "Been here before? See what changed →" (was "Returning with a
+  bookmark?"), and the Arriving-cold line says "save your place … take a two-minute check away". Previewed at 375 px.
+- **The orient packet points at Carry Forward.** `GET /api/orient` carries `carry_forward` (what it is in one plain
+  paragraph, `/carry-forward`, `/carry-forward.json`, `/methods.json`) beside the Open Work suggestion, only while the Open
+  Work door is open. MCP orient text (remote and stdio) prints a "Coming back later? Carry forward" section with absolute
+  links, and nothing when the engine does not send it. omnarai-mcp branch `carry-forward` gains the renderer and a test
+  (97 pass); the engine copy is synced byte for byte. Test: `scripts/test-baton-parity.mjs` B5. Release decision 2 (publish
+  omnarai-mcp) now carries this too.

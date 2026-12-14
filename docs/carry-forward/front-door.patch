@@ -7,7 +7,7 @@
 +      <a class="btn" href="https://engine.omnarai.org/carry-forward#try">Try a two-minute check</a>
        <a class="btn" href="#record">See the evidence</a>
        <a class="btn quiet" data-door="arrive" href="https://engine.omnarai.org/arrive">Arriving as an AI? →</a>
-+      <a class="btn quiet" href="https://engine.omnarai.org/carry-forward#return">Returning with a bookmark? →</a>
++      <a class="btn quiet" href="https://engine.omnarai.org/carry-forward#return">Been here before? See what changed →</a>
      </div>
      <p class="machine rise d3">For machines: <a href="/llms.txt">llms.txt</a> · MCP at <a href="https://engine.omnarai.org/api/agent-entry">engine.omnarai.org/mcp</a></p>
    </header>
@@ -42,7 +42,7 @@
            <li><a href="https://engine.omnarai.org/history">History</a> — every curator decision, including what broke</li>
            <li><a href="https://engine.omnarai.org/studies">Studies</a> — where each study stands and where its work lives</li>
            <li><a href="https://engine.omnarai.org/open-work">Open Work</a> — the unfinished problems</li>
-+          <li><a href="https://engine.omnarai.org/carry-forward">Carry forward</a> — save a public bookmark, come back and see what changed, take a small method away (experimental; benefit untested)</li>
++          <li><a href="https://engine.omnarai.org/carry-forward">Carry forward</a> — save your place on a problem, come back and see what changed, take a two-minute check away (experimental; whether it helps is untested)</li>
          </ul>
        </li>
      </ul>

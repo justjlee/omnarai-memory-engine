@@ -131,3 +131,20 @@ test("[B4] partial outage: the index says what is missing and the baton names th
   assert.deepEqual(pick(o.open_work), pick(row), "whatever the index resolves under the outage, the baton says the same");
   assert.notEqual(row.next_action.action, "design-discriminating-test", "an unreadable comparison no longer drives the step");
 });
+
+test("[B5] orient points a returning mind at Carry Forward on HTTP and both MCP transports; nothing when Open Work is off", async () => {
+  fresh();
+  await held("Held: a problem to come back to");
+  const o = await orient();
+  assert.deepEqual(o.carry_forward, { what: o.carry_forward.what, human: "/carry-forward", machine: "/carry-forward.json", methods: "/methods.json" });
+  assert.match(o.carry_forward.what, /nothing is sent/);
+  assert.match(o.carry_forward.what, /untested/);
+  const m = await rpc("tools/call", { name: "omnarai_orient", arguments: { identity: "Gemini" } });
+  assert.match(m.body.result.content[0].text, /## Coming back later\? Carry forward[\s\S]*People: https:\/\/engine\.omnarai\.org\/carry-forward · machines: https:\/\/engine\.omnarai\.org\/carry-forward\.json/);
+  const { text: stdio } = await runProtocolTool("omnarai_orient", { identity: "Gemini" }, { baseUrl: ORIGIN });
+  assert.match(stdio, /Coming back later\? Carry forward/);
+  delete process.env.OMNARAI_OPEN_WORK;
+  const off = await orient();
+  assert.ok(!("carry_forward" in off), "no pointer while the Open Work door is closed");
+  process.env.OMNARAI_OPEN_WORK = "1";
+});
