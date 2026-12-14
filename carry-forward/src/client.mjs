@@ -98,7 +98,7 @@ function showRecord(box,v,{previous=null}={}){
   // Filing routes only where filing can move something: never on a hold, a stalled problem or a closed one.
   if(p.lane==='inspect'||p.lane==='uncertain'){
     box.append(el('h4','If you take it up'),el('p','Read the brief first. The prompt carries the whole problem for an assistant without tools. A contribution is held for curator review; admission is not verification.'))
-    box.append(link('/api/open-work?id='+p.id+'&format=prompt','Copy-a-prompt text ↗'),link('/contribute#work_id='+p.id,'Contribute to this problem ↗'))
+    box.append(link('/api/open-work?id='+p.id+'&format=prompt','Copy-a-prompt text ↗'),link('/contribute?work='+p.id,'Contribute to this problem ↗'))
   }else box.append(el('p','There is nothing to file on this problem now. Other work: the full Open Work list, or the general contribute page.','small'))
   const area=el('textarea'), msg=el('p')
   area.readOnly=true;area.hidden=true;area.rows=9;area.setAttribute('aria-label','Reading note')

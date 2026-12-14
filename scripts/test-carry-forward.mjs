@@ -208,12 +208,12 @@ test("[U3] a deep link selects only a valid public ID; a missing one says so wit
 test("[U4] filing links appear only where filing can move something", async () => {
   const offered = await start();
   const id0 = demoData().index.problems[0].id;
-  assert.ok(offered.u.record.links().includes(`/contribute#work_id=${id0}`));
+  assert.ok(offered.u.record.links().includes(`/contribute?work=${id0}`));
   assert.ok(offered.u.record.links().includes(`/api/open-work?id=${id0}&format=prompt`));
   for (const i of [1, 2]) {
     const id = demoData().index.problems[i].id;
     const held = await start({ hash: `#${id}` });
-    assert.ok(!held.u.record.links().some((l) => l.startsWith("/contribute#")), `no work-bound filing link on ${held.u.record.textContent.slice(0, 40)}`);
+    assert.ok(!held.u.record.links().some((l) => l.startsWith("/contribute?work=")), `no work-bound filing link on ${held.u.record.textContent.slice(0, 40)}`);
     assert.match(held.u.record.textContent, /nothing to file on this problem now/i);
   }
 });
