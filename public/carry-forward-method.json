@@ -58,7 +58,7 @@
   "answers_input": "one boolean per case id",
   "artifact": "the-word-only.html",
   "artifact_url": "/methods/two-condition-boundary/1/the-word-only.html",
-  "artifact_sha256": "503771f46e626ade962da04b0e0ea848977c1ac1b86d9fca8a6dfd28ae29a9b8",
+  "artifact_sha256": "ab0b06a992d0f65e1ed2e2a6a4d1d1afc377904fa0bf8661eea4f08c13d65b45",
   "scorer_source_sha256": "199a950c9b61e23471d99eea3107b3b99d341b3539afba29e6cf3e61a8a74043",
   "artifact_note": "The digest is for corruption checks. A digest served beside the file cannot authenticate its publisher.",
   "case_files": {

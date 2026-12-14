@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>The word only · a portable check · Omnarai</title>
+<title>The word only · a check you can take anywhere · Omnarai</title>
 <style>:root{--night:#0d1019;--paper:#f8f1df;--soft:#bbbaca;--gold:#efc685;--aqua:#93d6c9;--line:#343642;--panel:#151924;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace;--serif:Georgia,'Times New Roman',serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -94,31 +94,88 @@ code{font:14px/1.5 var(--mono);color:var(--paper);overflow-wrap:anywhere}
 .draft{margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
 .draft textarea{width:100%}
 @media(max-width:780px){.statusbox input{width:100%}}
+/* Ease-of-understanding pass (2026-12-14): three start choices, numbered steps, one main action per problem. */
+.start{display:grid;gap:12px;margin:8px 0 4px;max-width:34em}
+.choice{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;padding:16px 18px;border:1px solid #474a5a;border-radius:10px;background:rgba(21,25,36,.82);color:var(--paper);text-decoration:none}
+.choice:hover,.choice:focus-visible{border-color:var(--gold);background:#1c2131}
+.choice .n{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--night);font:700 18px/1 system-ui,sans-serif}
+.choice strong{font-size:18px}.choice span:last-child{color:var(--soft);font-size:15px}
+.steps{display:flex;flex-wrap:wrap;gap:10px 28px;padding:0;margin:4px 0 8px;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;color:var(--soft);padding:0}.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);font:600 13px/1 system-ui,sans-serif}
+.steplabel{font:600 13px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--aqua);margin:30px 0 10px}
+.layout .steplabel{margin-top:0}
+.group{margin-bottom:18px}.grouptitle,.grouphead>summary{font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:6px 0}
+.grouphead{border:0}.options .count{display:block;margin-top:6px;font-size:13px;color:var(--soft)}
+.back{display:none}
+.cardhead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600;background:#2a2f3f;color:var(--paper)}
+.pill-inspect{background:var(--aqua);color:var(--night)}.pill-uncertain{background:#d9c27a;color:var(--night)}.pill-wait{background:#3b3f52;color:var(--paper)}.pill-read{background:#2c3a37;color:var(--aqua)}
+.progress{display:flex;gap:10px;align-items:center;color:var(--soft);font-size:14px}.dots{display:inline-flex;gap:5px}
+.dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--gold)}.dot.on{background:var(--gold)}
+.now{margin:22px 0 10px;padding:18px 20px;border-radius:8px;background:#1b2030;border:1px solid #333849}
+.now h4{margin-top:0!important}.plainstep{font:22px/1.3 var(--serif);color:var(--paper);margin:6px 0 4px}
+.caution{margin:14px 0;padding:12px 16px;border-left:3px solid #e7c15d;background:#262316}.caution strong{display:block;margin-bottom:4px}.caution ul{margin:0}
+.howto{padding-left:22px;color:var(--soft)}.howto li{padding-bottom:10px}.howto a{display:inline-block;margin:4px 0 0!important}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:12px 0}
+.saved-msg:not(:empty){color:var(--aqua)}
+.more{margin-top:18px}.more>summary{color:var(--soft)}
+.placelist{list-style:none;padding:0}.placelist li{border-top:1px solid var(--line);padding:14px 0}.placelist strong{display:block;font-size:17px}
+.fresh{background:var(--panel);padding:clamp(18px,3vw,32px);border-radius:4px;margin-top:18px}
+.filebox{margin:10px 0 6px}
+#lesson:not([hidden]){margin-top:-6px}
+@media(max-width:780px){
+.choice{padding:14px}.choice strong{font-size:17px}
+.back{display:inline-block;margin:0 0 12px!important}
+nav{gap:12px;flex-wrap:wrap}nav button{font-size:13px}
+}
+.hint{font-size:14px;color:var(--soft);margin:8px 0}
+.placelist .hint{display:block;margin:2px 0 6px}
+@media(max-width:780px){.steps{flex-direction:column;gap:8px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#record a.back{display:none}
+@media(max-width:780px){#record a.back{display:inline-block}}
 
 textarea{min-height:8em}.draft textarea{min-height:16em}
 .facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;font-size:14px;color:var(--soft)}.facts dt{color:var(--gold);font:12px/1.9 var(--mono);text-transform:uppercase;letter-spacing:.08em}.facts dd{margin:0}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:44em}.names input,.cases input[type=text]{width:100%;padding:10px 12px;background:var(--night);color:var(--paper);border:1px solid #4a4c5c;border-radius:6px;font-size:16px}
+.cases{width:100%;border-collapse:collapse;margin:10px 0 6px}.cases th{text-align:left;font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--gold);padding:8px 6px;vertical-align:bottom}
+.cases td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:middle}.cases td.tick{text-align:center}.cases input[type=checkbox]{width:24px;height:24px;accent-color:#efc685}
+.verdict{font-size:14px}.verdict.ok{color:var(--aqua)}.verdict.bad{color:#ffa595}
+#result{font:21px/1.4 var(--serif);color:var(--paper);margin:14px 0}#missing{color:#f2d98d}
+@media(max-width:700px){.names{grid-template-columns:1fr}.cases thead{display:none}.cases tr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;border-top:1px solid var(--line);padding:10px 0}.cases td{border:0;padding:2px 0}.cases td.name,.cases td.out,.cases td.del{grid-column:1/-1}.cases td.tick{text-align:left;font-size:14px;color:var(--soft)}.cases td.tick::before{content:attr(data-label);display:block}}
 </style></head><body>
 <main class="wrap block">
-<div class="tag">Omnarai · Portable check 01 · two-condition-boundary v1 · Experimental · benefit untested</div>
+<div class="tag">Omnarai · Portable check 01 · two-condition-boundary v1 · Experimental · whether it helps is untested</div>
 <h1>The word <em>only.</em></h1>
-<p class="deck">Does a correction reach every case that needs it, and leave the others alone?</p>
-<p>For a rule that needs both conditions, compare a yes or no decision against A and B. Work locally: this file makes no network request and sends nothing. Save the case labels separately from the predictions. All four combinations must occur at least once. Use unique lowercase IDs beginning with a letter. The example uses a fictional sound archive.</p>
-<div class="pair">
-<div><h3><label for="set">1. Reference cases</label></h3>
-<textarea id="set" rows="18" spellcheck="false"></textarea></div>
-<div><h3><label for="answers">2. Predicted decisions</label></h3>
-<textarea id="answers" rows="9" spellcheck="false"></textarea>
-<p><button id="check" class="btn" type="button">Check decisions</button> <button id="reset" class="link" type="button">Restore example</button></p>
-<div role="status" id="result"></div></div></div>
+<p class="deck">Does a fix reach every case that needs it, and leave the others alone?</p>
+<p>Use this when a change should apply <strong>only when two things are both true</strong>. For example: shift the timing only for recorder B, and only before it was repaired. This page works on its own, offline. Nothing you type leaves this page.</p>
+
+<h3 class="steplabel">Step 1 · Name your two conditions</h3>
+<div class="names">
+<label>First condition <input id="nameA" type="text" autocomplete="off"></label>
+<label>Second condition <input id="nameB" type="text" autocomplete="off"></label>
+</div>
+
+<h3 class="steplabel">Step 2 · List your cases</h3>
+<p>For each case, tick which conditions are true according to a source you trust, then tick whether <strong>your rule</strong> would change it. Include at least one case of each kind (both yes, both no, and each one alone). The example below uses a made-up sound archive.</p>
+<table class="cases"><thead><tr><th>Case</th><th id="headA">First condition</th><th id="headB">Second condition</th><th>My rule changes it</th><th>Result</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="rows"></tbody></table>
+<p><button id="addRow" class="link" type="button">+ Add a case</button> <button id="reset" class="link" type="button">Restore the example</button></p>
+
+<h3 class="steplabel">Step 3 · Check</h3>
+<p><button id="check" class="btn" type="button">Check my rule</button></p>
+<div role="status" id="result"></div>
+<ul id="missing"></ul>
+
 <section class="draft" aria-labelledby="draft-h">
-<h3 id="draft-h">Found a case where it fails? Draft a report</h3>
-<p>Optional. The draft is written here, on your device, from the counts above. It leaves out your cases, labels and file names. Edit it, then decide yourself whether to share it. Nothing is sent from this file.</p>
-<label><input type="checkbox" id="withIds"> Include the IDs of the failing cases (only if they are not private)</label>
-<p><button id="draft" class="btn" type="button">Write the draft</button></p>
+<h3 class="steplabel" id="draft-h">Step 4 (optional) · Found where it fails? Write a short report</h3>
+<p>The report is written here, on your device, from the counts above. It leaves out your case names and conditions. Edit it, then decide yourself whether to share it.</p>
+<label><input type="checkbox" id="withIds"> Include which case numbers failed (only if that is not private)</label>
+<p><button id="draft" class="btn" type="button">Write the report</button></p>
 <textarea id="draftText" aria-label="Report draft" spellcheck="true" hidden></textarea>
-<p id="draftNext" hidden>To share it, copy the draft and paste it at <a href="https://engine.omnarai.org/contribute" rel="noreferrer">engine.omnarai.org/contribute</a> as a standalone contribution, not on any Open Work problem: this check is a teaching example and belongs to no study. It is held for review; admission is not verification.</p>
+<p id="draftNext" hidden>To share it, copy the text and paste it at <a href="https://engine.omnarai.org/contribute" rel="noreferrer">engine.omnarai.org/contribute</a> as a standalone contribution, not on any Open Work problem: this check is a teaching example and belongs to no study. A person reviews it before anything is published; being published is not the same as being shown correct.</p>
 </section>
-<details open><summary>What this method is, and is not</summary>
+
+<details><summary>What this check can and cannot tell you</summary>
 <dl class="facts">
 <dt>Method</dt><dd>two-condition-boundary, version 1 (edition 2026-12-14)</dd>
 <dt>Use when</dt><dd>An independent reference labels two boolean conditions. The change applies exactly when both are true.</dd>
@@ -127,11 +184,18 @@ textarea{min-height:8em}.draft textarea{min-height:16em}
 <dt>Limits</dt><dd>Checks decisions against supplied labels. The passing cases do not establish transfer, generality or a measured gain.</dd>
 <dt>Evidence</dt><dd>Untested. Can I run the example: yes. Reproduced by someone else: unknown. Used elsewhere: unknown. Controlled comparison: none.</dd>
 <dt>Origin</dt><dd>Inspired by the Omnarai Correction Relay question, OMN-WORK-1796741280284-96c523a1. A separate teaching example: no data from that study is used, and nothing here is part of it.</dd>
-<dt>Updates</dt><dd>No website can recall this copy. To see whether a newer edition exists, open engine.omnarai.org/methods yourself and compare the version.</dd>
+<dt>Updates</dt><dd>No website can recall this copy. To see whether a newer version exists, open engine.omnarai.org/methods yourself and compare the version number.</dd>
 </dl>
 </details>
-<details><summary>How to use this with another project</summary>
-<p>First confirm from independent records that the correction applies exactly when both conditions hold. Collect examples on either side of each boundary, including equality. Keep their labels away from whoever makes predictions. Paste local copies of both files here, removing any private details. A decision of true applies the change. A missed case needed it. An overapplication changed an unaffected case. This checks the decisions against supplied labels. It cannot verify the labels, the cause of an error or the benefit of a handoff. If the rule needs exceptions or unknowns, choose a different check.</p></details>
+<details><summary>Advanced: work with the data directly</summary>
+<p>The table is stored as two small pieces of data: the cases (boundary-cases/1) and your rule's answers (one true or false per case). You can copy them out, or paste data in.</p>
+<div class="pair">
+<div><label for="set">Cases</label><textarea id="set" rows="12" spellcheck="false"></textarea></div>
+<div><label for="answers">Answers</label><textarea id="answers" rows="12" spellcheck="false"></textarea></div>
+</div>
+<p><button id="showData" class="link" type="button">Show my table as data</button> <button id="loadData" class="link" type="button">Load this data into the table</button></p>
+<p id="dataMsg" role="status"></p>
+</details>
 <p class="mono">boundary-cases/1 · scorer SHA-256 · 199a950c9b61e23471d99eea3107b3b99d341b3539afba29e6cf3e61a8a74043</p>
 </main><script>
 // A transferable, deterministic two-by-two check. No user-supplied code.
@@ -184,11 +248,48 @@ function returnDraft(method, report, { includeIds = false } = {}) {
   ].join('\n')
 }
 
+// The offline check's table (2026-12-14, ease-of-understanding pass). PURE: turns a simple table a person fills in
+// (two condition names; per case a name and three yes/no ticks) into the same boundary-cases/1 data the scorer has
+// always read, and its results back into plain sentences. Nothing here touches the DOM, storage or the network.
+const blankRow = (i) => ({ name: `Case ${i + 1}`, a: false, b: false, change: false })
+
+/** The table as the scorer's two inputs. Case IDs are generated (case-1 …) so a person's names never need rules. */
+function toData(model) {
+  const rows = model.rows || []
+  const set = { schema: 'boundary-cases/1', id: 'my-cases', a: String(model.nameA || 'Condition A'), b: String(model.nameB || 'Condition B'),
+    cases: rows.map((r, i) => ({ id: `case-${i + 1}`, label: String(r.name || `Case ${i + 1}`).slice(0, 200), a: Boolean(r.a), b: Boolean(r.b) })) }
+  const answers = Object.fromEntries(rows.map((r, i) => [`case-${i + 1}`, Boolean(r.change)]))
+  return { set, answers }
+}
+
+/** Data (for example pasted under "Advanced") back into a table. Throws on anything that is not that data. */
+function fromData(set, answers) {
+  if (!set || set.schema !== 'boundary-cases/1' || !Array.isArray(set.cases) || !answers || typeof answers !== 'object') throw new Error('Not case data')
+  return {
+    nameA: typeof set.a === 'string' ? set.a : 'Condition A', nameB: typeof set.b === 'string' ? set.b : 'Condition B',
+    rows: set.cases.map((c, i) => ({ name: String(c.label || c.id || `Case ${i + 1}`), a: c.a === true, b: c.b === true, change: answers[c.id] === true })),
+  }
+}
+
+/** Which of the four yes/no combinations are missing, as instructions a person can follow. */
+function missingCombos(model) {
+  const A = model.nameA || 'the first condition', B = model.nameB || 'the second condition'
+  const have = new Set((model.rows || []).map((r) => `${Boolean(r.a)}${Boolean(r.b)}`))
+  const say = (a, b) => `Add a case where “${A}” is ${a ? 'yes' : 'no'} and “${B}” is ${b ? 'yes' : 'no'}.`
+  return [[true, true], [true, false], [false, true], [false, false]].filter(([a, b]) => !have.has(`${a}${b}`)).map(([a, b]) => say(a, b))
+}
+
+/** One plain verdict per row, from a boundary report. */
+function rowVerdicts(report) {
+  return report.results.map((r) => (r.error === 'missed' ? '✗ Missed: this one needed the change'
+    : r.error === 'overapplied' ? '✗ Changed by mistake: this one was fine'
+      : r.expected ? '✓ Right: changed, as it should be' : '✓ Right: left alone, as it should be'))
+}
+
+const summary = (r) => `Missed ${r.missed} of ${r.eligible} that needed the change · changed ${r.tooBroad} of ${r.ineligible} that should have been left alone`
+
 const METHOD={"id":"two-condition-boundary","version":1,"scorer_source_sha256":"199a950c9b61e23471d99eea3107b3b99d341b3539afba29e6cf3e61a8a74043"}
-const set=document.getElementById('set'),answers=document.getElementById('answers'),result=document.getElementById('result')
-let last=null
-function reset(){
-  set.value=JSON.stringify({
+const EXAMPLE=fromData({
   "schema": "boundary-cases/1",
   "id": "fictional-sound-archive-v1",
   "rule": "For a listening copy, move transcript cues forward two seconds only for recorder B before 1 May. Keep every source recording unchanged.",
@@ -200,28 +301,59 @@ function reset(){
     {"id":"bell", "label":"A bell at sea", "device":"A", "day":"30 Apr", "a":false, "b":true},
     {"id":"rain", "label":"Rain on slate", "device":"A", "day":"02 May", "a":false, "b":false}
   ]
-},null,2)
-  answers.value=JSON.stringify({"marsh":true,"jetty":true,"bell":false,"rain":false},null,2)
-  result.textContent=''
-  last=null
+},{"marsh":true,"jetty":true,"bell":false,"rain":false})
+const $=id=>document.getElementById(id)
+let model=JSON.parse(JSON.stringify(EXAMPLE)),last=null
+function make(tag,props){const e=document.createElement(tag);Object.assign(e,props||{});return e}
+function td(child,cls,label){const c=make('td');if(cls)c.className=cls;if(label)c.setAttribute('data-label',label);c.append(child);return c}
+function heads(){$('headA').textContent=model.nameA||'First condition';$('headB').textContent=model.nameB||'Second condition'}
+function stale(){
+  last=null;$('result').textContent='';$('missing').replaceChildren()
+  document.querySelectorAll('.verdict').forEach(v=>{v.textContent='';v.className='verdict'})
+  $('draftText').hidden=true;$('draftNext').hidden=true
 }
-function run(){
+function tick(row,key,label){const i=make('input',{type:'checkbox',checked:row[key]});i.setAttribute('aria-label',label);i.onchange=()=>{row[key]=i.checked;stale()};return i}
+function render(){
+  $('nameA').value=model.nameA;$('nameB').value=model.nameB;heads()
+  const body=$('rows');body.replaceChildren()
+  model.rows.forEach((r,i)=>{
+    const tr=make('tr')
+    const name=make('input',{type:'text',value:r.name});name.setAttribute('aria-label','Name of case '+(i+1));name.oninput=()=>{r.name=name.value;stale()}
+    const out=make('span',{className:'verdict',id:'v'+i})
+    const del=make('button',{type:'button',className:'link',textContent:'Remove'});del.setAttribute('aria-label','Remove case '+(i+1));del.onclick=()=>{model.rows.splice(i,1);render();stale()}
+    tr.append(td(name,'name'),td(tick(r,'a',(model.nameA||'First condition')+', case '+(i+1)),'tick',model.nameA),td(tick(r,'b',(model.nameB||'Second condition')+', case '+(i+1)),'tick',model.nameB),td(tick(r,'change','My rule changes case '+(i+1)),'tick','My rule changes it'),td(out,'out'),td(del,'del'))
+    body.append(tr)
+  })
+}
+function check(){
+  stale()
+  const miss=$('missing')
+  if(model.rows.length<4){$('result').textContent='Add at least four cases, one of each kind, then check again.';for(const g of missingCombos(model))miss.append(make('li',{textContent:g}));return}
+  const gaps=missingCombos(model)
+  if(gaps.length){$('result').textContent='Almost there: the check needs at least one case of each kind.';for(const g of gaps)miss.append(make('li',{textContent:g}));return}
+  const {set,answers}=toData(model)
   try{
-    if(set.value.length>1000000||answers.value.length>1000000)throw Error()
-    const r=scoreBoundary(JSON.parse(set.value),JSON.parse(answers.value))
-    last=r
-    result.textContent=r.missed+' / '+r.eligible+' missed. '+r.tooBroad+' / '+r.ineligible+' overapplied. '+r.results.filter(x=>x.error).map(x=>x.id+' ('+x.error+')').join(', ')
-  }catch{last=null;result.textContent='Invalid input. Check the schema, IDs, boolean values and all four combinations.'}
+    const r=scoreBoundary(set,answers);last=r
+    $('result').textContent=summary(r)
+    rowVerdicts(r).forEach((t,i)=>{const v=$('v'+i);if(v){v.textContent=t;v.className='verdict '+(t.charAt(0)==='✓'?'ok':'bad')}})
+  }catch{$('result').textContent='The table could not be checked. Give every case a name and try again.'}
 }
-document.getElementById('check').onclick=run
-document.getElementById('reset').onclick=reset
-set.oninput=answers.oninput=()=>{result.textContent='';last=null}
-document.getElementById('draft').onclick=()=>{
-  const text=document.getElementById('draftText'),next=document.getElementById('draftNext')
-  if(!last){run()}
+$('nameA').oninput=()=>{model.nameA=$('nameA').value;heads();stale()}
+$('nameB').oninput=()=>{model.nameB=$('nameB').value;heads();stale()}
+$('addRow').onclick=()=>{model.rows.push(blankRow(model.rows.length));render();stale()}
+$('reset').onclick=()=>{model=JSON.parse(JSON.stringify(EXAMPLE));render();check()}
+$('check').onclick=check
+$('showData').onclick=()=>{const d=toData(model);$('set').value=JSON.stringify(d.set,null,2);$('answers').value=JSON.stringify(d.answers,null,2);$('dataMsg').textContent='Copied your table into the two boxes above.'}
+$('loadData').onclick=()=>{
+  try{if($('set').value.length>1000000||$('answers').value.length>1000000)throw Error();model=fromData(JSON.parse($('set').value),JSON.parse($('answers').value));render();check();$('dataMsg').textContent='Loaded into the table.'}
+  catch{$('dataMsg').textContent='That is not case data this page can read. Nothing in the table was changed.'}
+}
+$('draft').onclick=()=>{
+  const text=$('draftText'),next=$('draftNext')
+  if(!last)check()
   if(!last){text.hidden=true;next.hidden=true;return}
-  text.value=returnDraft(METHOD,last,{includeIds:document.getElementById('withIds').checked})
+  text.value=returnDraft(METHOD,last,{includeIds:$('withIds').checked})
   text.hidden=false;next.hidden=false;text.focus();text.select()
 }
-reset();run()
+render();check()
 </script></body></html>

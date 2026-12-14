@@ -32,7 +32,7 @@
       "claims",
       "seal"
     ],
-    "kept": "on the reader's device only; never uploaded, never synced",
+    "kept": "on the reader's device only: in that browser's own storage (localStorage, key omnarai-saved-places/1) when the person presses Save my place, or as a file they download; never uploaded, never synced",
     "never_contains": [
       "identity",
       "draft",

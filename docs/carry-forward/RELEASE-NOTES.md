@@ -109,3 +109,36 @@ Each part reverts on its own; no recorded decision, receipt, footprint or user f
 - The entry links: revert commit 5 (and do not apply the front-door patch).
 - Current standing on /studies: remove the `<script type="module">` line; the page falls back to its dated text and links.
 - History stays regenerated in any case: it is the log, served.
+
+## Ease-of-understanding pass (14 Dec 2026, later the same day; local only, not yet in the preview)
+
+Written for a visitor who is not technical. No claim, data rule or route changed.
+
+- **Start here.** The page opens with "Pick up where others left off" and three numbered choices: Look at a problem ·
+  See what changed · Try a two-minute check. The section tabs use the same words.
+- **Steps, not a wall of controls.** Each part shows numbered steps (Step 1 · Pick a problem → Step 2 · Where it stands;
+  Step 1 · Choose a saved place → Step 2 · What changed → Step 3 · Keep going).
+- **Plain words first, the record's words one click away** (`carry-forward/src/plain.mjs`). Every engine step has an
+  everyday name ("review-for-milestone" → "Review someone's claim"; "wait-for-curator" → "Waiting for the curator's
+  decision; nothing for a visitor to do"), every caution has a plain sentence under "Before you start", and changes read
+  "Step 1 is now done." / "A claim went from proposed to tested." The original wording, sources and fingerprints are
+  under "More detail". No plain sentence upgrades a claim (tested by L1–L3).
+- **One main action per problem.** "Save my place" for everyone; "If you want to take part" (three numbered steps:
+  open the problem as text → send what comes back → a person reviews it) only where taking part can move something;
+  "Read the closing summary" when finished; "nothing to send on this one now" when held.
+- **Save my place on this device.** Pressing it keeps the public bookmark in that browser's own storage
+  (`localStorage`, key `omnarai-saved-places/1`), listed under See what changed with "See what changed", "Update my
+  saved place to now" and "Forget". Nothing is sent; a tampered entry is ignored; without storage it says so and offers a
+  download. Files remain an option under "Or open a saved file". **Release decision 7:** the kit avoided browser storage;
+  this keeps it local and opt-in, as the kit's protocol allows. Remove `savePlace` to go back to files only.
+- **The offline check is a table** (`carry-forward/src/table.mjs`): name your two conditions, tick boxes per case, press
+  Check, read a verdict on each row ("✗ Changed by mistake: this one was fine"); missing kinds of case are asked for in
+  the person's own condition names. The data format is unchanged and still available under "Advanced".
+- Entry-point wording on Open Work and Arrive now says "save your place" too.
+
+Checks: `node --test scripts/test-carry-forward.mjs` 42 pass (P, L, U, M, G); affected engine suites, the bridge check and
+the build/history/claim/tier/envelope gates pass. Browser (local, today's public data): phone 375 px and wide 1440 px,
+the full newcomer path (start → problem → Save my place → See what changed → Update), the offline table fixed by
+unticking one box, keyboard from the first Tab to the first choice. Two bugs found and fixed in the browser: a list
+printing its style name, and the phone-only back link showing on desktop. The Vercel preview still shows the earlier
+version; redeploy the preview to see this one there.

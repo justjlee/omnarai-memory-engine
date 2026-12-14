@@ -12,6 +12,8 @@ human-initiated). The kit's design documents are not copied here; this folder ho
 | `src/continuity.mjs` | The read-only projection of the public list + one brief: display category, cautions, the bookmark (`omnarai-bookmark/0.1`), `compare`, the reading note. No clock, storage or network. |
 | `src/boundary.mjs` | The two-condition check (`boundary-cases/1`). No user-supplied code. |
 | `src/report.mjs` | The voluntary return draft: counts only by default; nothing is sent. |
+| `src/plain.mjs` | The plain-language layer: everyday words for every engine step, display category, caution and change. The record's own words stay under "More detail". |
+| `src/table.mjs` | The offline check's table: two named conditions and tick boxes per case, turned into `boundary-cases/1` and back. |
 | `src/client.mjs` | The page client. Concatenated by the build, not imported. Same-origin public GETs only. |
 | `src/page.html`, `src/page.css`, `src/art.mjs` | The page. The engraving is decorative, not a plot of data. |
 | `src/borrow.html` | The portable offline check (`/the-word-only.html`). Its own CSP forbids every request. |
@@ -47,7 +49,7 @@ Inputs are trusted local files parsed with standard `JSON.parse`; this is not a 
 
 - A display category is an aid; the record's own `next_action` and `next_action_from` are always shown word for word.
   A listed review target is not proof of eligibility. A hold (`wait-for-curator`, `wait-for-run`) offers nothing to file.
-- A bookmark holds public identifiers and fingerprints only. It is never uploaded. The public status lookup accepts a
+- A bookmark ("saved place") holds public identifiers and fingerprints only. It is kept in that browser's own storage only when the person presses Save my place (or downloaded as a file), and never uploaded. The public status lookup accepts a
   footprint ID and refuses anything else without sending it.
 - Failed or partial reads say so; no sample record is ever substituted.
 - The practice is fictional and separate from every registered study; a return draft is filed, if at all, by the
