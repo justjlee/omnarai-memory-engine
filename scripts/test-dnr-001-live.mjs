@@ -95,3 +95,15 @@ test("no key ever reaches the outputs", async () => {
   const leaky = { ...r, calls: [...r.calls, { reply_text: KEYS.XAI_API_KEY }] };
   assert.throws(() => writeOutputs({ outDir: path.join(dir, "bad"), out: leaky, keys: KEYS, summaryExtra: {} }), /key appeared/);
 });
+
+test("journal: one line per cell, written before the next call starts (a crash keeps every paid call)", async () => {
+  const lines = [];
+  const base = fakePost({ frozen });
+  let callsSeen = 0;
+  const r = await runCells({ frozen, panel, keys: KEYS, priceDate: "2026-12-19", testOnly: true, sleep: async () => {}, journal: (o) => lines.push(o),
+    post: async (u, h, b, t) => { assert.equal(lines.length, callsSeen, "every earlier cell is journaled before this call"); callsSeen++; return base(u, h, b, t); } });
+  assert.equal(lines.length, 48);
+  assert.ok(lines.every((l) => l.kind === "cell" && l.record && l.calls.length >= 1));
+  assert.deepEqual(lines.map((l) => l.record), r.replies.records);
+});
+

@@ -27,6 +27,8 @@
 // recorded as cut_off: true (INVALID: CUT_OFF_BY_CAP). output_tokens is NOT written to replies.json: providers count
 // reasoning differently (xAI outside completion_tokens, OpenAI inside), and the scorer's token test would then mark a
 // grok-4.7 reply cut off for reasoning it was never capped on. Token counts stay in calls.jsonl.
+// journal.jsonl (run mode) gets one line per cell as soon as it ends, before the next call, so a crash or kill after
+// paid calls still leaves every call and its reply on disk (Buffy/designer note, relay #24).
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -111,7 +113,7 @@ export function planFigures(frozen, panel, priceDate) {
 }
 
 /** The run itself. `post` is (url, headers, body, timeoutMs) → {status, json, text, duration_ms}; tests pass a fake. */
-export async function runCells({ frozen, panel, keys, post, now = () => new Date().toISOString(), priceDate, testOnly = false, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = () => {} }) {
+export async function runCells({ frozen, panel, keys, post, now = () => new Date().toISOString(), priceDate, testOnly = false, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = () => {}, journal = () => {} }) {
   const cells = cellsFrom(frozen, panel);
   // Build every request once with dummy keys first: a refusal stops the run before any call.
   for (const c of cells) {
@@ -124,8 +126,9 @@ export async function runCells({ frozen, panel, keys, post, now = () => new Date
   const started_at = now();
   for (const c of cells) {
     const worst = worstUsd(c, priceDate);
-    if (spent + worst > HALT_USD) { run_stop = "halt-budget"; log(`halt: spent $${spent.toFixed(4)} + next worst $${worst.toFixed(4)} > $${HALT_USD}`); break; }
+    if (spent + worst > HALT_USD) { run_stop = "halt-budget"; journal({ kind: "halt", at: now(), spent_usd: +spent.toFixed(6), next_worst_usd: +worst.toFixed(6) }); log(`halt: spent $${spent.toFixed(4)} + next worst $${worst.toFixed(4)} > $${HALT_USD}`); break; }
     const req = buildRequest({ provider: c.m.provider, model_id: c.m.model, messages: [{ role: "user", content: c.prompt }], max_tokens: c.m.cap, controls: c.m.controls }, keys);
+    const firstCall = calls.length;
     let res = null, err = null;
     for (let attempt = 1; attempt <= 2; attempt++) {
       try { res = await post(req.url, req.headers, req.body, TIMEOUT_MS); err = null; } catch (e) { res = null; err = e; }
@@ -151,6 +154,7 @@ export async function runCells({ frozen, panel, keys, post, now = () => new Date
     Object.assign(calls.at(-1), { usage, cost_usd: +cost.toFixed(6), worst_usd: +worst.toFixed(6), stop, fault });
     records.push({ family: c.m.family, model: c.m.model, arm: c.arm, task_id: c.task_id, prompt_sha256: c.prompt_sha256,
       raw_text: fault ? "" : String(ch?.message?.content ?? ""), finish_reason: fault ? `error: ${fault}` : String(finish ?? "none"), stop_reason: stop, cut_off: stop === "truncated" });
+    journal({ kind: "cell", calls: calls.slice(firstCall), record: records.at(-1), spent_usd: +spent.toFixed(6) });   // before the next call: a crash or kill keeps every paid call on disk
     log(`${c.task_id} ${c.arm} ${c.m.model}: ${stop}${fault ? ` (${fault})` : ""} $${cost.toFixed(4)} (total $${spent.toFixed(4)})`);
   }
   const run_completed_at = now();
@@ -237,7 +241,12 @@ if (isMain) {
       const r0 = spawnSync(process.execPath, [path.join(ROOT, "scripts/budget-preflight.mjs"), "--reserve", String(HALT_USD), "--label", "do-not-rediscover-001 run (Open Work M2)"], { stdio: "inherit", cwd: ROOT, env: { ...process.env, BLOB_READ_WRITE_TOKEN: keys.BLOB_READ_WRITE_TOKEN, PRIVATE_BLOB_READ_WRITE_TOKEN: keys.PRIVATE_BLOB_READ_WRITE_TOKEN } });
       if (r0.status !== 0) throw new Error("the budget ledger refused the $5 reservation; nothing spent");
       const { httpsPost } = await import("./crux-gate-live.mjs");
-      const r = await runCells({ frozen, panel, keys, post: httpsPost, priceDate: today(nowIso), log: (s) => console.log(s) });
+      fs.mkdirSync(out, { recursive: true });
+      const jpath = path.join(out, "journal.jsonl");
+      fs.writeFileSync(jpath, JSON.stringify({ kind: "start", at: new Date().toISOString(), runner: RUNNER_VERSION, approval_words: words, git_head: head }) + "\n", { flag: "wx" });
+      const secrets = Object.values(keys).filter((s) => typeof s === "string" && s.length >= 8);
+      const journal = (o) => { let line = JSON.stringify(o); if (secrets.some((k) => line.includes(k))) line = JSON.stringify({ kind: "withheld", note: "a key appeared in this line; withheld", task_id: o.record?.task_id ?? null }); fs.appendFileSync(jpath, line + "\n"); };
+      const r = await runCells({ frozen, panel, keys, post: httpsPost, priceDate: today(nowIso), log: (s) => console.log(s), journal });
       const summary = writeOutputs({ outDir: out, out: r, keys, summaryExtra: { approval_words: words, approved_for: today(nowIso), git_head: head, act_sha256: sha256(frozen.bytes.act) } });
       console.log(`RUN: ${summary.records}/${summary.expected_records} records, $${summary.usd_spent.toFixed(4)}, run stop ${summary.run_stop ?? "none"}. replies.json sha256 ${summary.replies_sha256}. Score it with ${SCORER}.`);
     } else {
