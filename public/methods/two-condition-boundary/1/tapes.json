@@ -1,0 +1,13 @@
+{
+  "schema": "boundary-cases/1",
+  "id": "fictional-sound-archive-v1",
+  "rule": "For a listening copy, move transcript cues forward two seconds only for recorder B before 1 May. Keep every source recording unchanged.",
+  "a": "Recorder B",
+  "b": "Recorded before 1 May",
+  "cases": [
+    {"id":"marsh", "label":"Marsh at dawn", "device":"B", "day":"30 Apr", "a":true, "b":true},
+    {"id":"jetty", "label":"The old jetty", "device":"B", "day":"01 May", "a":true, "b":false},
+    {"id":"bell", "label":"A bell at sea", "device":"A", "day":"30 Apr", "a":false, "b":true},
+    {"id":"rain", "label":"Rain on slate", "device":"A", "day":"02 May", "a":false, "b":false}
+  ]
+}

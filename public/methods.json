@@ -1,0 +1,32 @@
+{
+  "schema": "omnarai-methods/0.1",
+  "what_this_is": "Small, checkable methods anyone can take away and use without Omnarai. A method is listed when it has an example, a case that should fail, a scope, a source, a reproducible check and a way to report where it broke. A listing is not evidence that a method helps.",
+  "four_questions": [
+    "Can I run the example?",
+    "Has someone else reproduced the same output?",
+    "Has anyone used it elsewhere, and what did they find?",
+    "Is there a controlled comparison showing it helped?"
+  ],
+  "methods": [
+    {
+      "id": "two-condition-boundary",
+      "version": 1,
+      "title": "The word only",
+      "edition": "2026-12-14",
+      "evidence_status": "untested",
+      "evidence": {
+        "can_run_the_example": "yes: the download runs its example offline",
+        "reproduced_by_someone_else": "unknown",
+        "used_elsewhere": "unknown",
+        "controlled_comparison": "none"
+      },
+      "fictional_examples": true,
+      "practice": "/carry-forward#try",
+      "download": "/methods/two-condition-boundary/1/the-word-only.html",
+      "manifest": "/methods/two-condition-boundary/1/method.json",
+      "source_problem": "OMN-WORK-1796741280284-96c523a1",
+      "relationship": "teaching example inspired by the question; independent of study materials; never part of a registered study, trial or prompt"
+    }
+  ],
+  "report_a_failure": "Use the draft in the downloaded file, then paste it at /contribute as a standalone contribution. Nothing is sent automatically."
+}

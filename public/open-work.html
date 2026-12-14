@@ -102,6 +102,7 @@
   </div>
 
   <hr class="rule">
+  <p class="note" id="carry-forward-link">Been here before? <a href="/carry-forward#return">See what changed since you saved your place</a>. Something to take away: <a href="/methods">a two-minute check you can use anywhere</a> (experimental).</p>
   <h2>The problems</h2>
   <p id="status">Loading the problems from <span class="mono">/api/open-work</span>…</p>
   <div id="problems"></div>
@@ -377,7 +378,9 @@ POST /api/contribute
       navigator.clipboard.writeText(promptText).then(() => { msg.textContent = "Copied. Paste it into any assistant."; }, opened);
     });
     const back = $("a", "btnlink", "Paste the reply here →"); back.href = `/contribute?work=${encodeURIComponent(r.id)}`;
-    act.append(copy, back, msg);
+    // Carry Forward (2026-12-14): keep a public bookmark of this problem and compare it later. Built from the id only.
+    const carry = $("a", "btnlink", "Save your place, see changes later →"); carry.href = `/carry-forward#${encodeURIComponent(r.id)}`;
+    act.append(copy, back, carry, msg);
     c.append(act);
     const d = $("details"); const s = $("summary", null, "Open the record"); const holder = $("div");
     d.append(s, holder);

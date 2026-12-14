@@ -1,0 +1,12 @@
+{
+  "schema":"boundary-cases/1", "id":"synthetic-library-index-v1",
+  "rule":"Add a large-print shelf cross-reference only for a large-print book currently on the public shelves.",
+  "a":"Large print", "b":"Public shelf",
+  "cases":[
+    {"id":"river","a":true,"b":true},
+    {"id":"ink","a":false,"b":true},
+    {"id":"atlas","a":true,"b":false},
+    {"id":"iron","a":false,"b":false},
+    {"id":"fern","a":true,"b":true}
+  ]
+}

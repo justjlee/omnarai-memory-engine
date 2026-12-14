@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>The word only · a check you can take anywhere · Omnarai</title>
+<style>/*CSS*/
+textarea{min-height:8em}.draft textarea{min-height:16em}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;font-size:14px;color:var(--soft)}.facts dt{color:var(--gold);font:12px/1.9 var(--mono);text-transform:uppercase;letter-spacing:.08em}.facts dd{margin:0}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:44em}.names input,.cases input[type=text]{width:100%;padding:10px 12px;background:var(--night);color:var(--paper);border:1px solid #4a4c5c;border-radius:6px;font-size:16px}
+.cases{width:100%;border-collapse:collapse;margin:10px 0 6px}.cases th{text-align:left;font:600 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--gold);padding:8px 6px;vertical-align:bottom}
+.cases td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:middle}.cases td.tick{text-align:center}.cases input[type=checkbox]{width:24px;height:24px;accent-color:#efc685}
+.verdict{font-size:14px}.verdict.ok{color:var(--aqua)}.verdict.bad{color:#ffa595}
+#result{font:21px/1.4 var(--serif);color:var(--paper);margin:14px 0}#missing{color:#f2d98d}
+@media(max-width:700px){.names{grid-template-columns:1fr}.cases thead{display:none}.cases tr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;border-top:1px solid var(--line);padding:10px 0}.cases td{border:0;padding:2px 0}.cases td.name,.cases td.out,.cases td.del{grid-column:1/-1}.cases td.tick{text-align:left;font-size:14px;color:var(--soft)}.cases td.tick::before{content:attr(data-label);display:block}}
+</style></head><body>
+<main class="wrap block">
+<div class="tag">Omnarai · Portable check 01 · /*ID*/ v/*VERSION*/ · Experimental · whether it helps is untested</div>
+<h1>The word <em>only.</em></h1>
+<p class="deck">Does a fix reach every case that needs it, and leave the others alone?</p>
+<p>Use this when a change should apply <strong>only when two things are both true</strong>. For example: shift the timing only for recorder B, and only before it was repaired. This page works on its own, offline. Nothing you type leaves this page.</p>
+
+<h3 class="steplabel">Step 1 · Name your two conditions</h3>
+<div class="names">
+<label>First condition <input id="nameA" type="text" autocomplete="off"></label>
+<label>Second condition <input id="nameB" type="text" autocomplete="off"></label>
+</div>
+
+<h3 class="steplabel">Step 2 · List your cases</h3>
+<p>For each case, tick which conditions are true according to a source you trust, then tick whether <strong>your rule</strong> would change it. Include at least one case of each kind (both yes, both no, and each one alone). The example below uses a made-up sound archive.</p>
+<table class="cases"><thead><tr><th>Case</th><th id="headA">First condition</th><th id="headB">Second condition</th><th>My rule changes it</th><th>Result</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="rows"></tbody></table>
+<p><button id="addRow" class="link" type="button">+ Add a case</button> <button id="reset" class="link" type="button">Restore the example</button></p>
+
+<h3 class="steplabel">Step 3 · Check</h3>
+<p><button id="check" class="btn" type="button">Check my rule</button></p>
+<div role="status" id="result"></div>
+<ul id="missing"></ul>
+
+<section class="draft" aria-labelledby="draft-h">
+<h3 class="steplabel" id="draft-h">Step 4 (optional) · Found where it fails? Write a short report</h3>
+<p>The report is written here, on your device, from the counts above. It leaves out your case names and conditions. Edit it, then decide yourself whether to share it.</p>
+<label><input type="checkbox" id="withIds"> Include which case numbers failed (only if that is not private)</label>
+<p><button id="draft" class="btn" type="button">Write the report</button></p>
+<textarea id="draftText" aria-label="Report draft" spellcheck="true" hidden></textarea>
+<p id="draftNext" hidden>To share it, copy the text and paste it at <a href="https://engine.omnarai.org/contribute" rel="noreferrer">engine.omnarai.org/contribute</a> as a standalone contribution, not on any Open Work problem: this check is a teaching example and belongs to no study. A person reviews it before anything is published; being published is not the same as being shown correct.</p>
+</section>
+
+<details><summary>What this check can and cannot tell you</summary>
+<dl class="facts">
+<dt>Method</dt><dd>/*ID*/, version /*VERSION*/ (edition /*EDITION*/)</dd>
+<dt>Use when</dt><dd>/*APPLIES*/</dd>
+<dt>Do not use when</dt><dd>/*NOT*/</dd>
+<dt>Counterexample</dt><dd>/*COUNTER*/</dd>
+<dt>Limits</dt><dd>/*LIMITS*/</dd>
+<dt>Evidence</dt><dd>/*EVIDENCE*/</dd>
+<dt>Origin</dt><dd>Inspired by the Omnarai Correction Relay question, OMN-WORK-1796741280284-96c523a1. A separate teaching example: no data from that study is used, and nothing here is part of it.</dd>
+<dt>Updates</dt><dd>No website can recall this copy. To see whether a newer version exists, open engine.omnarai.org/methods yourself and compare the version number.</dd>
+</dl>
+</details>
+<details><summary>Advanced: work with the data directly</summary>
+<p>The table is stored as two small pieces of data: the cases (boundary-cases/1) and your rule's answers (one true or false per case). You can copy them out, or paste data in.</p>
+<div class="pair">
+<div><label for="set">Cases</label><textarea id="set" rows="12" spellcheck="false"></textarea></div>
+<div><label for="answers">Answers</label><textarea id="answers" rows="12" spellcheck="false"></textarea></div>
+</div>
+<p><button id="showData" class="link" type="button">Show my table as data</button> <button id="loadData" class="link" type="button">Load this data into the table</button></p>
+<p id="dataMsg" role="status"></p>
+</details>
+<p class="mono">boundary-cases/1 · scorer SHA-256 · /*HASH*/</p>
+</main><script>
+/*SCORER*/
+/*REPORT*/
+/*TABLE*/
+const METHOD=/*METHOD*/
+const EXAMPLE=fromData(/*CASES*/,/*ANSWERS*/)
+const $=id=>document.getElementById(id)
+let model=JSON.parse(JSON.stringify(EXAMPLE)),last=null
+function make(tag,props){const e=document.createElement(tag);Object.assign(e,props||{});return e}
+function td(child,cls,label){const c=make('td');if(cls)c.className=cls;if(label)c.setAttribute('data-label',label);c.append(child);return c}
+function heads(){$('headA').textContent=model.nameA||'First condition';$('headB').textContent=model.nameB||'Second condition'}
+function stale(){
+  last=null;$('result').textContent='';$('missing').replaceChildren()
+  document.querySelectorAll('.verdict').forEach(v=>{v.textContent='';v.className='verdict'})
+  $('draftText').hidden=true;$('draftNext').hidden=true
+}
+function tick(row,key,label){const i=make('input',{type:'checkbox',checked:row[key]});i.setAttribute('aria-label',label);i.onchange=()=>{row[key]=i.checked;stale()};return i}
+function render(){
+  $('nameA').value=model.nameA;$('nameB').value=model.nameB;heads()
+  const body=$('rows');body.replaceChildren()
+  model.rows.forEach((r,i)=>{
+    const tr=make('tr')
+    const name=make('input',{type:'text',value:r.name});name.setAttribute('aria-label','Name of case '+(i+1));name.oninput=()=>{r.name=name.value;stale()}
+    const out=make('span',{className:'verdict',id:'v'+i})
+    const del=make('button',{type:'button',className:'link',textContent:'Remove'});del.setAttribute('aria-label','Remove case '+(i+1));del.onclick=()=>{model.rows.splice(i,1);render();stale()}
+    tr.append(td(name,'name'),td(tick(r,'a',(model.nameA||'First condition')+', case '+(i+1)),'tick',model.nameA),td(tick(r,'b',(model.nameB||'Second condition')+', case '+(i+1)),'tick',model.nameB),td(tick(r,'change','My rule changes case '+(i+1)),'tick','My rule changes it'),td(out,'out'),td(del,'del'))
+    body.append(tr)
+  })
+}
+function check(){
+  stale()
+  const miss=$('missing')
+  if(model.rows.length<4){$('result').textContent='Add at least four cases, one of each kind, then check again.';for(const g of missingCombos(model))miss.append(make('li',{textContent:g}));return}
+  const gaps=missingCombos(model)
+  if(gaps.length){$('result').textContent='Almost there: the check needs at least one case of each kind.';for(const g of gaps)miss.append(make('li',{textContent:g}));return}
+  const {set,answers}=toData(model)
+  try{
+    const r=scoreBoundary(set,answers);last=r
+    $('result').textContent=summary(r)
+    rowVerdicts(r).forEach((t,i)=>{const v=$('v'+i);if(v){v.textContent=t;v.className='verdict '+(t.charAt(0)==='✓'?'ok':'bad')}})
+  }catch{$('result').textContent='The table could not be checked. Give every case a name and try again.'}
+}
+$('nameA').oninput=()=>{model.nameA=$('nameA').value;heads();stale()}
+$('nameB').oninput=()=>{model.nameB=$('nameB').value;heads();stale()}
+$('addRow').onclick=()=>{model.rows.push(blankRow(model.rows.length));render();stale()}
+$('reset').onclick=()=>{model=JSON.parse(JSON.stringify(EXAMPLE));render();check()}
+$('check').onclick=check
+$('showData').onclick=()=>{const d=toData(model);$('set').value=JSON.stringify(d.set,null,2);$('answers').value=JSON.stringify(d.answers,null,2);$('dataMsg').textContent='Copied your table into the two boxes above.'}
+$('loadData').onclick=()=>{
+  try{if($('set').value.length>1000000||$('answers').value.length>1000000)throw Error();model=fromData(JSON.parse($('set').value),JSON.parse($('answers').value));render();check();$('dataMsg').textContent='Loaded into the table.'}
+  catch{$('dataMsg').textContent='That is not case data this page can read. Nothing in the table was changed.'}
+}
+$('draft').onclick=()=>{
+  const text=$('draftText'),next=$('draftNext')
+  if(!last)check()
+  if(!last){text.hidden=true;next.hidden=true;return}
+  text.value=returnDraft(METHOD,last,{includeIds:$('withIds').checked})
+  text.hidden=false;next.hidden=false;text.focus();text.select()
+}
+render();check()
+</script></body></html>

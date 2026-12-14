@@ -79,7 +79,7 @@ test("[R2] contributed text is escaped; links are same-site and built from the i
   assert.doesNotMatch(baked, /<img src=x/);
   assert.match(baked, /Matters &lt;script&gt;alert\(&quot;x&quot;\)&lt;\/script&gt; &amp; more/);
   assert.match(baked, /Second &lt;img src=x onerror=&quot;alert\(1\)&quot;&gt; problem/);
-  for (const m of baked.matchAll(/href="([^"]+)"/g)) assert.match(m[1], /^\/(api\/open-work|contribute)/, m[1]);
+  for (const m of baked.matchAll(/href="([^"]+)"/g)) assert.match(m[1], /^\/(api\/open-work|contribute|carry-forward#OMN-WORK-\d{13}-[0-9a-f]{8}$)/, m[1]); // carry-forward: 2026-12-14, the id only
 });
 
 test("[R3] the bake declines unknown shapes; pending problems never appear", async () => {
