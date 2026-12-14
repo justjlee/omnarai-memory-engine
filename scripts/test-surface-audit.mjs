@@ -165,3 +165,15 @@ test("engine front page (F-01): a stale refuted-count word or a stale static fig
   const missing = await audit({ [`${E}/`]: { status: 200, body: "<html>an older page with no sentence</html>" } });
   assert.ok(missing.facts.some((g) => g.surface === "/" && g.quantity === "refuted_word" && g.level !== "pass"), "a page that drops the sentence is not in balance");
 });
+
+// 2026-12-14: a generated marker names the quantity its number is. "100 records" marked as re-elicitations (records
+// minus distinct questions) failed every post-promote gate as a stale record total; a marked record total still counts.
+test("a labelled re-elicitation figure is never read as a record total; a labelled record total still is", async () => {
+  const { toText, extract } = await import("../api/_surface-numbers.js");
+  const md = "Records: **<!--live:records-->232<!--/live-->.** The difference — **<!--live:reelicitations-->100<!--/live--> records** — is intentional.";
+  const found = extract(toText(md)).filter((f) => f.key === "records").map((f) => f.number);
+  assert.deepEqual(found, [], "232 has no noun after it here; 100 is re-elicitations, not records");
+  const stale = extract(toText("<!--live:records-->220<!--/live--> records across the Atlas")).map((f) => [f.key, f.number]);
+  assert.deepEqual(stale, [["records", 220]], "a marked record total is still judged, so drift is still caught");
+  assert.deepEqual(extract(toText("Of 232 records, 100 records are re-elicitations")).map((f) => f.number), [232, 100], "unmarked prose is judged as before");
+});
