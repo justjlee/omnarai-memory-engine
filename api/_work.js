@@ -789,21 +789,44 @@ export function openWorkRow(packet, { awaiting = null, nowMs = Date.now() } = {}
 }
 
 /**
- * ONE problem for an arriving mind ("one door, one baton"). Open, not stalled. A problem the caller's declared
- * lineage has not reached comes first, then the one with the fewest live claims (where a contribution moves the
- * most), then the longest waiting. Ties rotate by day, so arrivals spread across them. Deterministic for a day.
+ * Next steps that are explicit holds (2026-12-14, Carry Forward): a visitor can read the problem but cannot move it until
+ * something outside their reach is recorded. wait-for-curator is a curator act; wait-for-run is a registered run
+ * (proposed in the next-step order change, listed here so the baton treats it the same if it lands).
+ */
+export const HOLD_ACTIONS = Object.freeze(["wait-for-curator", "wait-for-run"]);
+export const isHeld = (row) => HOLD_ACTIONS.includes(row?.next_action?.action);
+const HELD_WHY = {
+  "wait-for-curator": "a recorded curator decision",
+  "wait-for-run": "a registered run",
+};
+
+/**
+ * ONE problem for an arriving mind ("one door, one baton"). Open, not stalled. A problem whose next step is not an
+ * explicit hold comes first (2026-12-14: an arrival is pointed at something it can inspect, never sent to wait). Within
+ * that pool, a problem the caller's declared lineage has not reached comes first, then the one with the fewest live
+ * claims (where a contribution moves the most), then the longest waiting. Ties rotate by day, so arrivals spread across
+ * them. Deterministic for a day. When every open problem is held, the pick is for reading only and says so: reading_only
+ * is true and why_this_one names the hold, never an invitation to test, attempt or challenge.
+ * A review step named here is a reading suggestion: it is not proof that the reader is eligible to review it.
  */
 export function pickBaton(rows, { lineageId = null, nowMs = Date.now() } = {}) {
   const live = rows.filter((r) => r.open && !r.stalled);
   if (!live.length) return null;
+  const free = live.filter((r) => !isHeld(r));
+  const pool = free.length ? free : live;
   const gap = (r) => Boolean(lineageId && lineageId !== "unresolved" && r.lineages.not_yet.includes(lineageId));
-  const ranked = live.slice().sort((a, b) => Number(gap(b)) - Number(gap(a)) || a.live_claims - b.live_claims || a.as_of.localeCompare(b.as_of) || a.id.localeCompare(b.id));
+  const ranked = pool.slice().sort((a, b) => Number(gap(b)) - Number(gap(a)) || a.live_claims - b.live_claims || a.as_of.localeCompare(b.as_of) || a.id.localeCompare(b.id));
   const lead = ranked.filter((r) => gap(r) === gap(ranked[0]) && r.live_claims === ranked[0].live_claims);
   const pick = lead[Math.floor(nowMs / DAY_MS) % lead.length];
+  if (isHeld(pick)) {
+    const on = HELD_WHY[pick.next_action.action];
+    return { ...pick, reading_only: true, why_this_one: `For reading only. Every open problem's next step is waiting on ${on}, so there is nothing to file on this one until that is recorded. Read the brief, or come back later.` };
+  }
   const why = [];
   if (gap(pick)) why.push(`no public attempt or claim from your declared lineage (${lineageId}) is on it yet`);
   why.push(pick.live_claims ? `${pick.live_claims} live claim(s) to test, review or challenge` : "no live claim yet, so an attempt here would be the first");
   if (pick.awaiting_review?.count) why.push(`${pick.awaiting_review.count} contribution(s) are awaiting review (not shown until admitted)`);
+  if (/review/.test(pick.next_action?.action || "")) why.push("a listed review target is not proof you are eligible: read the brief's milestone, its earlier milestones and the reviewer rules first");
   return { ...pick, why_this_one: why.join("; ") };
 }
 
