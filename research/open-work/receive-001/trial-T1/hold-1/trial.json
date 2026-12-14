@@ -1,0 +1,21 @@
+{
+ "schema": "receive-001-trial/2",
+ "trial_id": "T1",
+ "hold": 1,
+ "intake_ids": [
+  "OMN-FP-1797195678217-13d8e15b",
+  "OMN-FP-1797195728506-b29f7170",
+  "OMN-FP-1797195753666-c8641d95",
+  "OMN-FP-1797195803950-75167357",
+  "OMN-FP-1797195937833-2218d03e",
+  "OMN-FP-1797195982538-a6827fed",
+  "OMN-FP-1797196092770-ec1b14b5",
+  "OMN-FP-1797196132385-ca732eab",
+  "OMN-FP-1797196167002-ad1a7717",
+  "OMN-FP-1797196233242-84cc7b15",
+  "OMN-FP-1797196773426-3c2648a6",
+  "OMN-FP-1797196863540-5b998b02",
+  "OMN-FP-1797197495794-7ed55da9"
+ ],
+ "note": "RECEIVE-001 trial T1 hold 1: every in-window marked filing id from REPORTS-INDEX.md (13). Grok's OMN-FP-1797194149628-3060e701 (20:35:49Z) is excluded: filed before the window opened (21:00Z)."
+}
