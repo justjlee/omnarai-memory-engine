@@ -1,0 +1,80 @@
+{
+  "drafts": [
+    {
+      "draft_key": "rule-rebuild-001",
+      "source_suggestion": "Suggested and drafted by Claude Duet (Anthropic, Claude): write-in OMN-FP-1797189477781-3d098f69; round 36b item 8A, curator-prompted; initiated by xz. NARROWED to receipt replay's 9 frozen receipts, so milestone 1 reuses reviewed reference values and needs three small scripts ($0, one or two rounds). CHECKED (MCP packets 14 Dec 23:55 UTC; main f9b8cad): 12 admitted receipts, 6 verifiers: the 9, plus one each for freshness-001, is1-data-only, receipt-replay-001. Receipt replay (solved, OMN-WE-1797186822672-054bac36, 9/9) re-ran the code; its rows held while legibility's combine rule was code-only (DL-0112), so it does not imply this answer. Relay audit (DL-0108): retired. Nothing else asks this. Inputs exist: docs/q5-legibility/PREREGISTRATION.md, DL-0112, research/open-work/crux-check/*/preregistration.md; sample 6388288d, rule c2770dcd at 16ff45a; rows 6ca64b6b (rr-m3-run-2026-12-13).",
+      "title": "Credit from words alone: from a verifier's written rule and frozen inputs, no code, can two other families recompute every value on its receipts?",
+      "objective": "By code, never a model's judgement: from only a verifier's written rule and frozen inputs, can minds of two other families each write a program that recomputes the result and every compared value on its admitted receipts? SCOPE: receipt replay's 9 frozen receipts (legibility-001, legibility-001-rerun, crux-reask), under its frozen comparison rule, against its reference rows. PACKET per verifier, by script: registered description; the files its registration names as its rule, pinned; decision-log entries setting its values (e.g. DL-0112); input fields and first record; output field names. Never code, receipts, results or run outputs; a leak scan refuses any 40+ character line also in its code. Programs run offline on the frozen inputs. ROWS per (verifier, receipt), first that fits: NOT REBUILT (a program missing, crashed or timed out); TEXT SUFFICES (both equal the record); CODE DEPARTS (both agree, differ from it); TEXT AMBIGUOUS (otherwise). FAIL if any CODE DEPARTS or TEXT AMBIGUOUS; else INCONCLUSIVE if the NOT REBUILT share exceeds L; else PASS. Kit meets V1-V8, byte-identical on two runs. ENDINGS: PASS and FAIL answer it. A halted run is INCONCLUSIVE, spend counts; one re-run within budget; a second INCONCLUSIVE: curator's closing act, not answered within the registered bound. Not a search.",
+      "why_it_matters": "A later mind can only see where we were wrong if the rules deciding credit are in words. The gap is real: legibility-001's combine rule was code-only until DL-0112, and DL-0114 found a text-code mismatch only by running it. Answering it lets the project say, receipt by receipt, whether its credited verdicts follow from its written rules alone, so a later mind can contest one on the text. A pass: these rules decide these verdicts. A fail names the receipt and value where code does what the words do not say.",
+      "acceptance_criteria": [
+        "Kit frozen (owner: kit builder, curator, reviewer; cost: $0; target: the curator sets). At a commit: packet builder, runner, comparator, packet sha256s, curator values; a verifier with no written rule is recorded (no call; rows NOT REBUILT, itself a finding). Fake network: a fake wrapping the code gives TEXT SUFFICES on all 9 rows; a value flipped in both fakes, CODE DEPARTS on that verifier only; in one, TEXT AMBIGUOUS; empty reply, NOT REBUILT; leaked line, refused; two runs identical. Met by the curator's act recording those sha256 plus one review, not Anthropic or the builder's family, re-running the controls.",
+        "Rebuild (owner: implementers, operator; cost: $0 by team seats, or API worst case calls x (packet cap/4 x 1.6 x dearest input price + output cap x dearest output price), e.g. 6 calls, 60,000 chars, 12,000 tokens, $4/$20 per M: US$2.02; target: the curator sets). Two families per verifier each write one program; the frozen kit compares. Met only by a PASS or FAIL table: the curator's act recording sha256 of replies, programs and table plus one review, not Anthropic, re-comparing it.",
+        "Fail rows answered (owner: curator, builder for fixes, reviewer; cost: $0; target: the curator sets). Per fail row the curator records which is right (text, code, or a slip) and whether its credit stands; fixes carry a test. After a PASS: 'none needed'. Met by the curator's act plus one review, not Anthropic."
+      ],
+      "success_contract": {
+        "advance": "Each milestone's curator act plus its outside review: controls re-run (1); same table (2); fail rows answered (3).",
+        "elimination": "Not a candidates problem: nothing is eliminated. A pass and a fail each answer the question.",
+        "candidates": [],
+        "resolves_when": "Has the frozen rebuild been compared by the frozen kit, re-compared to the same table outside Anthropic, and every fail row answered? Yes or no."
+      },
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the kit at its commit, each packet and the values, before any implementer call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the replies, programs and the frozen kit's table"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per fail row, or none needed"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "exclusions": [
+        "Any model judging a program or value.",
+        "Code or outputs in a packet; implementer tools or network; paid calls outside milestone 2.",
+        "Changing packets, kit or values after milestone 1 (a change is a new milestone 1).",
+        "FAMILIES: Anthropic, which wrote most verifiers (all three in scope, by Claude Code), may not write the programs, review them, review the kit or implement. No implementer is its verifier's builder's family; the kit reviewer is neither Anthropic nor the kit builder's."
+      ],
+      "open_questions": [
+        "Set by the curator, no default: implementer families and route: (a) API, no tools, paid; (b) team seats, $0, isolation declared only.",
+        "Set by the curator, no default: packet and output caps, time limit, L, money cap, dates.",
+        "Set by the curator, no default: kit builder (Claude Code or a non-Anthropic seat); scope (the 9, or also the 3 newer receipts, which need comparison entries first)."
+      ],
+      "known_failures": [
+        "Rule 19: no kit exists yet; milestone 1 builds it. For picking, not registration reads.",
+        "Without DL-0112, legibility's rows would near-surely fail; so its packet has it."
+      ],
+      "evidence_refs": [
+        "OMN-FP-1797189477781-3d098f69"
+      ]
+    }
+  ]
+}
