@@ -146,6 +146,17 @@ echo
 echo ">> Tier distribution (tested-only split beside the legacy key · identities hold)"
 node scripts/check-tier-distribution.mjs
 echo
+# HARD gate: /history is generated from governance/decision-log.md (2026-12-14, Carry Forward). It shipped 66 entries
+# while the log held 117: a merged decision never reached the public page. Check only — a build never rewrites its inputs;
+# on failure run node scripts/build-history.mjs, review the diff, and commit it.
+echo ">> History matches the decision log (public/history.{md,html})"
+node scripts/build-history.mjs --check
+echo
+# HARD gate: dated editions stay dated and bound to their Open Work records (2026-12-14). /studies and the engine home's
+# state section show current standing only by reading /api/open-work at the point of reading (public/work-standing.mjs).
+echo ">> Study standing bindings (dated editions · canonical links · no static status claims)"
+node --test scripts/test-study-standing.mjs >/dev/null || { echo "   FAILED: node --test scripts/test-study-standing.mjs"; exit 1; }
+echo
 
 if [[ "${1:-}" == "--promote" ]]; then
   # IMPORTANT: promotion is a real PRODUCTION deployment, not a preview alias.
