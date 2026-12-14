@@ -70,7 +70,7 @@ test("[S1] /studies binds the confirmed anchors, each dated, each linked; the en
   const ids = new Set(slots.map((s) => s.dataset.workId));
   assert.deepEqual([...ids].sort(), Object.values(BINDINGS).sort(), "exactly the three confirmed bindings");
   for (const [anchor, id] of Object.entries(BINDINGS)) {
-    const tr = new RegExp(`<tr id="${anchor}"><td>[^]*?</td><td><p class="now"><span data-standing data-standing-state="static" data-work-id="${id}" data-as-of="2026-12-06" data-current-link="/open-work#${id}">`).exec(html);
+    const tr = new RegExp(`<tr id="${anchor}"><td>[^]*?</td><td><p class="now"><span data-standing data-standing-state="static" data-work-id="${id}" data-as-of="2026-12-06" data-current-link="/open-work#${id}" data-dated-below="true">`).exec(html);
     assert.ok(tr, `${anchor}: the dated row opens with its edition date and the canonical link`);
     assert.equal(slots.filter((s) => s.dataset.workId === id).length, 2, `${anchor}: one line in the current list and one at the row`);
     assert.match(html, new RegExp(`<a href="#${anchor}">`), `${anchor}: the current list links to its dated row`);
@@ -103,6 +103,9 @@ test("[S2] what the page rendered agrees with the index it read", async () => {
   assert.match(fresh.textContent, /^Now: Solved: every milestone is met\. A solved problem is a closed record, not a scientific finding\. 2 of 2 milestones met\. Record as of 2026-12-13, revision 3\. Latest registered test: pass, 2026-12-13\./);
   assert.ok(fresh.links().includes("/api/open-work?results=OMN-VR-1797182890210-441e4fbc"), "the published result is linked, not paraphrased");
   assert.ok(fresh.links().includes(`/open-work#${BINDINGS["freshness-001"]}`));
+  const atRow = slots.filter((s) => s.dataset.workId === BINDINGS["freshness-001"]);
+  assert.ok(atRow.some((s) => s.textContent.endsWith("Below, as written on 2026-12-06:")), "the row's Now line says the text under it is dated");
+  assert.ok(atRow.some((s) => !s.textContent.includes("Below, as written")), "the list line does not");
   // A historical declaration is checked for its date and link only.
   const hist = { schema: "work-display/1", rows: Object.entries(BINDINGS).map(([a, id]) => ({ surface: `/studies#${a}`, id, mode: "historical", as_of: "2026-12-06", current_link: `/open-work#${id}` })) };
   assert.equal(auditDisplay(NOW, hist).failures.length, 0);

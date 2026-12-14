@@ -791,7 +791,7 @@ export function openWorkRow(packet, { awaiting = null, nowMs = Date.now() } = {}
 /**
  * Next steps that are explicit holds (2026-12-14, Carry Forward): a visitor can read the problem but cannot move it until
  * something outside their reach is recorded. wait-for-curator is a curator act; wait-for-run is a registered run
- * (proposed in the next-step order change, listed here so the baton treats it the same if it lands).
+ * (api/_work-updates-data.js; the draft next-step order change would also emit it from the packet).
  */
 export const HOLD_ACTIONS = Object.freeze(["wait-for-curator", "wait-for-run"]);
 export const isHeld = (row) => HOLD_ACTIONS.includes(row?.next_action?.action);

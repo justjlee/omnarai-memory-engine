@@ -152,6 +152,12 @@ echo
 echo ">> History matches the decision log (public/history.{md,html})"
 node scripts/build-history.mjs --check
 echo
+# HARD gate: Carry Forward's served files are generated from carry-forward/ (2026-12-14) and carry none of the kit's
+# preview fixtures. Check only; on failure run node scripts/build-carry-forward.mjs and commit the result.
+echo ">> Carry Forward files match their sources (page · offline method · method index · machine route)"
+node scripts/build-carry-forward.mjs --check
+node --test scripts/test-carry-forward.mjs >/dev/null || { echo "   FAILED: node --test scripts/test-carry-forward.mjs"; exit 1; }
+echo
 # HARD gate: dated editions stay dated and bound to their Open Work records (2026-12-14). /studies and the engine home's
 # state section show current standing only by reading /api/open-work at the point of reading (public/work-standing.mjs).
 echo ">> Study standing bindings (dated editions · canonical links · no static status claims)"

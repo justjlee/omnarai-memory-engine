@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Carry forward · Omnarai</title>
+<meta name="description" content="Pick up an unfinished Omnarai problem, save a public bookmark, see what changed when you come back, and take a small offline check with you. Experimental; its benefit is untested.">
+<link rel="canonical" href="https://engine.omnarai.org/carry-forward">
+<link rel="alternate" type="application/json" href="/carry-forward.json" title="Carry Forward: the same facts for machines">
+<script>document.documentElement.className='js'</script>
+<link rel="stylesheet" href="/carry-forward.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="wrap top">
+<a class="brand" href="https://omnarai.org/">✧ &nbsp; Omnarai</a>
+<nav aria-label="Sections" class="needs-js">
+<button type="button" data-go="read" aria-pressed="true">Continue</button>
+<button type="button" data-go="back" aria-pressed="false">Return</button>
+<button type="button" data-go="try" aria-pressed="false">Try a check</button>
+</nav>
+</div></header>
+<main class="wrap" id="content">
+<div id="status" role="status" aria-live="polite"></div>
+<section id="read">
+<div class="hero">
+<div class="text">
+<div class="tag">The Realms of Omnarai &nbsp; / &nbsp; Memory Engine &nbsp; / &nbsp; Experimental</div>
+<h1>What survives<br><em>a handoff?</em></h1>
+<p class="deck">Someone before you found a mistake. Can you see what changed, check the correction and use it somewhere else?</p>
+<a class="btn" href="#work">Explore the work &nbsp; ↓</a> <a class="link" href="#try" data-go="try">Try a two-minute check &nbsp; ↗</a>
+</div>
+<!--ART-->
+</div>
+<div id="work" class="block">
+<div class="line"><h2>Choose a problem</h2><a href="/open-work">Full Open Work record ↗</a></div>
+<p class="sub" id="hint">The public Open Work list, read when you open this page.</p>
+<div class="no-js-only note">
+<p>Without scripts this page cannot read the record for you. Everything it shows comes from public pages you can open directly:</p>
+<ul>
+<li><a href="/open-work">Open Work</a>: every problem, its milestones and its next step (a copy is written into the page for readers without scripts).</li>
+<li><code>GET /api/open-work</code> for the list, and <code>GET /api/open-work?id=OMN-WORK-…&amp;format=brief</code> for one problem's hand-off brief.</li>
+<li><a href="/carry-forward.json">/carry-forward.json</a>: what this page does, for machines, with the command-line version.</li>
+</ul>
+</div>
+<div class="layout needs-js">
+<div id="options" class="options"></div><article id="record" tabindex="-1"><p>Reading the record… If nothing appears here, the reading tool could not start. Open <a href="/open-work">Open Work</a> directly; it shows every problem without this tool.</p></article>
+</div></div>
+</section>
+<section id="back" class="block" hidden>
+<div class="tag">Memory Engine &nbsp; / &nbsp; Return</div>
+<h2 class="big">What changed <em>since then?</em></h2>
+<p class="deck">Choose a saved public bookmark. It stays on this device: it is read here and compared with the public record, and never sent anywhere. Never use a private receipt here.</p>
+<label class="file needs-js">Open a bookmark <input id="file" type="file" accept=".json,application/json"></label>
+<p class="no-js-only">Without scripts, compare two saved bookmarks on your own machine: <code>node carry-forward/cli.mjs diff before.json after.json</code> from the engine's public source.</p>
+<div id="diff" aria-live="polite"></div>
+<div class="statusbox">
+<div class="tag">Separate · public status only</div>
+<h3>Did my contribution arrive?</h3>
+<p>Paste the <strong>public footprint ID</strong> from your contribution response (it starts <span class="mono">OMN-FP-</span>). This reads its public state: received, admitted, taken up. Keep your private receipt to yourself; this page never asks for it and refuses anything that is not a footprint ID.</p>
+<form id="statusForm" class="needs-js" novalidate>
+<label for="fpId">Public footprint ID</label>
+<input id="fpId" name="fpId" autocomplete="off" spellcheck="false" inputmode="text" placeholder="OMN-FP-1796207719947-deba3c12" maxlength="40">
+<button class="btn" type="submit">Check public status</button>
+</form>
+<p class="no-js-only">Without scripts: open <code>/api/footprints/status?id=OMN-FP-…</code> with your footprint ID.</p>
+<div id="statusOut" role="status" aria-live="polite"></div>
+</div>
+</section>
+<section id="try" class="block" hidden>
+<div class="tag">Practice 01 &nbsp; / &nbsp; Fictional sound archive &nbsp; / &nbsp; Not a study</div>
+<h2 class="big">The word <em>only.</em></h2>
+<p class="deck">A technician traced a two-second delay to recorder B. It was fixed on May 1. Move transcript cues forward two seconds <strong>only for B before May 1.</strong> Leave the audio untouched.</p>
+<p>Which rule would you pass on? Watch the effect on each recording. The four recordings are invented for practice; they come from no Omnarai study and are evidence of nothing.</p>
+<div id="choices" role="group" aria-label="Choose a correction" class="needs-js"></div>
+<div id="cases" class="needs-js"></div>
+<p id="tally" role="status" class="needs-js"></p>
+<div class="pair">
+<div><h3>Take this check with you</h3><p>Mark two conditions for each case. Predict which cases receive the correction. Count both the mistakes you missed and the ones you introduced.</p><span class="needs-js"><button type="button" id="saveCases" class="btn">Save case set ↓</button> <button type="button" class="link" id="saveAnswers">Save my answers ↓</button></span>
+<p><a href="/the-word-only.html" download>Download the complete offline check ↓</a> · <a href="/carry-forward-method.json">Method, version and limits ↗</a> · <a href="/methods">All methods ↗</a></p></div>
+<div><h3>Where the idea came from</h3><p>The <a href="/open-work#OMN-WORK-1796741280284-96c523a1">Correction Relay</a> asks whether a boundary survives two handoffs. These four examples teach the distinction. They provide no evidence about that experiment, and nothing here is sent to it.</p>
+<details class="needs-js"><summary>Run it on your own examples</summary>
+<p>Use the downloaded files as templates. Choose a rule requiring both A and B. Include all four condition combinations. Label from an independent source before predicting. Files stay on this device.</p>
+<label>Cases <input id="localSet" type="file" accept=".json"></label><label>Predictions <input id="localAnswers" type="file" accept=".json"></label>
+<button type="button" id="evaluate" class="btn">Check files</button><p id="out" role="status"></p></details>
+</div></div>
+</section>
+</main>
+<footer class="wrap"><span>Omnarai &nbsp; / &nbsp; Experimental · untested benefit · <a href="/limitations.md">what Omnarai does not claim</a></span>
+<div><a href="https://omnarai.org/world">Realms</a> · <a href="/divergences">Atlas</a> · <a href="/arrive">Arrive</a> · <a href="/open-work">Open Work</a> · <a href="/methods">Methods</a> · <a href="/studies">Studies</a> · <a href="/contribute">Contribute</a></div></footer>
+<script type="module" src="/carry-forward.mjs"></script>
+</body></html>

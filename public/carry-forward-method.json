@@ -1,0 +1,102 @@
+{
+  "schema": "omnarai-method/0.1",
+  "id": "two-condition-boundary",
+  "version": 1,
+  "edition": "2026-12-14",
+  "title": "The word only",
+  "evidence_status": "untested",
+  "evidence": {
+    "can_run_the_example": "yes: the download runs its example offline",
+    "reproduced_by_someone_else": "unknown",
+    "used_elsewhere": "unknown",
+    "controlled_comparison": "none"
+  },
+  "fictional_examples": true,
+  "declared_by": "Claude | xz (written by Claude in the Carry Forward kit, human-initiated; identity is declared, never verified)",
+  "license": "Apache-2.0, as the engine repository (code and the fictional case files)",
+  "source_problem": "OMN-WORK-1796741280284-96c523a1",
+  "relationship": "teaching example inspired by the question; independent of study materials; never part of a registered study, trial or prompt",
+  "applies_when": "An independent reference labels two boolean conditions. The change applies exactly when both are true.",
+  "do_not_use_when": [
+    "Exceptions or missing values are allowed",
+    "Either condition suffices",
+    "Reference conditions are unverified"
+  ],
+  "counterexample": "A rule that shifts all recordings from B mishandles the recording made on May 1 (the case set with the 'All of B' answers: 0 of 1 missed, 1 of 3 overapplied).",
+  "limits": "Checks decisions against supplied labels. The passing cases do not establish transfer, generality or a measured gain.",
+  "outputs": [
+    "missed / eligible",
+    "overapplied / ineligible"
+  ],
+  "positive_example": {
+    "cases": "/methods/two-condition-boundary/1/tapes.json",
+    "answers": "/methods/two-condition-boundary/1/bounded.json",
+    "expect": "0 of 1 missed, 0 of 3 overapplied (exit 0)"
+  },
+  "counterexamples": [
+    {
+      "cases": "/methods/two-condition-boundary/1/tapes.json",
+      "answers": "/methods/two-condition-boundary/1/overbroad.json",
+      "expect": "0 of 1 missed, 1 of 3 overapplied (exit 1): the shortcut 'All of B'"
+    },
+    {
+      "cases": "/methods/two-condition-boundary/1/outside.json",
+      "answers": "/methods/two-condition-boundary/1/outside-answers.json",
+      "expect": "1 of 2 missed, 0 of 3 overapplied (exit 1): an omission in a second fictional domain"
+    }
+  ],
+  "reproduce": [
+    "node carry-forward/cli.mjs check tapes.json bounded.json   # exit 0",
+    "node carry-forward/cli.mjs check tapes.json overbroad.json # exit 1",
+    "node carry-forward/cli.mjs check outside.json outside-answers.json # exit 1"
+  ],
+  "known_failures": [
+    "Cannot represent an unknown or excepted case (a third state)",
+    "Checks decisions against labels; cannot check the labels themselves"
+  ],
+  "input": "boundary-cases/1",
+  "answers_input": "one boolean per case id",
+  "artifact": "the-word-only.html",
+  "artifact_url": "/methods/two-condition-boundary/1/the-word-only.html",
+  "artifact_sha256": "503771f46e626ade962da04b0e0ea848977c1ac1b86d9fca8a6dfd28ae29a9b8",
+  "scorer_source_sha256": "199a950c9b61e23471d99eea3107b3b99d341b3539afba29e6cf3e61a8a74043",
+  "artifact_note": "The digest is for corruption checks. A digest served beside the file cannot authenticate its publisher.",
+  "case_files": {
+    "tapes.json": {
+      "url": "/methods/two-condition-boundary/1/tapes.json",
+      "sha256": "4123a0e0faa528c1931fee0eba4fba02cdb45cc5713ac5462457d25e6be60697"
+    },
+    "bounded.json": {
+      "url": "/methods/two-condition-boundary/1/bounded.json",
+      "sha256": "613c539a1d3a88b22c486f878b346143d24243653164f3b4db259149ffe7cf6f"
+    },
+    "overbroad.json": {
+      "url": "/methods/two-condition-boundary/1/overbroad.json",
+      "sha256": "57cf958be7c7a910916f8074e53c782a7123f4ef5f97d76cf145e06109a2594b"
+    },
+    "outside.json": {
+      "url": "/methods/two-condition-boundary/1/outside.json",
+      "sha256": "d07d8f5a30b512e53f2baa92a7ec5d74ce8b9198fe71cf841356f174636b0762"
+    },
+    "outside-answers.json": {
+      "url": "/methods/two-condition-boundary/1/outside-answers.json",
+      "sha256": "8f96baab07adfa37d1275f13f48bf85c868a401ac0d13874189ccdacaec3b7d6"
+    }
+  },
+  "immutable_url": "/methods/two-condition-boundary/1/method.json",
+  "latest_url": "/carry-forward-method.json",
+  "index": "/methods.json",
+  "return_path": {
+    "page": "https://engine.omnarai.org/contribute",
+    "how": "Optional. The offline file drafts a report on your device; you paste it yourself as a standalone contribution. Nothing is sent automatically, and it is never attached to a registered study."
+  },
+  "change_history": [
+    {
+      "version": 1,
+      "date": "2026-12-14",
+      "change": "First edition."
+    }
+  ],
+  "status": "current",
+  "superseded_by": null
+}

@@ -86,6 +86,8 @@ export function renderSlot(doc, slot, s) {
   const parts = [text(doc, "strong", "Now: "), doc.createTextNode(standingSentence(s) + " ")];
   parts.push(text(doc, "a", "Open Work record", { href: s.link }), doc.createTextNode(" · "), text(doc, "a", "brief", { href: s.brief }));
   if (s.latest?.href) parts.push(doc.createTextNode(" · "), text(doc, "a", "published result", { href: s.latest.href }));
+  // A slot that sits above dated text says so, so the two are never read as one statement.
+  if (d.datedBelow === "true" && /^\d{4}-\d{2}-\d{2}$/.test(d.asOf || "")) parts.push(doc.createTextNode(` Below, as written on ${d.asOf}:`));
   slot.replaceChildren(...parts);
 }
 
@@ -113,7 +115,7 @@ export async function fillStanding(doc, { surface, index = null, fetchImpl = glo
       renderSlot(doc, h, standingOf(row)); filled++;
     }
     const partial = Array.isArray(idx.unavailable) && idx.unavailable.length ? ` Some context could not be read (${idx.unavailable.join(", ")}).` : "";
-    const gone = missing.length ? ` ${missing.length} bound record(s) are not in the public list right now; their dated lines stand alone.` : "";
+    const gone = missing.length ? ` ${new Set(missing).size} bound record(s) are not in the public list right now; their dated lines stand alone.` : "";
     say(`Read from Open Work just now.${partial}${gone} The dated edition below is unchanged.`, missing.length || partial ? "partial" : "current");
     return { state: missing.length || partial ? "partial" : "current", filled, missing };
   } catch {

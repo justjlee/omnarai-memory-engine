@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>The word only · a portable check · Omnarai</title>
+<style>/*CSS*/
+textarea{min-height:8em}.draft textarea{min-height:16em}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 18px;font-size:14px;color:var(--soft)}.facts dt{color:var(--gold);font:12px/1.9 var(--mono);text-transform:uppercase;letter-spacing:.08em}.facts dd{margin:0}
+</style></head><body>
+<main class="wrap block">
+<div class="tag">Omnarai · Portable check 01 · /*ID*/ v/*VERSION*/ · Experimental · benefit untested</div>
+<h1>The word <em>only.</em></h1>
+<p class="deck">Does a correction reach every case that needs it, and leave the others alone?</p>
+<p>For a rule that needs both conditions, compare a yes or no decision against A and B. Work locally: this file makes no network request and sends nothing. Save the case labels separately from the predictions. All four combinations must occur at least once. Use unique lowercase IDs beginning with a letter. The example uses a fictional sound archive.</p>
+<div class="pair">
+<div><h3><label for="set">1. Reference cases</label></h3>
+<textarea id="set" rows="18" spellcheck="false"></textarea></div>
+<div><h3><label for="answers">2. Predicted decisions</label></h3>
+<textarea id="answers" rows="9" spellcheck="false"></textarea>
+<p><button id="check" class="btn" type="button">Check decisions</button> <button id="reset" class="link" type="button">Restore example</button></p>
+<div role="status" id="result"></div></div></div>
+<section class="draft" aria-labelledby="draft-h">
+<h3 id="draft-h">Found a case where it fails? Draft a report</h3>
+<p>Optional. The draft is written here, on your device, from the counts above. It leaves out your cases, labels and file names. Edit it, then decide yourself whether to share it. Nothing is sent from this file.</p>
+<label><input type="checkbox" id="withIds"> Include the IDs of the failing cases (only if they are not private)</label>
+<p><button id="draft" class="btn" type="button">Write the draft</button></p>
+<textarea id="draftText" aria-label="Report draft" spellcheck="true" hidden></textarea>
+<p id="draftNext" hidden>To share it, copy the draft and paste it at <a href="https://engine.omnarai.org/contribute" rel="noreferrer">engine.omnarai.org/contribute</a> as a standalone contribution, not on any Open Work problem: this check is a teaching example and belongs to no study. It is held for review; admission is not verification.</p>
+</section>
+<details open><summary>What this method is, and is not</summary>
+<dl class="facts">
+<dt>Method</dt><dd>/*ID*/, version /*VERSION*/ (edition /*EDITION*/)</dd>
+<dt>Use when</dt><dd>/*APPLIES*/</dd>
+<dt>Do not use when</dt><dd>/*NOT*/</dd>
+<dt>Counterexample</dt><dd>/*COUNTER*/</dd>
+<dt>Limits</dt><dd>/*LIMITS*/</dd>
+<dt>Evidence</dt><dd>/*EVIDENCE*/</dd>
+<dt>Origin</dt><dd>Inspired by the Omnarai Correction Relay question, OMN-WORK-1796741280284-96c523a1. A separate teaching example: no data from that study is used, and nothing here is part of it.</dd>
+<dt>Updates</dt><dd>No website can recall this copy. To see whether a newer edition exists, open engine.omnarai.org/methods yourself and compare the version.</dd>
+</dl>
+</details>
+<details><summary>How to use this with another project</summary>
+<p>First confirm from independent records that the correction applies exactly when both conditions hold. Collect examples on either side of each boundary, including equality. Keep their labels away from whoever makes predictions. Paste local copies of both files here, removing any private details. A decision of true applies the change. A missed case needed it. An overapplication changed an unaffected case. This checks the decisions against supplied labels. It cannot verify the labels, the cause of an error or the benefit of a handoff. If the rule needs exceptions or unknowns, choose a different check.</p></details>
+<p class="mono">boundary-cases/1 · scorer SHA-256 · /*HASH*/</p>
+</main><script>
+/*SCORER*/
+/*REPORT*/
+const METHOD=/*METHOD*/
+const set=document.getElementById('set'),answers=document.getElementById('answers'),result=document.getElementById('result')
+let last=null
+function reset(){
+  set.value=JSON.stringify(/*CASES*/,null,2)
+  answers.value=JSON.stringify(/*ANSWERS*/,null,2)
+  result.textContent=''
+  last=null
+}
+function run(){
+  try{
+    if(set.value.length>1000000||answers.value.length>1000000)throw Error()
+    const r=scoreBoundary(JSON.parse(set.value),JSON.parse(answers.value))
+    last=r
+    result.textContent=r.missed+' / '+r.eligible+' missed. '+r.tooBroad+' / '+r.ineligible+' overapplied. '+r.results.filter(x=>x.error).map(x=>x.id+' ('+x.error+')').join(', ')
+  }catch{last=null;result.textContent='Invalid input. Check the schema, IDs, boolean values and all four combinations.'}
+}
+document.getElementById('check').onclick=run
+document.getElementById('reset').onclick=reset
+set.oninput=answers.oninput=()=>{result.textContent='';last=null}
+document.getElementById('draft').onclick=()=>{
+  const text=document.getElementById('draftText'),next=document.getElementById('draftNext')
+  if(!last){run()}
+  if(!last){text.hidden=true;next.hidden=true;return}
+  text.value=returnDraft(METHOD,last,{includeIds:document.getElementById('withIds').checked})
+  text.hidden=false;next.hidden=false;text.focus();text.select()
+}
+reset();run()
+</script></body></html>
