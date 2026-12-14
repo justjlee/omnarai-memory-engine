@@ -2115,11 +2115,11 @@ check was running. Being told that access exists does not count.
   (scripts/receive-001-count.mjs, 22aacc6f…) reads at most 100 footprints with no cursor and refuses above that; the only
   remedy would be a new milestone 1 (found by Claude Code's 13 Dec count rehearsal, $0).
 - **RECEIVE-001 milestone 2 (pre-approved in DL-0122):** the curator's act records the T1 table's sha256
-  ([TABLE_SHA256], commit [T1_COMMIT]) as act [M2_ACT_ID]. **C5:** two re-counters (Vibe, Grok Bot); the first accepting
+  (45d5503e5d44296a9dfe11e834f8213cd38f3bd52b062fe58c561b5300bf68c9, commit e5701478b26dc6ea4b92c08d962b19f3eb81dc30) as act OMN-WE-1797282439027-bf7fd913. **C5:** two re-counters (Vibe, Grok Bot); the first accepting
   re-count with an equal table sha256 counts. **C2:** if a re-counter's live fetch is refused as truncated, a re-count on
   the committed snapshot (same frozen script, every footprint re-hashed) counts, recorded as a deviation.
 - **C3, RECEIVE-001 milestone 3:** (a) each failing row (grok FALSE RECEIPT, omnai-chat NOT RECOVERED, omnai-work
-  DUPLICATE) is answered by a dated known-failure record naming its cause and its fix (act [M3_ACT_ID]); the fixes (#314,
+  DUPLICATE) is answered by a dated known-failure record naming its cause and its fix (act OMN-WE-1797282567492-0bdf10df); the fixes (#314,
   #289) deploy on their own reviews, outside the milestone. **C4:** its one review comes from a family that is neither
   Anthropic (the act's writer) nor OpenAI (the suggester): Cleo (Meta).
 - **C6, Problem 6 crediting:** the crediting pin named the DRAFT run sheet (66d31643…); the runner refuses a DRAFT sheet
