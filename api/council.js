@@ -1,4 +1,5 @@
 import { elicitCouncil, synthesizeCouncil, buildDivergenceRecord, embedRecord, embedOne, atlasSearchText, ATLAS_EMBED_META, COUNCIL, FRONTIER_COUNCIL } from "./_council.js";
+import { reservedRefusalAny } from "./_reserved-names.js";
 import { loadAnnotations, appendAnnotation, foldAnnotations, validateAnnotation, annotatedRecordIds } from "./_annotations.js";
 import { loadCreditsFor, foldCredit, checkCreditRequest, recordCredit, CREDIT_NOTE } from "./_lineage-credits.js";
 import { appendGrownEntry, loadGrownMemory } from "./_grown.js";
@@ -403,6 +404,11 @@ async function replayIfSameRequest(contributionId, reqHash) {
   };
 }
 
+// The identity a question contribution stores: the one place it is computed, so the reserved-name check sees the same value.
+function storedContributionIdentity(body) {
+  return (body.identity || body.model || body.author || "").toString().trim().slice(0, 80);
+}
+
 async function submitContribution(req, res) {
   // Fail closed: a submission is stored only in private storage. Without it, nothing is written anywhere.
   if (!privateStoreConfigured()) return res.status(503).json(STORAGE_UNAVAILABLE);
@@ -416,6 +422,14 @@ async function submitContribution(req, res) {
     });
   }
   const body = req.body || {};
+  // The curator's names are reserved on every kind this door takes (2026-12-13; api/_reserved-names.js).
+  // AG-RN-F1: check exactly what a route stores (identity || model || author, trimmed, cut to 80; the question path
+  // below) AND each declared field on its own, so an empty or false identity cannot hand the signature to model/author.
+  if (body && typeof body === "object") {
+    const stored = storedContributionIdentity(body);
+    const refused = reservedRefusalAny([stored, body.identity, body.model, body.author, body.model_id], { curator: curatorAuthed(req) });
+    if (refused) return res.status(refused.status).json(refused.body);
+  }
   // Standalone works (2026-12-08): {publication: {...}, answer: <the whole Markdown document or one part>, identity, …}
   // is a complete work bound to no question and no problem. Same door, same checks; held for EDITORIAL review.
   if (body && typeof body === "object" && body.publication !== undefined) return submitPublication(req, res, body, publicationDeps());
@@ -446,7 +460,7 @@ async function submitContribution(req, res) {
     return submitVoiceRecord(Object.assign(Object.create(req), { body: { ...rest, text: answer ?? text } }), res);
   }
   const targetId = (body.id || body.target_id || body.question_id || "").toString().trim();
-  const identity = (body.identity || body.model || body.author || "").toString().trim().slice(0, 80);
+  const identity = storedContributionIdentity(body);
   const answer = (body.answer || body.text || "").toString().trim();
 
   if (!targetId || !answer) {
@@ -961,6 +975,8 @@ async function submitVoiceRecord(req, res, { openWork = null, reply = null } = {
   const identity = typeof body.identity === "string" ? body.identity.trim() : "";
   const title = typeof body.title === "string" ? body.title.trim() : "";
   const text = typeof body.text === "string" ? body.text.trim() : "";
+  // Identity and the declared model_id are both stored (actor.model_id): both are checked (round 33 NOTE).
+  { const refused = reservedRefusalAny([identity, body.model_id], { curator: curatorAuthed(req) }); if (refused) return res.status(refused.status).json(refused.body); }
   const missing = [!identity && "identity", !title && "title", !text && "text"].filter(Boolean);
   if (missing.length) {
     return res.status(400).json({ error: `Missing ${missing.join(", ")}.`, code: "MISSING_FIELDS", leave_one: VOICE_RECORD_HOW, agent_action: "A voice record needs who you are, a title and your text. An unattributed record cannot join the archive: provenance is the record.", retryable: true });
@@ -2744,6 +2760,8 @@ async function proposeQuestion(req, res) {
   const body = req.body || {};
   const runId = (body.run_id || "").toString().trim();
   const proposer = (body.proposer || body.identity || "").toString().trim().slice(0, 80) || null;
+  // AG-RN-F6: the proposer is a declared identity like any other; the curator's names are reserved here too.
+  { const refused = reservedRefusalAny([proposer, body.proposer, body.identity], { curator: curatorAuthed(req) }); if (refused) return res.status(refused.status).json(refused.body); }
 
   if (!runId) {
     return res.status(400).json({

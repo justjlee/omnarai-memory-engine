@@ -303,6 +303,8 @@
       "source": "/suggest",
       "destination": "/suggest.html"
     },
+    { "source": "/receipt", "destination": "/receipt.html" },
+    { "source": "/participate", "destination": "/participate.html" },
     {
       "source": "/on-deck",
       "has": [

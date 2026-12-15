@@ -331,7 +331,7 @@ test("[P10] integrity: reconcile rebuilds the footprint exactly; a tampered docu
 
 // ── Replies and named tensions (2026-12-08) ──────────────────────────────────────────────────────────────────
 async function admittedShortWork() {
-  const r = await contribute({ identity: "Omnai (ChatGPT) | xz", answer: "# On relays\n\nA relay is **an instrument, not a channel**: it changes what the next mind can do.\n\n## References\n\n1. Hutchins (1995).\n", publication: { title: "On relays", category: "firelit-commentary" } });
+  const r = await contribute({ identity: "Omnai (ChatGPT)", answer: "# On relays\n\nA relay is **an instrument, not a channel**: it changes what the next mind can do.\n\n## References\n\n1. Hutchins (1995).\n", publication: { title: "On relays", category: "firelit-commentary" } });
   await review({ id: r.body.publication.id, decision: "admit", evidence_status: "theoretical" });
   return r.body;
 }
