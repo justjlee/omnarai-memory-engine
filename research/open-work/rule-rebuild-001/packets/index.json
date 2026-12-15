@@ -1,0 +1,93 @@
+{
+ "schema": "rule-rebuild-001-packets/0.1",
+ "kit": "rule-rebuild-001-kit/0.1",
+ "lock_sha256": "2c7c2c36d626983ba73a1793ed722970dda7e7765538b5c570612f7abcbc242a",
+ "options": {
+  "registration-only / all": {
+   "crux-reask": {
+    "no_written_rule": true,
+    "reason": "no written rule: under this rule_files value the registration names no rule file and no decision-log entry, so no packet is built and no call is made; every row of this verifier is NOT REBUILT"
+   },
+   "legibility-001": {
+    "file": "legibility-001-b8767bd70348.json",
+    "sha256": "b8767bd70348bc07abf353a0112f661e4ff8a2be53ea58aee6e702eb3f63f6d2",
+    "chars": 68375,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   },
+   "legibility-001-rerun": {
+    "file": "legibility-001-rerun-d8085f50151f.json",
+    "sha256": "d8085f50151f7fafdb0dccce425ab2a910789a81656eaace5da306f63fbbbb87",
+    "chars": 45520,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   }
+  },
+  "registration-only / rule-outcomes": {
+   "crux-reask": {
+    "no_written_rule": true,
+    "reason": "no written rule: under this rule_files value the registration names no rule file and no decision-log entry, so no packet is built and no call is made; every row of this verifier is NOT REBUILT"
+   },
+   "legibility-001": {
+    "file": "legibility-001-b8767bd70348.json",
+    "sha256": "b8767bd70348bc07abf353a0112f661e4ff8a2be53ea58aee6e702eb3f63f6d2",
+    "chars": 68375,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   },
+   "legibility-001-rerun": {
+    "file": "legibility-001-rerun-d8085f50151f.json",
+    "sha256": "d8085f50151f7fafdb0dccce425ab2a910789a81656eaace5da306f63fbbbb87",
+    "chars": 45520,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   }
+  },
+  "named-registrations / all": {
+   "crux-reask": {
+    "file": "crux-reask-23844df689ab.json",
+    "sha256": "23844df689ab708fecc419c37f3027a7bd66126caaf697dfb5825049c2b95b25",
+    "chars": 61129,
+    "cases": 7,
+    "leak_scan": "0 lines of code"
+   },
+   "legibility-001": {
+    "file": "legibility-001-b8767bd70348.json",
+    "sha256": "b8767bd70348bc07abf353a0112f661e4ff8a2be53ea58aee6e702eb3f63f6d2",
+    "chars": 68375,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   },
+   "legibility-001-rerun": {
+    "file": "legibility-001-rerun-d8085f50151f.json",
+    "sha256": "d8085f50151f7fafdb0dccce425ab2a910789a81656eaace5da306f63fbbbb87",
+    "chars": 45520,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   }
+  },
+  "named-registrations / rule-outcomes": {
+   "crux-reask": {
+    "file": "crux-reask-4e2d9b182992.json",
+    "sha256": "4e2d9b1829924e9eb6779fe145ff0838864d133d690881c92a0959224f642d46",
+    "chars": 60730,
+    "cases": 7,
+    "leak_scan": "0 lines of code"
+   },
+   "legibility-001": {
+    "file": "legibility-001-b8767bd70348.json",
+    "sha256": "b8767bd70348bc07abf353a0112f661e4ff8a2be53ea58aee6e702eb3f63f6d2",
+    "chars": 68375,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   },
+   "legibility-001-rerun": {
+    "file": "legibility-001-rerun-d8085f50151f.json",
+    "sha256": "d8085f50151f7fafdb0dccce425ab2a910789a81656eaace5da306f63fbbbb87",
+    "chars": 45520,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   }
+  }
+ }
+}

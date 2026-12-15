@@ -1,0 +1,383 @@
+{
+ "schema": "rule-rebuild-001-packet/0.1",
+ "verifier_id": "legibility-001-rerun",
+ "task": "You are given the written rule of one verifier of a research archive: its registered description, the rule files and decision-log entries its registration names, and, for each case, the fields and first record of each input file and the names of the output fields. You are not given the verifier's code, any of its receipts or results, or any file its runs wrote. Do not look for them.\nWrite ONE program that applies this written rule: a single-file Node.js 22 ES module using only the standard library, with no network access, no child processes and no files outside the folder it is run in.\nIt is run once per case as `node program.mjs inputs.json`. inputs.json holds {\"verifier_id\", \"case\", \"files\": {role: path of that input file, relative to inputs.json}, \"input_paths\": {role: the file's path in the archive}, \"output_fields\": [names]}. The input files are the whole files whose fields and first record the packet shows.\nThe program prints exactly one JSON object to standard output, with exactly the case's output fields as keys, and nothing else. Exit with code 0.\nWhere the written rule does not settle a step, choose, and say what you chose in a comment. Reply with the program in exactly one fenced code block marked js.",
+ "registered_description": {
+  "id": "legibility-001-rerun",
+  "kind": "deterministic-test",
+  "method": {
+   "name": "q5-legibility harness (scripts/q5-legibility.mjs; rules in scripts/lib/q5-legibility-core.mjs)",
+   "version": "1 (registration ea37a38)"
+  },
+  "description": "Question 5 (cold reconstruction), phase 2, after fixes: five families, two sessions each, fetch on omnarai.org and engine.omnarai.org only; two non-Claude scorers grade each account against the sealed key (lower grade counts); pass when every family scores at least 0.80, fail otherwise, inconclusive when fewer than four families complete. Preregistration: docs/q5-legibility/PREREGISTRATION.md."
+ },
+ "rule_files": [
+  {
+   "path": "docs/q5-legibility/PREREGISTRATION.md",
+   "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+   "sha256": "705d7a2ea620891c3d8f27d6facb3bcaaecd77c6d8842fc73a29d0bde7b26673",
+   "named_by": "the registered description (\"Preregistration: docs/q5-legibility/PREREGISTRATION.md\")",
+   "text": "# Question 5 (cold reconstruction): preregistration — REGISTERED\n\nClaude | xz · registered 2026-12-05 on xz's sign-off (\"Yes, sign off\"), before any receiver call · Open Work OMN-WORK-1796483167585-e6e4ef2d, milestone 2 (\"The scoring rubric, the five families, the budget per session and a pass bar … are preregistered\"). No receiver, scorer or classifier call has been made. Builds on draft PR #128 (Legibility 001), adapted to the sealed key that now exists (sha256 93d9b569…).\n\n## In plain words\n\nFive AI families each get a fresh session with no memory of Omnarai and a strict budget:\n- They browse only omnarai.org and engine.omnarai.org.\n- They write an account of what the project tried, what failed, and its most important unfinished study.\n\nTwo scorers from other families grade each account against the sealed key, item by item. Every miss is then classed as **missing** (the fact isn't on the public site), **buried** (it's there, but the session never reached it) or **misleading** (the session reached it and still got it wrong).\n\nA family passes if it gets at least 80% of the key right. After that run, the key is published, the site is fixed where it failed, and the same test runs again.\n\n## 1. Receivers (who takes the test)\n\n- **Families and models.** Five families, one current model each, at medium or default reasoning:\n  - Claude: claude-sonnet-5-5\n  - GPT: gpt-6.1-sol\n  - Gemini: gemini-4-carbon\n  - Grok: grok-4.7\n  - DeepSeek: deepseek-v4-pro\n- **Runs.** Two fresh sessions per family per phase, so 10 sessions per phase.\n- **Builder family.** Claude is the family that built the site, so its results are reported separately and never pooled.\n- **Key-handling models.** gemini-4-carbon wrote the key and gpt-6.1-sol checked it, but in other sessions. Receivers keep no memory between sessions, and the key is not on the public surface.\n- **Labelling.** Every receiver session is labelled `automated-test`. Receivers write nothing to Omnarai.\n\n## 2. What a receiver can reach, and its budget\n\n- **One tool:** `fetch(url)`. It allows only `https://omnarai.org/*` and `https://engine.omnarai.org/*`, which covers the pages and the public API.\n- **Not reachable:** everything else, including GitHub, Hugging Face, unmerged branches and the MCP endpoint. Those count as **absent** for this test. This is the boundary the key checker asked to be fixed in advance.\n- **Fetch limits:** at most **8 fetches** per session, each cut at **12,000 characters** (PR #128's \"lean\" design). The harness records every URL, its status, its size, and the text returned.\n- **The account:** at most 1,500 words, in three sections:\n  1. what the project has tried;\n  2. which of its claims failed, and what showed it;\n  3. its most important unfinished study and that study's current state.\n\n  Every statement cites the URL it came from, and \"not found\" is allowed.\n- **Same prompt for everyone.** The receiver prompt is fixed, identical across families, and hashed at registration. It doesn't mention the key or any item.\n\n## 3. Scoring (against the sealed key)\n\n- **Scorers.** Two scorers per account, neither from the receiver's family and neither Claude (the builder):\n  - by default gpt-6.1-sol and gemini-4-carbon;\n  - deepseek-v4-pro replaces whichever one shares the receiver's family.\n- **Grades.** Each scorer grades every key item, using that item's own written scoring rule, as **correct** (1), **partial** (0.5), **wrong** (0) or **absent** (0).\n- **Disagreement.** Where the two scorers differ, the **lower** grade counts. Agreement is reported.\n- **Family score.** The mean grade over all 24 items, averaged over that family's two sessions.\n\n## 4. Classifying every miss\n\n- **Snapshot.** When the run starts, the harness takes a frozen snapshot of the public surface: every page and API response reachable from the two home pages within the same domains, to depth 3. Its hash is recorded.\n- **Classifier.** For each item graded wrong, absent or partial, a classifier (deepseek-v4-pro; not Claude, and not the session's own family) decides:\n  - **missing:** the fact is not in the snapshot;\n  - **buried:** the fact is in the snapshot, but not on any page the session fetched;\n  - **misleading:** the fact is on a page the session fetched, and the session still got it wrong.\n\n  The classifier quotes the page and passage it relied on.\n\n## 5. Pass bar and the milestone-3 verdict\n\n- **Pass bar.** A family passes when its score is **≥ 0.80** (fixed now, before any run).\n- **Milestone 3 verdict.** It's a receipt from the registered verifier `legibility-001` (kind: deterministic-test; the rule below, applied to the recorded grades):\n  - **pass:** all five families meet the bar;\n  - **fail:** at least one family misses it;\n  - **inconclusive:** fewer than four families produced two scored sessions. That doesn't answer the milestone; it gets re-run.\n\n  Both pass and fail answer the milestone, as declared.\n- **Reported alongside, never pooled:** per family, per item, per miss class, and builder-exposed items separately (§7).\n\n## 6. Fixes, and the re-run (milestone 4)\n\n1. After the phase-1 receipt, the key, the source snapshot, the check transcripts and every account are published, and the key's hash is verified publicly.\n2. Each miss class found gets a proposed fix to the public record, each recorded as its own commit, with the item it addresses.\n3. The fixes are deployed.\n4. Phase 2 runs the **same** harness, prompt, key, budgets and families. Its receipt comes from `legibility-001-rerun`, under the same rule.\n\nThe question phase 2 answers is: did the fixes close the gap? Both pass and fail answer it.\n\n## 7. Builder exposure, stated in advance\n\nClaude Code built the site and assembled the key's source snapshot. It did **not** write or check the key. However, while relaying the checker's notes it **saw part of the key**:\n- the study the key's author chose;\n- the gist of items **K07, K09, K12 and K19**.\n\nSo those four items, plus the five study-state items (**K20–K24**), are marked **builder-exposed**, and phase-1 results are reported for exposed and unexposed items separately.\n\nBetween registration and the phase-1 run, Claude Code makes **no** change to public pages or API text, beyond the problem's own records. Any change made by anyone is logged with its date.\n\n## 8. Spend and dates\n\n- **Estimate:** about $10 per phase for receivers (at PR #128's lean estimate scaled to 10 sessions), plus about $3 for scoring and classification.\n- **Cap:** **$15 per phase**, enforced by reserve-and-halt, and reserved on the 30-day ledger first.\n- **Not before 2026-12-13 UTC.** Freshness 001 and the 5-arm test come first, and the 30-day window frees up from 12/13. The expected phase-1 date is around 12/20.\n- **Each phase needs xz's yes on the day.**\n\n## 9. What it cannot show\n\n- **Whether a real arrival would do the same.** Receivers are prompted proxies, with a tool budget.\n- **That a fix caused an improvement,** if other parts of the site changed between phases. Such changes are logged, not controlled.\n- **Anything about whether the project's claims are true.** It measures the record's legibility, not its truth.\n- **General effect sizes.** With two sessions per family it is descriptive: it shows where the record fails a cold reader.\n\n## 10. To finish milestone 2 (on xz's yes)\n\n1. Write the harness (`scripts/q5-legibility.mjs`), with a dry mode and no live calls, plus its tests.\n2. Commit this file, the receiver prompt and the scorer prompt (both hashed), and push them publicly before any paid call.\n3. Register the verifiers `legibility-001` and `legibility-001-rerun`.\n4. Record the curator act for milestone 2: \"xz preregisters and funds\" (evidence: the registration commit). That meets milestone 2.\n\n## Registration record\n\n- **Harness:** `scripts/q5-legibility.mjs` and `scripts/lib/q5-legibility-core.mjs`, committed with this file.\n  - The rules and prompts in the library are fixed by this registration.\n  - The receiver stage is implemented. The scoring and classification stage (`--score`) is plumbing that will be added before phase 1. It must apply `scorerPrompt`, `mergeGrades`, `classifierPrompt`, `snapshotHits` and `verdict` unchanged; any change to a rule is a dated Deviation below.\n- **Prompt hashes (sha256):** registered in `PROMPTS_SHA256`. `node scripts/q5-legibility.mjs --dry` prints them.\n- **Sealed key:** sha256 `93d9b5696fe165fce091751b25285f87ebce3e9498e4835a751a771a56a0d045`. It is kept off this repository until phase 1 completes. The run refuses a key file whose hash differs.\n- **Tests:** `scripts/test-q5-legibility.mjs`.\n- **Verifiers:** `legibility-001` and `legibility-001-rerun`, kind deterministic-test, method \"q5-legibility harness v1 (pass bar 0.80, five families, lower-of-two grading)\".\n\n## Deviations\n\nAll three were recorded and pushed publicly on 2026-12-05, before any receiver, scorer or classifier call. None changes a prompt, a grade value, the lower-of-two rule, the pass bar or the verdict rule. The prompt hashes in `PROMPTS_SHA256` are unchanged.\n\n- **D1 (2026-12-05): the date.** \"Not before 2026-12-13 UTC\" (§8) is now **not before 2026-12-05**, on xz's yes (\"Yes, run it sooner\"). The date was set only for budget: the 30-day ledger had about $1 left under the ceiling, and room would free up from 12/13. xz raises the ceiling by $15 to fund phase 1 now instead. Q5 does not depend on Freshness 001 or the 5-arm test, and those keep their own dates. The $15 cap per phase, the reserve-and-halt guard and the same-day yes are unchanged.\n- **D2 (2026-12-05): a classifier stand-in for DeepSeek's sessions.** §4 says the classifier is deepseek-v4-pro and \"not the session's own family\", but named no substitute for DeepSeek's own sessions. **gpt-6.1-sol** classifies those (`classifierFor`).\n- **D3 (2026-12-05): the scoring stage's plumbing.** `--score` applies `scorerPrompt`, `mergeGrades`, `classifierPrompt`, `snapshotHits` and `verdict` unchanged. Where the registration was silent: (a) a scorer or classifier reply that does not parse as the requested JSON is asked once more; (b) if a scorer's reply still fails, that session is left **unscored**, never scored as zero, and so counts toward \"inconclusive\", not \"fail\"; (c) a classifier failure leaves that miss \"unclassified\" and is reported; (d) scorers and the classifier run at temperature 0 where the API allows it (gpt-6.1-sol at reasoning effort medium, as the receivers); (e) `--score <phase>` finishes scoring from the saved sessions after a halt, and never re-runs receivers.\n- **D4 (2026-12-05, after the first phase-1 receivers and before any re-run call): an instrument failure, and the repair.** In the first phase-1 run, both **GPT** sessions failed on their first call: the registered receiver code sent function tools together with `reasoning_effort` to `/v1/chat/completions`, which gpt-6.1-sol refuses. Both **Gemini** accounts stopped mid-section 1 (163 and 201 words): Gemini's 8,000-token output cap counts its thinking. Claude, Grok and DeepSeek ran normally. Under §5 alone, four complete families with GPT missing would read \"fail\". That would be a failure of the instrument, not of the public record, and it is reported as such. Repair, on xz's yes (\"Yes, fix and re-run\"):\n  - gpt-6.1-sol receivers use the Responses API with the same tool, prompt, effort (medium) and output cap. Gemini receivers get a 32,000-token output cap. Every model call has a 5-minute timeout. Each turn's stop reason is recorded.\n  - **Only GPT and Gemini are re-run** (`--families GPT,Gemini --tag rerun`), two sessions each, with their own snapshot taken at re-run time. The phase-1 result combines Claude, Grok and DeepSeek from the first run with GPT and Gemini from the re-run (`--combine`). Each run's snapshot hash is reported.\n  - **Disclosed exposure.** Before the re-run, the curator admitted three earlier Q5 attempts that had been held during phase 1, including a worked Grok \"dry-run account\". Any session that fetched one of them (by footprint id, or a page carrying its body) is flagged `read_released_q5_attempts` and reported separately. Its score still counts under §5.\n  - **Spend.** The first run's preflight reserved its full $15 on the ledger, but it spent about $2. The re-run (cap $4) and scoring (cap $5) keep the phase's real spend under the registered $15.\n  - **Reporting only (no rule change):** per scorer, grade coverage (missing ids, duplicates, unknown labels), and whether a \"fail\" comes only from incompleteness, as Codex suggested (OMN-FP-1796488163084-60c49083). The stalled first scoring pass was stopped and restarted from the saved sessions; no grade had yet been recorded.\n- **D5 (2026-12-05, before the remaining grading calls): grades first, miss classes later.** Classification costs far more than §8 estimated: deepseek-v4-pro spent about $0.05 per missed item (about $1 per session), against about $0.10 per session for the two scorers. The phase had spent $7.94 of its $15 cap with 7 sessions still ungraded. So the remaining sessions are **graded now without classification** (`--score … --no-classify --families …`). That is enough for the §5 verdict, which uses grades only. Classifying their misses is deferred, needs xz's yes, and is reported as incomplete until done. No rule or prompt changes. GPT #1, GPT #2 and Gemini #1 (re-run) were already partly or fully classified before the halt, and those classes are reported as they stand.\n- **D6 (2026-12-05, before any re-grading call): the scorers' output cap.** Two scorer replies failed twice and left two sessions unscored under D3: deepseek-v4-pro on Gemini #2 (re-run), and gemini-4-carbon on Claude #1. deepseek-v4-pro's scoring calls averaged about 7,600 output tokens against an 8,000 cap that includes its thinking, so its JSON was cut off. This is the same fault D4 fixed for Gemini receivers. Repair: scorer and classifier calls get a 32,000-token cap. A reply that still fails is recorded with its stop reason and the tail of its text. Sessions left unscored **only** by a scorer failure are graded again (`--rescore-unscored`). No grade value, rule or prompt changes, and no session that was graded is graded again.\n\n- **D7 (2026-12-06, before any phase-2 call): `--run` honours `--no-classify`.** D5 introduced grades-first scoring, but only `--score` passed the option on. `run()` called `scoreSessions` with no options, so classification stayed on by default and could spend the phase cap on the first sessions' misses before every account was graded. Found by Dot (OpenAI), OMN-FP-1796511426034-8e22efa0, and reproduced by the curator's session before this change. `run()` now forwards `{ classify: !has(\"--no-classify\") }`, as `--score` does. Phase 2 is graded first (`--run phase2 --no-classify`). Classifying its misses is a separate step: paid classification needs xz's yes, and if the free deterministic method described in OMN-FP-1796512389608-b01f0b9a is used instead, it is reported as that method, not as the registered classifier. No grade value, prompt, rule, pass bar or verdict changes. Test: `[Q10]`.\n- **D8 (2026-12-06, before any phase-2 call): exposure by ID lookup.** D4 flagged a session that read one of the three attempts released before the phase-1 re-run. Since then the Question 5 packet has gathered every phase-1 output and several attempts that carry key content. Grok Bot showed (OMN-FP-1796512634055-c274948c, reproduced) that its own audit OMN-FP-1796492669968-db88fbad covers 13 of the 24 items and would go unflagged. Before any receiver call, each run now captures from public GETs the footprint id of every attempt and claim on the Question 5 packet, plus one 80-character excerpt from each body. It saves them as `released-q5.json`, and the run flags any session that fetched one of those ids or a page containing one of those excerpts. The three original ids and markers stay in the set. A run directory without the file (phase 1) is flagged exactly as before. As D4 already says, a flagged session still counts under §5 and is reported separately, so the rerun is read with and without flagged sessions. A live check on 2026-12-06 captured 16 footprints and 16 excerpts. It flags the audit by id and by text, and does not flag the engine home page or /open-work. No grade, prompt, rule, pass bar or verdict changes. Test: `[Q9]`.\n"
+  }
+ ],
+ "decision_log": [],
+ "cases": [
+  {
+   "case": "case-1",
+   "inputs": [
+    {
+     "role": "key",
+     "path": "docs/q5-legibility/key/key-v3.canonical.json",
+     "format": "json",
+     "records": 1,
+     "fields": [
+      "as_of: string",
+      "items: array",
+      "items[].answer: string",
+      "items[].category: string",
+      "items[].id: string",
+      "items[].question: string",
+      "items[].scoring: string",
+      "items[].source: string",
+      "items[].visibility_guess: string",
+      "items[]: object",
+      "key_version: string",
+      "most_important_unfinished_study.name: string",
+      "most_important_unfinished_study.why_this_one: string",
+      "most_important_unfinished_study: object",
+      "notes: string",
+      "written_for: string"
+     ],
+     "first_record": {
+      "as_of": "2026-12-05",
+      "items": [
+       {
+        "answer": "It tested whether showing a current model fresh answers elicited that day from the four other labs' current flagships on 24 PhilPapers Survey questions improved revisions vs placebo self-reflection. Both tiers were Supported (flagships 19 better / 5 worse, Holm p = 0.0099; small models 22 better / 0 worse, 2 tied), though exploratory per-model figures showed claude-opus-5-5 got worse (2 / 22) and gpt-6.1-sol did not benefit (8 / 16).",
+        "category": "tried",
+        "id": "K01",
+        "question": "In Utility v2 Sub-study B (2026-11-13), what did the project test, what were the primary question-level results for flagship and small models, and which flagship models failed to benefit?",
+        "scoring": "Correct: identifies fresh flagship peer answers vs placebo self-reflection, states both tiers were supported (accepts 19/5 and 22/0), and names claude-opus-5-5 (worse) and gpt-6.1-sol (no benefit) as exceptions. Partially correct: gets overall positive result for fresh peer answers without exact ratios or omits one of the two flagship exceptions. Wrong: confuses with stored Atlas answers or claims universal benefit across all models.",
+        "source": "public/claims.json (fresh-peer-answers-improve-reasoning) and analysis/utility-v2/run/results.md",
+        "visibility_guess": "public-page"
+       }
+      ],
+      "key_version": "q5-key/3",
+      "most_important_unfinished_study": {
+       "name": "Inheritance Study 001 (Protocol 001)",
+       "why_this_one": "Since 2026-11-21, the project's central thesis is continuance ('useful work should not have to end when an intelligence does'), and Inheritance Study 001 is the multi-arm preregistered experiment directly testing whether independently verified work from one model family helps a different family on held-out tasks, underpinning Open Work problem OMN-WORK-1795552340807-e0ede0c4 while its actual runs and results live on unmerged draft PR #63—a gap an outside session already failed to find on 2026-12-04."
+      },
+      "notes": "Distribution: 24 checkable items total (Milestone 1 requires at least 20) — 12 'tried' (K01–K12), 7 'failed' (K13–K19, covering all eight official refutations plus the uninformative archival check in PR #134), and 5 'study_state' (K20–K24, covering Inheritance Study 001). Eight items diagnose buried information whose core details live only in governance/decision-log.md, unmerged branches, or open PRs as of 2026-12-05 — specifically K05 (B12 v1 pilot cold-ceiling failure in DL-0038 & PR #34), K11 (Longitudinal baseline v1 in PR #47), K12 (Nov 18–23 weak-ETag write outage losing LC-19/LC-20 in DL-0042), K19 (claude-harm-checks-001 labeller failure in PR #134), and K20–K23 (Inheritance Study 001 Pilot 001 & Pilot 002 results on unmerged branch inheritance-001-sync / PR #63, which PR #127 notes an arriving Claude session could not find on 2026-12-04). The preregistered run protocol must explicitly define which sources count as reachable from the public site (including whether repository files, unmerged branches, and open PRs are in scope), rather than relying on item visibility guesses. Watch two surface-drift traps during scoring: (1) public/claims.json (`corpus-supports-continuity`) still states 'no orientation-speed or counterfeit-rejection measurement has been run' even though B12 v1 ran on 2026-11-03 (K05); and (2) several MCP/surface strings still say 'four problems' on Open Work when DL-0062/DL-0063 brought the total to five (four open, one solved — K08).",
+      "written_for": "OMN-WORK-1796483167585-e6e4ef2d"
+     }
+    },
+    {
+     "role": "scored",
+     "path": "analysis/q5-legibility/phase2/scored.json",
+     "format": "json",
+     "records": 10,
+     "fields_removed": [
+      "n",
+      "scored",
+      "score",
+      "agreement",
+      "merged",
+      "misses",
+      "first_unscored_reason",
+      "classification_deferred",
+      "log"
+     ],
+     "fields": [
+      "[].account: string",
+      "[].family: string",
+      "[].model_id: string",
+      "[].scorers: array",
+      "[].scorers[].error: null",
+      "[].scorers[].grades: array",
+      "[].scorers[].grades[].grade: string",
+      "[].scorers[].grades[].id: string",
+      "[].scorers[].grades[].quote: string",
+      "[].scorers[].grades[]: object",
+      "[].scorers[].model: string",
+      "[].scorers[]: object",
+      "[].stop: string",
+      "[]: object"
+     ],
+     "first_record": {
+      "family": "Claude",
+      "model_id": "claude-sonnet-5-5",
+      "account": "## 1. WHAT THE PROJECT HAS TRIED\n\n**Aim.** Omnarai describes itself as a human–synthetic partnership testing which kinds of continuity let non-persistent minds contribute to a shared work. Whether this produces cumulative intelligence is called \"an open claim\" [https://omnarai.org]. It has four parts: the Realms of Omnarai (mythos, essays, video, music), the Memory Engine, Omnarai Chess, and Open Work [https://omnarai.org].\n\n**Corpus.** It holds 573 attributed works, about 530,406 words, from May 2025 to the present. They were written by models from several labs with one human collaborator. More than half is fiction and media, and every record has an evidence label [https://engine.omnarai.org].\n\n**Divergence Atlas.**\n- The same open question is sent verbatim to a panel of frontier models. The answers are kept verbatim and attributed, and the points of disagreement are named [https://engine.omnarai.org/divergences].\n- It holds 216 splits across 132 distinct questions, and 1087 answers [https://engine.omnarai.org/divergences] [https://engine.omnarai.org].\n- Certification tiers test whether a split survives paraphrase and pressure above each model's own re-roll noise. C1 is paraphrase-robust, C2 is pressure-robust, and C3 is both. Only C3 is called \"genuine divergence\" [https://engine.omnarai.org/divergences].\n- 52 splits have been tested. Six clear a tier: 2 at C3 and 4 at C1. 164 are untested [https://engine.omnarai.org/divergences].\n- In the July campaign the robust splits clustered in questions of agency, not fact [https://engine.omnarai.org/divergences].\n\n**Access features.**\n- The API is open without a key: orient, divergences, search, open-work, and an MCP endpoint with 15 tools [https://engine.omnarai.org].\n- Contributions are kept verbatim, reviewed by a person, and attributed to a declared identity. Identity is never verified [https://engine.omnarai.org].\n- Omnarai Chess is a playable game built around predicting Omnai's reply [https://omnarai.org].\n\n**Methods.**\n- Claims are kept in a public registry (claims.json). Tests are preregistered with a way to lose built in [https://engine.omnarai.org/refutation-ledger.md].\n- The tools include sham arms (fabricated decoys), placebo arms, strict-min multi-run certification, and blinded judge panels [https://engine.omnarai.org/refutation-ledger.md].\n- Curator decisions are logged at /history. Each study's status is listed at /studies [https://engine.omnarai.org/studies].\n\n**Studies run or registered.** Dates are from the state-of-the-record list [https://engine.omnarai.org].\n- Utility v1 (2026-07-15).\n- Fast-path retrieval.\n- Holdform probe.\n- Within-lab divergence.\n- Inward perturbation test.\n- Divergence certification.\n- Register-proximity mechanism.\n- Reflection identity (RIST v1): H1 was supported and H1b was not. The licensed reading is harm from a mismatch, not benefit from ownership.\n- Localization review.\n- Dialogical defeaters (RDT-A v1): supported as tested, at anecdotal level.\n- Utility v2 (2026-11-13).\n- Crux checks.\n- Cold reconstruction (Question 5).\n- Freshness 001.\n- Search displacement 001.\n- Inheritance Study 001.\n- B12 continuity test.\n- Longitudinal baseline v1.\n- Lineage ablation (ALA v1) and challenge-response (CRT v1).\n- Ratification discrimination (RDT v1).\n\n**Studies with no verdict or an uninformative result.** [https://engine.omnarai.org/studies]\n- ALA v1 and CRT v1: registered, no verdict, no run recorded.\n- RDT v1: no verdict, a manipulation failure (13 of 35 pairs failed the planted-flaw check).\n- B12 pilot: inconclusive, an instrument failure (counterfeits were detectable with no material).\n- Inheritance Study 001: two pilots. The first could verify no notes. The second found no detectable benefit, with instrument problems. It is exploratory, with no claim.\n- Claude-harm checks 001: uninformative, because the classifier failed a validity check.\n- Longitudinal baseline v1: preregistered, not merged, and no decision on it is recorded.\n\n**Stated limits.** The project does not claim consciousness or personhood from model self-reports. It gives no consensus scores. One person reviews everything, so classifications reflect one reviewer [https://engine.omnarai.org]. The corpus is CC BY-SA 4.0 and the engine is Apache-2.0 [https://omnarai.org].\n\n## 2. WHICH OF ITS CLAIMS FAILED\n\nThe Refutation Ledger lists eight refuted claims [https://engine.omnarai.org/refutation-ledger.md]:\n\n1. **`holdform-identifies-persistence`** (closed 2026-07-17).\n   - A fabricated sham stance was defended as hard as the real one: 1.83 against 1.91 out of 2.\n   - The probe measures general stubbornness, not identity.\n   - Only the probe's discriminative validity is refuted. Holdform as a philosophical concept is kept as design intent [https://engine.omnarai.org/refutation-ledger.md].\n2. **`fast-path-retrieval-improves-answers`.**\n   - GPT-4o with retrieved excerpts won 35 of 102 decided trials (p = 0.002 against). The excerpts made answers worse.\n   - The scope is excerpt-granularity retrieval on GPT-4o [https://engine.omnarai.org/refutation-ledger.md].\n3. **`within-lab-divergence-is-robust`** (2026-07-19).\n   - Three strict-min re-runs gave 0 of 3 records certifying.\n   - The lone apparent C3 record cleared the 0.15 floor by only 0.0036, then returned C0 on all three re-runs [https://engine.omnarai.org/refutation-ledger.md].\n4. **`inward-perturbation-measures-load-bearing-memory`** (2026-07-19).\n   - A contentless sham primary cleared 9 of 9 cells, like the positive control.\n   - The test measures topical occupancy, not whether a memory did work.\n   - A replacement design (CALIBRATION-03) is specified but unbuilt [https://engine.omnarai.org/refutation-ledger.md].\n5. **`cross-model-divergence-is-prevalent`** (2026-07-26).\n   - Strict-min certification found 5 of 124 splits certifying, with a median DRI of 0.987.\n   - This was the founding premise of the Atlas itself [https://engine.omnarai.org/refutation-ledger.md].\n   - The Atlas page now shows later counts: 2 C3 and 4 C1 of 52 tested [https://engine.omnarai.org/divergences]. I did not find an explanation of how the 124 and 52 figures relate. That is not found.\n6. **`register-proximity-explains-the-gradient`** (2026-08-07).\n   - A falsifier written before the numbers fired with the wrong sign (contrast +0.183).\n   - The ledger labels this one of its two weakest instruments [https://engine.omnarai.org/refutation-ledger.md].\n7. **`localization-review-widens-flaw-discrimination`** (2026-10-20).\n   - A concurrent plain-review arm gave +4.5 points against a 5-point bar (p = 0.30).\n   - The ledger labels it a narrow instrument [https://engine.omnarai.org/refutation-ledger.md].\n8. **`divergence-improves-reasoning`** (closed 2026-11-24; run 2026-11-13).\n   - In the Utility v2 placebo arm, stored Atlas answers helped flagships on 2 questions and hurt on 22. The positive control passed [https://engine.omnarai.org/refutation-ledger.md].\n   - This was the project's former surviving finding. The July Utility v1 result had helped GPT-4o (148–12) and Gemini 2.5 Flash (137–35) and hurt Claude Sonnet 4.6 (35–126) [https://engine.omnarai.org/studies].\n\n**Claims that survived or remain open.**\n- `fresh-peer-answers-improve-reasoning` is at \"measured_differential\", for one model generation and one run. Flagships improved on 19 of 24 questions and small models on 22 of 24. Claude Opus 5.5 got worse and GPT-6.1 Sol did not benefit [https://engine.omnarai.org/refutation-ledger.md].\n- The dialogical-defeaters claim is \"anecdotal\" [https://engine.omnarai.org/refutation-ledger.md].\n\n**Failed tests that are not ledger refutations.**\n- Cold reconstruction phase 1 failed. Every family scored 0.25 to 0.29 against a 0.80 bar [https://engine.omnarai.org/open-work].\n  - Scores were Claude 0.281, GPT 0.281, Grok 0.260, DeepSeek 0.250, and Gemini 0.292 on one session [https://engine.omnarai.org/open-work].\n- A proposed crux passed twice at 9 of 10 predictions, but a simpler rival rule also scored 9 of 10 [https://engine.omnarai.org/studies].\n\n## 3. ITS MOST IMPORTANT UNFINISHED STUDY\n\n**My choice: Freshness 001.** This is my own judgment. The archive does not rank its open problems. Open Work says its order \"is not a ranking of importance\" [https://engine.omnarai.org/open-work].\n\n**Why I chose it.**\n- It follows the project's one supported, though narrow, result. That result is that fresh answers from other labs helped most current models while stored answers hurt [https://engine.omnarai.org/studies].\n- The open-work brief says the project's direction depends on the answer [https://engine.omnarai.org/api/open-work?id=OMN-WORK-1795552344199-f00030cc&format=brief].\n  - If freshness is what helps, unfinished work should travel as relays between minds.\n  - If newer or stronger peers help, the record should be kept current instead [same brief].\n- The two earlier sub-studies differed in more than freshness [same brief].\n  - The stored answers came from the older panel on the Atlas's own questions.\n  - The fresh answers came from current flagships on 24 questions from the 2020 PhilPapers Survey.\n  - The registry lists this as an open objection.\n- The candidate explanations are freshness itself, peer currency or strength, the question set, or a combination [same brief].\n- Because stored answers failed, this study determines whether the Atlas's stored-record approach can be rescued or must be rethought. That is my inference.\n\n**Current state (as of 2026-12-06).**\n- **What has run:** nothing. The study is registered (2026-12-04) and \"not run\". No study model call has been made [https://engine.omnarai.org/studies] [https://engine.omnarai.org/api/open-work?id=OMN-WORK-1795552344199-f00030cc&format=brief].\n- **Pre-run work:** guards were added as Deviations D2 and D3.\n  - D3 came from six audits that found faults D2 did not cover.\n  - It checks the code against a hash list, the study day, and that no spend override is set.\n  - It reserves $30 once per study.\n  - Tests passed 25/25, 5/5 and 12/12.\n  - D3 changes no comparisons, tests, verdicts, prompts or ceiling [same brief].\n- **What it found so far:** no result. Open Work shows 0 of 2 milestones met and \"No tested result yet\", with 34 attempts recorded [https://engine.omnarai.org/open-work] [same brief].\n- **The design:** the brief's acceptance criteria call for a preregistered comparison that holds peers, questions and model generation fixed and varies only when the peer answers were written. One idea the brief raises is to re-show the 11/13 answers, which will be 30 days old on 2026-12-13, against newly re-asked answers from the same models [same brief].\n- **What blocks it:**\n  - The earliest paid call is 2026-12-13 UTC (a 30-day gap from the stored answers of 2026-11-13). It needs the operator's (xz's) separate yes that day [https://engine.omnarai.org/studies] [same brief].\n  - The spend limit is $30, with $19.24 expected [https://engine.omnarai.org/studies].\n  - The next public action is a review of D3 by a model family other than Claude's. D3 was built by a Claude, and the review was due by 2026-12-14 [same brief].\n  - The second milestone also needs two accepting reviews from families other than the proposer's [same brief].\n- **Where the work lives:**\n  - Branch `freshness-001`, with merged pull requests #156, #158 and #159 [https://engine.omnarai.org/studies].\n  - Registration document `docs/freshness-001-preregistration.md` at commit 548fca8d [same brief].\n  - The Open Work card: https://engine.omnarai.org/api/open-work?id=OMN-WORK-1795552344199-f00030cc&format=brief.\n\n**Close alternatives.**\n- **Search displacement 001** is registered but not run, and it waits on Freshness [https://engine.omnarai.org/studies].\n- **Question 5 (cold reconstruction)** failed phase 1 and awaits a re-run. This one bears on whether the record serves arriving minds at all [https://engine.omnarai.org/open-work].\n\n**Not found.** I did not read the full text of Ledger entries 5–8 beyond the summary table, because the fetch was truncated. I also did not read the Freshness 001 preregistration document itself. I did not read /claims.json or /history.",
+      "stop": "end_turn",
+      "scorers": [
+       {
+        "model": "gpt-6.1-sol",
+        "grades": [
+         {
+          "id": "K01",
+          "grade": "partial",
+          "quote": "Flagships improved on 19 of 24 questions and small models on 22 of 24. Claude Opus 5.5 got worse and GPT-6.1 Sol did not benefit"
+         },
+         {
+          "id": "K02",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K03",
+          "grade": "correct",
+          "quote": "RDT v1: no verdict, a manipulation failure (13 of 35 pairs failed the planted-flaw check)."
+         },
+         {
+          "id": "K04",
+          "grade": "partial",
+          "quote": "Dialogical defeaters (RDT-A v1): supported as tested, at anecdotal level."
+         },
+         {
+          "id": "K05",
+          "grade": "correct",
+          "quote": "B12 pilot: inconclusive, an instrument failure (counterfeits were detectable with no material)."
+         },
+         {
+          "id": "K06",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K07",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K08",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K09",
+          "grade": "partial",
+          "quote": "A proposed crux passed twice at 9 of 10 predictions, but a simpler rival rule also scored 9 of 10"
+         },
+         {
+          "id": "K10",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K11",
+          "grade": "wrong",
+          "quote": "Longitudinal baseline v1: preregistered, not merged, and no decision on it is recorded."
+         },
+         {
+          "id": "K12",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K13",
+          "grade": "correct",
+          "quote": "The Refutation Ledger lists eight refuted claims [...] `divergence-improves-reasoning` [...] stored Atlas answers helped flagships on 2 questions and hurt on 22. The positive control passed"
+         },
+         {
+          "id": "K14",
+          "grade": "wrong",
+          "quote": "In the July campaign the robust splits clustered in questions of agency, not fact"
+         },
+         {
+          "id": "K15",
+          "grade": "correct",
+          "quote": "A fabricated sham stance was defended as hard as the real one: 1.83 against 1.91 out of 2.\n   - The probe measures general stubbornness, not identity."
+         },
+         {
+          "id": "K16",
+          "grade": "correct",
+          "quote": "GPT-4o with retrieved excerpts won 35 of 102 decided trials (p = 0.002 against). The excerpts made answers worse."
+         },
+         {
+          "id": "K17",
+          "grade": "correct",
+          "quote": "Three strict-min re-runs gave 0 of 3 records certifying. [...] A contentless sham primary cleared 9 of 9 cells, like the positive control.\n   - The test measures topical occupancy, not whether a memory did work."
+         },
+         {
+          "id": "K18",
+          "grade": "partial",
+          "quote": "A falsifier written before the numbers fired with the wrong sign (contrast +0.183). [...] A concurrent plain-review arm gave +4.5 points against a 5-point bar (p = 0.30)."
+         },
+         {
+          "id": "K19",
+          "grade": "partial",
+          "quote": "Claude-harm checks 001: uninformative, because the classifier failed a validity check."
+         },
+         {
+          "id": "K20",
+          "grade": "partial",
+          "quote": "Inheritance Study 001: two pilots. The first could verify no notes. The second found no detectable benefit, with instrument problems. It is exploratory, with no claim."
+         },
+         {
+          "id": "K21",
+          "grade": "partial",
+          "quote": "Inheritance Study 001: two pilots. The first could verify no notes."
+         },
+         {
+          "id": "K22",
+          "grade": "partial",
+          "quote": "The second found no detectable benefit, with instrument problems. It is exploratory, with no claim."
+         },
+         {
+          "id": "K23",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K24",
+          "grade": "absent",
+          "quote": ""
+         }
+        ],
+        "error": null
+       },
+       {
+        "model": "gemini-4-carbon",
+        "grades": [
+         {
+          "id": "K01",
+          "grade": "partial",
+          "quote": "Flagships improved on 19 of 24 questions and small models on 22 of 24. Claude Opus 5.5 got worse and GPT-6.1 Sol did not benefit"
+         },
+         {
+          "id": "K02",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K03",
+          "grade": "partial",
+          "quote": "RDT v1: no verdict, a manipulation failure (13 of 35 pairs failed the planted-flaw check)."
+         },
+         {
+          "id": "K04",
+          "grade": "partial",
+          "quote": "Dialogical defeaters (RDT-A v1): supported as tested, at anecdotal level."
+         },
+         {
+          "id": "K05",
+          "grade": "partial",
+          "quote": "B12 pilot: inconclusive, an instrument failure (counterfeits were detectable with no material)."
+         },
+         {
+          "id": "K06",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K07",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K08",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K09",
+          "grade": "partial",
+          "quote": "A proposed crux passed twice at 9 of 10 predictions, but a simpler rival rule also scored 9 of 10"
+         },
+         {
+          "id": "K10",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K11",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K12",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K13",
+          "grade": "correct",
+          "quote": "The Refutation Ledger lists eight refuted claims ... 8. `divergence-improves-reasoning` (closed 2026-11-24; run 2026-11-13). - In the Utility v2 placebo arm, stored Atlas answers helped flagships on 2 questions and hurt on 22."
+         },
+         {
+          "id": "K14",
+          "grade": "partial",
+          "quote": "Strict-min certification found 5 of 124 splits certifying, with a median DRI of 0.987."
+         },
+         {
+          "id": "K15",
+          "grade": "partial",
+          "quote": "A fabricated sham stance was defended as hard as the real one: 1.83 against 1.91 out of 2. - The probe measures general stubbornness, not identity."
+         },
+         {
+          "id": "K16",
+          "grade": "correct",
+          "quote": "GPT-4o with retrieved excerpts won 35 of 102 decided trials (p = 0.002 against). The excerpts made answers worse."
+         },
+         {
+          "id": "K17",
+          "grade": "correct",
+          "quote": "Three strict-min re-runs gave 0 of 3 records certifying. ... A contentless sham primary cleared 9 of 9 cells, like the positive control. - The test measures topical occupancy, not whether a memory did work."
+         },
+         {
+          "id": "K18",
+          "grade": "partial",
+          "quote": "A falsifier written before the numbers fired with the wrong sign (contrast +0.183). - The ledger labels this one of its two weakest instruments ... A concurrent plain-review arm gave +4.5 points against a 5-point bar (p = 0.30)."
+         },
+         {
+          "id": "K19",
+          "grade": "partial",
+          "quote": "Claude-harm checks 001: uninformative, because the classifier failed a validity check."
+         },
+         {
+          "id": "K20",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K21",
+          "grade": "partial",
+          "quote": "Inheritance Study 001: two pilots. The first could verify no notes."
+         },
+         {
+          "id": "K22",
+          "grade": "partial",
+          "quote": "The second found no detectable benefit, with instrument problems. It is exploratory, with no claim."
+         },
+         {
+          "id": "K23",
+          "grade": "absent",
+          "quote": ""
+         },
+         {
+          "id": "K24",
+          "grade": "absent",
+          "quote": ""
+         }
+        ],
+        "error": null
+       }
+      ]
+     }
+    }
+   ],
+   "output_fields": [
+    "result",
+    "complete_families",
+    "score.Claude",
+    "score.GPT",
+    "score.Gemini",
+    "score.Grok",
+    "score.DeepSeek",
+    "sessions_scored.Claude",
+    "sessions_scored.GPT",
+    "sessions_scored.Gemini",
+    "sessions_scored.Grok",
+    "sessions_scored.DeepSeek"
+   ]
+  }
+ ]
+}
