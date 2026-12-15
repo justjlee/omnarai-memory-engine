@@ -1,6 +1,6 @@
 {
- "schema": "lsr-values/2",
- "note": "Every value is the curator's, with no default (CL8). scripts/lsr-001.mjs run refuses until each is set. Options for each are in README.md. event_source, underivable_counts_as and commit_policy are gone: CL4 fixes the source, CL5 makes every field derivable, and fetch_event_commits replaces commit_policy.",
+ "schema": "lsr-values/3",
+ "note": "Every value is the curator's, with no default (CL8; round 39 item 9A (c)). scripts/lsr-001.mjs run refuses until each is set, and refuses any value outside its options. Options for each, and what each does, are in README.md (Q1-Q11). Q10 is settled by CL9 and is not a value.",
  "sample": null,
  "fields": null,
  "snapshot_minute_utc": null,
@@ -9,5 +9,12 @@
  "frozen_engine_version": null,
  "rerun_bound": null,
  "fetch_event_commits": null,
+ "open_set_source": null,
+ "open_set_change": null,
+ "minute_mode": null,
+ "footprint_not_public": null,
+ "absent_from_snapshot": null,
+ "schema_validation": null,
+ "next_action_from_outside": null,
  "instrument_sha256": null
 }

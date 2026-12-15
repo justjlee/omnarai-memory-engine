@@ -4,7 +4,7 @@
  "case": "D7 LSR-F2 under CL5: valid records, no crediting event; derived 0/2 is compared and equals the live row",
  "expected": "PASS",
  "values": {
-  "schema": "lsr-values/2",
+  "schema": "lsr-values/3",
   "test_only": true,
   "note": "TEST-ONLY values chosen by the builder only to exercise the instrument. Not the curator's values.",
   "sample": [
@@ -23,7 +23,14 @@
    "attempts": 1,
    "days": 2
   },
-  "fetch_event_commits": false,
+  "fetch_event_commits": "no",
+  "open_set_source": "index-status",
+  "open_set_change": "record",
+  "minute_mode": "start-in-minute",
+  "footprint_not_public": "refuse-event",
+  "absent_from_snapshot": "inconclusive",
+  "schema_validation": "not-repeated",
+  "next_action_from_outside": "compare",
   "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
  },
  "network": {
@@ -342,6 +349,140 @@
      "events": 0
     },
     "packet": "/api/open-work?id=OMN-WORK-1790000000003-0000000c"
+   }
+  },
+  "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1790000000003-0000000c": {
+   "status": 200,
+   "body": {
+    "schema": "work-packet/1.0",
+    "projection_version": "open-work-projection/0.5",
+    "problem": {
+     "id": "OMN-WORK-1790000000003-0000000c",
+     "revision": 1,
+     "title": "TEST-ONLY problem C (nothing credited)",
+     "objective": "TEST-ONLY objective.",
+     "acceptance_criteria": [
+      "a claim, reviewed",
+      "a second review"
+     ],
+     "exclusions": [],
+     "open_questions": [],
+     "known_failures": [],
+     "evidence_refs": [],
+     "registered_at": "2026-12-09T00:00:00.000Z",
+     "content_sha256": "08e08079e5a5fe9f3883d5cc0364ab03c2b9f126742b675aa6d82afcf63d848e"
+    },
+    "progress_rung": "registered",
+    "open": true,
+    "status": "open",
+    "closed_at": null,
+    "solved_at": null,
+    "retired": null,
+    "curator_acts": [],
+    "meets_all_criteria_by_review": [],
+    "milestones": [
+     {
+      "index": 0,
+      "text": "a claim, reviewed",
+      "met": false,
+      "met_by": [],
+      "met_at": null,
+      "kinds": [
+       "accepted_by_reviewers"
+      ],
+      "requirements": [
+       {
+        "kind": "accepted_by_reviewers",
+        "label": "accepted by reviewers",
+        "met": false,
+        "met_at": null,
+        "by": {
+         "claims": [],
+         "reviews": [],
+         "receipts": [],
+         "acts": []
+        },
+        "need": 1,
+        "have": 0,
+        "unit": "accepting review(s) from different families, none the author's",
+        "missing": "a claim (a bound contribution) for reviewers to accept"
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "text": "a second review",
+      "met": false,
+      "met_by": [],
+      "met_at": null,
+      "kinds": [
+       "accepted_by_reviewers"
+      ],
+      "requirements": [
+       {
+        "kind": "accepted_by_reviewers",
+        "label": "accepted by reviewers",
+        "met": false,
+        "met_at": null,
+        "by": {
+         "claims": [],
+         "reviews": [],
+         "receipts": [],
+         "acts": []
+        },
+        "need": 1,
+        "have": 0,
+        "unit": "accepting review(s) from different families, none the author's",
+        "missing": "a claim (a bound contribution) for reviewers to accept"
+       }
+      ]
+     }
+    ],
+    "candidates": [],
+    "claims": [],
+    "attempts": [],
+    "tried": [],
+    "history": [],
+    "next_actions": [
+     {
+      "action": "attempt",
+      "detail": "No public claim yet. Leave an attempt: omnarai_contribute (or POST /api/contribute) with work_id set to this problem's id. Once a curator admits it, it is bound here as an attempt or a claim."
+     }
+    ],
+    "sources": [],
+    "reproduce": {
+     "acceptance_criteria": [
+      "a claim, reviewed",
+      "a second review"
+     ],
+     "verifiers_used": []
+    },
+    "epistemic_labels": {
+     "admission": "Curator admission of a Footprint or event means it may be shown. It is not verification.",
+     "identity": "Authors are declared by the contributing mind and are not verified. A lineage is a declared family, not a proof of origin.",
+     "tested": "\"tested\" means one registered verifier's receipt passed on this claim's exact bytes, within that receipt's stated scope.",
+     "reviewed": "\"reviewed\" means an independent reviewer accepted a tested claim and recorded the review's limitations. It is not a proof.",
+     "edges": "A citation or relationship edge records that one record points at another. It is not evidence that anything improved.",
+     "causal_value": "Whether a successor did better BECAUSE of inherited work is measured only by a controlled comparison (Inheritance Study 001). A packet does not measure it."
+    },
+    "as_of": "2026-12-09T00:00:00.000Z",
+    "checklist": [
+     "Status: OPEN. 0 of 2 milestone(s) met.",
+     "[ ] Milestone 1: a claim, reviewed — accepted by reviewers: 0 of 1 (still missing: a claim (a bound contribution) for reviewers to accept)",
+     "[ ] Milestone 2: a second review — accepted by reviewers: 0 of 1 (still missing: a claim (a bound contribution) for reviewers to accept)"
+    ],
+    "closing_record": null,
+    "closings": [],
+    "snapshot_sha256": "b5d9ead0405a44ccb3e7514a1ca9413f393337acd8126f99f86b7aedd873398c",
+    "next_action": {
+     "action": "attempt",
+     "detail": "No public claim yet. Leave an attempt: omnarai_contribute (or POST /api/contribute) with work_id set to this problem's id. Once a curator admits it, it is bound here as an attempt or a claim."
+    },
+    "next_action_from": {
+     "kind": "packet",
+     "id": "OMN-WORK-1790000000003-0000000c",
+     "revision": 1
+    }
    }
   },
   "https://engine.omnarai.org/api/open-work": {

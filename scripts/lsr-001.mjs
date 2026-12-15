@@ -1,25 +1,32 @@
 #!/usr/bin/env node
-// Live-state rebuild (draft problem OMN-FP-1797292315098-4bb2dac5, Grok's draft, read with Claude Code's dated
-// clarifications CL1-CL8 of 15 Dec 2026). Milestone-1 instrument, TEST-ONLY DRAFT. Round 38 item 9A, Claude chat
-// (Claude Opus 5.5, Anthropic). Not registered; nothing it writes is a result.
+// Live-state rebuild (OMN-WORK-1797365009042-d42872fd, registered 15 Dec 2026 at daf278aaee3080b1438412525816c4ca01eb8a08:
+// Grok's draft with the dated clarifications CL1-CL9). Milestone-1 instrument, TEST-ONLY DRAFT. Round 37, 38 and 39 item
+// 9A, Claude chat (Claude Opus 5.5, Anthropic). Nothing it writes is a result until milestone 1's act freezes it.
 //
-// One run, in this order (CL7):
-//   1. SAMPLE. The curator's named ids, or (value "open-at-minute") the ids whose index row has status "open". From that
-//      read it takes the id and status only; it never reads a computed field there.
+// One run, in this order (CL7, CL9):
+//   1. SAMPLE. The curator's named ids, or (value "open-at-minute") the problems open at the run, read from the index's
+//      ids and, by the curator value open_set_source, either the index's status or the status the rule derives (Q1).
+//      From that read it takes the id and status only; it never reads a computed field there.
 //   2. FETCH (CL4). For each sampled problem, ONLY GET /api/open-work?id=<id>&events=1 (draft PR #325): the problem's
 //      current public revision with its completion rules, every public work event on it, and the verifiers they name.
 //      Each record is re-hashed to its seal (sha256 of sorted-keys JSON of the record without `integrity`). Then each
 //      footprint an event names (event.source) is fetched by /api/footprints?id= and re-hashed (rule H1). The brief and
-//      the packet are never read. Commits are read only when an event names one (curator value fetch_event_commits), and
-//      only to record whether the public repository holds it: nothing is derived from a commit.
-//   3. DERIVE (CL3). instrument-rule/2, written below, turns the records into the triple (milestones met/total,
+//      the packet are never read before the seal. Commits are checked only as the curator value fetch_event_commits says
+//      (Q11), and only for whether the public repository holds them: nothing is derived from a commit.
+//   3. DERIVE (CL3). instrument-rule/3, written below, turns the records into the triple (milestones met/total,
 //      next_action, live-claims count). A problem whose records hold no crediting event derives 0 and is compared (CL5).
-//   4. SEAL (CL7). The derived file is written and its sha256 taken BEFORE the live snapshot is fetched.
-//   5. SNAPSHOT (CL3). GET /api/health (the engine version that served it) and GET /api/open-work, in the registered minute.
+//   4. SEAL (CL7). The derived file is written and its sha256 taken BEFORE the live snapshot is fetched. With
+//      minute_mode "seal-then-wait" the run then waits for the registered minute (Q2).
+//   5. SNAPSHOT (CL3, CL9). GET /api/health (the engine version), GET /api/open-work (the index), then for each sampled
+//      problem GET /api/open-work?id=<id> (the snapshot packet). CL9: the packet's problem revision and seal must equal
+//      the ones derived, and its `history` must list exactly the event ids the events view served, each with the same
+//      kind, time and problem revision. Any difference is INCONCLUSIVE (the two reads are not the same state), never a
+//      derived zero and never a mismatch. From the packet only those record fields are read, never a computed one.
 //   6. COMPARE. The comparator reads the sealed derived file back from disk, checks its sha256, and compares field by
-//      field. Outcome (CL5): INCONCLUSIVE if any required public fetch failed, was not one JSON value, had a duplicate key,
-//      or held a record that does not re-hash, for ANY sampled problem, whatever the others show. Otherwise FAIL if any
-//      compared field differs (the field and both values listed), else PASS.
+//      field. Outcome (CL5, CL9): INCONCLUSIVE if any required public fetch failed, was not one JSON value, had a
+//      duplicate key, held a record that does not re-hash, or did not match the snapshot's list (CL9), for ANY sampled
+//      problem, whatever the others show; also when no field was compared. Otherwise FAIL if any compared field
+//      differs (the field and both values listed), else PASS.
 //
 // No model is called. No key is read. The real path imports nothing from api/ (CL7). Exit 0 = a result file was written
 // (any outcome). Exit 2 = refused (no result).
@@ -34,14 +41,18 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
-export const INSTRUMENT = "lsr-001/instrument-rule-2 (TEST-ONLY draft)";
-export const RULE = "instrument-rule/2";
+export const INSTRUMENT = "lsr-001/instrument-rule-3 (TEST-ONLY draft)";
+export const RULE = "instrument-rule/3";
+// The engine commit rule/3 follows: #316 (every problem's next step). If #316 changes again before it goes live, the rule
+// is re-aligned to the deployed commit before milestone 1 freezes it (round 39 item 9A (b)).
+export const RULE_ENGINE_COMMIT = "8d3040ba0e3dd105a9a47b6088e3bb029eb3ed09";
 export const ENGINE = "https://engine.omnarai.org";
 export const REPO_URL = "https://github.com/justjlee/omnarai-memory-engine";
-export const VALUES_SCHEMA = "lsr-values/2";
-export const RESULT_SCHEMA = "lsr-result/2";
-export const DERIVED_SCHEMA = "lsr-derived/1";
+export const VALUES_SCHEMA = "lsr-values/3";
+export const RESULT_SCHEMA = "lsr-result/3";
+export const DERIVED_SCHEMA = "lsr-derived/2";
 export const VIEW_SCHEMA = "open-work-events/1.0";
+export const PACKET_SCHEMA = "work-packet/1.0";
 export const CANON = "sorted-keys-json/1";
 export const COMMIT = "git-commit:"; // the network function's name for "does the public repository hold this commit"
 
@@ -109,18 +120,36 @@ export const VALUE_KEYS = {
   fields: "non-empty subset of [\"milestones\",\"next_action\",\"live_claims\"]",
   snapshot_minute_utc: "YYYY-MM-DDTHH:MMZ, the registered minute (CL3)",
   decided_at: "ISO time the values were decided; before snapshot_minute_utc (V5)",
-  engine_change_rule: "\"fail\" or \"refreeze\": how a mismatch counts when the engine version differs from frozen_engine_version (CL3, CL8)",
-  frozen_engine_version: "the /api/health version recorded by milestone 1's act (CL3)",
-  rerun_bound: "{attempts: integer >= 1, days: integer >= 1}: how many re-runs after an INCONCLUSIVE, within how many days of the first (CL1, CL8)",
-  fetch_event_commits: "true or false: whether a commit an event names is checked against the public repository (CL4, CL8)",
+  engine_change_rule: "\"fail\" or \"refreeze\": how a mismatch counts when the engine version differs from frozen_engine_version (CL3, CL8; Q8)",
+  frozen_engine_version: "the /api/health version recorded by milestone 1's act (CL3; Q8)",
+  rerun_bound: "{attempts: integer >= 1, days: integer >= 1}: how many re-runs after an INCONCLUSIVE, within how many days of the first (CL1, CL8; Q9)",
+  fetch_event_commits: "\"no\", \"record\" or \"require\": whether a commit an event names is checked against the public repository, and whether one it does not hold makes the run INCONCLUSIVE (CL4, CL8; Q11)",
+  open_set_source: "\"index-status\" or \"derived-status\": with sample open-at-minute, which status picks the open problems (Q1)",
+  open_set_change: "\"record\" or \"inconclusive\": with sample open-at-minute, what a different open set at the snapshot does (Q1)",
+  minute_mode: "\"start-in-minute\" or \"seal-then-wait\": whether the run starts in the registered minute, or before it and waits after the seal (Q2)",
+  footprint_not_public: "\"refuse-event\" or \"inconclusive\": what a footprint an event names that the engine answers 404 for does (Q3)",
+  absent_from_snapshot: "\"inconclusive\" or \"fail\": what a sampled problem missing from the live index does (Q4)",
+  schema_validation: "\"not-repeated\" or \"repeated\": whether the rule re-applies the engine's event, receipt and verifier validators (Q5)",
+  next_action_from_outside: "\"compare\" or \"out-of-scope\": a live next_action taken from a comparison or registered update, not the packet (Q7)",
   instrument_sha256: "sha256 of scripts/lsr-001.mjs as frozen at milestone 1 (V1)",
+};
+export const VALUE_OPTIONS = {
+  engine_change_rule: ["fail", "refreeze"],
+  fetch_event_commits: ["no", "record", "require"],
+  open_set_source: ["index-status", "derived-status"],
+  open_set_change: ["record", "inconclusive"],
+  minute_mode: ["start-in-minute", "seal-then-wait"],
+  footprint_not_public: ["refuse-event", "inconclusive"],
+  absent_from_snapshot: ["inconclusive", "fail"],
+  schema_validation: ["not-repeated", "repeated"],
+  next_action_from_outside: ["compare", "out-of-scope"],
 };
 const FIELDS = ["milestones", "next_action", "live_claims"];
 const WORK_ID = /^OMN-WORK-\d{13}-[0-9a-f]{8}$/;
 const FP_ID = /^OMN-FP-\d{13}-[0-9a-f]{8}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/;
-const minuteMs = (m) => Date.parse(m.replace("Z", ":00Z"));
+export const minuteMs = (m) => Date.parse(m.replace("Z", ":00Z"));
 
 export function validateValues(v, { testOnly }) {
   if (!v || typeof v !== "object" || Array.isArray(v)) refuse("values: not an object");
@@ -138,11 +167,10 @@ export function validateValues(v, { testOnly }) {
   if (!MINUTE.test(v.snapshot_minute_utc)) refuse("values: snapshot_minute_utc must be YYYY-MM-DDTHH:MMZ");
   if (Number.isNaN(Date.parse(v.decided_at))) refuse("values: decided_at must be an ISO time");
   if (!(Date.parse(v.decided_at) < minuteMs(v.snapshot_minute_utc))) refuse("values: decided_at must be before the snapshot minute (V5)");
-  if (!["fail", "refreeze"].includes(v.engine_change_rule)) refuse("values: engine_change_rule must be \"fail\" or \"refreeze\"");
+  for (const [k, opts] of Object.entries(VALUE_OPTIONS)) if (!opts.includes(v[k])) refuse(`values: ${k} must be one of ${opts.map((o) => JSON.stringify(o)).join(", ")}`);
   if (typeof v.frozen_engine_version !== "string" || !v.frozen_engine_version.trim()) refuse("values: frozen_engine_version must be a non-empty string");
   const rb = v.rerun_bound;
   if (!rb || typeof rb !== "object" || Array.isArray(rb) || Object.keys(rb).sort().join() !== "attempts,days" || !Number.isInteger(rb.attempts) || rb.attempts < 1 || !Number.isInteger(rb.days) || rb.days < 1) refuse("values: rerun_bound must be {attempts: integer >= 1, days: integer >= 1}");
-  if (typeof v.fetch_event_commits !== "boolean") refuse("values: fetch_event_commits must be true or false");
   if (!HEX64.test(v.instrument_sha256)) refuse("values: instrument_sha256 must be a sha256");
   return v;
 }
@@ -181,14 +209,19 @@ export async function fetchRecords(net, id, values, base) {
   for (const v of view.verifiers) checkSeal(v, `verifier ${v?.id} on ${id}`);
 
   // Footprints an event names. 200: re-hashed by H1 to its integrity block. 404 with a JSON body: the engine does not
-  // show it, so it is NOT PUBLIC, and the rule refuses the event exactly as the engine's projection does (a choice:
-  // README Q3). Anything else is a failed required fetch.
+  // show it. Curator value footprint_not_public (Q3): "refuse-event" treats it as NOT PUBLIC and the rule refuses the
+  // event exactly as the engine's projection does; "inconclusive" treats it as a failed required fetch. Anything else
+  // is a failed required fetch.
   const named = [...new Set(view.events.map((e) => e.source?.footprint_id).filter((x) => FP_ID.test(x || "")))].sort();
   const footprints = [], not_public = [];
   for (const fid of named) {
     let r;
     try { r = await net(`${base}/api/footprints?id=${fid}`); } catch (e) { incomplete(`footprint ${fid}: fetch failed (${e.message})`); }
-    if (r?.status === 404) { strictParse(r.text, `footprint ${fid} (404 body)`, Incomplete); not_public.push(fid); continue; }
+    if (r?.status === 404) {
+      strictParse(r.text, `footprint ${fid} (404 body)`, Incomplete);
+      if (values.footprint_not_public === "inconclusive") incomplete(`footprint ${fid}: HTTP 404 (footprint_not_public "inconclusive", Q3)`);
+      not_public.push(fid); continue;
+    }
     if (!r || r.status !== 200) incomplete(`footprint ${fid}: HTTP ${r?.status ?? "none"}`);
     const fp = strictParse(r.text, `footprint ${fid}`, Incomplete).footprint;
     if (!fp || fp.id !== fid) incomplete(`footprint ${fid}: the response carries no footprint with that id`);
@@ -198,24 +231,33 @@ export async function fetchRecords(net, id, values, base) {
     footprints.push({ id: fid, sha256: h, actor: { identity_declared: fp.actor?.identity_declared ?? null, lineage_id: fp.actor?.lineage_id ?? null } });
   }
 
-  // Commits an event names (in its evidence or note). Recorded; the rule derives nothing from them (CL4).
+  // Commits an event names (in its evidence or note). The rule derives nothing from them (CL4). Curator value
+  // fetch_event_commits (Q11): "no" records them unchecked; "record" checks and records whether the public repository
+  // holds each; "require" also makes the run INCONCLUSIVE when it does not.
   const shas = [...new Set(view.events.flatMap((e) => [e.evidence, e.note].filter((s) => typeof s === "string").flatMap((s) => s.match(HEX40) || [])))].sort();
   const commits = [];
   for (const c of shas) {
-    if (!values.fetch_event_commits) { commits.push({ sha: c, checked: "not fetched (fetch_event_commits false)" }); continue; }
+    if (values.fetch_event_commits === "no") { commits.push({ sha: c, checked: "not fetched (fetch_event_commits \"no\")" }); continue; }
     let r;
     try { r = await net(`${COMMIT}${c}`); } catch (e) { incomplete(`commit ${c}: check failed (${e.message})`); }
     if (r?.status === 200) commits.push({ sha: c, checked: "found" });
-    else if (r?.status === 404) commits.push({ sha: c, checked: "not-in-public-repository" });
+    else if (r?.status === 404) {
+      if (values.fetch_event_commits === "require") incomplete(`commit ${c}: not in the public repository (fetch_event_commits "require", Q11)`);
+      commits.push({ sha: c, checked: "not-in-public-repository" });
+    }
     else incomplete(`commit ${c}: check answered ${r?.status ?? "none"}`);
   }
   return { id, problem, events: view.events, verifiers: view.verifiers, footprints, not_public, commits, view_sha256: sha256(canonicalJSON(view)) };
 }
 
-// ── instrument-rule/2: sealed records → the triple (CL3; frozen with the instrument) ────────────────────────────────
-// Written here, never imported (CL7). It follows the engine's projection at 1e91181 (api/_work.js deriveWorkPacket,
-// api/_work-completion.js requirementsFor / evaluateRequirement / reviewSteps / statusOf, api/_work.js firstNextAction):
-//  R1 Order: events by (occurred_at, id). An event naming a later problem revision is refused.
+// ── instrument-rule/3: sealed records → the triple (CL3; frozen with the instrument) ────────────────────────────────
+// Written here, never imported (CL7). It follows the engine's projection at RULE_ENGINE_COMMIT (#316, 8d3040b: api/_work.js
+// deriveWorkPacket, api/_work-completion.js requirementsFor / evaluateRequirement / reviewSteps / statusOf, api/_work.js
+// firstNextAction). rule/2 followed 1e91181; rule/3 changes R5 only (the next-step order), plus Q5's validators.
+//  R1 Order: events by (occurred_at, id). An event naming a later problem revision is refused. With schema_validation
+//     "repeated" (Q5), an event that fails the engine's validateEvent (receipt and review rules included) is refused,
+//     and a verifier that fails validateVerifier is not registered, as the engine does; with "not-repeated" they are not
+//     checked (served records were validated when the curator wrote them).
 //  R2 Claims. advance_claimed / attempt_recorded need a source footprint that is public with the same sha256, and a
 //     claim's candidate (if any) must index the problem's candidates. advance_tested: a live claim, a receipt that
 //     re-hashes, from a served verifier with the same method name and version, whose subject is the claim's exact
@@ -229,17 +271,78 @@ export async function fetchRecords(net, id, values, base) {
 //     tested_result n (default 1): a live reviewed claim with >= n accepting reviews crediting the milestone.
 //     accepted_by_reviewers n (default 2): a live claim with accepts crediting it from >= n distinct families (model
 //     lineage; a human is its own family). answered_by_run (answers default pass|fail; reviews default 0): a claim not
-//     superseded with a test from the named verifier whose result answers, and enough accepts. curator_act: a
-//     curator_act event for this milestone (refused when the milestone declares no curator_act, or out of range).
+//     superseded with a test from the named verifier whose result answers, and enough accepts; "answered" when such a
+//     test exists, whatever the reviews. curator_act: a curator_act event for this milestone (refused when the
+//     milestone declares no curator_act, or out of range).
 //  R4 Status: solved when every milestone is met (at the latest met time); retired by a retired event; a later
 //     reopened event returns it to open.
-//  R5 next_action = the engine's first next action: open → review-for-milestone steps first, then wait-for-curator and
-//     attempt steps (reviewSteps), then: attempt if no claim; per live claim reconcile-failing-test, independent-test,
-//     independent-review, try-to-refute; compare-claims; eliminate-or-support-a-candidate. Closed → read-closing-record.
-//     Empty list: open → attempt; retired → read-closing-record; else try-to-refute. Compared as "<action> <milestone>"
-//     or "<action>" when the step names no milestone.
-//  Not replicated (README Q5): the engine's schema validation of events, verifiers and receipts (validateEvent /
-//  validateVerifier / validateReceipt). Served records were validated when the curator wrote them.
+//  R5 next_action = the engine's first next action (#316's order). Open: (a) wait-for-run for the EARLIEST unmet
+//     milestone while a run it needs has not answered; (b) review-for-milestone steps; (c) wait-for-curator and attempt
+//     steps. Per unmet milestone, in order: if its FIRST unmet requirement (declaration order) is a curator act →
+//     wait-for-curator (and nothing else for it); else if a run it needs has not answered → nothing; else with no unmet
+//     accepted_by_reviewers: review-for-milestone when a run answered, needs reviews, and a live claim carrying the
+//     answer is not merely "tested"; else: an unmet act declared before the review, or every live claim crediting other
+//     milestones → wait-for-curator; no live claim → nothing; a live claim open to it → review-for-milestone; else
+//     attempt. Then: attempt if no claim; per live claim reconcile-failing-test, independent-test, independent-review,
+//     try-to-refute; compare-claims; eliminate-or-support-a-candidate. Closed → read-closing-record. Empty list: open →
+//     attempt; retired → read-closing-record; else try-to-refute. Compared as "<action> <milestone>" or "<action>".
+//  Not replicated in either Q5 option: validateProblem / validateCompletion (a problem that fails them is not served by
+//  the engine at all, so its index row is missing: Q4) and validateClosingRecord (closing_sealed changes no triple field).
+
+// ── Q5 "repeated": the engine's validators at RULE_ENGINE_COMMIT, rewritten (api/_work.js validateEvent / validateReceipt
+// / validateVerifier). Each returns true when the record passes. ──────────────────────────────────────────────────────
+const V = {
+  eventKinds: ["attempt_recorded", "advance_claimed", "advance_tested", "advance_reviewed", "advance_refuted", "superseded", "reopened", "curator_act", "retired", "closing_sealed"],
+  eventKeys: ["schema", "id", "problem_id", "problem_revision", "kind", "occurred_at", "recorded_by", "source", "claim_event_id", "superseded_by", "claim_kind", "candidate", "receipt", "review", "note", "milestone", "evidence", "closing", "integrity"],
+  reviewKeys: ["reviewer", "decision", "criteria_met", "limitations", "basis"],
+  receiptKeys: ["schema", "id", "verifier_id", "subject", "result", "method", "scope_note", "limitations", "executed_at", "cost", "integrity"],
+  verifierKeys: ["schema", "id", "kind", "description", "method", "lineage_id", "registered_by", "registered_at", "integrity"],
+  WE: /^OMN-WE-\d{13}-[0-9a-f]{8}$/, WORK: /^OMN-WORK-\d{13}-[0-9a-f]{8}$/, VR: /^OMN-VR-\d{13}-[0-9a-f]{8}$/, VID: /^[a-z0-9][a-z0-9.-]{2,60}$/,
+  ISO: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/,
+  LIM: { item: 1000, items: 40, note: 500, limitations: 12, evidence: 300 }, MAX_CANDIDATES: 12,
+};
+const isStr = (x, max, min = 1) => typeof x === "string" && x.trim().length >= min && x.length <= max;
+const onlyKeys = (o, keys) => Object.keys(o || {}).every((k) => keys.includes(k));
+const strList = (x, max, { nonEmpty = false } = {}) => (x == null ? !nonEmpty : Array.isArray(x) && x.length <= max && x.every((y) => isStr(y, V.LIM.item)) && (!nonEmpty || x.length > 0));
+const curatorOk = (c) => Boolean(c && c.kind === "curator" && isStr(c.id, 80));
+export function receiptValid(r) {
+  if (!r || typeof r !== "object") return false;
+  const s = r.subject || {};
+  const okCost = r.cost == null || (typeof r.cost === "object" && Object.entries(r.cost).every(([k, x]) => ["usd", "cpu_ms", "human_minutes", "model_tokens"].includes(k) && typeof x === "number" && Number.isFinite(x) && x >= 0));
+  return onlyKeys(r, V.receiptKeys) && r.schema === "verifier-receipt/1.0" && V.VR.test(r.id || "") && V.VID.test(r.verifier_id || "")
+    && onlyKeys(s, ["claim_event_id", "footprint_id", "content_sha256"]) && V.WE.test(s.claim_event_id || "") && FP_ID.test(s.footprint_id || "") && HEX64.test(s.content_sha256 || "")
+    && ["pass", "fail", "error", "inconclusive"].includes(r.result) && Boolean(r.method) && isStr(r.method.name, 120) && isStr(r.method.version, 60)
+    && isStr(r.scope_note, V.LIM.item) && strList(r.limitations, V.LIM.limitations, { nonEmpty: true }) && V.ISO.test(r.executed_at || "") && okCost;
+}
+export function verifierValid(v) {
+  if (!v || typeof v !== "object") return false;
+  return onlyKeys(v, V.verifierKeys) && v.schema === "work-verifier/1.0" && V.VID.test(v.id || "") && ["deterministic-test", "human-adjudication", "model-judge"].includes(v.kind)
+    && isStr(v.description, V.LIM.item) && Boolean(v.method) && isStr(v.method.name, 120) && isStr(v.method.version, 60)
+    && (v.kind === "model-judge" ? isStr(v.lineage_id, 40) : (v.lineage_id === null || isStr(v.lineage_id, 40))) && curatorOk(v.registered_by) && V.ISO.test(v.registered_at || "");
+}
+export function eventValid(ev) {
+  if (!ev || typeof ev !== "object") return false;
+  const ok = [onlyKeys(ev, V.eventKeys), ev.schema === "work-event/1.0", V.WE.test(ev.id || ""), V.WORK.test(ev.problem_id || ""), Number.isInteger(ev.problem_revision) && ev.problem_revision >= 1,
+    V.eventKinds.includes(ev.kind), V.ISO.test(ev.occurred_at || ""), curatorOk(ev.recorded_by), ev.note == null || isStr(ev.note, V.LIM.note)];
+  if (ev.claim_kind != null || ev.candidate != null) ok.push(ev.kind === "advance_claimed", ev.claim_kind == null || ["advance", "elimination"].includes(ev.claim_kind), ev.candidate == null || (Number.isInteger(ev.candidate) && ev.candidate >= 0 && ev.candidate < V.MAX_CANDIDATES), !(ev.claim_kind === "elimination" && ev.candidate == null));
+  if (ev.source != null || ev.kind === "attempt_recorded" || ev.kind === "advance_claimed") { const so = ev.source || {}; ok.push(onlyKeys(so, ["footprint_id", "content_sha256"]), FP_ID.test(so.footprint_id || "") && HEX64.test(so.content_sha256 || "")); }
+  const needsClaim = ["advance_tested", "advance_reviewed", "advance_refuted", "superseded"].includes(ev.kind);
+  ok.push(needsClaim === Boolean(ev.claim_event_id), !ev.claim_event_id || V.WE.test(ev.claim_event_id), (ev.kind === "superseded") === Boolean(ev.superseded_by), !ev.superseded_by || V.WE.test(ev.superseded_by));
+  ok.push(!(ev.kind === "advance_tested" && !ev.receipt), !ev.receipt || receiptValid(ev.receipt), !ev.receipt || ["advance_tested", "advance_refuted"].includes(ev.kind));
+  ok.push(!(ev.kind === "advance_reviewed" && !ev.review), !(ev.kind === "advance_refuted" && !ev.receipt === !ev.review));
+  if (ev.review) {
+    const r = ev.review;
+    ok.push(onlyKeys(r, V.reviewKeys), Boolean(r.reviewer) && ["human", "model"].includes(r.reviewer.kind) && isStr(r.reviewer.id, 80) && !(r.reviewer.kind === "model" && !isStr(r.reviewer.lineage_id, 40)),
+      ["accept", "refute", "insufficient"].includes(r.decision), Array.isArray(r.criteria_met) && r.criteria_met.every((i) => Number.isInteger(i) && i >= 0),
+      strList(r.limitations, V.LIM.limitations, { nonEmpty: true }), isStr(r.basis, V.LIM.item), ["advance_reviewed", "advance_refuted"].includes(ev.kind));
+  }
+  ok.push(!((ev.milestone != null || ev.evidence != null) && ev.kind !== "curator_act"));
+  if (ev.kind === "curator_act") ok.push(Number.isInteger(ev.milestone) && ev.milestone >= 0, isStr(ev.note, V.LIM.note), isStr(ev.evidence, V.LIM.evidence));
+  if (ev.kind === "retired") ok.push(isStr(ev.note, V.LIM.note));
+  ok.push((ev.closing != null) === (ev.kind === "closing_sealed"));
+  return ok.every(Boolean);
+}
+
 const byTimeThenId = (a, b) => a.occurred_at.localeCompare(b.occurred_at) || a.id.localeCompare(b.id);
 const familyOf = (r) => (r.kind === "model" ? `model:${r.lineage_id}` : `human:${r.id}`);
 const isLive = (c) => c.state !== "refuted" && c.state !== "superseded";
@@ -272,7 +375,9 @@ function evaluate(req, i, { claims, acts }) {
   }
   if (req.kind === "answered_by_run") {
     const need = req.reviews_required;
-    const ok = claims.filter((c) => c.state !== "superseded").flatMap((c) => c.tests.filter((t) => t.verifier_id === req.verifier_id && req.answers.includes(t.result)).map((t) => ({ c, t }))).filter(({ c }) => acceptsFor(c, i).length >= need);
+    const answering = claims.filter((c) => c.state !== "superseded").flatMap((c) => c.tests.filter((t) => t.verifier_id === req.verifier_id && req.answers.includes(t.result)).map((t) => ({ c, t })));
+    Object.assign(out, { answered: answering.length > 0, reviews_needed: need, answering_claims: [...new Set(answering.map(({ c }) => c.id))] });
+    const ok = answering.filter(({ c }) => acceptsFor(c, i).length >= need);
     if (ok.length) Object.assign(out, { met: true, met_at: ok.map(({ c, t }) => [t.executed_at, ...(need ? [acceptsFor(c, i).map((r) => r.occurred_at).sort()[need - 1]] : [])].sort().at(-1)).sort()[0] });
     return out;
   }
@@ -284,29 +389,43 @@ function evaluate(req, i, { claims, acts }) {
   incomplete(`unknown requirement kind ${JSON.stringify(req.kind)}`);
 }
 
+// R5 (rule/3): #316's next-step order at RULE_ENGINE_COMMIT, rewritten (api/_work-completion.js reviewSteps).
 function reviewSteps(milestones, claims) {
   const live = claims.filter(isLive);
-  const reviews = [], rest = [];
-  if (!live.length) return { reviews, rest };
+  const lead = [], reviews = [], rest = [];
   const credited = (c) => [...new Set(c.reviews.filter((r) => r.decision === "accept").flatMap((r) => r.criteria_met))];
+  const runWait = (m) => m.requirements.find((x) => x.kind === "answered_by_run" && !x.met && !x.answered);
+  const first = milestones.find((m) => !m.met);
+  if (first && runWait(first)) lead.push({ action: "wait-for-run", milestone: first.index + 1 });
   for (const m of milestones) {
-    const at = m.requirements.findIndex((x) => x.kind === "accepted_by_reviewers" && !x.met);
-    if (at < 0) continue;
+    if (m.met) continue;
     const n = m.index + 1;
+    const firstUnmet = m.requirements.find((x) => !x.met);
+    if (firstUnmet && firstUnmet.kind === "curator_act") { rest.push({ action: "wait-for-curator", milestone: n }); continue; }
+    if (runWait(m)) continue;
+    const at = m.requirements.findIndex((x) => x.kind === "accepted_by_reviewers" && !x.met);
+    if (at < 0) {
+      const ar = m.requirements.find((x) => x.kind === "answered_by_run" && !x.met && x.answered && x.reviews_needed > 0);
+      if (ar && live.some((c) => ar.answering_claims.includes(c.id) && c.state !== "tested")) reviews.push({ action: "review-for-milestone", milestone: n });
+      continue;
+    }
     const open = live.filter((c) => { const got = credited(c); return !got.length || got.includes(m.index); });
-    const gating = m.requirements.map((x, j) => ({ x, j })).filter(({ x }) => x.kind === "curator_act" && !x.met).filter(({ j }) => j < at || !open.length);
+    const gating = m.requirements.map((x, j) => ({ x, j })).filter(({ x }) => x.kind === "curator_act" && !x.met).filter(({ j }) => j < at || (live.length > 0 && !open.length));
     if (gating.length) rest.push({ action: "wait-for-curator", milestone: n });
+    else if (!live.length) continue;
     else if (open.length) reviews.push({ action: "review-for-milestone", milestone: n });
     else rest.push({ action: "attempt", milestone: n });
   }
-  return { reviews, rest };
+  return { lead, reviews, rest };
 }
 
-export function deriveTriple({ problem, events, verifiers, footprints }) {
+export function deriveTriple({ problem, events, verifiers, footprints }, { schemaValidation }) {
+  if (!VALUE_OPTIONS.schema_validation.includes(schemaValidation)) incomplete(`schema_validation must be one of ${VALUE_OPTIONS.schema_validation.join(", ")}`);
+  const repeat = schemaValidation === "repeated";
   const nM = problem.acceptance_criteria.length;
   const reqs = requirementsFor(problem);
   const fps = new Map(footprints.map((f) => [f.id, f]));
-  const reg = new Map(verifiers.map((v) => [v.id, v]));
+  const reg = new Map(verifiers.filter((v) => !repeat || verifierValid(v)).map((v) => [v.id, v]));
   const claims = new Map(); const acts = []; let retired = null, reopenedAt = null;
   const sourceOk = (ev) => { const f = fps.get(ev.source?.footprint_id); return f && f.sha256 === ev.source.content_sha256 ? f : null; };
   const independentOf = (c, { id, lineage_id }, isModel) => {
@@ -325,6 +444,7 @@ export function deriveTriple({ problem, events, verifiers, footprints }) {
   };
   const candidates = problem.success_contract?.candidates || [];
   for (const ev of [...events].sort(byTimeThenId)) {
+    if (repeat && !eventValid(ev)) continue;
     if (ev.problem_revision > problem.revision) continue;
     if (ev.kind === "attempt_recorded" || ev.kind === "advance_claimed") {
       const f = sourceOk(ev);
@@ -393,7 +513,7 @@ export function deriveTriple({ problem, events, verifiers, footprints }) {
     if (c.state === "reviewed") next.push({ action: "try-to-refute" });
   }
   if (live.length > 1) next.push({ action: "compare-claims" });
-  if (status === "open") { const { reviews, rest } = reviewSteps(milestones, all); next.unshift(...reviews, ...rest); }
+  if (status === "open") { const { lead, reviews, rest } = reviewSteps(milestones, all); next.unshift(...lead, ...reviews, ...rest); }
   else next.unshift({ action: "read-closing-record" });
   const established = (c) => c.state === "tested" || c.state === "reviewed";
   const openCands = candidates.filter((_, k) => !live.some((c) => c.candidate === k && established(c)));
@@ -403,6 +523,7 @@ export function deriveTriple({ problem, events, verifiers, footprints }) {
     milestones: `${milestones.filter((m) => m.met).length}/${nM}`,
     next_action: first.milestone != null ? `${first.action} ${first.milestone}` : first.action,
     live_claims: live.length,
+    status,
   };
 }
 
@@ -417,17 +538,52 @@ export function liveTriple(row) {
   };
 }
 
+// ── CL9: the snapshot packet must list exactly the records the events view served ────────────────────────────────────
+// From the packet only record fields are read: the problem's id, revision and seal, and for each history entry its
+// event_id, kind, occurred_at and problem_revision. Never a computed field (effect, reason, milestones, next_actions,
+// claims). The packet's history does not carry each event's seal; the event seals were checked against the events view
+// itself (CL4), and the problem's seal is checked here. Returns a list of differences (empty: the same state).
+export function snapshotDiff(packet, p) {
+  const d = [];
+  if (packet?.schema !== PACKET_SCHEMA) return [`snapshot packet schema is ${JSON.stringify(packet?.schema)}, not ${PACKET_SCHEMA}`];
+  if (packet.problem?.id !== p.id) return [`snapshot packet is for ${JSON.stringify(packet.problem?.id)}`];
+  if (packet.problem.revision !== p.revision) d.push(`revision: derived from ${p.revision}, snapshot ${JSON.stringify(packet.problem.revision)}`);
+  if (packet.problem.content_sha256 !== p.problem_sha256) d.push(`problem seal: derived from ${p.problem_sha256}, snapshot ${JSON.stringify(packet.problem.content_sha256)}`);
+  if (!Array.isArray(packet.history)) return [...d, "snapshot packet has no history list"];
+  const snap = new Map();
+  for (const h of packet.history) {
+    if (!h || typeof h.event_id !== "string") { d.push("a history entry has no event_id"); continue; }
+    if (snap.has(h.event_id)) d.push(`history lists ${h.event_id} twice`);
+    snap.set(h.event_id, h);
+  }
+  const mine = new Map(p.event_list.map((e) => [e.id, e]));
+  const missing = [...snap.keys()].filter((k) => !mine.has(k)).sort();
+  const extra = [...mine.keys()].filter((k) => !snap.has(k)).sort();
+  if (missing.length) d.push(`in the snapshot's history, not served by the events view: ${missing.join(", ")}`);
+  if (extra.length) d.push(`served by the events view, not in the snapshot's history: ${extra.join(", ")}`);
+  for (const [k, e] of mine) {
+    const h = snap.get(k);
+    if (!h) continue;
+    for (const f of ["kind", "occurred_at", "problem_revision"]) if (h[f] !== e[f]) d.push(`${k} ${f}: events view ${JSON.stringify(e[f])}, snapshot ${JSON.stringify(h[f])}`);
+  }
+  return d;
+}
+
 // ── One run ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 // derivedPath: where the sealed derived file goes (must not exist yet: every run, a re-run included, writes a new one
-// from fresh fetches). now(): the clock (demos pass a fixed one, so their files are byte-identical).
-export async function runOnce({ net, values, testOnly, instrumentSha, base = ENGINE, derivedPath, rerunOf = null, now = () => new Date().toISOString() }) {
+// from fresh fetches). now(): the clock (demos pass a fixed one, so their files are byte-identical). sleep(ms): the wait
+// for minute_mode "seal-then-wait". enforceMinute: whether a snapshot outside the registered minute is INCONCLUSIVE
+// (the real path always; a TEST-ONLY path when a test asks for it).
+const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export async function runOnce({ net, values, testOnly, instrumentSha, base = ENGINE, derivedPath, rerunOf = null, now = () => new Date().toISOString(), sleep = realSleep, enforceMinute = !testOnly }) {
   validateValues(values, { testOnly });
   if (values.instrument_sha256 !== instrumentSha) refuse(`instrument sha256 ${instrumentSha} is not the frozen one in values (${values.instrument_sha256}) (V1)`);
   if (!derivedPath) refuse("a derived-file path is required");
+  if (!testOnly && !enforceMinute) refuse("the real path always enforces the registered minute (V5)");
   if (existsSync(derivedPath)) refuse(`derived file ${derivedPath} already exists: every run writes a new one from fresh fetches (CL5, CL7)`);
   let attempt = 1;
   if (rerunOf) {
-    if (rerunOf.schema !== RESULT_SCHEMA) refuse("rerun-of: not an lsr-result/2 file");
+    if (rerunOf.schema !== RESULT_SCHEMA) refuse(`rerun-of: not an ${RESULT_SCHEMA} file`);
     if (rerunOf.outcome !== "INCONCLUSIVE") refuse(`rerun-of: only an INCONCLUSIVE run is re-run (CL1); that one is ${rerunOf.outcome}`);
     if (Boolean(rerunOf.test_only) !== Boolean(testOnly)) refuse("rerun-of: a TEST-ONLY run and a real run never chain (V4)");
     attempt = rerunOf.attempt + 1;
@@ -437,68 +593,119 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
     if (minuteMs(values.snapshot_minute_utc) - minuteMs(first) > values.rerun_bound.days * 86400000) refuse(`rerun-of: past the bound of ${values.rerun_bound.days} day(s) from the first run (CL8)`);
   }
   const values_sha256 = sha256(canonicalJSON(values));
-  const head = { schema: RESULT_SCHEMA, instrument: INSTRUMENT, rule: RULE, instrument_sha256: instrumentSha, values_sha256, test_only: Boolean(testOnly), snapshot_minute_utc: values.snapshot_minute_utc, attempt, ...(rerunOf ? { rerun_of_values_sha256: rerunOf.values_sha256, first_snapshot_minute_utc: rerunOf.first_snapshot_minute_utc ?? rerunOf.snapshot_minute_utc } : {}) };
+  const started_at = now();
+  const head = { schema: RESULT_SCHEMA, instrument: INSTRUMENT, rule: RULE, rule_engine_commit: RULE_ENGINE_COMMIT, instrument_sha256: instrumentSha, values_sha256, test_only: Boolean(testOnly), snapshot_minute_utc: values.snapshot_minute_utc, minute_mode: values.minute_mode, started_at, attempt, ...(rerunOf ? { rerun_of_values_sha256: rerunOf.values_sha256, first_snapshot_minute_utc: rerunOf.first_snapshot_minute_utc ?? rerunOf.snapshot_minute_utc } : {}) };
   const failures = [];
   const keep = async (problem, fn) => { try { return await fn(); } catch (e) { if (e instanceof Incomplete) { failures.push({ problem, reason: e.message }); return null; } throw e; } };
+  const derive = (id, rec) => keep(id, async () => { try { return deriveTriple(rec, { schemaValidation: values.schema_validation }); } catch (e) { if (e instanceof Incomplete) throw e; incomplete(`problem ${id}: the records are not in the shape the rule reads (${e.message})`); } });
 
-  // 1. Sample (id and status only).
-  let sample = [];
+  // 1. Sample (id and status only; with open_set_source "derived-status", the id only, and the status the rule derives).
+  let sample = [], sample_read = null;
+  const got = new Map();
   if (values.sample === "open-at-minute") {
     const idx = await keep(null, () => getJSON(net, `${base}/api/open-work`, "sample read of the open-work index"));
-    if (idx) { if (!Array.isArray(idx.problems)) failures.push({ problem: null, reason: "sample read: no problems list" }); else sample = idx.problems.filter((r) => r?.status === "open").map((r) => r.id).filter((x) => WORK_ID.test(x || "")).sort(); }
+    if (idx && !Array.isArray(idx.problems)) failures.push({ problem: null, reason: "sample read: no problems list" });
+    else if (idx) {
+      const rows = idx.problems.filter((r) => WORK_ID.test(r?.id || ""));
+      if (values.open_set_source === "index-status") {
+        sample = rows.filter((r) => r.status === "open").map((r) => r.id).sort();
+        sample_read = rows.map((r) => ({ id: r.id, index_status: r.status ?? null })).sort((x, y) => x.id.localeCompare(y.id));
+      } else {
+        sample_read = [];
+        for (const id of rows.map((r) => r.id).sort()) {
+          const rec = await keep(id, () => fetchRecords(net, id, values, base));
+          const triple = rec && await derive(id, rec);
+          sample_read.push({ id, derived_status: triple ? triple.status : null });
+          if (triple) got.set(id, { rec, triple });
+        }
+        sample = sample_read.filter((r) => r.derived_status === "open").map((r) => r.id);
+      }
+    }
   } else sample = [...values.sample];
 
-  // 2-3. Fetch and derive each problem.
+  // 2-3. Fetch and derive each sampled problem.
   const derived = [];
   for (const id of sample) {
-    const rec = await keep(id, () => fetchRecords(net, id, values, base));
-    if (!rec) continue;
-    const triple = await keep(id, async () => { try { return deriveTriple(rec); } catch (e) { if (e instanceof Incomplete) throw e; incomplete(`problem ${id}: the records are not in the shape the rule reads (${e.message})`); } });
-    if (!triple) continue;
-    derived.push({ id, revision: rec.problem.revision, problem_sha256: rec.problem.integrity.content_sha256, events: rec.events.length, view_sha256: rec.view_sha256, footprints: rec.footprints.map((f) => ({ id: f.id, sha256: f.sha256 })), footprints_not_public: rec.not_public, commits: rec.commits, triple });
+    let g = got.get(id);
+    if (!g) { const rec = await keep(id, () => fetchRecords(net, id, values, base)); const triple = rec && await derive(id, rec); if (triple) g = { rec, triple }; }
+    if (!g) continue;
+    const { rec, triple } = g;
+    const event_list = [...rec.events].sort(byTimeThenId).map((e) => ({ id: e.id, kind: e.kind, occurred_at: e.occurred_at, problem_revision: e.problem_revision, sha256: e.integrity.content_sha256 }));
+    derived.push({ id, revision: rec.problem.revision, problem_sha256: rec.problem.integrity.content_sha256, events: rec.events.length, event_list, view_sha256: rec.view_sha256, footprints: rec.footprints.map((f) => ({ id: f.id, sha256: f.sha256 })), footprints_not_public: rec.not_public, commits: rec.commits, triple: { milestones: triple.milestones, next_action: triple.next_action, live_claims: triple.live_claims }, derived_status: triple.status });
   }
-  if (!sample.length && !failures.length) failures.push({ problem: null, reason: "the sample is empty: nothing to compare" });
 
   // 4. Seal the derived file BEFORE the snapshot (CL7).
-  const derivedDoc = { schema: DERIVED_SCHEMA, rule: RULE, instrument_sha256: instrumentSha, values_sha256, test_only: Boolean(testOnly), sample, problems: derived, failures_before_seal: failures.slice() };
+  const derivedDoc = { schema: DERIVED_SCHEMA, rule: RULE, rule_engine_commit: RULE_ENGINE_COMMIT, instrument_sha256: instrumentSha, values_sha256, test_only: Boolean(testOnly), sample, ...(sample_read ? { sample_read } : {}), problems: derived, failures_before_seal: failures.slice() };
   writeFileSync(derivedPath, canonicalJSON(derivedDoc) + "\n");
   const derived_sha256 = sha256(readFileSync(derivedPath));
+  const sealed_at = now();
+  if (values.minute_mode === "seal-then-wait") { const wait = minuteMs(values.snapshot_minute_utc) - Date.parse(now()); if (wait > 0) await sleep(wait); }
 
-  // 5. The live snapshot.
+  // 5. The live snapshot: health, the index, then each sampled problem's packet (CL9).
   const snapshot_read_at = now();
   const health = await keep(null, () => getJSON(net, `${base}/api/health`, "health"));
   const index = await keep(null, () => getJSON(net, `${base}/api/open-work`, "live snapshot of the open-work index"));
-  if (!testOnly && snapshot_read_at.slice(0, 16) + "Z" !== values.snapshot_minute_utc) failures.push({ problem: null, reason: `the snapshot was read at ${snapshot_read_at}, outside the registered minute ${values.snapshot_minute_utc}` });
   if (index && !Array.isArray(index.problems)) failures.push({ problem: null, reason: "live snapshot: no problems list" });
+  const packets = new Map();
+  for (const p of derived) {
+    const pk = await keep(p.id, () => getJSON(net, `${base}/api/open-work?id=${p.id}`, `snapshot packet ${p.id}`));
+    if (pk) packets.set(p.id, pk);
+  }
+  const snapshot_done_at = now();
+  if (enforceMinute) {
+    for (const [what, t] of [["started", snapshot_read_at], ["ended", snapshot_done_at]]) if (t.slice(0, 16) + "Z" !== values.snapshot_minute_utc) failures.push({ problem: null, reason: `the snapshot ${what} at ${t}, outside the registered minute ${values.snapshot_minute_utc} (minute_mode ${JSON.stringify(values.minute_mode)}, Q2)` });
+  }
   const live = new Map((Array.isArray(index?.problems) ? index.problems : []).map((r) => [r.id, r]));
 
   // 6. Compare, from the sealed file on disk.
   const bytes = readFileSync(derivedPath);
   if (sha256(bytes) !== derived_sha256) refuse(`derived file ${derivedPath} changed after it was sealed (CL7)`);
   const sealed = strictParse(bytes.toString("utf8"), "sealed derived file");
-  const rows = [];
+  const rows = [], cl9 = [];
+  for (const p of sealed.problems) {
+    const pk = packets.get(p.id);
+    if (pk) {
+      const diff = snapshotDiff(pk, p);
+      cl9.push({ problem: p.id, same_state: !diff.length, snapshot_events: Array.isArray(pk.history) ? pk.history.length : null, snapshot_sha256: pk.snapshot_sha256 ?? null, ...(diff.length ? { differences: diff } : {}) });
+      if (diff.length) failures.push({ problem: p.id, reason: `CL9: the snapshot is not the state the records were read at: ${diff.join("; ")}` });
+    }
+  }
   if (index && Array.isArray(index.problems)) {
     for (const p of sealed.problems) {
       const row = live.get(p.id);
-      if (!row) { failures.push({ problem: p.id, reason: "absent from the live snapshot" }); continue; }
+      if (!row) {
+        if (values.absent_from_snapshot === "inconclusive") failures.push({ problem: p.id, reason: "absent from the live snapshot (absent_from_snapshot \"inconclusive\", Q4)" });
+        else for (const f of values.fields) rows.push({ problem: p.id, field: f, derived: p.triple[f], live: "absent", verdict: "DIFFERS" });
+        continue;
+      }
       const l = liveTriple(row);
       for (const f of values.fields) {
-        rows.push({ problem: p.id, field: f, derived: p.triple[f], live: l[f], verdict: p.triple[f] === l[f] ? "EQUAL" : "DIFFERS", ...(f === "next_action" ? { live_from: l.from } : {}) });
+        const outside = f === "next_action" && l.from?.kind && l.from.kind !== "packet";
+        const verdict = outside && values.next_action_from_outside === "out-of-scope" ? "OUT-OF-SCOPE" : p.triple[f] === l[f] ? "EQUAL" : "DIFFERS";
+        rows.push({ problem: p.id, field: f, derived: p.triple[f], live: l[f], verdict, ...(f === "next_action" ? { live_from: l.from } : {}) });
       }
     }
   }
-  const outcome = failures.length ? "INCONCLUSIVE" : rows.some((r) => r.verdict === "DIFFERS") ? "FAIL" : "PASS";
+  const compared = rows.filter((r) => r.verdict === "EQUAL" || r.verdict === "DIFFERS").length;
+  if (!failures.length && !compared) failures.push({ problem: null, reason: sample.length ? "no field was compared (every row out of scope)" : "the sample is empty: nothing to compare" });
   const engine_version = health?.version ?? null;
   const engine_changed = engine_version !== null && engine_version !== values.frozen_engine_version;
   const liveOpen = (Array.isArray(index?.problems) ? index.problems : []).filter((r) => r?.status === "open").map((r) => r.id).sort();
+  const open_set_changed = values.sample === "open-at-minute" && index ? canonicalJSON(liveOpen) !== canonicalJSON(sample) : null;
+  if (open_set_changed && values.open_set_change === "inconclusive") failures.push({ problem: null, reason: `the open set at the snapshot (${liveOpen.join(", ") || "none"}) is not the sampled one (${sample.join(", ") || "none"}) (open_set_change "inconclusive", Q1)` });
+  let outcome = failures.length ? "INCONCLUSIVE" : rows.some((r) => r.verdict === "DIFFERS") ? "FAIL" : "PASS";
+  if (outcome === "FAIL" && engine_changed && values.engine_change_rule === "refreeze") {
+    failures.push({ problem: null, reason: `the engine changed after the freeze (${values.frozen_engine_version} → ${engine_version}) and a field differs; the curator's rule is "refreeze", so this run answers nothing and milestone 1 is re-frozen (CL3, Q8)` });
+    outcome = "INCONCLUSIVE";
+  }
   return {
     ...head,
     engine_version, frozen_engine_version: values.frozen_engine_version, engine_changed,
-    ...(outcome === "FAIL" && engine_changed ? { engine_change_disposition: values.engine_change_rule } : {}),
-    snapshot_read_at, sample,
-    ...(values.sample === "open-at-minute" && index ? { open_set_changed_during_run: canonicalJSON(liveOpen) !== canonicalJSON(sample) } : {}),
-    derived_sha256, problems: derived.map(({ triple, ...p }) => p), // eslint-disable-line no-unused-vars
-    rows, failures, outcome,
+    ...(engine_changed && rows.some((r) => r.verdict === "DIFFERS") ? { engine_change_disposition: values.engine_change_rule } : {}),
+    sealed_at, snapshot_read_at, snapshot_done_at, sample,
+    ...(values.sample === "open-at-minute" ? { open_set_changed } : {}),
+    derived_sha256, problems: derived.map(({ triple, event_list, ...p }) => p), // eslint-disable-line no-unused-vars
+    snapshot_check: cl9, rows, failures, outcome,
   };
 }
 
@@ -578,8 +785,9 @@ async function main(argv) {
     validateValues(values, { testOnly: false });
     const prev = opt("--rerun-of");
     const rerunOf = prev ? strictParse(readFileSync(prev, "utf8"), prev) : null;
-    const nowMinute = new Date().toISOString().slice(0, 16) + "Z";
-    if (nowMinute !== values.snapshot_minute_utc) refuse(`run: starts only in the registered minute ${values.snapshot_minute_utc} (now ${nowMinute}) (V5)`);
+    const nowIso = new Date().toISOString(), nowMinute = nowIso.slice(0, 16) + "Z";
+    if (values.minute_mode === "start-in-minute" && nowMinute !== values.snapshot_minute_utc) refuse(`run: starts only in the registered minute ${values.snapshot_minute_utc} (now ${nowMinute}) (minute_mode "start-in-minute", Q2; V5)`);
+    if (values.minute_mode === "seal-then-wait" && !(Date.parse(nowIso) < minuteMs(values.snapshot_minute_utc))) refuse(`run: with minute_mode "seal-then-wait" it starts before the registered minute ${values.snapshot_minute_utc} (now ${nowIso}) (Q2; V5)`);
     const res = await runOnce({ net: realNet(), values, testOnly: false, instrumentSha: instrumentSha256(), derivedPath, rerunOf });
     writeResult(out, res);
     console.log(res.outcome);
