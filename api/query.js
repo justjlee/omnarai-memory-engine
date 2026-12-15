@@ -491,14 +491,18 @@ function mmrRetrieval(eligible, limit = 6, divergenceWeight = 0.35) {
   return selected;
 }
 
-async function findRelevantSemantic(query, records, limit = 6, useMMR = false, identityOverride = null) {
+async function findRelevantSemantic(query, records, limit = 6, useMMR = false, identityOverride = null, { llmClassify = true } = {}) {
   if (!embeddings?.vectors) return null;
 
   // Run embedding and LLM classification in parallel — classification adds ~100ms
   // but overlaps with the embedding call (also ~100ms), so net latency impact is ~0.
+  // llmClassify:false (the free retrieval layer, format=context / mode=retrieve)
+  // skips the Haiku call and uses the keyword classifier. That layer is never
+  // charged to the compute budget, so it must make no model call: otherwise
+  // unlimited free traffic is unlimited, uncapped Haiku spend.
   const [queryVec, llmQueryType] = await Promise.all([
     embedQuery(query),
-    classifyQueryLLM(query),
+    llmClassify ? classifyQueryLLM(query) : Promise.resolve(null),
   ]);
   if (!queryVec) return null;
 
@@ -1495,7 +1499,8 @@ export default async function handler(req, res) {
   let relevant;
   let retrievalMethod = "keyword";
   try {
-    const semantic = await findRelevantSemantic(cleanQuery, pool, 6, useMMR, identityOverride);
+    // The free layer (context) is outside the budget gate above, so no Haiku classifier there.
+    const semantic = await findRelevantSemantic(cleanQuery, pool, 6, useMMR, identityOverride, { llmClassify: requestFormat !== "context" });
     if (semantic && semantic.length > 0) {
       relevant = semantic;
       retrievalMethod = useMMR ? "semantic-mmr" : "semantic";
