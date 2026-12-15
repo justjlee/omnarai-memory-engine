@@ -448,6 +448,28 @@ export default async function handler(req, res) {
     return res.status(run ? 200 : 404).json(run || { error: "no scorecard run recorded yet" });
   }
 
+  // ── Curator-gated history rebuild: POST /api/info?_view=telemetry-rebuild ──
+  // Recomputes days of engine traffic from their event files into permanent
+  // per-day records (see rebuildDay in _telemetry.js). Body {days:[...]} (at most
+  // 3); default = yesterday and today (UTC). Called by the scheduled scorecard
+  // job every 6 hours. Handled BEFORE the GET-only guard. Writes only telemetry/daily/<day>.json; no model calls.
+  if ((req.query?._view || "") === "telemetry-rebuild") {
+    if (!operatorAuthed(req)) return operatorDenied(req, res);
+    privateNoStore(req, res);
+    if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+    const asked = Array.isArray(body.days) ? body.days.map(String) : [yesterday, today];
+    if (asked.length > 3) return res.status(400).json({ error: "at most 3 days per call" });
+    const results = [];
+    for (const day of asked) {
+      const r = await rebuildDay(day);
+      results.push({ day, ok: r.ok, written: !!r.written, total: r.total ?? null, reason: r.reason || null });
+    }
+    return res.status(200).json({ ok: results.every((r) => r.ok), results });
+  }
+
   if (req.method !== "GET") return res.status(405).json({ error: "GET only" });
 
   // ── Scorecard read: GET /api/info?_view=scorecard ───────────────────────────
@@ -475,27 +497,6 @@ export default async function handler(req, res) {
     // ~15s) while still absorbing polling — the read is a cheap metadata-only LIST.
     res.setHeader("Cache-Control", "s-maxage=15, stale-while-revalidate=60");
     return res.status(200).json(await readPlays({ sinceDays: Number.isFinite(days) && days > 0 ? days : undefined }));
-  }
-
-  // ── Curator-gated history rebuild: POST /api/info?_view=telemetry-rebuild ──
-  // Recomputes days of engine traffic from their event files into permanent
-  // per-day records (see rebuildDay in _telemetry.js). Body {days:[...]} (at most
-  // 3); default = yesterday and today (UTC). Called by the scheduled scorecard
-  // job every 6 hours. Writes only telemetry/daily/<day>.json; no model calls.
-  if ((req.query?._view || "") === "telemetry-rebuild") {
-    if (!operatorAuthed(req)) return operatorDenied(req, res);
-    privateNoStore(req, res);
-    if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-    const today = new Date().toISOString().slice(0, 10);
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    const asked = Array.isArray(req.body?.days) ? req.body.days.map(String) : [yesterday, today];
-    if (asked.length > 3) return res.status(400).json({ error: "at most 3 days per call" });
-    const results = [];
-    for (const day of asked) {
-      const r = await rebuildDay(day);
-      results.push({ day, ok: r.ok, written: !!r.written, total: r.total ?? null, reason: r.reason || null });
-    }
-    return res.status(200).json({ ok: results.every((r) => r.ok), results });
   }
 
   // ── Curator-gated traffic report: GET /api/info?_view=traffic ─────────────
