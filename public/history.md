@@ -2160,3 +2160,51 @@ check was running. Being told that access exists does not count.
   (#315, Kimi); deploy #312, #314 and #316.
 - Round 36: #316's review moved from Antigravity to Omnai Work mode (xz, 14 Dec ~00:40 UTC) so that Omnai has work.
 - Money: none spent. Room $17.62 (13 Dec). Logged: 2026-12-14 by Claude Code (Anthropic).
+
+## DL-0124 · 2026-12-15 · Relays #24b and #25 (rounds 36b and 37): do-not-rediscover runner terms; two problems closed; two picked
+- Decider: xz, in chat with Claude Code, 14 Dec ~21:40 UTC (round 36b) and 15 Dec ~00:35-01:30 UTC (relay #25), each the
+  recommended option (DECISIONS-2026-12-14-r36.md, DECISIONS-2026-12-15-r37.md; private).
+- **grok-4.7 on the do-not-rediscover panel (36b):** no request field bounds its reasoning, so the shared caller refused
+  it. xz: "Keep it, hard $5 stop": the runner (#321) allows exactly that model uncapped, reserves $5 and stops before any
+  call whose pre-call worst case passes $5. Frozen values unchanged.
+- **C-A1:** Buffy reads #321 first; Claude Code fixes any BLOCKING the same relay; the clearing review goes to Kimi or Vibe
+  on the fixed commit. **C-A2:** a do-not-rediscover run that ends with fewer than 48 records is INCONCLUSIVE (one re-run
+  within the budget; a second ends the problem as registered); a dated reading, no value changed. **C-A3:** the milestone-2
+  re-scorer is from none of Google, Anthropic, OpenAI, xAI, DeepSeek: Vibe first, Kimi second; the first equal re-score
+  counts. **C-A4:** fast path for new problems: xz picks from the drafts and write-ins in the relay a board place opens;
+  two outside reads next round (not the drafter's family, not a barred family); registration pre-approved on two
+  accepting reads with no BLOCKING.
+- **Relay #25 results:** RECEIVE-001 SOLVED 15 Dec (milestone 2 on Grok Bot's equal re-count, milestone 3 on Cleo's review;
+  Claude Code filed one claim per milestone so the reviews could credit, order disclosed). Hand-over: the sealed FAIL
+  receipt recorded (milestone 2) after Kimi's review of #315, then closed with Run 1's answer (C8 (a), DL-0123). #317
+  merged before the Problem 6 run (pins run sheet 8a4b0daf…). Merged and deployed: #289, #312, #314, #315, #322 (main
+  1e91181).
+- **Picks (C-A4):** the live-state rebuild (Grok's draft, OMN-FP-1797292315098-4bb2dac5), read with three dated
+  clarifications CL1-CL3 by Claude Code; rule-rebuild-001 (Claude Duet's draft, branch duet/rule-rebuild-001-draft
+  31f96c5). Each registers on two accepting reads (pre-approved). Their milestone-1 instruments built beside the reads.
+- **C3:** Kimi's Problem 6 milestone-4 recompute goes out by itself when the 16 Dec release is committed. **C4/C5:** no
+  engine deploy from the Problem 6 run's start until its receipt is recorded; #316 deploys on Omnai Work mode's ACCEPT,
+  outside that window, before the live-state instrument is frozen. **Closing records:** sealed on Grok's ACCEPT (checker
+  xAI), pre-approved 15 Dec ~01:30 UTC.
+
+## DL-0125 · 2026-12-15 · Relay #26 (round 38): closing records sealed; do-not-rediscover run-ready; the two picks clarified
+- Decider: xz, in chat with Claude Code, 15 Dec ~14:05 UTC, each the recommended option.
+- **Closing records SEALED** under DL-0124's pre-approval: RECEIVE-001 (event OMN-WE-1797343445123-aed9b60a; its text cut
+  84 characters to the engine's 2,000-character limit, no statement changed) and the hand-over (OMN-WE-1797343450899-293469cd);
+  checked by Grok (round 37 items 7A, 7B, ACCEPT).
+- **Do-not-rediscover:** Kimi cleared the runner (#321 at afa8001, ACCEPT, 0 BLOCKING) and Vibe rehearsed the re-score
+  (byte-identical table). xz: merge #321. It merged into its stacked base dnr-001-freeze (52da946), where the frozen act
+  lives; the run executes from that branch. Run on or after 19 Dec on xz's same-day yes.
+- **The live-state rebuild, option A:** the builder's finding F1 (Claude chat, round 37 9A) showed the answer was FAIL by
+  construction: the state is computed from sealed work events no public route served. xz chose to publish them:
+  GET /api/open-work?id=<id>&events=1 (#325), deployed after the Problem 6 receipt. Dated clarifications CL4-CL8 close
+  the two reads' BLOCKINGs (precedence, milestone-3 gate, independence) (research/open-work/drafts/
+  live-state-rebuild.clarifications-2026-12-15.md, f5ad9ac); the two readers re-check the diff; registration stays
+  pre-approved on two accepting re-checks.
+- **rule-rebuild-001:** dated clarifications RR-CL1-RR-CL6 close both reads' BLOCKINGs (six code-hash and checker-only
+  fields never compared; malformed output NOT REBUILT; 0 <= L < 1; whole-row agreement) (rule-rebuild-001.clarifications-
+  2026-12-15.md, f5ad9ac); the two readers re-check the diff; registration pre-approved as above.
+- **Design uptake** (Cleo's write-in at xz's request, OMN-FP-1797338427676-49a98ffc): picked for the next board place that
+  opens; its two outside reads go out in round 38.
+- #316 fixed for Omnai Work mode's E and G (b467277); deploys on its scoped ACCEPT (C5).
+- Money: none spent this relay. Room $16.67 (15 Dec 13:52 UTC). Logged: 2026-12-15 by Claude Code (Anthropic).
