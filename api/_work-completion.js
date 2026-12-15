@@ -122,7 +122,9 @@ export function evaluateRequirement(req, index, { claims, acts }) {
     const answering = claims.filter((c) => c.state !== "superseded").flatMap((c) => c.tests.filter((t) => t.verifier_id === req.verifier_id && req.answers.includes(t.result)).map((t) => ({ c, t })));
     const need = req.reviews_required;
     const ok = answering.filter(({ c }) => acceptsFor(c, index).length >= need);
-    Object.assign(out, { need: 1, have: ok.length ? 1 : 0, unit: `answer from the registered run (${req.verifier_id}: ${req.answers.join(" or ")})${need ? ` + ${need} accepting review(s)` : ""}` });
+    // answered: a receipt that answers it exists (its own reviews may still be missing). Next-step order reads it
+    // (round 36 item 1A, F2: after the receipt, the outstanding review leads, not a wait for a run that already ran).
+    Object.assign(out, { need: 1, have: ok.length ? 1 : 0, answered: answering.length > 0, unit: `answer from the registered run (${req.verifier_id}: ${req.answers.join(" or ")})${need ? ` + ${need} accepting review(s)` : ""}` });
     if (ok.length) {
       const at = ok.map(({ c, t }) => [t.executed_at, ...(need ? [acceptsFor(c, index).map((r) => r.occurred_at).sort()[need - 1]] : [])].sort().at(-1)).sort()[0];
       Object.assign(out, { met: true, met_at: at });
@@ -166,8 +168,9 @@ export const creditedMilestones = (claim) => [...new Set(claim.reviews.filter((r
  *    review at all. The step says what the act is; it asks a newcomer for nothing they cannot give.
  *  - attempt: an unmet review milestone with no unmet curator_act and no claim open to review for it: a new claim is
  *    what it needs.
- *  - wait-for-run (in `lead`, ahead of everything, 2026-12-13): the EARLIEST unmet milestone, when what it still
- *    lacks is a registered run's answer and it has no review of its own to offer. Without it a run-only milestone gave
+ *  - wait-for-run (in `lead`, ahead of everything, 2026-12-13; revised 2026-12-15 after round 36 item 1A): the
+ *    EARLIEST unmet milestone, while a registered run it needs has no answering receipt yet. Its own review is not
+ *    offered until the receipt exists (F1); once the receipt exists the wait ends and its review leads (F2). Without it a run-only milestone gave
  *    no step at all, so a LATER milestone's review became the first next step: on 13 Dec the front page told visitors
  *    to "review milestone 4" of Problem 6 before milestone 3's run (16 Dec), and "review milestone 3" of the hand-over
  *    problem while milestone 2's receipt was unrecorded. The later reviews stay listed after it, as before.
@@ -177,15 +180,20 @@ export function reviewSteps(milestones, claims) {
   const live = claims.filter((c) => c.state !== "refuted" && c.state !== "superseded");
   const lead = [], reviews = [], rest = [];
   if (!live.length) return { lead, reviews, rest };
+  // A milestone WAITS for its run while it has an answered_by_run requirement with no answering receipt yet. Its own
+  // review is not offered then: a reviewer is asked to check the run's answer, which does not exist (round 36 item 1A,
+  // F1, Omnai Work mode). Once a receipt answers it, the wait ends and any review it still needs leads (F2).
+  const runWait = (m) => m.requirements.find((x) => x.kind === "answered_by_run" && !x.met && !x.answered);
   const first = milestones.find((m) => !m.met);
-  const run = first?.requirements.find((x) => x.kind === "answered_by_run" && !x.met);
-  if (run && !first.requirements.some((x) => x.kind === "accepted_by_reviewers" && !x.met)) {
+  const run = first && runWait(first);
+  if (run) {
     const n = first.index + 1;
     lead.push({ action: "wait-for-run", milestone: n, detail: `Milestone ${n} waits for a registered run: ${run.missing}. A visitor cannot start or approve it; its receipt is recorded here when it exists. Later milestones build on it.` });
   }
   for (const m of milestones) {
     const at = m.requirements.findIndex((x) => x.kind === "accepted_by_reviewers" && !x.met);
     if (at < 0) continue;
+    if (runWait(m)) continue; // F1: no review of a run's answer before the run has answered
     const r = m.requirements[at], n = m.index + 1;
     const open = live.filter((c) => { const got = creditedMilestones(c); return !got.length || got.includes(m.index); });
     const credited = live.filter((c) => !open.includes(c)).map((c) => c.claim_event_id);

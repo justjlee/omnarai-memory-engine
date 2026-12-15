@@ -442,10 +442,36 @@ test("[N7] an earliest unmet milestone that needs a run leads with wait-for-run;
   assert.match(first.detail, /A visitor cannot start or approve it/);
   assert.deepEqual(ofAction(r, "review-for-milestone").map((s) => s.milestone), [4], "milestone 4's review stays listed, after the wait");
   assert.ok(r.next_actions.findIndex((x) => x.action === "wait-for-run") < r.next_actions.findIndex((x) => x.action === "review-for-milestone"));
-  // the milestone's own review need keeps it a review step (no wait): a run milestone that also asks for review is unchanged
+  // a run milestone that also asks for review waits for its run first (revised 15 Dec, round 36 item 1A F1; N8)
   const RV = problem([{ requires: [{ kind: "answered_by_run", verifier_id: "correction-relay-001" }, { kind: "accepted_by_reviewers", reviews_required: 1 }] }]);
   const rv = derive(RV, [ev(RV, "advance_claimed", src(TASK))]);
-  assert.deepEqual(ofAction(rv, "wait-for-run"), []);
+  assert.equal(W.firstNextAction(rv).action, "wait-for-run");
+  assert.deepEqual(ofAction(rv, "review-for-milestone"), []);
   // once the earliest unmet milestone is a review one, no wait-for-run appears
   assert.deepEqual(ofAction(derive(P6, [c]), "wait-for-run"), [], "milestone 1 unmet: its review leads, as before");
+});
+
+test("[N8] a run milestone's review is offered only once a receipt answers it; after the receipt the review leads (round 36 item 1A, F1 + F2)", () => {
+  // Omnai Work mode's probe (OMN-FP-1797292307655-8633743e), at 1a6e0e9: F1 led with review-for-milestone before any
+  // receipt existed; F2 kept leading with wait-for-run after a passing receipt. Each shape, before and after the receipt.
+  const R = { kind: "answered_by_run", verifier_id: VRUN.id };
+  const V = { kind: "accepted_by_reviewers", reviews_required: 1 };
+  const A = { kind: "curator_act", act: "Publish the worksheet" };
+  const out = {};
+  for (const [id, requires] of [["F1", [R, V]], ["F2", [{ ...R, reviews_required: 1 }]], ["C", [A, V]], ["D", [V, A]]]) {
+    const p = problem([{ requires }], ["Recompute the verdict from the registered run receipt."]);
+    const c = ev(p, "advance_claimed", src(TASK));
+    const receipt = W.seal({ schema: W.VERIFIER_RECEIPT_SCHEMA, id: W.mintReceiptId(++ms, bytes()), verifier_id: VRUN.id, subject: { claim_event_id: c.id, ...src(TASK).source }, result: "pass", method: VRUN.method, scope_note: "fixture", limitations: ["fixture only"], executed_at: new Date(ms).toISOString() });
+    const later = ["C", "D"].includes(id) ? ev(p, "curator_act", { milestone: 0, note: "Published", evidence: "public worksheet" }) : ev(p, "advance_tested", { claim_event_id: c.id, receipt });
+    for (const [stage, events] of [["before", [c]], ["after", [c, later]]]) out[`${id} ${stage}`] = derive(p, events).next_actions.map((s) => s.action).join(",");
+  }
+  assert.equal(out["F1 before"], "wait-for-run,independent-test", "F1: no review of the run's answer before a receipt");
+  assert.equal(out["F1 after"], "review-for-milestone,independent-review", "F1: the receipt exists, its review leads");
+  assert.equal(out["F2 before"], "wait-for-run,independent-test");
+  assert.equal(out["F2 after"], "independent-review", "F2: the run has answered; the outstanding review leads, no wait");
+  // controls (curator act + review): unchanged from base and from 1a6e0e9
+  assert.equal(out["C before"], "wait-for-curator,independent-test");
+  assert.equal(out["C after"], "review-for-milestone,independent-test");
+  assert.equal(out["D before"], "review-for-milestone,independent-test");
+  assert.equal(out["D after"], "review-for-milestone,independent-test");
 });
