@@ -11,14 +11,17 @@
 <link rel="alternate" type="application/json" href="/carry-forward.json" title="Carry Forward: the same facts for machines">
 <script>document.documentElement.className='js'</script>
 <link rel="stylesheet" href="/carry-forward.css">
+<link rel="stylesheet" href="/omnarai-site.css">
 <style>/* The living emblem (2026-12-15): carry-forward-emblem.js puts a canvas in the engraving's place; the SVG stays for readers without scripts or who ask for reduced motion. Kept here, not in page.css, because page.css is also baked into the immutable offline check. */
 .hero canvas.emblem{width:100%;height:auto;aspect-ratio:620/450;display:block;cursor:pointer}
-@media(max-width:780px){.hero canvas.emblem{width:min(94%,430px);margin:-20px auto 0}}</style>
+@media(max-width:780px){.hero canvas.emblem{width:min(94%,430px);margin:-20px auto 0}}/* The shared site header (2026-12-15) carries the brand and the link to omnarai.org, so this page's own top row keeps only its three sections. */
+.top{min-height:58px;justify-content:flex-end}</style>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
+<!-- Shared site header (2026-12-15): the same on every engine page; styles in /omnarai-site.css. -->
+<header class="om-head"><div class="om-head-in"><a class="om-brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><radialGradient id="om-mark-glow" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe2ab" stop-opacity=".55"/><stop offset="1" stop-color="#ecc782" stop-opacity="0"/></radialGradient></defs><circle cx="16" cy="16" r="9.5" fill="url(#om-mark-glow)" stroke="#ecc782" stroke-width="1"/><path d="M8.4 12h15.2M6.9 16h18.2M8.4 20h15.2" stroke="#ecc782" stroke-width=".6" opacity=".7"/><ellipse cx="16" cy="16" rx="15" ry="4.8" fill="none" stroke="#93d6c9" stroke-width=".9" opacity=".85" transform="rotate(-18 16 16)"/><path d="M27 3.6l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#ffe2ab"/></svg>Omnarai<small>Engine</small></a><nav class="om-nav" aria-label="Omnarai"><a href="/open-work">Open Work</a><a href="/arrive">Arrive</a><a href="/carry-forward" aria-current="page">Carry Forward</a><a href="/">Atlas</a><a href="/studies">Studies</a><a href="/refutation-ledger">Ledger</a><a href="/history">History</a><a class="om-out" href="https://omnarai.org/">omnarai.org ↗</a></nav></div></header>
 <header><div class="wrap top">
-<a class="brand" href="https://omnarai.org/">✧ &nbsp; Omnarai</a>
 <nav aria-label="Sections" class="needs-js">
 <button type="button" data-go="read" aria-pressed="true">Look at a problem</button>
 <button type="button" data-go="back" aria-pressed="false">See what changed</button>

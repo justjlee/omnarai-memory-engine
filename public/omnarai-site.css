@@ -1,0 +1,97 @@
+/* Omnarai site style (2026-12-15; xz chose the night frame with long records on a paper sheet). One night frame for every engine page, drawn from omnarai.org and
+   Carry Forward. Long record pages hold their dense parts on a "paper sheet" inside the frame (.om-sheet).
+   The legacy page variables (--ink, --paper, --accent ...) are remapped here, so a page's own rules keep working
+   and no wording changes. Loads no web fonts. */
+:root{
+  --om-night:#0c0f17; --om-night-2:#121626; --om-panel:#161a28; --om-line:#2b3042; --om-line-hi:#3b4156;
+  --om-bone:#ede5d4; --om-soft:#bcb8c6; --om-dim:#8d899a;
+  --om-gold:#ecc782; --om-gold-hi:#ffe2ab; --om-aqua:#93d6c9; --om-rose:#e0907f; --om-violet:#ab9dd6;
+  --om-paper:#f6f1e5; --om-paper-2:#ece4d1; --om-ink:#1d1b17; --om-ink-soft:#575247; --om-rule-paper:#cdc2ab;
+  --om-link-paper:#8a4a0c; --om-ok-paper:#2c6a4c; --om-warn-paper:#7d5a08;
+  --om-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --om-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --om-mono:"JetBrains Mono",ui-monospace,"SF Mono","SFMono-Regular",Menlo,Consolas,monospace;
+}
+/* ---------- the night frame ---------- */
+body.om{
+  --ink:var(--om-bone); --paper:var(--om-night); --paper-2:var(--om-panel); --rule:var(--om-line);
+  --accent:var(--om-gold); --muted:var(--om-soft); --ok:var(--om-aqua); --warn:#e3b45a;
+  --code-bg:#07090f; --code-ink:var(--om-bone); --code-accent:var(--om-gold);
+  background:radial-gradient(ellipse 1000px 620px at 78% -4%,#1b2134 0%,transparent 70%),var(--om-night) fixed;
+  color:var(--om-bone); font-family:var(--om-sans); font-size:17px; line-height:1.62;
+}
+body.om h1,body.om h2,body.om h3{font-family:var(--om-serif);font-weight:600;letter-spacing:-.015em;color:var(--om-bone)}
+body.om h1{font-weight:500;letter-spacing:-.03em}
+body.om .mono,body.om code,body.om pre,body.om textarea,body.om .kicker,body.om .label,body.om .badges,
+body.om .counts,body.om summary,body.om .state,body.om .lineages,body.om #status{font-family:var(--om-mono)}
+body.om .kicker{color:var(--om-gold)}
+body.om .lede{color:var(--om-soft)}
+body.om a{color:var(--om-gold);text-underline-offset:.2em;text-decoration-thickness:1px}
+body.om a:hover{color:var(--om-gold-hi)}
+body.om :focus-visible{outline:3px solid var(--om-aqua);outline-offset:3px}
+body.om code{background:var(--om-panel);color:var(--om-bone)}
+body.om pre{border:1px solid var(--om-line);border-radius:6px}
+/* boxes that were white on cream become panels */
+body.om .card,body.om .anyai,body.om .next,body.om .contested{background:var(--om-panel);border-color:var(--om-line);border-radius:8px}
+body.om .anyai{border:1px solid var(--om-line-hi);box-shadow:inset 3px 0 var(--om-gold)}
+body.om .cardactions button{background:var(--om-gold);color:var(--om-night);border-color:var(--om-gold);border-radius:999px;font-weight:600}
+body.om .btnlink{border-color:var(--om-line-hi);color:var(--om-bone);border-radius:999px}
+/* the old top strip stays (its links are part of the page) but stops being sticky and reads as a breadcrumb */
+body.om .topbar{position:static;background:transparent;border-bottom:1px solid var(--om-line)}
+body.om .topbar,body.om .topbar a{color:var(--om-dim)}
+body.om .topbar a:hover{color:var(--om-gold)}
+
+/* ---------- shared header with the sphere mark ---------- */
+.om-head{position:sticky;top:0;z-index:30;background:rgba(12,15,23,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--om-line)}
+.om-head-in{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px 28px}
+.om-brand{display:flex;align-items:center;gap:10px;color:var(--om-bone)!important;text-decoration:none;font:500 23px/1 var(--om-serif);letter-spacing:-.02em;white-space:nowrap}
+.om-brand svg{width:30px;height:30px;flex:none}
+.om-brand small{font:11px/1 var(--om-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--om-dim);margin-left:4px}
+.om-nav{display:flex;gap:4px 20px;flex-wrap:wrap;font:14.5px/1 var(--om-sans)}
+.om-nav a{color:var(--om-soft)!important;text-decoration:none;padding:9px 0;border-bottom:2px solid transparent}
+.om-nav a:hover{color:var(--om-gold)!important}
+.om-nav a[aria-current=page]{color:var(--om-gold)!important;border-bottom-color:var(--om-gold)}
+.om-nav .om-out{color:var(--om-dim)!important}
+@media (max-width:860px){
+  .om-head-in{flex-direction:column;align-items:flex-start;padding:10px 16px 0;gap:4px}
+  .om-nav{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;gap:20px;padding-bottom:2px}
+  .om-nav::-webkit-scrollbar{display:none}
+  .om-nav a{white-space:nowrap;padding:10px 0 9px}
+}
+
+/* ---------- the paper sheet: dense records read dark-on-light inside the night frame ---------- */
+body.om .om-sheet{
+  --ink:var(--om-ink); --paper:var(--om-paper); --paper-2:var(--om-paper-2); --rule:var(--om-rule-paper);
+  --accent:var(--om-link-paper); --muted:var(--om-ink-soft); --ok:var(--om-ok-paper); --warn:var(--om-warn-paper);
+  background:var(--om-paper); color:var(--om-ink); border-radius:10px; padding:clamp(18px,3vw,34px);
+  box-shadow:0 1px 0 rgba(255,255,255,.04),0 24px 60px rgba(0,0,0,.45); margin:28px 0;
+}
+body.om .om-sheet h1,body.om .om-sheet h2,body.om .om-sheet h3{color:var(--om-ink)}
+body.om .om-sheet a{color:var(--om-link-paper)}
+body.om .om-sheet a:hover{color:#5c2f04}
+body.om .om-sheet code{background:var(--om-paper-2);color:var(--om-ink)}
+body.om .om-sheet .card,body.om .om-sheet .next,body.om .om-sheet .contested{background:#fffcf4;border-color:var(--om-rule-paper)}
+body.om .om-sheet .label,body.om .om-sheet .note{color:var(--om-ink-soft)}
+body.om .om-sheet .kicker{color:var(--om-link-paper)}
+body.om .om-sheet table{font-family:var(--om-sans);font-size:15px;line-height:1.45}
+body.om .om-sheet th{background:var(--om-paper-2);font-weight:600}
+body.om .om-sheet th,body.om .om-sheet td{border-color:var(--om-rule-paper)!important}
+body.om .om-sheet tbody tr:nth-child(even) td{background:rgba(120,100,60,.05)}
+body.om .om-sheet .anyai{background:#fffcf4;border-color:var(--om-rule-paper)}
+body.om .om-sheet pre{background:#1d1b17;color:#f6f1e5}
+body.om .om-sheet .cardactions button{background:var(--om-ink);color:var(--om-paper);border-color:var(--om-ink)}
+body.om .om-sheet .btnlink{color:var(--om-ink);border-color:var(--om-ink-soft)}
+
+/* tables left on the night frame (outside a sheet) */
+body.om table th{background:var(--om-panel)}
+body.om table th,body.om table td{border-color:var(--om-line)!important}
+body.om tbody tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+
+/* long tables: give the row-heading column room to read (it was squeezed to three or four words a line) */
+body.om table.cmp{width:100%}
+body.om table.cmp th[scope=row]{min-width:17em;font-weight:500}
+body.om table.cmp td{overflow-wrap:anywhere}
+@media (max-width:600px){body.om table.cmp th[scope=row]{min-width:12em}}
+
+/* Carry Forward keeps its own page.css (baked into the immutable offline check); it takes only the shared header. */
+@media print{.om-head{position:static}body.om{background:#fff;color:#000}}
