@@ -2226,3 +2226,7 @@ check was running. Being told that access exists does not count.
   do-not-rediscover finishes; board vote (round 38 item S): first choice on 3 of 3 ballots (Omnai chat, Buffy, Vibe;
   Omnai chat declared its family tie). Design uptake keeps the Problem 6 place.
 - Money: none spent. Logged: 2026-12-15 by Claude Code (Anthropic).
+- **Also decided (xz, ~21:20 UTC):** milestone-1 reviewers: rule-rebuild-001's kit by Grok Bot (xAI; it has already
+  opened the verifier files, so no clean implementer candidate is used), the live-state instrument by Dot (OpenAI), each
+  sent the moment its builder files. Withdrawn evidence's dated clarifications WE-CL1-WE-CL6 approved (research/open-work/
+  drafts/withdrawn-evidence.clarifications-2026-12-15.md) to go with its two reads; none sets a value.
