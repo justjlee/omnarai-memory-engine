@@ -4,6 +4,7 @@
 // Generated, never hand-edited (like /history). Deterministic: the same sources give the same bytes, no clock, no network.
 //
 //   public/carry-forward.html · .css · .mjs        the /carry-forward page (Continue · Return · Try a check)
+//   public/carry-forward-emblem.js                  the animated engraving (the still SVG stays for no-JS / reduced motion)
 //   public/the-word-only.html                       the portable offline check, latest edition
 //   public/carry-forward-method.json                its manifest, latest edition
 //   public/methods/<id>/<version>/…                 the same edition at a URL that never changes, with its case files
@@ -52,6 +53,8 @@ export function buildAll() {
   out.set("public/carry-forward.html", html);
   out.set("public/carry-forward.css", css);
   out.set("public/carry-forward.mjs", js);
+  // The living emblem (2026-12-15): animates the engraving in place. Same file as omnarai.org serves (omnarai-home/emblem.js).
+  out.set("public/carry-forward-emblem.js", src("src/emblem.js"));
 
   // 2. The method: one portable file and its manifest.
   const id = "two-condition-boundary", version = 1;
