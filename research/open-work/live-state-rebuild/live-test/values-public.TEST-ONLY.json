@@ -1,0 +1,24 @@
+{
+ "schema": "lsr-values/2",
+ "test_only": true,
+ "note": "TEST-ONLY values for one probe of the PUBLIC engine, where the events view (#325) is not deployed yet. Not the curator values.",
+ "sample": [
+  "OMN-WORK-1796741280284-96c523a1",
+  "OMN-WORK-1797192734790-4b2e9753"
+ ],
+ "fields": [
+  "milestones",
+  "next_action",
+  "live_claims"
+ ],
+ "snapshot_minute_utc": "2026-12-15T21:00Z",
+ "decided_at": "2026-12-15T20:00:00Z",
+ "engine_change_rule": "fail",
+ "frozen_engine_version": "2026.12.15+1e91181",
+ "rerun_bound": {
+  "attempts": 1,
+  "days": 2
+ },
+ "fetch_event_commits": true,
+ "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

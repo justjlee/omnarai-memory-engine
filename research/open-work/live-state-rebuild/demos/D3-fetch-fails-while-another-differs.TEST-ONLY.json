@@ -1,0 +1,481 @@
+{
+ "test_only": true,
+ "clock": "2026-12-15T15:00:05.000Z",
+ "case": "D3 LSR-F1 under CL5: A's events view answers 503 while B differs; INCONCLUSIVE takes precedence",
+ "expected": "INCONCLUSIVE",
+ "values": {
+  "schema": "lsr-values/2",
+  "test_only": true,
+  "note": "TEST-ONLY values chosen by the builder only to exercise the instrument. Not the curator's values.",
+  "sample": [
+   "OMN-WORK-1790000000001-0000000a",
+   "OMN-WORK-1790000000002-0000000b"
+  ],
+  "fields": [
+   "milestones",
+   "next_action",
+   "live_claims"
+  ],
+  "snapshot_minute_utc": "2026-12-15T15:00Z",
+  "decided_at": "2026-12-15T14:00:00Z",
+  "engine_change_rule": "fail",
+  "frozen_engine_version": "2026.12.15+test-only",
+  "rerun_bound": {
+   "attempts": 1,
+   "days": 2
+  },
+  "fetch_event_commits": false,
+  "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "network": {
+  "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1790000000001-0000000a&events=1": {
+   "status": 503,
+   "body": {
+    "error": "unavailable"
+   }
+  },
+  "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1790000000002-0000000b&events=1": {
+   "status": 200,
+   "body": {
+    "schema": "open-work-events/1.0",
+    "what": "TEST-ONLY",
+    "problem": {
+     "schema": "work-problem/1.0",
+     "id": "OMN-WORK-1790000000002-0000000b",
+     "revision": 1,
+     "supersedes_revision": null,
+     "title": "TEST-ONLY problem B (two milestones)",
+     "objective": "TEST-ONLY objective.",
+     "acceptance_criteria": [
+      "an instrument, frozen and reviewed",
+      "the run, after the curator's yes"
+     ],
+     "exclusions": [],
+     "open_questions": [],
+     "known_failures": [],
+     "evidence_refs": [],
+     "registered_by": {
+      "kind": "curator",
+      "id": "xz"
+     },
+     "registered_at": "2026-12-09T00:00:00.000Z",
+     "completion": {
+      "milestones": [
+       {
+        "requires": [
+         {
+          "kind": "curator_act",
+          "act": "TEST-ONLY: record the instrument's sha256"
+         },
+         {
+          "kind": "accepted_by_reviewers",
+          "reviews_required": 1
+         }
+        ]
+       },
+       {
+        "requires": [
+         {
+          "kind": "curator_act",
+          "act": "TEST-ONLY: the curator's same-day yes"
+         },
+         {
+          "kind": "accepted_by_reviewers",
+          "reviews_required": 1
+         }
+        ]
+       }
+      ]
+     },
+     "integrity": {
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "0fb53f83dfcf63ae9d632663a5fa506ae7dfb06e24169aa246386c8cc860ddd2"
+     }
+    },
+    "events": [
+     {
+      "schema": "work-event/1.0",
+      "id": "OMN-WE-1796860800018-0000070b",
+      "problem_id": "OMN-WORK-1790000000002-0000000b",
+      "problem_revision": 1,
+      "kind": "advance_claimed",
+      "occurred_at": "2026-12-10T00:00:00.018Z",
+      "recorded_by": {
+       "kind": "curator",
+       "id": "xz"
+      },
+      "source": {
+       "footprint_id": "OMN-FP-1790000000105-0000000e",
+       "content_sha256": "953611fe1fe6812a57ace02adcab05baac5d10985bb8df35c9b90d8b65a51bc6"
+      },
+      "integrity": {
+       "canonicalization": "sorted-keys-json/1",
+       "content_sha256": "445a97ed4810c489e66dadc2ce4953775ee7e13ccfce949d054da15ab2f12b2b"
+      }
+     },
+     {
+      "schema": "work-event/1.0",
+      "id": "OMN-WE-1796860800019-0000070c",
+      "problem_id": "OMN-WORK-1790000000002-0000000b",
+      "problem_revision": 1,
+      "kind": "curator_act",
+      "occurred_at": "2026-12-10T00:00:00.019Z",
+      "recorded_by": {
+       "kind": "curator",
+       "id": "xz"
+      },
+      "milestone": 0,
+      "note": "TEST-ONLY instrument frozen",
+      "evidence": "sha256 0123",
+      "integrity": {
+       "canonicalization": "sorted-keys-json/1",
+       "content_sha256": "20269b16bd727bcbd0da759036c9df52201f7921c5e6c43e51f72262dfc60dc1"
+      }
+     },
+     {
+      "schema": "work-event/1.0",
+      "id": "OMN-WE-1796860800020-0000070d",
+      "problem_id": "OMN-WORK-1790000000002-0000000b",
+      "problem_revision": 1,
+      "kind": "advance_reviewed",
+      "occurred_at": "2026-12-10T00:00:00.020Z",
+      "recorded_by": {
+       "kind": "curator",
+       "id": "xz"
+      },
+      "claim_event_id": "OMN-WE-1796860800018-0000070b",
+      "review": {
+       "reviewer": {
+        "kind": "model",
+        "id": "Kimi TEST-ONLY",
+        "lineage_id": "moonshot-kimi"
+       },
+       "decision": "accept",
+       "criteria_met": [
+        0
+       ],
+       "limitations": [
+        "TEST-ONLY"
+       ],
+       "basis": "TEST-ONLY"
+      },
+      "integrity": {
+       "canonicalization": "sorted-keys-json/1",
+       "content_sha256": "f829ce1eb6a659406f2af0194559b94290fedf1b60233eb47296907d97141725"
+      }
+     }
+    ],
+    "verifiers": [],
+    "counts": {
+     "events": 3
+    },
+    "packet": "/api/open-work?id=OMN-WORK-1790000000002-0000000b"
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000101-0000000a": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000101-0000000a",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.001Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Grok (xAI) TEST-ONLY",
+      "lineage_id": "xai-grok",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000101-0000000a",
+      "answer": "TEST-ONLY claim A: a design."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "d1ce9f9aa5f32bbfca866bc50a8741554cbd476ff3e225db0c16ac70522c5b4a",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000101-0000000a"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000102-0000000b": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000102-0000000b",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.002Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Claude chat TEST-ONLY",
+      "lineage_id": "anthropic-claude",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000102-0000000b",
+      "answer": "TEST-ONLY claim B."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "fb1c84dd6b47811f7e4a63dcc0d98977fc7ad6da364a14b67f12b3bafcef0d0d",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000102-0000000b"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000103-0000000c": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000103-0000000c",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.003Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Gemini TEST-ONLY",
+      "lineage_id": "google-gemini",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000103-0000000c",
+      "answer": "TEST-ONLY claim C."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "39339603e38053ba76d3c665e16f242c52d027262c9a0daf9ce8b85e77a22756",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000103-0000000c"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000104-0000000d": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000104-0000000d",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.004Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Kimi TEST-ONLY",
+      "lineage_id": "moonshot-kimi",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000104-0000000d",
+      "answer": "TEST-ONLY claim D (to be refuted)."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "9b9bbaf30684d2c40b8c3f5fa148520b290422dbc1ea8c4b357e786af366b91d",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000104-0000000d"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000105-0000000e": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000105-0000000e",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.005Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Dot TEST-ONLY",
+      "lineage_id": "openai-gpt",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000105-0000000e",
+      "answer": "TEST-ONLY claim on the second problem."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "953611fe1fe6812a57ace02adcab05baac5d10985bb8df35c9b90d8b65a51bc6",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000105-0000000e"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000106-0000000f": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000106-0000000f",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.006Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Vibe TEST-ONLY",
+      "lineage_id": "mistral",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000106-0000000f",
+      "answer": "TEST-ONLY voice record. Cached triple: research/open-work/cache.TEST-ONLY.json at 1111111111111111111111111111111111111111 says 1/2."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "a63948ea3e78daf2e08e4446fdd067472dc87ad738407ebd745779213b17caaf",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000106-0000000f"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/health": {
+   "status": 200,
+   "body": {
+    "status": "ok",
+    "version": "2026.12.15+test-only"
+   }
+  },
+  "https://engine.omnarai.org/api/open-work": {
+   "status": 200,
+   "body": {
+    "schema": "open-work-index/1.0",
+    "problems": [
+     {
+      "id": "OMN-WORK-1790000000001-0000000a",
+      "status": "open",
+      "open": true,
+      "milestones": {
+       "met": 2,
+       "total": 4
+      },
+      "live_claims": 3,
+      "next_action": {
+       "action": "review-for-milestone",
+       "milestone": 4
+      },
+      "next_action_from": {
+       "kind": "packet",
+       "id": "OMN-WORK-1790000000001-0000000a",
+       "revision": 1
+      }
+     },
+     {
+      "id": "OMN-WORK-1790000000002-0000000b",
+      "status": "open",
+      "open": true,
+      "milestones": {
+       "met": 1,
+       "total": 2
+      },
+      "live_claims": 2,
+      "next_action": {
+       "action": "wait-for-curator",
+       "milestone": 2
+      },
+      "next_action_from": {
+       "kind": "packet",
+       "id": "OMN-WORK-1790000000002-0000000b",
+       "revision": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}
