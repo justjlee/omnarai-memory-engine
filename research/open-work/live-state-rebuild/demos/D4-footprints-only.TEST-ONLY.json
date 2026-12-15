@@ -245,7 +245,7 @@
     "sha": "0123456789abcdef0123456789abcdef01234567"
    }
   },
-  "https://engine.omnarai.org/api/open-work-events?id=OMN-WORK-1797000000001-aaaaaaa1": {
+  "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797000000001-aaaaaaa1&format=events": {
    "status": 200,
    "body": {
     "problem": {

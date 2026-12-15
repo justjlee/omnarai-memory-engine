@@ -101,7 +101,7 @@ export const VALUE_KEYS = {
   decided_at: "ISO time the values were decided; must be before snapshot_minute_utc (V5)",
   commit_policy: "\"fetch\" or \"as-named\"",
   engine_change_rule: "\"fail\" or \"refreeze\"",
-  event_source: "\"footprints-only\" (CL2 as worded) or \"sealed-events-route\" (needs an engine route that does not exist today)",
+  event_source: "\"footprints-only\" (CL2 as worded) or \"sealed-events-route\" (GET /api/open-work?id=…&format=events; option A, not deployed yet)",
   underivable_counts_as: "\"FAIL\" or \"INCONCLUSIVE\"",
   instrument_sha256: "sha256 of scripts/lsr-001.mjs as frozen at milestone 1 (V1)",
 };
@@ -180,13 +180,13 @@ export async function fetchProblem(net, id, values) {
     commits.push({ sha: c, checked: r.status === 200 ? "found" : r.status === 404 ? "not-in-public-repository" : (() => { throw new Incomplete(`commit ${c}: HTTP ${r.status}`); })() });
   }
 
-  // Events. footprints-only: none exist in the protocol (see header). sealed-events-route: a HYPOTHETICAL engine route
-  // serving the raw sealed problem revision (with `completion`) and every public work event, each re-hashed.
+  // Events. footprints-only: none exist in the protocol (see header). sealed-events-route: the read-only page GET /api/open-work?id=<id>&format=events
+  // (option A, not deployed yet) serving the raw sealed problem revision (with `completion`) and every public work event, each re-hashed.
   let completion = null, events = null, why = null;
   if (values.event_source === "footprints-only") {
     why = "footprint protocol has no binding, credit or curator-act field; the brief's registered problem has no completion";
   } else {
-    const raw = await getJSON(net, `${ENGINE}/api/open-work-events?id=${id}`, `events ${id}`);
+    const raw = await getJSON(net, `${ENGINE}/api/open-work?id=${id}&format=events`, `events ${id}`);
     if (!raw.problem || sealedHash(raw.problem) !== raw.problem.integrity?.content_sha256 || raw.problem.integrity.content_sha256 !== registered.content_sha256) refuse(`events ${id}: the sealed problem record does not re-hash to the registered content_sha256`);
     completion = raw.problem.completion || null;
     events = [];

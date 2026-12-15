@@ -18,7 +18,7 @@ const FP2 = "OMN-FP-1797000000200-0000aaa2";
 const load = (name) => JSON.parse(readFileSync(`${DEMOS}/${name}.TEST-ONLY.json`, "utf8"));
 const SHA = instrumentSha256();
 const run = (fx, over = {}) => runOnce({ net: fixtureNet(fx), values: { ...fx.values, instrument_sha256: SHA, ...over }, testOnly: true, instrumentSha: SHA });
-const url = { fp2: `${ENGINE}/api/footprints?id=${FP2}`, brief: `${ENGINE}/api/open-work?id=${P}&format=brief`, events: `${ENGINE}/api/open-work-events?id=${P}`, index: `${ENGINE}/api/open-work` };
+const url = { fp2: `${ENGINE}/api/footprints?id=${FP2}`, brief: `${ENGINE}/api/open-work?id=${P}&format=brief`, events: `${ENGINE}/api/open-work?id=${P}&format=events`, index: `${ENGINE}/api/open-work` };
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 // ── The three demonstration cases the draft names, plus CL2 as worded ────────────────────────────────────────────────

@@ -42,8 +42,8 @@ So with `event_source: "footprints-only"` every field is `UNDERIVABLE` and the r
 (demo D4). With `"sealed-events-route"` the route does not exist, the fetch answers 404, and the run is
 **INCONCLUSIVE by construction**. Rule 19: a design whose outcome is certain before the run is BLOCKING.
 
-Two ways out, for the curator (no choice made here):
-1. **Publish the events.** A read-only route (for example `GET /api/open-work?id=…&format=events`) that serves the sealed
+Two ways out (the curator chose A in chat on 15 Dec 2026; it is on the record only once it is in the decision log):
+1. **Publish the events.** A read-only page, `GET /api/open-work?id=…&format=events` (the shape this kit reads; not deployed yet), that serves the sealed
    problem revision (with `completion`) and every public work event, byte for byte. `loadPublicWork` already reads them;
    it can be folded into `council.js` (12-function cap). Then the instrument re-hashes each one and the problem tests
    something real (D1–D3 show it working on a fake network, and LSR-E1 / LSR-R1 show `instrument-rule/1` agreeing with

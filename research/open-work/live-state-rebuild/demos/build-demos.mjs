@@ -53,8 +53,8 @@ function network({ row = liveRow, fp2Status = 200 } = {}) {
     [`${ENGINE}/api/footprints?id=${FP1.id}`]: { status: 200, body: { footprint: FP1.served, edges: [], referenced_by: [] } },
     [`${ENGINE}/api/footprints?id=${FP2.id}`]: fp2Status === 200 ? { status: 200, body: { footprint: FP2.served, edges: [], referenced_by: [] } } : { status: fp2Status, body: { error: "unavailable" } },
     [`${GITHUB_API}${COMMIT}`]: { status: 200, body: { sha: COMMIT } },
-    // HYPOTHETICAL: no such engine route exists today (see README, finding F1).
-    [`${ENGINE}/api/open-work-events?id=${P}`]: { status: 200, body: { problem: problemRecord, events: [E1, E2] } },
+    // The page commissioned under option A (curator's choice, 15 Dec 2026). Not deployed yet: live it answers 400 today.
+    [`${ENGINE}/api/open-work?id=${P}&format=events`]: { status: 200, body: { problem: problemRecord, events: [E1, E2] } },
   };
 }
 const values = (over = {}) => ({
