@@ -60,6 +60,23 @@ body.om-cf h1,body.om-cf h2,body.om-cf h3{font-weight:600}
 body.om-cf .btn{color:#fff}
 body.om-cf .btn:hover{background:var(--om-teal-dk)}
 body.om-cf .statusbox{border-color:#9aa0a8}
+/* /carry-forward itself (2026-12-15, xz: "match it"): page.css is baked into the immutable offline check, so its
+   hard-coded night colours are overridden here, never edited there. The emblem keeps its night sky as a figure plate. */
+body.om-cf .btn:hover,body.om-cf .file:hover{background:var(--om-teal-dk);color:#fff}
+body.om-cf .story{background:var(--om-wash);border-color:var(--om-rule)}
+body.om-cf .dates>div{border-color:var(--om-ink)}
+body.om-cf .dates>div+div{border-color:var(--om-teal)}
+body.om-cf .note{background:var(--om-wash);color:var(--om-ink)}
+body.om-cf #cases .bad{color:var(--om-red)}
+body.om-cf .choice{border:1.5px solid var(--om-ink);background:#fff;color:var(--om-ink)}
+body.om-cf .choice:hover,body.om-cf .choice:focus-visible{background:var(--om-wash);border-color:var(--om-teal)}
+body.om-cf .pill{background:#e6e8eb;color:var(--om-ink)}
+body.om-cf .pill-uncertain{background:#f3e3b0;color:var(--om-ink)}
+body.om-cf .pill-wait{background:#e6e8eb;color:var(--om-ink)}
+body.om-cf .pill-read{background:#dcefee;color:var(--om-teal)}
+body.om-cf .now{background:var(--om-wash);border-color:var(--om-rule)}
+body.om-cf .caution{background:#fbf5e3;border-left-color:#b8901f}
+body.om-cf .hero>svg,body.om-cf .hero>canvas.emblem{background:radial-gradient(ellipse 70% 70% at 55% 40%,#1c2132,#0d1019 80%);border-radius:14px}
 
 /* ---------- tables: journal rules ---------- */
 body.om table{font-family:var(--om-sans)}
