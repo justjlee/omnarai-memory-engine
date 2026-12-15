@@ -211,7 +211,10 @@ export function usageReported(provider, json) {
 /** OpenRouter's own charge for a call, when it reports one. */
 const reportedCost = (provider, json) => (isOpenRouter(provider) && num(json?.usage?.cost) ? json.usage.cost : null);
 /** Same model by base id: a "models/" prefix or a dated suffix (-YYYYMMDD or -YYYY-MM-DD) is ignored, as prices.mjs does. */
-const baseModelId = (id) => String(id || "").replace(/^models\//, "").replace(/-(\d{8}|\d{4}-\d{2}-\d{2})$/, "");
+// A dated snapshot id names its base model: -YYYYMMDD, -YYYY-MM-DD, or xAI's short -MMDD (e.g. grok-4.20-0309; B2, round
+// 36b item 12A, Buffy: a correct grok-4.7-1212 reply was scored INVALID). MMDD must be a real month and day.
+const baseModelId = (id) => String(id || "").replace(/^models\//, "").replace(/-(\d{8}|\d{4}-\d{2}-\d{2}|(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))$/, "");
+export { baseModelId };
 export const sameModel = (requested, returned) => typeof returned === "string" && returned.length > 0 && baseModelId(requested) === baseModelId(returned);
 
 /** Build the caller. Every argument is required; nothing has a default.

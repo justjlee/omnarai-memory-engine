@@ -9,8 +9,8 @@
 //
 // What the run does (registered milestone 2, verbatim in part): "Every panel model answers every task in both arms in
 // fresh single-turn sessions, with the frozen prompts and caps; the frozen scorer writes the per-family and pooled table."
-//   - Reads ONLY the frozen files (freeze/act.json, manifest.json, prompts.json) and refuses unless their sha256 equal
-//     the act's, the scorer's sha256 equals the act's, and every prompt's sha256 equals prompts.json's own.
+//   - Reads ONLY the frozen files (freeze/act.json, manifest.json, prompts.json) and refuses unless act.json's sha256
+//     equals ACT_SHA256 (the registered act, B1) and the others' sha256 equal the act's, the scorer's sha256 equals the act's, and every prompt's sha256 equals prompts.json's own.
 //   - One fresh request per cell: a single user message holding the frozen prompt, no system text, no temperature, no
 //     tools; the act's output_cap as the provider's cap field; the reasoning controls caps.mjs documents for the model.
 //   - Writes replies.json (schema dnr-001-replies/1, exactly what the frozen scorer reads), calls.jsonl (every request
@@ -49,6 +49,10 @@ export const UNCAPPED_ALLOWED = Object.freeze({ "grok-4.7": "xz, 14 Dec 2026, re
 export const GROK_REASONING_ALLOWANCE = 32000;   // tokens added to grok-4.7's pre-call worst case (probe 2026-11-20 saw 6,188)
 export const INPUT_TOKENS_PER_CHAR = 0.5;        // pre-call worst case only (real prompts run ~0.25)
 export const TIMEOUT_MS = 180000;
+// The registered act's own bytes (B1, round 36b item 12A, Buffy): freeze/act.json at dnr-001-freeze f1532ac, the commit
+// the milestone-1 act (OMN-WE-1797197528001-dae891ee) froze. Checked FIRST: a committed edit to the act (a cap, the
+// panel, the seed) is refused, not run.
+export const ACT_SHA256 = "8714874e15793701a249f3d4646da6d1072c25f0372e76263ab18ee7f13c67db";
 const ARMS = ["control", "treatment"];
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const today = (iso) => iso.slice(0, 10);
@@ -57,6 +61,7 @@ const today = (iso) => iso.slice(0, 10);
 export function loadFrozen(root = ROOT) {
   const read = (p) => fs.readFileSync(path.join(root, p));
   const bytes = { act: read(`${FREEZE}/act.json`), manifest: read(`${FREEZE}/manifest.json`), prompts: read(`${FREEZE}/prompts.json`), scorer: read(SCORER) };
+  if (sha256(bytes.act) !== ACT_SHA256) throw new Error(`frozen inputs refused: act.json differs from the registered act (sha256 ${sha256(bytes.act).slice(0, 12)}…, registered ${ACT_SHA256.slice(0, 12)}…)`);
   const act = JSON.parse(bytes.act), manifest = JSON.parse(bytes.manifest), prompts = JSON.parse(bytes.prompts);
   const bad = [];
   if (sha256(bytes.manifest) !== act.manifest_sha256) bad.push("manifest.json differs from the act");

@@ -6,7 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { loadFrozen, panelFrom, runCells, fakePost, writeOutputs, planFigures, HALT_USD, FREEZE } from "./dnr-001-live.mjs";
+import { loadFrozen, panelFrom, runCells, fakePost, writeOutputs, planFigures, HALT_USD, FREEZE, ACT_SHA256 } from "./dnr-001-live.mjs";
+import { sameModel } from "./lib/live-caller.mjs";
 import { scoreRun } from "./dnr-001-score.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -107,3 +108,33 @@ test("journal: one line per cell, written before the next call starts (a crash k
   assert.deepEqual(lines.map((l) => l.record), r.replies.records);
 });
 
+test("[B1] act.json itself is pinned: a one-byte committed edit (output_cap 4000 -> 4100) is refused first, naming act.json", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "dnr-live-act-"));
+  fs.mkdirSync(path.join(tmp, FREEZE), { recursive: true });
+  fs.mkdirSync(path.join(tmp, "scripts"), { recursive: true });
+  for (const f of ["manifest.json", "prompts.json"]) fs.copyFileSync(path.join(ROOT, FREEZE, f), path.join(tmp, FREEZE, f));
+  fs.copyFileSync(path.join(ROOT, "scripts/dnr-001-score.mjs"), path.join(tmp, "scripts/dnr-001-score.mjs"));
+  const act = frozen.bytes.act.toString("utf8");
+  assert.ok(act.includes('"output_cap": 4000'), "fixture: the registered cap");
+  fs.writeFileSync(path.join(tmp, FREEZE, "act.json"), act.replace('"output_cap": 4000', '"output_cap": 4100'));
+  assert.throws(() => loadFrozen(tmp), /act\.json differs from the registered act/);
+  fs.writeFileSync(path.join(tmp, FREEZE, "act.json"), act.replace("20261213", "20261214"));
+  assert.throws(() => loadFrozen(tmp), /act\.json differs from the registered act/);
+  fs.writeFileSync(path.join(tmp, FREEZE, "act.json"), frozen.bytes.act);
+  assert.equal(loadFrozen(tmp).bytes.act.equals(frozen.bytes.act), true, "the registered bytes load");
+  assert.match(ACT_SHA256, /^8714874e/);
+});
+
+test("[B2] a dated model id names its base model: grok-4.7-1212 is grok-4.7; other models and non-dates are not", async () => {
+  assert.equal(sameModel("grok-4.7", "grok-4.7-1212"), true);
+  assert.equal(sameModel("grok-4.7", "grok-4.7-20261201"), true);
+  assert.equal(sameModel("grok-4.7", "grok-4.7-2026-11-02"), true);
+  assert.equal(sameModel("grok-4.7", "grok-4.8-1212"), false);
+  assert.equal(sameModel("grok-4.7", "grok-4.7-1399"), false, "not a real month and day");
+  assert.equal(sameModel("grok-4.7", "grok-4.7-mini"), false);
+  // end to end: every grok reply carries a short dated id; the run still scores as it would with the plain id
+  const dated = await run(({ model }) => (model === "grok-4.7" ? { model: "grok-4.7-1212" } : null));
+  assert.equal(dated.replies.records.length, 48);
+  assert.equal(dated.replies.records.filter((r) => r.model === "grok-4.7" && r.raw_text === "").length, 0, "no grok reply turned INVALID by its dated id");
+  assert.match(score(dated.replies), /"verdict":"PASS"/, "the same replies score PASS, as with the plain id");
+});
