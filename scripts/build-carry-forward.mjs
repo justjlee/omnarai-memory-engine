@@ -17,6 +17,7 @@
 //   node scripts/build-carry-forward.mjs           # write every file
 //   node scripts/build-carry-forward.mjs --check   # exit 1 if any served file differs from its sources (a gate)
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { masthead, HEAD_LINKS } from "./lib/site-masthead.mjs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
@@ -132,8 +133,10 @@ export function buildAll() {
 <title>Methods · Omnarai</title>
 <meta name="description" content="Small offline methods taken from Omnarai's work, each with an example, a counterexample, its limits and how to report where it fails. Experimental; benefit untested.">
 <link rel="canonical" href="https://engine.omnarai.org/methods"><link rel="alternate" type="application/json" href="/methods.json">
-<link rel="stylesheet" href="/carry-forward.css"></head><body>
-<header><div class="wrap top"><a class="brand" href="https://omnarai.org/">✧ &nbsp; Omnarai</a><a href="/carry-forward">Carry forward</a></div></header>
+<link rel="stylesheet" href="/carry-forward.css">
+${HEAD_LINKS}</head><body class="om-cf">
+${masthead("none")}
+<header><div class="wrap top" style="min-height:56px;justify-content:flex-end"><a href="/carry-forward">Carry forward</a></div></header>
 <main class="wrap block" id="content">
 <div class="tag">Memory Engine &nbsp; / &nbsp; Methods &nbsp; / &nbsp; Experimental</div>
 <h1 class="big">Methods you can <em>take away.</em></h1>

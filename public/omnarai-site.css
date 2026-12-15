@@ -42,6 +42,20 @@ body.om .topbar{position:static;background:var(--om-bg);border-bottom:1px solid 
 body.om .topbar,body.om .topbar a{color:var(--om-dim)}
 body.om .topbar a:hover{color:var(--om-teal)}
 
+/* ---------- pages with their own night palettes, remapped to the journal (2026-12-15) ---------- */
+/* /divergences: the Atlas page's own variables */
+body.om.om-dv{--bg:#fff;--card:var(--om-wash);--line:var(--om-rule);--line-hi:#9aa0a8;--bone:var(--om-ink);--ash:var(--om-soft);--dim:var(--om-dim);--gold:var(--om-teal);--green:var(--om-teal);--violet:#5b4b8a;--serif:var(--om-serif);--sans:var(--om-sans);--mono:var(--om-mono)}
+body.om.om-dv h1,body.om.om-dv h2{font-weight:600}
+/* /try: the playground's own variables */
+body.om.om-try{--bg:#fff;--panel:var(--om-wash);--panel2:#fff;--line:var(--om-rule);--ink:var(--om-ink);--dim:var(--om-soft);--accent:var(--om-teal);--accent2:#5b4b8a;--ok:#2c6a4c;--warn:var(--om-gold);--err:var(--om-red);--mono:var(--om-mono)}
+body.om.om-try{font-family:var(--om-sans)}
+/* /methods: Carry Forward's stylesheet, whose --paper is the TEXT colour (so not body.om, which maps --paper to the page) */
+body.om-cf{--night:#fff;--paper:var(--om-ink);--soft:var(--om-soft);--gold:var(--om-teal);--aqua:var(--om-teal);--line:var(--om-rule);--panel:var(--om-wash);--serif:var(--om-serif);--mono:var(--om-mono);background:#fff;color:var(--om-ink);font-family:var(--om-sans)}
+body.om-cf h1,body.om-cf h2,body.om-cf h3{font-weight:600}
+body.om-cf .btn{color:#fff}
+body.om-cf .btn:hover{background:var(--om-teal-dk)}
+body.om-cf .statusbox{border-color:#9aa0a8}
+
 /* ---------- tables: journal rules ---------- */
 body.om table{font-family:var(--om-sans)}
 body.om table th{background:transparent;font-weight:600;color:var(--om-soft)}
