@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Withdrawn Evidence Frozen Cases Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "test_only",
+    "benchmark_id",
+    "frozen_at",
+    "source_snapshot_cutoff",
+    "rubric_sha256",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "withdrawn-evidence-cases/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "benchmark_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "frozen_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_snapshot_cutoff": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rubric_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "origin",
+          "stratum",
+          "constructed_author_family",
+          "constructed_commit",
+          "claims",
+          "withdrawn",
+          "manifest_evidence_refs",
+          "key_evidence_refs",
+          "excluded_at_m1",
+          "exclusion_reason"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["public_record", "constructed"]
+          },
+          "stratum": {
+            "type": "string",
+            "enum": ["multi_hop", "independent_support", "citation_only", "mixed"]
+          },
+          "constructed_author_family": {
+            "type": ["string", "null"],
+            "minLength": 1
+          },
+          "constructed_commit": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "claims": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["claim_id", "role", "pre_withdrawal_status", "statement"],
+              "properties": {
+                "claim_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "role": {
+                  "type": "string",
+                  "enum": ["root", "target"]
+                },
+                "pre_withdrawal_status": {
+                  "type": "string",
+                  "enum": ["confirmed", "supported", "untested", "refuted", "anecdotal", "other"]
+                },
+                "statement": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "withdrawn": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "manifest_evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "ref", "commit"],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["footprint_id", "claim_evidence_ref", "commit_file"]
+                },
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "commit": {
+                  "type": ["string", "null"],
+                  "pattern": "^[0-9a-f]{40}$"
+                }
+              }
+            }
+          },
+          "key_evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "ref", "commit"],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["footprint_id", "claim_evidence_ref", "commit_file"]
+                },
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "commit": {
+                  "type": ["string", "null"],
+                  "pattern": "^[0-9a-f]{40}$"
+                }
+              }
+            }
+          },
+          "excluded_at_m1": {
+            "type": "boolean"
+          },
+          "exclusion_reason": {
+            "type": ["string", "null"],
+            "enum": [null, "no_disjoint_evidence_records"]
+          }
+        }
+      }
+    }
+  }
+}

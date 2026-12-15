@@ -1,0 +1,59 @@
+{
+  "schema": "withdrawn-evidence-values/1",
+  "test_only": true,
+  "curator_id": "TEST-ONLY-CURATOR",
+  "decided_at": "2026-12-15T10:15:00.000Z",
+  "case_source_policy": {
+    "mode": "mixed",
+    "max_constructed_share": 0.75
+  },
+  "min_stratum_counts": {
+    "multi_hop": 1,
+    "independent_support": 1,
+    "citation_only": 1
+  },
+  "exclusion_bound": {
+    "enforce_inconclusive": true,
+    "max_exclusion_share": 0.25
+  },
+  "missed_recheck_bar": {
+    "formula": "count",
+    "max": 0
+  },
+  "false_recheck_bar": {
+    "formula": "count",
+    "max": 0
+  },
+  "coverage_bar": {
+    "formula": "scored_over_total_targets",
+    "min": 0.7
+  },
+  "baseline_bar": {
+    "enabled": true,
+    "metric": "false_rechecks_count",
+    "min_margin": 1,
+    "strict": false
+  },
+  "roles": {
+    "suggester_family": "openai",
+    "builder_family": "google",
+    "manifest_builder_family": "anthropic",
+    "key_author_family": "moonshot",
+    "m1_reviewer_family": "xai",
+    "m2_runner_family": "meta",
+    "m2_reviewer_family": "mistral",
+    "allow_openai_key_author": false,
+    "require_distinct_m1_m2_reviewers": true
+  },
+  "deadlines": {
+    "m1_freeze_deadline": "2026-12-18T23:59:59.000Z",
+    "m2_run_deadline": "2026-12-20T23:59:59.000Z",
+    "m2_rerun_deadline": "2026-12-22T23:59:59.000Z",
+    "m2_final_review_deadline": "2026-12-24T23:59:59.000Z"
+  },
+  "m2_crediting": {
+    "verifier_id": "TEST-withdrawn-evidence-001",
+    "fail_recording_mode": "advance_tested",
+    "reviews_required": 1
+  }
+}

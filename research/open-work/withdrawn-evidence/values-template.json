@@ -1,0 +1,59 @@
+{
+  "schema": "withdrawn-evidence-values/1",
+  "test_only": false,
+  "curator_id": null,
+  "decided_at": null,
+  "case_source_policy": {
+    "mode": null,
+    "max_constructed_share": null
+  },
+  "min_stratum_counts": {
+    "multi_hop": null,
+    "independent_support": null,
+    "citation_only": null
+  },
+  "exclusion_bound": {
+    "enforce_inconclusive": null,
+    "max_exclusion_share": null
+  },
+  "missed_recheck_bar": {
+    "formula": null,
+    "max": null
+  },
+  "false_recheck_bar": {
+    "formula": null,
+    "max": null
+  },
+  "coverage_bar": {
+    "formula": null,
+    "min": null
+  },
+  "baseline_bar": {
+    "enabled": null,
+    "metric": null,
+    "min_margin": null,
+    "strict": null
+  },
+  "roles": {
+    "suggester_family": null,
+    "builder_family": null,
+    "manifest_builder_family": null,
+    "key_author_family": null,
+    "m1_reviewer_family": null,
+    "m2_runner_family": null,
+    "m2_reviewer_family": null,
+    "allow_openai_key_author": null,
+    "require_distinct_m1_m2_reviewers": null
+  },
+  "deadlines": {
+    "m1_freeze_deadline": null,
+    "m2_run_deadline": null,
+    "m2_rerun_deadline": null,
+    "m2_final_review_deadline": null
+  },
+  "m2_crediting": {
+    "verifier_id": null,
+    "fail_recording_mode": null,
+    "reviews_required": null
+  }
+}
