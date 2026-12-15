@@ -2,7 +2,7 @@
 //   node scripts/test-scorecard.mjs
 import assert from "node:assert/strict";
 import {
-  findSweepers, summarizeFrontDoor, summarizeEngine, visitorsInWindow, isSearchReferrer, isCrawlerUA, refererHost,
+  findSweepers, findFleetBursts, summarizeFrontDoor, summarizeEngine, visitorsInWindow, isSearchReferrer, isCrawlerUA, refererHost,
   machineLadder, isUseEvent, serviceName, readCompleteness, describeShort,
 } from "./lib/scorecard-core.mjs";
 
@@ -175,6 +175,49 @@ t("reads: the failure reason names each short day in plain words", () => {
   const msg = describeShort("engine", [readCompleteness(dayRes(1786, 0), 5000), readCompleteness(null, 5000, "2026-11-20"), readCompleteness(dayRes(5, 5), 5000)]);
   assert.match(msg, /engine telemetry incomplete after retries \(2026-11-26 got 0 of 1786; 2026-11-20 unreadable\)/);
   assert.equal(describeShort("engine", [readCompleteness(dayRes(5, 5), 5000)]), null);
+});
+
+// ── Address-hopping fleets (the 2026-12-04/05 prober) ───────────────────────
+const FLEET_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
+// n addresses, one hit each, every 20 s starting at hh:mm, no referrer.
+const fleet = (n, day = "2026-12-04", hh = 21, extra = {}) => Array.from({ length: n }, (_, i) => {
+  const t = new Date(Date.parse(`${day}T${String(hh).padStart(2, "0")}:08:00Z`) + i * 20000).toISOString();
+  return ev(t, "/", `f${hh}-${i}`, { ua: FLEET_UA, referer: null, ...extra });
+});
+
+t("twenty one-page, no-referrer hits with one identical browser inside ten minutes are a fleet", () => {
+  const { visitors, bursts } = findFleetBursts(fleet(20));
+  assert.equal(visitors.size, 20);
+  assert.equal(bursts.length, 1);
+});
+t("nineteen is below the bar", () => {
+  assert.equal(findFleetBursts(fleet(19)).visitors.size, 0);
+});
+t("the same twenty spread over three hours are NOT a fleet", () => {
+  const e = fleet(20).map((x, i) => ({ ...x, at: new Date(Date.parse("2026-12-04T10:00:00Z") + i * 9 * 60000).toISOString() }));
+  assert.equal(findFleetBursts(e).visitors.size, 0);
+});
+t("a rush of people arriving from a link is NOT a fleet (they carry a referrer)", () => {
+  assert.equal(findFleetBursts(fleet(40, "2026-12-04", 21, { referer: "https://www.reddit.com/" })).visitors.size, 0);
+});
+t("people who click past the first page are NOT part of a fleet", () => {
+  const e = fleet(25);
+  const more = e.map((x) => ({ ...x, path: "/world", at: new Date(Date.parse(x.at) + 30000).toISOString() }));
+  assert.equal(findFleetBursts([...e, ...more]).visitors.size, 0);
+});
+t("mixed browsers arriving together are NOT a fleet", () => {
+  const e = fleet(30).map((x, i) => ({ ...x, ua: FLEET_UA.replace("142.0.0.0", `14${i % 3}.0.0.0`) }));
+  assert.equal(findFleetBursts(e).visitors.size, 0);
+});
+t("separate bursts on one day are reported separately", () => {
+  const { visitors, bursts } = findFleetBursts([...fleet(25, "2026-12-05", 8), ...fleet(30, "2026-12-05", 21)]);
+  assert.equal(visitors.size, 55);
+  assert.deepEqual(bursts.map((b) => b.addresses), [25, 30]);
+});
+t("front-door summary moves fleet hits from real to sweepers and keeps the real visitors", () => {
+  const people = [ev("2026-12-04T09:00:00Z", "/", "p1"), ev("2026-12-04T21:10:00Z", "/", "p2", { ua: FLEET_UA, referer: "https://www.google.com/" })];
+  const { perDay } = summarizeFrontDoor([...fleet(200), ...people], ["2026-12-04"]);
+  assert.deepEqual({ real: perDay[0].real, sweepers: perDay[0].sweepers }, { real: 2, sweepers: 200 });
 });
 
 console.log(`\n${pass} passed${process.exitCode ? " — WITH FAILURES" : ""}`);
