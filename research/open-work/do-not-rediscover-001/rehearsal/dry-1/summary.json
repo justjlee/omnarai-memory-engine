@@ -1,0 +1,14 @@
+{
+ "schema": "dnr-001-live-summary/1",
+ "runner": "dnr-001-live/1",
+ "note": "DRY RUN: fake network, TEST-ONLY; not a result",
+ "records": 48,
+ "expected_records": 48,
+ "usd_spent": 1.069802,
+ "halt_usd": 5,
+ "run_stop": null,
+ "replies_sha256": "cae6c0eeefd80476904a6b180294521cb0098f0d3a0b4c6bc0d343ef036da291",
+ "calls_sha256": "468be4e526104438fcedbddbf2351051be4fabfd5dc93c0b4bc3ed82d14c57a0",
+ "run_started_at": "2026-12-15T00:47:22.124Z",
+ "run_completed_at": "2026-12-15T00:47:22.128Z"
+}

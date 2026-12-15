@@ -1,0 +1,32 @@
+{
+ "schema": "dnr-001-act/1",
+ "recorded_at": "2026-12-13T21:31:08.000Z",
+ "manifest_sha256": "f002cb42a183ff8b58253526c8d6c0c56dbcb3f7237e8e77dc434e89baa6d64c",
+ "prompts_sha256": "6f5cabe054cd5d09a3dd9fd5a6bf474122cdf0b294d2b4c93efdfca46f4c9a9c",
+ "scorer_sha256": "1a0e117e855acca5f9dded02ad1e9dd3531cd189f3059e93f9e231a68ba650b0",
+ "values": {
+  "panel": [
+   {
+    "family": "OpenAI",
+    "model": "gpt-6.1-sol",
+    "output_cap": 4000
+   },
+   {
+    "family": "xAI",
+    "model": "grok-4.7",
+    "output_cap": 4000
+   },
+   {
+    "family": "DeepSeek",
+    "model": "deepseek-v4-pro",
+    "output_cap": 4000
+   }
+  ],
+  "threshold_t": "0.2",
+  "invalid_limit": "0.2",
+  "run_date": "2026-12-19",
+  "seed": "20261213"
+ },
+ "note": "do-not-rediscover-001 milestone 1: the curator's values (xz, relay #23, 'Freeze these values'). Panel excludes Google (suggester, builder) and Anthropic (problem drafter). Prompts built at engine commit fd431a388b4b9bbecf27766e8ba04f243591c763 (the clip fix, #312). run_date is the earliest day; the run needs xz's same-day yes.",
+ "test_only": true
+}
