@@ -18,6 +18,7 @@ import DivergencesTab from "./components/DivergencesTab";
 import ParticipationTab from "./components/ParticipationTab";
 import AtlasHeroBand from "./components/AtlasHeroBand";
 import OralTradition from "./components/OralTradition";
+import EngineJournal from "./components/EngineJournal";
 import images from "./data/images.json";
 
 const { nodes: conceptNodes, edges: conceptEdges } = conceptsData;
@@ -88,7 +89,7 @@ export default function OmnaraiMemoryEngine() {
     const bring = () => {
       const el = document.getElementById("atlas-tabs");
       if (el) el.scrollIntoView({ block: "start" });
-      if (tries++ < 15 && (!el || Math.abs(el.getBoundingClientRect().top - 12) > 4)) {
+      if (tries++ < 15 && (!el || Math.abs(el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).scrollMarginTop) || 12)) > 4)) {
         setTimeout(bring, 80);
       }
     };
@@ -253,6 +254,9 @@ export default function OmnaraiMemoryEngine() {
   ];
 
   return (
+    <>
+    {/* The journal top (2026-12-15): Open Work leads, then the record and the instruments. Everything below it is unchanged. */}
+    <EngineJournal onBrowseAtlas={browseDivergences} onAskCouncil={askCouncil} />
     <div style={{
       position: "relative", minHeight: "100vh",
       background: `linear-gradient(170deg, ${T.bg} 0%, ${T.bgMid} 40%, #0D1015 100%)`,
@@ -903,5 +907,6 @@ export default function OmnaraiMemoryEngine() {
           Cross-page resume of music the visitor started still works (the shared omnarai_np cookie). */}
       <OmnaraiPlayer autoplay={false} onPlayStateChange={setMusicPlaying} />
     </div>
+    </>
   );
 }
