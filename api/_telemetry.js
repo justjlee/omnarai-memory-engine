@@ -243,16 +243,223 @@ function emptyLog() {
   };
 }
 
+// Returns null when the log EXISTS but could not be read. Before 2026-12-15 a
+// failed read returned an empty log, the writer added one event to it and saved
+// it over the real one: that is how the history was wiped on 2026-09-22 and
+// again on 2026-12-09. A writer that gets null must skip the aggregate write.
 async function loadLog() {
   try {
     const { blobs } = await list({ prefix: LOG_KEY });
     if (!blobs.length) return emptyLog();
     const res = await blobFetch(`${blobs[0].url}?ts=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return emptyLog();
+    if (!res.ok) return null;
     const data = await res.json();
+    if (!data || typeof data !== "object" || !data.totals) return null;
     return { ...emptyLog(), ...data };
   } catch {
-    return emptyLog();
+    return null;
+  }
+}
+
+// ── Permanent history (2026-12-15) ────────────────────────────────────────────
+// The aggregate above is a single read-modify-write blob: it loses events to
+// races (~74% on 2026-07-19) and it has been wiped twice. The history therefore
+// no longer lives in it. Each day is recomputed from that day's event files
+// (exact, append-only) into its own record, telemetry/daily/<day>.json, by
+// rebuildDay() — run for today and yesterday by the scheduled scorecard job,
+// and once for every past day by scripts/rebuild-telemetry-history.mjs.
+// The counts from before the event files began (2026-06-16 → 2026-07-17) exist
+// only in a 2026-07-18 backup; they live in LEGACY_KEY. readAccessLog() adds
+// legacy + every daily record + the aggregate's days that have no record yet
+// (today, until the next rebuild).
+const DAILY_PREFIX = "telemetry/daily/";
+const LEGACY_KEY = "telemetry/history-before-event-files.json";
+
+/** Today's rules applied to a stored event (old events keep their stored label
+ *  only when today's rules would not have logged them at all). Pure. */
+export function reclassifyEvent(event) {
+  const { category, log } = classifyCaller({
+    headers: {
+      "user-agent": event.ua || "",
+      referer: event.referer || "",
+      "x-omnarai-client": event.client || "",
+    },
+  });
+  return log ? category : event.category || "unknown-nonbrowser";
+}
+
+/** One day's record from its events. Distinct visitors are counted, never stored. Pure. */
+export function rollupEvents(day, events) {
+  const d = { version: 1, day, total: 0, byCategory: {}, byEndpoint: {}, byCountry: {}, distinctVisitors: 0 };
+  const hashes = new Set();
+  for (const e of events) {
+    const cat = reclassifyEvent(e);
+    const ep = e.endpoint || "unknown";
+    d.total += 1;
+    d.byCategory[cat] = (d.byCategory[cat] || 0) + 1;
+    d.byEndpoint[ep] = (d.byEndpoint[ep] || 0) + 1;
+    if (e.country) d.byCountry[e.country] = (d.byCountry[e.country] || 0) + 1;
+    hashes.add(e.ipHash || "no-ip");
+  }
+  d.distinctVisitors = hashes.size;
+  return d;
+}
+
+const addInto = (into, from) => {
+  for (const [k, n] of Object.entries(from || {})) into[k] = (into[k] || 0) + (n || 0);
+  return into;
+};
+
+/**
+ * The whole history: legacy counts + one record per rebuilt day + the
+ * aggregate's own days where no record exists yet. Totals are always the sum of
+ * the parts, so a wiped or racing aggregate can only ever cost the days it alone
+ * holds. Pure — exported for tests.
+ */
+export function mergeHistory(agg, daily, legacy) {
+  const base = agg || emptyLog();
+  if (!daily || !daily.length) return base;
+  const days = {};
+  for (const [k, v] of Object.entries(base.days || {})) days[k] = v;
+  for (const d of daily) {
+    days[d.day] = {
+      total: d.total || 0,
+      byCategory: d.byCategory || {},
+      byEndpoint: d.byEndpoint || {},
+      byCountry: d.byCountry || {},
+      distinctVisitors: d.distinctVisitors || 0,
+      rebuilt: true,
+    };
+  }
+  const byCategory = addInto({}, legacy?.byCategory);
+  const byEndpoint = addInto({}, legacy?.byEndpoint);
+  const byCountry = addInto({}, legacy?.byCountry);
+  let logged = legacy?.totals?.logged || 0;
+  for (const d of Object.values(days)) {
+    logged += d.total || 0;
+    addInto(byCategory, d.byCategory);
+    addInto(byEndpoint, d.byEndpoint);
+    addInto(byCountry, d.byCountry);
+  }
+  const legacyFirst = legacy?.firstExternalAt || null;
+  const aggFirst = base.firstExternalAt || null;
+  const useLegacy = legacyFirst && (!aggFirst || legacyFirst < aggFirst);
+  return {
+    ...base,
+    totals: { logged },
+    byCategory,
+    byEndpoint,
+    byCountry,
+    days,
+    firstExternalAt: useLegacy ? legacyFirst : aggFirst,
+    firstExternal: useLegacy ? legacy.firstExternal || null : base.firstExternal || null,
+    history: {
+      rebuilt_days: daily.length,
+      legacy_through: legacy?.through || null,
+      note: "Each past day is recomputed from its event files; days without a record yet (usually today) come from the live aggregate.",
+    },
+  };
+}
+
+async function listAll(prefix) {
+  const blobs = [];
+  let cursor;
+  do {
+    const page = await list({ prefix, limit: 1000, cursor });
+    blobs.push(...page.blobs);
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor && blobs.length < DAY_LIST_CEILING);
+  return blobs;
+}
+
+async function fetchJsonBodies(blobs, concurrency = BODY_FETCH_CONCURRENCY) {
+  const out = [];
+  let failed = 0;
+  for (let i = 0; i < blobs.length; i += concurrency) {
+    const batch = await Promise.all(
+      blobs.slice(i, i + concurrency).map(async (b) => {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const r = await blobFetch(`${b.url}?ts=${Date.now()}`, { cache: "no-store" });
+            if (r.ok) return await r.json();
+          } catch { /* retry */ }
+        }
+        return null;
+      })
+    );
+    for (const x of batch) (x ? out.push(x) : failed++);
+  }
+  return { bodies: out, failed };
+}
+
+async function readDailyRecord(day) {
+  const { blobs } = await list({ prefix: `${DAILY_PREFIX}${day}.json` });
+  const hit = blobs.find((b) => b.pathname === `${DAILY_PREFIX}${day}.json`);
+  if (!hit) return null;
+  const r = await blobFetch(`${hit.url}?ts=${Date.now()}`, { cache: "no-store" });
+  return r.ok ? r.json() : null;
+}
+
+/**
+ * Recompute one day from its event files and store it. Never stores a partial
+ * day (any unreadable event file ⇒ nothing written), and never replaces a stored
+ * day with a smaller one (event files are append-only, so fewer means a bad read).
+ * `extraEvents` = events known only from a backup (used once, for 2026-07-18).
+ */
+export async function rebuildDay(day, { extraEvents = [], write = true } = {}) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { ok: false, day, reason: "day must be YYYY-MM-DD" };
+  try {
+    const blobs = await listAll(`${EVENTS_PREFIX}${day}/`);
+    if (blobs.length >= DAY_LIST_CEILING) return { ok: false, day, reason: `more than ${DAY_LIST_CEILING} events; not rebuilt` };
+    const { bodies, failed } = await fetchJsonBodies(blobs);
+    if (failed) return { ok: false, day, reason: `${failed} of ${blobs.length} event files unreadable; nothing stored` };
+    const roll = rollupEvents(day, bodies.concat(extraEvents));
+    roll.from_event_files = bodies.length;
+    roll.from_backup = extraEvents.length;
+    roll.rebuiltAt = new Date().toISOString();
+    if (!write) return { ok: true, written: false, ...roll };
+    const prev = await readDailyRecord(day).catch(() => null);
+    if (prev && (prev.total || 0) > roll.total) {
+      return { ok: false, day, reason: `stored day has ${prev.total} events, this read found ${roll.total}; kept the stored day` };
+    }
+    await put(`${DAILY_PREFIX}${day}.json`, JSON.stringify(roll), {
+      access: "public",
+      addRandomSuffix: false, allowOverwrite: true,
+      contentType: "application/json",
+    });
+    return { ok: true, written: true, ...roll };
+  } catch (e) {
+    return { ok: false, day, reason: `read failed: ${String(e?.message || e).slice(0, 120)}` };
+  }
+}
+
+/** Store the pre-event-file counts (one-time, from the 2026-07-18 backup). */
+export async function writeLegacyHistory(legacy) {
+  await put(LEGACY_KEY, JSON.stringify(legacy), {
+    access: "public",
+    addRandomSuffix: false, allowOverwrite: true,
+    contentType: "application/json",
+  });
+}
+
+let historyCache = null; // { at, daily, legacy } — warm instances reuse it for 5 minutes
+async function loadHistory() {
+  if (historyCache && Date.now() - historyCache.at < 5 * 60 * 1000) return historyCache;
+  try {
+    const blobs = (await listAll(DAILY_PREFIX)).filter((b) => /\/\d{4}-\d{2}-\d{2}\.json$/.test(b.pathname));
+    const { bodies: daily } = await fetchJsonBodies(blobs, 50);
+    let legacy = null;
+    try {
+      const { blobs: lb } = await list({ prefix: LEGACY_KEY });
+      if (lb.length) {
+        const r = await blobFetch(`${lb[0].url}?ts=${Date.now()}`, { cache: "no-store" });
+        if (r.ok) legacy = await r.json();
+      }
+    } catch { /* legacy is optional */ }
+    historyCache = { at: Date.now(), daily: daily.filter((d) => d && d.day), legacy };
+    return historyCache;
+  } catch {
+    return { daily: null, legacy: null };
   }
 }
 
@@ -309,6 +516,7 @@ export async function recordAccess(req, endpoint) {
       // 2. Best-effort aggregate (fast dashboard; a lost race here is repairable
       //    from the event files, never the other way round).
       const data = await loadLog();
+      if (!data) return; // the log exists but could not be read: never overwrite it
       data.version = 2;
       data.updatedAt = event.at;
       data.totals.logged = (data.totals.logged || 0) + 1;
@@ -363,7 +571,7 @@ export function summarize(data) {
       total: d.total,
       signal: Math.max(0, (d.total || 0) - mon),
       monitor: mon,
-      distinctVisitors: visitorHashes.length,
+      distinctVisitors: d.distinctVisitors != null ? d.distinctVisitors : visitorHashes.length,
       topVisitorShare: visitorHashes.length
         ? Math.max(...Object.values(d.visitors)) / (d.total || 1)
         : 0,
@@ -383,7 +591,8 @@ export function summarize(data) {
 
 /** Read the access log (for the curator-gated report). Never throws. */
 export async function readAccessLog() {
-  const data = await loadLog();
+  const [agg, hist] = await Promise.all([loadLog(), loadHistory()]);
+  const data = mergeHistory(agg, hist.daily, hist.legacy);
   return { ...data, summary: summarize(data) };
 }
 
