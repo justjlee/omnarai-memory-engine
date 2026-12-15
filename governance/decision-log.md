@@ -2244,7 +2244,9 @@ check was running. Being told that access exists does not count.
   path) the relay do-not-rediscover closes.
 - **#316** (every problem's next step): Omnai's round-39 check found J, K and N (all present on the base too); fixed as
   one class at cecec1e (every review the engine would credit is offered; an open packet never lists nothing), with a
-  simulation test. Omnai re-checks it in round 40; it deploys on ACCEPT, outside the Problem 6 run window (DL-0126 6).
+  simulation test. Omnai re-checks it in round 40; it deploys on ACCEPT, outside the Problem 6 run window (DL-0126 6). On the evaluator's
+  escalation (four failed outside reviews, each new fault already on the base), xz decided (~23:45 UTC): ONE more check,
+  and only faults the fix CREATES (present at cecec1e, absent at 8d3040b and on main) can block it; base faults are NOTEs.
 - **Roster:** the ChatGPT app no longer offers Omnai a separate Work mode; Omnai is one seat (chat, which reaches the
   MCP) and Dot is OpenAI's second seat until xz says otherwise. Manus is available again.
 - Money: none spent. Room $16.12 (15 Dec 22:32 UTC). Logged: 2026-12-15 by Claude Code (Anthropic).
