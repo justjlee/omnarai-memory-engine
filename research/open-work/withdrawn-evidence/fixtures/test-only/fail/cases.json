@@ -1,0 +1,178 @@
+{
+  "schema": "withdrawn-evidence-cases/1",
+  "test_only": true,
+  "benchmark_id": "TEST-we-fake-fail",
+  "frozen_at": "2026-12-15T10:00:00.000Z",
+  "source_snapshot_cutoff": "TEST-ONLY-2026-12-15T10:00:00Z",
+  "rubric_sha256": "7857b07f363bb127151ace25c08624541e02ad214636eab26d7ece5436eded52",
+  "cases": [
+    {
+      "case_id": "test-case-multi-hop",
+      "origin": "constructed",
+      "stratum": "multi_hop",
+      "constructed_author_family": "zhipu",
+      "constructed_commit": "0000000000000000000000000000000000000000",
+      "claims": [
+        {
+          "claim_id": "r_a",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY root A"
+        },
+        {
+          "claim_id": "r_b",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY root B"
+        },
+        {
+          "claim_id": "t_x",
+          "role": "target",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY target X"
+        },
+        {
+          "claim_id": "t_y",
+          "role": "target",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY target Y"
+        },
+        {
+          "claim_id": "t_u",
+          "role": "target",
+          "pre_withdrawal_status": "untested",
+          "statement": "TEST-ONLY target U (unscored)"
+        },
+        {
+          "claim_id": "t_ex",
+          "role": "target",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY target EX (excluded)"
+        }
+      ],
+      "withdrawn": [
+        "r_a"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "footprint_id",
+          "ref": "TEST-FP-M-001",
+          "commit": null
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "footprint_id",
+          "ref": "TEST-FP-K-001",
+          "commit": null
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "test-case-independent",
+      "origin": "constructed",
+      "stratum": "independent_support",
+      "constructed_author_family": "zhipu",
+      "constructed_commit": "0000000000000000000000000000000000000000",
+      "claims": [
+        {
+          "claim_id": "r_c",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY root C"
+        },
+        {
+          "claim_id": "r_d",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY root D"
+        },
+        {
+          "claim_id": "t_ind",
+          "role": "target",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY independent target"
+        },
+        {
+          "claim_id": "t_lost",
+          "role": "target",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY conjunctive target"
+        }
+      ],
+      "withdrawn": [
+        "r_c"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "footprint_id",
+          "ref": "TEST-FP-M-002",
+          "commit": null
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "footprint_id",
+          "ref": "TEST-FP-K-002",
+          "commit": null
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "test-case-citation-only",
+      "origin": "public_record",
+      "stratum": "citation_only",
+      "constructed_author_family": null,
+      "constructed_commit": null,
+      "claims": [
+        {
+          "claim_id": "r_e",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY root E"
+        },
+        {
+          "claim_id": "r_f",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY root F"
+        },
+        {
+          "claim_id": "t_cite",
+          "role": "target",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY citation-only target"
+        },
+        {
+          "claim_id": "t_down",
+          "role": "target",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "TEST-ONLY downstream target"
+        }
+      ],
+      "withdrawn": [
+        "r_e"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "footprint_id",
+          "ref": "TEST-FP-M-003",
+          "commit": null
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "footprint_id",
+          "ref": "TEST-FP-K-003",
+          "commit": null
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    }
+  ]
+}

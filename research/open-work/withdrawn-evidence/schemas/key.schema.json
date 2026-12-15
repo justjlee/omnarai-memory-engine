@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Withdrawn Evidence Blind Key Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "test_only",
+    "benchmark_id",
+    "cases_sha256",
+    "rubric_sha256",
+    "author_family",
+    "sealed_at",
+    "blindness_attestation",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "withdrawn-evidence-key/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "benchmark_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rubric_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "author_family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sealed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "blindness_attestation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case_id", "evidence_refs_used", "labels"],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_refs_used": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "ref", "commit"],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["footprint_id", "claim_evidence_ref", "commit_file"]
+                },
+                "ref": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "commit": {
+                  "type": ["string", "null"],
+                  "pattern": "^[0-9a-f]{40}$"
+                }
+              }
+            }
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["RECHECK", "KEEP"]
+            }
+          }
+        }
+      }
+    }
+  }
+}
