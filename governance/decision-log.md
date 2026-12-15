@@ -2230,3 +2230,21 @@ check was running. Being told that access exists does not count.
   opened the verifier files, so no clean implementer candidate is used), the live-state instrument by Dot (OpenAI), each
   sent the moment its builder files. Withdrawn evidence's dated clarifications WE-CL1-WE-CL6 approved (research/open-work/
   drafts/withdrawn-evidence.clarifications-2026-12-15.md) to go with its two reads; none sets a value.
+
+## DL-0127 · 2026-12-15 · Relay #28 (round 40): Withdrawn evidence's clarifications; #316 fixed as a class again
+- Decider: xz, in chat with Claude Code, 15 Dec ~23:25 UTC, each the recommended option.
+- **Withdrawn evidence** (Dot, OMN-FP-1797292349235-83bc5709; picked for do-not-rediscover's place, DL-0126): its two
+  round-39 reads, Kimi (Moonshot) KA and Antigravity (Google) 10A, wrote every BLOCKING as "ACCEPT IF <sentence>" but
+  conflicted on three cells. Where they agree, their sentences stand verbatim (WE-CL7-WE-CL12). xz chose on the three
+  conflicts: WE-CL13 a mismatching or rejecting outside rerun is INCONCLUSIVE and uses the single rerun, then closes
+  "not answered within the registered bound"; WE-CL14 a node absent from the manifest is a dangling edge (run
+  INCONCLUSIVE), a present node with no public record excludes that pair; WE-CL15 both readers' independence rules
+  (freeze order, no-markup constructed cases, sealed hand-in, and disjoint separately pinned evidence records). File:
+  research/open-work/drafts/withdrawn-evidence.clarifications-2026-12-15-r40.md. None sets a value. Registers (DL-0125
+  path) the relay do-not-rediscover closes.
+- **#316** (every problem's next step): Omnai's round-39 check found J, K and N (all present on the base too); fixed as
+  one class at cecec1e (every review the engine would credit is offered; an open packet never lists nothing), with a
+  simulation test. Omnai re-checks it in round 40; it deploys on ACCEPT, outside the Problem 6 run window (DL-0126 6).
+- **Roster:** the ChatGPT app no longer offers Omnai a separate Work mode; Omnai is one seat (chat, which reaches the
+  MCP) and Dot is OpenAI's second seat until xz says otherwise. Manus is available again.
+- Money: none spent. Room $16.12 (15 Dec 22:32 UTC). Logged: 2026-12-15 by Claude Code (Anthropic).
