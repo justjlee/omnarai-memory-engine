@@ -304,3 +304,12 @@ test("[RC9] the pin is the run-day sheet (re-pinned, not DRAFT), and the git obj
   assert.ok(!/DRAFT/.test(sheet.status), "the runner refuses a DRAFT sheet");
   assert.equal(sheet.price_date, "2026-12-16");
 });
+
+test("[IS1-RERUN] the 13 Dec re-run (is1-handover-run1-002, harness 7461aff) is a registered run; an unregistered run id is refused on the real path", async () => {
+  const m = await import("./lib/run-crediting.mjs");
+  const mk = (run, commit) => ({ limitations: [`Pins: interp=${m.IS1_PINS.interp} verifier=${m.IS1_PINS.verifier} manifest=${m.IS1_PINS.manifest} commit=${commit}`], scope_note: `IS1 Stage A (is1-data-only/2.0, run=${run}, interp=x)` });
+  assert.equal(m.is1PinsFor(mk("is1-handover-run1-002", m.IS1_RERUN_PINS.commit)).commit, "7461aff8458b9b732bedfacaaf816462bd681fc7");
+  assert.equal(m.is1PinsFor(mk("is1-handover-run1-001", m.IS1_PINS.commit)).commit, m.IS1_PINS.commit);
+  assert.throws(() => m.is1PinsFor(mk("is1-handover-run1-003", m.IS1_PINS.commit)), /WRONG_RUN/);
+  assert.throws(() => m.is1PinsFor({ limitations: [], scope_note: "" }), /WRONG_RUN/);
+});

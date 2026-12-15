@@ -189,6 +189,19 @@ export const IS1_PINS = Object.freeze({
   commit: "26846544a87224031ffb1c82efad0ef5994e6b08",
   run_id: "is1-handover-run1-001",
 });
+// The re-run signed by the curator on 13 Dec 2026 (revision 4f, DL-0116/DL-0120): same interpreter, verifier and task
+// manifest; the re-run's own harness commit (HARNESS_COMMIT 7461aff) and run id (RUN_ID is1-handover-run1-002).
+export const IS1_RERUN_PINS = Object.freeze({ ...IS1_PINS, commit: "7461aff8458b9b732bedfacaaf816462bd681fc7", run_id: "is1-handover-run1-002" });
+// Registered Stage A runs, by run id. A receipt is checked against the pins of the run it names (its "run=" pin), and
+// a run id that is not registered here is refused (WRONG_RUN): never a default.
+export const IS1_REGISTERED_RUNS = Object.freeze({ [IS1_PINS.run_id]: IS1_PINS, [IS1_RERUN_PINS.run_id]: IS1_RERUN_PINS });
+export function is1PinsFor(receipt) {
+  const pinLine = (receipt?.limitations || []).find((l) => l.startsWith("Pins:")) || "";
+  const m = /(?:^|[\s,(])run=([A-Za-z0-9_.-]+)/.exec(pinLine) || /run=([A-Za-z0-9_.-]+)/.exec(String(receipt?.scope_note || ""));
+  const id = m && m[1];
+  need(id && Object.prototype.hasOwnProperty.call(IS1_REGISTERED_RUNS, id), "WRONG_RUN", `the receipt names run ${id || "(none)"}, which is not a registered Stage A run`);
+  return IS1_REGISTERED_RUNS[id];
+}
 
 // KB-3 (Kimi, round 26): a Stage A receipt is credited only with the run's own live call log beside it, bound to the
 // raw-run bytes the receipt pins. Synthetic replies under the registered run id (test RL3) pass the verifier like real
@@ -230,13 +243,20 @@ export function bindStageACallLog({ receipt, callLogBytes, rawRunBytes, pins = I
 const isTestOnlyReceipt = (r) => /TEST-ONLY|DRY-RUN/i.test([r?.scope_note || "", ...(r?.limitations || [])].join(" "));
 
 /** Checks a Stage A receipt before record-receipt: intact, this verifier's method, the registered pins, not TEST-ONLY. */
-export function checkStageAReceipt(receipt, { subject, pins = IS1_PINS, allowTestOnly = false, callLogBytes, rawRunBytes } = {}) {
+export function checkStageAReceipt(receipt, { subject, pins, allowTestOnly = false, callLogBytes, rawRunBytes } = {}) {
   const errors = validateReceipt(receipt);
   need(!errors.length, "BAD_RECEIPT", errors.join("; "));
   need(isIntact(receipt), "ALTERED", "the receipt's integrity hash does not match its content");
   need(receipt.verifier_id === IS1_DATA_ONLY_VERIFIER.id, "WRONG_VERIFIER", `verifier ${receipt.verifier_id}`);
   need(receipt.method.name === IS1_DATA_ONLY_VERIFIER.method.name && receipt.method.version === IS1_DATA_ONLY_VERIFIER.method.version, "WRONG_METHOD", `${receipt.method.name} ${receipt.method.version}`);
   need(!isTestOnlyReceipt(receipt) || allowTestOnly, "TEST_ONLY", "a DRY-RUN / TEST-ONLY receipt is never study evidence");
+  // The registered run this receipt names (Run 1, or the 13 Dec re-run); an unregistered run id is refused.
+  if (!pins) {
+    // TEST-ONLY rehearsal receipts carry made-up run ids and keep Run 1's pins (unchanged behaviour); a creditable receipt
+    // must name a registered run.
+    let named = null; try { named = is1PinsFor(receipt); } catch (e) { if (!(isTestOnlyReceipt(receipt) && allowTestOnly)) throw e; }
+    pins = named || IS1_PINS;
+  }
   const pinLine = receipt.limitations.find((l) => l.startsWith("Pins:")) || "";
   for (const [k, v] of Object.entries({ interp: pins.interp, verifier: pins.verifier, manifest: pins.manifest, commit: pins.commit })) {
     need(pinLine.includes(`${k}=${v}`), "WRONG_PIN", `the receipt's ${k} is not the registered ${short(v)}`);
