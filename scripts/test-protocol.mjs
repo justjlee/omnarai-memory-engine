@@ -236,6 +236,45 @@ test("inheritance: established by EVIDENCE level, refuted claims flagged, one bo
   assert.equal((await call("/api/inheritance?question_id=nope")).status, 400);
 });
 
+test("inheritance: every do_not_rediscover entry states its refutation, never a clip that stops before it (do-not-rediscover-001 OC-4)", async () => {
+  fresh();
+  const r = await call("/api/inheritance");
+  assert.equal(r.status, 200);
+  const byId = new Map(r.body.do_not_rediscover.claims.map((c) => [c.claim_id, c]));
+  // The two entries Antigravity found cut (round 34 item 10B).
+  const dir = byId.get("divergence-improves-reasoning");
+  assert.match(dir.what_killed_it, /Refuted for the current generation by utility v2/);
+  assert.match(dir.what_killed_it, /worse than after a plain re-examination on 22 of 24/);
+  const wl = byId.get("within-lab-divergence-is-robust");
+  assert.match(wl.what_killed_it, /0 of 3 certify/);
+  assert.match(wl.what_killed_it, /C0\/C0\/C0 UNANIMOUS/);
+  // Every refuted claim: the record's own closing statement when it states the refutation, else
+  // the evidence note in full — unclipped, with the full record's address alongside.
+  const norm = (s) => (s || "").toString().replace(/\s+/g, " ").trim();
+  const reg = JSON.parse(readFileSync(new URL("../public/claims.json", import.meta.url), "utf8"));
+  const refuted = reg.claims.filter((c) => c.evidence_level === "refuted");
+  assert.ok(refuted.length >= 8);
+  for (const c of refuted) {
+    const e = byId.get(c.claim_id);
+    assert.ok(e, `${c.claim_id} listed`);
+    const closed = norm(c.closed_reason);
+    const expected = closed && !/decisive evidence is in evidence_note/i.test(closed) ? closed : norm(c.evidence_note);
+    assert.equal(e.what_killed_it, expected, `${c.claim_id}: the full refutation, not a clip`);
+    assert.match(e.what_killed_it, /refut|falsifier|0 of 3|gullible|wrong direction|cannot separate/i, `${c.claim_id} says it was refuted`);
+    assert.ok(!e.what_killed_it.includes("…"), `${c.claim_id} unclipped`);
+    assert.equal(e.full_record, `/claims.json#${c.claim_id}`);
+  }
+});
+
+test("inheritance: a refutation past the safety cap is clipped at a sentence, marked, and points at the full record", async () => {
+  const { refutationText } = await import("../api/_protocol.js");
+  const long = { claim_id: "x-claim", closed_reason: "Refuted; the decisive evidence is in evidence_note.", evidence_note: "First sentence here. ".repeat(40) + "The refutation." };
+  const t = refutationText(long, 200);
+  assert.ok(t.length < 260);
+  assert.match(t, /here\. … \(full text: \/claims\.json#x-claim\)$/);
+  assert.equal(refutationText({ claim_id: "y", closed_reason: "Refuted as tested by Z: it failed.", evidence_note: "long note" }), "Refuted as tested by Z: it failed.");
+});
+
 test("inheritance: prior visitors become the suggested task; disputed + recently changed reflect live footprints", async () => {
   fresh();
   const a = await admitted({ id: "OMN-D1781000000003", answer: "Defer by default.", identity: "Gemini", position: { stance: "support" } });

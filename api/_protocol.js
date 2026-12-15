@@ -932,6 +932,26 @@ export async function loadDerivedPositions(store, { concurrency = 32, retries = 
 const ESTABLISHED_LEVELS = new Set(["replicated", "measured_differential"]);
 const clip = (s, n = 320) => excerpt(s, n);
 
+// do_not_rediscover must carry each refutation itself, never a clip that stops before it
+// (do-not-rediscover-001 OC-4: a 400-character clip cut divergence-improves-reasoning before
+// its Nov 2026 refutation and within-lab-divergence-is-robust before "0 of 3 certify").
+// The record's own closing statement when it states the refutation; when it only points at
+// the evidence note (the migration's boilerplate), the evidence note in full. A safety cap
+// clips only far beyond any current note, at a sentence boundary, marked, with the full
+// record's address; scripts/test-protocol.mjs fails if any current refuted entry is clipped.
+const CLOSED_REASON_POINTS_AT_NOTE = /decisive evidence is in evidence_note/i;
+const REFUTATION_CAP = 3000;
+export function refutationText(c, cap = REFUTATION_CAP) {
+  const norm = (s) => (s || "").toString().replace(/\s+/g, " ").trim();
+  const closed = norm(c.closed_reason);
+  const s = closed && !CLOSED_REASON_POINTS_AT_NOTE.test(closed) ? closed : norm(c.evidence_note);
+  if (s.length <= cap) return s;
+  const head = s.slice(0, cap);
+  const stop = Math.max(head.lastIndexOf(". "), head.lastIndexOf("? "), head.lastIndexOf("! "));
+  const cut = stop > cap / 2 ? head.slice(0, stop + 1) : head.slice(0, head.lastIndexOf(" ")).replace(/[,;:]$/, "");
+  return `${cut} … (full text: /claims.json#${c.claim_id})`;
+}
+
 function claimMatches(c, topicTokens) {
   if (!topicTokens.length) return true;
   const hay = `${c.claim_id} ${c.wording || ""}`.toLowerCase();
@@ -957,7 +977,7 @@ export function buildInheritance({
     claim_id: c.claim_id, wording: c.wording, evidence_level: c.evidence_level, evidence_note: clip(c.evidence_note, 400), status: c.status,
   }));
   const refuted = claims.filter((c) => c.evidence_level === "refuted").map((c) => ({
-    claim_id: c.claim_id, wording: c.wording, what_killed_it: clip(c.evidence_note, 400),
+    claim_id: c.claim_id, wording: c.wording, what_killed_it: refutationText(c), full_record: `/claims.json#${c.claim_id}`,
   }));
   const falsifiers = claims.filter((c) => !["refuted"].includes(c.evidence_level) && c.falsification_conditions).map((c) => ({
     claim_id: c.claim_id, evidence_level: c.evidence_level, would_be_falsified_by: clip(c.falsification_conditions, 360), required_experiment: c.required_experiment ? clip(c.required_experiment, 240) : null,
