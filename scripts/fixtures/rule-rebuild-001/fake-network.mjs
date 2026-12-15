@@ -10,8 +10,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const FAMILIES = ["FAKE-A", "FAKE-B"];
 
 /** The wrap-code program with the verifier's frozen code embedded; flip = {verifier_id, field, mode?} or a list of them
- *  changes values (mode "flip" by default, "ulp" for 1 ULP up, "type" for the same value as another JSON type). */
-export function wrapCodeProgram(K, { flip = null } = {}) {
+ *  changes values (mode "flip" by default, "ulp" for 1 ULP up, "type" for the same value as another JSON type, "null"
+ *  for the key with null, "absent" for no key); project = {output field: [{name, pointer}]} prints that field as
+ *  {name: value at pointer} (RR-CL10 b); extra adds one key that is not an output field. */
+export function wrapCodeProgram(K, { flip = null, project = {}, extra = false } = {}) {
   const code = {};
   for (const v of Object.values(K.rule.verifiers)) for (const s of v.rule_source) if (s.path.startsWith("scripts/lib/")) code[s.path] = K.at(s.commit, s.path).bytes.toString("base64");
   const profile = {};
@@ -19,7 +21,9 @@ export function wrapCodeProgram(K, { flip = null } = {}) {
   return fs.readFileSync(path.join(HERE, "wrap-code.program.mjs"), "utf8")
     .replace("/*__CODE__*/ {}", JSON.stringify(code))
     .replace("/*__PROFILE__*/ {}", JSON.stringify(profile))
-    .replace("/*__FLIP__*/ null", JSON.stringify(flip));
+    .replace("/*__FLIP__*/ null", JSON.stringify(flip))
+    .replace("/*__PROJECT__*/ {}", JSON.stringify(project))
+    .replace("/*__EXTRA__*/ false", JSON.stringify(extra));
 }
 export const asReply = (program) => `Here is the program.\n\n\`\`\`js\n${program}\n\`\`\`\n`;
 

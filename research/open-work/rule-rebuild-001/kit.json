@@ -1,12 +1,19 @@
 {
- "schema": "rule-rebuild-001-kit/0.2",
+ "schema": "rule-rebuild-001-kit/0.3",
  "status": "TEST-ONLY kit for milestone 1 of the draft rule-rebuild-001; nothing here has been run on a model, nothing is registered, every curator value is in values.json and is null",
  "built_by": "Claude Duet (Anthropic, Claude), round 37 item 8A, curator-prompted; initiated by xz",
  "aligned_by": "Claude Duet (Anthropic, Claude), round 38 item 8A, curator-prompted; initiated by xz: aligned to the dated clarifications RR-CL1-RR-CL6",
+ "aligned_by_round_39": "Claude Duet (Anthropic, Claude), round 39 item 8A, curator-prompted; initiated by xz: aligned to RR-CL7-RR-CL10 of the registration below",
  "clarifications": {
   "path": "research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md",
   "commit": "f5ad9ac4a58f7112c01af598bd9ac38bb2e837ba",
   "sha256": "ef437459eddd441278d7e904330e07114773edd2a8e804019617127fbfc1ee88"
+ },
+ "registration": {
+  "path": "research/open-work/drafts/rule-rebuild-001.registration.json",
+  "commit": "daf278aaee3080b1438412525816c4ca01eb8a08",
+  "sha256": "67eb51dcad136e68475868c1f1796fdb073e87c9ecb314427727fd5172de74c2",
+  "branch": "register-r39"
  },
  "draft": {
   "path": "research/open-work/drafts/rule-rebuild-001.json",

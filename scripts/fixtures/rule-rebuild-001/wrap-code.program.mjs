@@ -8,6 +8,9 @@ import { createHash } from "node:crypto";
 const CODE = /*__CODE__*/ {};
 const PROFILE = /*__PROFILE__*/ {};
 const FLIP = /*__FLIP__*/ null;
+const PROJECT = /*__PROJECT__*/ {};
+const ABSENT = new Set();
+const EXTRA = /*__EXTRA__*/ false;
 
 const inp = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 for (const [p, b64] of Object.entries(CODE)) { const f = path.join("code", p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(b64, "base64")); }
@@ -63,13 +66,27 @@ if (inp.verifier_id.startsWith("legibility")) {
   }
 }
 // FLIP: one change or a list; mode "flip" (default) swaps pass/fail, adds 1 to a number, else replaces with a string;
-// "ulp" moves a number to the next double up (1 ULP); "type" gives the same value as another JSON type.
+// "ulp" moves a number to the next double up (1 ULP); "type" gives the same value as another JSON type; "null" prints
+// the key with the value null; "absent" leaves the key out (RR-CL7).
 const nextUp = (x) => { const b = new Float64Array([x]); const u = new BigUint64Array(b.buffer); u[0] += x >= 0 ? 1n : -1n; return b[0]; };
 for (const fl of [FLIP].flat().filter(Boolean)) {
   if (fl.verifier_id !== inp.verifier_id || !Object.hasOwn(out, fl.field)) continue;
   const v = out[fl.field];
-  out[fl.field] = fl.mode === "ulp" ? nextUp(v)
+  if (fl.mode === "absent") { ABSENT.add(fl.field); continue; }
+  out[fl.field] = fl.mode === "null" ? null : fl.mode === "ulp" ? nextUp(v)
     : fl.mode === "type" ? (typeof v === "string" ? [v] : String(JSON.stringify(v)))
     : v === "pass" ? "fail" : v === "fail" ? "pass" : typeof v === "number" ? v + 1 : `flipped ${JSON.stringify(v)}`;
 }
-process.stdout.write(JSON.stringify(Object.fromEntries(inp.output_fields.map((f) => [f, out[f] ?? null]))));
+// PROJECT (RR-CL10 option b): {output field: [{name, pointer}]} prints that field as {name: the value at pointer}.
+const at = (v, p) => {
+  for (const seg of p.slice(1).match(/\[[^\]]*\]|[^/]+/g) || []) {
+    const sel = /^\[([^=\]]+)=([^\]]*)\]$/.exec(seg);
+    v = sel ? v.filter((x) => x && String(x[sel[1]]) === sel[2])[0] : v?.[seg];
+  }
+  return v;
+};
+for (const [f, map] of Object.entries(PROJECT)) if (Object.hasOwn(out, f)) out[f] = Object.fromEntries(map.map((m) => [m.name, at(out[f], m.pointer)]));
+// EXTRA: one key that is not an output field (RR-CL7: other keys are never compared).
+const printed = Object.fromEntries(inp.output_fields.filter((f) => !ABSENT.has(f)).map((f) => [f, out[f] ?? null]));
+if (EXTRA) printed.not_an_output_field = "printed and never compared";
+process.stdout.write(JSON.stringify(printed));

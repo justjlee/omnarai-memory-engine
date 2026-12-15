@@ -522,6 +522,16 @@
    "bytes": 26162
   },
   {
+   "file": "reference/registration.json",
+   "kind": "registration",
+   "origin": {
+    "path": "research/open-work/drafts/rule-rebuild-001.registration.json",
+    "commit": "daf278aaee3080b1438412525816c4ca01eb8a08"
+   },
+   "sha256": "67eb51dcad136e68475868c1f1796fdb073e87c9ecb314427727fd5172de74c2",
+   "bytes": 12738
+  },
+  {
    "file": "reference/rows.jsonl",
    "kind": "reference-rows",
    "origin": {

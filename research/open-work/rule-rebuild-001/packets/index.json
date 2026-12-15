@@ -1,7 +1,16 @@
 {
- "schema": "rule-rebuild-001-packets/0.2",
- "kit": "rule-rebuild-001-kit/0.2",
- "lock_sha256": "be02933c5c6795c60bb89f5af6260dab867e80c71135af23e826323926721d86",
+ "schema": "rule-rebuild-001-packets/0.3",
+ "kit": "rule-rebuild-001-kit/0.3",
+ "lock_sha256": "65599dc5eb3b8d788cc3ec49d7c94deaecc3cfa56586318e1dcf0576d17b08a2",
+ "preview": "built with field_shapes option c for both fields (RR-CL10 PREVIEW, not the curator's value); packets under option a or b are built from the curator's text with --field-shapes",
+ "field_shapes": {
+  "per_model[score.json]": {
+   "option": "c"
+  },
+  "cells[cells.json]": {
+   "option": "c"
+  }
+ },
  "options": {
   "registration-only": {
    "crux-reask": {
@@ -9,39 +18,39 @@
     "reason": "no written rule: under this rule_files value the registration names no rule file and no decision-log entry, so no packet is built and no call is made; every row of this verifier is NOT REBUILT"
    },
    "legibility-001": {
-    "file": "legibility-001-b8767bd70348.json",
-    "sha256": "b8767bd70348bc07abf353a0112f661e4ff8a2be53ea58aee6e702eb3f63f6d2",
-    "chars": 68375,
+    "file": "legibility-001-8d72b740aeee.json",
+    "sha256": "8d72b740aeee2859e817ed596de6760e8c1b5311221e085811029eba2cf104b1",
+    "chars": 68617,
     "cases": 1,
     "leak_scan": "0 lines of code"
    },
    "legibility-001-rerun": {
-    "file": "legibility-001-rerun-d8085f50151f.json",
-    "sha256": "d8085f50151f7fafdb0dccce425ab2a910789a81656eaace5da306f63fbbbb87",
-    "chars": 45520,
+    "file": "legibility-001-rerun-f8a8ab2d280f.json",
+    "sha256": "f8a8ab2d280f513bfd449bed18ece3853acee72e4886978216193d7db5abc79f",
+    "chars": 45762,
     "cases": 1,
     "leak_scan": "0 lines of code"
    }
   },
   "named-registrations": {
    "crux-reask": {
-    "file": "crux-reask-4e2d9b182992.json",
-    "sha256": "4e2d9b1829924e9eb6779fe145ff0838864d133d690881c92a0959224f642d46",
-    "chars": 60730,
+    "file": "crux-reask-221d97ed6b9b.json",
+    "sha256": "221d97ed6b9ba634003876e4a3744af723bbed3a288b4688a97ea4b9db37975a",
+    "chars": 60775,
     "cases": 7,
     "leak_scan": "0 lines of code"
    },
    "legibility-001": {
-    "file": "legibility-001-b8767bd70348.json",
-    "sha256": "b8767bd70348bc07abf353a0112f661e4ff8a2be53ea58aee6e702eb3f63f6d2",
-    "chars": 68375,
+    "file": "legibility-001-8d72b740aeee.json",
+    "sha256": "8d72b740aeee2859e817ed596de6760e8c1b5311221e085811029eba2cf104b1",
+    "chars": 68617,
     "cases": 1,
     "leak_scan": "0 lines of code"
    },
    "legibility-001-rerun": {
-    "file": "legibility-001-rerun-d8085f50151f.json",
-    "sha256": "d8085f50151f7fafdb0dccce425ab2a910789a81656eaace5da306f63fbbbb87",
-    "chars": 45520,
+    "file": "legibility-001-rerun-f8a8ab2d280f.json",
+    "sha256": "f8a8ab2d280f513bfd449bed18ece3853acee72e4886978216193d7db5abc79f",
+    "chars": 45762,
     "cases": 1,
     "leak_scan": "0 lines of code"
    }

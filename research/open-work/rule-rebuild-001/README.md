@@ -2,7 +2,9 @@
 
 Built by Claude Duet (Anthropic, Claude), round 37 item 8A, curator-prompted; initiated by xz. Aligned in round 38
 item 8A to the dated clarifications RR-CL1-RR-CL6 (`research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md`
-at f5ad9ac, sha256 ef437459…, frozen as `frozen/reference/clarifications.md`).
+at f5ad9ac, sha256 ef437459…, frozen as `frozen/reference/clarifications.md`). Aligned in round 39 item 8A to the
+registered RR-CL7-RR-CL10 (`research/open-work/drafts/rule-rebuild-001.registration.json` on branch `register-r39` at
+daf278a, sha256 67eb51dc…, frozen as `frozen/reference/registration.json`).
 Draft: `research/open-work/drafts/rule-rebuild-001.json` on branch `duet/rule-rebuild-001-draft` at 31f96c5
 (sha256 365d9458…). Builds on OMN-FP-1797293094020-1dabfd38 (registration draft) and OMN-FP-1797189477781-3d098f69
 (write-in). $0: no key, no network, no model call. Nothing here chooses a curator value.
@@ -17,14 +19,14 @@ and the kit runs both programs offline on the frozen inputs and compares them wi
 | File | What |
 | --- | --- |
 | `kit.json` | Which rule files and decision-log entries each verifier's registration names, which input fields are removed (harness-computed), the six fields never compared (RR-CL1), the pins (every one a 40-hex commit, RR-CL6), and the withholding rule. |
-| `frozen/` | Every byte the kit reads, copied from git at pinned commits by `scripts/rule-rebuild-001-freeze.mjs`; `frozen/lock.json` (sha256 be02933c…) lists 54 files with their sha256. |
-| `packets/` | The packets for each `rule_files` option, and `index.json`. |
+| `frozen/` | Every byte the kit reads, copied from git at pinned commits by `scripts/rule-rebuild-001-freeze.mjs`; `frozen/lock.json` (sha256 65599dc5…) lists 55 files with their sha256 (the registration is the 55th). |
+| `packets/` | A PREVIEW of the packets for each `rule_files` option, built with `field_shapes` option c for both fields (RR-CL10; a label, not the curator's value), and `index.json`. Packets under option a or b are built from the curator's text with `packets --rule-files … --field-shapes <file>`. |
 | `values.json` | Every curator value null, no default. The real path refuses it, naming each value. |
 | `scripts/lib/rule-rebuild-001.mjs` | Packet builder, leak scan, receipt scan, sandbox probe, runner, comparator, verdict, table check. |
 | `scripts/lib/rule-rebuild-001-guard.mjs` | Loaded into every program run: refuses network, child-process, worker and vm modules and removes `fetch`. |
-| `scripts/rule-rebuild-001.mjs` | CLI. |
+| `scripts/rule-rebuild-001.mjs` | CLI, including `rerun-check` (RR-CL8). |
 | `scripts/fixtures/rule-rebuild-001/` | TEST-ONLY fakes: a program that wraps the verifier's own code, a fake network of two families, TEST-ONLY values. |
-| `scripts/test-rule-rebuild-001.mjs` | 31 tests: the six controls, packets, sandbox, V1-V8, and one or more per clarification (P4 and P6 for RR-CL1, S5 for RR-CL2, S6 for the sandbox flag, CL3-CL6). |
+| `scripts/test-rule-rebuild-001.mjs` | 37 tests: the six controls, packets, sandbox, V1-V8, one or more per clarification (P4 and P6 for RR-CL1, S5 for RR-CL2, S6 for the sandbox flag, CL3-CL6), and R39a-R39f for round 39 (RR-CL7, RR-CL9, RR-CL8, RR-CL10, the TASK text, the RR-CL6 pin). |
 
 ## Run
 
@@ -32,7 +34,8 @@ and the kit runs both programs offline on the frozen inputs and compares them wi
 node scripts/rule-rebuild-001.mjs verify-frozen
 node scripts/rule-rebuild-001.mjs packets --all --out research/open-work/rule-rebuild-001/packets
 node scripts/rule-rebuild-001.mjs check-values --values research/open-work/rule-rebuild-001/values.json   # exits 2 until the curator sets them
-node --test scripts/test-rule-rebuild-001.mjs      # Node 22 and Node 24 both: 31/31, the same C6 table hash
+node --test scripts/test-rule-rebuild-001.mjs      # Node 22 and Node 24 both: 37/37, the same C6 table hash
+node scripts/rule-rebuild-001.mjs rerun-check --values <values.json> --runs <runs.json>   # RR-CL8, after a first INCONCLUSIVE
 ```
 
 Programs run with `--permission` (Node 22 and Node 24 both accept it; Node 24 refuses the older
@@ -45,26 +48,44 @@ The real `run` needs the curator's values (with `pins`), a replies folder with a
 ## Rows and result
 
 Per receipt: NOT REBUILT (no packet, no reply, or either program missing, crashed, timed out, over the output cap, or
-printed output that is not exactly one JSON object, has a duplicate key or lacks a field it was asked for; RR-CL2);
+printed output that is not exactly one JSON object, has a duplicate key or lacks a top-level key it was asked for;
+RR-CL2, RR-CL7);
 TEXT SUFFICES (both programs equal the record on every compared field); CODE DEPARTS (the two programs agree with each
 other on EVERY compared field, canonical sorted-keys JSON, and differ from the record; RR-CL4); TEXT AMBIGUOUS (any other
-mix). A value of the wrong type is compared like any other value (RR-CL2). Result: FAIL if any CODE DEPARTS or TEXT
+mix). A top-level key that is present is compared whatever it holds, null or a value of the wrong type included; only an
+absent key is NOT REBUILT (RR-CL2, RR-CL7). Keys beyond the ones asked for are allowed and never compared, and the TASK
+text now says so (it said "exactly the case's output fields as keys", which the code never enforced). Result: FAIL if any CODE DEPARTS or TEXT
 AMBIGUOUS; else INCONCLUSIVE if the NOT REBUILT share is above L (0 <= L < 1, so all rows NOT REBUILT is INCONCLUSIVE and
 a PASS has at least one TEXT SUFFICES row; RR-CL3); else PASS.
 
 Compared fields (RR-CL1): the fields the frozen comparison rule (c2770dcd…) checks for the receipt, MINUS six no written
 rule defines: `receipt.content_sha256`, `rules_sha256[score.json]`, `adapter_sha256[binding.json]`,
 `adapter_file_sha256[binding.json]`, `core_file_sha256[binding.json]`, `replies_reparsed_differ`. They are never asked
-for and never compared. There is no `compared_fields` value and no "all".
+for and never compared. There is no `compared_fields` value and no "all". RR-CL10: `per_model[score.json]` and
+`cells[cells.json]` (crux-reask), whose JSON shape no written rule defines, are compared as the curator's `field_shapes`
+value says: a, whole, with the curator's shape text in the packet; b, only the values a stated mapping names (the program
+prints `{name: value}`; the record's value is read at each name's `record_pointer`, which stays out of the packet); c,
+not at all, like the six.
 
 Equality (RR-CL4): a program's value equals the record's under the frozen checker's own `equalUnder`
 (`scripts/receipt-replay-check.mjs`, byte-identical to 16ff45a), widened only by the curator's `numeric_tolerance`.
+RR-CL9: a nonzero tolerance applies to every non-scope_note comparison where both values are numbers, program vs record
+and program vs program (A_equals_B); scope_note fields keep `equalUnder`'s printed-decimal check, A vs B included.
+
+Re-run (RR-CL8): `rerun-check` takes the values and the runs so far (`[{"table": path, "spent_usd"?}]`), re-verifies
+each table (V2) and checks it was run on these values. A PASS or FAIL needs no re-run. After one INCONCLUSIVE, one re-run
+is allowed on route team-seats ($0), and on route api-paid only if its registered worst case (calls x (packet cap/4 x 1.6
+x dearest input price + output cap x dearest output price)) fits the money left under `money_cap_usd`; otherwise, or
+after a second INCONCLUSIVE, it prints "Milestone 2 ends by the curator's closing act ('not answered within the
+registered bound') (RR-CL8)." and exits 3.
 
 ## Curator values (none chosen here; `values.json` holds each as null)
 
 | Value | Options |
 | --- | --- |
-| `numeric_tolerance` (new, RR-CL4) | `"none"`: the frozen equality exactly, so a 1-ULP difference on a legibility score is a difference. `{"absolute": d}`, d a finite number above 0: a number within d of the record's also equals it, number by number inside objects and arrays (same keys, same lengths); a text-recorded number keeps the frozen rule's decimal places; a value of another type is never near. A vs B stays exact either way. No default. |
+| `numeric_tolerance` (RR-CL4, RR-CL9) | `"none"`: the frozen equality exactly, so a 1-ULP difference on a legibility score is a difference. `{"absolute": d}`, d a finite number above 0: when both values are numbers, a number within d also equals, program vs record and program vs program; a number nested in an object or array is compared exactly (RR-CL9 reads "when both values are numbers"; round 38 applied the tolerance number by number inside objects, and no compared nested field holds a non-integer today); a scope_note field keeps the frozen rule's decimal places; a value of another type is never near. No default. |
+| `field_shapes` (new, RR-CL10) | One entry for each of `per_model[score.json]` and `cells[cells.json]`, no default: a `{"option": "a", "shape": text}` (the curator writes the exact JSON shape: container types, key names and nesting, array order and the unparsed-decision token; the kit refuses a text that holds a recorded value); b `{"option": "b", "mapping": [{"name", "means", "record_pointer"}]}` (the packet gives each name and meaning; each pointer must read one value in every record); c `{"option": "c"}` (the field is not compared). |
+| `api_cost` (new, RR-CL8) | Route team-seats: `"none"`. Route api-paid: `{"reply_output_cap_tokens": n, "input_usd_per_mtok": p, "output_usd_per_mtok": q, "first_run_spend": "billed" \| "worst_case"}`, the dearest prices; `billed` needs the operator's billed spend of the first run (the kit cannot check it), `worst_case` counts the first run at its worst case. No default. |
 | `not_rebuilt_limit` (L, now RR-CL3) | A share of the scope's rows, 0 <= L < 1; 1 or more is refused. With `registration-only`, 7 of 9 rows are NOT REBUILT, so any L under 7/9 gives INCONCLUSIVE. |
 | `implementer_families` (RR-CL5) | Two different families, neither Anthropic nor `kit_builder`'s, compared without case or surrounding spaces. Milestones 2 and 3's reviewer family is the curator act's to name (the kit cannot enforce it). |
 | `rule_files` | `registration-only` or `named-registrations` (unchanged). |
@@ -82,18 +103,22 @@ Equality (RR-CL4): a program's value equals the record's under the frozen checke
 5. A rule-file paragraph that names one of the 9 receipts (id or sha256) is withheld and marked; the packet keeps the
    file's sha256. One paragraph is withheld today: crux r3 `preregistration.md` lines 28-30, which quote receipt 04's
    result. A packet that still names a receipt is refused.
-6. (Settled by RR-CL4.) A vs B is exact canonical JSON even under a tolerance; `verify-table` recomputes every cell from its
-   values, the reference row and the table's tolerance, not only the labels.
+6. (Changed by RR-CL9.) A vs B is canonical JSON, or within the tolerance when both values are numbers and the field is
+   not a scope_note field; `verify-table` recomputes every cell from its values, the reference row and the table's
+   tolerance and field_shapes, not only the labels.
 7. A reply holds exactly one js block; programs run offline in their own folder with `--permission` and the guard; the
-   sandbox flag can be changed only under `--test-only`; output keys beyond the ones asked for are ignored.
+   sandbox flag can be changed only under `--test-only`; output keys beyond the ones asked for are ignored, as the TASK
+   text now says.
+8. (RR-CL10 b) The mapping's `record_pointer` uses the frozen checker's pointer syntax and stays out of the packet; the
+   packet gives names and meanings only.
+9. (RR-CL8) The re-run's calls are 2 for each verifier with a written rule under the chosen `rule_files`; the first run's
+   spend is counted as `api_cost.first_run_spend` says.
 
 ## Notes for the curator
 
-- N1 (fact (c), a question, no change): after RR-CL1 crux-reask still asks for and compares `per_model` (all 7 cases)
-  and `cells` (6 cases; not bound-advance). The packet gives each only as an output-field name: no rule file in it writes
-  `per_model`, none gives either one's JSON shape, and "per model" (once) and "cell(s)" (11 times) appear only as words
-  (test P6). A real run will likely show TEXT AMBIGUOUS there, a finding about the written rules, not the kit. Whether
-  that is the question the curator wants asked is the curator's.
+- N1 (round 38's question, now RR-CL10): crux-reask asks for `per_model` (all 7 cases) and `cells` (6 cases; not
+  bound-advance); no rule file gives either one's JSON shape (test P6). The curator's `field_shapes` value now decides
+  how each is compared (a, b or c), with no default.
 - N2: with `registration-only`, 7 of 9 rows are NOT REBUILT, so any L under 7/9 makes the result INCONCLUSIVE.
 
 ## V1-V8 (rule 13)
@@ -104,5 +129,5 @@ Equality (RR-CL4): a program's value equals the record's under the frozen checke
 - V4 refuse TEST-ONLY on the real path: TEST-ONLY values and replies are refused; real files are refused under `--test-only`.
 - V5 time order: a reply received before the values' `decided_at` is refused.
 - V6 each cell in the receipt: every row carries each compared field's record and both programs' values; the table carries every hash.
-- V7 curator inputs required, no default: `values.json` is all null and refused, naming each value (`numeric_tolerance` included).
+- V7 curator inputs required, no default: `values.json` is all null and refused, naming each value (`numeric_tolerance`, `field_shapes` and `api_cost` included).
 - V8 malformed and duplicate keys: refused in values, manifests, kit files and program output.

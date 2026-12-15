@@ -2,25 +2,38 @@
 // rule-rebuild-001 kit CLI (milestone 1 of the draft rule-rebuild-001). $0: no network, no key, no model call.
 //   node scripts/rule-rebuild-001.mjs verify-frozen
 //   node scripts/rule-rebuild-001.mjs packets --all [--out research/open-work/rule-rebuild-001/packets]
-//   node scripts/rule-rebuild-001.mjs packets --rule-files <registration-only|named-registrations> [--out <dir>]
+//   node scripts/rule-rebuild-001.mjs packets --rule-files <registration-only|named-registrations> --field-shapes <file> [--out <dir>]
 //   node scripts/rule-rebuild-001.mjs check-values --values <file> [--test-only]
 //   node scripts/rule-rebuild-001.mjs run --values <file> --replies <dir> [--test-only] [--out <table.json>]
 //   node scripts/rule-rebuild-001.mjs verify-table --table <table.json>
-// The compared fields are the comparison rule's minus RR-CL1's six; there is no option for them.
+//   node scripts/rule-rebuild-001.mjs rerun-check --values <file> --runs <runs.json> [--test-only]
+// The compared fields are the comparison rule's minus RR-CL1's six, and minus a field the curator's field_shapes value
+// puts under option c (RR-CL10); there is no other option for them. --field-shapes is a JSON file holding the
+// field_shapes value (RR-CL10, no default). packets --all is a PREVIEW built with option c for both fields; a packet
+// under option a or b is built from the curator's own text with --field-shapes.
+// rerun-check (RR-CL8): runs.json is a list of {"table": path, "spent_usd"?}, paths relative to runs.json, the runs
+// made so far in order; it prints whether one re-run is allowed and, when refused, the closing-act ending (exit 3).
 // The real path (no --test-only) refuses until every curator value is set and pinned (V7, V1); --test-only runs only
-// files marked test_only (V4). Exit 0 done, 2 refused.
+// files marked test_only (V4). Exit 0 done, 2 refused, 3 re-run refused (closing act).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as R from "./lib/rule-rebuild-001.mjs";
 
 const RULE_FILES = ["registration-only", "named-registrations"];
+/** The committed packets are a PREVIEW: RR-CL10's field_shapes is the curator's value, so they are built with option c
+ *  for both fields (the fields dropped). It is a label, not a choice: run takes the curator's value, never this one. */
+export const PREVIEW_FIELD_SHAPES = Object.freeze(Object.fromEntries(R.SHAPE_FIELDS.map((n) => [n, Object.freeze({ option: "c" })])));
 
 export function packetsIndex(K) {
-  const index = { schema: "rule-rebuild-001-packets/0.2", kit: R.KIT_VERSION, lock_sha256: R.sha256(fs.readFileSync(path.join(K.kitDir, "frozen/lock.json"))), options: {} };
+  const index = {
+    schema: "rule-rebuild-001-packets/0.3", kit: R.KIT_VERSION, lock_sha256: R.sha256(fs.readFileSync(path.join(K.kitDir, "frozen/lock.json"))),
+    preview: "built with field_shapes option c for both fields (RR-CL10 PREVIEW, not the curator's value); packets under option a or b are built from the curator's text with --field-shapes",
+    field_shapes: PREVIEW_FIELD_SHAPES, options: {},
+  };
   const files = {};
   for (const rf of RULE_FILES) {
-    const ps = R.buildPackets(K, { ruleFiles: rf });
+    const ps = R.buildPackets(K, { ruleFiles: rf, fieldShapes: PREVIEW_FIELD_SHAPES });
     index.options[rf] = Object.fromEntries(Object.entries(ps).map(([vid, p]) => {
       if (p.no_written_rule) return [vid, { no_written_rule: true, reason: p.reason }];
       const file = `${vid}-${p.sha256.slice(0, 12)}.json`;
@@ -35,7 +48,7 @@ async function main(argv) {
   const [cmd, ...rest] = argv;
   const arg = (k) => { const i = rest.indexOf(k); return i > -1 ? rest[i + 1] : undefined; };
   const has = (k) => rest.includes(k);
-  const known = { "verify-frozen": [], packets: ["--all", "--rule-files", "--out"], "check-values": ["--values", "--test-only"], run: ["--values", "--replies", "--test-only", "--out"], "verify-table": ["--table"] };
+  const known = { "verify-frozen": [], packets: ["--all", "--rule-files", "--field-shapes", "--out"], "check-values": ["--values", "--test-only"], run: ["--values", "--replies", "--test-only", "--out"], "verify-table": ["--table"], "rerun-check": ["--values", "--runs", "--test-only"] };
   if (!known[cmd]) throw new R.Refusal(`${R.KIT_VERSION}: refused: unknown command ${JSON.stringify(cmd)} (one of: ${Object.keys(known).join(", ")})`);
   for (const a of rest) if (a.startsWith("--") && !known[cmd].includes(a)) throw new R.Refusal(`${R.KIT_VERSION}: refused: unknown option ${a}`);
   const need = (k) => arg(k) ?? (() => { throw new R.Refusal(`${R.KIT_VERSION}: refused: ${k} is required; it has no default (V7)`); })();
@@ -57,7 +70,8 @@ async function main(argv) {
       out(JSON.stringify(index, null, 1));
       return;
     }
-    const ps = R.buildPackets(K, { ruleFiles: need("--rule-files") });
+    const shapes = R.checkFieldShapes(R.strictParse(fs.readFileSync(need("--field-shapes"), "utf8"), "field shapes"));
+    const ps = R.buildPackets(K, { ruleFiles: need("--rule-files"), fieldShapes: shapes });
     const dir = arg("--out");
     if (dir) { fs.mkdirSync(dir, { recursive: true }); for (const [vid, p] of Object.entries(ps)) if (!p.no_written_rule) fs.writeFileSync(path.join(dir, `${vid}.json`), p.text); }
     out(JSON.stringify(Object.fromEntries(Object.entries(ps).map(([vid, p]) => [vid, p.no_written_rule ? "no-written-rule" : { sha256: p.sha256, chars: p.chars }])), null, 1));
@@ -65,6 +79,19 @@ async function main(argv) {
   }
   const values = R.strictParse(fs.readFileSync(need("--values"), "utf8"), "values");
   if (cmd === "check-values") { R.checkValues(values, { testOnly: has("--test-only") }); out("every curator value is set"); return; }
+  if (cmd === "rerun-check") {
+    const runsFile = need("--runs");
+    const list = R.strictParse(fs.readFileSync(runsFile, "utf8"), "runs");
+    if (!Array.isArray(list)) throw new R.Refusal(`${R.KIT_VERSION}: refused: --runs must be a JSON list of {"table": path, "spent_usd"?}`);
+    const runs = list.map((r, i) => {
+      if (!r || typeof r.table !== "string") throw new R.Refusal(`${R.KIT_VERSION}: refused: runs[${i}].table must be a path`);
+      return { ...r, table: R.strictParse(fs.readFileSync(path.resolve(path.dirname(runsFile), r.table), "utf8"), `runs[${i}].table`) };
+    });
+    const d = R.rerunCheck(K, { values, runs, testOnly: has("--test-only") });
+    out(JSON.stringify(d, null, 1));
+    if (d.rerun === "refused") { out(d.ending); process.exitCode = 3; }
+    return;
+  }
   const table = R.runAll(K, { values, repliesDir: need("--replies"), testOnly: has("--test-only") });
   const text = `${JSON.stringify(table, null, 1)}\n`;
   if (arg("--out")) fs.writeFileSync(arg("--out"), text);

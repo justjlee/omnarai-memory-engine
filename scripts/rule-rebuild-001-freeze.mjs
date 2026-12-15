@@ -91,6 +91,8 @@ for (const v of Object.values(kit.verifiers)) {
 
 // 5. The dated clarifications RR-CL1-RR-CL6 the kit is aligned to.
 if (kit.clarifications) put("reference/clarifications.md", blob(hex40(kit.clarifications.commit, "kit.json clarifications"), kit.clarifications.path), { path: kit.clarifications.path, commit: kit.clarifications.commit }, "clarifications", kit.clarifications.sha256);
+// 6. The registration whose RR-CL7-RR-CL10 the kit is aligned to (round 39).
+if (kit.registration) put("reference/registration.json", blob(hex40(kit.registration.commit, "kit.json registration"), kit.registration.path), { path: kit.registration.path, commit: kit.registration.commit }, "registration", kit.registration.sha256);
 for (const x of lock) if (x.origin.commit) hex40(x.origin.commit, `lock ${x.file}`);
 
 put("descriptions.json", Buffer.from(`${JSON.stringify(Object.fromEntries(Object.entries(descriptions).map(([k, d]) => [k, { entry: d.entry, source: d.source }])), null, 1)}\n`), { built_from: "the receipt replay bundles' packet.json" }, "descriptions");

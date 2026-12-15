@@ -9,19 +9,27 @@
 //                   with no network module, no child process, no read outside its folder, a time limit and an output cap.
 //   comparator      one row per (verifier, receipt), the first that fits: NOT REBUILT (no written rule, or a program
 //                   missing, crashed, timed out, or whose output is not exactly one JSON object, has a duplicate key or
-//                   lacks a field it was asked for: RR-CL2), TEXT SUFFICES (both programs equal the record on every
+//                   lacks a top-level key it was asked for: RR-CL2, RR-CL7; a present key holding null or a value of
+//                   the wrong type is compared like any other value), TEXT SUFFICES (both programs equal the record on every
 //                   compared field), CODE DEPARTS (the two agree with each other on EVERY compared field, canonical
 //                   sorted-keys JSON, and differ from the record: RR-CL4), TEXT AMBIGUOUS (any other mix). FAIL if any
 //                   CODE DEPARTS or TEXT AMBIGUOUS; else INCONCLUSIVE if the NOT REBUILT share is above L (0 <= L < 1,
 //                   RR-CL3); else PASS.
 //   compared fields the comparison rule's fields for the receipt MINUS six no written rule defines (RR-CL1): never asked
-//                   for and never compared. A program value equals the record's under the frozen checker's own equality
-//                   (receipt-replay-check.mjs equalUnder at 16ff45a), with the curator's numeric_tolerance (RR-CL4).
+//                   for and never compared; and per_model[score.json] and cells[cells.json] as the curator's field_shapes
+//                   value says (RR-CL10: a, the packet gives the shape; b, compared on the values a stated mapping names;
+//                   c, dropped like the six). A program value equals the record's under the frozen checker's own equality
+//                   (receipt-replay-check.mjs equalUnder at 16ff45a); with the curator's numeric_tolerance {"absolute": d},
+//                   a non-scope_note field whose two values are both numbers also equals within d, program vs record and
+//                   program vs program (RR-CL4, RR-CL9); scope_note fields keep equalUnder's printed-decimal check.
+//   re-run check    route api-paid: after a first INCONCLUSIVE, a re-run whose registered worst case exceeds the money left
+//                   under money_cap_usd is refused and the kit prints the closing-act ending (RR-CL8).
 //   sandbox         programs run under Node's permission model with --permission (accepted by Node 22 and Node 24);
 //                   a sandbox that cannot start refuses the whole run before any row is written.
 //
 // Aligned to the dated clarifications RR-CL1-RR-CL6 (research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md
-// at f5ad9ac, sha256 ef437459...) in round 38 item 8A.
+// at f5ad9ac, sha256 ef437459...) in round 38 item 8A, and to RR-CL7-RR-CL10 (the registered text,
+// research/open-work/drafts/rule-rebuild-001.registration.json at daf278a, sha256 67eb51dc...) in round 39 item 8A.
 //
 // The real path refuses until every curator value in values.json is set (V7). $0: no network, no key, no model call;
 // collecting the implementers' replies is not in this kit.
@@ -30,19 +38,24 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { canonicalJSON, equalUnder, sha256, strictParse, Refusal } from "../receipt-replay-check.mjs";
+import { atPointer, canonicalJSON, equalUnder, sha256, strictParse, Refusal } from "../receipt-replay-check.mjs";
 
 export { canonicalJSON, sha256, strictParse, Refusal };
-export const KIT_VERSION = "rule-rebuild-001-kit/0.2";
-export const PACKET_SCHEMA = "rule-rebuild-001-packet/0.1";
-export const VALUES_SCHEMA = "rule-rebuild-001-values/0.2";
+export const KIT_VERSION = "rule-rebuild-001-kit/0.3";
+export const PACKET_SCHEMA = "rule-rebuild-001-packet/0.2";
+export const VALUES_SCHEMA = "rule-rebuild-001-values/0.3";
 export const REPLIES_SCHEMA = "rule-rebuild-001-replies/0.1";
-export const TABLE_SCHEMA = "rule-rebuild-001-table/0.2";
+export const TABLE_SCHEMA = "rule-rebuild-001-table/0.3";
 export const ROWS = Object.freeze(["NOT REBUILT", "TEXT SUFFICES", "CODE DEPARTS", "TEXT AMBIGUOUS"]);
 export const RESULTS = Object.freeze(["PASS", "FAIL", "INCONCLUSIVE"]);
 export const LEAK_MIN = 40;
 // RR-CL1: the six fields no written rule defines. Never asked for, never compared. There is no "all".
 export const NEVER_COMPARED = Object.freeze(["receipt.content_sha256", "rules_sha256[score.json]", "adapter_sha256[binding.json]", "adapter_file_sha256[binding.json]", "core_file_sha256[binding.json]", "replies_reparsed_differ"]);
+// RR-CL10: the two compared crux-reask fields whose JSON shape no written rule defines. Each takes a curator option.
+export const SHAPE_FIELDS = Object.freeze(["per_model[score.json]", "cells[cells.json]"]);
+export const SHAPE_OPTIONS = Object.freeze(["a", "b", "c"]);
+// RR-CL8: the closing-act ending the kit prints when a re-run is refused.
+export const CLOSING_ACT = "Milestone 2 ends by the curator's closing act ('not answered within the registered bound') (RR-CL8).";
 // The sandbox flag Node 22 and Node 24 both accept (Node 24 refuses --experimental-permission).
 export const SANDBOX_FLAG = "--permission";
 const HEX40 = /^[0-9a-f]{40}$/;
@@ -66,7 +79,7 @@ const onlyKeys = (obj, allowed, where) => {
 /** Reads kit.json and frozen/lock.json and checks every frozen file against the lock (V1, V8). */
 export function loadKit(kitDir = KIT_DIR) {
   const kit = readJSON(path.join(kitDir, "kit.json"), "kit.json");
-  if (kit.schema !== "rule-rebuild-001-kit/0.2") refuse("kit.json: unknown schema");
+  if (kit.schema !== "rule-rebuild-001-kit/0.3") refuse("kit.json: unknown schema");
   if (canonicalJSON(kit.never_compared?.fields) !== canonicalJSON(NEVER_COMPARED)) refuse("kit.json never_compared is not the six fields RR-CL1 names");
   for (const c of pinnedCommits(kit)) if (!HEX40.test(c.commit)) refuse(`${c.where}: commit ${JSON.stringify(c.commit)} is not a 40-hex commit (RR-CL6)`);
   const lock = readJSON(path.join(kitDir, "frozen/lock.json"), "frozen/lock.json");
@@ -96,7 +109,8 @@ export function loadKit(kitDir = KIT_DIR) {
     if (row.length !== 1 || row[0].row !== "REPRODUCED" || row[0].verifier_id !== r.verifier_id) refuse(`${r.receipt_id}: no single REPRODUCED reference row for ${r.verifier_id}`);
   }
   for (const f of lock.files) if (f.origin?.commit && !HEX40.test(f.origin.commit)) refuse(`frozen/${f.file}: origin commit is not 40-hex (RR-CL6)`);
-  for (const [rel, src] of [["reference/sample.jsonl", kit.sources.sample], ["reference/comparison-rule.json", kit.sources.comparison_rule], ["reference/rows.jsonl", kit.sources.reference_rows], ["reference/clarifications.md", kit.clarifications]]) {
+  for (const [rel, src] of [["reference/sample.jsonl", kit.sources.sample], ["reference/comparison-rule.json", kit.sources.comparison_rule], ["reference/rows.jsonl", kit.sources.reference_rows], ["reference/clarifications.md", kit.clarifications], ["reference/registration.json", kit.registration]]) {
+    if (!src) refuse(`kit.json does not pin ${rel}`);
     const f = lock.files.find((x) => x.file === rel);
     if (!f || f.origin.commit !== src.commit || f.origin.path !== src.path || f.sha256 !== src.sha256) refuse(`frozen/${rel} is not ${src.path} at ${src.commit} with sha256 ${src.sha256} (RR-CL6)`);
   }
@@ -112,6 +126,7 @@ export function pinnedCommits(kit) {
   const out = [];
   for (const [k, s] of Object.entries(kit.sources || {})) out.push({ where: `kit.json sources.${k}`, commit: s.commit });
   if (kit.clarifications) out.push({ where: "kit.json clarifications", commit: kit.clarifications.commit });
+  if (kit.registration) out.push({ where: "kit.json registration", commit: kit.registration.commit });
   out.push({ where: "kit.json draft", commit: kit.draft.commit });
   for (const [vid, v] of Object.entries(kit.verifiers)) for (const [opt, list] of Object.entries(v.rule_files)) for (const f of list) out.push({ where: `kit.json verifiers.${vid}.rule_files.${opt} ${f.path}`, commit: f.commit });
   return out;
@@ -122,22 +137,100 @@ const codePaths = (K, vid) => K.rule.verifiers[vid].rule_source.map((s) => s.pat
 const recordRoles = (K, vid) => new Set(K.rule.verifiers[vid].fields.filter((f) => f.recorded.from === "input").map((f) => f.recorded.role));
 /** Compared fields of one receipt (RR-CL1): the fields its frozen comparison rule checks (its profile's, or the
  *  verifier's) MINUS the six of NEVER_COMPARED. receipt.content_sha256 is checked by the comparison rule at receipt
- *  level, not as a verifier field, so it never enters; the other five are removed here. No option widens this. */
-export function comparedFields(K, receipt) {
+ *  level, not as a verifier field, so it never enters; the other five are removed here. No option widens this.
+ *  RR-CL10: a field of SHAPE_FIELDS the receipt checks needs the curator's field_shapes value (no default); option c
+ *  drops it like the six, a and b keep it. */
+export function comparedFields(K, receipt, fieldShapes) {
   const v = K.rule.verifiers[receipt.verifier_id];
   const names = receipt.profile ? v.profiles[receipt.profile].fields : v.fields.map((f) => f.name);
-  return names.filter((n) => !NEVER_COMPARED.includes(n)).map((n) => v.fields.find((f) => f.name === n) || refuse(`${receipt.receipt_id}: no field ${n}`));
+  const kept = names.filter((n) => !NEVER_COMPARED.includes(n)).filter((n) => {
+    if (!SHAPE_FIELDS.includes(n)) return true;
+    const s = fieldShapes?.[n];
+    if (!s) refuse(`${receipt.receipt_id} compares ${n}, whose JSON shape no written rule defines: the curator value field_shapes["${n}"] is not set (RR-CL10; options a | b | c, no default; V7)`);
+    return s.option !== "c";
+  });
+  return kept.map((n) => v.fields.find((f) => f.name === n) || refuse(`${receipt.receipt_id}: no field ${n}`));
 }
 export const outputName = (f) => f.recompute_as || f.name;
-export function casesOf(K, vid) {
+export function casesOf(K, vid, fieldShapes) {
   const code = new Set(codePaths(K, vid));
   const record = recordRoles(K, vid);
   return K.receipts.filter((r) => r.verifier_id === vid).map((r, i) => ({
     case: `case-${i + 1}`,
     receipt_id: r.receipt_id,
     inputs: r.inputs.filter((x) => !code.has(x.path) && !record.has(x.role)),
-    fields: comparedFields(K, r),
+    fields: comparedFields(K, r, fieldShapes),
   }));
+}
+
+// ── RR-CL10: the curator's option for each field whose JSON shape no written rule defines ─────────────────────────
+/** field_shapes = {"per_model[score.json]": X, "cells[cells.json]": X}, X one of
+ *    {"option": "a", "shape": text}  the packet gives that field's exact JSON shape (the curator's text, no code and no
+ *                                    recorded values); the field is compared whole, as before
+ *    {"option": "b", "mapping": [{"name", "means", "record_pointer"}]}  the field is compared only on the values the
+ *                                    mapping names: the program prints {name: value}; the record's value is read at each
+ *                                    record_pointer (the frozen checker's pointer syntax). The packet gets each name and
+ *                                    its meaning, never the pointer.
+ *    {"option": "c"}                 the field is excluded from the compared values, like RR-CL1's six
+ *  No default: null, a missing field or any other key is refused (V7, V8). */
+export function checkFieldShapes(fs_) {
+  onlyKeys(fs_, [...SHAPE_FIELDS], "values.field_shapes");
+  for (const n of SHAPE_FIELDS) {
+    const x = fs_[n];
+    const where = `values.field_shapes["${n}"]`;
+    if (x === null || x === undefined) refuse(`${where} is not set (RR-CL10: options a | b | c, no default; V7)`);
+    if (!x || typeof x !== "object" || Array.isArray(x) || !SHAPE_OPTIONS.includes(x.option)) refuse(`${where} must be {"option": "a" | "b" | "c", ...} (RR-CL10)`);
+    if (x.option === "a") { onlyKeys(x, ["option", "shape"], where); if (typeof x.shape !== "string" || !x.shape.trim()) refuse(`${where}: option a needs the curator's shape text`); }
+    if (x.option === "b") {
+      onlyKeys(x, ["option", "mapping"], where);
+      if (!Array.isArray(x.mapping) || !x.mapping.length) refuse(`${where}: option b needs a mapping, a list of {name, means, record_pointer}`);
+      const names = new Set();
+      for (const m of x.mapping) {
+        onlyKeys(m, ["name", "means", "record_pointer"], `${where}.mapping[]`);
+        if (typeof m.name !== "string" || !m.name.trim() || names.has(m.name)) refuse(`${where}.mapping: each name must be a different, non-empty string`);
+        names.add(m.name);
+        if (typeof m.means !== "string" || !m.means.trim()) refuse(`${where}.mapping ${m.name}: means must say what the value is`);
+        if (typeof m.record_pointer !== "string" || !m.record_pointer.startsWith("/")) refuse(`${where}.mapping ${m.name}: record_pointer must be a pointer starting with /`);
+      }
+    }
+    if (x.option === "c") onlyKeys(x, ["option"], where);
+  }
+  return fs_;
+}
+/** The canonical JSON of each recorded value of a field (the whole value and each element or entry of 24+ characters),
+ *  across every reference row: the curator's text may hold none of them ("no recorded values"). */
+function recordedMarks(K, field) {
+  const marks = new Set();
+  for (const row of K.rows) for (const c of row.checks) if (c.field === field) {
+    const v = c.recorded;
+    marks.add(canonicalJSON(v));
+    for (const x of Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v) : []) { const t = canonicalJSON(x); if (t.length >= 24) marks.add(t); }
+  }
+  return [...marks];
+}
+/** With the kit: the curator's text holds no recorded value; a b mapping's every pointer reads one value on every
+ *  receipt that compares the field. */
+export function checkFieldShapesOnRecord(K, fs_) {
+  checkFieldShapes(fs_);
+  for (const n of SHAPE_FIELDS) {
+    const x = fs_[n];
+    if (x.option === "c") continue;
+    const text = x.option === "a" ? x.shape : x.mapping.map((m) => `${m.name}\n${m.means}`).join("\n");
+    const hit = recordedMarks(K, n).find((m) => text.includes(m));
+    if (hit) refuse(`values.field_shapes["${n}"]: the curator's text holds a recorded value (${hit.slice(0, 60)}); the packet gives no recorded values (RR-CL10)`);
+    if (x.option === "b") for (const row of K.rows) {
+      const c = row.checks.find((y) => y.field === n);
+      if (!c) continue;
+      for (const m of x.mapping) if (!atPointer(c.recorded, m.record_pointer).ok) refuse(`values.field_shapes["${n}"].mapping ${m.name}: record_pointer ${m.record_pointer} reads no single value in the record of ${row.verifier_id} (RR-CL10 b)`);
+    }
+  }
+  return fs_;
+}
+/** The record value a cell compares: the reference row's, or, under RR-CL10 option b, {name: value at record_pointer}. */
+function projected(fs_, f, value) {
+  const x = fs_?.[f.name];
+  if (!x || x.option !== "b") return value;
+  return Object.fromEntries(x.mapping.map((m) => { const p = atPointer(value, m.record_pointer); return [m.name, p.ok ? p.value : refuse(`${f.name}: record_pointer ${m.record_pointer} reads no single value`)]; }));
 }
 
 // ── Input fields and first record ──────────────────────────────────────────────────────────────────────────────────
@@ -182,19 +275,38 @@ export const TASK = [
   "You are given the written rule of one verifier of a research archive: its registered description, the rule files and decision-log entries its registration names, and, for each case, the fields and first record of each input file and the names of the output fields. You are not given the verifier's code, any of its receipts or results, or any file its runs wrote. Do not look for them.",
   "Write ONE program that applies this written rule: a single-file Node.js 22 ES module using only the standard library, with no network access, no child processes and no files outside the folder it is run in.",
   "It is run once per case as `node program.mjs inputs.json`. inputs.json holds {\"verifier_id\", \"case\", \"files\": {role: path of that input file, relative to inputs.json}, \"input_paths\": {role: the file's path in the archive}, \"output_fields\": [names]}. The input files are the whole files whose fields and first record the packet shows.",
-  "The program prints exactly one JSON object to standard output, with exactly the case's output fields as keys, and nothing else. Exit with code 0.",
+  "The program prints exactly one JSON object to standard output and nothing else, with every one of the case's output fields as a top-level key. A key may hold any JSON value, null included; a missing key makes the case NOT REBUILT. Other keys are allowed and are never compared. Exit with code 0.",
+  "Where the packet's field_shapes names an output field, print that field as its entry says.",
   "Where the written rule does not settle a step, choose, and say what you chose in a comment. Reply with the program in exactly one fenced code block marked js.",
 ].join("\n");
 
 const NO_RULE = "no written rule: under this rule_files value the registration names no rule file and no decision-log entry, so no packet is built and no call is made; every row of this verifier is NOT REBUILT";
 
+/** The packet's field_shapes section (RR-CL10): for each field of SHAPE_FIELDS this verifier's cases ask for, the
+ *  curator's shape text (a) or its mapping's names and meanings (b). Option c asks for nothing, so it adds nothing. */
+function shapeSection(K, vid, fieldShapes, cases) {
+  const asked = new Set(cases.flatMap((c) => c.fields.map((f) => f.name)));
+  const out = [];
+  for (const n of SHAPE_FIELDS) {
+    if (!asked.has(n)) continue;
+    const x = fieldShapes[n];
+    const field = outputName(K.rule.verifiers[vid].fields.find((f) => f.name === n));
+    if (x.option === "a") out.push({ field, option: "a", rule: "Print this field in exactly the JSON shape below (the curator's text, RR-CL10 a).", shape: x.shape });
+    if (x.option === "b") out.push({ field, option: "b", rule: "Print this field as one JSON object with exactly these names as keys, each holding the value its meaning names; only these values are compared (RR-CL10 b).", values: x.mapping.map((m) => ({ name: m.name, means: m.means })) });
+  }
+  return out;
+}
+
 /** One packet, or {no_written_rule} when the chosen rule_files option names nothing for the verifier. */
-export function buildPacket(K, vid, { ruleFiles }) {
+export function buildPacket(K, vid, { ruleFiles, fieldShapes }) {
   const kv = K.kit.verifiers[vid] || refuse(`kit.json has no verifier ${vid}`);
   const files = kv.rule_files[ruleFiles] || refuse(`rule_files ${JSON.stringify(ruleFiles)} is not one of: ${Object.keys(kv.rule_files).join(", ")}`);
   const logs = kv.decision_log_entries;
   if (!files.length && !logs.length) return { verifier_id: vid, no_written_rule: true, reason: NO_RULE };
   const desc = K.descriptions[vid] || refuse(`no registered description for ${vid}`);
+  if (fieldShapes !== undefined) checkFieldShapesOnRecord(K, fieldShapes);
+  const cases = casesOf(K, vid, fieldShapes);
+  const shapes = shapeSection(K, vid, fieldShapes, cases);
   const packet = {
     schema: PACKET_SCHEMA,
     verifier_id: vid,
@@ -202,11 +314,12 @@ export function buildPacket(K, vid, { ruleFiles }) {
     registered_description: desc.entry,
     rule_files: files.map((f) => { const x = K.at(f.commit, f.path); return { path: f.path, commit: f.commit, sha256: x.sha256, named_by: f.named_by, ...withhold(K, x.bytes.toString("utf8")) }; }),
     decision_log: logs.map((id) => { const x = K.get(`decision-log/${id}.md`); return { id, sha256: x.sha256, ...withhold(K, x.bytes.toString("utf8")) }; }),
-    cases: casesOf(K, vid).map((c) => ({
+    cases: cases.map((c) => ({
       case: c.case,
       inputs: c.inputs.map((x) => describeInput(K, vid, x)),
       output_fields: [...new Set(c.fields.map(outputName))],
     })),
+    ...(shapes.length ? { field_shapes: shapes } : {}),
   };
   const text = `${JSON.stringify(packet, null, 1)}\n`;
   const named = receiptScan(K, text);
@@ -269,7 +382,9 @@ export const VALUE_KEYS = Object.freeze({
   implementer_families: "[family A, family B]: two different families, neither Anthropic nor the kit builder's",
   route: "api-paid | team-seats",
   rule_files: "registration-only | named-registrations",
-  numeric_tolerance: "\"none\" (the frozen checker's equality exactly) | {\"absolute\": d > 0} (a number within d of the record's also equals it; RR-CL4)",
+  numeric_tolerance: "\"none\" (the frozen checker's equality exactly) | {\"absolute\": d > 0} (for a non-scope_note field whose two values are both numbers, within d also equals, program vs record and program vs program; RR-CL4, RR-CL9)",
+  field_shapes: "{\"per_model[score.json]\": X, \"cells[cells.json]\": X}, X one of {\"option\": \"a\", \"shape\": text} | {\"option\": \"b\", \"mapping\": [{name, means, record_pointer}]} | {\"option\": \"c\"} (RR-CL10)",
+  api_cost: "route team-seats: \"none\"; route api-paid: {\"reply_output_cap_tokens\": n, \"input_usd_per_mtok\": p, \"output_usd_per_mtok\": q (the dearest prices), \"first_run_spend\": \"billed\" | \"worst_case\"} (the registered worst case and RR-CL8)",
   packet_cap_chars: "largest packet sent, in characters",
   output_cap_bytes: "largest program output read, in bytes",
   time_limit_ms: "per program run",
@@ -291,6 +406,8 @@ export function checkValues(values, { testOnly }) {
   oneOf("route", ["api-paid", "team-seats"]);
   oneOf("rule_files", ["registration-only", "named-registrations"]);
   checkTolerance(values.numeric_tolerance);
+  checkFieldShapes(values.field_shapes);
+  checkApiCost(values.api_cost, values.route);
   if (Number.isNaN(Date.parse(values.decided_at))) refuse("values.decided_at is not a time");
   checkFamilies(values);
   for (const k of ["packet_cap_chars", "output_cap_bytes", "time_limit_ms"]) if (!Number.isInteger(values[k]) || values[k] <= 0) refuse(`values.${k} must be a positive integer`);
@@ -313,6 +430,18 @@ export function checkTolerance(t) {
     if (typeof t.absolute === "number" && Number.isFinite(t.absolute) && t.absolute > 0) return t;
   }
   return refuse(`values.numeric_tolerance = ${JSON.stringify(t)} is not one of: "none", {"absolute": d} with d a number above 0`);
+}
+/** RR-CL8 needs the registered worst case of a run (milestone 2: calls x (packet cap/4 x 1.6 x dearest input price +
+ *  output cap x dearest output price)), so route api-paid needs the reply output cap and the dearest prices, and how the
+ *  first run's spend is counted; route team-seats is $0 and takes "none". No default (V7). */
+export function checkApiCost(c, route) {
+  if (route === "team-seats") { if (c !== "none") refuse(`values.api_cost must be "none" on route team-seats (a $0 route); got ${JSON.stringify(c)}`); return c; }
+  if (!c || typeof c !== "object" || Array.isArray(c)) refuse(`values.api_cost must be {reply_output_cap_tokens, input_usd_per_mtok, output_usd_per_mtok, first_run_spend} on route api-paid (RR-CL8)`);
+  onlyKeys(c, ["reply_output_cap_tokens", "input_usd_per_mtok", "output_usd_per_mtok", "first_run_spend"], "values.api_cost");
+  if (!Number.isInteger(c.reply_output_cap_tokens) || c.reply_output_cap_tokens <= 0) refuse("values.api_cost.reply_output_cap_tokens must be a positive integer");
+  for (const k of ["input_usd_per_mtok", "output_usd_per_mtok"]) if (typeof c[k] !== "number" || !Number.isFinite(c[k]) || c[k] <= 0) refuse(`values.api_cost.${k} must be a price above 0, US$ per million tokens`);
+  if (!["billed", "worst_case"].includes(c.first_run_spend)) refuse(`values.api_cost.first_run_spend = ${JSON.stringify(c.first_run_spend)} is not one of: billed, worst_case`);
+  return c;
 }
 const famKey = (f) => String(f).trim().toLowerCase();
 /** The draft and RR-CL5: two different implementer families, neither Anthropic nor the kit builder's (compared
@@ -438,26 +567,32 @@ export function compareRow({ fields, a, b, record, tolerance }) {
   const cells = fields.map((f) => cellOf(f, record[f.name], a.values[outputName(f)], b.values[outputName(f)], tolerance));
   return { row: labelOf(cells), cells };
 }
-/** One cell. Program vs record: the frozen checker's equalUnder (16ff45a), widened only by the curator's tolerance.
- *  A vs B: exact canonical sorted-keys JSON (RR-CL4); a value of the wrong type is compared like any other (RR-CL2). */
+/** One cell. Program vs record: the frozen checker's equalUnder (16ff45a); program vs program: exact canonical
+ *  sorted-keys JSON (RR-CL4). With the curator's {"absolute": d}, a field that is not a scope_note field and whose two
+ *  values are both numbers also equals within d, in both comparisons (RR-CL9); a scope_note field keeps equalUnder's
+ *  printed-decimal check only. A value of the wrong type, null included, is compared like any other (RR-CL2, RR-CL7). */
 export function cellOf(f, rec, A, B, tolerance) {
-  return { field: f.name, record: rec.value, A, B, A_equals_record: equalTo(f, rec, A, tolerance), B_equals_record: equalTo(f, rec, B, tolerance), A_equals_B: canonicalJSON(A) === canonicalJSON(B) };
+  return { field: f.name, record: rec.value, A, B, A_equals_record: equalTo(f, rec, A, tolerance), B_equals_record: equalTo(f, rec, B, tolerance), A_equals_B: equalAB(f, A, B, tolerance) };
 }
-const isPlain = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
-function near(x, y, d) {
-  if (typeof x === "number" && typeof y === "number") return Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= d;
-  if (Array.isArray(x) && Array.isArray(y)) return x.length === y.length && x.every((v, i) => near(v, y[i], d));
-  if (isPlain(x) && isPlain(y)) { const kx = Object.keys(x).sort(), ky = Object.keys(y).sort(); return canonicalJSON(kx) === canonicalJSON(ky) && kx.every((k) => near(x[k], y[k], d)); }
-  return canonicalJSON(x) === canonicalJSON(y);
+const isScopeNote = (f) => f.recorded?.from === "scope_note";
+/** RR-CL9: both values numbers (finite), the field not a scope_note field, and a tolerance set. Nested numbers inside an
+ *  array or object are not "both values are numbers": they stay exact. */
+function withinTolerance(f, x, y, tolerance) {
+  checkTolerance(tolerance);
+  if (tolerance === "none" || isScopeNote(f)) return false;
+  return typeof x === "number" && typeof y === "number" && Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= tolerance.absolute;
 }
 export function equalTo(f, rec, got, tolerance) {
   checkTolerance(tolerance);
   if (equalUnder(f, rec, got)) return true;
-  if (tolerance === "none") return false;
-  const want = rec.text && f.recorded.type === "number" ? Number(rec.value) : rec.value;
-  return near(want, got, tolerance.absolute);
+  return withinTolerance(f, rec.value, got, tolerance);
+}
+export function equalAB(f, A, B, tolerance) {
+  checkTolerance(tolerance);
+  return canonicalJSON(A) === canonicalJSON(B) || withinTolerance(f, A, B, tolerance);
 }
 export function labelOf(cells) {
+  if (!cells.length) refuse("a row with no compared field cannot be labelled");
   if (cells.every((c) => c.A_equals_record && c.B_equals_record)) return "TEXT SUFFICES";
   if (cells.every((c) => c.A_equals_B)) return "CODE DEPARTS";
   return "TEXT AMBIGUOUS";
@@ -469,18 +604,18 @@ export function verdictOf(rows, L) {
   const result = counts["CODE DEPARTS"] || counts["TEXT AMBIGUOUS"] ? "FAIL" : share > L ? "INCONCLUSIVE" : "PASS";
   return { counts, not_rebuilt_share: share, L, result };
 }
-export const recordOf = (K, receiptId, fields) => {
+export const recordOf = (K, receiptId, fields, fieldShapes) => {
   const row = K.rows.find((x) => x.receipt_id === receiptId);
   return Object.fromEntries(fields.map((f) => {
     const c = row.checks.filter((x) => x.field === f.name);
     if (c.length !== 1) refuse(`${receiptId}: the reference row has no single check ${f.name}`);
-    return [f.name, { value: c[0].recorded, text: f.recorded.from === "scope_note" }];
+    return [f.name, { value: projected(fieldShapes, f, c[0].recorded), text: f.recorded.from === "scope_note" }];
   }));
 };
 
 // ── The whole run ──────────────────────────────────────────────────────────────────────────────────────────────────
-export function buildPackets(K, { ruleFiles }) {
-  return Object.fromEntries(Object.keys(K.rule.verifiers).map((vid) => [vid, buildPacket(K, vid, { ruleFiles })]));
+export function buildPackets(K, { ruleFiles, fieldShapes }) {
+  return Object.fromEntries(Object.keys(K.rule.verifiers).map((vid) => [vid, buildPacket(K, vid, { ruleFiles, fieldShapes })]));
 }
 function checkPins(K, values, packets) {
   const want = values.pins.packets || {};
@@ -498,7 +633,7 @@ function checkPins(K, values, packets) {
 export function runAll(K, { values, repliesDir, testOnly = false, sandboxFlag }) {
   checkValues(values, { testOnly });
   if (sandboxFlag !== undefined && !testOnly) refuse("the sandbox flag cannot be changed on the real path");
-  const packets = buildPackets(K, { ruleFiles: values.rule_files });
+  const packets = buildPackets(K, { ruleFiles: values.rule_files, fieldShapes: values.field_shapes });
   if (!testOnly) checkPins(K, values, packets);
   const replies = loadReplies(repliesDir, { testOnly, values, packets });
   const sandbox = checkSandbox({ sandboxFlag: sandboxFlag ?? SANDBOX_FLAG });
@@ -511,11 +646,11 @@ export function runAll(K, { values, repliesDir, testOnly = false, sandboxFlag })
       prog[imp] = r ? extractProgram(r.text) : { ok: false, reason: "no reply" };
       programs[`${imp}|${vid}`] = prog[imp].ok ? sha256(prog[imp].program) : null;
     }
-    for (const c of casesOf(K, vid)) {
+    for (const c of casesOf(K, vid, values.field_shapes)) {
       const base = { verifier_id: vid, receipt_id: c.receipt_id, case: c.case };
       if (p.no_written_rule) { rows.push({ ...base, row: "NOT REBUILT", why: { A: "no written rule (no call)", B: "no written rule (no call)" }, cells: [] }); continue; }
       const res = Object.fromEntries(["A", "B"].map((imp) => [imp, prog[imp].ok ? runProgram(K, { program: prog[imp].program, verifierId: vid, kase: c, timeLimitMs: values.time_limit_ms, outputCapBytes: values.output_cap_bytes, sandboxFlag: sandbox.flag }) : prog[imp]]));
-      rows.push({ ...base, ...compareRow({ fields: c.fields, a: res.A, b: res.B, record: recordOf(K, c.receipt_id, c.fields), tolerance: values.numeric_tolerance }) });
+      rows.push({ ...base, ...compareRow({ fields: c.fields, a: res.A, b: res.B, record: recordOf(K, c.receipt_id, c.fields, values.field_shapes), tolerance: values.numeric_tolerance }) });
     }
   }
   const order = K.receipts.map((r) => r.receipt_id);
@@ -523,7 +658,7 @@ export function runAll(K, { values, repliesDir, testOnly = false, sandboxFlag })
   return {
     schema: TABLE_SCHEMA, kit: KIT_VERSION, test_only: testOnly || undefined,
     values_sha256: sha256(canonicalJSON(values)), rule_files: values.rule_files, never_compared: [...NEVER_COMPARED],
-    numeric_tolerance: values.numeric_tolerance, sandbox: sandbox.flag,
+    numeric_tolerance: values.numeric_tolerance, field_shapes: values.field_shapes, sandbox: sandbox.flag,
     packets: Object.fromEntries(Object.entries(packets).map(([k, p]) => [k, p.no_written_rule ? "no-written-rule" : p.sha256])),
     replies_manifest_sha256: replies.manifest_sha256, programs,
     rows, ...verdictOf(rows, values.not_rebuilt_limit),
@@ -535,13 +670,14 @@ export function verifyTable(K, table) {
   if (table.schema !== TABLE_SCHEMA) refuse(`table: schema must be ${TABLE_SCHEMA}`);
   checkL(table.L, "table.L");
   checkTolerance(table.numeric_tolerance);
+  checkFieldShapesOnRecord(K, table.field_shapes);
   if (canonicalJSON(table.never_compared) !== canonicalJSON(NEVER_COMPARED)) refuse("table: never_compared is not RR-CL1's six fields");
   if (canonicalJSON(table.rows.map((r) => r.receipt_id)) !== canonicalJSON(K.receipts.map((r) => r.receipt_id))) refuse("table: rows are not the sample's 9 receipts in order (V3)");
   for (const r of table.rows) {
     if (r.row === "NOT REBUILT") { if (r.cells.length || !(r.why?.A || r.why?.B)) refuse(`${r.receipt_id}: NOT REBUILT row must name why and hold no cells`); continue; }
-    const fields = comparedFields(K, K.receipts.find((x) => x.receipt_id === r.receipt_id));
+    const fields = comparedFields(K, K.receipts.find((x) => x.receipt_id === r.receipt_id), table.field_shapes);
     if (canonicalJSON(r.cells.map((c) => c.field)) !== canonicalJSON(fields.map((f) => f.name))) refuse(`${r.receipt_id}: cells are not the compared fields`);
-    const record = recordOf(K, r.receipt_id, fields);
+    const record = recordOf(K, r.receipt_id, fields, table.field_shapes);
     r.cells.forEach((c, i) => {
       const want = cellOf(fields[i], record[fields[i].name], c.A, c.B, table.numeric_tolerance);
       if (canonicalJSON(want) !== canonicalJSON(c)) refuse(`${r.receipt_id} ${c.field}: the cell does not recompute from its values and the record`);
@@ -552,4 +688,56 @@ export function verifyTable(K, table) {
   const v = verdictOf(table.rows, table.L);
   if (v.result !== table.result || canonicalJSON(v.counts) !== canonicalJSON(table.counts)) refuse(`table says ${table.result}, its rows give ${v.result}`);
   return v;
+}
+
+// ── RR-CL8: a re-run after a first INCONCLUSIVE ─────────────────────────────────────────────────────────────────────
+const MICRO = 1e6;
+const usd = (micro) => Math.round(micro) / MICRO;
+/** The registered worst case of one run (milestone 2's text): calls x (packet cap/4 x 1.6 x dearest input price +
+ *  output cap x dearest output price); calls = 2 for each verifier with a written rule. Kept in micro-dollars so the
+ *  comparison with the money left is exact. Route team-seats is $0. */
+export function worstCase(K, values) {
+  checkApiCost(values.api_cost, values.route);
+  const packets = buildPackets(K, { ruleFiles: values.rule_files, fieldShapes: values.field_shapes });
+  const calls = 2 * Object.values(packets).filter((p) => !p.no_written_rule).length;
+  if (values.route === "team-seats") return { calls, per_call_usd: 0, worst_case_usd: 0, micro: 0 };
+  const c = values.api_cost;
+  const perCallMicro = (values.packet_cap_chars / 4) * 1.6 * c.input_usd_per_mtok + c.reply_output_cap_tokens * c.output_usd_per_mtok;
+  const micro = Math.round(calls * perCallMicro);
+  return { calls, per_call_usd: usd(perCallMicro), worst_case_usd: usd(micro), micro };
+}
+/** RR-CL8. runs: the runs made so far, in order, each {table, spent_usd?}. Each table is re-verified (V2) and must be a
+ *  table of these values. A PASS or FAIL answers milestone 2 (no re-run). After one INCONCLUSIVE: one re-run, and on
+ *  route api-paid only if its worst case fits the money left under money_cap_usd; otherwise, or after a second
+ *  INCONCLUSIVE, the answer is "refused" with the closing-act ending. spent_usd is the operator's billed spend of the
+ *  first run, required when api_cost.first_run_spend is "billed" and refused when it is "worst_case". */
+export function rerunCheck(K, { values, runs, testOnly = false }) {
+  checkValues(values, { testOnly });
+  if (!Array.isArray(runs) || !runs.length) refuse("rerun-check needs the runs made so far, in order");
+  const vh = sha256(canonicalJSON(values));
+  const results = runs.map((r, i) => {
+    onlyKeys(r, ["table", "spent_usd"], `runs[${i}]`);
+    if (!r.table || r.table.values_sha256 !== vh) refuse(`runs[${i}]: its table was not run on these values (values_sha256)`);
+    return verifyTable(K, r.table).result;
+  });
+  const base = { route: values.route, money_cap_usd: values.money_cap_usd, results };
+  const answered = results.findIndex((x) => x !== "INCONCLUSIVE");
+  if (answered > -1) return { ...base, rerun: "not needed", why: `run ${answered + 1} is a ${results[answered]}, which answers milestone 2` };
+  if (runs.length >= 2) return { ...base, rerun: "refused", why: "a second INCONCLUSIVE: the registration allows one re-run", ending: CLOSING_ACT };
+  const w = worstCase(K, values);
+  if (values.route === "team-seats") return { ...base, rerun: "allowed", why: "route team-seats is $0", rerun_calls: w.calls, rerun_worst_case_usd: 0 };
+  const basis = values.api_cost.first_run_spend;
+  let spentMicro;
+  if (basis === "billed") {
+    const s = runs[0].spent_usd;
+    if (typeof s !== "number" || !Number.isFinite(s) || s < 0) refuse("runs[0].spent_usd: the first run's billed spend is required (api_cost.first_run_spend is \"billed\"; no default)");
+    spentMicro = Math.round(s * MICRO);
+  } else {
+    if (runs[0].spent_usd !== undefined) refuse("runs[0].spent_usd is refused: api_cost.first_run_spend is \"worst_case\", so the first run counts its worst case");
+    spentMicro = w.micro;
+  }
+  const leftMicro = Math.round(values.money_cap_usd * MICRO) - spentMicro;
+  const out = { ...base, first_run_spend: basis, spent_usd: usd(spentMicro), money_left_usd: usd(leftMicro), rerun_calls: w.calls, rerun_worst_case_usd: w.worst_case_usd };
+  if (w.micro > leftMicro) return { ...out, rerun: "refused", why: `the re-run's worst case US$${w.worst_case_usd} exceeds the US$${usd(leftMicro)} left under money_cap_usd`, ending: CLOSING_ACT };
+  return { ...out, rerun: "allowed", why: `the re-run's worst case US$${w.worst_case_usd} fits the US$${usd(leftMicro)} left under money_cap_usd` };
 }

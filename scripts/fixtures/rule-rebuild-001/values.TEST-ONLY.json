@@ -1,5 +1,5 @@
 {
- "schema": "rule-rebuild-001-values/0.2",
+ "schema": "rule-rebuild-001-values/0.3",
  "test_only": true,
  "note": "TEST-ONLY values for the fake-network controls. Not the curator's: every value here is a placeholder so the kit can run; the real values.json stays null.",
  "decided_at": "2027-01-01T00:00:00.000Z",
@@ -10,6 +10,17 @@
  "route": "team-seats",
  "rule_files": "named-registrations",
  "numeric_tolerance": "none",
+ "field_shapes": {
+  "per_model[score.json]": {
+   "option": "a",
+   "shape": "TEST-ONLY shape text: not the curator's."
+  },
+  "cells[cells.json]": {
+   "option": "a",
+   "shape": "TEST-ONLY shape text: not the curator's."
+  }
+ },
+ "api_cost": "none",
  "packet_cap_chars": 400000,
  "output_cap_bytes": 1000000,
  "time_limit_ms": 30000,
