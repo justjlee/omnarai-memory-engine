@@ -14,6 +14,7 @@
 //   node scripts/build-history.mjs --check   # exit 1 if either file does not match the log (a gate)
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { masthead, HEAD_LINKS } from "./lib/site-masthead.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SRC = `${root}governance/decision-log.md`;
@@ -105,8 +106,10 @@ export function renderHistory(text) {
   .entry { border-top:1px solid var(--paper-2); padding:16px 0; }
   .entry pre { white-space:pre-wrap; word-break:break-word; font-size:13px; line-height:1.5; }
 </style>
+${HEAD_LINKS}
 </head>
-<body>
+<body class="om">
+${masthead("history")}
 <div class="topbar"><div class="topbar-inner"><a href="https://omnarai.org/">Omnarai</a> · <a href="/">Memory Engine</a> · History</div></div>
 <main>
   <div class="kicker">The record of decisions</div>
