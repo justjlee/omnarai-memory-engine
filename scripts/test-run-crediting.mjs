@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import * as W from "../api/_work.js";
 import { validateCompletion } from "../api/_work-completion.js";
-import { CORRECTION_RELAY_VERIFIER, IS1_DATA_ONLY_VERIFIER, P6_PINS, correctionRelayReceipt, correctionRelayStartedRunReceipt, checkStageAReceipt, RUN_VERIFIERS } from "./lib/run-crediting.mjs";
+import { CORRECTION_RELAY_VERIFIER, IS1_DATA_ONLY_VERIFIER, P6_PINS, P6_DRAFT_SHEET_SHA256, correctionRelayReceipt, correctionRelayStartedRunReceipt, checkStageAReceipt, RUN_VERIFIERS } from "./lib/run-crediting.mjs";
 
 const FX = "scripts/fixtures/run-crediting/";
 const fx = (f) => readFileSync(FX + f, "utf8");
@@ -73,6 +73,8 @@ test("[RC3] halted under a registered run rule (h1, h3) with records saved → f
 test("[RC4] the run must be the registered one: sheet, runner, clean tree, 24 relays, study id", () => {
   const cases = [
     [(s) => { s.run_sheet_sha256 = "0".repeat(64); }, /WRONG_SHEET/],
+    // 2026-12-13: the DRAFT sheet is not the run's sheet: the runner refuses it, and the run-day re-pin changes its hash.
+    [(s) => { s.run_sheet_sha256 = P6_DRAFT_SHEET_SHA256; }, /WRONG_SHEET/],
     [(s) => { s.code.files[P6_PINS.runner_path] = "1".repeat(64); }, /WRONG_RUNNER/],
     [(s) => { s.code.dirty = true; }, /DIRTY_TREE/],
     [(s) => { s.relays.pop(); }, /WRONG_ASSIGNMENT/],
@@ -288,4 +290,17 @@ test("[KB-F3] a creditable Stage A receipt needs the run's live call log, bound 
   assert.equal(b.binding.call_log_sha256, sha(ok.callLogBytes));
   // TEST-ONLY receipts (rehearsals) are unchanged: no call log needed, never creditable.
   assert.deepEqual(checkStageAReceipt(JSON.parse(fx("stage-a-E2E-1-receipt.json")), { allowTestOnly: true }), { result: "pass", test_only: true });
+});
+
+test("[RC9] the pin is the run-day sheet (re-pinned, not DRAFT), and the git object at a12df1a hashes to it when present", async () => {
+  assert.notEqual(P6_PINS.run_sheet_sha256, P6_DRAFT_SHEET_SHA256);
+  const { execFileSync } = await import("node:child_process");
+  const { createHash } = await import("node:crypto");
+  let bytes = null;
+  try { bytes = execFileSync("git", ["show", "a12df1a:research/open-work/correction-relay/live/RUN-SHEET-001.json"], { stdio: ["ignore", "pipe", "ignore"] }); } catch { /* branch not fetched here */ }
+  if (!bytes) return; // CI without the run-sheet branch: the constant check above still runs
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), P6_PINS.run_sheet_sha256);
+  const sheet = JSON.parse(bytes.toString("utf8"));
+  assert.ok(!/DRAFT/.test(sheet.status), "the runner refuses a DRAFT sheet");
+  assert.equal(sheet.price_date, "2026-12-16");
 });

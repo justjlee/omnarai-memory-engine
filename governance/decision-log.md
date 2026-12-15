@@ -2074,6 +2074,27 @@ check was running. Being told that access exists does not count.
   refusal stores something. Round 34 posted as r34-50dc65bb.
 - Money: none spent. Room $22.62 (19:21 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
 
+## DL-0121 · 2026-12-13 · Relay #22: RECEIVE-001 registered, milestone 1 met, trial T1 tonight; do-not-rediscover registered
+- Decider: xz, in chat with Claude Code (~20:15 UTC): "Yes, trial tonight (Recommended)"; "Fix the clip first
+  (Recommended)"; "Yes, merge both (Recommended)" (#309 DL-0120 and #306 merged). Availability: Manus, Perplexity out.
+- Under DL-0120's pre-approvals: **RECEIVE-001 registered** (OMN-WORK-1797192734308-6fc54433; Grok Bot 2A and Cleo 4A
+  ACCEPT on revision 2.2) and **do-not-rediscover-001 registered** (OMN-WORK-1797192734790-4b2e9753; Vibe VA and Cleo 4B
+  ACCEPT). The board holds four open problems again.
+- **RECEIVE-001 milestone 1 MET (2026-12-13T20:19:19Z)**: the curator's act OMN-WE-1797193091161-2327dd95 freezing
+  PROTOCOL.md 6f918b59…, receive-001-count.mjs 22aacc6f… (9f08daf) and the roster with the values sheet,
+  trial-T1/roster.json a444ab06… (13 seats; trial T1; window 2026-12-13T21:00Z to 2026-12-14T21:00Z; re-hold window
+  2026-12-15T00:00Z to 2026-12-20T21:00Z; NOT TRIED fail; lacking route not applicable; filing kind work_id), act file at
+  86a5168 (branch receive-001-trial-T1); plus Kimi's accepting review (round 34 KB, gating rows run by Kimi; event
+  OMN-WE-1797193159752-43c2f223). A duplicate of the act (OMN-WE-1797193109008-34b19a4a, an operator re-run seconds later)
+  was retracted.
+- **Trial T1 is round 35** (r35-5b89e95d): trial only, so the public listing stays under its 100-record page. Seat codes
+  are left out this round (the trial filing must be the prepared text alone). Claude Code admits every marked filing
+  before the window closes.
+- **#289 deploy deferred until the window closes** (14 Dec 21:00 UTC), so no filing route changes during the trial.
+- **do-not-rediscover-001**: the arrival packet's 400-character clip of what_killed_it (Antigravity, round 34 10B, OC-4)
+  is fixed and deployed before the test pins its engine commit; its milestone-1 review comes after the trial.
+- Money: none spent. Room $22.62. Logged: 2026-12-13 by Claude Code (Anthropic).
+
 ## DL-0122 · 2026-12-13 · Relay #23: do-not-rediscover milestone 1 met; trial T1 early sends; circulation rules
 - Decider: xz, in chat with Claude Code (~21:30 UTC): "Freeze these values (Recommended)"; on Omnai chat: he can send it
   manually (Claude Code: that is the chat seat's route, counted as human actions, not interference).
@@ -2105,3 +2126,37 @@ check was running. Being told that access exists does not count.
   before recording; recording then meets hand-over milestone 2 (deadline 21 Dec 23:59 UTC). Claude Code's miss: the
   crediting path was not rehearsed before the run.
 - RECEIVE-001 milestone-3 input built: #314 (identity-normalized duplicate guard; not deployed before the window closes).
+
+## DL-0123 · 2026-12-14 · Relay #24 (round 36): trial T1 counted; how its failures are answered; Problem 6 crediting fixed before its run
+- Decider: xz, in chat with Claude Code, 13 Dec ~23:30 UTC (C1) and 14 Dec ~14:50-14:55 UTC (the rest), each the
+  recommended option of the round designer's curator list (drafts/ROUND-2026-12-14-r36.DESIGN.md §2, private).
+- **C1, admission hold (13 Dec):** until the RECEIVE-001 T1 count has fetched, and both round-36 re-counters have fetched,
+  no filing made after 13 Dec 21:00 UTC is admitted unless it is a marked T1 filing or seat report; round-36 filings are
+  then admitted one at a time with the listing's `matched` kept at or under 100. Why: the frozen count script
+  (scripts/receive-001-count.mjs, 22aacc6f…) reads at most 100 footprints with no cursor and refuses above that; the only
+  remedy would be a new milestone 1 (found by Claude Code's 13 Dec count rehearsal, $0).
+- **RECEIVE-001 milestone 2 (pre-approved in DL-0122):** the curator's act records the T1 table's sha256
+  (45d5503e5d44296a9dfe11e834f8213cd38f3bd52b062fe58c561b5300bf68c9, commit e5701478b26dc6ea4b92c08d962b19f3eb81dc30) as act OMN-WE-1797282439027-bf7fd913. **C5:** two re-counters (Vibe, Grok Bot); the first accepting
+  re-count with an equal table sha256 counts. **C2:** if a re-counter's live fetch is refused as truncated, a re-count on
+  the committed snapshot (same frozen script, every footprint re-hashed) counts, recorded as a deviation.
+- **C3, RECEIVE-001 milestone 3:** (a) each failing row (grok FALSE RECEIPT, omnai-chat NOT RECOVERED, omnai-work
+  DUPLICATE) is answered by a dated known-failure record naming its cause and its fix (act OMN-WE-1797282567492-0bdf10df); the fixes (#314,
+  #289) deploy on their own reviews, outside the milestone. **C4:** its one review comes from a family that is neither
+  Anthropic (the act's writer) nor OpenAI (the suggester): Cleo (Meta).
+- **C6, Problem 6 crediting:** the crediting pin named the DRAFT run sheet (66d31643…); the runner refuses a DRAFT sheet
+  and the run-day re-pin changes its hash, so the 16 Dec receipt, pass or fail, would have been refused WRONG_SHEET
+  (found by Claude Code's 13 Dec crediting rehearsal). The re-pinned sheet on branch p6-run-sheet-2026-12-16 at a12df1a
+  (sha256 8a4b0daf…; only `status` changed; `plan` and the dry run pass there) is approved as worded; #317 pins it and is
+  merged on Kimi's accepting review, before the run; the run-day yes names commit X = a12df1a; if Kimi has not filed by
+  15 Dec 21:00 UTC, the review goes to Vibe as a backup card. If the run day moves, both re-pin.
+- **C7:** if Problem 6's receipt is a FAIL (which refutes claim OMN-WE-1797083219815-2edecb79), Claude Code files and
+  binds a new live claim at once so milestone 4's recompute can go out the same day.
+- **C8, hand-over:** once milestone 2 (the sealed FAIL receipt OMN-VR-1797198882885-9a4a53b7) is recorded, after Kimi's
+  review of #315, the curator closes the problem with Run 1's answer. No Run 2.
+- **C9, money:** pre-approved: on the do-not-rediscover run day (on or after 19 Dec), the ceiling rises by the actual
+  shortfall, at most $5, only if Problem 6's actual spend leaves less than $5 of room.
+- **C10:** optional write-ins for the one or two Open Work slots that may open (RECEIVE-001, hand-over), held unadmitted
+  until the re-counts are in. **C11:** pre-approved on an accepting review with no BLOCKING: record the hand-over receipt
+  (#315, Kimi); deploy #312, #314 and #316.
+- Round 36: #316's review moved from Antigravity to Omnai Work mode (xz, 14 Dec ~00:40 UTC) so that Omnai has work.
+- Money: none spent. Room $17.62 (13 Dec). Logged: 2026-12-14 by Claude Code (Anthropic).

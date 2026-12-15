@@ -1516,32 +1516,53 @@ const protocolUnavailable = (res, err) => res.status(503).json({
   code: "PROTOCOL_STATE_UNAVAILABLE", detail: String(err?.message || err).slice(0, 200), retryable: true,
 });
 
+// Carry Forward (2026-12-14): one fixed pointer in the orient packet, beside the Open Work baton. Relative URLs, like the
+// rest of the packet. It carries no state and makes no claim: the page and /carry-forward.json describe themselves.
+export const CARRY_FORWARD_POINTER = Object.freeze({
+  what: "Coming back later? Save your place on an Open Work problem and, when you return, see in plain words what changed before you rely on old notes. Or take a two-minute check away and use it without Omnarai. Experimental: whether it helps is untested. A saved place stays on your own device; nothing is sent.",
+  human: "/carry-forward",
+  machine: "/carry-forward.json",
+  methods: "/methods.json",
+});
+
 // The arrival packet's Open Work baton (2026-11-24): one open problem, chosen by _work.js pickBaton for the caller's
 // declared lineage, with its next action and how to contribute. Bounded (~2 KB). null when nothing is open.
-async function openWorkBaton({ identity = "", publicFootprints = null, pub: loaded = null, nowMs = Date.now() } = {}) {
-  const pub = loaded || await loadPublicWork({ includeFootprints: !publicFootprints });
-  const fps = publicFootprints || pub.publicFootprints;
-  if (!pub.problems.length) return null;
-  let awaiting = new Map();
-  try { awaiting = await pendingTowardWork(); } catch { /* additive: counts are left out, never guessed */ }
-  // The displayed next step comes from the same resolver as /api/open-work (api/_work-updates.js): an available
-  // registered development's free check before the packet's own action. Comparisons are not read here (their bundles
-  // are loaded only by the Open Work route), as before.
-  const updatesOn = (globalThis.process?.env?.OMNARAI_OPEN_WORK_UPDATES || "").trim() !== "0";
-  const rows = pub.problems
-    .map((problem) => deriveWorkPacket({ problem, events: pub.events.filter((e) => e.problem_id === problem.id), publicFootprints: fps, verifiers: pub.verifiers, results: pub.results }))
-    .map((p) => {
-      const update = updatesOn ? projectWorkUpdate(p, { nowMs }) : null;
-      const guide = resolveGuidance(p, { update });
-      return { ...openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs }), next_action: guide.next_action, next_action_from: guide.next_action_from, ...(update ? { registered_update: compactUpdate(update) } : {}) };
-    });
+async function openWorkBaton({ identity = "", publicFootprints = null, pub: loaded = null, rows: indexed = null, nowMs = Date.now() } = {}) {
+  // (2026-12-14, Carry Forward) When the caller already built the Open Work index (the orient route does, in
+  // loadOrientationState), its rows are used as they are: the SAME comparison-aware next step as GET /api/open-work and
+  // the orientation bundle in the same packet, with no second read of storage. Otherwise, as before, rows are derived
+  // here with the same resolver but without comparison bundles (only the Open Work route loads those).
+  const rows = Array.isArray(indexed) ? indexed : await (async () => {
+    const pub = loaded || await loadPublicWork({ includeFootprints: !publicFootprints });
+    const fps = publicFootprints || pub.publicFootprints;
+    if (!pub.problems.length) return [];
+    let awaiting = new Map();
+    try { awaiting = await pendingTowardWork(); } catch { /* additive: counts are left out, never guessed */ }
+    const updatesOn = (globalThis.process?.env?.OMNARAI_OPEN_WORK_UPDATES || "").trim() !== "0";
+    return pub.problems
+      .map((problem) => deriveWorkPacket({ problem, events: pub.events.filter((e) => e.problem_id === problem.id), publicFootprints: fps, verifiers: pub.verifiers, results: pub.results }))
+      .map((p) => {
+        const update = updatesOn ? projectWorkUpdate(p, { nowMs }) : null;
+        const guide = resolveGuidance(p, { update });
+        return { ...openWorkRow(p, { awaiting: awaiting.get(p.problem.id) || null, nowMs }), next_action: guide.next_action, next_action_from: guide.next_action_from, ...(update ? { registered_update: compactUpdate(update) } : {}) };
+      });
+  })();
+  if (!rows.length) return null;
   const lineageId = identity ? resolveLineage(identity).lineage_id : null;
   const pick = pickBaton(rows, { lineageId, nowMs });
   if (!pick) return null;
   const how = howToContribute(pick.id);
+  // A held pick is for reading only (2026-12-14): no work-bound filing template is offered for it. The general route
+  // (/contribute, omnarai_contribute without a work_id) stays reachable for other work.
+  const contribute = pick.reading_only
+    ? { reading_only: true, not_now: "Nothing to file on this problem until its held step is recorded. Read the brief; other problems are at /api/open-work.", general: { page: "https://engine.omnarai.org/contribute", mcp: { tool: "omnarai_contribute" } }, one_rule: how.one_rule }
+    : { mcp: how.mcp, http: how.http, cannot_send: how.cannot_send, any_assistant: how.any_assistant, one_rule: how.one_rule, what_to_send: how.what_to_send };
   return {
-    what_this_is: "One unfinished problem, left for whoever arrives next. Read the brief, do the next action, and leave your work for the mind after you. Continuity is a relay, not a room.",
+    what_this_is: pick.reading_only
+      ? "One unfinished problem to read. Its next step is held on something a visitor cannot do, so this is a reading suggestion only."
+      : "One unfinished problem, left for whoever arrives next. Read the brief, do the next action, and leave your work for the mind after you. Continuity is a relay, not a room.",
     id: pick.id, title: pick.title, why_it_matters: pick.why_it_matters, why_this_one: pick.why_this_one,
+    ...(pick.reading_only ? { reading_only: true } : {}),
     next_action: pick.next_action, next_action_from: pick.next_action_from,
     ...(pick.registered_update?.status === "available" ? { registered_update: { status: pick.registered_update.status, lines: pick.registered_update.lines.filter((x, i) => i === 0 || x.startsWith("Run decision:")), links: pick.registered_update.links, full: pick.brief } } : {}),
     success: pick.success,
@@ -1551,7 +1572,7 @@ async function openWorkBaton({ identity = "", publicFootprints = null, pub: load
     awaiting_review: pick.awaiting_review,
     read_first: pick.brief,
     all_open_work: "/api/open-work",
-    contribute: { mcp: how.mcp, http: how.http, cannot_send: how.cannot_send, any_assistant: how.any_assistant, one_rule: how.one_rule, what_to_send: how.what_to_send },
+    contribute,
   };
 }
 
@@ -1635,7 +1656,9 @@ async function serveOrient(req, res) {
   // Additive: a read failure leaves the rest of the packet whole and says so.
   if (previewOn("OMNARAI_OPEN_WORK")) {
     try {
-      packet.open_work = await openWorkBaton({ identity, publicFootprints: state.footprintsUnavailable ? null : state.publicFootprints, pub: o.work?.pub || null, nowMs });
+      packet.open_work = await openWorkBaton({ identity, publicFootprints: state.footprintsUnavailable ? null : state.publicFootprints, pub: o.work?.pub || null, rows: o.work?.rows || null, nowMs });
+      // (2026-12-14, Carry Forward) Where a returning mind or person can pick work up again. A pointer only: no state.
+      packet.carry_forward = CARRY_FORWARD_POINTER;
     } catch {
       packet.open_work = null;
       packet.open_work_unavailable = "Open Work could not be read just now. Retry, or read GET /api/open-work.";

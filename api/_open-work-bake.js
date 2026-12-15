@@ -117,7 +117,7 @@ export function problemCard(r) {
   parts.push(`<p class="note mono">${esc(r.id)}</p>`);
   // Same-site links only, built from the id (never from a URL in the payload).
   const id = encodeURIComponent(r.id);
-  parts.push(`<p><a href="/api/open-work?id=${id}&amp;format=brief">The successor brief (JSON): the full hand-off</a> · <a href="/api/open-work?id=${id}&amp;format=prompt">A prompt for any AI</a> · <a href="/contribute?work=${id}">Send work on it</a></p>`);
+  parts.push(`<p><a href="/api/open-work?id=${id}&amp;format=brief">The successor brief (JSON): the full hand-off</a> · <a href="/api/open-work?id=${id}&amp;format=prompt">A prompt for any AI</a> · <a href="/contribute?work=${id}">Send work on it</a> · <a href="/carry-forward#${id}">Save your place, see changes later</a></p>`);
   // (2026-12-06, Q5 round 2) Each card carries its problem id as an anchor, so the glance table can link to it.
   return `<article class="card" id="${esc(r.id)}" data-baked="open-work">${parts.join("")}</article>`;
 }

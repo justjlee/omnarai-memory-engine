@@ -69,6 +69,10 @@ export function renderHistory(text) {
   const newest = [...entries].sort((a, b) => num(b.id) - num(a.id));
   const first = entries.reduce((a, e) => (e.date < a ? e.date : a), "9999");
   const last = entries.reduce((a, e) => (e.date > a ? e.date : a), "0000");
+  // (2026-12-14, Carry Forward) Every entry at a glance, plain text, before the titled index: at 117 entries the titled
+  // index no longer fits a cold reader's page budget (q5-legibility BUDGET.page_chars, tests H1 and R3), so this short
+  // list keeps every ID and date inside it. About 22 characters an entry; the titled index and the entries follow.
+  const glance = newest.map((e) => `${esc(e.id)} · ${esc(e.date)}`).join("; ");
   const index = newest.map((e) => `<li><a href="#${e.id.toLowerCase()}">${esc(e.id)}</a> · ${esc(e.date)} · ${esc(e.title)}</li>`).join("\n");
   const tagged = kindsOf(entries);
   const broke = tagged.map((e) => `<li><a href="#${e.id.toLowerCase()}">${esc(e.id)}</a> · ${esc(e.date)} · <strong>${esc(e.kinds.join(", "))}</strong> · ${esc(e.title)}</li>`).join("\n");
@@ -114,7 +118,9 @@ ${tagged.length ? `  <h2 id="what-broke">What broke, and what was corrected</h2>
   <ol class="index">
 ${broke}
   </ol>
-` : ""}  <h2>Every entry, newest first</h2>
+` : ""}  <h2 id="glance">Every entry at a glance</h2>
+  <p class="note">${glance}.</p>
+  <h2>Every entry, newest first</h2>
   <ol class="index" reversed>
 ${index}
   </ol>
