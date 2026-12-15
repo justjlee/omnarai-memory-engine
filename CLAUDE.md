@@ -185,6 +185,9 @@ layer that must exist before an agent is responsible to build. Entry point: `res
 - `scripts/utility-test-prereg.mjs` + `scripts/utility-prereg-aggregate.mjs` — the preregistered confirmatory study + Holm aggregation/human-subset export
 - `trace_delta/harness.mjs` + `battery-v1.json` — blind retrieval-vs-cold A/B (arms: retrieval/divergence/ensemble; MEC/CY/FCR metrics)
 - `scripts/certify-divergence.mjs` — tier3 perturbation certification (`--ids ... --write`)
+- `scripts/build-carry-forward.mjs` — Carry Forward (2026-12-14): generates `/carry-forward`, `/the-word-only.html`, `/methods`, the method manifests and `/carry-forward.json` from `carry-forward/` (`--check` is a deploy gate and refuses the kit's preview fixtures). Tests: `scripts/test-carry-forward.mjs`. See `carry-forward/README.md` and `docs/carry-forward/RELEASE-NOTES.md`.
+- `scripts/build-history.mjs --check` — now a deploy gate: `/history` must match `governance/decision-log.md`. After merging a decision-log PR, run `node scripts/build-history.mjs` and commit the two generated files.
+- `public/work-standing.mjs` — /studies and the engine home's dated "state of the record" stay dated; their bound rows show current standing read from `/api/open-work` at the point of reading (`scripts/test-study-standing.mjs`).
 
 ### Tests (hermetic suite — no keys, no network, no spend)
 - **Whole suite** (from the repo root): `for t in scripts/test-*.mjs; do node --import ./scripts/lib/register-mem-blob.mjs --experimental-test-module-mocks --test "$t" || echo "FAIL $t"; done`. The mocks flag is only needed by `test-grown-guard` and harmless elsewhere. The loader swaps `@vercel/blob` for the in-memory store, strips provider keys + `BLOB_READ_WRITE_TOKEN`, and blocks all network. Every `test-*.mjs` must pass under it with or without `.env.local` (28 files green 2026-10-14).

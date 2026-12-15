@@ -348,9 +348,48 @@
     {
       "source": "/studies",
       "destination": "/studies/index.html"
+    },
+    {
+      "source": "/carry-forward",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)application/json(.*)"
+        }
+      ],
+      "destination": "/carry-forward.json"
+    },
+    {
+      "source": "/carry-forward",
+      "destination": "/carry-forward.html"
+    },
+    {
+      "source": "/methods",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)application/json(.*)"
+        }
+      ],
+      "destination": "/methods.json"
+    },
+    {
+      "source": "/methods",
+      "destination": "/methods.html"
     }
   ],
   "headers": [
+    {
+      "source": "/(.*)\\.mjs",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/javascript; charset=utf-8"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [

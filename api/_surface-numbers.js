@@ -35,6 +35,10 @@ const RE_DIGIT = new RegExp(`(?<![\\w.$/-])~?${NUM}(\\+)?\\s+(?:${MODS}\\s+){0,2
 // Number WORDS only count for tools ("Eight tools") — "five works" in prose is not a corpus figure.
 const RE_WORD = new RegExp(`\\b${NUMWORD}\\s+(?:${MODS}\\s+){0,2}(tools?)\\b`, "gi");
 
+// Generated-marker labels whose number IS a count of the noun that follows (records, works, …). Others (tested, c0,
+// reelicitations, untested, distinct_questions …) are subsets or derived figures and are never judged as a total.
+const MARKER_COUNTS = { records: "records", answers: "answers", works: "works", seed_works: "works", words: "words", tools_remote: "tools", tools_stdio: "tools", tensions: "tensions" };
+
 export function toText(raw, { html = false } = {}) {
   let t = String(raw);
   if (html) {
@@ -47,7 +51,11 @@ export function toText(raw, { html = false } = {}) {
     t = t.replace(/<article\b[^>]*\bclass="(?:[^"]*\s)?vr(?:\s[^"]*)?"[^>]*>[\s\S]*?<\/article>/gi, " ");
     t = t.replace(/<[^>]+>/g, " ");
   }
-  // Generated markers are the sync's job; keep their number, drop the comment syntax.
+  // Generated markers are the sync's job; keep their number, drop the comment syntax. (2026-12-14) A marker names
+  // the quantity its number is: "<!--live:reelicitations-->100<!--/live--> records" is 100 re-elicitations (records
+  // minus distinct questions), not a record total, and read as one it failed every post-promote gate. A labelled
+  // number is judged only as the count its label names; any other label is kept visible so it is never misread.
+  t = t.replace(/<!--live:([a-z0-9_]+)-->([^<]*)<!--\/live-->/g, (all, key, val) => (MARKER_COUNTS[key] ? val : `${val} [${key}]`));
   t = t.replace(/<!--\/?live:?[a-z0-9_]*-->/g, "");
   return t.replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 }
