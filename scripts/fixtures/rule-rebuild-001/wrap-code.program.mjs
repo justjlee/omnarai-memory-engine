@@ -62,8 +62,14 @@ if (inp.verifier_id.startsWith("legibility")) {
     out = { ...flat(s), cells, rules_sha256: X.RULES_SHA256, replies_reparsed_differ: 0 };
   }
 }
-if (FLIP && FLIP.verifier_id === inp.verifier_id && Object.hasOwn(out, FLIP.field)) {
-  const v = out[FLIP.field];
-  out[FLIP.field] = v === "pass" ? "fail" : v === "fail" ? "pass" : typeof v === "number" ? v + 1 : `flipped ${JSON.stringify(v)}`;
+// FLIP: one change or a list; mode "flip" (default) swaps pass/fail, adds 1 to a number, else replaces with a string;
+// "ulp" moves a number to the next double up (1 ULP); "type" gives the same value as another JSON type.
+const nextUp = (x) => { const b = new Float64Array([x]); const u = new BigUint64Array(b.buffer); u[0] += x >= 0 ? 1n : -1n; return b[0]; };
+for (const fl of [FLIP].flat().filter(Boolean)) {
+  if (fl.verifier_id !== inp.verifier_id || !Object.hasOwn(out, fl.field)) continue;
+  const v = out[fl.field];
+  out[fl.field] = fl.mode === "ulp" ? nextUp(v)
+    : fl.mode === "type" ? (typeof v === "string" ? [v] : String(JSON.stringify(v)))
+    : v === "pass" ? "fail" : v === "fail" ? "pass" : typeof v === "number" ? v + 1 : `flipped ${JSON.stringify(v)}`;
 }
 process.stdout.write(JSON.stringify(Object.fromEntries(inp.output_fields.map((f) => [f, out[f] ?? null]))));

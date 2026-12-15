@@ -11,7 +11,7 @@
   },
   "source": {
    "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/01-OMN-VR-1796502000000-9856ca53/packet.json",
-   "commit": "29c26bd601db65bd922a1fde22eaa8bed517d4b7",
+   "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
    "sha256": "f159f3c727fc6adc7fd568a1441940df1f08cd567ffea043f3be1a15c8e7d0cd",
    "pointer": "/reproduce/verifiers_used"
   }
@@ -28,7 +28,7 @@
   },
   "source": {
    "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/02-OMN-VR-1796593797000-2f3214b6/packet.json",
-   "commit": "29c26bd601db65bd922a1fde22eaa8bed517d4b7",
+   "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
    "sha256": "f159f3c727fc6adc7fd568a1441940df1f08cd567ffea043f3be1a15c8e7d0cd",
    "pointer": "/reproduce/verifiers_used"
   }
@@ -45,7 +45,7 @@
   },
   "source": {
    "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/03-OMN-VR-1795645545055-47b947f6/packet.json",
-   "commit": "29c26bd601db65bd922a1fde22eaa8bed517d4b7",
+   "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
    "sha256": "92289f279a61a763fc2f9e99cddb9bfaf13a0abaa5b81b6cebddaa65fea0e21b",
    "pointer": "/reproduce/verifiers_used"
   }

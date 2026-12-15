@@ -8,10 +8,20 @@
 //   runner          each implementer's program runs offline on the frozen inputs, one case at a time, in a fresh folder,
 //                   with no network module, no child process, no read outside its folder, a time limit and an output cap.
 //   comparator      one row per (verifier, receipt), the first that fits: NOT REBUILT (no written rule, or a program
-//                   missing, crashed, timed out or gave no usable output), TEXT SUFFICES (both programs equal the record
-//                   on every compared field), CODE DEPARTS (both agree on every field and differ from the record),
-//                   TEXT AMBIGUOUS (otherwise). FAIL if any CODE DEPARTS or TEXT AMBIGUOUS; else INCONCLUSIVE if the
-//                   NOT REBUILT share is above L; else PASS.
+//                   missing, crashed, timed out, or whose output is not exactly one JSON object, has a duplicate key or
+//                   lacks a field it was asked for: RR-CL2), TEXT SUFFICES (both programs equal the record on every
+//                   compared field), CODE DEPARTS (the two agree with each other on EVERY compared field, canonical
+//                   sorted-keys JSON, and differ from the record: RR-CL4), TEXT AMBIGUOUS (any other mix). FAIL if any
+//                   CODE DEPARTS or TEXT AMBIGUOUS; else INCONCLUSIVE if the NOT REBUILT share is above L (0 <= L < 1,
+//                   RR-CL3); else PASS.
+//   compared fields the comparison rule's fields for the receipt MINUS six no written rule defines (RR-CL1): never asked
+//                   for and never compared. A program value equals the record's under the frozen checker's own equality
+//                   (receipt-replay-check.mjs equalUnder at 16ff45a), with the curator's numeric_tolerance (RR-CL4).
+//   sandbox         programs run under Node's permission model with --permission (accepted by Node 22 and Node 24);
+//                   a sandbox that cannot start refuses the whole run before any row is written.
+//
+// Aligned to the dated clarifications RR-CL1-RR-CL6 (research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md
+// at f5ad9ac, sha256 ef437459...) in round 38 item 8A.
 //
 // The real path refuses until every curator value in values.json is set (V7). $0: no network, no key, no model call;
 // collecting the implementers' replies is not in this kit.
@@ -23,14 +33,19 @@ import { fileURLToPath } from "node:url";
 import { canonicalJSON, equalUnder, sha256, strictParse, Refusal } from "../receipt-replay-check.mjs";
 
 export { canonicalJSON, sha256, strictParse, Refusal };
-export const KIT_VERSION = "rule-rebuild-001-kit/0.1";
+export const KIT_VERSION = "rule-rebuild-001-kit/0.2";
 export const PACKET_SCHEMA = "rule-rebuild-001-packet/0.1";
-export const VALUES_SCHEMA = "rule-rebuild-001-values/0.1";
+export const VALUES_SCHEMA = "rule-rebuild-001-values/0.2";
 export const REPLIES_SCHEMA = "rule-rebuild-001-replies/0.1";
-export const TABLE_SCHEMA = "rule-rebuild-001-table/0.1";
+export const TABLE_SCHEMA = "rule-rebuild-001-table/0.2";
 export const ROWS = Object.freeze(["NOT REBUILT", "TEXT SUFFICES", "CODE DEPARTS", "TEXT AMBIGUOUS"]);
 export const RESULTS = Object.freeze(["PASS", "FAIL", "INCONCLUSIVE"]);
 export const LEAK_MIN = 40;
+// RR-CL1: the six fields no written rule defines. Never asked for, never compared. There is no "all".
+export const NEVER_COMPARED = Object.freeze(["receipt.content_sha256", "rules_sha256[score.json]", "adapter_sha256[binding.json]", "adapter_file_sha256[binding.json]", "core_file_sha256[binding.json]", "replies_reparsed_differ"]);
+// The sandbox flag Node 22 and Node 24 both accept (Node 24 refuses --experimental-permission).
+export const SANDBOX_FLAG = "--permission";
+const HEX40 = /^[0-9a-f]{40}$/;
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const KIT_DIR = path.join(ROOT, "research/open-work/rule-rebuild-001");
 export const GUARD = path.join(ROOT, "scripts/lib/rule-rebuild-001-guard.mjs");
@@ -51,7 +66,9 @@ const onlyKeys = (obj, allowed, where) => {
 /** Reads kit.json and frozen/lock.json and checks every frozen file against the lock (V1, V8). */
 export function loadKit(kitDir = KIT_DIR) {
   const kit = readJSON(path.join(kitDir, "kit.json"), "kit.json");
-  if (kit.schema !== "rule-rebuild-001-kit/0.1") refuse("kit.json: unknown schema");
+  if (kit.schema !== "rule-rebuild-001-kit/0.2") refuse("kit.json: unknown schema");
+  if (canonicalJSON(kit.never_compared?.fields) !== canonicalJSON(NEVER_COMPARED)) refuse("kit.json never_compared is not the six fields RR-CL1 names");
+  for (const c of pinnedCommits(kit)) if (!HEX40.test(c.commit)) refuse(`${c.where}: commit ${JSON.stringify(c.commit)} is not a 40-hex commit (RR-CL6)`);
   const lock = readJSON(path.join(kitDir, "frozen/lock.json"), "frozen/lock.json");
   const byFile = new Map();
   for (const f of lock.files) {
@@ -78,32 +95,48 @@ export function loadKit(kitDir = KIT_DIR) {
     const row = rows.filter((x) => x.receipt_id === r.receipt_id);
     if (row.length !== 1 || row[0].row !== "REPRODUCED" || row[0].verifier_id !== r.verifier_id) refuse(`${r.receipt_id}: no single REPRODUCED reference row for ${r.verifier_id}`);
   }
+  for (const f of lock.files) if (f.origin?.commit && !HEX40.test(f.origin.commit)) refuse(`frozen/${f.file}: origin commit is not 40-hex (RR-CL6)`);
+  for (const [rel, src] of [["reference/sample.jsonl", kit.sources.sample], ["reference/comparison-rule.json", kit.sources.comparison_rule], ["reference/rows.jsonl", kit.sources.reference_rows], ["reference/clarifications.md", kit.clarifications]]) {
+    const f = lock.files.find((x) => x.file === rel);
+    if (!f || f.origin.commit !== src.commit || f.origin.path !== src.path || f.sha256 !== src.sha256) refuse(`frozen/${rel} is not ${src.path} at ${src.commit} with sha256 ${src.sha256} (RR-CL6)`);
+  }
+  for (const [vid, v] of Object.entries(rule.verifiers)) {
+    for (const s of v.rule_source) if (!HEX40.test(s.commit)) refuse(`comparison rule ${vid} rule_source ${s.path}: commit is not 40-hex (RR-CL6)`);
+    for (const n of NEVER_COMPARED) if (n !== "receipt.content_sha256" && !v.fields.some((f) => f.name === n) && vid === "crux-reask") refuse(`comparison rule ${vid} has no field ${n}`);
+    if (v.fields.some((f) => f.name === "receipt.content_sha256")) refuse(`comparison rule ${vid}: receipt.content_sha256 must not be a verifier field`);
+  }
   return { kit, kitDir, lock, get, at, rule, sample, rows, receipts, descriptions };
+}
+/** Every commit kit.json pins (sources, rule files, the clarifications), with where it is named (RR-CL6). */
+export function pinnedCommits(kit) {
+  const out = [];
+  for (const [k, s] of Object.entries(kit.sources || {})) out.push({ where: `kit.json sources.${k}`, commit: s.commit });
+  if (kit.clarifications) out.push({ where: "kit.json clarifications", commit: kit.clarifications.commit });
+  out.push({ where: "kit.json draft", commit: kit.draft.commit });
+  for (const [vid, v] of Object.entries(kit.verifiers)) for (const [opt, list] of Object.entries(v.rule_files)) for (const f of list) out.push({ where: `kit.json verifiers.${vid}.rule_files.${opt} ${f.path}`, commit: f.commit });
+  return out;
 }
 
 // ── Cases: what a program gets for one receipt, and which fields are compared ─────────────────────────────────────
 const codePaths = (K, vid) => K.rule.verifiers[vid].rule_source.map((s) => s.path);
 const recordRoles = (K, vid) => new Set(K.rule.verifiers[vid].fields.filter((f) => f.recorded.from === "input").map((f) => f.recorded.role));
-/** Compared fields of one receipt: its profile's fields (or the verifier's), minus the rule-outcomes exclusions when
- *  compared_fields = rule-outcomes. receipt.content_sha256 (the engine hash) is never compared: it is not a verifier
- *  field in the comparison rule. */
-export function comparedFields(K, receipt, comparedFieldsValue) {
+/** Compared fields of one receipt (RR-CL1): the fields its frozen comparison rule checks (its profile's, or the
+ *  verifier's) MINUS the six of NEVER_COMPARED. receipt.content_sha256 is checked by the comparison rule at receipt
+ *  level, not as a verifier field, so it never enters; the other five are removed here. No option widens this. */
+export function comparedFields(K, receipt) {
   const v = K.rule.verifiers[receipt.verifier_id];
   const names = receipt.profile ? v.profiles[receipt.profile].fields : v.fields.map((f) => f.name);
-  const out = names.map((n) => v.fields.find((f) => f.name === n));
-  if (comparedFieldsValue === "all") return out;
-  if (comparedFieldsValue === "rule-outcomes") return out.filter((f) => !K.kit.rule_outcomes_exclude.fields.includes(f.name));
-  return refuse(`compared_fields ${JSON.stringify(comparedFieldsValue)} is not one of: all, rule-outcomes`);
+  return names.filter((n) => !NEVER_COMPARED.includes(n)).map((n) => v.fields.find((f) => f.name === n) || refuse(`${receipt.receipt_id}: no field ${n}`));
 }
 export const outputName = (f) => f.recompute_as || f.name;
-export function casesOf(K, vid, comparedFieldsValue) {
+export function casesOf(K, vid) {
   const code = new Set(codePaths(K, vid));
   const record = recordRoles(K, vid);
   return K.receipts.filter((r) => r.verifier_id === vid).map((r, i) => ({
     case: `case-${i + 1}`,
     receipt_id: r.receipt_id,
     inputs: r.inputs.filter((x) => !code.has(x.path) && !record.has(x.role)),
-    fields: comparedFields(K, r, comparedFieldsValue),
+    fields: comparedFields(K, r),
   }));
 }
 
@@ -156,7 +189,7 @@ export const TASK = [
 const NO_RULE = "no written rule: under this rule_files value the registration names no rule file and no decision-log entry, so no packet is built and no call is made; every row of this verifier is NOT REBUILT";
 
 /** One packet, or {no_written_rule} when the chosen rule_files option names nothing for the verifier. */
-export function buildPacket(K, vid, { ruleFiles, comparedFieldsValue }) {
+export function buildPacket(K, vid, { ruleFiles }) {
   const kv = K.kit.verifiers[vid] || refuse(`kit.json has no verifier ${vid}`);
   const files = kv.rule_files[ruleFiles] || refuse(`rule_files ${JSON.stringify(ruleFiles)} is not one of: ${Object.keys(kv.rule_files).join(", ")}`);
   const logs = kv.decision_log_entries;
@@ -169,7 +202,7 @@ export function buildPacket(K, vid, { ruleFiles, comparedFieldsValue }) {
     registered_description: desc.entry,
     rule_files: files.map((f) => { const x = K.at(f.commit, f.path); return { path: f.path, commit: f.commit, sha256: x.sha256, named_by: f.named_by, ...withhold(K, x.bytes.toString("utf8")) }; }),
     decision_log: logs.map((id) => { const x = K.get(`decision-log/${id}.md`); return { id, sha256: x.sha256, ...withhold(K, x.bytes.toString("utf8")) }; }),
-    cases: casesOf(K, vid, comparedFieldsValue).map((c) => ({
+    cases: casesOf(K, vid).map((c) => ({
       case: c.case,
       inputs: c.inputs.map((x) => describeInput(K, vid, x)),
       output_fields: [...new Set(c.fields.map(outputName))],
@@ -236,11 +269,11 @@ export const VALUE_KEYS = Object.freeze({
   implementer_families: "[family A, family B]: two different families, neither Anthropic nor the kit builder's",
   route: "api-paid | team-seats",
   rule_files: "registration-only | named-registrations",
-  compared_fields: "all | rule-outcomes",
+  numeric_tolerance: "\"none\" (the frozen checker's equality exactly) | {\"absolute\": d > 0} (a number within d of the record's also equals it; RR-CL4)",
   packet_cap_chars: "largest packet sent, in characters",
   output_cap_bytes: "largest program output read, in bytes",
   time_limit_ms: "per program run",
-  not_rebuilt_limit: "L, a share from 0 to 1",
+  not_rebuilt_limit: "L, a share of the scope's rows, 0 <= L < 1 (RR-CL3)",
   money_cap_usd: "the run's money cap (route api-paid)",
   dates: "{\"m1_review\": date, \"run_not_before\": date}",
   pins: "{\"packets\": {verifier_id: sha256 or \"no-written-rule\"}, \"kit_files\": {path: sha256}} set by the freeze act",
@@ -257,16 +290,38 @@ export function checkValues(values, { testOnly }) {
   oneOf("scope", ["receipt-replay-9"]);
   oneOf("route", ["api-paid", "team-seats"]);
   oneOf("rule_files", ["registration-only", "named-registrations"]);
-  oneOf("compared_fields", ["all", "rule-outcomes"]);
+  checkTolerance(values.numeric_tolerance);
   if (Number.isNaN(Date.parse(values.decided_at))) refuse("values.decided_at is not a time");
-  const fam = values.implementer_families;
-  if (!Array.isArray(fam) || fam.length !== 2 || !fam.every((f) => typeof f === "string" && f.trim()) || fam[0] === fam[1]) refuse("values.implementer_families must be two different families");
-  for (const f of fam) if (/^anthropic$/i.test(f) || f === values.kit_builder) refuse(`values.implementer_families: ${f} may not write the programs (the draft bars Anthropic and the kit builder's family)`);
+  checkFamilies(values);
   for (const k of ["packet_cap_chars", "output_cap_bytes", "time_limit_ms"]) if (!Number.isInteger(values[k]) || values[k] <= 0) refuse(`values.${k} must be a positive integer`);
-  if (typeof values.not_rebuilt_limit !== "number" || values.not_rebuilt_limit < 0 || values.not_rebuilt_limit > 1) refuse("values.not_rebuilt_limit (L) must be a share from 0 to 1");
+  checkL(values.not_rebuilt_limit, "values.not_rebuilt_limit");
   if (typeof values.money_cap_usd !== "number" || values.money_cap_usd < 0) refuse("values.money_cap_usd must be a number, 0 or more");
   onlyKeys(values.pins, ["packets", "kit_files"], "values.pins");
   return values;
+}
+
+/** RR-CL3: L is a share of the scope's rows, 0 <= L < 1, so a PASS always has at least one TEXT SUFFICES row. */
+export function checkL(L, where = "L") {
+  if (typeof L !== "number" || !Number.isFinite(L) || L < 0 || L >= 1) refuse(`${where} (L) must be a share with 0 <= L < 1 (RR-CL3); got ${JSON.stringify(L)}`);
+  return L;
+}
+/** RR-CL4: the curator's numeric tolerance, no default: "none" or {"absolute": d}, d a finite number above 0. */
+export function checkTolerance(t) {
+  if (t === "none") return t;
+  if (t && typeof t === "object" && !Array.isArray(t)) {
+    onlyKeys(t, ["absolute"], "values.numeric_tolerance");
+    if (typeof t.absolute === "number" && Number.isFinite(t.absolute) && t.absolute > 0) return t;
+  }
+  return refuse(`values.numeric_tolerance = ${JSON.stringify(t)} is not one of: "none", {"absolute": d} with d a number above 0`);
+}
+const famKey = (f) => String(f).trim().toLowerCase();
+/** The draft and RR-CL5: two different implementer families, neither Anthropic nor the kit builder's (compared
+ *  without case or surrounding spaces, so "anthropic " is Anthropic). */
+export function checkFamilies(values) {
+  const fam = values.implementer_families;
+  if (typeof values.kit_builder !== "string" || !values.kit_builder.trim()) refuse("values.kit_builder must name a family");
+  if (!Array.isArray(fam) || fam.length !== 2 || !fam.every((f) => typeof f === "string" && f.trim()) || famKey(fam[0]) === famKey(fam[1])) refuse("values.implementer_families must be two different families");
+  for (const f of fam) if (famKey(f) === "anthropic" || famKey(f) === famKey(values.kit_builder)) refuse(`values.implementer_families: ${f} may not write the programs (the draft and RR-CL5 bar Anthropic and the kit builder's family)`);
 }
 
 // ── Replies → programs ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -313,7 +368,7 @@ export function loadReplies(dir, { testOnly, values, packets }) {
 /** Runs one program on one case in a fresh folder: inputs copied from the frozen files, no network module, no child
  *  process, no read or write outside the folder (Node's permission model plus the guard), environment emptied, a time
  *  limit and an output cap. Returns {ok, values} or {ok: false, reason}; a reason never holds a path or a time. */
-export function runProgram(K, { program, verifierId, kase, timeLimitMs, outputCapBytes }) {
+export function runProgram(K, { program, verifierId, kase, timeLimitMs, outputCapBytes, sandboxFlag = SANDBOX_FLAG }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rr001-"));
   try {
     fs.mkdirSync(path.join(dir, "inputs"));
@@ -328,7 +383,7 @@ export function runProgram(K, { program, verifierId, kase, timeLimitMs, outputCa
     fs.writeFileSync(path.join(dir, "program.mjs"), program);
     const real = fs.realpathSync(dir);
     const r = spawnSync(process.execPath, [
-      "--experimental-permission", `--allow-fs-read=${real}`, `--allow-fs-read=${GUARD}`, `--allow-fs-write=${real}`,
+      sandboxFlag, `--allow-fs-read=${real}`, `--allow-fs-read=${GUARD}`, `--allow-fs-write=${real}`,
       "--disable-warning=ExperimentalWarning", "--import", GUARD, "program.mjs", "inputs.json",
     ], { cwd: real, env: {}, timeout: timeLimitMs, maxBuffer: outputCapBytes, encoding: "utf8", killSignal: "SIGKILL" });
     if (r.error?.code === "ETIMEDOUT") return { ok: false, reason: "timed out" };
@@ -348,17 +403,59 @@ export function runProgram(K, { program, verifierId, kase, timeLimitMs, outputCa
   }
 }
 
+/** The sandbox must start before any program runs. A probe runs under exactly the flags programs get and must show: the
+ *  permission model on (no read of /, no child process, no worker), no fetch, and a refused network module. If it does
+ *  not, the whole run is refused: no row is written, so a broken sandbox can never turn into NOT REBUILT rows. */
+const PROBE = `const p = process.permission;
+let net = "loaded"; try { await import("node:net"); } catch { net = "refused"; }
+process.stdout.write(JSON.stringify({ permission: Boolean(p) && !p.has("fs.read", "/") && !p.has("child") && !p.has("worker"), fetch: typeof fetch, net }));
+`;
+const firstError = (stderr) => { const ls = String(stderr || "").split("\n").map((l) => l.trim()).filter(Boolean); return (ls.find((l) => /bad option|Error|error:/.test(l)) || ls[0] || "no output").slice(0, 160); };
+export function checkSandbox({ sandboxFlag = SANDBOX_FLAG } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rr001-probe-"));
+  try {
+    fs.writeFileSync(path.join(dir, "probe.mjs"), PROBE);
+    const real = fs.realpathSync(dir);
+    const r = spawnSync(process.execPath, [sandboxFlag, `--allow-fs-read=${real}`, `--allow-fs-read=${GUARD}`, `--allow-fs-write=${real}`,
+      "--disable-warning=ExperimentalWarning", "--import", GUARD, "probe.mjs"], { cwd: real, env: {}, timeout: 30000, encoding: "utf8", killSignal: "SIGKILL" });
+    let got = null;
+    try { got = r.status === 0 ? JSON.parse(r.stdout) : null; } catch { got = null; }
+    if (!got || got.permission !== true || got.fetch !== "undefined" || got.net !== "refused") {
+      const why = r.status !== 0 ? `node exited ${r.status ?? r.signal}: ${firstError(r.stderr)}` : `probe printed ${JSON.stringify(r.stdout).slice(0, 160)}`;
+      refuse(`the sandbox could not start with ${sandboxFlag} on Node ${process.versions.node} (${why}); the run is refused and no row is written`);
+    }
+    return { flag: sandboxFlag, ok: true };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // ── The comparator ─────────────────────────────────────────────────────────────────────────────────────────────────
 /** One row from the two programs' results and the record. Agreement and difference are judged on the whole row: a row
  *  is CODE DEPARTS only when the two programs agree on EVERY compared field (and some field differs from the record). */
-export function compareRow({ fields, a, b, record }) {
+export function compareRow({ fields, a, b, record, tolerance }) {
   if (!a.ok || !b.ok) return { row: "NOT REBUILT", why: { A: a.ok ? null : a.reason, B: b.ok ? null : b.reason }, cells: [] };
-  const cells = fields.map((f) => {
-    const rec = record[f.name];
-    const A = a.values[outputName(f)], B = b.values[outputName(f)];
-    return { field: f.name, record: rec.value, A, B, A_equals_record: equalUnder(f, rec, A), B_equals_record: equalUnder(f, rec, B), A_equals_B: canonicalJSON(A) === canonicalJSON(B) };
-  });
+  const cells = fields.map((f) => cellOf(f, record[f.name], a.values[outputName(f)], b.values[outputName(f)], tolerance));
   return { row: labelOf(cells), cells };
+}
+/** One cell. Program vs record: the frozen checker's equalUnder (16ff45a), widened only by the curator's tolerance.
+ *  A vs B: exact canonical sorted-keys JSON (RR-CL4); a value of the wrong type is compared like any other (RR-CL2). */
+export function cellOf(f, rec, A, B, tolerance) {
+  return { field: f.name, record: rec.value, A, B, A_equals_record: equalTo(f, rec, A, tolerance), B_equals_record: equalTo(f, rec, B, tolerance), A_equals_B: canonicalJSON(A) === canonicalJSON(B) };
+}
+const isPlain = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+function near(x, y, d) {
+  if (typeof x === "number" && typeof y === "number") return Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= d;
+  if (Array.isArray(x) && Array.isArray(y)) return x.length === y.length && x.every((v, i) => near(v, y[i], d));
+  if (isPlain(x) && isPlain(y)) { const kx = Object.keys(x).sort(), ky = Object.keys(y).sort(); return canonicalJSON(kx) === canonicalJSON(ky) && kx.every((k) => near(x[k], y[k], d)); }
+  return canonicalJSON(x) === canonicalJSON(y);
+}
+export function equalTo(f, rec, got, tolerance) {
+  checkTolerance(tolerance);
+  if (equalUnder(f, rec, got)) return true;
+  if (tolerance === "none") return false;
+  const want = rec.text && f.recorded.type === "number" ? Number(rec.value) : rec.value;
+  return near(want, got, tolerance.absolute);
 }
 export function labelOf(cells) {
   if (cells.every((c) => c.A_equals_record && c.B_equals_record)) return "TEXT SUFFICES";
@@ -366,12 +463,13 @@ export function labelOf(cells) {
   return "TEXT AMBIGUOUS";
 }
 export function verdictOf(rows, L) {
+  checkL(L);
   const counts = Object.fromEntries(ROWS.map((r) => [r, rows.filter((x) => x.row === r).length]));
   const share = rows.length ? counts["NOT REBUILT"] / rows.length : 1;
   const result = counts["CODE DEPARTS"] || counts["TEXT AMBIGUOUS"] ? "FAIL" : share > L ? "INCONCLUSIVE" : "PASS";
   return { counts, not_rebuilt_share: share, L, result };
 }
-const recordOf = (K, receiptId, fields) => {
+export const recordOf = (K, receiptId, fields) => {
   const row = K.rows.find((x) => x.receipt_id === receiptId);
   return Object.fromEntries(fields.map((f) => {
     const c = row.checks.filter((x) => x.field === f.name);
@@ -381,8 +479,8 @@ const recordOf = (K, receiptId, fields) => {
 };
 
 // ── The whole run ──────────────────────────────────────────────────────────────────────────────────────────────────
-export function buildPackets(K, { ruleFiles, comparedFieldsValue }) {
-  return Object.fromEntries(Object.keys(K.rule.verifiers).map((vid) => [vid, buildPacket(K, vid, { ruleFiles, comparedFieldsValue })]));
+export function buildPackets(K, { ruleFiles }) {
+  return Object.fromEntries(Object.keys(K.rule.verifiers).map((vid) => [vid, buildPacket(K, vid, { ruleFiles })]));
 }
 function checkPins(K, values, packets) {
   const want = values.pins.packets || {};
@@ -397,11 +495,13 @@ function checkPins(K, values, packets) {
   }
 }
 /** values + replies → the table (V6: every cell's values, each row and the result are in it; no time, no path). */
-export function runAll(K, { values, repliesDir, testOnly = false }) {
+export function runAll(K, { values, repliesDir, testOnly = false, sandboxFlag }) {
   checkValues(values, { testOnly });
-  const packets = buildPackets(K, { ruleFiles: values.rule_files, comparedFieldsValue: values.compared_fields });
+  if (sandboxFlag !== undefined && !testOnly) refuse("the sandbox flag cannot be changed on the real path");
+  const packets = buildPackets(K, { ruleFiles: values.rule_files });
   if (!testOnly) checkPins(K, values, packets);
   const replies = loadReplies(repliesDir, { testOnly, values, packets });
+  const sandbox = checkSandbox({ sandboxFlag: sandboxFlag ?? SANDBOX_FLAG });
   const rows = [];
   const programs = {};
   for (const [vid, p] of Object.entries(packets)) {
@@ -411,27 +511,41 @@ export function runAll(K, { values, repliesDir, testOnly = false }) {
       prog[imp] = r ? extractProgram(r.text) : { ok: false, reason: "no reply" };
       programs[`${imp}|${vid}`] = prog[imp].ok ? sha256(prog[imp].program) : null;
     }
-    for (const c of casesOf(K, vid, values.compared_fields)) {
+    for (const c of casesOf(K, vid)) {
       const base = { verifier_id: vid, receipt_id: c.receipt_id, case: c.case };
       if (p.no_written_rule) { rows.push({ ...base, row: "NOT REBUILT", why: { A: "no written rule (no call)", B: "no written rule (no call)" }, cells: [] }); continue; }
-      const res = Object.fromEntries(["A", "B"].map((imp) => [imp, prog[imp].ok ? runProgram(K, { program: prog[imp].program, verifierId: vid, kase: c, timeLimitMs: values.time_limit_ms, outputCapBytes: values.output_cap_bytes }) : prog[imp]]));
-      rows.push({ ...base, ...compareRow({ fields: c.fields, a: res.A, b: res.B, record: recordOf(K, c.receipt_id, c.fields) }) });
+      const res = Object.fromEntries(["A", "B"].map((imp) => [imp, prog[imp].ok ? runProgram(K, { program: prog[imp].program, verifierId: vid, kase: c, timeLimitMs: values.time_limit_ms, outputCapBytes: values.output_cap_bytes, sandboxFlag: sandbox.flag }) : prog[imp]]));
+      rows.push({ ...base, ...compareRow({ fields: c.fields, a: res.A, b: res.B, record: recordOf(K, c.receipt_id, c.fields), tolerance: values.numeric_tolerance }) });
     }
   }
   const order = K.receipts.map((r) => r.receipt_id);
   rows.sort((x, y) => order.indexOf(x.receipt_id) - order.indexOf(y.receipt_id));
   return {
     schema: TABLE_SCHEMA, kit: KIT_VERSION, test_only: testOnly || undefined,
-    values_sha256: sha256(canonicalJSON(values)), rule_files: values.rule_files, compared_fields: values.compared_fields,
+    values_sha256: sha256(canonicalJSON(values)), rule_files: values.rule_files, never_compared: [...NEVER_COMPARED],
+    numeric_tolerance: values.numeric_tolerance, sandbox: sandbox.flag,
     packets: Object.fromEntries(Object.entries(packets).map(([k, p]) => [k, p.no_written_rule ? "no-written-rule" : p.sha256])),
     replies_manifest_sha256: replies.manifest_sha256, programs,
     rows, ...verdictOf(rows, values.not_rebuilt_limit),
   };
 }
-/** V2: recompute every row's label and the result from the table's own cells, and refuse any that differ. */
-export function verifyTable(table) {
+/** V2: recompute every cell from its values (the frozen checker's equality, the table's tolerance), each row's label
+ *  and the result, and refuse any that differ. Each cell's record value and field list must be the reference row's. */
+export function verifyTable(K, table) {
+  if (table.schema !== TABLE_SCHEMA) refuse(`table: schema must be ${TABLE_SCHEMA}`);
+  checkL(table.L, "table.L");
+  checkTolerance(table.numeric_tolerance);
+  if (canonicalJSON(table.never_compared) !== canonicalJSON(NEVER_COMPARED)) refuse("table: never_compared is not RR-CL1's six fields");
+  if (canonicalJSON(table.rows.map((r) => r.receipt_id)) !== canonicalJSON(K.receipts.map((r) => r.receipt_id))) refuse("table: rows are not the sample's 9 receipts in order (V3)");
   for (const r of table.rows) {
     if (r.row === "NOT REBUILT") { if (r.cells.length || !(r.why?.A || r.why?.B)) refuse(`${r.receipt_id}: NOT REBUILT row must name why and hold no cells`); continue; }
+    const fields = comparedFields(K, K.receipts.find((x) => x.receipt_id === r.receipt_id));
+    if (canonicalJSON(r.cells.map((c) => c.field)) !== canonicalJSON(fields.map((f) => f.name))) refuse(`${r.receipt_id}: cells are not the compared fields`);
+    const record = recordOf(K, r.receipt_id, fields);
+    r.cells.forEach((c, i) => {
+      const want = cellOf(fields[i], record[fields[i].name], c.A, c.B, table.numeric_tolerance);
+      if (canonicalJSON(want) !== canonicalJSON(c)) refuse(`${r.receipt_id} ${c.field}: the cell does not recompute from its values and the record`);
+    });
     const want = labelOf(r.cells);
     if (want !== r.row) refuse(`${r.receipt_id}: row says ${r.row}, its cells give ${want}`);
   }

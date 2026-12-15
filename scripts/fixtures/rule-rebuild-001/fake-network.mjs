@@ -9,7 +9,8 @@ import { sha256 } from "../../lib/rule-rebuild-001.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const FAMILIES = ["FAKE-A", "FAKE-B"];
 
-/** The wrap-code program with the verifier's frozen code embedded; flip = {verifier_id, field} changes one value. */
+/** The wrap-code program with the verifier's frozen code embedded; flip = {verifier_id, field, mode?} or a list of them
+ *  changes values (mode "flip" by default, "ulp" for 1 ULP up, "type" for the same value as another JSON type). */
 export function wrapCodeProgram(K, { flip = null } = {}) {
   const code = {};
   for (const v of Object.values(K.rule.verifiers)) for (const s of v.rule_source) if (s.path.startsWith("scripts/lib/")) code[s.path] = K.at(s.commit, s.path).bytes.toString("base64");

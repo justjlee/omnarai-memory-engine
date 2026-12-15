@@ -18,7 +18,7 @@
    "origin": {
     "built_from": "the receipt replay bundles' packet.json"
    },
-   "sha256": "2021aaa3efa3573b98de347b4f138560adb3e88575e5e7e94eff3c437554bdbc",
+   "sha256": "cff3e052d22e06316dfce75751cbe2b80cf322720ca30989670985c59fa3e22c",
    "bytes": 2906
   },
   {
@@ -501,6 +501,16 @@
    "bytes": 17557
   },
   {
+   "file": "reference/clarifications.md",
+   "kind": "clarifications",
+   "origin": {
+    "path": "research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md",
+    "commit": "f5ad9ac4a58f7112c01af598bd9ac38bb2e837ba"
+   },
+   "sha256": "ef437459eddd441278d7e904330e07114773edd2a8e804019617127fbfc1ee88",
+   "bytes": 3699
+  },
+  {
    "file": "reference/comparison-rule.json",
    "kind": "comparison-rule",
    "origin": {
@@ -516,8 +526,9 @@
    "kind": "reference-rows",
    "origin": {
     "path": "research/open-work/receipt-replay/run-2026-12-13/rows.jsonl",
-    "commit": "29c26bd601db65bd922a1fde22eaa8bed517d4b7",
-    "sha256": "6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9"
+    "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
+    "sha256": "6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9",
+    "branch": "rr-m3-run-2026-12-13"
    },
    "sha256": "6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9",
    "bytes": 35721

@@ -2,7 +2,8 @@
 // network, no key, no model call; the two implementers are TEST-ONLY fakes (scripts/fixtures/rule-rebuild-001/).
 //   node --test scripts/test-rule-rebuild-001.mjs
 // C1-C6 are the six fake-network controls round 37 item 8A names, each with its one expected outcome; P are the packet
-// checks; S the runner's sandbox; V1-V8 the verifier contract.
+// checks; S the runner's sandbox; V1-V8 the verifier contract; CL3-CL6 (and P4, P6, S5, S6) the dated clarifications
+// RR-CL1-RR-CL6 that round 38 item 8A aligns the kit to.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -21,7 +22,7 @@ const KIT = path.join(ROOT, "research/open-work/rule-rebuild-001");
 const K = R.loadKit();
 const TEST_VALUES = JSON.parse(fs.readFileSync(path.join(FX, "values.TEST-ONLY.json"), "utf8"));
 const vals = (over = {}) => ({ ...structuredClone(TEST_VALUES), ...over });
-const packetsFor = (v) => R.buildPackets(K, { ruleFiles: v.rule_files, comparedFieldsValue: v.compared_fields });
+const packetsFor = (v) => R.buildPackets(K, { ruleFiles: v.rule_files });
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "rr001-test-"));
 const WRAP = F.asReply(F.wrapCodeProgram(K));
 const program = (body) => F.asReply(`import fs from "node:fs";\nconst inp = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));\n${body}`);
@@ -84,9 +85,9 @@ test("C5 a leaked line is refused", () => {
   assert.ok(codeLine);
   const target = K.kit.verifiers["crux-reask"].rule_files["named-registrations"][0];
   const leakyK = { ...K, at: (c, p) => (p === target.path ? { ...K.at(c, p), bytes: Buffer.concat([K.at(c, p).bytes, Buffer.from(`\n${codeLine}\n`)]) } : K.at(c, p)) };
-  assert.throws(() => R.buildPacket(leakyK, "crux-reask", { ruleFiles: "named-registrations", comparedFieldsValue: "all" }), /holds 1 line\(s\) of its verifier's code/);
+  assert.throws(() => R.buildPacket(leakyK, "crux-reask", { ruleFiles: "named-registrations" }), /holds 1 line\(s\) of its verifier's code/);
   // the scan reads every string in the packet, a first record included, and only lines of 40+ characters count
-  const p = R.buildPacket(K, "crux-reask", { ruleFiles: "named-registrations", comparedFieldsValue: "all" }).packet;
+  const p = R.buildPacket(K, "crux-reask", { ruleFiles: "named-registrations" }).packet;
   const q = structuredClone(p); q.cases[0].inputs[0].first_record.text += `\n   ${codeLine.trim()}   `;
   assert.equal(R.leakScan(K, "crux-reask", q).length, 1);
   const short = structuredClone(p); short.cases[0].inputs[0].first_record.text += "\nconst X = 1;";
@@ -141,7 +142,7 @@ test("P5 a rule-file paragraph that names a compared receipt is withheld, and a 
   assert.equal(w.text, "keep this\n\n[paragraph withheld by the kit: it names a receipt this run compares (lines 3-4)]\n\nkeep that");
   assert.deepEqual(w.withheld, [{ lines: "3-4", why: "names a receipt this run compares" }]);
   assert.equal(R.withhold(K, "nothing here").withheld, undefined);
-  const crux = R.buildPacket(K, "crux-reask", { ruleFiles: "named-registrations", comparedFieldsValue: "all" }).packet;
+  const crux = R.buildPacket(K, "crux-reask", { ruleFiles: "named-registrations" }).packet;
   const r3 = crux.rule_files.find((f) => f.path.includes("relay001-p1-r3/preregistration.md"));
   assert.deepEqual(r3.withheld, [{ lines: "28-30", why: "names a receipt this run compares" }]);
   assert.equal(r3.sha256, K.at(r3.commit, r3.path).sha256); // the original file's sha256 is kept
@@ -163,13 +164,50 @@ test("P3 registration-only: crux-reask has no written rule, so no packet, no cal
   assert.throws(() => R.runAll(K, { values, repliesDir: dir, testOnly: true }), /has no written rule, so no call may be made/);
 });
 
-test("P4 rule-outcomes drops the code-hash and checker-diagnostic fields, and nothing else", () => {
-  const all = R.buildPacket(K, "crux-reask", { ruleFiles: "named-registrations", comparedFieldsValue: "all" }).packet;
-  const ro = R.buildPacket(K, "crux-reask", { ruleFiles: "named-registrations", comparedFieldsValue: "rule-outcomes" }).packet;
-  const dropped = new Set(all.cases.flatMap((c) => c.output_fields).filter((f) => !ro.cases.flatMap((x) => x.output_fields).includes(f)));
-  assert.deepEqual([...dropped].sort(), ["adapter_file_sha256", "adapter_sha256", "core_file_sha256", "replies_reparsed_differ", "rules_sha256"]);
-  const { table } = runWith({ values: vals({ compared_fields: "rule-outcomes" }) });
+test("P4 / CL1 the six fields no written rule defines are never asked for and never compared; there is no \"all\"", () => {
+  const SIX = ["receipt.content_sha256", "rules_sha256[score.json]", "adapter_sha256[binding.json]", "adapter_file_sha256[binding.json]", "core_file_sha256[binding.json]", "replies_reparsed_differ"];
+  assert.deepEqual([...R.NEVER_COMPARED], SIX);
+  assert.deepEqual(K.kit.never_compared.fields, SIX);
+  const outNames = ["content_sha256", "rules_sha256", "adapter_sha256", "adapter_file_sha256", "core_file_sha256", "replies_reparsed_differ"];
+  // never asked for: no packet case under either rule_files option names one as an output field
+  for (const rf of ["registration-only", "named-registrations"]) for (const p of Object.values(R.buildPackets(K, { ruleFiles: rf }))) if (!p.no_written_rule) {
+    for (const c of p.packet.cases) for (const f of c.output_fields) assert.ok(!outNames.includes(f), `${p.packet.verifier_id}: asks for ${f}`);
+  }
+  // never compared: no cell of any row names one, and every compared field is the comparison rule's, minus the six
+  const { table } = runWith();
+  for (const r of table.rows) {
+    for (const c of r.cells) assert.ok(!SIX.includes(c.field), c.field);
+    const rec = K.receipts.find((x) => x.receipt_id === r.receipt_id);
+    const v = K.rule.verifiers[rec.verifier_id];
+    const all = rec.profile ? v.profiles[rec.profile].fields : v.fields.map((f) => f.name);
+    assert.deepEqual(r.cells.map((c) => c.field), all.filter((n) => !SIX.includes(n)));
+  }
+  assert.deepEqual(table.never_compared, SIX);
   assert.ok(table.rows.every((r) => r.row === "TEXT SUFFICES"));
+  // the curator value compared_fields is gone: in values, on the CLI and in kit.json
+  assert.ok(!Object.hasOwn(R.VALUE_KEYS, "compared_fields"));
+  assert.throws(() => R.checkValues(vals({ compared_fields: "all" }), { testOnly: true }), /unknown field "compared_fields"/);
+  assert.match(cli(["packets", "--rule-files", "named-registrations", "--compared-fields", "all"]).stderr, /unknown option --compared-fields/);
+  const copy = tmp(); fs.cpSync(KIT, copy, { recursive: true });
+  const kf = path.join(copy, "kit.json"); const kit = JSON.parse(fs.readFileSync(kf, "utf8"));
+  kit.never_compared.fields.pop(); fs.writeFileSync(kf, `${JSON.stringify(kit, null, 1)}\n`);
+  assert.throws(() => R.loadKit(copy), /never_compared is not the six fields RR-CL1 names/);
+});
+
+test("P6 / CL1 fact (c): what the crux packet tells a program about per_model's and cells' shape (a question for the curator)", () => {
+  const p = R.buildPacket(K, "crux-reask", { ruleFiles: "named-registrations" }).packet;
+  const asked = (f) => p.cases.filter((c) => c.output_fields.includes(f)).map((c) => c.case);
+  // both are still asked for and compared after RR-CL1: per_model in all 7 crux cases, cells in 6 (not bound-advance)
+  assert.equal(asked("per_model").length, 7);
+  assert.equal(asked("cells").length, 6);
+  // the rule files in the packet never write "per_model" or "cells" as a field and never give either one's JSON shape:
+  // the names reach a program only as output-field names; "per model" and "cell(s)" appear only as words in the text
+  const ruleText = p.rule_files.map((f) => f.text).join("\n");
+  assert.equal((ruleText.match(/per_model/g) || []).length, 0);
+  assert.equal((ruleText.match(/"cells"|cells\[|cells\./g) || []).length, 0);
+  const words = { per_model: (ruleText.match(/per model/gi) || []).length, cells: (ruleText.match(/\bcells?\b/gi) || []).length };
+  assert.ok(words.per_model >= 1 && words.cells >= 1);
+  process.stdout.write(`# P6 crux packet: per_model asked in ${asked("per_model").length} cases, cells in ${asked("cells").length}; rule files name per_model 0 times; "per model" ${words.per_model} times, "cell(s)" ${words.cells} times as words; no JSON shape given for either\n`);
 });
 
 // ── The runner's sandbox ───────────────────────────────────────────────────────────────────────────────────────────
@@ -220,6 +258,55 @@ test("S4 no reply at all is NOT REBUILT, not a refusal", () => {
   const t = runWith({ edit: (r) => { delete r.A["legibility-001"]; } }).table;
   assert.deepEqual(t.rows.find((x) => x.verifier_id === "legibility-001").why, { A: "no reply", B: null });
 });
+test("S5 / CL2 malformed, two-value, duplicate-key, array and missing-field output are NOT REBUILT; a wrong type is compared", () => {
+  const nr = [
+    [`process.stdout.write("{ not json");`, "output is not one JSON value"],
+    [`process.stdout.write("{}{}");`, "output is not one JSON value"],
+    [`process.stdout.write("");`, "output is not one JSON value"],
+    [`const o = Object.fromEntries(inp.output_fields.map((f) => [f, 1])); process.stdout.write(JSON.stringify(o).replace("{", '{"result":"pass",'));`, "output has a duplicate key"],
+    [`process.stdout.write(JSON.stringify([Object.fromEntries(inp.output_fields.map((f) => [f, 1]))]));`, "output is not a JSON object"],
+    [`process.stdout.write("null");`, "output is not a JSON object"],
+    [`process.stdout.write(JSON.stringify(Object.fromEntries(inp.output_fields.slice(1).map((f) => [f, 1]))));`, /^output lacks field\(s\): result$/],
+  ];
+  for (const [body, why] of nr) {
+    const r = runWith({ programFor: (imp, vid) => (vid === "legibility-001-rerun" && imp === "B" ? program(body) : WRAP) }).table.rows.find((x) => x.verifier_id === "legibility-001-rerun");
+    assert.equal(r.row, "NOT REBUILT", body);
+    assert.deepEqual(r.cells, []);
+    if (why instanceof RegExp) assert.match(r.why.B, why, body); else assert.equal(r.why.B, why, body);
+  }
+  // a value of the wrong type is a value: compared like any other, never NOT REBUILT
+  const typed = F.asReply(F.wrapCodeProgram(K, { flip: { verifier_id: "legibility-001", field: "score.Claude", mode: "type" } }));
+  const both = runWith({ programFor: () => typed }).table;
+  const row = both.rows.find((x) => x.verifier_id === "legibility-001");
+  assert.equal(row.row, "CODE DEPARTS");
+  const cell = row.cells.find((c) => c.field === "score.Claude[results.json]");
+  assert.equal(typeof cell.A, "string");
+  assert.equal(cell.A_equals_record, false);
+  const one = runWith({ programFor: (imp) => (imp === "A" ? typed : WRAP) }).table;
+  assert.equal(one.rows.find((x) => x.verifier_id === "legibility-001").row, "TEXT AMBIGUOUS");
+  // a text-recorded number given as a string is compared too (the frozen equality wants a number): not equal
+  const scopeTyped = F.asReply(F.wrapCodeProgram(K, { flip: { verifier_id: "crux-reask", field: "hits", mode: "type" } }));
+  const t3 = runWith({ programFor: () => scopeTyped }).table;
+  const withHits = t3.rows.filter((r) => r.cells.some((c) => c.field === "hits[scope_note]"));
+  assert.ok(withHits.length > 0 && withHits.every((r) => r.row === "CODE DEPARTS" && r.cells.find((c) => c.field === "hits[scope_note]").A_equals_record === false));
+});
+test("S6 / (c) programs run with --permission, which Node 22 and Node 24 both accept; a sandbox that cannot start refuses the run", () => {
+  assert.equal(R.SANDBOX_FLAG, "--permission");
+  assert.deepEqual(R.checkSandbox(), { flag: "--permission", ok: true });
+  const { table } = runWith();
+  assert.equal(table.sandbox, "--permission");
+  // forced failures: a flag this Node refuses, and a flag that leaves the permission model off (Node then refuses the
+  // --allow-fs-* flags), so the probe cannot start either way
+  const values = vals(); const packets = packetsFor(values);
+  const dir = F.writeReplies(tmp(), { packets, replies: F.allReplies(packets, () => WRAP) });
+  assert.throws(() => R.runAll(K, { values, repliesDir: dir, testOnly: true, sandboxFlag: "--no-such-sandbox-flag" }), /the sandbox could not start with --no-such-sandbox-flag on Node [0-9.]+ \(node exited 9: .*\); the run is refused and no row is written/);
+  assert.throws(() => R.runAll(K, { values, repliesDir: dir, testOnly: true, sandboxFlag: "--no-warnings" }), /the sandbox could not start with --no-warnings on Node [0-9.]+ \(node exited 1: .*\); the run is refused and no row is written/);
+  // the old flag: Node 24 refuses it, so the probe refuses the run rather than marking every row NOT REBUILT
+  if (Number(process.versions.node.split(".")[0]) >= 24) assert.throws(() => R.checkSandbox({ sandboxFlag: "--experimental-permission" }), /bad option: --experimental-permission/);
+  // the flag cannot be changed on the real path
+  const real = vals(); delete real.test_only;
+  assert.throws(() => R.runAll(K, { values: real, repliesDir: dir, sandboxFlag: "--permission" }), /the sandbox flag cannot be changed on the real path/);
+});
 
 // ── The verifier contract, V1-V8 ───────────────────────────────────────────────────────────────────────────────────
 test("V1 the real path refuses unless the built packets and the kit's files equal the curator's pins", () => {
@@ -237,13 +324,21 @@ test("V1 the real path refuses unless the built packets and the kit's files equa
   fs.appendFileSync(path.join(copy, "frozen/reference/rows.jsonl"), " ");
   assert.throws(() => R.loadKit(copy), /frozen\/reference\/rows\.jsonl hashes [0-9a-f]{64}, the lock says/);
 });
-test("V2 the table's rows and result are recomputed from its own cells; a changed label or result is refused", () => {
+test("V2 the table's cells, rows and result are recomputed from its own values and the reference rows; a changed one is refused", () => {
   const { table } = runWith();
-  assert.equal(R.verifyTable(table).result, "PASS");
+  assert.equal(R.verifyTable(K, table).result, "PASS");
   const t1 = structuredClone(table); t1.rows[0].cells[0].A_equals_record = false; t1.rows[0].cells[0].A_equals_B = false;
-  assert.throws(() => R.verifyTable(t1), /row says TEXT SUFFICES, its cells give TEXT AMBIGUOUS/);
+  assert.throws(() => R.verifyTable(K, t1), /the cell does not recompute from its values and the record/);
   const t2 = structuredClone(table); t2.result = "FAIL";
-  assert.throws(() => R.verifyTable(t2), /table says FAIL, its rows give PASS/);
+  assert.throws(() => R.verifyTable(K, t2), /table says FAIL, its rows give PASS/);
+  const t3 = structuredClone(table); t3.rows[0].cells[0].A = "something else";
+  assert.throws(() => R.verifyTable(K, t3), /does not recompute/);
+  const t4 = structuredClone(table); t4.rows[0].cells[0].record = "something else";
+  assert.throws(() => R.verifyTable(K, t4), /does not recompute/);
+  const t5 = structuredClone(table); t5.rows[0].row = "CODE DEPARTS";
+  assert.throws(() => R.verifyTable(K, t5), /row says CODE DEPARTS, its cells give TEXT SUFFICES/);
+  const t6 = structuredClone(table); t6.numeric_tolerance = { absolute: 1 };
+  assert.equal(R.verifyTable(K, t6).result, "PASS"); // every cell still equal: a tolerance only widens
 });
 test("V3 the kit runs on exactly the sample's 9 receipts, in order, each with one REPRODUCED reference row", () => {
   assert.deepEqual(K.receipts.map((r) => r.receipt_id), K.sample.map((s) => s.receipt_id));
@@ -273,7 +368,7 @@ test("V6 every row carries each compared field's record and both programs' value
   const { table } = runWith();
   for (const r of table.rows) {
     const rec = K.receipts.find((x) => x.receipt_id === r.receipt_id);
-    assert.deepEqual(r.cells.map((c) => c.field), R.comparedFields(K, rec, "all").map((f) => f.name));
+    assert.deepEqual(r.cells.map((c) => c.field), R.comparedFields(K, rec).map((f) => f.name));
     for (const c of r.cells) for (const k of ["record", "A", "B", "A_equals_record", "B_equals_record", "A_equals_B"]) assert.ok(Object.hasOwn(c, k));
   }
   assert.ok(/^[0-9a-f]{64}$/.test(table.replies_manifest_sha256) && /^[0-9a-f]{64}$/.test(table.values_sha256));
@@ -289,7 +384,7 @@ test("V7 the committed values.json has every curator value null, and the real pa
   const run = cli(["run", "--values", path.join(KIT, "values.json"), "--replies", tmp()]);
   assert.equal(run.status, 2);
   assert.match(cli(["run", "--values", path.join(KIT, "values.json")]).stderr, /--replies is required; it has no default \(V7\)/);
-  for (const [k, bad, re] of [["route", "free", /values\.route = "free" is not one of/], ["implementer_families", ["FAKE-A", "FAKE-A"], /two different families/], ["implementer_families", ["FAKE-A", "Anthropic"], /Anthropic may not write the programs/], ["implementer_families", ["FAKE-A", "FAKE-BUILDER"], /FAKE-BUILDER may not write the programs/], ["not_rebuilt_limit", 2, /share from 0 to 1/], ["time_limit_ms", 0, /positive integer/]]) {
+  for (const [k, bad, re] of [["route", "free", /values\.route = "free" is not one of/], ["implementer_families", ["FAKE-A", "FAKE-A"], /two different families/], ["implementer_families", ["FAKE-A", "Anthropic"], /Anthropic may not write the programs/], ["implementer_families", ["FAKE-A", "FAKE-BUILDER"], /FAKE-BUILDER may not write the programs/], ["not_rebuilt_limit", 2, /0 <= L < 1 \(RR-CL3\)/], ["not_rebuilt_limit", 1, /0 <= L < 1 \(RR-CL3\)/], ["time_limit_ms", 0, /positive integer/]]) {
     assert.throws(() => R.checkValues(vals({ [k]: bad }), { testOnly: true }), re, k);
   }
   assert.throws(() => R.checkValues({ ...vals(), extra: 1 }, { testOnly: true }), /unknown field "extra"/);
@@ -304,4 +399,128 @@ test("V8 malformed JSON and duplicate keys are refused in values, manifests and 
   fs.writeFileSync(path.join(dir, "manifest.json"), fs.readFileSync(path.join(dir, "manifest.json"), "utf8").replace('"schema"', '"schema": "x",\n "schema"'));
   assert.throws(() => R.runAll(K, { values: vals(), repliesDir: dir, testOnly: true }), /duplicate key "schema"/);
   assert.equal(cli(["verify-frozen", "--bogus"]).status, 2);
+});
+
+// ── The dated clarifications RR-CL1-RR-CL6 (round 38 item 8A); CL1 is P4 and P6, CL2 is S5 ────────────────────────────
+test("CL3 L is a share with 0 <= L < 1: L >= 1 is refused, and all rows NOT REBUILT is INCONCLUSIVE, never PASS", () => {
+  for (const L of [1, 1.5, -0.1, Number.NaN, "0.5"]) assert.throws(() => R.checkValues(vals({ not_rebuilt_limit: L }), { testOnly: true }), /0 <= L < 1 \(RR-CL3\)/, String(L));
+  assert.throws(() => R.checkValues(vals({ not_rebuilt_limit: null }), { testOnly: true }), /not_rebuilt_limit/);
+  for (const L of [0, 0.5, 0.999]) R.checkValues(vals({ not_rebuilt_limit: L }), { testOnly: true });
+  assert.throws(() => R.verdictOf([], 1), /0 <= L < 1/);
+  const nr = { row: "NOT REBUILT" };
+  assert.equal(R.verdictOf(Array(9).fill(nr), 0.999).result, "INCONCLUSIVE");
+  assert.equal(R.verdictOf([], 0.5).result, "INCONCLUSIVE"); // no rows is a share of 1
+  // every row NOT REBUILT through the runner, at the largest L tried
+  const t = runWith({ values: vals({ not_rebuilt_limit: 0.999 }), programFor: () => "" }).table;
+  assert.equal(t.counts["NOT REBUILT"], 9);
+  assert.equal(t.result, "INCONCLUSIVE");
+  // a PASS always has at least one TEXT SUFFICES row
+  const pass = runWith({ values: vals({ not_rebuilt_limit: 0.9 }), programFor: (imp, vid) => (vid === "crux-reask" ? "" : WRAP) }).table;
+  assert.equal(pass.result, "PASS");
+  assert.ok(pass.counts["TEXT SUFFICES"] >= 1);
+  const bad = structuredClone(pass); bad.L = 1;
+  assert.throws(() => R.verifyTable(K, bad), /table\.L \(L\) must be a share with 0 <= L < 1/);
+});
+
+test("CL4 CODE DEPARTS needs the two programs to agree on EVERY compared field; any other mix is TEXT AMBIGUOUS", () => {
+  const wrap = (flip) => F.asReply(F.wrapCodeProgram(K, { flip }));
+  const legRow = (t) => t.rows.find((x) => x.verifier_id === "legibility-001");
+  const RES = { verifier_id: "legibility-001", field: "result" };
+  const SCORE = { verifier_id: "legibility-001", field: "score.Claude" };
+  const GPT = { verifier_id: "legibility-001", field: "score.GPT" };
+  // both change the same two fields the same way: they agree on every field, differ from the record: CODE DEPARTS
+  assert.equal(legRow(runWith({ programFor: () => wrap([RES, SCORE]) }).table).row, "CODE DEPARTS");
+  // they agree on the field that departs (result) but one also changes another field: TEXT AMBIGUOUS
+  let t = runWith({ programFor: (imp) => (imp === "A" ? wrap([RES]) : wrap([RES, SCORE])) }).table;
+  assert.equal(legRow(t).row, "TEXT AMBIGUOUS");
+  assert.ok(legRow(t).cells.find((c) => c.field === "result").A_equals_B);
+  // both depart on result, and each changes a different second field: TEXT AMBIGUOUS
+  t = runWith({ programFor: (imp) => (imp === "A" ? wrap([RES, SCORE]) : wrap([RES, GPT])) }).table;
+  assert.equal(legRow(t).row, "TEXT AMBIGUOUS");
+  // both depart on the same field with different values (+1 and 1 ULP): TEXT AMBIGUOUS
+  t = runWith({ programFor: (imp) => (imp === "A" ? wrap([SCORE]) : wrap([{ ...SCORE, mode: "ulp" }])) }).table;
+  assert.equal(legRow(t).row, "TEXT AMBIGUOUS");
+  // A vs B is canonical sorted-keys JSON: the same object with its keys in another order agrees
+  const f = { name: "per_model[score.json]", recorded: {} };
+  const c = R.cellOf(f, { value: { a: 1, b: 2 }, text: false }, { b: 3, a: 1 }, { a: 1, b: 3 }, "none");
+  assert.equal(c.A_equals_B, true);
+  assert.equal(R.labelOf([c]), "CODE DEPARTS");
+});
+
+test("CL4 equality is the frozen checker's equalUnder; numeric_tolerance has no default and both options work", () => {
+  // no default: null is refused, and only "none" or {"absolute": d > 0} is taken
+  assert.throws(() => R.checkValues(vals({ numeric_tolerance: null }), { testOnly: true }), /numeric_tolerance/);
+  for (const bad of ["small", 0, { absolute: 0 }, { absolute: -1e-9 }, { absolute: Number.POSITIVE_INFINITY }, { relative: 1e-9 }, { absolute: 1e-9, relative: 1 }, ["none"]]) {
+    assert.throws(() => R.checkValues(vals({ numeric_tolerance: bad }), { testOnly: true }), /numeric_tolerance/, JSON.stringify(bad));
+  }
+  R.checkValues(vals({ numeric_tolerance: { absolute: 1e-12 } }), { testOnly: true });
+  const ulp = F.asReply(F.wrapCodeProgram(K, { flip: { verifier_id: "legibility-001", field: "score.Claude", mode: "ulp" } }));
+  const legRow = (t) => t.rows.find((x) => x.verifier_id === "legibility-001");
+  // "none": the frozen equality exactly, so 1 ULP on a legibility score is a difference
+  let t = runWith({ values: vals({ numeric_tolerance: "none" }), programFor: () => ulp }).table;
+  assert.equal(legRow(t).row, "CODE DEPARTS");
+  assert.equal(t.numeric_tolerance, "none");
+  t = runWith({ values: vals({ numeric_tolerance: "none" }), programFor: (imp) => (imp === "A" ? ulp : WRAP) }).table;
+  assert.equal(legRow(t).row, "TEXT AMBIGUOUS");
+  // {"absolute": 1e-12}: 1 ULP is within it, so both programs equal the record: TEXT SUFFICES, in one program or both
+  const tol = { absolute: 1e-12 };
+  for (const pf of [() => ulp, (imp) => (imp === "A" ? ulp : WRAP)]) {
+    t = runWith({ values: vals({ numeric_tolerance: tol }), programFor: pf }).table;
+    assert.equal(legRow(t).row, "TEXT SUFFICES");
+    assert.equal(t.result, "PASS");
+    assert.deepEqual(t.numeric_tolerance, tol);
+    assert.equal(R.verifyTable(K, t).result, "PASS");
+  }
+  // the tolerance never hides a real difference (+1), and A vs B stays exact under it
+  const plus = F.asReply(F.wrapCodeProgram(K, { flip: { verifier_id: "legibility-001", field: "score.Claude" } }));
+  assert.equal(legRow(runWith({ values: vals({ numeric_tolerance: tol }), programFor: () => plus }).table).row, "CODE DEPARTS");
+  const f = K.rule.verifiers["legibility-001"].fields.find((x) => x.name === "score.Claude[results.json]");
+  const c = R.cellOf(f, { value: 0.25, text: false }, 0.25, 0.25 + 2 ** -54, tol);
+  assert.deepEqual([c.A_equals_record, c.B_equals_record, c.A_equals_B], [true, true, false]);
+  // a text-recorded number (scope note) keeps the frozen rule's decimal places, with or without a tolerance
+  const sf = K.rule.verifiers["crux-reask"].fields.find((x) => x.name === "hits[scope_note]");
+  assert.equal(R.equalTo(sf, { value: "9", text: true }, 9.4, "none"), true);
+  assert.equal(R.equalTo(sf, { value: "9", text: true }, 10, "none"), false);
+  assert.equal(R.equalTo(sf, { value: "9", text: true }, 10, { absolute: 0.5 }), false);
+  assert.equal(R.equalTo(sf, { value: "9", text: true }, "9", { absolute: 0.5 }), false); // a wrong type is never near
+  // nested values (per_model, cells): a tolerance applies number by number; keys and lengths must match exactly
+  const pf = { name: "per_model[score.json]", recorded: {} };
+  assert.equal(R.equalTo(pf, { value: { m: [0.1, 2] }, text: false }, { m: [0.1 + 1e-15, 2] }, { absolute: 1e-12 }), true);
+  assert.equal(R.equalTo(pf, { value: { m: [0.1, 2] }, text: false }, { m: [0.1 + 1e-15, 2] }, "none"), false);
+  assert.equal(R.equalTo(pf, { value: { m: [0.1, 2] }, text: false }, { m: [0.1, 2, 3] }, { absolute: 1 }), false);
+  assert.equal(R.equalTo(pf, { value: { m: 1 }, text: false }, { m: 1, n: 1 }, { absolute: 1 }), false);
+});
+
+test("CL5 the kit refuses an implementer family equal to Anthropic or the kit builder's, in any case or spacing", () => {
+  for (const fam of [["FAKE-A", "Anthropic"], ["anthropic", "FAKE-B"], ["FAKE-A", " ANTHROPIC "], ["FAKE-A", "FAKE-BUILDER"], ["fake-builder", "FAKE-B"], ["FAKE-A", " Fake-Builder"]]) {
+    assert.throws(() => R.checkValues(vals({ implementer_families: fam }), { testOnly: true }), /may not write the programs \(the draft and RR-CL5 bar Anthropic and the kit builder's family\)/, JSON.stringify(fam));
+  }
+  // the kit builder's family is Anthropic itself on the real path: both bars then name the same family
+  assert.throws(() => R.checkValues(vals({ kit_builder: "Anthropic", implementer_families: ["FAKE-A", "anthropic"] }), { testOnly: true }), /may not write the programs/);
+  assert.throws(() => R.checkValues(vals({ implementer_families: ["fake-a", "FAKE-A "] }), { testOnly: true }), /two different families/);
+  assert.throws(() => R.checkValues(vals({ implementer_families: ["FAKE-A"] }), { testOnly: true }), /two different families/);
+  assert.throws(() => R.checkValues(vals({ kit_builder: " " }), { testOnly: true }), /kit_builder must name a family/);
+  R.checkValues(vals({ kit_builder: "Anthropic", implementer_families: ["FAKE-A", "FAKE-B"] }), { testOnly: true });
+});
+
+test("CL6 every pin is a 40-hex commit; the reference rows are 6ca64b6b... at 38acc95 and the elimination rule file REGISTRATION.md at 25f90e5", () => {
+  const hex40 = /^[0-9a-f]{40}$/;
+  for (const c of R.pinnedCommits(K.kit)) assert.match(c.commit, hex40, c.where);
+  for (const f of K.lock.files) if (f.origin.commit) assert.match(f.origin.commit, hex40, f.file);
+  for (const v of Object.values(K.rule.verifiers)) for (const s of v.rule_source) assert.match(s.commit, hex40, s.path);
+  assert.deepEqual(K.kit.sources.reference_rows, { path: "research/open-work/receipt-replay/run-2026-12-13/rows.jsonl", commit: "38acc95469ed9a6bf4524ce54f26ecb23e2d1941", sha256: "6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9", branch: "rr-m3-run-2026-12-13" });
+  assert.equal(K.lock.files.find((x) => x.file === "reference/rows.jsonl").sha256, "6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9");
+  const elim = K.kit.verifiers["crux-reask"].rule_files["named-registrations"].filter((f) => f.path === "research/open-work/crux-check/elim-gated-2026-12-10/REGISTRATION.md");
+  assert.deepEqual(elim.map((f) => f.commit), ["25f90e5032f02f41ff691c0eecee1ad9de326322"]);
+  assert.deepEqual(K.kit.clarifications, { path: "research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md", commit: "f5ad9ac4a58f7112c01af598bd9ac38bb2e837ba", sha256: "ef437459eddd441278d7e904330e07114773edd2a8e804019617127fbfc1ee88" });
+  assert.equal(K.lock.files.find((x) => x.file === "reference/clarifications.md").sha256, K.kit.clarifications.sha256);
+  // a short or symbolic pin is refused, and so is a frozen reference file from another commit than kit.json names
+  for (const edit of [(k) => { k.sources.reference_rows.commit = "38acc95"; }, (k) => { k.verifiers["crux-reask"].rule_files["named-registrations"][0].commit = "HEAD"; }]) {
+    const copy = tmp(); fs.cpSync(KIT, copy, { recursive: true });
+    const kf = path.join(copy, "kit.json"); const kit = JSON.parse(fs.readFileSync(kf, "utf8")); edit(kit); fs.writeFileSync(kf, `${JSON.stringify(kit, null, 1)}\n`);
+    assert.throws(() => R.loadKit(copy), /is not a 40-hex commit \(RR-CL6\)/);
+  }
+  const copy = tmp(); fs.cpSync(KIT, copy, { recursive: true });
+  const kf = path.join(copy, "kit.json"); const kit = JSON.parse(fs.readFileSync(kf, "utf8")); kit.sources.reference_rows.commit = "29c26bd601db65bd922a1fde22eaa8bed517d4b7"; fs.writeFileSync(kf, `${JSON.stringify(kit, null, 1)}\n`);
+  assert.throws(() => R.loadKit(copy), /frozen\/reference\/rows\.jsonl is not .* at 29c26bd6.* \(RR-CL6\)/);
 });

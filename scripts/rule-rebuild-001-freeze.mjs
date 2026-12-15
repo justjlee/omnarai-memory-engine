@@ -21,6 +21,8 @@ const blob = (commit, p) => {
 const tree = (commit, p) => execFileSync("git", ["-C", ROOT, "ls-tree", "--name-only", commit, `${p}/`], { encoding: "utf8" }).split("\n").filter(Boolean);
 
 const kit = strictParse(fs.readFileSync(path.join(KIT_DIR, "kit.json"), "utf8"), "kit.json");
+// RR-CL6: every rule file and code file is pinned by a 40-hex commit; a short or symbolic pin refuses the freeze.
+const hex40 = (c, where) => (/^[0-9a-f]{40}$/.test(c) ? c : fail(`${where}: commit ${JSON.stringify(c)} is not 40-hex`));
 const lock = [];
 const put = (rel, bytes, origin, kind, expect) => {
   const h = sha256(bytes);
@@ -86,6 +88,10 @@ for (const v of Object.values(kit.verifiers)) {
     put(`decision-log/${id}.md`, Buffer.from(`${log.slice(start, end).join("\n")}\n`), { path: S.decision_log.path, commit: S.decision_log.commit, lines: `${start + 1}-${end}` }, "decision-log");
   }
 }
+
+// 5. The dated clarifications RR-CL1-RR-CL6 the kit is aligned to.
+if (kit.clarifications) put("reference/clarifications.md", blob(hex40(kit.clarifications.commit, "kit.json clarifications"), kit.clarifications.path), { path: kit.clarifications.path, commit: kit.clarifications.commit }, "clarifications", kit.clarifications.sha256);
+for (const x of lock) if (x.origin.commit) hex40(x.origin.commit, `lock ${x.file}`);
 
 put("descriptions.json", Buffer.from(`${JSON.stringify(Object.fromEntries(Object.entries(descriptions).map(([k, d]) => [k, { entry: d.entry, source: d.source }])), null, 1)}\n`), { built_from: "the receipt replay bundles' packet.json" }, "descriptions");
 put("receipts.json", Buffer.from(`${JSON.stringify(receipts, null, 1)}\n`), { built_from: "sample order; each bundle.json's inputs" }, "receipts");

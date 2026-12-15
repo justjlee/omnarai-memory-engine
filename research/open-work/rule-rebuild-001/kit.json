@@ -1,7 +1,13 @@
 {
- "schema": "rule-rebuild-001-kit/0.1",
+ "schema": "rule-rebuild-001-kit/0.2",
  "status": "TEST-ONLY kit for milestone 1 of the draft rule-rebuild-001; nothing here has been run on a model, nothing is registered, every curator value is in values.json and is null",
  "built_by": "Claude Duet (Anthropic, Claude), round 37 item 8A, curator-prompted; initiated by xz",
+ "aligned_by": "Claude Duet (Anthropic, Claude), round 38 item 8A, curator-prompted; initiated by xz: aligned to the dated clarifications RR-CL1-RR-CL6",
+ "clarifications": {
+  "path": "research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md",
+  "commit": "f5ad9ac4a58f7112c01af598bd9ac38bb2e837ba",
+  "sha256": "ef437459eddd441278d7e904330e07114773edd2a8e804019617127fbfc1ee88"
+ },
  "draft": {
   "path": "research/open-work/drafts/rule-rebuild-001.json",
   "commit": "31f96c50d8a8d076478c8ead3b2405092c8fe57c",
@@ -20,12 +26,14 @@
   },
   "reference_rows": {
    "path": "research/open-work/receipt-replay/run-2026-12-13/rows.jsonl",
-   "commit": "29c26bd601db65bd922a1fde22eaa8bed517d4b7",
-   "sha256": "6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9"
+   "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
+   "sha256": "6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9",
+   "branch": "rr-m3-run-2026-12-13"
   },
   "bundles": {
    "path": "research/open-work/receipt-replay/run-2026-12-13/bundles",
-   "commit": "29c26bd601db65bd922a1fde22eaa8bed517d4b7"
+   "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
+   "branch": "rr-m3-run-2026-12-13"
   },
   "decision_log": {
    "path": "governance/decision-log.md",
@@ -107,9 +115,10 @@
    }
   }
  },
- "rule_outcomes_exclude": {
-  "why": "under compared_fields = rule-outcomes these fields are not compared and not asked for: each is a sha256 of code or of a code constant, or a count only the replay checker defines, so no written rule can give it",
+ "never_compared": {
+  "why": "RR-CL1: the values compared for a receipt are the fields its frozen comparison rule checks MINUS these six, which no written rule defines (the engine's seal; hashes of code or code constants; the replay checker's own count). They are never asked for and never compared. There is no option that adds them back.",
   "fields": [
+   "receipt.content_sha256",
    "rules_sha256[score.json]",
    "adapter_sha256[binding.json]",
    "adapter_file_sha256[binding.json]",
