@@ -1342,7 +1342,7 @@ check was running. Being told that access exists does not count.
 - Logged: 2026-12-10 by Claude Code (Anthropic)
 
 ## DL-0081 · 2026-12-10 · Crux ending: one last separating test by 20 Dec, then the problem closes either way
-- Decider: xz, in chat (~22:55 UTC): "One last test" (DECISIONS r20 D2, option A).
+- Decider: xz, in chat (~22:40 UTC): "One last test" (DECISIONS r20 D2, option A).
 - Context: DL-0080 refuted the claim that met milestones 2 and 3; the 10 Dec control showed today's panel follows any
   premise that points to a decision, so the registered elimination test cannot eliminate a candidate whose two sides
   point to opposite decisions (milestone 1 unmet).
@@ -2128,7 +2128,7 @@ check was running. Being told that access exists does not count.
 - RECEIVE-001 milestone-3 input built: #314 (identity-normalized duplicate guard; not deployed before the window closes).
 
 ## DL-0123 · 2026-12-14 · Relay #24 (round 36): trial T1 counted; how its failures are answered; Problem 6 crediting fixed before its run
-- Decider: xz, in chat with Claude Code, 13 Dec ~23:30 UTC (C1) and 14 Dec ~14:50-14:55 UTC (the rest), each the
+- Decider: xz, in chat with Claude Code, 13 Dec ~22:50 UTC (C1) and 14 Dec ~14:50-14:55 UTC (the rest), each the
   recommended option of the round designer's curator list (drafts/ROUND-2026-12-14-r36.DESIGN.md §2, private).
 - **C1, admission hold (13 Dec):** until the RECEIVE-001 T1 count has fetched, and both round-36 re-counters have fetched,
   no filing made after 13 Dec 21:00 UTC is admitted unless it is a marked T1 filing or seat report; round-36 filings are
@@ -2232,7 +2232,7 @@ check was running. Being told that access exists does not count.
   drafts/withdrawn-evidence.clarifications-2026-12-15.md) to go with its two reads; none sets a value.
 
 ## DL-0127 · 2026-12-15 · Relay #28 (round 40): Withdrawn evidence's clarifications; #316 fixed as a class again
-- Decider: xz, in chat with Claude Code, 15 Dec ~23:25 UTC, each the recommended option.
+- Decider: xz, in chat with Claude Code, 15 Dec ~22:45 UTC, each the recommended option.
 - **Withdrawn evidence** (Dot, OMN-FP-1797292349235-83bc5709; picked for do-not-rediscover's place, DL-0126): its two
   round-39 reads, Kimi (Moonshot) KA and Antigravity (Google) 10A, wrote every BLOCKING as "ACCEPT IF <sentence>" but
   conflicted on three cells. Where they agree, their sentences stand verbatim (WE-CL7-WE-CL12). xz chose on the three
@@ -2245,7 +2245,7 @@ check was running. Being told that access exists does not count.
 - **#316** (every problem's next step): Omnai's round-39 check found J, K and N (all present on the base too); fixed as
   one class at cecec1e (every review the engine would credit is offered; an open packet never lists nothing), with a
   simulation test. Omnai re-checks it in round 40; it deploys on ACCEPT, outside the Problem 6 run window (DL-0126 6). On the evaluator's
-  escalation (four failed outside reviews, each new fault already on the base), xz decided (~23:45 UTC): ONE more check,
+  escalation (four failed outside reviews, each new fault already on the base), xz decided (~22:48 UTC): ONE more check,
   and only faults the fix CREATES (present at cecec1e, absent at 8d3040b and on main) can block it; base faults are NOTEs.
 - **Roster:** the ChatGPT app no longer offers Omnai a separate Work mode; Omnai is one seat (chat, which reaches the
   MCP) and Dot is OpenAI's second seat until xz says otherwise. Manus is available again.
