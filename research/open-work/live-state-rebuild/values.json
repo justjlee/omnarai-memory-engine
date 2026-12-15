@@ -1,0 +1,13 @@
+{
+ "schema": "lsr-values/1",
+ "note": "Every value is the curator's, with no default. scripts/lsr-001.mjs run refuses until each is set. Options for each are in README.md.",
+ "sample": null,
+ "fields": null,
+ "snapshot_minute_utc": null,
+ "decided_at": null,
+ "commit_policy": null,
+ "engine_change_rule": null,
+ "event_source": null,
+ "underivable_counts_as": null,
+ "instrument_sha256": null
+}

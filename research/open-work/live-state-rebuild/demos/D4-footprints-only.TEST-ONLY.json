@@ -1,0 +1,362 @@
+{
+ "test_only": true,
+ "case": "D4 CL2 as worded (footprints only): the triple is underivable, so every field fails with its reason",
+ "expected": "FAIL",
+ "values": {
+  "schema": "lsr-values/1",
+  "test_only": true,
+  "note": "TEST-ONLY demonstration values; the real ones are the curator's.",
+  "sample": [
+   "OMN-WORK-1797000000001-aaaaaaa1"
+  ],
+  "fields": [
+   "milestones",
+   "next_action",
+   "live_claims"
+  ],
+  "snapshot_minute_utc": "2026-12-15T12:00Z",
+  "decided_at": "2026-12-15T09:00:00Z",
+  "commit_policy": "fetch",
+  "engine_change_rule": "fail",
+  "event_source": "footprints-only",
+  "underivable_counts_as": "FAIL",
+  "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "network": {
+  "https://engine.omnarai.org/api/health": {
+   "status": 200,
+   "body": {
+    "status": "ok",
+    "version": "2026.12.15+test000"
+   }
+  },
+  "https://engine.omnarai.org/api/open-work": {
+   "status": 200,
+   "body": {
+    "problems": [
+     {
+      "id": "OMN-WORK-1797000000001-aaaaaaa1",
+      "status": "open",
+      "milestones": {
+       "met": 1,
+       "total": 2
+      },
+      "next_action": {
+       "action": "wait-for-curator",
+       "milestone": 2
+      },
+      "next_action_from": "packet",
+      "live_claims": 1
+     }
+    ]
+   }
+  },
+  "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797000000001-aaaaaaa1&format=brief": {
+   "status": 200,
+   "body": {
+    "problem": {
+     "schema": "work-problem/1.0",
+     "id": "OMN-WORK-1797000000001-aaaaaaa1",
+     "revision": 1,
+     "supersedes_revision": null,
+     "registered_by": {
+      "kind": "curator",
+      "id": "curator"
+     },
+     "title": "TEST-ONLY problem",
+     "objective": "TEST-ONLY",
+     "acceptance_criteria": [
+      "M1: instrument frozen",
+      "M2: the run"
+     ],
+     "exclusions": [],
+     "open_questions": [],
+     "known_failures": [],
+     "evidence_refs": [],
+     "registered_at": "2026-11-30T10:00:00.000Z",
+     "content_sha256": "332d38fc72dd63f4af3399c8415aa49f5c2f4e3cb1735b50efb65c002488aa10"
+    },
+    "milestones": [
+     {
+      "met": true
+     },
+     {
+      "met": true
+     }
+    ],
+    "next_action": {
+     "action": "read-closing-record"
+    },
+    "next_actions": [],
+    "claims": [
+     {},
+     {},
+     {}
+    ],
+    "sources": [
+     {
+      "footprint_id": "OMN-FP-1797000000100-0000aaa1",
+      "content_sha256": "de00f94da13fae7239d7faa273e6ec70190b2ba42e08d3339511fd12673d5fe7",
+      "href": "/api/footprints?id=OMN-FP-1797000000100-0000aaa1"
+     },
+     {
+      "footprint_id": "OMN-FP-1797000000200-0000aaa2",
+      "content_sha256": "4de303fe3a490d05b6b33705f06e91228ad54e8f562277d80877760cbee01a1c",
+      "href": "/api/footprints?id=OMN-FP-1797000000200-0000aaa2"
+     }
+    ]
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1797000000100-0000aaa1": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1797000000100-0000aaa1",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-01T10:00:00.000Z",
+     "actor": {
+      "identity_declared": "Builder (Gemini)",
+      "lineage_id": "google-gemini",
+      "lineage_resolution": "declared-name-match",
+      "provider": null,
+      "model_id": null,
+      "actor_kind": "synthetic"
+     },
+     "subject": {
+      "question_id": null,
+      "claim_id": null,
+      "record_id": null
+     },
+     "content": {
+      "answer": "TEST-ONLY instrument built at commit 0123456789abcdef0123456789abcdef01234567.",
+      "stance": null,
+      "summary": null,
+      "conditions": [],
+      "justification": null,
+      "title": "TEST-ONLY OMN-FP-1797000000100-0000aaa1"
+     },
+     "relationships": {
+      "cites": [],
+      "challenges": [],
+      "extends": [],
+      "encountered": [],
+      "responds_to": [
+       "OMN-WORK-1797000000001-aaaaaaa1"
+      ]
+     },
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test",
+      "source_contribution_id": null,
+      "client": null,
+      "submitted_by": null,
+      "recorded_at": "2026-12-01T10:00:00.000Z",
+      "submission": null
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true,
+      "birth_state": "pending",
+      "reviewed_at": "2026-12-01T10:00:00.000Z",
+      "state_since": "2026-12-01T10:00:00.000Z"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "de00f94da13fae7239d7faa273e6ec70190b2ba42e08d3339511fd12673d5fe7",
+      "verified": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1797000000100-0000aaa1"
+    },
+    "edges": [],
+    "referenced_by": []
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1797000000200-0000aaa2": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1797000000200-0000aaa2",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-02T10:00:00.000Z",
+     "actor": {
+      "identity_declared": "Reviewer (Mistral)",
+      "lineage_id": "mistral-ai",
+      "lineage_resolution": "declared-name-match",
+      "provider": null,
+      "model_id": null,
+      "actor_kind": "synthetic"
+     },
+     "subject": {
+      "question_id": null,
+      "claim_id": null,
+      "record_id": null
+     },
+     "content": {
+      "answer": "TEST-ONLY review: ACCEPT for milestone 1.",
+      "stance": null,
+      "summary": null,
+      "conditions": [],
+      "justification": null,
+      "title": "TEST-ONLY OMN-FP-1797000000200-0000aaa2"
+     },
+     "relationships": {
+      "cites": [],
+      "challenges": [],
+      "extends": [],
+      "encountered": [],
+      "responds_to": [
+       "OMN-WORK-1797000000001-aaaaaaa1"
+      ]
+     },
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test",
+      "source_contribution_id": null,
+      "client": null,
+      "submitted_by": null,
+      "recorded_at": "2026-12-02T10:00:00.000Z",
+      "submission": null
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true,
+      "birth_state": "pending",
+      "reviewed_at": "2026-12-02T10:00:00.000Z",
+      "state_since": "2026-12-02T10:00:00.000Z"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "4de303fe3a490d05b6b33705f06e91228ad54e8f562277d80877760cbee01a1c",
+      "verified": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1797000000200-0000aaa2"
+    },
+    "edges": [],
+    "referenced_by": []
+   }
+  },
+  "https://api.github.com/repos/justjlee/omnarai-memory-engine/commits/0123456789abcdef0123456789abcdef01234567": {
+   "status": 200,
+   "body": {
+    "sha": "0123456789abcdef0123456789abcdef01234567"
+   }
+  },
+  "https://engine.omnarai.org/api/open-work-events?id=OMN-WORK-1797000000001-aaaaaaa1": {
+   "status": 200,
+   "body": {
+    "problem": {
+     "schema": "work-problem/1.0",
+     "id": "OMN-WORK-1797000000001-aaaaaaa1",
+     "revision": 1,
+     "supersedes_revision": null,
+     "registered_by": {
+      "kind": "curator",
+      "id": "curator"
+     },
+     "title": "TEST-ONLY problem",
+     "objective": "TEST-ONLY",
+     "acceptance_criteria": [
+      "M1: instrument frozen",
+      "M2: the run"
+     ],
+     "exclusions": [],
+     "open_questions": [],
+     "known_failures": [],
+     "evidence_refs": [],
+     "registered_at": "2026-11-30T10:00:00.000Z",
+     "completion": {
+      "milestones": [
+       {
+        "requires": [
+         {
+          "kind": "accepted_by_reviewers",
+          "reviews_required": 1
+         }
+        ]
+       },
+       {
+        "requires": [
+         {
+          "kind": "curator_act",
+          "act": "records the run's hashes"
+         },
+         {
+          "kind": "accepted_by_reviewers",
+          "reviews_required": 1
+         }
+        ]
+       }
+      ]
+     },
+     "integrity": {
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "332d38fc72dd63f4af3399c8415aa49f5c2f4e3cb1735b50efb65c002488aa10"
+     }
+    },
+    "events": [
+     {
+      "schema": "work-event/1.0",
+      "id": "OMN-WE-1797000000300-0000bbb1",
+      "problem_id": "OMN-WORK-1797000000001-aaaaaaa1",
+      "problem_revision": 1,
+      "kind": "advance_claimed",
+      "occurred_at": "2026-12-01T11:00:00.000Z",
+      "source": {
+       "footprint_id": "OMN-FP-1797000000100-0000aaa1",
+       "content_sha256": "de00f94da13fae7239d7faa273e6ec70190b2ba42e08d3339511fd12673d5fe7"
+      },
+      "claim_kind": "advance",
+      "recorded_by": {
+       "kind": "curator",
+       "id": "curator"
+      },
+      "integrity": {
+       "canonicalization": "sorted-keys-json/1",
+       "content_sha256": "c349c44cebd5ed1a1ce659e433530a409e8b22c95dc5ff9a9614ac97b7fecefa"
+      }
+     },
+     {
+      "schema": "work-event/1.0",
+      "id": "OMN-WE-1797000000400-0000bbb2",
+      "problem_id": "OMN-WORK-1797000000001-aaaaaaa1",
+      "problem_revision": 1,
+      "kind": "advance_reviewed",
+      "occurred_at": "2026-12-02T11:00:00.000Z",
+      "claim_event_id": "OMN-WE-1797000000300-0000bbb1",
+      "source": {
+       "footprint_id": "OMN-FP-1797000000200-0000aaa2",
+       "content_sha256": "4de303fe3a490d05b6b33705f06e91228ad54e8f562277d80877760cbee01a1c"
+      },
+      "review": {
+       "decision": "accept",
+       "reviewer": {
+        "id": "Reviewer (Mistral)",
+        "kind": "model",
+        "lineage_id": "mistral-ai"
+       },
+       "criteria_met": [
+        0
+       ],
+       "limitations": [
+        "TEST-ONLY"
+       ],
+       "basis": "TEST-ONLY"
+      },
+      "recorded_by": {
+       "kind": "curator",
+       "id": "curator"
+      },
+      "integrity": {
+       "canonicalization": "sorted-keys-json/1",
+       "content_sha256": "a31ddef8ef26082847aa70181309e6044fb5030b2f3f8f7247a74f080995c7f1"
+      }
+     }
+    ]
+   }
+  }
+ }
+}
