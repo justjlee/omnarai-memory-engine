@@ -341,4 +341,21 @@ if (flag("--publish")) {
   });
   if (!r.ok) await fail(`publish rejected: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   console.error(`Published → ${ENGINE}/api/info?_view=scorecard`);
+
+  // Engine history (2026-12-15): recompute yesterday and today from their event files into
+  // permanent per-day records, so /visitors never depends on the race-prone aggregate. Best
+  // effort: a failure here is logged and never fails the scorecard run.
+  try {
+    const rb = await fetch(`${ENGINE}/api/info?_view=telemetry-rebuild`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${INGEST}`, "content-type": "application/json", "x-omnarai-self": "1" },
+      body: "{}",
+      signal: AbortSignal.timeout(120000),
+    });
+    const j = await rb.json().catch(() => ({}));
+    for (const x of j.results || []) console.error(`History ${x.day}: ${x.ok ? `${x.total} events stored` : `not stored (${x.reason})`}`);
+    if (!rb.ok) console.error(`History rebuild: HTTP ${rb.status}`);
+  } catch (e) {
+    console.error(`History rebuild skipped: ${e.message}`);
+  }
 }

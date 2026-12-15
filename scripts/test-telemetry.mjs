@@ -2,7 +2,7 @@
 // Unit tests for the pure parts of api/_telemetry.js: classifyCaller (the
 // stranger/self gate) and buildEvent (the enriched event record). No network,
 // no Blob — mock req objects only.
-import { classifyCaller, buildEvent, summarize } from "../api/_telemetry.js";
+import { classifyCaller, buildEvent, summarize, reclassifyEvent, rollupEvents, mergeHistory } from "../api/_telemetry.js";
 
 let pass = 0, fail = 0;
 function t(name, got, want) {
@@ -118,6 +118,38 @@ t("truncation: q capped at 200", e5.q.length, 200);
 
 const e6 = buildEvent(req({ "user-agent": "x" }, { method: "POST", body: { query: "from body", identity: "DeepSeek" } }), "query", "unknown-nonbrowser", now);
 t("POST body q + identity", [e6.q, e6.identity], ["from body", "DeepSeek"]);
+
+// ── permanent history (2026-12-15) ────────────────────────────────────────────
+const ev = (o) => ({ at: "2026-12-01T10:00:00.000Z", endpoint: "mcp", category: "unknown-nonbrowser", ua: "", ipHash: "a", ...o });
+t("reclassify: an old 'external-browser' crawler is a bot today",
+  reclassifyEvent(ev({ category: "external-browser", ua: "Mozilla/5.0 (compatible; AwarioBot/1.0; +https://awario.com/bots.html)" })), "bot-crawler");
+t("reclassify: a monitor UA becomes monitor", reclassifyEvent(ev({ ua: "UptimeRobot/2.0" })), "monitor");
+t("reclassify: the mcp client tag survives", reclassifyEvent(ev({ ua: "node", client: "mcp" })), "mcp-client");
+const roll = rollupEvents("2026-12-01", [
+  ev({ ua: "curl/8", ipHash: "a", country: "US" }),
+  ev({ ua: "curl/8", ipHash: "a", country: "US", endpoint: "council" }),
+  ev({ ua: "UptimeRobot/2.0", ipHash: "b" }),
+  ev({ ua: "", ipHash: null }),
+]);
+t("rollup: counts", [roll.total, roll.byCategory, roll.byEndpoint, roll.byCountry, roll.distinctVisitors],
+  [4, { "ai-agent": 2, monitor: 1, "unknown-no-ua": 1 }, { mcp: 3, council: 1 }, { US: 2 }, 3]);
+t("rollup: no hashes stored", "visitors" in roll, false);
+
+const agg = { totals: { logged: 5 }, byCategory: { monitor: 5 }, byEndpoint: {}, byCountry: {}, firstExternalAt: "2026-12-09T22:47:08.159Z",
+  days: { "2026-12-14": { total: 3, byCategory: { "ai-agent": 3 } }, "2026-12-15": { total: 2, byCategory: { monitor: 2 } } }, recent: [] };
+const legacy = { through: "2026-07-17", firstExternalAt: "2026-06-16T20:29:01.423Z", firstExternal: { at: "2026-06-16T20:29:01.423Z" },
+  totals: { logged: 100 }, byCategory: { "ai-agent": 100 } };
+const daily = [{ day: "2026-12-14", total: 30, byCategory: { "ai-agent": 30 }, byEndpoint: { mcp: 30 }, distinctVisitors: 7 },
+  { day: "2026-07-18", total: 10, byCategory: { "bot-crawler": 10 }, distinctVisitors: 2 }];
+const m = mergeHistory(agg, daily, legacy);
+t("merge: a rebuilt day replaces the aggregate's day", m.days["2026-12-14"].total, 30);
+t("merge: today stays from the aggregate", m.days["2026-12-15"].total, 2);
+t("merge: totals = legacy + every day", m.totals.logged, 100 + 30 + 2 + 10);
+t("merge: categories summed", m.byCategory, { "ai-agent": 130, monitor: 2, "bot-crawler": 10 });
+t("merge: the earliest first-outside-call wins", m.firstExternalAt, "2026-06-16T20:29:01.423Z");
+t("merge: summary reads rebuilt visitors", summarize(m).days["2026-12-14"].distinctVisitors, 7);
+t("merge: no records ⇒ the aggregate unchanged", mergeHistory(agg, [], legacy), agg);
+t("merge: unreadable aggregate ⇒ history still whole", mergeHistory(null, daily, legacy).totals.logged, 140);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
