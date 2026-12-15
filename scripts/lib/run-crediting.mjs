@@ -53,10 +53,16 @@ export const CORRECTION_RELAY_VERIFIER = Object.freeze({
   method: Object.freeze({ name: "correction-relay-run-to-receipt", version: "correction-relay-receipt/1.1" }),
   lineage_id: null,
 });
-// The registered run (RUN-SHEET-001.json at p6-runner-base 405d74e; plan check passes there).
+// The registered run: RUN-SHEET-001.json AS RE-PINNED for the run day (RUN-DAY §2 item 3), on branch
+// p6-run-sheet-2026-12-16 at a12df1a (cut from p6-runner-base 405d74e; plan and dry-run pass there).
+// 2026-12-13: this pinned the DRAFT sheet (66d31643…d796). The runner refuses a DRAFT sheet, and the re-pin that lets
+// it run changes the sheet's sha256, so every real receipt would have been refused WRONG_SHEET, pass or fail (found by
+// the crediting rehearsal, rehearsals/REHEARSAL-P6-CREDITING-2026-12-13.md). If the run day moves, price_date changes,
+// the sheet is re-pinned again, and this pin must follow it.
+export const P6_DRAFT_SHEET_SHA256 = "66d31643cb9f2eb0f9b1ac460acafb04bc6fc2bebb6a693cfd4f1468c958d796";
 export const P6_PINS = Object.freeze({
   study_id: "correction-relay-001",
-  run_sheet_sha256: "66d31643cb9f2eb0f9b1ac460acafb04bc6fc2bebb6a693cfd4f1468c958d796",
+  run_sheet_sha256: "8a4b0daf0d4f2f1ae75e9cc0abb1ea5ef29903d2a1f15168b23053cb4979418c",
   runner_path: "scripts/correction-relay-live.mjs",
   runner_sha256: "b02127e8403ce1b668bf82010bcfea1c0786a60a85793bc1b2212e4c3525f810",
   relays: 24,
