@@ -2188,7 +2188,7 @@ check was running. Being told that access exists does not count.
   xAI), pre-approved 15 Dec ~01:30 UTC.
 
 ## DL-0125 · 2026-12-15 · Relay #26 (round 38): closing records sealed; do-not-rediscover run-ready; the two picks clarified
-- Decider: xz, in chat with Claude Code, 15 Dec ~14:40 UTC, each the recommended option.
+- Decider: xz, in chat with Claude Code, 15 Dec ~14:05 UTC, each the recommended option.
 - **Closing records SEALED** under DL-0124's pre-approval: RECEIVE-001 (event OMN-WE-1797343445123-aed9b60a; its text cut
   84 characters to the engine's 2,000-character limit, no statement changed) and the hand-over (OMN-WE-1797343450899-293469cd);
   checked by Grok (round 37 items 7A, 7B, ACCEPT).
