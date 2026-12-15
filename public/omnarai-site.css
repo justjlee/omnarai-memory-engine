@@ -37,6 +37,11 @@ body.om .next{border-left-color:var(--om-teal)}
 body.om .cardactions button{background:var(--om-teal);border-color:var(--om-teal);color:#fff;font-family:var(--om-sans);font-weight:600;letter-spacing:0;text-transform:none;font-size:14.5px}
 body.om .btnlink{font-family:var(--om-sans);font-weight:600;letter-spacing:0;text-transform:none;font-size:14.5px;border:1.5px solid var(--om-ink)}
 body.om .badge.open{border-color:var(--om-teal);color:var(--om-teal)}
+/* forms on the taking-part pages (contribute, suggest, on deck, participate, receipt): white fields, washed panels */
+body.om input[type=text],body.om select,body.om textarea{background:#fff;border-color:#9aa0a8}
+body.om input[type=text]:focus,body.om select:focus,body.om textarea:focus{border-color:var(--om-teal)}
+body.om .paste{background:var(--om-wash);border-color:var(--om-ink)}
+body.om .receipt,body.om .result{background:var(--om-wash)}
 /* the old top strip stays (its links are part of the page), as the dateline under the masthead */
 body.om .topbar{position:static;background:var(--om-bg);border-bottom:1px solid var(--om-rule)}
 body.om .topbar,body.om .topbar a{color:var(--om-dim)}
