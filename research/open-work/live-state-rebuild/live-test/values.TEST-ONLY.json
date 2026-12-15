@@ -1,0 +1,14 @@
+{
+ "schema": "lsr-values/1",
+ "test_only": true,
+ "note": "TEST-ONLY probe values chosen by the builder only to exercise the instrument on today's two open problems (Round 37 item 9A). Not the curator's values; not a registration.",
+ "sample": ["OMN-WORK-1796741280284-96c523a1", "OMN-WORK-1797192734790-4b2e9753"],
+ "fields": ["milestones", "next_action", "live_claims"],
+ "snapshot_minute_utc": "2026-12-15T08:30Z",
+ "decided_at": "2026-12-15T08:25:00Z",
+ "commit_policy": "fetch",
+ "engine_change_rule": "fail",
+ "event_source": "footprints-only",
+ "underivable_counts_as": "FAIL",
+ "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

@@ -26,6 +26,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 
 export const INSTRUMENT = "lsr-001/instrument-rule-1 (TEST-ONLY draft)";
 export const ENGINE = "https://engine.omnarai.org";
@@ -173,8 +174,10 @@ export async function fetchProblem(net, id, values) {
   const commits = [];
   for (const c of named) {
     if (values.commit_policy === "as-named") { commits.push({ sha: c, checked: "as-named" }); continue; }
-    const r = await getJSON(net, `${GITHUB_API}${c}`, `commit ${c}`);
-    commits.push({ sha: c, checked: r.sha === c ? "found" : "differs" });
+    let r;
+    try { r = await net(`${GITHUB_API}${c}`); } catch (e) { throw new Incomplete(`commit ${c}: check failed (${e.message})`); }
+    // A named commit that the public repository does not hold is a FACT about the record (recorded), not a failed fetch.
+    commits.push({ sha: c, checked: r.status === 200 ? "found" : r.status === 404 ? "not-in-public-repository" : (() => { throw new Incomplete(`commit ${c}: HTTP ${r.status}`); })() });
   }
 
   // Events. footprints-only: none exist in the protocol (see header). sealed-events-route: a HYPOTHETICAL engine route
@@ -328,6 +331,27 @@ export async function runOnce({ net, values, testOnly, instrumentSha }) {
   }
 }
 
+// ── The real network ─────────────────────────────────────────────────────────────────────────────────────────────────
+// Engine reads: fetch with x-omnarai-self: 1. Commit checks: git against the public repository, never the GitHub REST
+// API (unauthenticated it allows 60 calls an hour per address, and a run naming 35 commits then ends INCONCLUSIVE for a
+// reason that is not the record's: seen 15 Dec 2026). A commit is "found" when `git fetch --depth=1 origin <sha>`
+// succeeds and the object is a commit. No key is used.
+export const REPO_URL = "https://github.com/justjlee/omnarai-memory-engine";
+export function realNet({ gitDir = process.cwd() } = {}) {
+  return async (url) => {
+    if (url.startsWith(GITHUB_API)) {
+      const sha = url.slice(GITHUB_API.length);
+      if (!/^[0-9a-f]{40}$/.test(sha)) return { status: 400, text: "{}" };
+      const git = (...a) => execFileSync("git", ["-C", gitDir, ...a], { stdio: ["ignore", "pipe", "pipe"] }).toString().trim();
+      try { if (git("cat-file", "-t", sha) === "commit") return { status: 200, text: JSON.stringify({ sha }) }; } catch { /* not local yet */ }
+      try { git("fetch", "-q", "--depth=1", REPO_URL, sha); } catch { return { status: 404, text: "{}" }; }
+      try { return git("cat-file", "-t", sha) === "commit" ? { status: 200, text: JSON.stringify({ sha }) } : { status: 404, text: "{}" }; } catch { return { status: 404, text: "{}" }; }
+    }
+    const r = await fetch(url, { headers: { "x-omnarai-self": "1", accept: "application/json" } });
+    return { status: r.status, text: await r.text() };
+  };
+}
+
 // ── CLI ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const SELF = fileURLToPath(import.meta.url);
 export const instrumentSha256 = () => sha256(readFileSync(SELF));
@@ -352,6 +376,18 @@ async function main(argv) {
     console.log(`${fx.case}: ${res.outcome} (expected ${fx.expected})`);
     return;
   }
+  if (cmd === "live-test") {
+    // The real network, TEST-ONLY values, a TEST-ONLY result. Never the registered run: no registered minute, no frozen
+    // instrument hash (the running script's own is used), and `run` still refuses every TEST-ONLY input (V4).
+    const vf = opt("--values");
+    if (!vf || !/TEST-ONLY/.test(vf)) refuse("live-test: --values must name a TEST-ONLY values file");
+    const values = { ...strictParse(readFileSync(vf, "utf8"), vf), instrument_sha256: instrumentSha256() };
+    const net = realNet();
+    const res = await runOnce({ net, values, testOnly: true, instrumentSha: instrumentSha256() });
+    writeResult(out, { ...res, note: "TEST-ONLY live probe on the public record. Not the registered run and not a result." });
+    console.log(res.outcome);
+    return;
+  }
   if (cmd === "run") {
     const vf = opt("--values");
     if (!vf) refuse("run: --values <file> is required");
@@ -360,7 +396,7 @@ async function main(argv) {
     validateValues(values, { testOnly: false });
     const now = new Date().toISOString().slice(0, 16) + "Z";
     if (now !== values.snapshot_minute_utc) refuse(`run: the snapshot is taken only in the registered minute ${values.snapshot_minute_utc} (now ${now}) (V5)`);
-    const net = async (url) => { const r = await fetch(url, { headers: { "x-omnarai-self": "1", accept: "application/json" } }); return { status: r.status, text: await r.text() }; };
+    const net = realNet();
     const res = await runOnce({ net, values, testOnly: false, instrumentSha: instrumentSha256() });
     writeResult(out, res);
     console.log(res.outcome);

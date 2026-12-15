@@ -8,8 +8,9 @@ Claude chat (Claude Opus 5.5, Anthropic). Its milestone-1 reviewer will not be A
 
 | File | What it is |
 |---|---|
-| `scripts/lsr-001.mjs` | fetcher (CL2), derivation `instrument-rule/1` (CL3), comparator, CLI (`demo`, `run`) |
-| `scripts/test-lsr-001.mjs` | 24 tests: the demos, byte identity, V1–V8, hash rules, two cross-checks against the engine's own projection |
+| `scripts/lsr-001.mjs` | fetcher (CL2), derivation `instrument-rule/1` (CL3), comparator, CLI (`demo`, `live-test`, `run`) |
+| `research/open-work/live-state-rebuild/live-test/` | TEST-ONLY probe values and two byte-identical result files from the public record, 15 Dec 2026 |
+| `scripts/test-lsr-001.mjs` | 25 tests: the demos, byte identity, V1–V8, hash rules, two cross-checks against the engine's own projection |
 | `research/open-work/live-state-rebuild/values.json` | every curator value, all `null`; `run` refuses until each is set |
 | `research/open-work/live-state-rebuild/demos/build-demos.mjs` | builds the four TEST-ONLY cases (fictional ids, fake network) |
 | `research/open-work/live-state-rebuild/demos/D*.TEST-ONLY.json` | D1 match → PASS, D2 mismatch → FAIL, D3 incomplete → INCONCLUSIVE, D4 CL2 as worded → FAIL |
@@ -69,7 +70,11 @@ Two ways out, for the curator (no choice made here):
 - **Unparseable vs duplicate-key.** A fetched body that is not JSON is INCONCLUSIVE (the draft's words). A
   duplicate-key body is refused (V8), because it can be read two ways.
 - **Hash mismatch.** Refused, not INCONCLUSIVE: a source that does not re-hash is not "incomplete data".
-- **Commits.** Recorded (fetched from GitHub or taken as named, `commit_policy`). Rule 1 derives nothing from them.
+- **Commits.** Recorded, either checked with git against the public repository (`git fetch --depth=1 <repo> <sha>`, then
+  `cat-file`) or taken as named (`commit_policy`). Never through the GitHub REST API: unauthenticated it allows 60 calls an
+  hour per address, and on 15 Dec the first live probe ended INCONCLUSIVE on an HTTP 403 rate limit, which says nothing
+  about the record. A named commit the repository lacks is recorded as `not-in-public-repository`; a refused check is
+  INCONCLUSIVE (LSR-C1). Rule 1 derives nothing from commits.
 - **Snapshot moment.** `run` refuses outside the registered UTC minute, reads health and the index first, then briefs
   and footprints.
 
@@ -92,5 +97,18 @@ Two ways out, for the curator (no choice made here):
 | V7 no defaults | every value null in the committed file; each null refused by name | LSR-V7, LSR-V7b |
 | V8 malformed | duplicate keys refused anywhere; non-JSON network body INCONCLUSIVE | LSR-V8a–c |
 
-Not done here: the real-path TEST-ONLY run on today's two open problems. This session's shell could not reach
-engine.omnarai.org (blocked by the network allowlist), and the MCP returns rendered text, not hashable bodies.
+## The TEST-ONLY live probe (15 Dec 2026, 08:27–08:28 UTC)
+
+`node scripts/lsr-001.mjs live-test --values research/open-work/live-state-rebuild/live-test/values.TEST-ONLY.json --out <file>`
+reads the public record with TEST-ONLY values the builder chose only to exercise the instrument (`footprints-only`,
+`commit_policy: fetch`, `underivable_counts_as: FAIL`). `run` still refuses every TEST-ONLY input. Result: **FAIL**, engine
+`2026.12.15+1e91181`.
+
+- All 94 source footprints (87 + 7) were fetched one by one and re-hash by H1 to their integrity and to the brief's listing.
+  A separate check found the naive hash matches 0 of 94.
+- 35 named commits (30 + 5): all found in the public repository.
+- The live brief's `problem` has no `completion`. `?format=events` answers 400 and `/api/open-work-events` answers 404.
+- Every field is UNDERIVABLE, against live values of 2/4, `review-for-milestone 4` and 3 claims (Problem 6) and 1/2,
+  `wait-for-curator 2` and 1 claim (do-not-rediscover). Both `next_action` values came from the packet
+  (`next_action_from.kind: packet`).
+- Two runs wrote byte-identical files (sha256 in the PR description). This is a finding for the reads, not a result.

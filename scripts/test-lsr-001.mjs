@@ -169,3 +169,15 @@ test("LSR-R1: an accept from the claim author's own family credits nothing (rule
   assert.equal(mine.milestones, `${row.milestones.met}/${row.milestones.total}`);
   assert.equal(mine.next_action, `${row.next_action.action} ${row.next_action.milestone}`);
 });
+test("LSR-C1: a named commit the repository lacks is recorded, not fatal; a refused commit check (e.g. HTTP 403 rate limit) is INCONCLUSIVE", async () => {
+  const fx = clone(load("D1-match"));
+  const key = Object.keys(fx.network).find((u) => u.startsWith("https://api.github.com/"));
+  fx.network[key] = { status: 404, body: {} };
+  const r = await run(fx);
+  assert.equal(r.outcome, "PASS");
+  assert.deepEqual(r.problems[0].commits.map((c) => c.checked), ["not-in-public-repository"]);
+  fx.network[key] = { status: 403, body: { message: "API rate limit exceeded" } };
+  const r2 = await run(fx);
+  assert.equal(r2.outcome, "INCONCLUSIVE");
+  assert.match(r2.reason, /HTTP 403/);
+});
