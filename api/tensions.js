@@ -6,6 +6,7 @@ import { appendGrownEntry } from "./_grown.js";
 import { buildSynthesisProposal, saveProposal } from "./_proposals.js";
 import { waitUntil } from "@vercel/functions";
 import { recordAccess } from "./_telemetry.js";
+import { checkBudget, recordSpend, budgetExceededBody } from "./_budget.js";
 
 /**
  * Omnarai Tensions API
@@ -247,6 +248,20 @@ DECIDABLE: <yes | no — and if no, name the kind of difference (values | framin
   }
 }
 
+// Both public model-calling repair acts (crux, synthesis-drafted) sit behind the
+// hard compute ceiling, like council and query. Charged BEFORE the call (as
+// query.js does) so concurrent runs see each other's spend; fails closed.
+// Returns true when the caller may spend, or sends the 429 and returns false.
+async function spendAllowed(res, kind) {
+  const budget = await checkBudget(kind);
+  if (!budget.allowed) {
+    res.status(429).json(budgetExceededBody(kind, budget, { method: "GET", url: "/api/tensions" }));
+    return false;
+  }
+  await recordSpend(kind);
+  return true;
+}
+
 async function repairTension(req, res, body) {
   const { key, disposition, note, actor, reclassify } = body;
   if (!key || !disposition) {
@@ -259,9 +274,10 @@ async function repairTension(req, res, body) {
   const tension = await loadTension(key);
   if (!tension) return res.status(404).json({ error: `No tension with key ${key}` });
 
-  // ── crux — diagnose decidability, ungated. Does NOT set `resolution`: the
+  // ── crux — diagnose decidability, ungated (no key needed) but budget-capped. Does NOT set `resolution`: the
   // tension stays OPEN, now carrying a `crux` that says what would settle it. ──
   if (disposition === "crux") {
+    if (!(await spendAllowed(res, "crux"))) return;
     const crux = await diagnoseCrux(tension);
     if (!crux) return res.status(502).json({ error: "Crux diagnosis failed (no ANTHROPIC_API_KEY or model error)" });
     crux.note = note || null;
@@ -327,8 +343,9 @@ async function repairTension(req, res, body) {
     });
   }
 
-  // ── synthesis-drafted — creates a PENDING proposal, ungated (mirrors store propose) ──
+  // ── synthesis-drafted — creates a PENDING proposal, ungated (mirrors store propose) but budget-capped ──
   if (disposition === "synthesis-drafted") {
+    if (!(await spendAllowed(res, "synthesis"))) return;
     const draft = await draftSynthesis(tension);
     if (!draft) return res.status(502).json({ error: "Synthesis drafting failed (no ANTHROPIC_API_KEY or model error)" });
 

@@ -58,6 +58,8 @@ const COST_USD = {
   cron_frontier: 0.35,
   trace: 0.08, //   baseline + augmented + delta = 3 Sonnet passes
   query: 0.04, //   one Sonnet deliberation (+ Haiku classifier)
+  crux: 0.02, //    tensions repair "crux": one Sonnet call, max 900 output tokens (~$0.015)
+  synthesis: 0.03, // tensions repair "synthesis-drafted": one Sonnet call, max 1200 output tokens (~$0.02)
 };
 
 export function budgetCapUsd() {
