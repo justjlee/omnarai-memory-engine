@@ -41,7 +41,7 @@ imports engine code (api/); the derivation rule is written in the instrument (te
 CL8 (values to list; Cleo (7), Dot (7)). Listed as curator values with no default, beside the draft's §9: the
 engine-change rule (CL3), the re-run bound (attempts and days), and whether commits named by events are fetched (CL4).
 
-Checked before sending (evaluator lessons L-37-1, L-37-2), 15 Dec 2026 ~15:00 UTC, read-only from the live store with
+Checked before sending (evaluator lessons L-37-1, L-37-2), 15 Dec 2026 ~14:10 UTC, read-only from the live store with
 PR #325's view logic: for both open problems the triple recomputed from the view alone equals the live one (Problem 6:
 2 of 4, review-for-milestone 4, 3 live claims, from 91 events; do-not-rediscover: 1 of 2, wait-for-curator 2, 1 live
 claim, from 12 events); all 103 records re-hash to their seals. Grid: one problem mismatching and another's fetch failing
