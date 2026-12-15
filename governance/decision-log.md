@@ -2250,3 +2250,9 @@ check was running. Being told that access exists does not count.
 - **Roster:** the ChatGPT app no longer offers Omnai a separate Work mode; Omnai is one seat (chat, which reaches the
   MCP) and Dot is OpenAI's second seat until xz says otherwise. Manus is available again.
 - Money: none spent. Room $16.12 (15 Dec 22:32 UTC). Logged: 2026-12-15 by Claude Code (Anthropic).
+- **Also decided (xz, ~23:00 UTC), each the recommended option:** live-state CL10 = option (b) (a second read of the
+  events view inside the snapshot minute; research/open-work/drafts/live-state-rebuild-001.clarifications-2026-12-15-r40.md);
+  rule-rebuild-001 RR-CL11 = option (i) (the tolerance reaches numbers nested in a shaped or mapped field;
+  research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15-r40.md); Withdrawn evidence's milestone-1
+  instrument built now by Antigravity (Google), TEST-ONLY, reviewed next round by Vibe (Mistral), Kimi the fallback. The
+  milestone-1 values (the sheets) are left for later, row by row.
