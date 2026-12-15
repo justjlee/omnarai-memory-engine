@@ -506,3 +506,66 @@ test("[N9] after a run answers, the step that finishes the milestone is listed: 
   assert.equal(out["G receipt"], "open review-for-milestone,reconcile-failing-test,independent-test", "G: the review of the FAIL is offered and leads");
   assert.equal(out["G done"], "solved read-closing-record,reconcile-failing-test,independent-test");
 });
+
+test("[N10] a curator act declared first is named before and after a run answers (H), and on a problem with no claim (I) (round 38 item 1C)", () => {
+  // Omnai Work mode's probe /tmp/r37-1c (OMN-FP-1797362570596-deb1d696), at b467277: H [act, run with a review] listed
+  // the review after a FAIL while the act (the worksheet release the review needs) was hidden; I [act] alone, with no
+  // claim, offered only "attempt", though recording the act alone solves it.
+  const A = { kind: "curator_act", act: "Release the sealed audit worksheet" };
+  const R = { kind: "answered_by_run", verifier_id: VRUN.id, answers: ["fail"], reviews_required: 1 };
+  const steps = (p, events) => derive(p, events).next_actions.map((s) => s.action).join(",");
+  const p = problem([{ requires: [A, R] }], ["After the curator releases the sealed audit worksheet, independently recompute the FAIL receipt from that worksheet."]);
+  const c = ev(p, "advance_claimed", src(TASK));
+  const receipt = W.seal({ schema: W.VERIFIER_RECEIPT_SCHEMA, id: W.mintReceiptId(++ms, bytes()), verifier_id: VRUN.id, subject: { claim_event_id: c.id, ...src(TASK).source }, result: "fail", method: VRUN.method, scope_note: "fixture", limitations: ["fixture only"], executed_at: new Date(ms).toISOString() });
+  const t = ev(p, "advance_tested", { claim_event_id: c.id, receipt });
+  const act = ev(p, "curator_act", { milestone: 0, note: A.act, evidence: "published worksheet" });
+  const v = review(p, c, DOT, [0]);
+  assert.equal(steps(p, [c]), "wait-for-run,wait-for-curator,independent-test", "H before the receipt: the run leads, the release is named");
+  assert.equal(steps(p, [c, t]), "wait-for-curator,reconcile-failing-test,independent-test", "H sealed: the release is the step; no review yet");
+  assert.match(ofAction(derive(p, [c, t]), "wait-for-curator")[0].detail, /Release the sealed audit worksheet\. Nothing can be reviewed for it until that is recorded\./);
+  assert.equal(steps(p, [c, t, act]), "review-for-milestone,reconcile-failing-test,independent-test", "H released: the review leads");
+  assert.equal(derive(p, [c, t, act, v]).status, "solved");
+  const i = problem([{ requires: [A] }], ["The curator releases the sealed audit worksheet."]);
+  assert.equal(steps(i, []), "wait-for-curator,attempt", "I: the act is named with no claim");
+  assert.match(ofAction(derive(i, []), "wait-for-curator")[0].detail, /the act alone meets it/);
+  assert.equal(derive(i, [ev(i, "curator_act", { milestone: 0, note: A.act, evidence: "published worksheet" })]).status, "solved");
+  assert.deepEqual([C.validateCompletion(p.completion, 1), C.validateCompletion(i.completion, 1)], [[], []]);
+});
+
+test("[N11] every milestone shape: a first unmet curator act is always named and never bypassed by a review; an open problem always has a step", () => {
+  // The class behind E, H and I: enumerate every order of {act, review, run (no review | one review)} up to three
+  // requirements, under every event history a milestone can be in, and check the rule on all of them.
+  const A = { kind: "curator_act", act: "the curator records it" };
+  const V = { kind: "accepted_by_reviewers", reviews_required: 1 };
+  const R0 = { kind: "answered_by_run", verifier_id: VRUN.id, answers: ["pass", "fail"] };
+  const R1 = { ...R0, reviews_required: 1 };
+  const kinds = [A, V, R0, R1];
+  const shapes = [];
+  const grow = (seq) => { if (seq.length) shapes.push(seq); if (seq.length === 3) return; for (const k of kinds) if (!seq.some((x) => x.kind === k.kind)) grow([...seq, k]); };
+  grow([]);
+  const STEP = new Set(["wait-for-curator", "wait-for-run", "review-for-milestone", "attempt", "independent-test", "independent-review", "reconcile-failing-test"]);
+  let checked = 0;
+  for (const requires of shapes) {
+    const p = problem([{ requires }, { requires: [V] }]);
+    const c = ev(p, "advance_claimed", src(TASK));
+    const rec = (result) => ev(p, "advance_tested", { claim_event_id: c.id, receipt: W.seal({ schema: W.VERIFIER_RECEIPT_SCHEMA, id: W.mintReceiptId(++ms, bytes()), verifier_id: VRUN.id, subject: { claim_event_id: c.id, ...src(TASK).source }, result, method: VRUN.method, scope_note: "fixture", limitations: ["fixture only"], executed_at: new Date(ms).toISOString() }) });
+    const act = ev(p, "curator_act", { milestone: 0, note: A.act, evidence: "x" });
+    const histories = [[], [c], [c, rec("pass")], [c, rec("fail")], [c, act], [c, rec("pass"), act], [c, rec("fail"), act], [c, review(p, c, DOT, [0])]];
+    for (const events of histories) {
+      const q = derive(p, events);
+      assert.deepEqual(C.validateCompletion(p.completion, 2), []);
+      if (q.status !== "open") continue;
+      const label = `${requires.map((x) => x.kind + (x.reviews_required ? "+r" : "")).join(">")} | ${events.map((e) => e.kind).join(",") || "no events"}`;
+      assert.ok(q.next_actions.some((s) => STEP.has(s.action)), `${label}: an open problem offers a step`);
+      const m = q.milestones[0];
+      if (m.met) continue;
+      const firstUnmet = m.requirements.find((x) => !x.met);
+      if (firstUnmet.kind === "curator_act") {
+        assert.ok(q.next_actions.some((s) => s.action === "wait-for-curator" && s.milestone === 1), `${label}: the first unmet act is named`);
+        assert.ok(!q.next_actions.some((s) => s.action === "review-for-milestone" && s.milestone === 1), `${label}: no review bypasses the act`);
+      }
+      checked++;
+    }
+  }
+  assert.ok(shapes.length === 26 && checked > 150, `${shapes.length} shapes, ${checked} open histories checked`);
+});
