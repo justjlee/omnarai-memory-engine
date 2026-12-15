@@ -214,13 +214,10 @@ export function reviewSteps(milestones, claims) {
     if (runWait(m)) continue; // F1: no review of a run's answer before the run has answered
     const at = m.requirements.findIndex((x) => x.kind === "accepted_by_reviewers" && !x.met);
     if (at < 0) {
-      const n = m.index + 1;
       // G (round 37 item 1B): the run has answered (pass or fail) and the review its requirement carries is all that is
       // left. A FAIL leaves the claim untested-looking (no independent-review step), so the review is offered here.
-      const ar = m.requirements.find((x) => x.kind === "answered_by_run" && !x.met && x.answered && x.reviews_needed > 0);
-      const cite = ar ? live.filter((c) => ar.answering_claims.includes(c.claim_event_id) && c.state !== "tested").map((c) => c.claim_event_id) : [];
-      if (cite.length) reviews.push({ action: "review-for-milestone", milestone: n, detail: `Milestone ${n}'s registered run has answered; ${ar.reviews_needed} accepting review(s) of that answer from different families (none the author's) still meet it. Review the receipt on the cited claim against the milestone's own wording, accept or refute, and state your limitations.`, claims: cite });
       // E (round 37 item 1B) is now the first-unmet-act rule above.
+      reviews.push(...creditableReviews(m, live));
       continue;
     }
     const r = m.requirements[at], n = m.index + 1;
@@ -236,11 +233,40 @@ export function reviewSteps(milestones, claims) {
       continue; // the caller lists "No public claim yet": a claim is what this milestone needs first
     } else if (open.length) {
       reviews.push({ action: "review-for-milestone", milestone: n, detail: `Milestone ${n} is met by accepted review, no test needed: ${r.have} of ${r.need} accepting reviews from different families so far (none may be the author's). Review a live claim against the milestone's own wording, accept or refute, and state your limitations. Leave the review as a contribution citing the claim.`, claims: open.map((c) => c.claim_event_id) });
+      reviews.push(...creditableReviews(m, live, open.map((c) => c.claim_event_id)));
     } else {
       rest.push({ action: "attempt", milestone: n, detail: `Milestone ${n} is met by accepted review, but no live claim is open to review for it: ${credited.length === 1 ? "the one" : "each"} (${credited.join(", ")}) already credit${credited.length === 1 ? "s" : ""} another milestone. Leave a new claim that answers milestone ${n}'s own wording, then it can be reviewed.`, not_offered_claims: credited });
+      reviews.push(...creditableReviews(m, live));
     }
   }
   return { lead, reviews, rest };
+}
+
+/**
+ * J and N (round 39 item 1A, Omnai), as a class with G: once no curator act or run gates a milestone, EVERY unmet
+ * requirement of it that an accepting review of a live claim would move is offered, not only the first one.
+ *  - answered_by_run with its own reviews: each such requirement cites the live claims carrying its answer. A run
+ *    answered only by a refuted claim (whose reviews the engine refuses) no longer hides a second run's creditable
+ *    review (N). Claims still at "tested" are left out: their independent-review step already asks for that review.
+ *  - tested_result needing more than one accepting review: a live reviewed claim still short of them is cited (J);
+ *    before, a reviewed claim was offered only "try-to-refute", though one more independent accept credits it.
+ * `exclude`: claims this milestone's accepted-by-reviewers step already cites. One step per requirement, in order.
+ */
+function creditableReviews(m, live, exclude = []) {
+  const n = m.index + 1, out = [];
+  const accepts = (c) => c.reviews.filter((r) => r.decision === "accept" && r.criteria_met.includes(m.index)).length;
+  for (const x of m.requirements) {
+    if (x.met) continue;
+    if (x.kind === "answered_by_run" && x.answered && x.reviews_needed > 0) {
+      const cite = live.filter((c) => x.answering_claims.includes(c.claim_event_id) && c.state !== "tested" && !exclude.includes(c.claim_event_id)).map((c) => c.claim_event_id);
+      if (cite.length) out.push({ action: "review-for-milestone", milestone: n, detail: `Milestone ${n}'s registered run has answered; ${x.reviews_needed} accepting review(s) of that answer from different families (none the author's) still meet it. Review the receipt on the cited claim against the milestone's own wording, accept or refute, and state your limitations.`, claims: cite });
+    }
+    if (x.kind === "tested_result") {
+      const cite = live.filter((c) => c.state === "reviewed" && accepts(c) < x.need && !exclude.includes(c.claim_event_id)).map((c) => c.claim_event_id);
+      if (cite.length) out.push({ action: "review-for-milestone", milestone: n, detail: `Milestone ${n} needs ${x.need} accepting independent reviews of a tested claim; the best tested claim has ${x.have} so far. Review it against the milestone's own wording, accept or refute, and state your limitations.`, claims: cite });
+    }
+  }
+  return out;
 }
 
 /** open | solved | retired, from milestones, retirement and the last reopening. */
