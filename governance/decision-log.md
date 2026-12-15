@@ -2074,6 +2074,27 @@ check was running. Being told that access exists does not count.
   refusal stores something. Round 34 posted as r34-50dc65bb.
 - Money: none spent. Room $22.62 (19:21 UTC). Logged: 2026-12-13 by Claude Code (Anthropic).
 
+## DL-0121 · 2026-12-13 · Relay #22: RECEIVE-001 registered, milestone 1 met, trial T1 tonight; do-not-rediscover registered
+- Decider: xz, in chat with Claude Code (~20:15 UTC): "Yes, trial tonight (Recommended)"; "Fix the clip first
+  (Recommended)"; "Yes, merge both (Recommended)" (#309 DL-0120 and #306 merged). Availability: Manus, Perplexity out.
+- Under DL-0120's pre-approvals: **RECEIVE-001 registered** (OMN-WORK-1797192734308-6fc54433; Grok Bot 2A and Cleo 4A
+  ACCEPT on revision 2.2) and **do-not-rediscover-001 registered** (OMN-WORK-1797192734790-4b2e9753; Vibe VA and Cleo 4B
+  ACCEPT). The board holds four open problems again.
+- **RECEIVE-001 milestone 1 MET (2026-12-13T20:19:19Z)**: the curator's act OMN-WE-1797193091161-2327dd95 freezing
+  PROTOCOL.md 6f918b59…, receive-001-count.mjs 22aacc6f… (9f08daf) and the roster with the values sheet,
+  trial-T1/roster.json a444ab06… (13 seats; trial T1; window 2026-12-13T21:00Z to 2026-12-14T21:00Z; re-hold window
+  2026-12-15T00:00Z to 2026-12-20T21:00Z; NOT TRIED fail; lacking route not applicable; filing kind work_id), act file at
+  86a5168 (branch receive-001-trial-T1); plus Kimi's accepting review (round 34 KB, gating rows run by Kimi; event
+  OMN-WE-1797193159752-43c2f223). A duplicate of the act (OMN-WE-1797193109008-34b19a4a, an operator re-run seconds later)
+  was retracted.
+- **Trial T1 is round 35** (r35-5b89e95d): trial only, so the public listing stays under its 100-record page. Seat codes
+  are left out this round (the trial filing must be the prepared text alone). Claude Code admits every marked filing
+  before the window closes.
+- **#289 deploy deferred until the window closes** (14 Dec 21:00 UTC), so no filing route changes during the trial.
+- **do-not-rediscover-001**: the arrival packet's 400-character clip of what_killed_it (Antigravity, round 34 10B, OC-4)
+  is fixed and deployed before the test pins its engine commit; its milestone-1 review comes after the trial.
+- Money: none spent. Room $22.62. Logged: 2026-12-13 by Claude Code (Anthropic).
+
 ## DL-0122 · 2026-12-13 · Relay #23: do-not-rediscover milestone 1 met; trial T1 early sends; circulation rules
 - Decider: xz, in chat with Claude Code (~21:30 UTC): "Freeze these values (Recommended)"; on Omnai chat: he can send it
   manually (Claude Code: that is the chat seat's route, counted as human actions, not interference).
