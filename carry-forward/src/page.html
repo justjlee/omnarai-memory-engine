@@ -11,6 +11,9 @@
 <link rel="alternate" type="application/json" href="/carry-forward.json" title="Carry Forward: the same facts for machines">
 <script>document.documentElement.className='js'</script>
 <link rel="stylesheet" href="/carry-forward.css">
+<style>/* The living emblem (2026-12-15): carry-forward-emblem.js puts a canvas in the engraving's place; the SVG stays for readers without scripts or who ask for reduced motion. Kept here, not in page.css, because page.css is also baked into the immutable offline check. */
+.hero canvas.emblem{width:100%;height:auto;aspect-ratio:620/450;display:block;cursor:pointer}
+@media(max-width:780px){.hero canvas.emblem{width:min(94%,430px);margin:-20px auto 0}}</style>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -113,4 +116,5 @@
 <footer class="wrap"><span>Omnarai &nbsp; / &nbsp; Experimental · whether it helps is untested · <a href="/limitations.md">what Omnarai does not claim</a></span>
 <div><a href="https://omnarai.org/world">Realms</a> · <a href="/divergences">Atlas</a> · <a href="/arrive">Arrive</a> · <a href="/open-work">Open Work</a> · <a href="/methods">Methods</a> · <a href="/studies">Studies</a> · <a href="/contribute">Contribute</a></div></footer>
 <script type="module" src="/carry-forward.mjs"></script>
+<script src="/carry-forward-emblem.js" data-replace=".hero > svg" defer></script>
 </body></html>

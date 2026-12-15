@@ -16,6 +16,7 @@ human-initiated). The kit's design documents are not copied here; this folder ho
 | `src/table.mjs` | The offline check's table: two named conditions and tick boxes per case, turned into `boundary-cases/1` and back. |
 | `src/client.mjs` | The page client. Concatenated by the build, not imported. Same-origin public GETs only. |
 | `src/page.html`, `src/page.css`, `src/art.mjs` | The page. The engraving is decorative, not a plot of data. |
+| `src/emblem.js` | The animated engraving (`/carry-forward-emblem.js`). Takes the still engraving's place when scripts run; the SVG stays for no-JS and reduced motion. Same file as omnarai.org's `emblem.js`: keep the two identical. |
 | `src/borrow.html` | The portable offline check (`/the-word-only.html`). Its own CSP forbids every request. |
 | `cases/` | The fictional practice cases and answers. Teaching material, evidence of nothing, never part of a study. |
 | `cli.mjs` | `check`, `pin`, `note`, `diff` on local files you saved yourself. |
