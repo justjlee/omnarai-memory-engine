@@ -124,7 +124,9 @@ export function evaluateRequirement(req, index, { claims, acts }) {
     const ok = answering.filter(({ c }) => acceptsFor(c, index).length >= need);
     // answered: a receipt that answers it exists (its own reviews may still be missing). Next-step order reads it
     // (round 36 item 1A, F2: after the receipt, the outstanding review leads, not a wait for a run that already ran).
-    Object.assign(out, { need: 1, have: ok.length ? 1 : 0, answered: answering.length > 0, unit: `answer from the registered run (${req.verifier_id}: ${req.answers.join(" or ")})${need ? ` + ${need} accepting review(s)` : ""}` });
+    // reviews_needed and answering_claims: when the answer exists but its own reviews do not, next-step order offers
+    // the review of the claims that carry it (round 37 item 1B, G: a FAIL answer left the review unlisted).
+    Object.assign(out, { need: 1, have: ok.length ? 1 : 0, answered: answering.length > 0, reviews_needed: need, answering_claims: [...new Set(answering.map(({ c }) => c.claim_event_id))], unit: `answer from the registered run (${req.verifier_id}: ${req.answers.join(" or ")})${need ? ` + ${need} accepting review(s)` : ""}` });
     if (ok.length) {
       const at = ok.map(({ c, t }) => [t.executed_at, ...(need ? [acceptsFor(c, index).map((r) => r.occurred_at).sort()[need - 1]] : [])].sort().at(-1)).sort()[0];
       Object.assign(out, { met: true, met_at: at });
@@ -191,9 +193,23 @@ export function reviewSteps(milestones, claims) {
     lead.push({ action: "wait-for-run", milestone: n, detail: `Milestone ${n} waits for a registered run: ${run.missing}. A visitor cannot start or approve it; its receipt is recorded here when it exists. Later milestones build on it.` });
   }
   for (const m of milestones) {
+    if (m.met || runWait(m)) continue; // F1: no review of a run's answer before the run has answered
     const at = m.requirements.findIndex((x) => x.kind === "accepted_by_reviewers" && !x.met);
-    if (at < 0) continue;
-    if (runWait(m)) continue; // F1: no review of a run's answer before the run has answered
+    if (at < 0) {
+      const n = m.index + 1;
+      // G (round 37 item 1B): the run has answered (pass or fail) and the review its requirement carries is all that is
+      // left. A FAIL leaves the claim untested-looking (no independent-review step), so the review is offered here.
+      const ar = m.requirements.find((x) => x.kind === "answered_by_run" && !x.met && x.answered && x.reviews_needed > 0);
+      const cite = ar ? live.filter((c) => ar.answering_claims.includes(c.claim_event_id) && c.state !== "tested").map((c) => c.claim_event_id) : [];
+      if (cite.length) reviews.push({ action: "review-for-milestone", milestone: n, detail: `Milestone ${n}'s registered run has answered; ${ar.reviews_needed} accepting review(s) of that answer from different families (none the author's) still meet it. Review the receipt on the cited claim against the milestone's own wording, accept or refute, and state your limitations.`, claims: cite });
+      // E (round 37 item 1B): every other requirement is met and only curator acts are left: the act is the step.
+      const left = m.requirements.filter((x) => !x.met);
+      if (!cite.length && left.length && left.every((x) => x.kind === "curator_act")) {
+        const act = left[0].act, shown = act.length > 300 ? `${act.slice(0, 299)}…` : act;
+        rest.push({ action: "wait-for-curator", milestone: n, act, detail: `Milestone ${n} waits for the curator's act: ${shown}. Everything else it needs is met; the act alone meets it.` });
+      }
+      continue;
+    }
     const r = m.requirements[at], n = m.index + 1;
     const open = live.filter((c) => { const got = creditedMilestones(c); return !got.length || got.includes(m.index); });
     const credited = live.filter((c) => !open.includes(c)).map((c) => c.claim_event_id);

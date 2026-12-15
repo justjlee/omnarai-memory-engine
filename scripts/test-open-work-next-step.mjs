@@ -475,3 +475,34 @@ test("[N8] a run milestone's review is offered only once a receipt answers it; a
   assert.equal(out["D before"], "review-for-milestone,independent-test");
   assert.equal(out["D after"], "review-for-milestone,independent-test");
 });
+
+test("[N9] after a run answers, the step that finishes the milestone is listed: its curator act (E) or its review of a FAIL (G) (round 37 item 1B)", () => {
+  // Omnai Work mode's probe /tmp/r37-extra (OMN-FP-1797321196458-d63a35f4), at b7b80f1: E [run, curator act] after a
+  // PASS listed only independent-review, hiding the act; G (review inside the run) after a FAIL listed only
+  // reconcile-failing-test, hiding the review. F (separate review, FAIL) was the control and stays as it was.
+  const R = { kind: "answered_by_run", verifier_id: VRUN.id, answers: ["pass", "fail"] };
+  const A = { kind: "curator_act", act: "Record the disposition of the run receipt" };
+  const V = { kind: "accepted_by_reviewers", reviews_required: 1 };
+  const out = {};
+  for (const [id, requires, result] of [["E", [R, A], "pass"], ["F", [R, V], "fail"], ["G", [{ ...R, reviews_required: 1 }], "fail"]]) {
+    const p = problem([{ requires }]);
+    const c = ev(p, "advance_claimed", src(TASK));
+    const receipt = W.seal({ schema: W.VERIFIER_RECEIPT_SCHEMA, id: W.mintReceiptId(++ms, bytes()), verifier_id: VRUN.id, subject: { claim_event_id: c.id, ...src(TASK).source }, result, method: VRUN.method, scope_note: "fixture", limitations: ["fixture only"], executed_at: new Date(ms).toISOString() });
+    const t = ev(p, "advance_tested", { claim_event_id: c.id, receipt });
+    const last = id === "E" ? ev(p, "curator_act", { milestone: 0, note: A.act, evidence: "published disposition" }) : review(p, c, DOT, [0]);
+    for (const [stage, events] of [["before", [c]], ["receipt", [c, t]], ["done", [c, t, last]]]) {
+      const q = derive(p, events);
+      out[`${id} ${stage}`] = `${q.status} ${q.next_actions.map((x) => x.action).join(",")}`;
+      if (stage === "receipt" && id === "G") assert.deepEqual(ofAction(q, "review-for-milestone")[0].claims, [c.id], "G cites the claim carrying the FAIL");
+    }
+  }
+  assert.equal(out["E before"], "open wait-for-run,independent-test");
+  assert.equal(out["E receipt"], "open wait-for-curator,independent-review", "E: the outstanding act leads once the run has answered");
+  assert.equal(out["E done"], "solved read-closing-record,independent-review");
+  assert.equal(out["F before"], "open wait-for-run,independent-test");
+  assert.equal(out["F receipt"], "open review-for-milestone,reconcile-failing-test,independent-test", "F control unchanged");
+  assert.equal(out["F done"], "solved read-closing-record,reconcile-failing-test,independent-test");
+  assert.equal(out["G before"], "open wait-for-run,independent-test");
+  assert.equal(out["G receipt"], "open review-for-milestone,reconcile-failing-test,independent-test", "G: the review of the FAIL is offered and leads");
+  assert.equal(out["G done"], "solved read-closing-record,reconcile-failing-test,independent-test");
+});
