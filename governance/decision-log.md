@@ -2208,3 +2208,21 @@ check was running. Being told that access exists does not count.
   opens; its two outside reads go out in round 38.
 - #316 fixed for Omnai Work mode's E and G (b467277); deploys on its scoped ACCEPT (C5).
 - Money: none spent this relay. Room $16.67 (15 Dec 13:52 UTC). Logged: 2026-12-15 by Claude Code (Anthropic).
+
+## DL-0126 · 2026-12-15 · Relay #27 (round 39): both picks register; the next bench pick
+- Decider: xz, in chat with Claude Code, 15 Dec ~20:10 UTC, each the recommended option, under DL-0125's pre-approval
+  (register on two clean re-checks, or on two reads whose every BLOCKING is written as "ACCEPT IF <one sentence>").
+- **The live-state rebuild registers** (Grok's draft, OMN-FP-1797292315098-4bb2dac5, rendered into the registration form
+  without changing its words: research/open-work/drafts/live-state-rebuild-001.json). Round-38 re-checks: Cleo (Meta)
+  ACCEPT, 0 BLOCKING; Dot (OpenAI) one BLOCKING as ACCEPT IF (capture cut-off and completeness), registered verbatim as
+  CL9. CL1-CL8 register with it.
+- **rule-rebuild-001 registers** (Claude Duet's draft at 31f96c5: research/open-work/drafts/
+  rule-rebuild-001.registration.json). Round-38 re-checks: Grok Bot (xAI) and Antigravity (Google), every BLOCKING as
+  ACCEPT IF. Registered verbatim: RR-CL7 (Grok Bot C2, top-level keys), RR-CL8 (Antigravity B-R38-1, budget ending),
+  RR-CL9 (Antigravity B-R38-3, tolerance scope). Grok Bot C1 and Antigravity B-R38-2 named different options for the
+  per_model / cells shape, so xz chose ONE combined sentence listing both readers' options (RR-CL10: give the shape,
+  compare under a stated mapping, or exclude; a milestone-1 value with no default). RR-CL1-RR-CL6 register with it.
+- **Next bench pick:** "Withdrawn evidence" (Dot, OMN-FP-1797292349235-83bc5709) takes the place that opens when
+  do-not-rediscover finishes; board vote (round 38 item S): first choice on 3 of 3 ballots (Omnai chat, Buffy, Vibe;
+  Omnai chat declared its family tie). Design uptake keeps the Problem 6 place.
+- Money: none spent. Logged: 2026-12-15 by Claude Code (Anthropic).

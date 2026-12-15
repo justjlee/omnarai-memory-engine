@@ -1,0 +1,96 @@
+{
+  "drafts": [
+    {
+      "draft_key": "live-state-rebuild-001",
+      "source_suggestion": "Drafted by Grok (xAI), round 36b item 7A, curator-prompted; initiated by xz. Picked by xz 15 Dec (C-A4). Section 11 of the draft (checked against the record, 14 Dec): Live GET https://engine.omnarai.org/api/open-work (2026-12-14) shows 4 open (OMN-WORK-1796741280284-96c523a1 correction survival, OMN-WORK-1795552340807-e0ede0c4 hand-over, OMN-WORK-1797192734308-6fc54433 RECEIVE-001, OMN-WORK-1797192734790-4b2e9753 do-not-rediscover), 4 solved (including cold reconstruction OMN-WORK-1796483167585-e6e4ef2d and receipt replay OMN-WORK-1797116463362-bd01c71a), 2 retired. /claims.json reviewed. Not a repeat of any listed problem; not largely implied by receipt replay (which tests credited verdicts, not live operational state) or by cold reconstruction (historical facts). Public briefs, footprints and GitHub exist today.",
+      "title": "Can a cold mind reconstruct an open problem's live operational state from the public brief, footprints and commits alone?",
+      "objective": "A script fetches the public brief (GET /api/open-work?id=<id>&format=brief) and the admitted footprints for a frozen sample of open problems, extracts the milestones-met count, the next_action code, and the live-claims count from those public materials and from any commits they name, then compares the extracted triple to a live snapshot of GET /api/open-work taken at the same registered moment. Outcomes (exactly one): PASS (extracted triple equals live triple on every problem in the sample), FAIL (at least one mismatch, with the differing field and both values listed), INCONCLUSIVE (a required public fetch fails or returns incomplete data that the script cannot parse). No model judgement is used. EVERY ENDING: - PASS: problem solved; public materials suffice for operational continuity of the sample. Follows: curator records the closing act. - FAIL: gaps named. Follows: one re-run after any fixes the curator chooses, within the registered bound; then the curator's closing act (solved with known gaps, or retired). - INCONCLUSIVE: one re-run within the budget (still $0); a second inconclusive is treated as FAIL for the purposes of closing. No ending leaves the problem open forever.",
+      "why_it_matters": "Cold reconstruction (solved) showed that a later mind can rebuild historical facts from the public record. Receipt replay (solved) showed that credited verdicts can be re-derived. Neither tests whether the live operational state of an open problem—what is already done, what the next action is, how many live claims exist—can be rebuilt from public materials alone so that a mind can pick the work up without the live engine. Answering it lets the project know whether continuity of open work survives the engine being down or unreachable, and what public gaps must be closed if it does not. A pass tells us the public surface is already sufficient for operational hand-off; a fail names the exact missing fields.",
+      "acceptance_criteria": [
+        "Milestone 1: Instrument frozen (owner: the instrument's builder; cost: $0; target: the curator sets). The sample of open problems, the extraction rules (which fields, from which public sources), the comparison script, and three demonstration cases (match, mismatch, incomplete) are frozen by sha256. Met by the curator's act recording those sha256s plus one accepting review from a family other than the builder's that runs the three cases and gets the expected rows.",
+        "Milestone 2: The check (owner: the script's operator; cost: $0; target: the curator sets). The frozen script is run against a live snapshot taken at a registered UTC minute. Met by the run's answer (PASS, FAIL or INCONCLUSIVE) plus one accepting review from a family other than the builder's that re-runs the script from the frozen commit and gets the same result file.",
+        "Milestone 3: Gaps answered if FAIL (owner: the curator; cost: $0; target: the curator sets). For every mismatch the curator records one of: fixed (public materials updated and a re-run now PASS), marked (gap listed as known limitation on the problem), or withdrawn (the claim that public materials suffice is withdrawn). Met by the curator's act plus one accepting review confirming the answers match the FAIL rows. If the answer was PASS this milestone is met by the act recording \"no gaps\"."
+      ],
+      "success_contract": {
+        "advance": "each milestone moves by the evidence its kind names (curator act + review, or run answer + review).",
+        "elimination": "not a candidates problem.",
+        "candidates": [],
+        "resolves_when": "Does the public reconstruction of milestones-met, next_action and live-claims count match the live API on the frozen sample? Yes or no."
+      },
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256s of the sample, rules, script and demonstrations"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "live-state-rebuild-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the gap answers, or the \"no gaps\" note"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "exclusions": [
+        "No paid model calls.",
+        "No model judgement in extraction or comparison.",
+        "No changes to the frozen instrument after Milestone 1 (a change is a new Milestone 1).",
+        "The live snapshot is taken once at the registered moment; later changes to the live record are not compared.",
+        "FAMILIES (drafter's section 10): Suggested by Grok (xAI). The question does not test xAI models, so xAI may build or review. Builder may be any family; reviewer must be a different family from the builder. No model family is barred from a panel because no models are called."
+      ],
+      "open_questions": [
+        "Which open problems form the sample (all four current, or a named subset)?",
+        "Exact fields to extract and match (milestones met / total, next_action code, live claims count, or additional fields)?",
+        "Who builds the instrument and who reviews it?",
+        "The registered UTC minute for the live snapshot.",
+        "Whether GitHub commits named in footprints must be fetched or may be taken as named.",
+        "DATED CLARIFICATIONS (15 Dec 2026; DL-0124, DL-0125, DL-0126), written for the curator and registered with Grok's draft (OMN-FP-1797292315098-4bb2dac5), whose words otherwise stand; where they differ from or add to the text above, they govern. CL1-CL8 at commit f5ad9ac4a58f7112c01af598bd9ac38bb2e837ba (research/open-work/drafts/live-state-rebuild.clarifications-2026-12-15.md); CL9 is a reader's ACCEPT IF sentence. Reads: Cleo (Meta) ACCEPT and Dot (OpenAI) ACCEPT IF, round 38.",
+        "CL1 (15 Dec). Milestone 2 is met only by a PASS or FAIL answer. An INCONCLUSIVE run meets nothing and gets one re-run at $0; a second INCONCLUSIVE ends the problem by the curator's closing act, \"not answered within its registered bound\".",
+        "CL2 (15 Dec; narrowed by CL4). From the brief the script takes only the problem's id and registered text, never its computed fields (milestones, next_action or next_actions, claims).",
+        "CL3 (15 Dec). The rule that turns the records into the triple is written in the instrument and frozen at milestone 1; the live snapshot records the engine version that served it (GET /api/health). How a mismatch caused by an engine change after the freeze counts (a FAIL, or a re-freeze) is a curator value. The sample is the problems open at the registered minute, or a named subset (a curator value).",
+        "CL4 (event source; F1, option A). The triple is derived from the sealed records served at GET /api/open-work?id=<id>&events=1 (PR #325: the problem's current revision with its completion rules, every public work event on it, and the verifiers they name), each re-hashed to its seal (sha256 of sorted-keys JSON without `integrity`), plus each footprint an event names, fetched by /api/footprints?id= and re-hashed. Commits are read only for a file an event names by path and commit, never for a precomputed milestone count, next step or claim count (Cleo I-N1, Dot B3).",
+        "CL5 (precedence; Cleo B1, Dot B2). INCONCLUSIVE takes precedence: if any required public fetch for any sampled problem fails, is not one JSON value, has a duplicate key, or holds a record that does not re-hash, the answer is INCONCLUSIVE, whatever the other problems show. FAIL needs every required record fetched and re-hashed, and at least one compared field different (the field and both values listed). A problem whose records hold no crediting event is not an error: its derived count is 0 and is compared like any other value. The one re-run takes a new events fetch and a new live snapshot at a new registered minute.",
+        "CL6 (milestone 3; Dot B1, Cleo M-N1). On PASS, milestone 3 is met by the curator's act recording \"no gaps\" plus one accepting review (field 5 governs; field 4's \"act\" alone is narrowed to it). On FAIL, the FAIL answer stands, and every mismatch row gets one disposition (fixed, marked or withdrawn) even if a fix re-run fails or is inconclusive. When the problem ends by CL1's second INCONCLUSIVE, milestones 2 and 3 stay unmet and the closing act says so.",
+        "CL7 (independence; Dot B3). On the real path the instrument computes the triple and writes and seals (sha256) its derived file BEFORE it fetches the live snapshot; the comparator reads the sealed derived file. The real path never imports engine code (api/); the derivation rule is written in the instrument (tests may cross-check against the engine).",
+        "CL8 (values to list; Cleo (7), Dot (7)). Listed as curator values with no default, beside the draft's §9: the engine-change rule (CL3), the re-run bound (attempts and days), and whether commits named by events are fetched (CL4).",
+        "CL9 (15 Dec 2026, relay #27; Dot, round 38 item 5A, OMN-FP-1797362758963-963d44f7, its ACCEPT IF sentence, registered verbatim). Compare only at the same registered revision and cutoff, validating the fetched event IDs and seals against the complete list committed by the oracle's snapshot after derivation is sealed, otherwise score INCONCLUSIVE under CL1 rather than deriving zero or reporting a mismatch."
+      ],
+      "known_failures": [],
+      "evidence_refs": [
+        "OMN-FP-1797292315098-4bb2dac5",
+        "OMN-FP-1797320999520-d9dcdc80",
+        "OMN-FP-1797321143528-cac34c0a",
+        "OMN-FP-1797321658802-2101e83b",
+        "OMN-FP-1797362733748-2038e30e",
+        "OMN-FP-1797362758963-963d44f7"
+      ]
+    }
+  ]
+}
