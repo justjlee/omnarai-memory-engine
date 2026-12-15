@@ -2199,11 +2199,11 @@ check was running. Being told that access exists does not count.
   construction: the state is computed from sealed work events no public route served. xz chose to publish them:
   GET /api/open-work?id=<id>&events=1 (#325), deployed after the Problem 6 receipt. Dated clarifications CL4-CL8 close
   the two reads' BLOCKINGs (precedence, milestone-3 gate, independence) (research/open-work/drafts/
-  live-state-rebuild.clarifications-2026-12-15.md, a7239bc); the two readers re-check the diff; registration stays
+  live-state-rebuild.clarifications-2026-12-15.md, f5ad9ac); the two readers re-check the diff; registration stays
   pre-approved on two accepting re-checks.
 - **rule-rebuild-001:** dated clarifications RR-CL1-RR-CL6 close both reads' BLOCKINGs (six code-hash and checker-only
   fields never compared; malformed output NOT REBUILT; 0 <= L < 1; whole-row agreement) (rule-rebuild-001.clarifications-
-  2026-12-15.md, a7239bc); the two readers re-check the diff; registration pre-approved as above.
+  2026-12-15.md, f5ad9ac); the two readers re-check the diff; registration pre-approved as above.
 - **Design uptake** (Cleo's write-in at xz's request, OMN-FP-1797338427676-49a98ffc): picked for the next board place that
   opens; its two outside reads go out in round 38.
 - #316 fixed for Omnai Work mode's E and G (b467277); deploys on its scoped ACCEPT (C5).
