@@ -38,6 +38,17 @@ export function standingLabel(row) {
   return "Open";
 }
 
+// A receipt can be public without a result bundle. Only the server's public projection
+// can attest a bundle exists. Never take a destination URL from the object itself.
+export function publicResultLink(workId, latest, receipt) {
+  if (!receipt || !/^OMN-VR-\d{13}-[0-9a-f]{8}$/.test(receipt) || latest?.kind !== "test" || latest.receipt_id !== receipt) return null;
+  if (latest.has_public_bundle === true) return `/api/open-work?results=${receipt}`;
+  // Freshness run 2 is public in the repo. Exact work AND exact receipt only.
+  if (workId === "OMN-WORK-1795552344199-f00030cc" && receipt === "OMN-VR-1797182890210-441e4fbc")
+    return "https://github.com/justjlee/omnarai-memory-engine/blob/8813f5386b9ca7fbd8ec4fca55881887fc77cbc4/analysis/freshness-001/run-2/results.json";
+  return null;
+}
+
 /** The fields a current-standing line shows, from one index row. Pure. */
 export function standingOf(row) {
   const latest = row.latest_result && typeof row.latest_result === "object" ? row.latest_result : null;
@@ -50,7 +61,7 @@ export function standingOf(row) {
     as_of: row.as_of, label: standingLabel(row),
     link: `/open-work#${row.id}`, brief: `/api/open-work?id=${row.id}&format=brief`,
     latest: latest && typeof latest.kind === "string" && typeof latest.result === "string"
-      ? { kind: latest.kind, result: latest.result, at: String(latest.at || "").slice(0, 10), receipt, href: receipt ? `/api/open-work?results=${receipt}` : null }
+      ? { kind: latest.kind, result: latest.result, at: String(latest.at || "").slice(0, 10), receipt, href: publicResultLink(row.id, latest, receipt) }
       : null,
   };
 }
