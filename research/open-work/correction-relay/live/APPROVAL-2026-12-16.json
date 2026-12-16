@@ -1,0 +1,14 @@
+{
+ "study_id": "correction-relay-001",
+ "plan_sha256": "8a4b0daf0d4f2f1ae75e9cc0abb1ea5ef29903d2a1f15168b23053cb4979418c",
+ "approved_by": "xz",
+ "approved_at": "2026-12-16T00:28:37.198Z",
+ "approval_words": "Yes, run correction-relay-001 today, 2026-12-16 UTC, at commit a12df1a on branch p6-run-sheet-2026-12-16 on this Mac: one run, at most $15 and 144 calls. This yes covers that one run until it ends, even past midnight UTC.",
+ "max_calls": 144,
+ "max_usd": 15,
+ "models": [
+  "gpt-6.1-sol",
+  "gemini-4-carbon",
+  "deepseek-v4-pro"
+ ]
+}

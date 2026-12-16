@@ -1,0 +1,6 @@
+START 2026-12-16T00:28:44Z
+[budget] rolling-30d spent ~$199.68 / ceiling $216.00 (cap $100.00). "correction-relay-001 (Problem 6 relay run, Open Work)" est ~$15.00 → projected ~$214.68.
+RELAY RUN: 48 calls, $0.2088; ends {"completed":24}; run stop none. Outputs in research/open-work/correction-relay/live/run-001.
+EXIT 0 END 2026-12-16T00:31:06Z
+
+[exited with code 0]
