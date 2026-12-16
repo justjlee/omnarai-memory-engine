@@ -1,10 +1,10 @@
 {
  "test_only": true,
  "clock": "2026-12-15T15:00:05.000Z",
- "case": "D10 an event names a footprint the engine does not show (404): the event is refused as the engine refuses it, and the rows stay equal",
- "expected": "PASS",
+ "case": "D10 CL11: an event names a footprint the engine does not show (404): INCONCLUSIVE before comparison, although the engine refuses the event and the rows would be equal",
+ "expected": "INCONCLUSIVE",
  "values": {
-  "schema": "lsr-values/3",
+  "schema": "lsr-values/4",
   "test_only": true,
   "note": "TEST-ONLY values chosen by the builder only to exercise the instrument. Not the curator's values.",
   "sample": [
@@ -28,8 +28,6 @@
   "open_set_source": "index-status",
   "open_set_change": "record",
   "minute_mode": "start-in-minute",
-  "footprint_not_public": "refuse-event",
-  "absent_from_snapshot": "inconclusive",
   "schema_validation": "not-repeated",
   "next_action_from_outside": "compare",
   "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000"

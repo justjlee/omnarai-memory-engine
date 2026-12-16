@@ -1,6 +1,6 @@
 {
- "schema": "lsr-values/3",
- "note": "Every value is the curator's, with no default (CL8; round 39 item 9A (c)). scripts/lsr-001.mjs run refuses until each is set, and refuses any value outside its options. Options for each, and what each does, are in README.md (Q1-Q11). Q10 is settled by CL9 and is not a value.",
+ "schema": "lsr-values/4",
+ "note": "Every value is the curator's, with no default (CL8; round 39 item 9A (c)). scripts/lsr-001.mjs run refuses until each is set, and refuses any value outside its options. Options for each, and what each does, are in README.md. Q10 is settled by CL9; footprint_not_public (Q3) by CL11 and absent_from_snapshot (Q4) by CL13 (16 Dec): neither is a value now, and run refuses either by name. rerun_bound.attempts must be 1 (CL12).",
  "sample": null,
  "fields": null,
  "snapshot_minute_utc": null,
@@ -12,8 +12,6 @@
  "open_set_source": null,
  "open_set_change": null,
  "minute_mode": null,
- "footprint_not_public": null,
- "absent_from_snapshot": null,
  "schema_validation": null,
  "next_action_from_outside": null,
  "instrument_sha256": null

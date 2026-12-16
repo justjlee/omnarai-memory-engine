@@ -9,11 +9,13 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+// The ONE engine pin lives in the instrument (round 41 item 9A (e)); this test-only loader reads it from there. The
+// dependency runs test → instrument only: the instrument imports nothing from here or from api/ ([CL7c]).
+import { RULE_ENGINE_COMMIT, REPO_URL } from "../lsr-001.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-const REPO_URL = "https://github.com/justjlee/omnarai-memory-engine";
 // #316 (every problem's next step), draft PR, branch fix/open-work-next-step-order. instrument-rule/3 follows it.
-export const RULE3_ENGINE_COMMIT = "8d3040ba0e3dd105a9a47b6088e3bb029eb3ed09";
+export const RULE3_ENGINE_COMMIT = RULE_ENGINE_COMMIT;
 
 const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 });
 

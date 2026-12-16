@@ -1,5 +1,5 @@
 {
- "schema": "lsr-values/3",
+ "schema": "lsr-values/4",
  "test_only": true,
  "note": "TEST-ONLY values for one probe of the PUBLIC engine, where the events view (#325) is not deployed yet. Not the curator values.",
  "sample": [
@@ -24,8 +24,6 @@
  "open_set_source": "index-status",
  "open_set_change": "inconclusive",
  "minute_mode": "start-in-minute",
- "footprint_not_public": "refuse-event",
- "absent_from_snapshot": "inconclusive",
  "schema_validation": "repeated",
  "next_action_from_outside": "compare"
 }

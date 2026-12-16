@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 // Live-state rebuild (OMN-WORK-1797365009042-d42872fd, registered 15 Dec 2026 at daf278aaee3080b1438412525816c4ca01eb8a08:
-// Grok's draft with the dated clarifications CL1-CL9). Milestone-1 instrument, TEST-ONLY DRAFT. Round 37, 38 and 39 item
-// 9A, Claude chat (Claude Opus 5.5, Anthropic). Nothing it writes is a result until milestone 1's act freezes it.
+// Grok's draft with the dated clarifications CL1-CL9; CL10 of 15 Dec, CL11-CL13 of 16 Dec). Milestone-1 instrument,
+// TEST-ONLY DRAFT. Round 37-41 item 9A, Claude chat (Claude Opus 5.5, Anthropic). Nothing it writes is a result until
+// milestone 1's act freezes it.
 //
-// One run, in this order (CL7, CL9):
+// One run, in this order (CL7, CL9, CL10, CL13):
 //   1. SAMPLE. The curator's named ids, or (value "open-at-minute") the problems open at the run, read from the index's
 //      ids and, by the curator value open_set_source, either the index's status or the status the rule derives (Q1).
 //      From that read it takes the id and status only; it never reads a computed field there.
 //   2. FETCH (CL4). For each sampled problem, ONLY GET /api/open-work?id=<id>&events=1 (draft PR #325): the problem's
 //      current public revision with its completion rules, every public work event on it, and the verifiers they name.
 //      Each record is re-hashed to its seal (sha256 of sorted-keys JSON of the record without `integrity`). Then each
-//      footprint an event names (event.source) is fetched by /api/footprints?id= and re-hashed (rule H1). The brief and
+//      footprint an event names (event.source) is fetched by /api/footprints?id= and re-hashed (rule H1); a 404 on any
+//      of them is INCONCLUSIVE before comparison (CL11), never a refused event. The brief and
 //      the packet are never read before the seal. Commits are checked only as the curator value fetch_event_commits says
 //      (Q11), and only for whether the public repository holds them: nothing is derived from a commit.
 //   3. DERIVE (CL3). instrument-rule/3, written below, turns the records into the triple (milestones met/total,
@@ -21,12 +23,19 @@
 //      problem GET /api/open-work?id=<id> (the snapshot packet). CL9: the packet's problem revision and seal must equal
 //      the ones derived, and its `history` must list exactly the event ids the events view served, each with the same
 //      kind, time and problem revision. Any difference is INCONCLUSIVE (the two reads are not the same state), never a
-//      derived zero and never a mismatch. From the packet only those record fields are read, never a computed one.
+//      derived zero and never a mismatch. CL13: the compared live values (milestones, next_action, live claims) are read
+//      from THAT SAME packet, the one CL9 checked, never from the index row (the index gives the sample, the open set and
+//      whether a problem is listed at all; a sampled problem the index does not list is INCONCLUSIVE). CL10: last, still
+//      inside the snapshot window, the events view of each sampled problem is read again and must serve exactly the same
+//      event ids with the same seals, every record re-hashing; anything else (a failed, malformed or changed read, a
+//      record that does not re-hash, or a read that ends outside the registered minute) is INCONCLUSIVE under CL1.
 //   6. COMPARE. The comparator reads the sealed derived file back from disk, checks its sha256, and compares field by
-//      field. Outcome (CL5, CL9): INCONCLUSIVE if any required public fetch failed, was not one JSON value, had a
-//      duplicate key, held a record that does not re-hash, or did not match the snapshot's list (CL9), for ANY sampled
-//      problem, whatever the others show; also when no field was compared. Otherwise FAIL if any compared field
-//      differs (the field and both values listed), else PASS.
+//      field. Outcome (CL5, CL9-CL13): INCONCLUSIVE if any required public fetch failed, was not one JSON value, had a
+//      duplicate key, held a record that does not re-hash, did not match the snapshot's list (CL9), or the second
+//      events read differed (CL10), for ANY sampled problem, whatever the others show; also when no field was compared.
+//      Otherwise FAIL if any compared field differs (the field and both values listed), else PASS. CL12: one re-run
+//      after an INCONCLUSIVE, inside the curator's deadline counted from the first run; the second INCONCLUSIVE, or the
+//      deadline passing, closes milestones 2 and 3 unmet by curator act (the result says so).
 //
 // No model is called. No key is read. The real path imports nothing from api/ (CL7). Exit 0 = a result file was written
 // (any outcome). Exit 2 = refused (no result).
@@ -44,13 +53,16 @@ import { execFileSync } from "node:child_process";
 export const INSTRUMENT = "lsr-001/instrument-rule-3 (TEST-ONLY draft)";
 export const RULE = "instrument-rule/3";
 // The engine commit rule/3 follows: #316 (every problem's next step). If #316 changes again before it goes live, the rule
-// is re-aligned to the deployed commit before milestone 1 freezes it (round 39 item 9A (b)).
+// is re-aligned to the deployed commit before milestone 1 freezes it (round 39 item 9A (b)). This is the ONE pin: the
+// test-only engine loader (scripts/lib/lsr-engine-at.mjs) reads it from here (round 41 item 9A (e)).
 export const RULE_ENGINE_COMMIT = "8d3040ba0e3dd105a9a47b6088e3bb029eb3ed09";
 export const ENGINE = "https://engine.omnarai.org";
 export const REPO_URL = "https://github.com/justjlee/omnarai-memory-engine";
-export const VALUES_SCHEMA = "lsr-values/3";
-export const RESULT_SCHEMA = "lsr-result/3";
-export const DERIVED_SCHEMA = "lsr-derived/2";
+export const VALUES_SCHEMA = "lsr-values/4";
+export const RESULT_SCHEMA = "lsr-result/4";
+export const DERIVED_SCHEMA = "lsr-derived/3";
+// CL12: the ending printed when the one re-run is spent or its deadline passes.
+export const CL12_ENDING = "CL12: milestones 2 and 3 close unmet by curator act";
 export const VIEW_SCHEMA = "open-work-events/1.0";
 export const PACKET_SCHEMA = "work-packet/1.0";
 export const CANON = "sorted-keys-json/1";
@@ -122,13 +134,11 @@ export const VALUE_KEYS = {
   decided_at: "ISO time the values were decided; before snapshot_minute_utc (V5)",
   engine_change_rule: "\"fail\" or \"refreeze\": how a mismatch counts when the engine version differs from frozen_engine_version (CL3, CL8; Q8)",
   frozen_engine_version: "the /api/health version recorded by milestone 1's act (CL3; Q8)",
-  rerun_bound: "{attempts: integer >= 1, days: integer >= 1}: how many re-runs after an INCONCLUSIVE, within how many days of the first (CL1, CL8; Q9)",
+  rerun_bound: "{attempts: 1, days: integer >= 1}: exactly one re-run after an INCONCLUSIVE (CL1, CL12; any other attempts is refused), within the curator's deadline of `days` days from the first run's minute (CL8, CL12), never reset by a refreeze",
   fetch_event_commits: "\"no\", \"record\" or \"require\": whether a commit an event names is checked against the public repository, and whether one it does not hold makes the run INCONCLUSIVE (CL4, CL8; Q11)",
   open_set_source: "\"index-status\" or \"derived-status\": with sample open-at-minute, which status picks the open problems (Q1)",
   open_set_change: "\"record\" or \"inconclusive\": with sample open-at-minute, what a different open set at the snapshot does (Q1)",
   minute_mode: "\"start-in-minute\" or \"seal-then-wait\": whether the run starts in the registered minute, or before it and waits after the seal (Q2)",
-  footprint_not_public: "\"refuse-event\" or \"inconclusive\": what a footprint an event names that the engine answers 404 for does (Q3)",
-  absent_from_snapshot: "\"inconclusive\" or \"fail\": what a sampled problem missing from the live index does (Q4)",
   schema_validation: "\"not-repeated\" or \"repeated\": whether the rule re-applies the engine's event, receipt and verifier validators (Q5)",
   next_action_from_outside: "\"compare\" or \"out-of-scope\": a live next_action taken from a comparison or registered update, not the packet (Q7)",
   instrument_sha256: "sha256 of scripts/lsr-001.mjs as frozen at milestone 1 (V1)",
@@ -139,8 +149,6 @@ export const VALUE_OPTIONS = {
   open_set_source: ["index-status", "derived-status"],
   open_set_change: ["record", "inconclusive"],
   minute_mode: ["start-in-minute", "seal-then-wait"],
-  footprint_not_public: ["refuse-event", "inconclusive"],
-  absent_from_snapshot: ["inconclusive", "fail"],
   schema_validation: ["not-repeated", "repeated"],
   next_action_from_outside: ["compare", "out-of-scope"],
 };
@@ -151,9 +159,16 @@ const HEX64 = /^[0-9a-f]{64}$/;
 const MINUTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/;
 export const minuteMs = (m) => Date.parse(m.replace("Z", ":00Z"));
 
+// Values the registered text has since decided (16 Dec, the curator's decision 2): no longer curator values. Each is
+// refused by name, so an old values file cannot carry a removed option onto the real path.
+export const RETIRED_VALUES = {
+  footprint_not_public: "CL11: a 404 on a footprint an event names is always INCONCLUSIVE before comparison (\"refuse-event\" removed)",
+  absent_from_snapshot: "CL13: a sampled problem absent from the snapshot is always INCONCLUSIVE (\"fail\" removed)",
+};
 export function validateValues(v, { testOnly }) {
   if (!v || typeof v !== "object" || Array.isArray(v)) refuse("values: not an object");
   const allowed = ["schema", "test_only", "note", ...Object.keys(VALUE_KEYS)];
+  for (const k of Object.keys(v)) if (k in RETIRED_VALUES) refuse(`values: ${k} is no longer a curator value (${RETIRED_VALUES[k]})`);
   for (const k of Object.keys(v)) if (!allowed.includes(k)) refuse(`values: unknown field ${JSON.stringify(k)}`);
   if (v.schema !== VALUES_SCHEMA) refuse(`values: schema must be ${VALUES_SCHEMA}`);
   if (v.test_only !== undefined && v.test_only !== true) refuse("values: test_only may only be true");
@@ -170,7 +185,8 @@ export function validateValues(v, { testOnly }) {
   for (const [k, opts] of Object.entries(VALUE_OPTIONS)) if (!opts.includes(v[k])) refuse(`values: ${k} must be one of ${opts.map((o) => JSON.stringify(o)).join(", ")}`);
   if (typeof v.frozen_engine_version !== "string" || !v.frozen_engine_version.trim()) refuse("values: frozen_engine_version must be a non-empty string");
   const rb = v.rerun_bound;
-  if (!rb || typeof rb !== "object" || Array.isArray(rb) || Object.keys(rb).sort().join() !== "attempts,days" || !Number.isInteger(rb.attempts) || rb.attempts < 1 || !Number.isInteger(rb.days) || rb.days < 1) refuse("values: rerun_bound must be {attempts: integer >= 1, days: integer >= 1}");
+  if (!rb || typeof rb !== "object" || Array.isArray(rb) || Object.keys(rb).sort().join() !== "attempts,days" || !Number.isInteger(rb.days) || rb.days < 1) refuse("values: rerun_bound must be {attempts: 1, days: integer >= 1}");
+  if (rb.attempts !== 1) refuse(`values: rerun_bound.attempts must be 1 (CL1, CL12: exactly one re-run); ${JSON.stringify(rb.attempts)} is refused`);
   if (!HEX64.test(v.instrument_sha256)) refuse("values: instrument_sha256 must be a sha256");
   return v;
 }
@@ -190,38 +206,41 @@ const checkSeal = (rec, where) => {
 };
 const HEX40 = /\b[0-9a-f]{40}\b/g;
 
-export async function fetchRecords(net, id, values, base) {
-  const view = await getJSON(net, `${base}/api/open-work?id=${id}&events=1`, `events view ${id}`);
-  if (view.schema !== VIEW_SCHEMA) incomplete(`events view ${id}: schema is ${JSON.stringify(view.schema)}, not ${VIEW_SCHEMA}`);
+// One read of a problem's events view, every record re-hashed to its seal (CL4). Used for the derivation's read and, after
+// the seal, for CL10's second read, so both reads pass exactly the same checks.
+async function readEventsView(net, id, base, label) {
+  const view = await getJSON(net, `${base}/api/open-work?id=${id}&events=1`, `${label} ${id}`);
+  if (view.schema !== VIEW_SCHEMA) incomplete(`${label} ${id}: schema is ${JSON.stringify(view.schema)}, not ${VIEW_SCHEMA}`);
   const problem = view.problem;
-  checkSeal(problem, `problem ${id}`);
-  if (problem.id !== id) incomplete(`events view ${id}: the problem record is ${problem.id}`);
-  if (!Array.isArray(problem.acceptance_criteria)) incomplete(`problem ${id}: no acceptance_criteria list`);
-  if (!Array.isArray(view.events)) incomplete(`events view ${id}: no events list`);
-  if (!Array.isArray(view.verifiers)) incomplete(`events view ${id}: no verifiers list`);
+  checkSeal(problem, `problem ${id} (${label})`);
+  if (problem.id !== id) incomplete(`${label} ${id}: the problem record is ${problem.id}`);
+  if (!Array.isArray(problem.acceptance_criteria)) incomplete(`problem ${id} (${label}): no acceptance_criteria list`);
+  if (!Array.isArray(view.events)) incomplete(`${label} ${id}: no events list`);
+  if (!Array.isArray(view.verifiers)) incomplete(`${label} ${id}: no verifiers list`);
   const seen = new Set();
   for (const ev of view.events) {
-    checkSeal(ev, `event ${ev?.id} on ${id}`);
-    if (ev.problem_id !== id) incomplete(`events view ${id}: event ${ev.id} names problem ${ev.problem_id}`);
-    if (seen.has(ev.id)) incomplete(`events view ${id}: event ${ev.id} is served twice`);
+    checkSeal(ev, `event ${ev?.id} on ${id} (${label})`);
+    if (ev.problem_id !== id) incomplete(`${label} ${id}: event ${ev.id} names problem ${ev.problem_id}`);
+    if (seen.has(ev.id)) incomplete(`${label} ${id}: event ${ev.id} is served twice`);
     seen.add(ev.id);
   }
-  for (const v of view.verifiers) checkSeal(v, `verifier ${v?.id} on ${id}`);
+  for (const v of view.verifiers) checkSeal(v, `verifier ${v?.id} on ${id} (${label})`);
+  return view;
+}
 
-  // Footprints an event names. 200: re-hashed by H1 to its integrity block. 404 with a JSON body: the engine does not
-  // show it. Curator value footprint_not_public (Q3): "refuse-event" treats it as NOT PUBLIC and the rule refuses the
-  // event exactly as the engine's projection does; "inconclusive" treats it as a failed required fetch. Anything else
-  // is a failed required fetch.
+export async function fetchRecords(net, id, values, base) {
+  const view = await readEventsView(net, id, base, "events view");
+  const problem = view.problem;
+
+  // Footprints an event names (CL4 requires each). 200: re-hashed by H1 to its integrity block. CL11: a 404 on any of
+  // them is INCONCLUSIVE before comparison, never a refusal of its crediting event followed by a scored verdict. Any
+  // other answer is a failed required fetch, INCONCLUSIVE too.
   const named = [...new Set(view.events.map((e) => e.source?.footprint_id).filter((x) => FP_ID.test(x || "")))].sort();
-  const footprints = [], not_public = [];
+  const footprints = [];
   for (const fid of named) {
     let r;
     try { r = await net(`${base}/api/footprints?id=${fid}`); } catch (e) { incomplete(`footprint ${fid}: fetch failed (${e.message})`); }
-    if (r?.status === 404) {
-      strictParse(r.text, `footprint ${fid} (404 body)`, Incomplete);
-      if (values.footprint_not_public === "inconclusive") incomplete(`footprint ${fid}: HTTP 404 (footprint_not_public "inconclusive", Q3)`);
-      not_public.push(fid); continue;
-    }
+    if (r?.status === 404) incomplete(`footprint ${fid}: HTTP 404 on a footprint an event names (CL11: INCONCLUSIVE before comparison)`);
     if (!r || r.status !== 200) incomplete(`footprint ${fid}: HTTP ${r?.status ?? "none"}`);
     const fp = strictParse(r.text, `footprint ${fid}`, Incomplete).footprint;
     if (!fp || fp.id !== fid) incomplete(`footprint ${fid}: the response carries no footprint with that id`);
@@ -247,7 +266,7 @@ export async function fetchRecords(net, id, values, base) {
     }
     else incomplete(`commit ${c}: check answered ${r?.status ?? "none"}`);
   }
-  return { id, problem, events: view.events, verifiers: view.verifiers, footprints, not_public, commits, view_sha256: sha256(canonicalJSON(view)) };
+  return { id, problem, events: view.events, verifiers: view.verifiers, footprints, commits, view_sha256: sha256(canonicalJSON(view)) };
 }
 
 // ── instrument-rule/3: sealed records → the triple (CL3; frozen with the instrument) ────────────────────────────────
@@ -528,6 +547,29 @@ export function deriveTriple({ problem, events, verifiers, footprints }, { schem
 }
 
 // ── The live snapshot (one read, after the seal) ────────────────────────────────────────────────────────────────────
+// CL13: the compared live values come from the snapshot packet that CL9 checked (GET /api/open-work?id=<id>), the same
+// read as the completeness history, never from the index row. The packet is served as the engine's projection plus
+// next_action / next_action_from (api/_continuance-views.js at RULE_ENGINE_COMMIT): milestones met over total from its
+// milestones list, the live claims (state neither refuted nor superseded) from its claims list, the served next_action.
+// A packet missing one of these is an unusable oracle: the caller makes the run INCONCLUSIVE (a missing binding, CL13).
+const isLiveState = (s) => s !== "refuted" && s !== "superseded";
+export function packetTriple(pk) {
+  const missing = [];
+  const ms = pk?.milestones;
+  if (!Array.isArray(ms) || !ms.every((m) => m && typeof m.met === "boolean")) missing.push("milestones");
+  if (!Array.isArray(pk?.claims) || !pk.claims.every((c) => c && typeof c.state === "string")) missing.push("claims");
+  const na = pk?.next_action;
+  if (!na || typeof na.action !== "string") missing.push("next_action");
+  if (missing.length) return { missing };
+  return {
+    milestones: `${ms.filter((m) => m.met).length}/${ms.length}`,
+    next_action: na.milestone != null ? `${na.action} ${na.milestone}` : na.action,
+    live_claims: pk.claims.filter((c) => isLiveState(c.state)).length,
+    from: pk.next_action_from ?? null,
+  };
+}
+// The index row's triple. CL13: never compared; kept for the tests, which check that the engine's own index row and
+// packet agree ([X1]).
 export function liveTriple(row) {
   const na = row.next_action;
   return {
@@ -569,6 +611,21 @@ export function snapshotDiff(packet, p) {
   return d;
 }
 
+// ── CL10: the second events read must serve the same event ids with the same seals ─────────────────────────────────
+// `p` is the sealed derived entry (its event_list carries each event's seal from the first read); `view` the second read,
+// already re-hashed record by record. Returns a list of differences (empty: the same events).
+export function eventsReadDiff(view, p) {
+  const d = [];
+  const first = new Map(p.event_list.map((e) => [e.id, e.sha256]));
+  const second = new Map(view.events.map((e) => [e.id, e.integrity.content_sha256]));
+  const gone = [...first.keys()].filter((k) => !second.has(k)).sort();
+  const added = [...second.keys()].filter((k) => !first.has(k)).sort();
+  if (gone.length) d.push(`served by the first events read, not the second: ${gone.join(", ")}`);
+  if (added.length) d.push(`served by the second events read, not the first: ${added.join(", ")}`);
+  for (const [k, s] of first) if (second.has(k) && second.get(k) !== s) d.push(`${k} seal: first read ${s}, second read ${second.get(k)}`);
+  return d; // the problem's own revision and seal are CL9's check against the packet
+}
+
 // ── One run ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 // derivedPath: where the sealed derived file goes (must not exist yet: every run, a re-run included, writes a new one
 // from fresh fetches). now(): the clock (demos pass a fixed one, so their files are byte-identical). sleep(ms): the wait
@@ -581,20 +638,26 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
   if (!derivedPath) refuse("a derived-file path is required");
   if (!testOnly && !enforceMinute) refuse("the real path always enforces the registered minute (V5)");
   if (existsSync(derivedPath)) refuse(`derived file ${derivedPath} already exists: every run writes a new one from fresh fetches (CL5, CL7)`);
+  // CL12: exactly one re-run, after an INCONCLUSIVE of any cause (an engine-change "refreeze" included), inside the
+  // curator's deadline counted from the FIRST run's minute. The re-run carries the first run's rerun_bound and deadline;
+  // values that would move either are refused (a refreeze never resets them). A second re-run, or one past the
+  // deadline, is refused and prints the closing-act ending.
   let attempt = 1;
+  let rerun_deadline_utc = new Date(minuteMs(values.snapshot_minute_utc) + values.rerun_bound.days * 86400000).toISOString();
   if (rerunOf) {
     if (rerunOf.schema !== RESULT_SCHEMA) refuse(`rerun-of: not an ${RESULT_SCHEMA} file`);
     if (rerunOf.outcome !== "INCONCLUSIVE") refuse(`rerun-of: only an INCONCLUSIVE run is re-run (CL1); that one is ${rerunOf.outcome}`);
     if (Boolean(rerunOf.test_only) !== Boolean(testOnly)) refuse("rerun-of: a TEST-ONLY run and a real run never chain (V4)");
     attempt = rerunOf.attempt + 1;
-    if (attempt - 1 > values.rerun_bound.attempts) refuse(`rerun-of: attempt ${attempt} is past the bound of ${values.rerun_bound.attempts} re-run(s) (CL8)`);
-    const first = rerunOf.first_snapshot_minute_utc ?? rerunOf.snapshot_minute_utc;
+    if (attempt > 2) refuse(`rerun-of: that run was already the one re-run (attempt ${rerunOf.attempt}); ${CL12_ENDING} (the second INCONCLUSIVE)`);
+    if (canonicalJSON(values.rerun_bound) !== canonicalJSON(rerunOf.rerun_bound)) refuse(`rerun-of: rerun_bound ${canonicalJSON(values.rerun_bound)} is not the first run's ${canonicalJSON(rerunOf.rerun_bound)}: a re-run, a refreeze's included, never resets the allowance or the deadline (CL12)`);
+    rerun_deadline_utc = rerunOf.rerun_deadline_utc;
     if (!(minuteMs(values.snapshot_minute_utc) > minuteMs(rerunOf.snapshot_minute_utc))) refuse("rerun-of: a re-run takes a new registered minute, later than the previous run's (CL5)");
-    if (minuteMs(values.snapshot_minute_utc) - minuteMs(first) > values.rerun_bound.days * 86400000) refuse(`rerun-of: past the bound of ${values.rerun_bound.days} day(s) from the first run (CL8)`);
+    if (minuteMs(values.snapshot_minute_utc) > Date.parse(rerun_deadline_utc)) refuse(`rerun-of: the minute ${values.snapshot_minute_utc} is past the re-run deadline ${rerun_deadline_utc} (${values.rerun_bound.days} day(s) from the first run); ${CL12_ENDING} (expiry)`);
   }
   const values_sha256 = sha256(canonicalJSON(values));
   const started_at = now();
-  const head = { schema: RESULT_SCHEMA, instrument: INSTRUMENT, rule: RULE, rule_engine_commit: RULE_ENGINE_COMMIT, instrument_sha256: instrumentSha, values_sha256, test_only: Boolean(testOnly), snapshot_minute_utc: values.snapshot_minute_utc, minute_mode: values.minute_mode, started_at, attempt, ...(rerunOf ? { rerun_of_values_sha256: rerunOf.values_sha256, first_snapshot_minute_utc: rerunOf.first_snapshot_minute_utc ?? rerunOf.snapshot_minute_utc } : {}) };
+  const head = { schema: RESULT_SCHEMA, instrument: INSTRUMENT, rule: RULE, rule_engine_commit: RULE_ENGINE_COMMIT, instrument_sha256: instrumentSha, values_sha256, test_only: Boolean(testOnly), snapshot_minute_utc: values.snapshot_minute_utc, minute_mode: values.minute_mode, started_at, attempt, rerun_bound: values.rerun_bound, rerun_deadline_utc, ...(rerunOf ? { rerun_of_values_sha256: rerunOf.values_sha256, first_snapshot_minute_utc: rerunOf.first_snapshot_minute_utc ?? rerunOf.snapshot_minute_utc } : {}) };
   const failures = [];
   const keep = async (problem, fn) => { try { return await fn(); } catch (e) { if (e instanceof Incomplete) { failures.push({ problem, reason: e.message }); return null; } throw e; } };
   const derive = (id, rec) => keep(id, async () => { try { return deriveTriple(rec, { schemaValidation: values.schema_validation }); } catch (e) { if (e instanceof Incomplete) throw e; incomplete(`problem ${id}: the records are not in the shape the rule reads (${e.message})`); } });
@@ -631,7 +694,7 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
     if (!g) continue;
     const { rec, triple } = g;
     const event_list = [...rec.events].sort(byTimeThenId).map((e) => ({ id: e.id, kind: e.kind, occurred_at: e.occurred_at, problem_revision: e.problem_revision, sha256: e.integrity.content_sha256 }));
-    derived.push({ id, revision: rec.problem.revision, problem_sha256: rec.problem.integrity.content_sha256, events: rec.events.length, event_list, view_sha256: rec.view_sha256, footprints: rec.footprints.map((f) => ({ id: f.id, sha256: f.sha256 })), footprints_not_public: rec.not_public, commits: rec.commits, triple: { milestones: triple.milestones, next_action: triple.next_action, live_claims: triple.live_claims }, derived_status: triple.status });
+    derived.push({ id, revision: rec.problem.revision, problem_sha256: rec.problem.integrity.content_sha256, events: rec.events.length, event_list, view_sha256: rec.view_sha256, footprints: rec.footprints.map((f) => ({ id: f.id, sha256: f.sha256 })), commits: rec.commits, triple: { milestones: triple.milestones, next_action: triple.next_action, live_claims: triple.live_claims }, derived_status: triple.status });
   }
 
   // 4. Seal the derived file BEFORE the snapshot (CL7).
@@ -641,7 +704,8 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
   const sealed_at = now();
   if (values.minute_mode === "seal-then-wait") { const wait = minuteMs(values.snapshot_minute_utc) - Date.parse(now()); if (wait > 0) await sleep(wait); }
 
-  // 5. The live snapshot: health, the index, then each sampled problem's packet (CL9).
+  // 5. The live snapshot, all inside the snapshot window: health, the index, each sampled problem's packet (CL9, CL13),
+  // then CL10's second read of each sampled problem's events view.
   const snapshot_read_at = now();
   const health = await keep(null, () => getJSON(net, `${base}/api/health`, "health"));
   const index = await keep(null, () => getJSON(net, `${base}/api/open-work`, "live snapshot of the open-work index"));
@@ -651,17 +715,22 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
     const pk = await keep(p.id, () => getJSON(net, `${base}/api/open-work?id=${p.id}`, `snapshot packet ${p.id}`));
     if (pk) packets.set(p.id, pk);
   }
+  const rereads = new Map();
+  for (const p of derived) {
+    const view = await keep(p.id, () => readEventsView(net, p.id, base, "CL10 second events read"));
+    if (view) rereads.set(p.id, view);
+  }
   const snapshot_done_at = now();
   if (enforceMinute) {
-    for (const [what, t] of [["started", snapshot_read_at], ["ended", snapshot_done_at]]) if (t.slice(0, 16) + "Z" !== values.snapshot_minute_utc) failures.push({ problem: null, reason: `the snapshot ${what} at ${t}, outside the registered minute ${values.snapshot_minute_utc} (minute_mode ${JSON.stringify(values.minute_mode)}, Q2)` });
+    for (const [what, t] of [["started", snapshot_read_at], ["ended (the CL10 second events read included)", snapshot_done_at]]) if (t.slice(0, 16) + "Z" !== values.snapshot_minute_utc) failures.push({ problem: null, reason: `the snapshot ${what} at ${t}, outside the registered minute ${values.snapshot_minute_utc} (minute_mode ${JSON.stringify(values.minute_mode)}, Q2; CL10, CL13: a late read is INCONCLUSIVE)` });
   }
-  const live = new Map((Array.isArray(index?.problems) ? index.problems : []).map((r) => [r.id, r]));
+  const listed = new Set((Array.isArray(index?.problems) ? index.problems : []).map((r) => r?.id));
 
   // 6. Compare, from the sealed file on disk.
   const bytes = readFileSync(derivedPath);
   if (sha256(bytes) !== derived_sha256) refuse(`derived file ${derivedPath} changed after it was sealed (CL7)`);
   const sealed = strictParse(bytes.toString("utf8"), "sealed derived file");
-  const rows = [], cl9 = [];
+  const rows = [], cl9 = [], cl10 = [];
   for (const p of sealed.problems) {
     const pk = packets.get(p.id);
     if (pk) {
@@ -669,21 +738,22 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
       cl9.push({ problem: p.id, same_state: !diff.length, snapshot_events: Array.isArray(pk.history) ? pk.history.length : null, snapshot_sha256: pk.snapshot_sha256 ?? null, ...(diff.length ? { differences: diff } : {}) });
       if (diff.length) failures.push({ problem: p.id, reason: `CL9: the snapshot is not the state the records were read at: ${diff.join("; ")}` });
     }
-  }
-  if (index && Array.isArray(index.problems)) {
-    for (const p of sealed.problems) {
-      const row = live.get(p.id);
-      if (!row) {
-        if (values.absent_from_snapshot === "inconclusive") failures.push({ problem: p.id, reason: "absent from the live snapshot (absent_from_snapshot \"inconclusive\", Q4)" });
-        else for (const f of values.fields) rows.push({ problem: p.id, field: f, derived: p.triple[f], live: "absent", verdict: "DIFFERS" });
-        continue;
-      }
-      const l = liveTriple(row);
-      for (const f of values.fields) {
-        const outside = f === "next_action" && l.from?.kind && l.from.kind !== "packet";
-        const verdict = outside && values.next_action_from_outside === "out-of-scope" ? "OUT-OF-SCOPE" : p.triple[f] === l[f] ? "EQUAL" : "DIFFERS";
-        rows.push({ problem: p.id, field: f, derived: p.triple[f], live: l[f], verdict, ...(f === "next_action" ? { live_from: l.from } : {}) });
-      }
+    const view = rereads.get(p.id);
+    if (view) {
+      const diff = eventsReadDiff(view, p);
+      cl10.push({ problem: p.id, same_events: !diff.length, events: view.events.length, view_sha256: sha256(canonicalJSON(view)), ...(diff.length ? { differences: diff } : {}) });
+      if (diff.length) failures.push({ problem: p.id, reason: `CL10: the second events read does not serve the same event ids with the same seals: ${diff.join("; ")}` });
+    }
+    // CL13: a problem the snapshot's index does not list is INCONCLUSIVE (never "fail").
+    if (index && Array.isArray(index.problems) && !listed.has(p.id)) failures.push({ problem: p.id, reason: "absent from the live snapshot's index (CL13: INCONCLUSIVE)" });
+    // CL13: the compared values come from the packet CL9 checked, never from the index row.
+    if (!pk) continue;
+    const l = packetTriple(pk);
+    if (l.missing) { failures.push({ problem: p.id, reason: `CL13: the snapshot packet carries no usable ${l.missing.join(", ")}, so no compared value is bound to the checked history` }); continue; }
+    for (const f of values.fields) {
+      const outside = f === "next_action" && l.from?.kind && l.from.kind !== "packet";
+      const verdict = outside && values.next_action_from_outside === "out-of-scope" ? "OUT-OF-SCOPE" : p.triple[f] === l[f] ? "EQUAL" : "DIFFERS";
+      rows.push({ problem: p.id, field: f, derived: p.triple[f], live: l[f], live_source: "snapshot packet", verdict, ...(f === "next_action" ? { live_from: l.from } : {}) });
     }
   }
   const compared = rows.filter((r) => r.verdict === "EQUAL" || r.verdict === "DIFFERS").length;
@@ -695,9 +765,13 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
   if (open_set_changed && values.open_set_change === "inconclusive") failures.push({ problem: null, reason: `the open set at the snapshot (${liveOpen.join(", ") || "none"}) is not the sampled one (${sample.join(", ") || "none"}) (open_set_change "inconclusive", Q1)` });
   let outcome = failures.length ? "INCONCLUSIVE" : rows.some((r) => r.verdict === "DIFFERS") ? "FAIL" : "PASS";
   if (outcome === "FAIL" && engine_changed && values.engine_change_rule === "refreeze") {
-    failures.push({ problem: null, reason: `the engine changed after the freeze (${values.frozen_engine_version} → ${engine_version}) and a field differs; the curator's rule is "refreeze", so this run answers nothing and milestone 1 is re-frozen (CL3, Q8)` });
+    failures.push({ problem: null, reason: `the engine changed after the freeze (${values.frozen_engine_version} → ${engine_version}) and a field differs; the curator's rule is "refreeze", so this run answers nothing and milestone 1 is re-frozen; the re-run after it is the one re-run, by the same deadline (CL3, Q8, CL12)` });
     outcome = "INCONCLUSIVE";
   }
+  // CL12: what follows an INCONCLUSIVE.
+  const rerun = outcome !== "INCONCLUSIVE" ? null
+    : attempt === 1 ? { remaining: 1, deadline_utc: rerun_deadline_utc, if_not_rerun_by_deadline: `${CL12_ENDING} (expiry)` }
+      : { remaining: 0, ending: `${CL12_ENDING} (the second INCONCLUSIVE)` };
   return {
     ...head,
     engine_version, frozen_engine_version: values.frozen_engine_version, engine_changed,
@@ -705,7 +779,7 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
     sealed_at, snapshot_read_at, snapshot_done_at, sample,
     ...(values.sample === "open-at-minute" ? { open_set_changed } : {}),
     derived_sha256, problems: derived.map(({ triple, event_list, ...p }) => p), // eslint-disable-line no-unused-vars
-    snapshot_check: cl9, rows, failures, outcome,
+    snapshot_check: cl9, events_reread_check: cl10, rows, failures, outcome, ...(rerun ? { rerun } : {}),
   };
 }
 
@@ -762,6 +836,7 @@ async function main(argv) {
     const res = await runOnce({ net: fixtureNet(fx), values, testOnly: true, instrumentSha: instrumentSha256(), derivedPath, now: () => fx.clock });
     writeResult(out, { ...res, case: fx.case, expected: fx.expected, as_expected: res.outcome === fx.expected });
     console.log(`${fx.case}: ${res.outcome} (expected ${fx.expected})`);
+    if (res.rerun) console.log(res.rerun.ending ?? `one re-run remains, by ${res.rerun.deadline_utc}; if none by then: ${res.rerun.if_not_rerun_by_deadline}`);
     return;
   }
   if (cmd === "live-test") {
@@ -791,6 +866,7 @@ async function main(argv) {
     const res = await runOnce({ net: realNet(), values, testOnly: false, instrumentSha: instrumentSha256(), derivedPath, rerunOf });
     writeResult(out, res);
     console.log(res.outcome);
+    if (res.rerun) console.log(res.rerun.ending ?? `one re-run remains, by ${res.rerun.deadline_utc}; if none by then: ${res.rerun.if_not_rerun_by_deadline}`);
     return;
   }
   refuse("usage: demo <case.TEST-ONLY.json> --out <f> | live-test --values <v.TEST-ONLY.json> [--engine <base>] --out <f> | run --values <v.json> --out <f> [--rerun-of <result.json>]");

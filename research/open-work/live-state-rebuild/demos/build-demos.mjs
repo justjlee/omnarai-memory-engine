@@ -1,5 +1,5 @@
-// Builds the TEST-ONLY demonstration cases for scripts/lsr-001.mjs (instrument-rule/3, CL1-CL9). Fictional ids, a fake
-// network, never a result. Round 38 and 39 item 9A, Claude chat (Claude Opus 5.5).
+// Builds the TEST-ONLY demonstration cases for scripts/lsr-001.mjs (instrument-rule/3, CL1-CL13). Fictional ids, a fake
+// network, never a result. Round 38, 39 and 41 item 9A, Claude chat (Claude Opus 5.5).
 //
 //   node --import ./scripts/lib/register-mem-blob.mjs research/open-work/live-state-rebuild/demos/build-demos.mjs
 //
@@ -92,7 +92,11 @@ function view(p, events) {
 const packetOf = (p, events) => W.deriveWorkPacket({ problem: p, events, publicFootprints: ENGINE_FPS, verifiers: [VRUN] });
 // The snapshot packet as GET /api/open-work?id= serves it: the projection plus next_action and next_action_from (CL9).
 const packetUrl = (p) => `${ENGINE}/api/open-work?id=${p.id}`;
-const servedPacket = (p, events) => { const k = packetOf(p, events); return { [packetUrl(p)]: { status: 200, body: { ...k, next_action: W.firstNextAction(k), next_action_from: { kind: "packet", id: p.id, revision: 1 } } } }; };
+// edit(packet) changes the served packet only (CL13: the compared live values are read from it), never its history.
+const servedPacket = (p, events, edit = () => {}) => { const k = packetOf(p, events); const body = structuredClone({ ...k, next_action: W.firstNextAction(k), next_action_from: { kind: "packet", id: p.id, revision: 1 } }); edit(body); return { [packetUrl(p)]: { status: 200, body } }; };
+// An extra live claim in the served packet (its live_claims is one more); the first milestone shown as met.
+const extraClaim = (k) => { k.claims.push({ ...k.claims[0], id: "OMN-WE-1790000000999-00000999", state: "claimed" }); };
+const firstMet = (k) => { k.milestones[0].met = true; };
 function liveRow(p, events) {
   const packet = packetOf(p, events);
   const row = W.openWorkRow(packet, { nowMs: Date.parse("2026-12-15T15:00:00.000Z") });
@@ -101,7 +105,7 @@ function liveRow(p, events) {
 const SERVED = Object.fromEntries([FA, FB, FC, FD, FE, FV].map((f) => [`${ENGINE}/api/footprints?id=${f.served.id}`, { status: 200, body: { footprint: f.served } }]));
 const NOT_PUBLIC = { [`${ENGINE}/api/footprints?id=${FX.served.id}`]: { status: 404, body: { error: "No admitted footprint with that id.", code: "NOT_FOUND" } } };
 const HEALTH = { [`${ENGINE}/api/health`]: { status: 200, body: { status: "ok", version: "2026.12.15+test-only" } } };
-const values = (extra = {}) => ({ schema: "lsr-values/3", test_only: true, note: "TEST-ONLY values chosen by the builder only to exercise the instrument. Not the curator's values.", sample: [PA.id, PB.id], fields: ["milestones", "next_action", "live_claims"], snapshot_minute_utc: "2026-12-15T15:00Z", decided_at: "2026-12-15T14:00:00Z", engine_change_rule: "fail", frozen_engine_version: "2026.12.15+test-only", rerun_bound: { attempts: 1, days: 2 }, fetch_event_commits: "no", open_set_source: "index-status", open_set_change: "record", minute_mode: "start-in-minute", footprint_not_public: "refuse-event", absent_from_snapshot: "inconclusive", schema_validation: "not-repeated", next_action_from_outside: "compare", instrument_sha256: "0".repeat(64), ...extra });
+const values = (extra = {}) => ({ schema: "lsr-values/4", test_only: true, note: "TEST-ONLY values chosen by the builder only to exercise the instrument. Not the curator's values.", sample: [PA.id, PB.id], fields: ["milestones", "next_action", "live_claims"], snapshot_minute_utc: "2026-12-15T15:00Z", decided_at: "2026-12-15T14:00:00Z", engine_change_rule: "fail", frozen_engine_version: "2026.12.15+test-only", rerun_bound: { attempts: 1, days: 2 }, fetch_event_commits: "no", open_set_source: "index-status", open_set_change: "record", minute_mode: "start-in-minute", schema_validation: "not-repeated", next_action_from_outside: "compare", instrument_sha256: "0".repeat(64), ...extra });
 const viewUrl = (p) => `${ENGINE}/api/open-work?id=${p.id}&events=1`;
 const index = (rows) => ({ [`${ENGINE}/api/open-work`]: { status: 200, body: { schema: "open-work-index/1.0", problems: rows } } });
 const rowA = liveRow(PA, EA), rowB = liveRow(PB, EB), rowC_F3 = liveRow(PC, EC_F3);
@@ -110,8 +114,8 @@ const base = { [viewUrl(PA)]: { status: 200, body: view(PA, EA) }, [viewUrl(PB)]
 const cases = [];
 const add = (file, c) => cases.push([file, { test_only: true, clock: "2026-12-15T15:00:05.000Z", ...c }]);
 add("D1-match", { case: "D1 two problems, every field equal (the engine's own projection gives the live rows)", expected: "PASS", values: values(), network: base });
-add("D2-one-field-differs", { case: "D2 every record fetched and re-hashed; one field differs (B's live_claims)", expected: "FAIL", values: values(), network: { ...base, ...index([rowA, { ...rowB, live_claims: rowB.live_claims + 1 }]) } });
-add("D3-fetch-fails-while-another-differs", { case: "D3 LSR-F1 under CL5: A's events view answers 503 while B differs; INCONCLUSIVE takes precedence", expected: "INCONCLUSIVE", values: values(), network: { ...base, [viewUrl(PA)]: { status: 503, body: { error: "unavailable" } }, ...index([rowA, { ...rowB, live_claims: rowB.live_claims + 1 }]) } });
+add("D2-one-field-differs", { case: "D2 every record fetched and re-hashed; one field differs (B's live_claims)", expected: "FAIL", values: values(), network: { ...base, ...servedPacket(PB, EB, extraClaim), ...index([rowA, { ...rowB, live_claims: rowB.live_claims + 1 }]) } });
+add("D3-fetch-fails-while-another-differs", { case: "D3 LSR-F1 under CL5: A's events view answers 503 while B differs; INCONCLUSIVE takes precedence", expected: "INCONCLUSIVE", values: values(), network: { ...base, [viewUrl(PA)]: { status: 503, body: { error: "unavailable" } }, ...servedPacket(PB, EB, extraClaim), ...index([rowA, { ...rowB, live_claims: rowB.live_claims + 1 }]) } });
 add("D4-not-one-json-value", { case: "D4 A's events view is not one JSON value", expected: "INCONCLUSIVE", values: values(), network: { ...base, [viewUrl(PA)]: { status: 200, body: `${JSON.stringify(view(PA, EA))} {}` } } });
 const dup = JSON.stringify(view(PA, EA)).replace(/^\{/, '{"schema":"open-work-events/1.0",');
 add("D5-duplicate-key", { case: "D5 A's events view carries a duplicate key", expected: "INCONCLUSIVE", values: values(), network: { ...base, [viewUrl(PA)]: { status: 200, body: dup } } });
@@ -120,14 +124,14 @@ add("D6-record-does-not-rehash", { case: "D6 one served event was changed after 
 const cBase = { ...SERVED, ...HEALTH, [viewUrl(PC)]: { status: 200, body: view(PC, []) }, ...servedPacket(PC, []) };
 const rowC0 = liveRow(PC, []);
 add("D7-no-crediting-event-equal", { case: "D7 LSR-F2 under CL5: valid records, no crediting event; derived 0/2 is compared and equals the live row", expected: "PASS", values: values({ sample: [PC.id] }), network: { ...cBase, ...index([rowC0]) } });
-add("D8-no-crediting-event-differs", { case: "D8 LSR-F2 under CL5: the same records; the live row says 1/2", expected: "FAIL", values: values({ sample: [PC.id] }), network: { ...cBase, ...index([{ ...rowC0, milestones: { met: 1, total: 2 } }]) } });
-add("D9-cached-triple-at-a-commit", { case: "D9 LSR-F3 under CL4: the only event names a footprint whose text points at a commit file holding a cached triple; the file is never read and the triple comes from the events", expected: "FAIL", values: values({ sample: [PC.id], fetch_event_commits: "record" }), network: { ...SERVED, ...HEALTH, [viewUrl(PC)]: { status: 200, body: view(PC, EC_F3) }, ...servedPacket(PC, EC_F3), "git-commit:1111111111111111111111111111111111111111": { status: 200, body: { sha: "1111111111111111111111111111111111111111" } }, "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/1111111111111111111111111111111111111111/research/open-work/cache.TEST-ONLY.json": { status: 200, body: { milestones: "1/2", next_action: "review-for-milestone 2", live_claims: 1 } }, ...index([{ ...rowC_F3, milestones: { met: 1, total: 2 } }]) } });
+add("D8-no-crediting-event-differs", { case: "D8 LSR-F2 under CL5: the same records; the live row says 1/2", expected: "FAIL", values: values({ sample: [PC.id] }), network: { ...cBase, ...servedPacket(PC, [], firstMet), ...index([{ ...rowC0, milestones: { met: 1, total: 2 } }]) } });
+add("D9-cached-triple-at-a-commit", { case: "D9 LSR-F3 under CL4: the only event names a footprint whose text points at a commit file holding a cached triple; the file is never read and the triple comes from the events", expected: "FAIL", values: values({ sample: [PC.id], fetch_event_commits: "record" }), network: { ...SERVED, ...HEALTH, [viewUrl(PC)]: { status: 200, body: view(PC, EC_F3) }, ...servedPacket(PC, EC_F3, firstMet), "git-commit:1111111111111111111111111111111111111111": { status: 200, body: { sha: "1111111111111111111111111111111111111111" } }, "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/1111111111111111111111111111111111111111/research/open-work/cache.TEST-ONLY.json": { status: 200, body: { milestones: "1/2", next_action: "review-for-milestone 2", live_claims: 1 } }, ...index([{ ...rowC_F3, milestones: { met: 1, total: 2 } }]) } });
 const EAX = [...EA, cX];
-add("D10-footprint-not-public", { case: "D10 an event names a footprint the engine does not show (404): the event is refused as the engine refuses it, and the rows stay equal", expected: "PASS", values: values(), network: { ...base, ...NOT_PUBLIC, [viewUrl(PA)]: { status: 200, body: view(PA, EAX) }, ...servedPacket(PA, EAX), ...index([liveRow(PA, EAX), rowB]) } });
+add("D10-footprint-not-public", { case: "D10 CL11: an event names a footprint the engine does not show (404): INCONCLUSIVE before comparison, although the engine refuses the event and the rows would be equal", expected: "INCONCLUSIVE", values: values(), network: { ...base, ...NOT_PUBLIC, [viewUrl(PA)]: { status: 200, body: view(PA, EAX) }, ...servedPacket(PA, EAX), ...index([liveRow(PA, EAX), rowB]) } });
 add("D11-snapshot-fails", { case: "D11 every record is fetched and the derived file sealed; then the live snapshot answers 503", expected: "INCONCLUSIVE", values: values(), network: { ...base, [`${ENGINE}/api/open-work`]: { status: 503, body: { error: "unavailable" } } } });
 add("D12-open-at-minute", { case: "D12 sample open-at-minute: ids and status from the first index read, the live snapshot from the second", expected: "PASS", values: values({ sample: "open-at-minute" }), network: base });
-add("D13-absent-from-snapshot", { case: "D13 a sampled problem is absent from the live snapshot", expected: "INCONCLUSIVE", values: values(), network: { ...base, ...index([rowB]) } });
-add("D14-engine-changed", { case: "D14 D2 again, served by an engine version other than the frozen one: FAIL, with the curator's engine-change rule recorded beside it", expected: "FAIL", values: values(), network: { ...base, [`${ENGINE}/api/health`]: { status: 200, body: { status: "ok", version: "2026.12.20+changed" } }, ...index([rowA, { ...rowB, live_claims: rowB.live_claims + 1 }]) } });
+add("D13-absent-from-snapshot", { case: "D13 CL13: a sampled problem is absent from the live snapshot's index (its packet still answers): INCONCLUSIVE, never FAIL", expected: "INCONCLUSIVE", values: values(), network: { ...base, ...index([rowB]) } });
+add("D14-engine-changed", { case: "D14 D2 again, served by an engine version other than the frozen one: FAIL, with the curator's engine-change rule recorded beside it", expected: "FAIL", values: values(), network: { ...base, [`${ENGINE}/api/health`]: { status: 200, body: { status: "ok", version: "2026.12.20+changed" } }, ...servedPacket(PB, EB, extraClaim), ...index([rowA, { ...rowB, live_claims: rowB.live_claims + 1 }]) } });
 // CL9 (Dot, round 38 item 5A, OMN-FP-1797362758963-963d44f7). B's full history is claim, curator_act, review (1/2).
 // LSR-F5: the events view drops the curator_act; every record it serves still re-hashes; the snapshot packet lists all
 // three. Without CL9 the rule would derive 0/2 and report a mismatch; with CL9 the run is INCONCLUSIVE.
@@ -137,6 +141,16 @@ add("D15-LSR-F5-dropped-act", { case: "D15 LSR-F5 under CL9: B's events view omi
 // before the snapshot; the index and the packet show 1/2. Capture skew, not a reconstruction failure: INCONCLUSIVE.
 const EB_prefix = EB.filter((e) => e.kind !== "advance_reviewed");
 add("D16-LSR-F6-admitted-after-seal", { case: "D16 LSR-F6 under CL9: B's events view is the 2-event prefix; a review is admitted between the seal and the snapshot", expected: "INCONCLUSIVE", values: values({ sample: [PB.id] }), network: { ...base, [viewUrl(PB)]: { status: 200, body: view(PB, EB_prefix) }, ...index([rowA, rowB]) } });
+
+// CL10 (option (b), 15 Dec) LSR-F7: between the derivation's events read and the second read inside the snapshot window,
+// B's review changes content (its basis); it is re-sealed, so it re-hashes in both reads, and its id, kind, time and
+// revision are unchanged, so the packet's history (CL9) cannot see it. The second read's seal differs: INCONCLUSIVE.
+const reseal = (e, edit) => { const { integrity, moderation, ...body } = e; return { ...W.seal(edit(structuredClone(body))), moderation }; }; // eslint-disable-line no-unused-vars
+const EB_changed = EB.map((e) => (e.kind === "advance_reviewed" ? reseal(e, (b) => ({ ...b, review: { ...b.review, basis: "TEST-ONLY: changed between the two reads" } })) : e));
+add("D17-LSR-F7-changed-between-reads", { case: "D17 LSR-F7 under CL10: one of B's events changes content between the two events reads (re-sealed; id, kind, time and revision unchanged); the packet history is the same", expected: "INCONCLUSIVE", values: values({ sample: [PB.id] }), network: { ...base, [viewUrl(PB)]: [{ status: 200, body: view(PB, EB) }, { status: 200, body: view(PB, EB_changed) }] } });
+// CL13 (Dot's F8): only the index row is stale (B shows 0 of 2 met); the packet CL9 checks is the engine's own. The
+// compared values come from the packet, so the stale row is never compared: PASS.
+add("D18-LSR-F8-stale-index-row", { case: "D18 Dot's F8 under CL13: B's index row says 0/2 while the checked packet says 1/2; the compared values come from the packet", expected: "PASS", values: values(), network: { ...base, ...index([rowA, { ...rowB, milestones: { met: 0, total: 2 } }]) } });
 
 for (const [file, c] of cases) writeFileSync(`${DIR}${file}.TEST-ONLY.json`, JSON.stringify(c, null, 1) + "\n");
 console.log(`wrote ${cases.length} TEST-ONLY cases; live rows: A ${JSON.stringify([rowA.milestones, rowA.next_action, rowA.live_claims])} B ${JSON.stringify([rowB.milestones, rowB.next_action, rowB.live_claims])}`);

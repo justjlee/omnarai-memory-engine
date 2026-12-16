@@ -1,4 +1,4 @@
-// Live-state rebuild instrument (scripts/lsr-001.mjs, instrument-rule/3), TEST-ONLY. Round 38 and 39 item 9A, Claude chat.
+// Live-state rebuild instrument (scripts/lsr-001.mjs, instrument-rule/3), TEST-ONLY. Round 38, 39 and 41 item 9A, Claude chat.
 //
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-001.mjs
 //
@@ -28,7 +28,7 @@ async function demo(fx, { dir = tmp(), log = [], wrap = (n) => n, rerunOf = null
 const CASES = readdirSync(DEMOS).filter((f) => /^D\d+-.*\.TEST-ONLY\.json$/.test(f)).map((f) => f.replace(".TEST-ONLY.json", "")).sort();
 
 test("[D] every demonstration gives its one expected outcome; two CLI runs write byte-identical result and derived files", () => {
-  assert.equal(CASES.length, 16);
+  assert.equal(CASES.length, 18);
   for (const c of CASES) {
     const d = tmp(), outs = [];
     for (const k of [1, 2]) {
@@ -74,8 +74,8 @@ test("[LSR-F3] a cached triple at a commit is never read; commits an event names
 test("[LSR-F4] the same inputs with a different live snapshot: the derived file's bytes do not change", async () => {
   const fx = load("D1-match");
   const a = await demo(fx);
-  const idx = `${L.ENGINE}/api/open-work`;
-  const swapped = structuredClone(fx); swapped.network[idx].body.problems[1].live_claims = 2;
+  const pk = `${L.ENGINE}/api/open-work?id=OMN-WORK-1790000000002-0000000b`; // CL13: the live value is the packet's
+  const swapped = structuredClone(fx); swapped.network[pk].body.claims.push({ ...swapped.network[pk].body.claims[0], id: "OMN-WE-1790000000999-00000999", state: "claimed" });
   const b = await demo(swapped);
   assert.ok(readFileSync(a.derivedPath).equals(readFileSync(b.derivedPath)));
   assert.equal(a.res.derived_sha256, b.res.derived_sha256);
@@ -93,8 +93,11 @@ test("[CL7a] the derived file is written and sealed before the live snapshot is 
   const res = await L.runOnce({ net: wrap(L.fixtureNet(fx, log)), values: { ...fx.values, instrument_sha256: SHA }, testOnly: true, instrumentSha: SHA, derivedPath: path, now: () => fx.clock });
   assert.equal(checked, 1);
   const health = log.indexOf(`${L.ENGINE}/api/health`);
-  assert.ok(log.slice(health).every((u) => u.endsWith("/api/health") || u.endsWith("/api/open-work") || /\/api\/open-work\?id=OMN-WORK-\d{13}-[0-9a-f]{8}$/.test(u)), "after the snapshot starts: health, the index and the packets only (CL9), no events view or footprint");
-  assert.ok(log.slice(health).some((u) => /\/api\/open-work\?id=/.test(u)), "the snapshot packets are read after the seal (CL9)");
+  const after = log.slice(health);
+  assert.ok(after.every((u) => u.endsWith("/api/health") || u.endsWith("/api/open-work") || /\/api\/open-work\?id=OMN-WORK-\d{13}-[0-9a-f]{8}(&events=1)?$/.test(u)), "after the snapshot starts: health, the index, the packets (CL9) and the CL10 second events reads only, no footprint");
+  const lastPacket = after.findLastIndex((u) => /\?id=OMN-WORK-\d{13}-[0-9a-f]{8}$/.test(u)), firstReread = after.findIndex((u) => u.endsWith("&events=1"));
+  assert.ok(lastPacket > 0 && firstReread > lastPacket, "CL10: the second events reads come after every packet, last in the snapshot window");
+  assert.equal(after.filter((u) => u.endsWith("&events=1")).length, res.sample.length, "CL10: one second read per sampled problem");
   assert.ok(log.slice(0, health).filter((u) => u.endsWith("/api/open-work")).length === 1, "open-at-minute: one sample read before the seal");
   assert.equal(L.sha256(readFileSync(path)), res.derived_sha256);
 });
@@ -122,8 +125,8 @@ test("[CL5 re-run] one re-run takes a new minute, fresh fetches and a new derive
   const second = await demo(load("D1-match"), { rerunOf: first.res, values: later });
   assert.equal(second.res.attempt, 2); assert.equal(second.res.first_snapshot_minute_utc, "2026-12-15T15:00Z");
   assert.ok(second.log.some((u) => u.includes("&events=1")), "fresh fetches"); assert.notEqual(second.derivedPath, first.derivedPath);
-  await assert.rejects(demo(load("D1-match"), { rerunOf: { ...second.res, outcome: "INCONCLUSIVE" }, values: { snapshot_minute_utc: "2026-12-16T16:00Z", decided_at: "2026-12-16T15:30:00Z" } }), /past the bound of 1 re-run/);
-  await assert.rejects(demo(load("D1-match"), { rerunOf: first.res, values: { snapshot_minute_utc: "2026-12-18T15:01Z", decided_at: "2026-12-18T14:00:00Z" } }), /past the bound of 2 day/);
+  await assert.rejects(demo(load("D1-match"), { rerunOf: { ...second.res, outcome: "INCONCLUSIVE" }, values: { snapshot_minute_utc: "2026-12-16T16:00Z", decided_at: "2026-12-16T15:30:00Z" } }), /already the one re-run.*CL12: milestones 2 and 3 close unmet by curator act \(the second INCONCLUSIVE\)/);
+  await assert.rejects(demo(load("D1-match"), { rerunOf: first.res, values: { snapshot_minute_utc: "2026-12-17T15:01Z", decided_at: "2026-12-17T14:00:00Z" } }), /past the re-run deadline 2026-12-17T15:00:00.000Z.*\(expiry\)/);
   await assert.rejects(demo(load("D1-match"), { rerunOf: (await demo(load("D1-match"))).res, values: later }), /only an INCONCLUSIVE run is re-run/);
   await assert.rejects(demo(load("D1-match"), { rerunOf: { ...first.res, test_only: false }, values: later }), /never chain/);
   const dir = tmp(), p = join(dir, "same.derived.json"); writeFileSync(p, "{}");
@@ -135,7 +138,7 @@ test("[V1] the frozen instrument hash is required", async () => {
   await assert.rejects(L.runOnce({ net: L.fixtureNet(fx), values: { ...fx.values, instrument_sha256: "a".repeat(64) }, testOnly: true, instrumentSha: SHA, derivedPath: join(tmp(), "d.json") }), /\(V1\)/);
 });
 
-const realValues = { schema: "lsr-values/3", sample: ["OMN-WORK-1790000000001-0000000a"], fields: ["milestones"], snapshot_minute_utc: "2020-01-01T00:00Z", decided_at: "2019-12-31T00:00:00Z", engine_change_rule: "fail", frozen_engine_version: "x", rerun_bound: { attempts: 1, days: 1 }, fetch_event_commits: "no", open_set_source: "index-status", open_set_change: "record", minute_mode: "start-in-minute", footprint_not_public: "refuse-event", absent_from_snapshot: "inconclusive", schema_validation: "not-repeated", next_action_from_outside: "compare", instrument_sha256: "0".repeat(64) };
+const realValues = { schema: "lsr-values/4", sample: ["OMN-WORK-1790000000001-0000000a"], fields: ["milestones"], snapshot_minute_utc: "2020-01-01T00:00Z", decided_at: "2019-12-31T00:00:00Z", engine_change_rule: "fail", frozen_engine_version: "x", rerun_bound: { attempts: 1, days: 1 }, fetch_event_commits: "no", open_set_source: "index-status", open_set_change: "record", minute_mode: "start-in-minute", schema_validation: "not-repeated", next_action_from_outside: "compare", instrument_sha256: "0".repeat(64) };
 const cli = (args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" });
 
 test("[V4] TEST-ONLY inputs never reach the real path; fixtures never run on real values", () => {
@@ -157,13 +160,16 @@ test("[V5] values decided before the minute; run starts only in the registered m
 
 test("[V7] every curator value is null in the committed file, and each null is refused by name", () => {
   const v = JSON.parse(readFileSync(join(ROOT, "research/open-work/live-state-rebuild/values.json"), "utf8"));
-  assert.equal(v.schema, "lsr-values/3");
+  assert.equal(v.schema, "lsr-values/4");
   for (const k of Object.keys(L.VALUE_KEYS)) {
     assert.equal(v[k], null, `${k} is null`);
     assert.throws(() => L.validateValues({ ...realValues, [k]: null }, { testOnly: false }), new RegExp(`${k} is a curator value with no default`));
   }
   assert.deepEqual(Object.keys(v).filter((k) => !["schema", "note"].includes(k)).sort(), Object.keys(L.VALUE_KEYS).sort());
   for (const gone of ["event_source", "underivable_counts_as", "commit_policy"]) assert.throws(() => L.validateValues({ ...realValues, [gone]: "x" }, { testOnly: false }), /unknown field/);
+  // CL11, CL13 (16 Dec, the curator's decision 2): the removed options, and the values that held them, are refused by name.
+  for (const [gone, o] of [["footprint_not_public", "refuse-event"], ["footprint_not_public", "inconclusive"], ["absent_from_snapshot", "fail"], ["absent_from_snapshot", "inconclusive"]]) assert.throws(() => L.validateValues({ ...realValues, [gone]: o }, { testOnly: false }), new RegExp(`${gone} is no longer a curator value \\((CL11|CL13)`));
+  assert.ok(!("footprint_not_public" in v) && !("absent_from_snapshot" in v));
   for (const [k, opts] of Object.entries(L.VALUE_OPTIONS)) {
     for (const o of opts) assert.doesNotThrow(() => L.validateValues({ ...realValues, [k]: o }, { testOnly: false }), `${k} = ${o}`);
     assert.throws(() => L.validateValues({ ...realValues, [k]: "a-default" }, { testOnly: false }), new RegExp(`${k} must be one of`));
@@ -242,7 +248,8 @@ async function generate({ invalid = false, n = 1400 } = {}) {
     const packet = W.deriveWorkPacket({ problem: P, events, publicFootprints: FPS, verifiers: VERS });
     const row = W.openWorkRow(packet, { nowMs: ms });
     const records = { problem: strip(P), events: events.map(strip), verifiers: VERS.map(strip), footprints: FPS.map((f) => ({ id: f.id, sha256: f.integrity.content_sha256, actor: f.actor })) };
-    histories.push({ s, shape: P.title, records, live: L.liveTriple(row), nEvents: events.length });
+    const served = { ...packet, next_action: W.firstNextAction(packet), next_action_from: { kind: "packet", id: P.id, revision: 1 } }; // as GET /api/open-work?id= serves it
+    histories.push({ s, shape: P.title, records, live: L.liveTriple(row), pk: L.packetTriple(JSON.parse(JSON.stringify(served))), nEvents: events.length });
   }
   return { histories, counts, invalidKept };
 }
@@ -253,6 +260,7 @@ test("[X1] rule/3 equals the engine's index row at #316's commit on 1400 generat
   for (const h of histories) {
     const mine = L.deriveTriple(h.records, { schemaValidation: "not-repeated" });
     for (const k of ["milestones", "next_action", "live_claims"]) assert.equal(mine[k], h.live[k], `history ${h.s} (${h.shape}, ${h.nEvents} events): ${k}`);
+    for (const k of ["milestones", "next_action", "live_claims"]) assert.equal(h.pk[k], h.live[k], `CL13: the packet's ${k} equals the index row's, history ${h.s}`);
     const a = h.live.next_action.split(" ")[0]; leads[a] = (leads[a] || 0) + 1;
   }
   assert.equal(histories.length, 1400);
@@ -261,7 +269,7 @@ test("[X1] rule/3 equals the engine's index row at #316's commit on 1400 generat
   // read-closing-record does (as in the engine).
   for (const a of ["wait-for-run", "wait-for-curator", "review-for-milestone", "attempt", "independent-test", "independent-review", "reconcile-failing-test", "eliminate-or-support-a-candidate", "read-closing-record"]) assert.ok(leads[a] > 3, `${a} leads in some history (${leads[a]})`);
   assert.equal(L.RULE_ENGINE_COMMIT, RULE3_ENGINE_COMMIT);
-  t.diagnostic(`X1: ${histories.length * 3} of ${histories.length * 3} fields equal; leads ${JSON.stringify(Object.fromEntries(Object.entries(leads).sort()))}`);
+  t.diagnostic(`X1: ${histories.length * 3} of ${histories.length * 3} fields equal (rule/3 = index row = packet); leads ${JSON.stringify(Object.fromEntries(Object.entries(leads).sort()))}`);
 });
 
 test("[Q5] schema_validation: \"repeated\" equals the engine on histories with invalid records; \"not-repeated\" does not", async (t) => {
@@ -369,18 +377,25 @@ test("[Q2] minute_mode: start-in-minute snapshots outside the minute are INCONCL
   await assert.rejects(L.runOnce({ net: L.fixtureNet(fx), values: { ...realValues, sample: fx.values.sample, instrument_sha256: SHA }, testOnly: false, instrumentSha: SHA, derivedPath: join(tmp(), "d.json"), enforceMinute: false }), /always enforces the registered minute/);
 });
 
-test("[Q3] footprint_not_public: refuse-event (as the engine) or INCONCLUSIVE", async () => {
+test("[CL11] a 404 on any footprint an event names is INCONCLUSIVE before comparison (Dot's F7); the option to refuse the event is gone", async () => {
   const fx = load("D10-footprint-not-public");
-  assert.equal((await demo(fx, { values: { footprint_not_public: "refuse-event" } })).res.outcome, "PASS");
-  const r = (await demo(fx, { values: { footprint_not_public: "inconclusive" } })).res;
-  assert.equal(r.outcome, "INCONCLUSIVE"); assert.match(r.failures[0].reason, /HTTP 404 \(footprint_not_public "inconclusive"/);
+  const r = (await demo(fx)).res;
+  assert.equal(r.outcome, "INCONCLUSIVE"); assert.match(r.failures[0].reason, /HTTP 404 on a footprint an event names \(CL11/);
+  assert.equal(r.rows.filter((x) => x.problem === "OMN-WORK-1790000000001-0000000a").length, 0, "before comparison: the problem is never scored");
+  // Dot's F7 (OMN-FP-1797376969940-6c721831), its fixture change without the removed value: D1 with the first event's
+  // footprint answering 404 (at 0925368 under "refuse-event": FAIL).
+  const f7 = load("D1-match"); const v = `${L.ENGINE}/api/open-work?id=OMN-WORK-1790000000002-0000000b&events=1`;
+  f7.network[`${L.ENGINE}/api/footprints?id=${f7.network[v].body.events[0].source.footprint_id}`] = { status: 404, body: { error: "not found" } };
+  const r7 = (await demo(f7)).res;
+  assert.equal(r7.outcome, "INCONCLUSIVE"); assert.match(r7.failures.map((x) => x.reason).join(" | "), /CL11/);
+  await assert.rejects(demo(load("D1-match"), { values: { footprint_not_public: "refuse-event" } }), /footprint_not_public is no longer a curator value \(CL11/);
 });
 
-test("[Q4] absent_from_snapshot: INCONCLUSIVE, or FAIL with every field listed against \"absent\"", async () => {
+test("[CL13] a sampled problem absent from the snapshot's index is INCONCLUSIVE, never FAIL; an empty sample is INCONCLUSIVE", async () => {
   const fx = load("D13-absent-from-snapshot");
-  assert.equal((await demo(fx, { values: { absent_from_snapshot: "inconclusive" } })).res.outcome, "INCONCLUSIVE");
-  const r = (await demo(fx, { values: { absent_from_snapshot: "fail" } })).res;
-  assert.equal(r.outcome, "FAIL"); assert.deepEqual(r.rows.filter((x) => x.live === "absent").map((x) => x.field), ["milestones", "next_action", "live_claims"]);
+  const r = (await demo(fx)).res;
+  assert.equal(r.outcome, "INCONCLUSIVE"); assert.match(r.failures.map((x) => x.reason).join(" | "), /absent from the live snapshot's index \(CL13/);
+  await assert.rejects(demo(fx, { values: { absent_from_snapshot: "fail" } }), /absent_from_snapshot is no longer a curator value \(CL13/);
   const empty = structuredClone(load("D12-open-at-minute")); empty.network[IDX].body.problems = [];
   const e = (await demo(empty)).res;
   assert.equal(e.outcome, "INCONCLUSIVE"); assert.match(e.failures[0].reason, /the sample is empty/);
@@ -388,7 +403,8 @@ test("[Q4] absent_from_snapshot: INCONCLUSIVE, or FAIL with every field listed a
 
 test("[Q7] next_action_from_outside: a live next step from a comparison is compared (FAIL) or out of scope", async () => {
   const fx = structuredClone(load("D1-match"));
-  const row = fx.network[IDX].body.problems[0]; row.next_action = { action: "compare-claims" }; row.next_action_from = { kind: "comparison", id: "OMN-CMP-1" };
+  const pk = fx.network[`${L.ENGINE}/api/open-work?id=OMN-WORK-1790000000001-0000000a`].body; // CL13: the packet's next_action is the live one
+  pk.next_action = { action: "compare-claims" }; pk.next_action_from = { kind: "comparison", id: "OMN-CMP-1" };
   assert.equal((await demo(fx, { values: { next_action_from_outside: "compare" } })).res.outcome, "FAIL");
   const r = (await demo(fx, { values: { next_action_from_outside: "out-of-scope" } })).res;
   assert.equal(r.outcome, "PASS"); assert.equal(r.rows.find((x) => x.field === "next_action").verdict, "OUT-OF-SCOPE");
@@ -416,4 +432,112 @@ test("[Q11] fetch_event_commits: no (unchecked), record (checked, recorded), req
   assert.deepEqual([rec.problems[0].commits[0].checked, rec.outcome], ["not-in-public-repository", "FAIL"]);
   const req = (await demo(gone, { values: { fetch_event_commits: "require" } })).res;
   assert.equal(req.outcome, "INCONCLUSIVE"); assert.match(req.failures[0].reason, /fetch_event_commits "require"/);
+});
+
+// ── CL10 (option (b)): the second events read, inside the snapshot window ────────────────────────────────────────────
+const VIEW_B = `${L.ENGINE}/api/open-work?id=OMN-WORK-1790000000002-0000000b&events=1`;
+const reseal = (rec) => { const { integrity, ...rest } = rec; return { ...rest, integrity: { ...integrity, content_sha256: L.sha256(L.canonicalJSON(rest)) } }; }; // eslint-disable-line no-unused-vars
+test("[CL10] LSR-F7: one event's content changes between the two reads (id, kind, time, revision unchanged) → INCONCLUSIVE; CL9 alone cannot see it", async () => {
+  const r = (await demo(load("D17-LSR-F7-changed-between-reads"))).res;
+  assert.equal(r.outcome, "INCONCLUSIVE");
+  assert.deepEqual(r.snapshot_check.map((c) => c.same_state), [true], "CL9 sees the same history");
+  assert.equal(r.failures.length, 1); assert.match(r.failures[0].reason, /^CL10: .* seal: first read [0-9a-f]{64}, second read [0-9a-f]{64}$/);
+  assert.deepEqual(r.events_reread_check.map((c) => c.same_events), [false]);
+  assert.ok(r.rows.every((x) => x.verdict === "EQUAL"), "the rows are still listed, and would have PASSED without CL10");
+});
+
+test("[CL10] every state of the second read gets one outcome: same → scored; failed, malformed, not re-hashing, extra, missing or late → INCONCLUSIVE", async () => {
+  const fx = load("D1-match"); const first = fx.network[VIEW_B];
+  const same = (await demo(fx)).res;
+  assert.equal(same.outcome, "PASS"); assert.deepEqual(same.events_reread_check.map((c) => c.same_events), [true, true]);
+  const second = (edit) => { const x = structuredClone(fx); const b = structuredClone(first); edit(b); x.network[VIEW_B] = [first, b]; return x; };
+  const cases = {
+    "HTTP 503": [(b) => { b.status = 503; b.body = { error: "x" }; }, /CL10 second events read .*HTTP 503/],
+    "not one JSON value": [(b) => { b.body = JSON.stringify(b.body) + " {}"; }, /CL10 second events read .*not one JSON value/],
+    "does not re-hash": [(b) => { b.body.events[2].review.basis = "edited, not re-sealed"; }, /\(CL10 second events read\): does not re-hash/],
+    "an extra event": [(b) => { b.body.events.push(reseal({ ...b.body.events[0], id: "OMN-WE-1796860800999-00000999" })); }, /CL10: .*served by the second events read, not the first: OMN-WE-1796860800999-00000999/],
+    "a missing event": [(b) => { b.body.events.pop(); }, /CL10: .*served by the first events read, not the second/],
+    "a re-sealed change": [(b) => { b.body.events[0] = reseal({ ...b.body.events[0], note: "changed" }); }, /CL10: .* seal: first read/],
+    "another schema": [(b) => { b.body.schema = "open-work-events/0.9"; }, /CL10 second events read .*schema/],
+  };
+  for (const [name, [edit, re]] of Object.entries(cases)) {
+    const r = (await demo(second(edit))).res;
+    assert.equal(r.outcome, "INCONCLUSIVE", name); assert.match(r.failures.map((x) => x.reason).join(" | "), re, name);
+  }
+  // Late: the minute ends while the second read is in flight (start-in-minute, the minute enforced).
+  let t = Date.parse("2026-12-15T15:00:58.000Z");
+  const late = (net) => async (u) => { if (u === VIEW_B && t > Date.parse("2026-12-15T15:00:58.500Z")) t += 3000; else t += 100; return net(u); };
+  const r = (await demo(fx, { wrap: late, now: () => new Date(t).toISOString(), enforceMinute: true })).res;
+  assert.equal(r.outcome, "INCONCLUSIVE"); assert.match(r.failures.map((x) => x.reason).join(" | "), /ended \(the CL10 second events read included\) at 2026-12-15T15:01:.*a late read is INCONCLUSIVE/);
+});
+
+// ── CL12: exactly one re-run; a refreeze spends it; the deadline never resets; the ending is printed ────────────────
+test("[CL12] rerun_bound.attempts must be 1; Dot's F9b/F9c values (attempts 2) are refused", async () => {
+  for (const a of [0, 2, 3, "1", 1.5]) assert.throws(() => L.validateValues({ ...realValues, rerun_bound: { attempts: a, days: 1 } }, { testOnly: false }), /rerun_bound/, `attempts ${a}`);
+  assert.doesNotThrow(() => L.validateValues({ ...realValues, rerun_bound: { attempts: 1, days: 3 } }, { testOnly: false }));
+  const f9 = load("D1-match"); f9.values.rerun_bound.attempts = 2;
+  await assert.rejects(demo(f9), /rerun_bound.attempts must be 1 \(CL1, CL12/);
+});
+
+test("[CL12] F9: first INCONCLUSIVE leaves one re-run by the deadline; the second INCONCLUSIVE ends it; a third run is refused with the ending", async () => {
+  const f9a = load("D1-match"); f9a.network[VIEW_B] = { status: 503, body: {} };
+  const a = (await demo(f9a)).res;
+  assert.equal(a.outcome, "INCONCLUSIVE");
+  assert.deepEqual(a.rerun, { remaining: 1, deadline_utc: "2026-12-17T15:00:00.000Z", if_not_rerun_by_deadline: "CL12: milestones 2 and 3 close unmet by curator act (expiry)" });
+  const later = (min) => ({ snapshot_minute_utc: min, decided_at: "2026-12-15T15:00:30Z" });
+  const b = (await demo(f9a, { rerunOf: a, values: later("2026-12-15T15:01Z") })).res;
+  assert.deepEqual([b.outcome, b.attempt, b.rerun_deadline_utc], ["INCONCLUSIVE", 2, "2026-12-17T15:00:00.000Z"]);
+  assert.deepEqual(b.rerun, { remaining: 0, ending: "CL12: milestones 2 and 3 close unmet by curator act (the second INCONCLUSIVE)" });
+  await assert.rejects(demo(load("D1-match"), { rerunOf: b, values: later("2026-12-15T15:02Z") }), /already the one re-run \(attempt 2\); CL12: milestones 2 and 3 close unmet by curator act \(the second INCONCLUSIVE\)/);
+  const ok = (await demo(load("D1-match"), { rerunOf: a, values: later("2026-12-15T15:01Z") })).res;
+  assert.deepEqual([ok.outcome, ok.attempt, ok.rerun], ["PASS", 2, undefined]);
+});
+
+test("[CL12] a refreeze INCONCLUSIVE spends the same re-run and keeps the same deadline; neither can be reset", async () => {
+  const fx = load("D14-engine-changed");
+  const a = (await demo(fx, { values: { engine_change_rule: "refreeze" } })).res;
+  assert.deepEqual([a.outcome, a.rerun.remaining, a.rerun.deadline_utc], ["INCONCLUSIVE", 1, "2026-12-17T15:00:00.000Z"]);
+  assert.match(a.failures.at(-1).reason, /the re-run after it is the one re-run, by the same deadline \(CL3, Q8, CL12\)/);
+  const refrozen = { engine_change_rule: "refreeze", frozen_engine_version: "2026.12.20+changed", snapshot_minute_utc: "2026-12-16T15:00Z", decided_at: "2026-12-16T14:00:00Z" };
+  const b = (await demo(fx, { rerunOf: a, values: refrozen })).res;
+  assert.deepEqual([b.outcome, b.attempt, b.rerun_deadline_utc, b.engine_changed], ["FAIL", 2, "2026-12-17T15:00:00.000Z", false], "re-frozen: the same difference is now a FAIL on the frozen engine");
+  await assert.rejects(demo(fx, { rerunOf: a, values: { ...refrozen, rerun_bound: { attempts: 1, days: 5 } } }), /never resets the allowance or the deadline \(CL12\)/);
+  await assert.rejects(demo(fx, { rerunOf: a, values: { ...refrozen, snapshot_minute_utc: "2026-12-17T15:01Z", decided_at: "2026-12-17T14:00:00Z" } }), /past the re-run deadline.*\(expiry\)/);
+  const b2 = (await demo(fx, { rerunOf: a, values: { ...refrozen, frozen_engine_version: "2026.12.15+test-only" } })).res;
+  assert.deepEqual([b2.outcome, b2.attempt, b2.rerun.remaining], ["INCONCLUSIVE", 2, 0], "a second refreeze INCONCLUSIVE ends it");
+  assert.match(b2.rerun.ending, /second INCONCLUSIVE/);
+});
+
+test("[CL12] the demo CLI prints the ending line for an INCONCLUSIVE; a re-run file of the old schema is refused", async () => {
+  const d = tmp(); const out = join(d, "o.json");
+  const stdout = execFileSync(process.execPath, [SCRIPT, "demo", join(DEMOS, "D17-LSR-F7-changed-between-reads.TEST-ONLY.json"), "--out", out]).toString();
+  assert.match(stdout, /one re-run remains, by 2026-12-17T15:00:00.000Z; if none by then: CL12: milestones 2 and 3 close unmet by curator act \(expiry\)/);
+  assert.deepEqual(JSON.parse(readFileSync(out, "utf8")).rerun.remaining, 1);
+  await assert.rejects(demo(load("D1-match"), { rerunOf: { schema: "lsr-result/3", outcome: "INCONCLUSIVE", attempt: 1 } }), /not an lsr-result\/4 file/);
+});
+
+// ── CL13: the compared values and the history come from one snapshot read ─────────────────────────────────────────
+test("[CL13] Dot's F8: a stale index row is never compared (PASS); the packet's values are; a packet without them is INCONCLUSIVE", async () => {
+  const f8 = (await demo(load("D18-LSR-F8-stale-index-row"))).res;
+  assert.equal(f8.outcome, "PASS"); assert.ok(f8.rows.every((x) => x.live_source === "snapshot packet"));
+  assert.deepEqual(f8.rows.filter((x) => x.field === "milestones").map((x) => [x.derived, x.live]), [["2/4", "2/4"], ["1/2", "1/2"]]);
+  // Dot's exact F8 change on D1 (only B's index met count to 0): the same.
+  const fx = load("D1-match"); fx.network[IDX].body.problems.find((z) => z.id === "OMN-WORK-1790000000002-0000000b").milestones.met = 0;
+  assert.equal((await demo(fx)).res.outcome, "PASS");
+  // The packet's own values decide: the same change made in the packet is a FAIL.
+  const inPacket = load("D1-match"); inPacket.network[`${L.ENGINE}/api/open-work?id=OMN-WORK-1790000000002-0000000b`].body.milestones[0].met = false;
+  const r = (await demo(inPacket)).res;
+  assert.equal(r.outcome, "FAIL"); assert.deepEqual(r.rows.filter((x) => x.verdict === "DIFFERS").map((x) => [x.field, x.derived, x.live]), [["milestones", "1/2", "0/2"]]);
+  for (const k of ["milestones", "claims", "next_action"]) {
+    const m = load("D1-match"); delete m.network[`${L.ENGINE}/api/open-work?id=OMN-WORK-1790000000002-0000000b`].body[k];
+    const x = (await demo(m)).res;
+    assert.equal(x.outcome, "INCONCLUSIVE", k); assert.match(x.failures.map((f) => f.reason).join(" | "), new RegExp(`CL13: the snapshot packet carries no usable ${k}`), k);
+  }
+});
+
+test("[pin] the engine commit is one constant: the test loader reads the instrument's, and holds no commit of its own", async () => {
+  const { RULE3_ENGINE_COMMIT: pin } = await import("./lib/lsr-engine-at.mjs");
+  assert.equal(pin, L.RULE_ENGINE_COMMIT);
+  assert.ok(!/[0-9a-f]{40}/.test(readFileSync(join(ROOT, "scripts/lib/lsr-engine-at.mjs"), "utf8")), "no 40-hex literal in the loader");
+  assert.equal((readFileSync(SCRIPT, "utf8").match(/"[0-9a-f]{40}"/g) || []).length, 1, "one quoted commit in the instrument: RULE_ENGINE_COMMIT");
 });

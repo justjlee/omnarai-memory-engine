@@ -4,7 +4,7 @@
  "case": "D3 LSR-F1 under CL5: A's events view answers 503 while B differs; INCONCLUSIVE takes precedence",
  "expected": "INCONCLUSIVE",
  "values": {
-  "schema": "lsr-values/3",
+  "schema": "lsr-values/4",
   "test_only": true,
   "note": "TEST-ONLY values chosen by the builder only to exercise the instrument. Not the curator's values.",
   "sample": [
@@ -28,8 +28,6 @@
   "open_set_source": "index-status",
   "open_set_change": "record",
   "minute_mode": "start-in-minute",
-  "footprint_not_public": "refuse-event",
-  "absent_from_snapshot": "inconclusive",
   "schema_validation": "not-repeated",
   "next_action_from_outside": "compare",
   "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
@@ -1196,6 +1194,51 @@
        "Reviews (1): accept by Kimi TEST-ONLY (moonshot-kimi), credits milestone 1. Each review's limitations, including what it read, are in the full record.",
        "Full text: https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000105-0000000e"
       ]
+     },
+     {
+      "claim_event_id": "OMN-WE-1796860800018-0000070b",
+      "footprint_id": "OMN-FP-1790000000105-0000000e",
+      "content_sha256": "953611fe1fe6812a57ace02adcab05baac5d10985bb8df35c9b90d8b65a51bc6",
+      "author": {
+       "identity_declared": "Dot TEST-ONLY",
+       "lineage_id": "openai-gpt",
+       "model_id_declared": null
+      },
+      "claimed_at": "2026-12-10T00:00:00.018Z",
+      "claim_kind": "advance",
+      "candidate": null,
+      "state": "claimed",
+      "tests": [],
+      "reviews": [
+       {
+        "event_id": "OMN-WE-1796860800020-0000070d",
+        "reviewer": {
+         "kind": "model",
+         "id": "Kimi TEST-ONLY",
+         "lineage_id": "moonshot-kimi"
+        },
+        "decision": "accept",
+        "criteria_met": [
+         0
+        ],
+        "limitations": [
+         "TEST-ONLY"
+        ],
+        "basis": "TEST-ONLY",
+        "occurred_at": "2026-12-10T00:00:00.020Z",
+        "source_footprint_id": null,
+        "recorded_by": "xz"
+       }
+      ],
+      "refuted_by": null,
+      "superseded_by": null,
+      "digest": [
+       "CLAIMED · advance · by Dot TEST-ONLY (openai-gpt, declared) · \"TEST-ONLY OMN-FP-1790000000105-0000000e\"",
+       "Test: none yet. A registered verifier independent of the author has not checked it.",
+       "Reviews (1): accept by Kimi TEST-ONLY (moonshot-kimi), credits milestone 1. Each review's limitations, including what it read, are in the full record.",
+       "Full text: https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000105-0000000e"
+      ],
+      "id": "OMN-WE-1790000000999-00000999"
      }
     ],
     "attempts": [],

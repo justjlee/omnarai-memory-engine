@@ -4,7 +4,7 @@
  "case": "D16 LSR-F6 under CL9: B's events view is the 2-event prefix; a review is admitted between the seal and the snapshot",
  "expected": "INCONCLUSIVE",
  "values": {
-  "schema": "lsr-values/3",
+  "schema": "lsr-values/4",
   "test_only": true,
   "note": "TEST-ONLY values chosen by the builder only to exercise the instrument. Not the curator's values.",
   "sample": [
@@ -27,8 +27,6 @@
   "open_set_source": "index-status",
   "open_set_change": "record",
   "minute_mode": "start-in-minute",
-  "footprint_not_public": "refuse-event",
-  "absent_from_snapshot": "inconclusive",
   "schema_validation": "not-repeated",
   "next_action_from_outside": "compare",
   "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
