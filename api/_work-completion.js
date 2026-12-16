@@ -176,6 +176,9 @@ export const creditedMilestones = (claim) => [...new Set(claim.reviews.filter((r
  *    no step at all, so a LATER milestone's review became the first next step: on 13 Dec the front page told visitors
  *    to "review milestone 4" of Problem 6 before milestone 3's run (16 Dec), and "review milestone 3" of the hand-over
  *    problem while milestone 2's receipt was unrecorded. The later reviews stay listed after it, as before.
+ *  - wait-for-curator of the EARLIEST unmet milestone also goes in `lead` (round 40 item 1A, R40-ORDER, Omnai): a later
+ *    milestone's review (now offered for every creditable requirement, J/N) is often a review of what that act releases,
+ *    so it must not rank ahead of the act. The later review stays listed after it.
  * Reviews come first, then waits and attempts; each in milestone order, so the earliest unmet milestone leads.
  */
 export function reviewSteps(milestones, claims) {
@@ -208,7 +211,7 @@ export function reviewSteps(milestones, claims) {
     if (firstUnmet && firstUnmet.kind === "curator_act") {
       const others = m.requirements.filter((x) => !x.met && x !== firstUnmet);
       const setAside = others.some((x) => x.kind === "accepted_by_reviewers") ? live.filter((c) => { const got = creditedMilestones(c); return got.length && !got.includes(m.index); }).map((c) => c.claim_event_id) : [];
-      rest.push(actStep(m, firstUnmet.act, others.length ? "Nothing can be reviewed for it until that is recorded." : "Everything else it needs is met; the act alone meets it.", setAside));
+      (m === first ? lead : rest).push(actStep(m, firstUnmet.act, others.length ? "Nothing can be reviewed for it until that is recorded." : "Everything else it needs is met; the act alone meets it.", setAside));
       continue;
     }
     if (runWait(m)) continue; // F1: no review of a run's answer before the run has answered
@@ -228,7 +231,7 @@ export function reviewSteps(milestones, claims) {
     // caller's no-claim attempt step), and the act follows it.
     const gating = acts.filter(({ i }) => i < at || (live.length && !open.length));
     if (gating.length) {
-      rest.push(actStep(m, gating[0].x.act, "Nothing can be reviewed for it until that is recorded.", credited));
+      (m === first ? lead : rest).push(actStep(m, gating[0].x.act, "Nothing can be reviewed for it until that is recorded.", credited));
     } else if (!live.length) {
       continue; // the caller lists "No public claim yet": a claim is what this milestone needs first
     } else if (open.length) {
