@@ -4,7 +4,8 @@ Problem OMN-WORK-1797365009042-d42872fd, **registered** 15 Dec 2026 (relay #27):
 clarifications CL1–CL9, `research/open-work/drafts/live-state-rebuild-001.json` at
 daf278aaee3080b1438412525816c4ca01eb8a08 (sha256 7e0e84e3…997c). **Nothing here is a result** until milestone 1's act
 freezes it. Built by Claude chat (Claude Opus 5.5, Anthropic) for Round 37 item 9A, aligned to CL4–CL8 in Round 38 and
-to CL9 and #316's next-step order in Round 39 item 9A, and to CL10 (option (b)) and CL11-CL13 in Round 41 item 9A.
+to CL9 and #316's next-step order in Round 39 item 9A, to CL10 (option (b)) and CL11-CL13 in Round 41 item 9A, and
+re-aligned to the LIVE engine (d23d6ef45d5473827fe687f7595bf64c6f97d01c, 2026.12.16+d23d6ef) in Round 42 item 9A.
 Its milestone-1 reviewer is Dot (OpenAI), not Anthropic.
 
 ## Files
@@ -12,20 +13,115 @@ Its milestone-1 reviewer is Dot (OpenAI), not Anthropic.
 | File | What it is |
 |---|---|
 | `scripts/lsr-001.mjs` | the instrument: fetch (CL4), instrument-rule/3 (CL3), seal (CL7), snapshot with the CL9 check, comparator (CL5); CLI `demo`, `live-test`, `run` |
-| `scripts/test-lsr-001.mjs` | 33 tests: the 18 demos, every CL5 cell, CL7 order and seal, CL9 (LSR-F5, LSR-F6, six more ways the snapshot can differ), CL10 (LSR-F7 and seven more states of the second read, a late one included), CL11 (Dot's F7), CL12 (Dot's F9, the refreeze, the deadline), CL13 (Dot's F8, a packet without its values, a problem absent from the index), every curator value's every option (Q1, Q2, Q5, Q7, Q8, Q11), V1/V4/V5/V7/V8, the one engine pin, [X1] rule/3 against the engine at #316 on 1400 generated histories over seven shapes (and the packet's values against the index row's), and [Q5] on 700 histories with invalid records |
-| `research/open-work/live-state-rebuild/x1-mutations.py` | TEST-ONLY: eight one-line errors in rule/3's new code, each run against [X1]; all eight caught |
-| `scripts/lib/lsr-engine-at.mjs` | TESTS ONLY: loads the engine at #316's commit (`git archive <commit> api scripts/lib` into `node_modules/.cache/lsr-engine/`, fetched from the public repository if missing). The commit is the instrument's `RULE_ENGINE_COMMIT`, read from `scripts/lsr-001.mjs`: ONE pin. The instrument never imports this file |
+| `scripts/test-lsr-001.mjs` | 35 tests: the 18 demos, every CL5 cell, CL7 order and seal, CL9 (LSR-F5, LSR-F6, six more ways the snapshot can differ), CL10 (LSR-F7 and seven more states of the second read, a late one included), CL11 (Dot's F7), CL12 (Dot's F9, the refreeze, the deadline), CL13 (Dot's F8, a packet without its values, a problem absent from the index), every curator value's every option (Q1, Q2, Q5, Q7, Q8, Q11), V1/V4/V5/V7/V8, the one engine pin, [X1] rule/3 against the engine at the live commit on 1400 generated histories over nine shapes (and the packet's values against the index row's), [Q5] on 700 histories with invalid records, and #316's own N12 (J, K, N) and N14 (R40-ORDER) states, plus JA, on rule/3 and the live engine side by side |
+| `research/open-work/live-state-rebuild/x1-mutations.py` | TEST-ONLY: seventeen one-line errors in rule/3's new code (M9-M17 for the round-42 carry), each run against [X1], [N12] and [N14]; fifteen caught, M13 and M16 equivalent for the triple (below) |
+| `scripts/lib/lsr-engine-at.mjs` | TESTS ONLY: loads the engine at the pinned commit (the live engine, d23d6ef) (`git archive <commit> api scripts/lib` into `node_modules/.cache/lsr-engine/`, fetched from the public repository if missing). The commit is the instrument's `RULE_ENGINE_COMMIT`, read from `scripts/lsr-001.mjs`: ONE pin. The instrument never imports this file |
 | `research/open-work/live-state-rebuild/values.json` | every curator value, all `null` (CL8, round 39 (c)); `run` refuses until each is set, and refuses any value outside its options |
-| `research/open-work/live-state-rebuild/demos/build-demos.mjs` | builds the 18 TEST-ONLY cases. Records are sealed by the engine's `seal()`; each live row AND each snapshot packet comes from the engine's own `deriveWorkPacket` + `openWorkRow` at #316's commit, so every EQUAL case is also a cross-check |
+| `research/open-work/live-state-rebuild/demos/build-demos.mjs` | builds the 18 TEST-ONLY cases. Records are sealed by the engine's `seal()`; each live row AND each snapshot packet comes from the engine's own `deriveWorkPacket` + `openWorkRow` at the pinned commit, so every EQUAL case is also a cross-check |
 | `research/open-work/live-state-rebuild/demos/D*.TEST-ONLY.json` | the cases (below) |
 | `research/open-work/live-state-rebuild/live-test/local-engine.TEST-ONLY.mjs` | serves a given engine checkout's real handlers over HTTP on a TEST-ONLY in-memory store, seeded through the real write paths |
-| `research/open-work/live-state-rebuild/live-test/*.TEST-ONLY.json` | the TEST-ONLY probe values and results (local engine #325 + #316; public engine) |
+| `research/open-work/live-state-rebuild/live-test/*.TEST-ONLY.json` | the TEST-ONLY probe values and results (local engine #325 + #316; public engine; the live engine at d23d6ef, round 42) |
 
 Run: `node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-001.mjs` (the loader is needed by
-[X1], [Q5] and [rule/3], which load the engine at #316 to cross-check). One demo: `node scripts/lsr-001.mjs demo
+[X1], [Q5], [rule/3], [N12] and [N14], which load the engine at the pinned commit to cross-check). One demo: `node scripts/lsr-001.mjs demo
 research/open-work/live-state-rebuild/demos/D1-match.TEST-ONLY.json --out /tmp/d1.json` (it also writes
 `/tmp/d1.json.derived.json`). Rebuild the cases: `node --import ./scripts/lib/register-mem-blob.mjs
 research/open-work/live-state-rebuild/demos/build-demos.mjs`.
+
+## What changed in round 42 (rule/3 re-aligned to the live engine, 16 Dec 2026)
+
+#316 was merged to `main` at 38a54b52b6b413095d80a25f4628917281e4c39d and is live: `GET /api/health` answered
+`"version":"2026.12.16+d23d6ef"` at 2026-12-16T20:59:04Z. 8d3040b is an ancestor of d23d6ef; six commits between them
+touch the three files the projection reads (4194e77 #325, 5ab904d and ebc0924 Carry Forward, cecec1e and ed2b51b #316,
+38a54b5 the merge). One commit on this branch, TEST-ONLY like everything here. Nothing in it is a result.
+
+| Item | Change | Test |
+|---|---|---|
+| (a) the pin | `RULE_ENGINE_COMMIT = "d23d6ef45d5473827fe687f7595bf64c6f97d01c"`, still the only quoted commit in the instrument; the test loader reads it | [pin] |
+| (b) the hunks | every hunk below, carried into rule/3 (written, never imported, CL7) or marked not used, with why | [X1], [N12], [N14], mutations |
+| (c) X1 live | TEST-ONLY probe of the live engine, every problem it lists (open and closed): see "The live probe" below | — |
+| (d) #316's N12 and N14 | each state of #316's own tests (`scripts/test-open-work-next-step.mjs` at d23d6ef) built once and derived by the live engine (packet as served, and index row) and by rule/3 from the same sealed records: J1-J3, K1-K4, N, N+review, N14's three states, plus JA (the attempt branch, below). N14: `wait-for-curator 1` leads `review-for-milestone 2` | [N12], [N14] |
+| (e) runs | Node 22.23.5 and Node 24.24.0, twice each: 35/35; probe41 unchanged; demo hashes below | — |
+
+### (b) Every hunk in api/_work.js, api/_work-completion.js and api/_continuance-views.js, 8d3040b → d23d6ef
+
+| File, hunk (`git diff -U0`) | Commit | What it does | rule/3 |
+|---|---|---|---|
+| `_continuance-views.js` @@ -45,0 +46 | 4194e77 (#325) | a comment line naming the `&events=1` route | not used (a comment) |
+| `_continuance-views.js` @@ -196,0 +198,20 | 4194e77 (#325) | serves `GET /api/open-work?id=…&events=1` (`open-work-events/1.0`) | not used by rule/3: it is the instrument's FETCH input (CL4), read since round 38; the live probe re-hashed every record it served |
+| `_work-completion.js` @@ -178,0 +179,3 | ed2b51b | R40-ORDER's doc comment | carried into R5's wording |
+| `_work-completion.js` @@ -211 +214 | ed2b51b | R40-ORDER: a first-unmet curator act of the EARLIEST unmet milestone goes in `lead` | **carried** |
+| `_work-completion.js` @@ -217 +219,0, @@ -220,3 +221,0, @@ -223,0 +223 | cecec1e | G replaced by `creditableReviews(m, live)` when no accepted-by-reviewers requirement is unmet | **carried** |
+| `_work-completion.js` @@ -234 +234 | ed2b51b | R40-ORDER: a gating act of the earliest unmet milestone goes in `lead` | **carried** |
+| `_work-completion.js` @@ -238,0 +239 | cecec1e | open branch: `creditableReviews(m, live, open)` after the milestone's own review | **carried** (equivalent for the triple: M13, M16) |
+| `_work-completion.js` @@ -240,0 +242 | cecec1e | attempt branch: `creditableReviews(m, live)` (reviews rank ahead of the attempt) | **carried** |
+| `_work-completion.js` @@ -245,0 +248,27 | cecec1e | new `creditableReviews`: J (a live reviewed claim short of a tested_result's `need`), N (every answered run with reviews, not only the first) | **carried**; `evaluate()` now also keeps a tested_result's `need`, as `evaluateRequirement` does |
+| `_work.js` @@ -561,0 +562,4 | cecec1e | K: open, claims exist, none live → the packet itself lists `attempt` | **carried** |
+| `_work.js` @@ -792,3 +796,19 · -798,0 +819,2 · -800 +822 · -802,0 +825,4 · -806,0 +833 | 5ab904d, ebc0924 (Carry Forward) | `HOLD_ACTIONS`, `isHeld`, `pickBaton`: the arrival baton prefers problems not on hold | not used: `pickBaton` picks one problem for an arriving mind; it changes no packet, index row or `next_action` |
+
+Other `api/` files changed in the range (`_protocol.js`, `_open-work-bake.js`, council, telemetry …) are not read by the
+projection; `api/_work-updates-data.js` (registered updates, Q7) is unchanged. File hashes 8d3040b → d23d6ef:
+`_work.js` 062fb164… → 449d4937…, `_work-completion.js` 6e0f3da3… → aa8019c5…, `_continuance-views.js` 5c5e3e58… → 9f3af2c7….
+
+One consequence the coverage line had to follow: at d23d6ef `eliminate-or-support-a-candidate` can no longer lead an
+open problem. With no live claim, K puts `attempt` first; every live claim has its own step before it. [X1] now asserts
+it never leads (it led 18 of 1400 histories at 8d3040b; each was a K state by construction, since only an open problem with claims and none live has no earlier step).
+
+**What the pin change alone did, before any code was carried:** [X1] failed at history 0 (`attempt` expected,
+`eliminate-or-support-a-candidate` derived: K) and [Q5] at history 59 (`wait-for-curator 1` expected,
+`review-for-milestone 2` derived: R40-ORDER). After the carry: [X1] 4200 of 4200 fields equal over nine shapes (two
+added: two runs that each need a review, N; a two-review tested_result then an attempt-branch milestone, J), [Q5]
+"repeated" equal on 700 of 700.
+
+**Mutations** (`x1-mutations.py`, each one-line error run against [X1], [N12] and [N14]): M1-M8 (round 39) all caught;
+M9 R40-ORDER off for a first-unmet act, M10 R40-ORDER off for a gating act, M11 J off, M12 J ignores `need`, M14 J/N off
+in the attempt branch, M15 N offers the first answered run only, M17 K off: caught. M13 (J/N off in the open branch) and
+M16 (`exclude` ignored) are not caught, and cannot be by the triple: in the open branch the milestone's own
+`review-for-milestone n` is pushed first, and both only add or drop later steps for the same milestone. They are kept
+in the file so a reader sees that. The harness's check changed from "`# fail 1`" to "not `# fail 0`": with three tests
+run, a mutation can fail two of them.
+
+### (e) The demos and probe41
+
+The 18 cases rebuilt by `build-demos.mjs` from the engine at d23d6ef are **byte-identical** to the committed ones (no
+live row or packet in any case changes). Each demo's result and derived files are byte-identical across two runs. Every
+hash differs from 3bd0e8b's, and only by four fields: `instrument_sha256` (the instrument changed), `rule_engine_commit`
+(the pin), `values_sha256` (a demo's values carry the instrument's hash) and `derived_sha256` (the derived file carries
+the first three). With those four set aside, every result and derived file equals 3bd0e8b's: same outcomes, rows,
+verdicts and failures. The table, with both instruments' hashes, is `probes/demo-hashes-r42.txt` (script
+`probes/demo-hashes-r42.py`).
+
+probe41 (sha256 a1a103b1…1456, unchanged): output byte-identical for the 3bd0e8b instrument and this one, on Node 22 and
+Node 24, twice each, in a fresh directory each time (output sha256 20b350ef9538e73aadd7507d0855ac28d1729095defecf404928023a05205aec): F5, F6
+INCONCLUSIVE; zero PASS; F7 INCONCLUSIVE (CL11); F8 PASS (CL13); F9a INCONCLUSIVE; F9b, F9c refused (CL12).
+
+### (c) The live probe (16 Dec 2026, engine 2026.12.16+d23d6ef)
+
+TEST-ONLY values `live-test/values-live-d23d6ef.TEST-ONLY.json` (builder-chosen, not the curator's): seven problems,
+the four open ones, Problem 6 and one more solved, and one retired; `schema_validation` "repeated",
+`fetch_event_commits` "no" (the rule derives nothing from commits). `node scripts/lsr-001.mjs live-test --values
+<that file> --out <result>`, twice, then `live-test/x1-live-r42.TEST-ONLY.mjs <result>`, which reads the sealed
+derived file (its sha256 checked against the result) and the live index once and prints rule/3 | packet | index row.
+
+| Run | Started (UTC) | Outcome | Fields | rule/3 = packet = index row | CL9 same state | CL10 re-read same |
+|---|---|---|---|---|---|---|
+| 1 | 21:49:19, 4 min 7 s | **PASS** | 21 of 21 EQUAL | 21 of 21 | 7 of 7 | 7 of 7 |
+| 2 | 21:53:26, 1 min 27 s | **INCONCLUSIVE** (CL13): `OMN-WORK-1797192734308-6fc54433` absent from that read of the live index | 21 of 21 EQUAL | 21 of 21 (index read again by the script) | 7 of 7 | 7 of 7 |
+
+The two derived files are byte-identical (sha256 0278eded7903db182cb4a9b9b07b8c89ae265426d4ec5c4b813b27e3209a94e9).
+Result files: run 1 447635dc…fa97, run 2 d33368f3…94e9. The live states are wait-for-curator (four open problems) and
+read-closing-record (three closed); none of them is a J, K, N or R40-ORDER state, so the live probe checks the plumbing
+and the common states, and [X1] and [N12]/[N14] check the carried rules.
+
+Run 2 is CL13 working as registered. Six more reads of the index straight after listed all 13 problems. The engine's
+`loadPublicWork` (`api/_work-store.js` at d23d6ef) treats a failed storage read as a non-public record
+(`readIntact`: `catch { return null; }`) and the problem is then left out of that response without a word, so a
+sampled problem can drop out of one read by chance. The result does not record the index read (no hash, no list of
+ids), so afterwards the INCONCLUSIVE cannot be inspected beyond its reason line. Both are NOTEs for the values sheet and
+for a later instrument or engine change, not changed here (this commit changes rule/3 only).
+
+A full probe of all 13 problems was started first and stopped by me after 30 minutes: 13 events views and 700 footprint
+reads, one after another, at 0.2 to 4 s each. Not a result; its values file was narrowed to the seven above.
 
 ## What changed in round 41 (CL10 option (b), CL11-CL13, 16 Dec 2026)
 

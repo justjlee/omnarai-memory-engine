@@ -1,0 +1,24 @@
+engine 2026.12.16+d23d6ef · result INCONCLUSIVE · rule instrument-rule/3 at d23d6ef45d5473827fe687f7595bf64c6f97d01c
+problem | field | rule/3 (derived file) | packet (result row) | index row | all equal
+OMN-WORK-1797192734790-4b2e9753 | milestones | 1/2 | 1/2 | 1/2 | yes
+OMN-WORK-1797192734790-4b2e9753 | next_action | wait-for-curator 2 | wait-for-curator 2 | wait-for-curator 2 | yes
+OMN-WORK-1797192734790-4b2e9753 | live_claims | 1 | 1 | 1 | yes
+OMN-WORK-1797452729705-7310c516 | milestones | 0/3 | 0/3 | 0/3 | yes
+OMN-WORK-1797452729705-7310c516 | next_action | wait-for-curator 1 | wait-for-curator 1 | wait-for-curator 1 | yes
+OMN-WORK-1797452729705-7310c516 | live_claims | 0 | 0 | 0 | yes
+OMN-WORK-1797365009335-ee0dc5ed | milestones | 0/3 | 0/3 | 0/3 | yes
+OMN-WORK-1797365009335-ee0dc5ed | next_action | wait-for-curator 1 | wait-for-curator 1 | wait-for-curator 1 | yes
+OMN-WORK-1797365009335-ee0dc5ed | live_claims | 2 | 2 | 2 | yes
+OMN-WORK-1797365009042-d42872fd | milestones | 0/3 | 0/3 | 0/3 | yes
+OMN-WORK-1797365009042-d42872fd | next_action | wait-for-curator 1 | wait-for-curator 1 | wait-for-curator 1 | yes
+OMN-WORK-1797365009042-d42872fd | live_claims | 2 | 2 | 2 | yes
+OMN-WORK-1796741280284-96c523a1 | milestones | 4/4 | 4/4 | 4/4 | yes
+OMN-WORK-1796741280284-96c523a1 | next_action | read-closing-record | read-closing-record | read-closing-record | yes
+OMN-WORK-1796741280284-96c523a1 | live_claims | 3 | 3 | 3 | yes
+OMN-WORK-1797192734308-6fc54433 | milestones | 3/3 | 3/3 | 3/3 | yes
+OMN-WORK-1797192734308-6fc54433 | next_action | read-closing-record | read-closing-record | read-closing-record | yes
+OMN-WORK-1797192734308-6fc54433 | live_claims | 3 | 3 | 3 | yes
+OMN-WORK-1797066711082-cc182172 | milestones | 0/4 | 0/4 | 0/4 | yes
+OMN-WORK-1797066711082-cc182172 | next_action | read-closing-record | read-closing-record | read-closing-record | yes
+OMN-WORK-1797066711082-cc182172 | live_claims | 1 | 1 | 1 | yes
+21 of 21 fields: rule/3 = packet = index row

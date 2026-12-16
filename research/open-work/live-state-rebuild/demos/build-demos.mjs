@@ -4,8 +4,8 @@
 //   node --import ./scripts/lib/register-mem-blob.mjs research/open-work/live-state-rebuild/demos/build-demos.mjs
 //
 // The records are sealed with the engine's own seal(), and each problem's LIVE index row and snapshot packet are computed
-// by the engine's own projection AT #316's COMMIT 8d3040b (api/_work.js deriveWorkPacket + openWorkRow), loaded by
-// scripts/lib/lsr-engine-at.mjs (rule/3 follows that commit). So a case that expects EQUAL is also a cross-check: the
+// by the engine's own projection AT THE PINNED COMMIT (RULE_ENGINE_COMMIT: the live engine d23d6ef since round 42; 8d3040b
+// before), loaded by scripts/lib/lsr-engine-at.mjs (rule/3 follows that commit). Rebuilt at d23d6ef: byte-identical. So a case that expects EQUAL is also a cross-check: the
 // instrument's rule/2, which imports nothing from api/, must reach the engine's answer from the served records alone.
 // The events view is built the way draft PR #325 (4194e77) builds it: the problem and every admitted event without the
 // moderation fold, events in (occurred_at, id) order, and the verifiers the completion rules or receipts name.

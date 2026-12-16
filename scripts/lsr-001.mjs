@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Live-state rebuild (OMN-WORK-1797365009042-d42872fd, registered 15 Dec 2026 at daf278aaee3080b1438412525816c4ca01eb8a08:
 // Grok's draft with the dated clarifications CL1-CL9; CL10 of 15 Dec, CL11-CL13 of 16 Dec). Milestone-1 instrument,
-// TEST-ONLY DRAFT. Round 37-41 item 9A, Claude chat (Claude Opus 5.5, Anthropic). Nothing it writes is a result until
+// TEST-ONLY DRAFT. Round 37-42 item 9A, Claude chat (Claude Opus 5.5, Anthropic). Nothing it writes is a result until
 // milestone 1's act freezes it.
 //
 // One run, in this order (CL7, CL9, CL10, CL13):
@@ -52,10 +52,10 @@ import { execFileSync } from "node:child_process";
 
 export const INSTRUMENT = "lsr-001/instrument-rule-3 (TEST-ONLY draft)";
 export const RULE = "instrument-rule/3";
-// The engine commit rule/3 follows: #316 (every problem's next step). If #316 changes again before it goes live, the rule
-// is re-aligned to the deployed commit before milestone 1 freezes it (round 39 item 9A (b)). This is the ONE pin: the
-// test-only engine loader (scripts/lib/lsr-engine-at.mjs) reads it from here (round 41 item 9A (e)).
-export const RULE_ENGINE_COMMIT = "8d3040ba0e3dd105a9a47b6088e3bb029eb3ed09";
+// The engine commit rule/3 follows: the LIVE engine, 2026.12.16+d23d6ef (main with #316 merged at 38a54b5, deployed 16 Dec;
+// round 42 item 9A re-aligned rule/3 from #316's draft head 8d3040b, the README lists every hunk carried or not used).
+// This is the ONE pin: the test-only engine loader (scripts/lib/lsr-engine-at.mjs) reads it from here (round 41 item 9A (e)).
+export const RULE_ENGINE_COMMIT = "d23d6ef45d5473827fe687f7595bf64c6f97d01c";
 export const ENGINE = "https://engine.omnarai.org";
 export const REPO_URL = "https://github.com/justjlee/omnarai-memory-engine";
 export const VALUES_SCHEMA = "lsr-values/4";
@@ -270,9 +270,10 @@ export async function fetchRecords(net, id, values, base) {
 }
 
 // ── instrument-rule/3: sealed records → the triple (CL3; frozen with the instrument) ────────────────────────────────
-// Written here, never imported (CL7). It follows the engine's projection at RULE_ENGINE_COMMIT (#316, 8d3040b: api/_work.js
+// Written here, never imported (CL7). It follows the engine's projection at RULE_ENGINE_COMMIT (live, d23d6ef: api/_work.js
 // deriveWorkPacket, api/_work-completion.js requirementsFor / evaluateRequirement / reviewSteps / statusOf, api/_work.js
-// firstNextAction). rule/2 followed 1e91181; rule/3 changes R5 only (the next-step order), plus Q5's validators.
+// firstNextAction). rule/2 followed 1e91181; rule/3 changes R5 only (the next-step order), plus Q5's validators. Round 42:
+// R5 follows d23d6ef (R40-ORDER, J/N and K added to it); R1-R4 and the validators are unchanged by 8d3040b..d23d6ef.
 //  R1 Order: events by (occurred_at, id). An event naming a later problem revision is refused. With schema_validation
 //     "repeated" (Q5), an event that fails the engine's validateEvent (receipt and review rules included) is refused,
 //     and a verifier that fails validateVerifier is not registered, as the engine does; with "not-repeated" they are not
@@ -295,14 +296,17 @@ export async function fetchRecords(net, id, values, base) {
 //     milestone declares no curator_act, or out of range).
 //  R4 Status: solved when every milestone is met (at the latest met time); retired by a retired event; a later
 //     reopened event returns it to open.
-//  R5 next_action = the engine's first next action (#316's order). Open: (a) wait-for-run for the EARLIEST unmet
-//     milestone while a run it needs has not answered; (b) review-for-milestone steps; (c) wait-for-curator and attempt
-//     steps. Per unmet milestone, in order: if its FIRST unmet requirement (declaration order) is a curator act →
-//     wait-for-curator (and nothing else for it); else if a run it needs has not answered → nothing; else with no unmet
-//     accepted_by_reviewers: review-for-milestone when a run answered, needs reviews, and a live claim carrying the
-//     answer is not merely "tested"; else: an unmet act declared before the review, or every live claim crediting other
-//     milestones → wait-for-curator; no live claim → nothing; a live claim open to it → review-for-milestone; else
-//     attempt. Then: attempt if no claim; per live claim reconcile-failing-test, independent-test, independent-review,
+//  R5 next_action = the engine's first next action (#316's order, as live at d23d6ef). Open: (a) wait-for-run for the
+//     EARLIEST unmet milestone while a run it needs has not answered, and that milestone's wait-for-curator (R40-ORDER);
+//     (b) review-for-milestone steps; (c) later milestones' wait-for-curator, and attempt steps. Per unmet milestone, in
+//     order: if its FIRST unmet requirement (declaration order) is a curator act → wait-for-curator (and nothing else for
+//     it); else if a run it needs has not answered → nothing; else with no unmet accepted_by_reviewers: the creditable
+//     reviews (J/N: per unmet requirement, review-for-milestone when a run answered, needs reviews, and a live claim
+//     carrying its answer is not merely "tested"; or a tested_result a live reviewed claim is still short of); else: an
+//     unmet act declared before the review, or every live claim crediting other milestones → wait-for-curator; no live
+//     claim → nothing; a live claim open to it → review-for-milestone, then its creditable reviews; else attempt, and its
+//     creditable reviews (which, being reviews, rank ahead of it). Then: attempt if no claim, or (K) if the problem is
+//     open and no claim is live; per live claim reconcile-failing-test, independent-test, independent-review,
 //     try-to-refute; compare-claims; eliminate-or-support-a-candidate. Closed → read-closing-record. Empty list: open →
 //     attempt; retired → read-closing-record; else try-to-refute. Compared as "<action> <milestone>" or "<action>".
 //  Not replicated in either Q5 option: validateProblem / validateCompletion (a problem that fails them is not served by
@@ -382,6 +386,7 @@ export function requirementsFor(problem) {
 function evaluate(req, i, { claims, acts }) {
   const out = { kind: req.kind, met: false, met_at: null, ...(req.kind === "curator_act" ? { act: req.act } : {}) };
   if (req.kind === "tested_result") {
+    out.need = req.reviews_required;
     const ok = claims.filter((c) => isLive(c) && c.state === "reviewed" && acceptsFor(c, i).length >= req.reviews_required);
     if (ok.length) Object.assign(out, { met: true, met_at: ok.map((c) => acceptsFor(c, i).map((r) => r.occurred_at).sort()[req.reviews_required - 1]).sort()[0] });
     return out;
@@ -408,7 +413,24 @@ function evaluate(req, i, { claims, acts }) {
   incomplete(`unknown requirement kind ${JSON.stringify(req.kind)}`);
 }
 
-// R5 (rule/3): #316's next-step order at RULE_ENGINE_COMMIT, rewritten (api/_work-completion.js reviewSteps).
+// R5 (rule/3): #316's next-step order at RULE_ENGINE_COMMIT (d23d6ef, live), rewritten (api/_work-completion.js
+// reviewSteps and creditableReviews). Round 42 item 9A carried two engine changes made after 8d3040b: R40-ORDER (ed2b51b:
+// the EARLIEST unmet milestone's curator act goes in `lead`, ahead of every review) and J/N (cecec1e: once no act or run
+// gates a milestone, every unmet requirement an accepting review of a live claim would move is offered).
+function creditableReviews(m, live, exclude = []) {
+  const n = m.index + 1, out = [];
+  const accepts = (c) => c.reviews.filter((r) => r.decision === "accept" && r.criteria_met.includes(m.index)).length;
+  for (const x of m.requirements) {
+    if (x.met) continue;
+    if (x.kind === "answered_by_run" && x.answered && x.reviews_needed > 0) {
+      if (live.some((c) => x.answering_claims.includes(c.id) && c.state !== "tested" && !exclude.includes(c.id))) out.push({ action: "review-for-milestone", milestone: n });
+    }
+    if (x.kind === "tested_result") {
+      if (live.some((c) => c.state === "reviewed" && accepts(c) < x.need && !exclude.includes(c.id))) out.push({ action: "review-for-milestone", milestone: n });
+    }
+  }
+  return out;
+}
 function reviewSteps(milestones, claims) {
   const live = claims.filter(isLive);
   const lead = [], reviews = [], rest = [];
@@ -420,20 +442,16 @@ function reviewSteps(milestones, claims) {
     if (m.met) continue;
     const n = m.index + 1;
     const firstUnmet = m.requirements.find((x) => !x.met);
-    if (firstUnmet && firstUnmet.kind === "curator_act") { rest.push({ action: "wait-for-curator", milestone: n }); continue; }
+    if (firstUnmet && firstUnmet.kind === "curator_act") { (m === first ? lead : rest).push({ action: "wait-for-curator", milestone: n }); continue; }
     if (runWait(m)) continue;
     const at = m.requirements.findIndex((x) => x.kind === "accepted_by_reviewers" && !x.met);
-    if (at < 0) {
-      const ar = m.requirements.find((x) => x.kind === "answered_by_run" && !x.met && x.answered && x.reviews_needed > 0);
-      if (ar && live.some((c) => ar.answering_claims.includes(c.id) && c.state !== "tested")) reviews.push({ action: "review-for-milestone", milestone: n });
-      continue;
-    }
+    if (at < 0) { reviews.push(...creditableReviews(m, live)); continue; }
     const open = live.filter((c) => { const got = credited(c); return !got.length || got.includes(m.index); });
     const gating = m.requirements.map((x, j) => ({ x, j })).filter(({ x }) => x.kind === "curator_act" && !x.met).filter(({ j }) => j < at || (live.length > 0 && !open.length));
-    if (gating.length) rest.push({ action: "wait-for-curator", milestone: n });
+    if (gating.length) (m === first ? lead : rest).push({ action: "wait-for-curator", milestone: n });
     else if (!live.length) continue;
-    else if (open.length) reviews.push({ action: "review-for-milestone", milestone: n });
-    else rest.push({ action: "attempt", milestone: n });
+    else if (open.length) { reviews.push({ action: "review-for-milestone", milestone: n }); reviews.push(...creditableReviews(m, live, open.map((c) => c.id))); }
+    else { rest.push({ action: "attempt", milestone: n }); reviews.push(...creditableReviews(m, live)); }
   }
   return { lead, reviews, rest };
 }
@@ -525,6 +543,7 @@ export function deriveTriple({ problem, events, verifiers, footprints }, { schem
 
   const next = [];
   if (!all.length) next.push({ action: "attempt" });
+  else if (status === "open" && !live.length) next.push({ action: "attempt" }); // K (cecec1e): every claim refuted or superseded
   for (const c of live) {
     if (c.tests.some((t) => t.result === "fail")) next.push({ action: "reconcile-failing-test" });
     if (c.state === "claimed") next.push({ action: "independent-test" });

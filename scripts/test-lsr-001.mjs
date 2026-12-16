@@ -1,9 +1,9 @@
-// Live-state rebuild instrument (scripts/lsr-001.mjs, instrument-rule/3), TEST-ONLY. Round 38, 39 and 41 item 9A, Claude chat.
+// Live-state rebuild instrument (scripts/lsr-001.mjs, instrument-rule/3), TEST-ONLY. Round 38, 39, 41 and 42 item 9A, Claude chat.
 //
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-001.mjs
 //
-// The loader is needed only by [X1], which imports the engine AT #316's COMMIT (scripts/lib/lsr-engine-at.mjs) to
-// cross-check rule/3. The instrument itself imports nothing from api/ ([CL7c]).
+// The loader is needed only by [X1], [Q5], [rule/3], [N12] and [N14], which import the engine AT THE PINNED COMMIT (the
+// live engine d23d6ef; scripts/lib/lsr-engine-at.mjs) to cross-check rule/3. The instrument itself imports nothing from api/ ([CL7c]).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, existsSync } from "node:fs";
@@ -186,10 +186,11 @@ test("[V8] a curator input with a duplicate key or malformed JSON is refused; a 
   assert.throws(() => L.strictParse('{"a":{"b":1,"b":2}}', "x", L.Incomplete), L.Incomplete);
 });
 
-// ── [X1] rule/3 against the engine's own projection at #316's commit, on generated records ─────────────────────────
-// Seven problem shapes: legacy (no completion), mixed, run then act, act then review, an H shape (a run, an act and a
-// review in one milestone, two acts in one milestone, a review then an act), review-then-act first, and a run whose
-// answer needs a review (G). With invalid: true, some events are sealed
+// ── [X1] rule/3 against the engine's own projection at the pinned (live) commit, on generated records ─────────────────────────
+// Nine problem shapes: legacy (no completion), mixed, run then act, act then review, an H shape (a run, an act and a
+// review in one milestone, two acts in one milestone, a review then an act), review-then-act first, a run whose
+// answer needs a review (G), two runs that each need a review (N) and a two-review tested_result then an attempt-branch
+// milestone (J; the last two added in round 42 item 9A). With invalid: true, some events are sealed
 // although they fail the engine's validateEvent, and a verifier that fails validateVerifier is served (Q5).
 async function generate({ invalid = false, n = 1400 } = {}) {
   const W = await engineImport("api/_work.js");
@@ -214,6 +215,12 @@ async function generate({ invalid = false, n = 1400 } = {}) {
     prob(15, "review then act first", ["a", "b"], { milestones: [{ requires: [{ kind: "accepted_by_reviewers", reviews_required: 1 }, { kind: "curator_act", act: "after" }] }, { requires: [{ kind: "curator_act", act: "close" }] }] }),
     // a run whose answer needs a review, alone (G: once it answers, its review is the step)
     prob(16, "run needing review", ["a", "b"], { milestones: [{ requires: [{ kind: "answered_by_run", verifier_id: "run-a", reviews_required: 1 }] }, { requires: [{ kind: "accepted_by_reviewers", reviews_required: 1 }, { kind: "curator_act", act: "after" }] }] }),
+    // round 42 item 9A, for the code carried from 8d3040b to d23d6ef (J and N, cecec1e): two runs that each need a review
+    // (N: a run answered only by a refuted claim no longer hides the other run's review) ...
+    prob(17, "two runs needing reviews", ["a"], { milestones: [{ requires: [{ kind: "answered_by_run", verifier_id: "run-a", answers: ["fail"], reviews_required: 1 }, { kind: "answered_by_run", verifier_id: "judge-b", reviews_required: 1 }] }] }),
+    // ... and J: a tested_result needing two reviews, then a review milestone whose claims all credit milestone 1 (the
+    // attempt branch, which now also offers the tested_result review)
+    prob(18, "J then attempt", ["a", "b"], { milestones: [{ requires: [{ kind: "tested_result", reviews_required: 2 }] }, { requires: [{ kind: "accepted_by_reviewers", reviews_required: 1 }, { kind: "tested_result" }] }] }),
   ];
   const REVIEWERS = [{ kind: "model", id: "m1", lineage_id: "meta-llama" }, { kind: "model", id: "m2", lineage_id: "google-gemini" }, { kind: "model", id: "m3", lineage_id: "xai-grok" }, { kind: "human", id: "xz" }, { kind: "human", id: "Grok" }, { kind: "model", id: "m4", lineage_id: "openai-gpt" }];
   const MUTATE = [(e) => ({ ...e, extra: 1 }), (e) => (e.kind === "curator_act" ? (({ evidence, ...r }) => r)(e) : null), (e) => (e.review ? { ...e, review: { ...e.review, limitations: [] } } : null), (e) => (e.receipt ? { ...e, receipt: W.seal({ ...strip(e.receipt), integrity: undefined, scope_note: "" }) } : null)]; // eslint-disable-line no-unused-vars
@@ -254,7 +261,7 @@ async function generate({ invalid = false, n = 1400 } = {}) {
   return { histories, counts, invalidKept };
 }
 
-test("[X1] rule/3 equals the engine's index row at #316's commit on 1400 generated histories, seven shapes (every event kind, refusals included)", async (t) => {
+test("[X1] rule/3 equals the engine's index row at the live engine commit on 1400 generated histories, nine shapes (every event kind, refusals included)", async (t) => {
   const { histories, counts } = await generate();
   const leads = {};
   for (const h of histories) {
@@ -266,8 +273,10 @@ test("[X1] rule/3 equals the engine's index row at #316's commit on 1400 generat
   assert.equal(histories.length, 1400);
   for (const k of ["advance_claimed", "attempt_recorded", "advance_tested", "advance_reviewed", "advance_refuted", "superseded", "curator_act", "retired", "reopened"]) assert.ok(counts[k] > 5, `${k} exercised (${counts[k]})`);
   // try-to-refute and compare-claims never lead here: an open problem's milestone steps come first, a closed one's
-  // read-closing-record does (as in the engine).
-  for (const a of ["wait-for-run", "wait-for-curator", "review-for-milestone", "attempt", "independent-test", "independent-review", "reconcile-failing-test", "eliminate-or-support-a-candidate", "read-closing-record"]) assert.ok(leads[a] > 3, `${a} leads in some history (${leads[a]})`);
+  // read-closing-record does (as in the engine). At d23d6ef eliminate-or-support-a-candidate never leads either (round 42
+  // item 9A): K (cecec1e) lists "attempt" when no claim is live, and every live claim has a step of its own before it.
+  for (const a of ["wait-for-run", "wait-for-curator", "review-for-milestone", "attempt", "independent-test", "independent-review", "reconcile-failing-test", "read-closing-record"]) assert.ok(leads[a] > 3, `${a} leads in some history (${leads[a]})`);
+  assert.equal(leads["eliminate-or-support-a-candidate"], undefined, "K: eliminate-or-support-a-candidate never leads at d23d6ef");
   assert.equal(L.RULE_ENGINE_COMMIT, RULE3_ENGINE_COMMIT);
   t.diagnostic(`X1: ${histories.length * 3} of ${histories.length * 3} fields equal (rule/3 = index row = packet); leads ${JSON.stringify(Object.fromEntries(Object.entries(leads).sort()))}`);
 });
@@ -299,6 +308,85 @@ test("[rule/3] the H and I shapes lead as #316 says: an unmet first-declared cur
   const mine = L.deriveTriple({ problem: strip(P), events: [], verifiers: [], footprints: [] }, { schemaValidation: "not-repeated" });
   assert.equal(mine.next_action, "wait-for-curator 1"); assert.equal(L.liveTriple(engineRow).next_action, "wait-for-curator 1");
   assert.equal(typeof hashFootprint, "function");
+});
+
+// ── #316's N12 and N14 states (scripts/test-open-work-next-step.mjs at the live commit), on rule/3 ───────────────────
+// Round 42 item 9A (d). Each state is built once, derived by the engine AT THE LIVE COMMIT (the packet as GET
+// /api/open-work?id= serves it, and the index row) and by rule/3 from the same sealed records; the triple must agree and
+// the lead step must be the one #316's own test names. JA is the attempt-branch case X1's random histories rarely reach
+// (mutation M14).
+async function n316() {
+  const W = await engineImport("api/_work.js");
+  const { hashFootprint } = await engineImport("api/_footprints.js");
+  const CUR = { kind: "curator", id: "xz" }, PUB = { public: true, state: "admitted" };
+  const strip = ({ moderation, ...r }) => r; // eslint-disable-line no-unused-vars
+  const fp = (k, identity, lineage) => { const body = { schema_version: "footprint/1.2", id: `OMN-FP-17900000003${k}0-000003${k}0`, actor: { identity_declared: identity, lineage_id: lineage } }; return { ...body, integrity: { algorithm: "sha256", canonicalization: "sorted-keys-json/1", content_sha256: hashFootprint(body) }, moderation: PUB }; };
+  const TASK = fp(1, "Claude Opus 5.5 (Claude Code)", "anthropic-claude"), OTHER = fp(2, "Grok (xAI)", "xai-grok"), FPS = [TASK, OTHER];
+  const ver = (id) => ({ ...W.seal({ schema: W.VERIFIER_SCHEMA, id, kind: "deterministic-test", description: "fixture", method: { name: "run", version: "1" }, lineage_id: null, registered_by: CUR, registered_at: "2026-12-01T00:00:00.000Z" }), moderation: PUB });
+  const VRUN = ver("correction-relay-001"), V2 = ver("second-fixture-run"), VERS = [VRUN, V2];
+  const DOT = { kind: "model", id: "Dot (OpenAI)", lineage_id: "openai-gpt" }, GEM = { kind: "model", id: "gemini-4-carbon", lineage_id: "google-gemini" };
+  let k = 0, ms = 1790000500000;
+  const problem = (milestones) => ({ ...W.seal({ schema: W.WORK_PROBLEM_SCHEMA, id: `OMN-WORK-17900000005${String(++k).padStart(2, "0")}-000005${String(k).padStart(2, "0")}`, revision: 1, supersedes_revision: null, title: "t", objective: "o", acceptance_criteria: milestones.map((_, i) => `criterion ${i + 1}`), exclusions: [], open_questions: [], known_failures: [], evidence_refs: [], registered_by: CUR, registered_at: "2026-12-01T00:00:00.000Z", completion: { milestones } }), moderation: PUB });
+  const ev = (p, kind, extra = {}) => ({ ...W.seal({ schema: W.WORK_EVENT_SCHEMA, id: W.mintEventId(++ms, Buffer.from([0, 0, 5, ms % 256])), problem_id: p.id, problem_revision: 1, kind, occurred_at: new Date(ms).toISOString(), recorded_by: CUR, ...extra }), moderation: PUB });
+  const src = (f) => ({ source: { footprint_id: f.id, content_sha256: f.integrity.content_sha256 } });
+  const receiptOn = (c, f, v, result) => W.seal({ schema: W.VERIFIER_RECEIPT_SCHEMA, id: W.mintReceiptId(++ms, Buffer.from([0, 0, 6, ms % 256])), verifier_id: v.id, subject: { claim_event_id: c.id, ...src(f).source }, result, method: v.method, scope_note: "fixture", limitations: ["fixture only"], executed_at: new Date(ms).toISOString() });
+  const review = (p, c, who, criteria, decision = "accept") => ev(p, decision === "refute" ? "advance_refuted" : "advance_reviewed", { claim_event_id: c.id, review: { reviewer: who, decision, criteria_met: criteria, limitations: ["read the task only"], basis: "the task text" } });
+  const both = (p, events) => {
+    const packet = W.deriveWorkPacket({ problem: p, events, publicFootprints: FPS, verifiers: VERS });
+    const served = { ...packet, next_action: W.firstNextAction(packet), next_action_from: { kind: "packet", id: p.id, revision: 1 } };
+    const records = { problem: strip(p), events: events.map(strip), verifiers: VERS.map(strip), footprints: FPS.map((f) => ({ id: f.id, sha256: f.integrity.content_sha256, actor: f.actor })) };
+    return { engine: L.packetTriple(JSON.parse(JSON.stringify(served))), row: L.liveTriple(W.openWorkRow(packet, { nowMs: ms })), mine: L.deriveTriple(records, { schemaValidation: "repeated" }), steps: packet.next_actions.map((x) => x.action + (x.milestone ?? "")).join(","), status: packet.status };
+  };
+  return { problem, ev, src, receiptOn, review, both, TASK, OTHER, VRUN, V2, DOT, GEM };
+}
+const agree = (r, label, lead) => {
+  for (const f of ["milestones", "next_action", "live_claims"]) { assert.equal(r.mine[f], r.engine[f], `${label}: rule/3 vs the engine's packet, ${f} (steps ${r.steps})`); assert.equal(r.row[f], r.engine[f], `${label}: index row vs packet, ${f}`); }
+  if (lead) assert.equal(r.mine.next_action, lead, `${label}: lead step`);
+};
+
+test("[N12] #316's J, K and N states on rule/3 (the live engine and rule/3 agree; the lead is the one #316 names)", async () => {
+  const { problem, ev, src, receiptOn, review, both, TASK, OTHER, VRUN, V2, DOT, GEM } = await n316();
+  const A = { kind: "curator_act", act: "Publish worksheet" };
+  // J: [act, tested_result needing 2 reviews]. After the act, a PASS and one accept, the second accept is offered.
+  const p = problem([{ requires: [A, { kind: "tested_result", reviews_required: 2 }] }]);
+  const c = ev(p, "advance_claimed", src(TASK)), a = ev(p, "curator_act", { milestone: 0, note: A.act, evidence: "worksheet" });
+  const t = ev(p, "advance_tested", { claim_event_id: c.id, receipt: receiptOn(c, TASK, VRUN, "pass") });
+  const v = review(p, c, DOT, [0]), w = review(p, c, GEM, [0]);
+  agree(both(p, [c, a, t]), "J1", "independent-review");
+  const j2 = both(p, [c, a, t, v]); agree(j2, "J2", "review-for-milestone 1"); assert.equal(j2.steps, "review-for-milestone1,try-to-refute");
+  const j3 = both(p, [c, a, t, v, w]); agree(j3, "J3", "read-closing-record"); assert.equal(j3.mine.milestones, "1/1");
+  // K: [act, accepted review]; the sole claim refuted, then the act: never an empty list, "attempt" leads.
+  const z = problem([{ requires: [A, { kind: "accepted_by_reviewers", reviews_required: 1 }] }]);
+  const kk = ev(z, "advance_claimed", src(TASK)), r = review(z, kk, DOT, [0], "refute"), b = ev(z, "curator_act", { milestone: 0, note: A.act, evidence: "worksheet" }), nn = ev(z, "advance_claimed", src(OTHER));
+  agree(both(z, [kk, r]), "K1", "wait-for-curator 1");
+  const k2 = both(z, [kk, r, b]); agree(k2, "K2", "attempt"); assert.equal(k2.steps, "attempt"); assert.equal(k2.mine.live_claims, 0);
+  agree(both(z, [kk, r, b, nn]), "K3", "review-for-milestone 1");
+  agree(both(z, [kk, r, b, nn, review(z, nn, DOT, [0])]), "K4", "read-closing-record");
+  // N: [act, run A + review, run B + review]. A's FAIL refuted its claim; B's FAIL is on a live claim: B's review leads.
+  const R = { kind: "answered_by_run", verifier_id: VRUN.id, answers: ["fail"], reviews_required: 1 };
+  const n2 = problem([{ requires: [A, R, { ...R, verifier_id: V2.id }] }]);
+  const u = ev(n2, "advance_claimed", src(TASK)), vv = ev(n2, "advance_claimed", src(OTHER));
+  const events = [u, vv, ev(n2, "advance_refuted", { claim_event_id: u.id, receipt: receiptOn(u, TASK, VRUN, "fail") }), ev(n2, "advance_tested", { claim_event_id: vv.id, receipt: receiptOn(vv, OTHER, V2, "fail") }), ev(n2, "curator_act", { milestone: 0, note: A.act, evidence: "fixture" })];
+  const nq = both(n2, events); agree(nq, "N", "review-for-milestone 1"); assert.equal(nq.steps, "review-for-milestone1,reconcile-failing-test,independent-test");
+  agree(both(n2, [...events, review(n2, vv, DOT, [0])]), "N+review", "reconcile-failing-test"); // run B credited; run A is answered only by a refuted claim, so nothing is left to review
+  // JA (round 42 item 9A): the attempt branch now also offers a creditable tested_result review, and it leads.
+  const ja = problem([{ requires: [{ kind: "accepted_by_reviewers", reviews_required: 1 }] }, { requires: [{ kind: "accepted_by_reviewers", reviews_required: 1 }, { kind: "tested_result" }] }]);
+  const jc = ev(ja, "advance_claimed", src(TASK));
+  const jr = both(ja, [jc, ev(ja, "advance_tested", { claim_event_id: jc.id, receipt: receiptOn(jc, TASK, VRUN, "pass") }), review(ja, jc, DOT, [0])]);
+  agree(jr, "JA", "review-for-milestone 2"); assert.equal(jr.steps, "review-for-milestone2,attempt2,try-to-refute");
+});
+
+test("[N14] #316's R40-ORDER state on rule/3: a later milestone's review never ranks ahead of the earliest milestone's curator act", async () => {
+  const { problem, ev, src, receiptOn, review, both, TASK, VRUN, DOT, GEM } = await n316();
+  const A = { kind: "curator_act", act: "Release the worksheet" };
+  const p = problem([{ requires: [A, { kind: "accepted_by_reviewers", reviews_required: 1 }] }, { requires: [{ kind: "tested_result", reviews_required: 2 }] }]);
+  const c = ev(p, "advance_claimed", src(TASK));
+  const E = [c, ev(p, "advance_tested", { claim_event_id: c.id, receipt: receiptOn(c, TASK, VRUN, "pass") }), review(p, c, DOT, [])];
+  const s1 = both(p, E); agree(s1, "N14 state 1", "wait-for-curator 1"); assert.equal(s1.steps, "wait-for-curator1,review-for-milestone2,try-to-refute");
+  const E2 = [...E, review(p, c, GEM, [1])];
+  const s2 = both(p, E2); agree(s2, "N14 state 2 (after one M2 accept)", "wait-for-curator 1"); assert.equal(s2.steps, "wait-for-curator1,review-for-milestone2,try-to-refute");
+  const s3 = both(p, [...E, ev(p, "curator_act", { milestone: 0, note: "released", evidence: "x" })]);
+  agree(s3, "N14 state 3 (act recorded)", "review-for-milestone 1"); assert.ok(s3.steps.startsWith("review-for-milestone1"), s3.steps);
 });
 
 // ── CL9: the snapshot must list exactly the records the events view served ──────────────────────────────────────────

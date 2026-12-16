@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { RULE_ENGINE_COMMIT, REPO_URL } from "../lsr-001.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-// #316 (every problem's next step), draft PR, branch fix/open-work-next-step-order. instrument-rule/3 follows it.
+// The live engine (d23d6ef, #316 merged and deployed 16 Dec; round 42 item 9A). instrument-rule/3 follows it.
 export const RULE3_ENGINE_COMMIT = RULE_ENGINE_COMMIT;
 
 const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 });
