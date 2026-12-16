@@ -4,7 +4,10 @@ Built by Claude Duet (Anthropic, Claude), round 37 item 8A, curator-prompted; in
 item 8A to the dated clarifications RR-CL1-RR-CL6 (`research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md`
 at f5ad9ac, sha256 ef437459…, frozen as `frozen/reference/clarifications.md`). Aligned in round 39 item 8A to the
 registered RR-CL7-RR-CL10 (`research/open-work/drafts/rule-rebuild-001.registration.json` on branch `register-r39` at
-daf278a, sha256 67eb51dc…, frozen as `frozen/reference/registration.json`).
+daf278a, sha256 67eb51dc…, frozen as `frozen/reference/registration.json`). Aligned in round 41 item 8A to RR-CL11
+option (i) (`research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15-r40.md`, sha256 739f36a6…) and RR-CL12
+(`research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-16-r41.md`, sha256 65fe67e0…), both on main at
+9ffc2d3 (not frozen into the lock). Registered as Open Work problem OMN-WORK-1797365009335-ee0dc5ed.
 Draft: `research/open-work/drafts/rule-rebuild-001.json` on branch `duet/rule-rebuild-001-draft` at 31f96c5
 (sha256 365d9458…). Builds on OMN-FP-1797293094020-1dabfd38 (registration draft) and OMN-FP-1797189477781-3d098f69
 (write-in). $0: no key, no network, no model call. Nothing here chooses a curator value.
@@ -26,15 +29,17 @@ and the kit runs both programs offline on the frozen inputs and compares them wi
 | `scripts/lib/rule-rebuild-001-guard.mjs` | Loaded into every program run: refuses network, child-process, worker and vm modules and removes `fetch`. |
 | `scripts/rule-rebuild-001.mjs` | CLI, including `rerun-check` (RR-CL8). |
 | `scripts/fixtures/rule-rebuild-001/` | TEST-ONLY fakes: a program that wraps the verifier's own code, a fake network of two families, TEST-ONLY values. |
-| `scripts/test-rule-rebuild-001.mjs` | 37 tests: the six controls, packets, sandbox, V1-V8, one or more per clarification (P4 and P6 for RR-CL1, S5 for RR-CL2, S6 for the sandbox flag, CL3-CL6), and R39a-R39f for round 39 (RR-CL7, RR-CL9, RR-CL8, RR-CL10, the TASK text, the RR-CL6 pin). |
+| `scripts/test-rule-rebuild-001.mjs` | 40 tests: the six controls, packets, sandbox, V1-V8, one or more per clarification (P4 and P6 for RR-CL1, S5 for RR-CL2, S6 for the sandbox flag, CL3-CL6), R39a-R39f for round 39 (RR-CL7, RR-CL9, RR-CL8, RR-CL10, the TASK text, the RR-CL6 pin), and R41a-R41c for round 41 (RR-CL11 (i) with GB-R40-02 and the probe's ten cases, RR-CL12 with GB-R40-01, N2 and N4). |
+| `checks/c6-explain-r41.mjs` | Round 41: runs the C6 inputs through the kit at 90ce6e4 and at this commit and shows the new table, with each row's RR-CL12 `findings` removed, is byte-identical to the old one (C6 315a79a9… then, d15289bf… now). |
 
 ## Run
 
 ```
 node scripts/rule-rebuild-001.mjs verify-frozen
-node scripts/rule-rebuild-001.mjs packets --all --out research/open-work/rule-rebuild-001/packets
+node scripts/rule-rebuild-001.mjs packets --all --out research/open-work/rule-rebuild-001/packets   # the PREVIEW
+node scripts/rule-rebuild-001.mjs packets --values <values.json> --out <dir>   # N4: the packets milestone 1's pins name
 node scripts/rule-rebuild-001.mjs check-values --values research/open-work/rule-rebuild-001/values.json   # exits 2 until the curator sets them
-node --test scripts/test-rule-rebuild-001.mjs      # Node 22 and Node 24 both: 37/37, the same C6 table hash
+node --test scripts/test-rule-rebuild-001.mjs      # Node 22 and Node 24 both: 40/40, the same C6 table hash
 node scripts/rule-rebuild-001.mjs rerun-check --values <values.json> --runs <runs.json>   # RR-CL8, after a first INCONCLUSIVE
 ```
 
@@ -71,6 +76,15 @@ Equality (RR-CL4): a program's value equals the record's under the frozen checke
 (`scripts/receipt-replay-check.mjs`, byte-identical to 16ff45a), widened only by the curator's `numeric_tolerance`.
 RR-CL9: a nonzero tolerance applies to every non-scope_note comparison where both values are numbers, program vs record
 and program vs program (A_equals_B); scope_note fields keep `equalUnder`'s printed-decimal check, A vs B included.
+RR-CL11 (i): in a field shaped (RR-CL10 a) or mapped (b), the tolerance applies to every pair of numbers at the same
+position in the two values (the same keys, the same array indexes), program vs record and program vs program; every other
+difference (a null, a string, a missing or extra key, a different length, an object against an array) is compared exactly.
+Grok Bot's `cl11-probe.mjs` (sha256 11bf1097…c8b5) and the kit agree on all ten of its cases at both tolerances.
+
+Program leak scan (RR-CL12): the packet leak scan also runs on each extracted program. A program with any hit gets one
+finding beside each of its rows, `{"program", "check": "leak scan (RR-CL12)", "lines", "code_files", "hits"}`, each hit a
+trimmed 40+ character line of the program that is also a line of that verifier's code. A finding never changes a row's
+outcome, and `verify-table` recomputes each finding from its hit lines without reading it for the label.
 
 Re-run (RR-CL8): `rerun-check` takes the values and the runs so far (`[{"table": path, "spent_usd"?}]`), re-verifies
 each table (V2) and checks it was run on these values. A PASS or FAIL needs no re-run. After one INCONCLUSIVE, one re-run
@@ -83,7 +97,7 @@ registered bound') (RR-CL8)." and exits 3.
 
 | Value | Options |
 | --- | --- |
-| `numeric_tolerance` (RR-CL4, RR-CL9) | `"none"`: the frozen equality exactly, so a 1-ULP difference on a legibility score is a difference. `{"absolute": d}`, d a finite number above 0: when both values are numbers, a number within d also equals, program vs record and program vs program; a number nested in an object or array is compared exactly (RR-CL9 reads "when both values are numbers"; round 38 applied the tolerance number by number inside objects, and no compared nested field holds a non-integer today); a scope_note field keeps the frozen rule's decimal places; a value of another type is never near. No default. |
+| `numeric_tolerance` (RR-CL4, RR-CL9) | `"none"`: the frozen equality exactly, so a 1-ULP difference on a legibility score is a difference. `{"absolute": d}`, d a finite number above 0: when both values are numbers, a number within d also equals, program vs record and program vs program; inside a shaped (a) or mapped (b) field, every pair of numbers at the same position also equals within d (RR-CL11 (i)), and every other difference is exact; a scope_note field keeps the frozen rule's decimal places; a value of another type is never near. No default. |
 | `field_shapes` (new, RR-CL10) | One entry for each of `per_model[score.json]` and `cells[cells.json]`, no default: a `{"option": "a", "shape": text}` (the curator writes the exact JSON shape: container types, key names and nesting, array order and the unparsed-decision token; the kit refuses a text that holds a recorded value); b `{"option": "b", "mapping": [{"name", "means", "record_pointer"}]}` (the packet gives each name and meaning; each pointer must read one value in every record); c `{"option": "c"}` (the field is not compared). |
 | `api_cost` (new, RR-CL8) | Route team-seats: `"none"`. Route api-paid: `{"reply_output_cap_tokens": n, "input_usd_per_mtok": p, "output_usd_per_mtok": q, "first_run_spend": "billed" \| "worst_case"}`, the dearest prices; `billed` needs the operator's billed spend of the first run (the kit cannot check it), `worst_case` counts the first run at its worst case. No default. |
 | `not_rebuilt_limit` (L, now RR-CL3) | A share of the scope's rows, 0 <= L < 1; 1 or more is refused. With `registration-only`, 7 of 9 rows are NOT REBUILT, so any L under 7/9 gives INCONCLUSIVE. |
@@ -103,8 +117,8 @@ registered bound') (RR-CL8)." and exits 3.
 5. A rule-file paragraph that names one of the 9 receipts (id or sha256) is withheld and marked; the packet keeps the
    file's sha256. One paragraph is withheld today: crux r3 `preregistration.md` lines 28-30, which quote receipt 04's
    result. A packet that still names a receipt is refused.
-6. (Changed by RR-CL9.) A vs B is canonical JSON, or within the tolerance when both values are numbers and the field is
-   not a scope_note field; `verify-table` recomputes every cell from its values, the reference row and the table's
+6. (Changed by RR-CL9 and RR-CL11.) A vs B is canonical JSON, or within the tolerance when both values are numbers (or,
+   in a shaped or mapped field, position by position) and the field is not a scope_note field; `verify-table` recomputes every cell from its values, the reference row and the table's
    tolerance and field_shapes, not only the labels.
 7. A reply holds exactly one js block; programs run offline in their own folder with `--permission` and the guard; the
    sandbox flag can be changed only under `--test-only`; output keys beyond the ones asked for are ignored, as the TASK
@@ -113,6 +127,11 @@ registered bound') (RR-CL8)." and exits 3.
    packet gives names and meanings only.
 9. (RR-CL8) The re-run's calls are 2 for each verifier with a written rule under the chosen `rule_files`; the first run's
    spend is counted as `api_cost.first_run_spend` says.
+10. (RR-CL12) "Each hit" is read as one finding per program, listing every hit line: GB-R40-01 (a program that is
+    `scripts/lib/crux-core.mjs` verbatim, 132 hit lines) gives one finding. The scan matches any shared 40+ character
+    line, so a common line counts: the test fixture's own `import { createHash } from "node:crypto";` is also a line of
+    each verifier's code, so each wrap-code program carries a one-line finding. A real program may get such findings
+    for boilerplate; the curator reads them, and they never change a row.
 
 ## Notes for the curator
 
@@ -120,6 +139,12 @@ registered bound') (RR-CL8)." and exits 3.
   bound-advance); no rule file gives either one's JSON shape (test P6). The curator's `field_shapes` value now decides
   how each is compared (a, b or c), with no default.
 - N2: with `registration-only`, 7 of 9 rows are NOT REBUILT, so any L under 7/9 makes the result INCONCLUSIVE.
+- N4 (Grok Bot, round 40): the committed packets are a PREVIEW built with `field_shapes` option c for both fields. Milestone
+  1's pins (`values.pins.packets`) must name the packets built with the curator's chosen `rule_files` and `field_shapes`,
+  not the preview. One command builds them from a values file (only those two values need to be set) and prints them in
+  the form of `pins.packets`:
+  `node scripts/rule-rebuild-001.mjs packets --values research/open-work/rule-rebuild-001/values.json --out <dir>`
+  (test R41c). With the committed all-null values.json it exits 2, naming `rule_files` and `field_shapes`.
 
 ## V1-V8 (rule 13)
 

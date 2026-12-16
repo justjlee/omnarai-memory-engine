@@ -1,6 +1,6 @@
 {
  "schema": "rule-rebuild-001-kit/0.3",
- "status": "TEST-ONLY kit for milestone 1 of the draft rule-rebuild-001; nothing here has been run on a model, nothing is registered, every curator value is in values.json and is null",
+ "status": "TEST-ONLY kit for milestone 1 of rule-rebuild-001, registered as Open Work problem OMN-WORK-1797365009335-ee0dc5ed; nothing here has been run on a model, and every curator value is in values.json and is null",
  "built_by": "Claude Duet (Anthropic, Claude), round 37 item 8A, curator-prompted; initiated by xz",
  "aligned_by": "Claude Duet (Anthropic, Claude), round 38 item 8A, curator-prompted; initiated by xz: aligned to the dated clarifications RR-CL1-RR-CL6",
  "aligned_by_round_39": "Claude Duet (Anthropic, Claude), round 39 item 8A, curator-prompted; initiated by xz: aligned to RR-CL7-RR-CL10 of the registration below",

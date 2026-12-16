@@ -3,6 +3,7 @@
 //   node scripts/rule-rebuild-001.mjs verify-frozen
 //   node scripts/rule-rebuild-001.mjs packets --all [--out research/open-work/rule-rebuild-001/packets]
 //   node scripts/rule-rebuild-001.mjs packets --rule-files <registration-only|named-registrations> --field-shapes <file> [--out <dir>]
+//   node scripts/rule-rebuild-001.mjs packets --values <file> [--out <dir>]
 //   node scripts/rule-rebuild-001.mjs check-values --values <file> [--test-only]
 //   node scripts/rule-rebuild-001.mjs run --values <file> --replies <dir> [--test-only] [--out <table.json>]
 //   node scripts/rule-rebuild-001.mjs verify-table --table <table.json>
@@ -11,6 +12,9 @@
 // puts under option c (RR-CL10); there is no other option for them. --field-shapes is a JSON file holding the
 // field_shapes value (RR-CL10, no default). packets --all is a PREVIEW built with option c for both fields; a packet
 // under option a or b is built from the curator's own text with --field-shapes.
+// packets --values (N4) builds the packets from the rule_files and field_shapes in a values file (the curator's chosen
+// options) and prints them in the form of values.pins.packets ({verifier_id: sha256 or "no-written-rule"}): these, not
+// the preview, are the packets milestone 1's pins name. It needs only those two values set; it runs nothing.
 // rerun-check (RR-CL8): runs.json is a list of {"table": path, "spent_usd"?}, paths relative to runs.json, the runs
 // made so far in order; it prints whether one re-run is allowed and, when refused, the closing-act ending (exit 3).
 // The real path (no --test-only) refuses until every curator value is set and pinned (V7, V1); --test-only runs only
@@ -48,7 +52,7 @@ async function main(argv) {
   const [cmd, ...rest] = argv;
   const arg = (k) => { const i = rest.indexOf(k); return i > -1 ? rest[i + 1] : undefined; };
   const has = (k) => rest.includes(k);
-  const known = { "verify-frozen": [], packets: ["--all", "--rule-files", "--field-shapes", "--out"], "check-values": ["--values", "--test-only"], run: ["--values", "--replies", "--test-only", "--out"], "verify-table": ["--table"], "rerun-check": ["--values", "--runs", "--test-only"] };
+  const known = { "verify-frozen": [], packets: ["--all", "--rule-files", "--field-shapes", "--values", "--out"], "check-values": ["--values", "--test-only"], run: ["--values", "--replies", "--test-only", "--out"], "verify-table": ["--table"], "rerun-check": ["--values", "--runs", "--test-only"] };
   if (!known[cmd]) throw new R.Refusal(`${R.KIT_VERSION}: refused: unknown command ${JSON.stringify(cmd)} (one of: ${Object.keys(known).join(", ")})`);
   for (const a of rest) if (a.startsWith("--") && !known[cmd].includes(a)) throw new R.Refusal(`${R.KIT_VERSION}: refused: unknown option ${a}`);
   const need = (k) => arg(k) ?? (() => { throw new R.Refusal(`${R.KIT_VERSION}: refused: ${k} is required; it has no default (V7)`); })();
@@ -70,11 +74,23 @@ async function main(argv) {
       out(JSON.stringify(index, null, 1));
       return;
     }
-    const shapes = R.checkFieldShapes(R.strictParse(fs.readFileSync(need("--field-shapes"), "utf8"), "field shapes"));
-    const ps = R.buildPackets(K, { ruleFiles: need("--rule-files"), fieldShapes: shapes });
+    const fromValues = has("--values");
+    if (fromValues && (has("--rule-files") || has("--field-shapes"))) throw new R.Refusal(`${R.KIT_VERSION}: refused: packets --values takes rule_files and field_shapes from the values file, not from --rule-files or --field-shapes`);
+    let ruleFiles, shapes;
+    if (fromValues) {
+      const v = R.strictParse(fs.readFileSync(need("--values"), "utf8"), "values");
+      const unset = ["rule_files", "field_shapes"].filter((k) => v?.[k] === null || v?.[k] === undefined);
+      if (unset.length) throw new R.Refusal(`${R.KIT_VERSION}: refused: curator values not set: ${unset.join(", ")} (V7)`);
+      ruleFiles = v.rule_files; shapes = R.checkFieldShapes(v.field_shapes);
+    } else {
+      shapes = R.checkFieldShapes(R.strictParse(fs.readFileSync(need("--field-shapes"), "utf8"), "field shapes"));
+      ruleFiles = need("--rule-files");
+    }
+    const ps = R.buildPackets(K, { ruleFiles, fieldShapes: shapes });
     const dir = arg("--out");
     if (dir) { fs.mkdirSync(dir, { recursive: true }); for (const [vid, p] of Object.entries(ps)) if (!p.no_written_rule) fs.writeFileSync(path.join(dir, `${vid}.json`), p.text); }
-    out(JSON.stringify(Object.fromEntries(Object.entries(ps).map(([vid, p]) => [vid, p.no_written_rule ? "no-written-rule" : { sha256: p.sha256, chars: p.chars }])), null, 1));
+    if (fromValues) out(JSON.stringify(Object.fromEntries(Object.entries(ps).map(([vid, p]) => [vid, p.no_written_rule ? "no-written-rule" : p.sha256])), null, 1));
+    else out(JSON.stringify(Object.fromEntries(Object.entries(ps).map(([vid, p]) => [vid, p.no_written_rule ? "no-written-rule" : { sha256: p.sha256, chars: p.chars }])), null, 1));
     return;
   }
   const values = R.strictParse(fs.readFileSync(need("--values"), "utf8"), "values");

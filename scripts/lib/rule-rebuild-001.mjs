@@ -5,6 +5,8 @@
 //                   registration names, and for each case the input files' fields and first record and the output field
 //                   names. Never code, receipts, results, scope notes or run outputs (kit.json never_in_a_packet).
 //   leak scan       a packet is refused if any trimmed line of 40+ characters in it is also a line of its verifier's code.
+//                   The same scan runs on each extracted program (RR-CL12): a program with any hit gets one finding beside
+//                   each of its rows (its hit lines), and a finding never changes a row's outcome.
 //   runner          each implementer's program runs offline on the frozen inputs, one case at a time, in a fresh folder,
 //                   with no network module, no child process, no read outside its folder, a time limit and an output cap.
 //   comparator      one row per (verifier, receipt), the first that fits: NOT REBUILT (no written rule, or a program
@@ -21,7 +23,9 @@
 //                   c, dropped like the six). A program value equals the record's under the frozen checker's own equality
 //                   (receipt-replay-check.mjs equalUnder at 16ff45a); with the curator's numeric_tolerance {"absolute": d},
 //                   a non-scope_note field whose two values are both numbers also equals within d, program vs record and
-//                   program vs program (RR-CL4, RR-CL9); scope_note fields keep equalUnder's printed-decimal check.
+//                   program vs program (RR-CL4, RR-CL9), and inside a field shaped (a) or mapped (b) so does every pair of
+//                   numbers at the same position (same keys, same array indexes), any other difference exact (RR-CL11 (i));
+//                   scope_note fields keep equalUnder's printed-decimal check.
 //   re-run check    route api-paid: after a first INCONCLUSIVE, a re-run whose registered worst case exceeds the money left
 //                   under money_cap_usd is refused and the kit prints the closing-act ending (RR-CL8).
 //   sandbox         programs run under Node's permission model with --permission (accepted by Node 22 and Node 24);
@@ -29,7 +33,9 @@
 //
 // Aligned to the dated clarifications RR-CL1-RR-CL6 (research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md
 // at f5ad9ac, sha256 ef437459...) in round 38 item 8A, and to RR-CL7-RR-CL10 (the registered text,
-// research/open-work/drafts/rule-rebuild-001.registration.json at daf278a, sha256 67eb51dc...) in round 39 item 8A.
+// research/open-work/drafts/rule-rebuild-001.registration.json at daf278a, sha256 67eb51dc...) in round 39 item 8A, and
+// to RR-CL11 option (i) and RR-CL12 (research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15-r40.md and
+// ...-2026-12-16-r41.md on main at 9ffc2d3) in round 41 item 8A.
 //
 // The real path refuses until every curator value in values.json is set (V7). $0: no network, no key, no model call;
 // collecting the implementers' replies is not in this kit.
@@ -382,7 +388,7 @@ export const VALUE_KEYS = Object.freeze({
   implementer_families: "[family A, family B]: two different families, neither Anthropic nor the kit builder's",
   route: "api-paid | team-seats",
   rule_files: "registration-only | named-registrations",
-  numeric_tolerance: "\"none\" (the frozen checker's equality exactly) | {\"absolute\": d > 0} (for a non-scope_note field whose two values are both numbers, within d also equals, program vs record and program vs program; RR-CL4, RR-CL9)",
+  numeric_tolerance: "\"none\" (the frozen checker's equality exactly) | {\"absolute\": d > 0} (for a non-scope_note field whose two values are both numbers, within d also equals, program vs record and program vs program; in a field shaped or mapped under RR-CL10, every pair of numbers at the same position; RR-CL4, RR-CL9, RR-CL11)",
   field_shapes: "{\"per_model[score.json]\": X, \"cells[cells.json]\": X}, X one of {\"option\": \"a\", \"shape\": text} | {\"option\": \"b\", \"mapping\": [{name, means, record_pointer}]} | {\"option\": \"c\"} (RR-CL10)",
   api_cost: "route team-seats: \"none\"; route api-paid: {\"reply_output_cap_tokens\": n, \"input_usd_per_mtok\": p, \"output_usd_per_mtok\": q (the dearest prices), \"first_run_spend\": \"billed\" | \"worst_case\"} (the registered worst case and RR-CL8)",
   packet_cap_chars: "largest packet sent, in characters",
@@ -575,12 +581,30 @@ export function cellOf(f, rec, A, B, tolerance) {
   return { field: f.name, record: rec.value, A, B, A_equals_record: equalTo(f, rec, A, tolerance), B_equals_record: equalTo(f, rec, B, tolerance), A_equals_B: equalAB(f, A, B, tolerance) };
 }
 const isScopeNote = (f) => f.recorded?.from === "scope_note";
-/** RR-CL9: both values numbers (finite), the field not a scope_note field, and a tolerance set. Nested numbers inside an
- *  array or object are not "both values are numbers": they stay exact. */
+const isNum = (x) => typeof x === "number" && Number.isFinite(x);
+const isPlainObject = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+/** RR-CL11 (i): every pair of numbers at the same position in the two values (the same keys and array indexes) is
+ *  compared within d; every other difference (a null, a string, a missing key, a different length, an object against an
+ *  array) is compared exactly. */
+function nearDeep(x, y, d) {
+  if (isNum(x) && isNum(y)) return Math.abs(x - y) <= d;
+  if (Array.isArray(x) && Array.isArray(y)) return x.length === y.length && x.every((v, i) => nearDeep(v, y[i], d));
+  if (isPlainObject(x) && isPlainObject(y)) {
+    const kx = Object.keys(x).sort(), ky = Object.keys(y).sort();
+    return canonicalJSON(kx) === canonicalJSON(ky) && kx.every((k) => nearDeep(x[k], y[k], d));
+  }
+  return canonicalJSON(x) === canonicalJSON(y);
+}
+/** RR-CL9: the field not a scope_note field, a tolerance set, and both values numbers (finite); RR-CL11 (i): in a field
+ *  shaped or mapped under RR-CL10, every pair of numbers at the same position. Nowhere else is a nested number near. */
 function withinTolerance(f, x, y, tolerance) {
   checkTolerance(tolerance);
   if (tolerance === "none" || isScopeNote(f)) return false;
-  return typeof x === "number" && typeof y === "number" && Number.isFinite(x) && Number.isFinite(y) && Math.abs(x - y) <= tolerance.absolute;
+  // RR-CL11 (i): a field shaped (RR-CL10 a) or mapped (b) is compared position by position; option c fields are never
+  // compared, so a shape field that reaches a cell is always a or b
+  if (SHAPE_FIELDS.includes(f.name)) return nearDeep(x, y, tolerance.absolute);
+  // RR-CL9: any other non-scope_note field, when both values are numbers
+  return isNum(x) && isNum(y) && Math.abs(x - y) <= tolerance.absolute;
 }
 export function equalTo(f, rec, got, tolerance) {
   checkTolerance(tolerance);
@@ -629,6 +653,12 @@ function checkPins(K, values, packets) {
     if (values.pins.kit_files?.[f] !== h) refuse(`pins.kit_files["${f}"] is not ${h} (V1)`);
   }
 }
+export const FINDING_CHECK = "leak scan (RR-CL12)";
+/** RR-CL12: one finding for a program the packet leak scan hits: which program, how many of its trimmed 40+ character
+ *  lines are also lines of the verifier's code, the code files they are in, and the lines themselves. */
+export function programFinding(imp, hits) {
+  return { program: imp, check: FINDING_CHECK, lines: hits.length, code_files: [...new Set(hits.map((h) => h.code_file))].sort(), hits };
+}
 /** values + replies → the table (V6: every cell's values, each row and the result are in it; no time, no path). */
 export function runAll(K, { values, repliesDir, testOnly = false, sandboxFlag }) {
   checkValues(values, { testOnly });
@@ -646,11 +676,19 @@ export function runAll(K, { values, repliesDir, testOnly = false, sandboxFlag })
       prog[imp] = r ? extractProgram(r.text) : { ok: false, reason: "no reply" };
       programs[`${imp}|${vid}`] = prog[imp].ok ? sha256(prog[imp].program) : null;
     }
+    // RR-CL12: the packet leak scan runs on each extracted program as well; a program with any hit is one finding beside
+    // each of its rows (its hit lines and their code files), and a finding never changes a row's outcome
+    const findings = [];
+    for (const imp of ["A", "B"]) {
+      if (!prog[imp]?.ok) continue;
+      const hits = leakScan(K, vid, { program: prog[imp].program });
+      if (hits.length) findings.push(programFinding(imp, hits));
+    }
     for (const c of casesOf(K, vid, values.field_shapes)) {
       const base = { verifier_id: vid, receipt_id: c.receipt_id, case: c.case };
       if (p.no_written_rule) { rows.push({ ...base, row: "NOT REBUILT", why: { A: "no written rule (no call)", B: "no written rule (no call)" }, cells: [] }); continue; }
       const res = Object.fromEntries(["A", "B"].map((imp) => [imp, prog[imp].ok ? runProgram(K, { program: prog[imp].program, verifierId: vid, kase: c, timeLimitMs: values.time_limit_ms, outputCapBytes: values.output_cap_bytes, sandboxFlag: sandbox.flag }) : prog[imp]]));
-      rows.push({ ...base, ...compareRow({ fields: c.fields, a: res.A, b: res.B, record: recordOf(K, c.receipt_id, c.fields, values.field_shapes), tolerance: values.numeric_tolerance }) });
+      rows.push({ ...base, ...compareRow({ fields: c.fields, a: res.A, b: res.B, record: recordOf(K, c.receipt_id, c.fields, values.field_shapes), tolerance: values.numeric_tolerance }), ...(findings.length ? { findings } : {}) });
     }
   }
   const order = K.receipts.map((r) => r.receipt_id);
@@ -664,6 +702,20 @@ export function runAll(K, { values, repliesDir, testOnly = false, sandboxFlag })
     rows, ...verdictOf(rows, values.not_rebuilt_limit),
   };
 }
+/** RR-CL12: a row's findings, when present, are a non-empty list of leak-scan findings, at most one per program, each
+ *  recomputed from its own hit lines. A finding is never read when the row's label is recomputed (only the cells are). */
+function checkFindings(K, r) {
+  if (r.findings === undefined) return;
+  if (!Array.isArray(r.findings) || r.findings.length === 0 || r.findings.length > 2) refuse(`${r.receipt_id}: findings must be a list of 1 or 2 (RR-CL12)`);
+  const seen = new Set();
+  for (const f of r.findings) {
+    if (!["A", "B"].includes(f?.program) || seen.has(f.program)) refuse(`${r.receipt_id}: a finding must name program A or B, once each (RR-CL12)`);
+    seen.add(f.program);
+    if (!Array.isArray(f.hits) || f.hits.length === 0 || f.hits.some((h) => typeof h?.line !== "string" || h.line.trim().length < LEAK_MIN || typeof h.code_file !== "string")) refuse(`${r.receipt_id}: finding ${f.program} must list its hit lines (RR-CL12)`);
+    for (const h of f.hits) if (canonicalJSON(leakScan(K, r.verifier_id, { line: h.line })) !== canonicalJSON([{ line: h.line.trim(), code_file: h.code_file }])) refuse(`${r.receipt_id}: finding ${f.program} names a line that is not a line of ${h.code_file} (RR-CL12)`);
+    if (canonicalJSON(programFinding(f.program, f.hits)) !== canonicalJSON(f)) refuse(`${r.receipt_id}: finding ${f.program} does not recompute from its hit lines (RR-CL12)`);
+  }
+}
 /** V2: recompute every cell from its values (the frozen checker's equality, the table's tolerance), each row's label
  *  and the result, and refuse any that differ. Each cell's record value and field list must be the reference row's. */
 export function verifyTable(K, table) {
@@ -674,6 +726,7 @@ export function verifyTable(K, table) {
   if (canonicalJSON(table.never_compared) !== canonicalJSON(NEVER_COMPARED)) refuse("table: never_compared is not RR-CL1's six fields");
   if (canonicalJSON(table.rows.map((r) => r.receipt_id)) !== canonicalJSON(K.receipts.map((r) => r.receipt_id))) refuse("table: rows are not the sample's 9 receipts in order (V3)");
   for (const r of table.rows) {
+    checkFindings(K, r);
     if (r.row === "NOT REBUILT") { if (r.cells.length || !(r.why?.A || r.why?.B)) refuse(`${r.receipt_id}: NOT REBUILT row must name why and hold no cells`); continue; }
     const fields = comparedFields(K, K.receipts.find((x) => x.receipt_id === r.receipt_id), table.field_shapes);
     if (canonicalJSON(r.cells.map((c) => c.field)) !== canonicalJSON(fields.map((f) => f.name))) refuse(`${r.receipt_id}: cells are not the compared fields`);
