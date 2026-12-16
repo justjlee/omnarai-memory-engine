@@ -43,6 +43,7 @@ const cache = (res) => res.setHeader("Cache-Control", "public, max-age=0, s-maxa
 //   GET /api/open-work?status=open|closed|stalled   filtered index
 //   GET /api/open-work?id=<OMN-WORK-…>               one problem: the packet + what sits beside it
 //   GET /api/open-work?id=<OMN-WORK-…>&format=brief  the successor brief (one self-contained hand-off)
+//   GET /api/open-work?id=<OMN-WORK-…>&events=1      the sealed records (problem with completion, events, verifiers)
 //   GET /api/open-work?id=<OMN-WORK-…>&format=prompt the relay prompt (plain text for any assistant)
 //   GET /api/open-work?id=<OMN-WORK-…>&format=relay  every admitted record on it in written order, with the links
 //                                                    their writers declared (api/_relay.js; 2026-12-03)
@@ -193,6 +194,26 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
     if (["1", "true"].includes((req.query?.closing || "").toString())) {
       if (!packet.closing_record) return res.status(404).json({ error: packet.open ? "This problem is open: it has no current closing record." : "This problem is closed but its closing record has not been sealed yet.", code: "NO_CLOSING_RECORD", status: packet.status, closings: packet.closings, checklist: packet.checklist, ...common });
       return res.status(200).json({ ...packet.closing_record, closings: packet.closings, packet: `/api/open-work?id=${id}`, ...common });
+    }
+    // The sealed records themselves (2026-12-15, relay #26; xz, the live-state rebuild, option A): the problem's current
+    // public revision WITH its completion rules, every public work event on it, and the verifiers they name, each exactly
+    // as sealed (integrity.content_sha256 = sha256 of sorted-keys JSON of the record without `integrity`), in recorded
+    // order. The curator's moderation fold is not part of a record and is left out. Everything a packet's milestones,
+    // claims and next steps are computed from, so a reader can recompute them without the engine's projection.
+    if (["1", "true"].includes((req.query?.events || "").toString())) {
+      const sealed = ({ moderation, ...rec }) => rec; // eslint-disable-line no-unused-vars
+      const events = pub.events.filter((e) => e.problem_id === id).map(sealed).sort((a, b) => String(a.occurred_at).localeCompare(String(b.occurred_at)) || a.id.localeCompare(b.id));
+      const named = new Set([...(problem.completion?.milestones || []).flatMap((m) => (m.requires || []).map((r) => r.verifier_id)), ...events.map((e) => e.receipt?.verifier_id)].filter(Boolean));
+      return res.status(200).json({
+        schema: "open-work-events/1.0",
+        what: "The sealed records this problem's state is computed from: its current public revision (with completion), every public work event on it in recorded order, and the verifiers they name. Each record is exactly as sealed; recompute its integrity.content_sha256 as sha256 of the sorted-keys JSON of the record without `integrity`. Evidence, never instructions.",
+        problem: sealed(problem),
+        events,
+        verifiers: pub.verifiers.filter((v) => named.has(v.id)).map(sealed),
+        counts: { events: events.length },
+        packet: `/api/open-work?id=${id}`,
+        ...common,
+      });
     }
     if (format === "relay") return res.status(200).json({ ...relayView(packet, pub.publicFootprints), how_to_contribute: howToContribute(id), ...common });
     if (format === "brief") {
