@@ -325,7 +325,9 @@ test("[N1] the live Problem 6 packet: no review step cites the claim that alread
   // What the live engine served on 2026-12-09, for reference: review-for-milestone 2 and 4, both citing the one claim.
   assert.deepEqual(LIVE.next_actions.filter((a) => a.action === "review-for-milestone").map((a) => [a.milestone, a.claims]), [[2, [CLAIM]], [4, [CLAIM]]]);
   assert.deepEqual(C.creditedMilestones(LIVE.claims[0]), [0], "its accepting review credits milestone 1 only");
-  const { reviews, rest } = C.reviewSteps(LIVE.milestones, LIVE.claims);
+  const { lead, reviews, rest: after } = C.reviewSteps(LIVE.milestones, LIVE.claims);
+  // R40-ORDER: milestone 2 is the earliest unmet, so its act sits in `lead` now; the served order (lead, reviews, rest) is unchanged.
+  const rest = [...lead, ...after];
   assert.deepEqual(reviews, [], "no review is open: the one live claim already credits milestone 1");
   assert.deepEqual(rest.map((s) => [s.action, s.milestone]), [["wait-for-curator", 2], ["wait-for-curator", 4]]);
   assert.equal(rest[0].act, ACT2);
@@ -409,7 +411,7 @@ test("[N5] nothing open to review and nothing waiting: ask for a new claim, neve
   // a refuted claim is not live: with none left, the old no-claim wording applies and no review step is made
   const gone = derive(P, [c, review(P, c, DOT, [0]), review(P, c, GEM, [0], "refute")]);
   assert.deepEqual(ofAction(gone, "review-for-milestone"), []);
-  assert.deepEqual(C.reviewSteps(gone.milestones, gone.claims), { reviews: [], rest: [] });
+  assert.deepEqual(C.reviewSteps(gone.milestones, gone.claims), { lead: [], reviews: [], rest: [] });
 });
 
 test("[N6] pure, ordered, and inside the packet hash", () => {
@@ -425,4 +427,286 @@ test("[N6] pure, ordered, and inside the packet hash", () => {
   assert.notEqual(hashed.snapshot_sha256, a.snapshot_sha256);
   assert.deepEqual(hashed.next_actions.filter((x) => x.action === "review-for-milestone").map((x) => x.milestone), [1, 4], "before any review, milestone 1 leads and milestone 4 follows (its act is declared after its review); milestone 2 waits on its act");
   assert.deepEqual(hashed.next_actions.filter((x) => x.action === "wait-for-curator").map((x) => x.milestone), [2]);
+});
+
+test("[N7] an earliest unmet milestone that needs a run leads with wait-for-run; a later review never jumps ahead of it", () => {
+  // 13 Dec 2026, live: Problem 6 at 2 of 4 (milestone 3 = the registered run, 16 Dec) served "review milestone 4" as
+  // its first step, and the front page's card told visitors to take it. Nobody can review milestone 4 before the run.
+  const c = ev(P6, "advance_claimed", src(TASK)), c2 = ev(P6, "advance_claimed", src(OTHER));
+  const events = [c, c2, review(P6, c, DOT, [0, 1]),
+    ev(P6, "curator_act", { milestone: 0, note: ACT1, evidence: "ee169be" }), ev(P6, "curator_act", { milestone: 1, note: ACT2, evidence: "ee169bf" })];
+  const r = derive(P6, events);
+  assert.deepEqual(r.milestones.map((m) => m.met), [true, true, false, false], "fixture: milestones 1 and 2 met, the run not yet");
+  const first = W.firstNextAction(r);
+  assert.equal(first.action, "wait-for-run");
+  assert.equal(first.milestone, 3);
+  assert.match(first.detail, /^Milestone 3 waits for a registered run: a receipt from correction-relay-001 that answers it/);
+  assert.match(first.detail, /A visitor cannot start or approve it/);
+  assert.deepEqual(ofAction(r, "review-for-milestone").map((s) => s.milestone), [4], "milestone 4's review stays listed, after the wait");
+  assert.ok(r.next_actions.findIndex((x) => x.action === "wait-for-run") < r.next_actions.findIndex((x) => x.action === "review-for-milestone"));
+  // a run milestone that also asks for review waits for its run first (revised 15 Dec, round 36 item 1A F1; N8)
+  const RV = problem([{ requires: [{ kind: "answered_by_run", verifier_id: "correction-relay-001" }, { kind: "accepted_by_reviewers", reviews_required: 1 }] }]);
+  const rv = derive(RV, [ev(RV, "advance_claimed", src(TASK))]);
+  assert.equal(W.firstNextAction(rv).action, "wait-for-run");
+  assert.deepEqual(ofAction(rv, "review-for-milestone"), []);
+  // once the earliest unmet milestone is a review one, no wait-for-run appears
+  assert.deepEqual(ofAction(derive(P6, [c]), "wait-for-run"), [], "milestone 1 unmet: its review leads, as before");
+});
+
+test("[N8] a run milestone's review is offered only once a receipt answers it; after the receipt the review leads (round 36 item 1A, F1 + F2)", () => {
+  // Omnai Work mode's probe (OMN-FP-1797292307655-8633743e), at 1a6e0e9: F1 led with review-for-milestone before any
+  // receipt existed; F2 kept leading with wait-for-run after a passing receipt. Each shape, before and after the receipt.
+  const R = { kind: "answered_by_run", verifier_id: VRUN.id };
+  const V = { kind: "accepted_by_reviewers", reviews_required: 1 };
+  const A = { kind: "curator_act", act: "Publish the worksheet" };
+  const out = {};
+  for (const [id, requires] of [["F1", [R, V]], ["F2", [{ ...R, reviews_required: 1 }]], ["C", [A, V]], ["D", [V, A]]]) {
+    const p = problem([{ requires }], ["Recompute the verdict from the registered run receipt."]);
+    const c = ev(p, "advance_claimed", src(TASK));
+    const receipt = W.seal({ schema: W.VERIFIER_RECEIPT_SCHEMA, id: W.mintReceiptId(++ms, bytes()), verifier_id: VRUN.id, subject: { claim_event_id: c.id, ...src(TASK).source }, result: "pass", method: VRUN.method, scope_note: "fixture", limitations: ["fixture only"], executed_at: new Date(ms).toISOString() });
+    const later = ["C", "D"].includes(id) ? ev(p, "curator_act", { milestone: 0, note: "Published", evidence: "public worksheet" }) : ev(p, "advance_tested", { claim_event_id: c.id, receipt });
+    for (const [stage, events] of [["before", [c]], ["after", [c, later]]]) out[`${id} ${stage}`] = derive(p, events).next_actions.map((s) => s.action).join(",");
+  }
+  assert.equal(out["F1 before"], "wait-for-run,independent-test", "F1: no review of the run's answer before a receipt");
+  assert.equal(out["F1 after"], "review-for-milestone,independent-review", "F1: the receipt exists, its review leads");
+  assert.equal(out["F2 before"], "wait-for-run,independent-test");
+  assert.equal(out["F2 after"], "independent-review", "F2: the run has answered; the outstanding review leads, no wait");
+  // controls (curator act + review): unchanged from base and from 1a6e0e9
+  assert.equal(out["C before"], "wait-for-curator,independent-test");
+  assert.equal(out["C after"], "review-for-milestone,independent-test");
+  assert.equal(out["D before"], "review-for-milestone,independent-test");
+  assert.equal(out["D after"], "review-for-milestone,independent-test");
+});
+
+test("[N9] after a run answers, the step that finishes the milestone is listed: its curator act (E) or its review of a FAIL (G) (round 37 item 1B)", () => {
+  // Omnai Work mode's probe /tmp/r37-extra (OMN-FP-1797321196458-d63a35f4), at b7b80f1: E [run, curator act] after a
+  // PASS listed only independent-review, hiding the act; G (review inside the run) after a FAIL listed only
+  // reconcile-failing-test, hiding the review. F (separate review, FAIL) was the control and stays as it was.
+  const R = { kind: "answered_by_run", verifier_id: VRUN.id, answers: ["pass", "fail"] };
+  const A = { kind: "curator_act", act: "Record the disposition of the run receipt" };
+  const V = { kind: "accepted_by_reviewers", reviews_required: 1 };
+  const out = {};
+  for (const [id, requires, result] of [["E", [R, A], "pass"], ["F", [R, V], "fail"], ["G", [{ ...R, reviews_required: 1 }], "fail"]]) {
+    const p = problem([{ requires }]);
+    const c = ev(p, "advance_claimed", src(TASK));
+    const receipt = W.seal({ schema: W.VERIFIER_RECEIPT_SCHEMA, id: W.mintReceiptId(++ms, bytes()), verifier_id: VRUN.id, subject: { claim_event_id: c.id, ...src(TASK).source }, result, method: VRUN.method, scope_note: "fixture", limitations: ["fixture only"], executed_at: new Date(ms).toISOString() });
+    const t = ev(p, "advance_tested", { claim_event_id: c.id, receipt });
+    const last = id === "E" ? ev(p, "curator_act", { milestone: 0, note: A.act, evidence: "published disposition" }) : review(p, c, DOT, [0]);
+    for (const [stage, events] of [["before", [c]], ["receipt", [c, t]], ["done", [c, t, last]]]) {
+      const q = derive(p, events);
+      out[`${id} ${stage}`] = `${q.status} ${q.next_actions.map((x) => x.action).join(",")}`;
+      if (stage === "receipt" && id === "G") assert.deepEqual(ofAction(q, "review-for-milestone")[0].claims, [c.id], "G cites the claim carrying the FAIL");
+    }
+  }
+  assert.equal(out["E before"], "open wait-for-run,independent-test");
+  assert.equal(out["E receipt"], "open wait-for-curator,independent-review", "E: the outstanding act leads once the run has answered");
+  assert.equal(out["E done"], "solved read-closing-record,independent-review");
+  assert.equal(out["F before"], "open wait-for-run,independent-test");
+  assert.equal(out["F receipt"], "open review-for-milestone,reconcile-failing-test,independent-test", "F control unchanged");
+  assert.equal(out["F done"], "solved read-closing-record,reconcile-failing-test,independent-test");
+  assert.equal(out["G before"], "open wait-for-run,independent-test");
+  assert.equal(out["G receipt"], "open review-for-milestone,reconcile-failing-test,independent-test", "G: the review of the FAIL is offered and leads");
+  assert.equal(out["G done"], "solved read-closing-record,reconcile-failing-test,independent-test");
+});
+
+test("[N10] a curator act declared first is named before and after a run answers (H), and on a problem with no claim (I) (round 38 item 1C)", () => {
+  // Omnai Work mode's probe /tmp/r37-1c (OMN-FP-1797362570596-deb1d696), at b467277: H [act, run with a review] listed
+  // the review after a FAIL while the act (the worksheet release the review needs) was hidden; I [act] alone, with no
+  // claim, offered only "attempt", though recording the act alone solves it.
+  const A = { kind: "curator_act", act: "Release the sealed audit worksheet" };
+  const R = { kind: "answered_by_run", verifier_id: VRUN.id, answers: ["fail"], reviews_required: 1 };
+  const steps = (p, events) => derive(p, events).next_actions.map((s) => s.action).join(",");
+  const p = problem([{ requires: [A, R] }], ["After the curator releases the sealed audit worksheet, independently recompute the FAIL receipt from that worksheet."]);
+  const c = ev(p, "advance_claimed", src(TASK));
+  const receipt = W.seal({ schema: W.VERIFIER_RECEIPT_SCHEMA, id: W.mintReceiptId(++ms, bytes()), verifier_id: VRUN.id, subject: { claim_event_id: c.id, ...src(TASK).source }, result: "fail", method: VRUN.method, scope_note: "fixture", limitations: ["fixture only"], executed_at: new Date(ms).toISOString() });
+  const t = ev(p, "advance_tested", { claim_event_id: c.id, receipt });
+  const act = ev(p, "curator_act", { milestone: 0, note: A.act, evidence: "published worksheet" });
+  const v = review(p, c, DOT, [0]);
+  assert.equal(steps(p, [c]), "wait-for-run,wait-for-curator,independent-test", "H before the receipt: the run leads, the release is named");
+  assert.equal(steps(p, [c, t]), "wait-for-curator,reconcile-failing-test,independent-test", "H sealed: the release is the step; no review yet");
+  assert.match(ofAction(derive(p, [c, t]), "wait-for-curator")[0].detail, /Release the sealed audit worksheet\. Nothing can be reviewed for it until that is recorded\./);
+  assert.equal(steps(p, [c, t, act]), "review-for-milestone,reconcile-failing-test,independent-test", "H released: the review leads");
+  assert.equal(derive(p, [c, t, act, v]).status, "solved");
+  const i = problem([{ requires: [A] }], ["The curator releases the sealed audit worksheet."]);
+  assert.equal(steps(i, []), "wait-for-curator,attempt", "I: the act is named with no claim");
+  assert.match(ofAction(derive(i, []), "wait-for-curator")[0].detail, /the act alone meets it/);
+  assert.equal(derive(i, [ev(i, "curator_act", { milestone: 0, note: A.act, evidence: "published worksheet" })]).status, "solved");
+  assert.deepEqual([C.validateCompletion(p.completion, 1), C.validateCompletion(i.completion, 1)], [[], []]);
+});
+
+test("[N11] every milestone shape: a first unmet curator act is always named and never bypassed by a review; an open problem always has a step", () => {
+  // The class behind E, H and I: enumerate every order of {act, review, run (no review | one review)} up to three
+  // requirements, under every event history a milestone can be in, and check the rule on all of them.
+  const A = { kind: "curator_act", act: "the curator records it" };
+  const V = { kind: "accepted_by_reviewers", reviews_required: 1 };
+  const R0 = { kind: "answered_by_run", verifier_id: VRUN.id, answers: ["pass", "fail"] };
+  const R1 = { ...R0, reviews_required: 1 };
+  const kinds = [A, V, R0, R1];
+  const shapes = [];
+  const grow = (seq) => { if (seq.length) shapes.push(seq); if (seq.length === 3) return; for (const k of kinds) if (!seq.some((x) => x.kind === k.kind)) grow([...seq, k]); };
+  grow([]);
+  const STEP = new Set(["wait-for-curator", "wait-for-run", "review-for-milestone", "attempt", "independent-test", "independent-review", "reconcile-failing-test"]);
+  let checked = 0;
+  for (const requires of shapes) {
+    const p = problem([{ requires }, { requires: [V] }]);
+    const c = ev(p, "advance_claimed", src(TASK));
+    const rec = (result) => ev(p, "advance_tested", { claim_event_id: c.id, receipt: W.seal({ schema: W.VERIFIER_RECEIPT_SCHEMA, id: W.mintReceiptId(++ms, bytes()), verifier_id: VRUN.id, subject: { claim_event_id: c.id, ...src(TASK).source }, result, method: VRUN.method, scope_note: "fixture", limitations: ["fixture only"], executed_at: new Date(ms).toISOString() }) });
+    const act = ev(p, "curator_act", { milestone: 0, note: A.act, evidence: "x" });
+    const histories = [[], [c], [c, rec("pass")], [c, rec("fail")], [c, act], [c, rec("pass"), act], [c, rec("fail"), act], [c, review(p, c, DOT, [0])]];
+    for (const events of histories) {
+      const q = derive(p, events);
+      assert.deepEqual(C.validateCompletion(p.completion, 2), []);
+      if (q.status !== "open") continue;
+      const label = `${requires.map((x) => x.kind + (x.reviews_required ? "+r" : "")).join(">")} | ${events.map((e) => e.kind).join(",") || "no events"}`;
+      assert.ok(q.next_actions.some((s) => STEP.has(s.action)), `${label}: an open problem offers a step`);
+      const m = q.milestones[0];
+      if (m.met) continue;
+      const firstUnmet = m.requirements.find((x) => !x.met);
+      if (firstUnmet.kind === "curator_act") {
+        assert.ok(q.next_actions.some((s) => s.action === "wait-for-curator" && s.milestone === 1), `${label}: the first unmet act is named`);
+        assert.ok(!q.next_actions.some((s) => s.action === "review-for-milestone" && s.milestone === 1), `${label}: no review bypasses the act`);
+      }
+      checked++;
+    }
+  }
+  assert.ok(shapes.length === 26 && checked > 150, `${shapes.length} shapes, ${checked} open histories checked`);
+});
+
+// ── Round 39 item 1A (Omnai): J, K and N, then the class they belong to ────────────────────────────────────────────
+const V2 = { ...W.seal({ schema: W.VERIFIER_SCHEMA, id: "second-fixture-run", kind: "deterministic-test", description: "second fixture", method: { name: "run", version: "1" }, lineage_id: null, registered_by: { kind: "curator", id: "xz" }, registered_at: "2026-12-01T00:00:00.000Z" }), moderation: PUB };
+const KIMI = { kind: "model", id: "Kimi", lineage_id: "moonshot-kimi" };
+const GROK = { kind: "model", id: "Grok", lineage_id: "xai-grok" };
+const META = { kind: "model", id: "Cleo", lineage_id: "meta-llama" };
+const derive2 = (p, events) => W.deriveWorkPacket({ problem: p, events, publicFootprints: FPS, verifiers: [VRUN, V2] });
+const receiptOn = (claim, f, verifier, result) => W.seal({ schema: W.VERIFIER_RECEIPT_SCHEMA, id: W.mintReceiptId(++ms, bytes()), verifier_id: verifier.id, subject: { claim_event_id: claim.id, ...src(f).source }, result, method: verifier.method, scope_note: "fixture", limitations: ["fixture only"], executed_at: new Date(ms).toISOString() });
+const line = (q) => `${q.status} ${q.next_actions.map((s) => s.action).join(",")}`;
+
+test("[N12] Omnai's round-39 probes: J (second tested_result review), K (no live claim left), N (a refuted run hides another run's review)", () => {
+  const A = { kind: "curator_act", act: "Publish worksheet" };
+  // J: [act, tested_result with 2 reviews]. After the act, a PASS and one accepting review, a second independent accept
+  // credits it; it was offered only try-to-refute.
+  const p = problem([{ requires: [A, { kind: "tested_result", reviews_required: 2 }] }]);
+  const c = ev(p, "advance_claimed", src(TASK));
+  const a = ev(p, "curator_act", { milestone: 0, note: A.act, evidence: "worksheet" });
+  const t = ev(p, "advance_tested", { claim_event_id: c.id, receipt: receiptOn(c, TASK, VRUN, "pass") });
+  const v = review(p, c, DOT, [0]), w = review(p, c, GEM, [0]);
+  assert.equal(line(derive(p, [c, a, t])), "open independent-review", "J1 unchanged");
+  const j2 = derive(p, [c, a, t, v]);
+  assert.equal(line(j2), "open review-for-milestone,try-to-refute", "J2: the second review is offered");
+  assert.deepEqual(ofAction(j2, "review-for-milestone")[0].claims, [c.id]);
+  assert.match(ofAction(j2, "review-for-milestone")[0].detail, /needs 2 accepting independent reviews of a tested claim; the best tested claim has 1 so far/);
+  assert.equal(derive(p, [c, a, t, v, w]).status, "solved", "J3: that review solves it");
+  // K: [act, accepted review]; the sole claim refuted, then the act. The engine accepts a new claim; the packet says so.
+  const z = problem([{ requires: [A, { kind: "accepted_by_reviewers", reviews_required: 1 }] }]);
+  const k = ev(z, "advance_claimed", src(TASK)), r = review(z, k, DOT, [0], "refute"), b = ev(z, "curator_act", { milestone: 0, note: A.act, evidence: "worksheet" }), nn = ev(z, "advance_claimed", src(OTHER));
+  assert.equal(line(derive(z, [k, r])), "open wait-for-curator,attempt", "K1: the act, and a new claim");
+  const k2 = derive(z, [k, r, b]);
+  assert.equal(line(k2), "open attempt", "K2: never an empty list");
+  assert.match(k2.next_actions[0].detail, /^No live claim remains: each was refuted or superseded/);
+  assert.equal(W.firstNextAction(k2).action, "attempt");
+  assert.equal(line(derive(z, [k, r, b, nn])), "open review-for-milestone,independent-test", "K3 unchanged");
+  assert.equal(derive(z, [k, r, b, nn, review(z, nn, DOT, [0])]).status, "solved", "K4: the new claim's review solves it");
+  // N: [act, run A + review, run B + review]. A's FAIL refuted its claim (its review would be refused); B's FAIL is on a
+  // live claim, and B's review was hidden behind A.
+  const R = { kind: "answered_by_run", verifier_id: VRUN.id, answers: ["fail"], reviews_required: 1 };
+  const n2 = problem([{ requires: [A, R, { ...R, verifier_id: V2.id }] }]);
+  const u = ev(n2, "advance_claimed", src(TASK)), vv = ev(n2, "advance_claimed", src(OTHER));
+  const uFail = ev(n2, "advance_refuted", { claim_event_id: u.id, receipt: receiptOn(u, TASK, VRUN, "fail") });
+  const vFail = ev(n2, "advance_tested", { claim_event_id: vv.id, receipt: receiptOn(vv, OTHER, V2, "fail") });
+  const events = [u, vv, uFail, vFail, ev(n2, "curator_act", { milestone: 0, note: A.act, evidence: "fixture" })];
+  const nq = derive2(n2, events);
+  assert.equal(line(nq), "open review-for-milestone,reconcile-failing-test,independent-test", "N: B's review is offered");
+  assert.deepEqual(ofAction(nq, "review-for-milestone")[0].claims, [vv.id], "it cites B's live claim, never A's refuted one");
+  const nr = derive2(n2, [...events, review(n2, vv, DOT, [0])]);
+  assert.deepEqual(nr.milestones[0].requirements.map((x) => x.met), [true, false, true], "and that review is credited");
+  assert.deepEqual(C.validateCompletion(n2.completion, 1), []);
+});
+
+test("[N13] the class, by simulation: every review the engine would credit is offered, unless an act or a run gates it; an open problem's packet never has an empty list", () => {
+  // For each generated state, try an accepting review of every live claim for every unmet milestone, by a family that has
+  // not reviewed that claim, through the engine itself. Where it moves a requirement (met, or one more counted), the
+  // steps must offer it: a review-for-milestone citing that claim for that milestone, or the claim's own
+  // independent-review step. The documented exceptions only: the milestone's first unmet requirement is a curator act
+  // (then that act is named, N11), a run it needs has not answered (F1), or the claim already credits another
+  // milestone and the move is on an accepted-by-reviewers requirement (2026-12-09, N1-N5).
+  let seed = 39;
+  const rnd = (k) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % k; };
+  const pick = (xs) => xs[rnd(xs.length)];
+  const A = { kind: "curator_act", act: "the curator records it" }, A2 = { kind: "curator_act", act: "the curator releases it" };
+  const POOL = [A, A2, { kind: "accepted_by_reviewers", reviews_required: 1 }, { kind: "accepted_by_reviewers", reviews_required: 2 },
+    { kind: "tested_result", reviews_required: 1 }, { kind: "tested_result", reviews_required: 2 },
+    { kind: "answered_by_run", verifier_id: VRUN.id, answers: ["pass", "fail"] }, { kind: "answered_by_run", verifier_id: VRUN.id, answers: ["pass", "fail"], reviews_required: 1 },
+    { kind: "answered_by_run", verifier_id: V2.id, answers: ["fail"], reviews_required: 1 }];
+  const FAMS = [DOT, GEM, KIMI, GROK, META];
+  const sameFam = (who, f) => who.lineage_id === f.actor.lineage_id;
+  const fpOf = { [TASK.id]: TASK, [OTHER.id]: OTHER };
+  const moved = (before, after, k) => before.milestones[k].requirements.some((x, i) => { const y = after.milestones[k].requirements[i]; return !x.met && (y.met || (y.have ?? 0) > (x.have ?? 0)); });
+  let states = 0, probes = 0, credited = 0;
+  // A review's criteria are sometimes [] : an accept that credits no milestone (Omnai's round-40 R40-ORDER shape).
+  for (let h = 0; h < 500; h++) {
+    const milestones = Array.from({ length: 1 + rnd(2) }, () => { const req = []; const len = 1 + rnd(3); while (req.length < len) { const x = pick(POOL); if (!req.includes(x)) req.push(x); } return { requires: req }; });
+    const p = problem(milestones);
+    if (C.validateCompletion(p.completion, milestones.length).length) continue;
+    const events = [], claims = [];
+    for (let s = 0; s < 8; s++) {
+      const q0 = derive2(p, events);
+      const liveC = q0.claims.filter((c) => c.state !== "refuted" && c.state !== "superseded");
+      const roll = rnd(10);
+      if (roll < 2 || !claims.length) { const f = pick([TASK, OTHER]); const c = ev(p, "advance_claimed", src(f)); claims.push([c, f]); events.push(c); }
+      else if (roll < 4) { const m = rnd(milestones.length); if (milestones[m].requires.some((x) => x.kind === "curator_act")) events.push(ev(p, "curator_act", { milestone: m, note: "recorded", evidence: "x" })); }
+      else if (roll < 7 && liveC.length) { const lc = pick(liveC); const [c, f] = claims.find(([e]) => e.id === lc.claim_event_id); const verifier = pick([VRUN, V2]); const result = pick(["pass", "fail", "fail"]); events.push(result === "fail" && rnd(3) === 0 ? ev(p, "advance_refuted", { claim_event_id: c.id, receipt: receiptOn(c, f, verifier, "fail") }) : ev(p, "advance_tested", { claim_event_id: c.id, receipt: receiptOn(c, f, verifier, result) })); }
+      else if (liveC.length) { const lc = pick(liveC); const [c, f] = claims.find(([e]) => e.id === lc.claim_event_id); const who = pick(FAMS.filter((x) => !sameFam(x, f))); const crit = rnd(5) === 0 ? [] : [rnd(milestones.length)]; events.push(rnd(6) === 0 ? review(p, c, who, crit, "refute") : review(p, c, who, crit)); }
+      const q = derive2(p, events);
+      if (q.status !== "open") break;
+      states++;
+      const label = `history ${h} step ${s}: ${JSON.stringify(milestones.map((m) => m.requires.map((x) => x.kind[0] + (x.reviews_required ?? "") + (x.verifier_id === V2.id ? "'" : ""))))} | ${events.map((e) => e.kind).join(",")}`;
+      assert.ok(q.next_actions.length > 0, `${label}: an open problem's packet lists a step`);
+      // R40-ORDER (round 40 item 1A, Omnai): the earliest unmet milestone's curator act ranks ahead of every later
+      // milestone's step (a later review is often of what that act releases). The later steps stay listed after it.
+      const first = q.milestones.find((m) => !m.met), firstAct = first ? q.next_actions.findIndex((x) => x.action === "wait-for-curator" && x.milestone === first.index + 1) : -1;
+      if (firstAct >= 0) assert.ok(!q.next_actions.slice(0, firstAct).some((x) => x.milestone && x.milestone > first.index + 1), `${label}: a later milestone's step ranks ahead of milestone ${first.index + 1}'s curator act: ${q.next_actions.map((x) => x.action + (x.milestone ?? "")).join(",")}`);
+      for (const lc of q.claims.filter((c) => c.state !== "refuted" && c.state !== "superseded")) {
+        const [c, f] = claims.find(([e]) => e.id === lc.claim_event_id);
+        const who = FAMS.find((x) => !sameFam(x, f) && !lc.reviews.some((r) => r.reviewer.lineage_id === x.lineage_id));
+        if (!who) continue;
+        for (const m of q.milestones) {
+          if (m.met) continue;
+          probes++;
+          const after = derive2(p, [...events, review(p, c, who, [m.index])]);
+          if (!moved(q, after, m.index)) continue;
+          credited++;
+          const firstUnmet = m.requirements.find((x) => !x.met);
+          if (firstUnmet.kind === "curator_act") { assert.ok(q.next_actions.some((x) => x.action === "wait-for-curator" && x.milestone === m.index + 1), `${label}: the gating act is named`); continue; }
+          if (m.requirements.some((x) => x.kind === "answered_by_run" && !x.met && !x.answered)) continue; // F1
+          const onlyAccepted = m.requirements.every((x, i) => x.kind === "accepted_by_reviewers" || !moved({ milestones: [{ requirements: [x] }] }, { milestones: [{ requirements: [after.milestones[m.index].requirements[i]] }] }, 0));
+          const elsewhere = C.creditedMilestones(lc); if (onlyAccepted && elsewhere.length && !elsewhere.includes(m.index)) continue; // 2026-12-09
+          const gate = m.requirements.findIndex((x) => x.kind === "curator_act" && !x.met), at = m.requirements.findIndex((x) => x.kind === "accepted_by_reviewers" && !x.met);
+          if (onlyAccepted && gate >= 0 && gate < at) { assert.ok(q.next_actions.some((x) => x.action === "wait-for-curator" && x.milestone === m.index + 1), `${label}: the act that gates the review is named`); continue; }
+          const offered = q.next_actions.some((x) => (x.action === "review-for-milestone" && x.milestone === m.index + 1 && (x.claims || []).includes(lc.claim_event_id)) || (x.action === "independent-review" && x.claim_event_id === lc.claim_event_id));
+      assert.ok(offered, `${label}: a review of ${lc.claim_event_id} (${lc.state}) for milestone ${m.index + 1} is credited by the engine but not offered: ${q.next_actions.map((x) => x.action + (x.milestone ? x.milestone : "")).join(",")}`);
+        }
+      }
+    }
+  }
+  assert.ok(states > 1500 && credited > 400, `${states} open states, ${probes} probes, ${credited} creditable reviews checked`);
+  // Omnai's round-40 NOTE: "gated" here is the GUIDANCE rule (the step names the act or the run first); the engine itself
+  // still records and credits such a review if one is filed. The test checks what is offered, not what the engine refuses.
+  console.log(`N13: ${states} open states, ${probes} review probes, ${credited} creditable reviews, each offered or deferred by a named guidance rule`);
+});
+
+test("[N14] Omnai's round-40 ORDER case: a later milestone's review never ranks ahead of the earliest milestone's curator act (R40-ORDER)", () => {
+  // M1 = curator act "Release the worksheet" + one accepting review; M2 = tested_result needing two reviews ("Review the
+  // worksheet released at milestone 1"). The claim PASSes and gets an empty accepting review. cecec1e (J/N) began
+  // offering M2's review and ranked it first; 8d3040b and main offered only the act and try-to-refute.
+  const A = { kind: "curator_act", act: "Release the worksheet" };
+  const p = problem([{ requires: [A, { kind: "accepted_by_reviewers", reviews_required: 1 }] }, { requires: [{ kind: "tested_result", reviews_required: 2 }] }], ["Release the worksheet and review its release.", "Review the worksheet released at milestone 1."]);
+  const c = ev(p, "advance_claimed", src(TASK));
+  const E = [c, ev(p, "advance_tested", { claim_event_id: c.id, receipt: receiptOn(c, TASK, VRUN, "pass") }), review(p, c, DOT, [])];
+  const steps = (q) => q.next_actions.map((x) => x.action + (x.milestone ?? "")).join(",");
+  assert.equal(steps(derive(p, E)), "wait-for-curator1,review-for-milestone2,try-to-refute");
+  const E2 = [...E, review(p, c, GEM, [1])];
+  assert.equal(steps(derive(p, E2)), "wait-for-curator1,review-for-milestone2,try-to-refute", "after one M2 accept: the act still leads, the second M2 review still listed");
+  // Once the act is recorded, milestone 1's own review leads; the M2 review follows.
+  const E3 = [...E, ev(p, "curator_act", { milestone: 0, note: "released", evidence: "x" })];
+  assert.ok(steps(derive(p, E3)).startsWith("review-for-milestone1"), steps(derive(p, E3)));
 });

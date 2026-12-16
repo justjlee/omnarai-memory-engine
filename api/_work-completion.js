@@ -122,7 +122,11 @@ export function evaluateRequirement(req, index, { claims, acts }) {
     const answering = claims.filter((c) => c.state !== "superseded").flatMap((c) => c.tests.filter((t) => t.verifier_id === req.verifier_id && req.answers.includes(t.result)).map((t) => ({ c, t })));
     const need = req.reviews_required;
     const ok = answering.filter(({ c }) => acceptsFor(c, index).length >= need);
-    Object.assign(out, { need: 1, have: ok.length ? 1 : 0, unit: `answer from the registered run (${req.verifier_id}: ${req.answers.join(" or ")})${need ? ` + ${need} accepting review(s)` : ""}` });
+    // answered: a receipt that answers it exists (its own reviews may still be missing). Next-step order reads it
+    // (round 36 item 1A, F2: after the receipt, the outstanding review leads, not a wait for a run that already ran).
+    // reviews_needed and answering_claims: when the answer exists but its own reviews do not, next-step order offers
+    // the review of the claims that carry it (round 37 item 1B, G: a FAIL answer left the review unlisted).
+    Object.assign(out, { need: 1, have: ok.length ? 1 : 0, answered: answering.length > 0, reviews_needed: need, answering_claims: [...new Set(answering.map(({ c }) => c.claim_event_id))], unit: `answer from the registered run (${req.verifier_id}: ${req.answers.join(" or ")})${need ? ` + ${need} accepting review(s)` : ""}` });
     if (ok.length) {
       const at = ok.map(({ c, t }) => [t.executed_at, ...(need ? [acceptsFor(c, index).map((r) => r.occurred_at).sort()[need - 1]] : [])].sort().at(-1)).sort()[0];
       Object.assign(out, { met: true, met_at: at });
@@ -166,31 +170,106 @@ export const creditedMilestones = (claim) => [...new Set(claim.reviews.filter((r
  *    review at all. The step says what the act is; it asks a newcomer for nothing they cannot give.
  *  - attempt: an unmet review milestone with no unmet curator_act and no claim open to review for it: a new claim is
  *    what it needs.
+ *  - wait-for-run (in `lead`, ahead of everything, 2026-12-13; revised 2026-12-15 after round 36 item 1A): the
+ *    EARLIEST unmet milestone, while a registered run it needs has no answering receipt yet. Its own review is not
+ *    offered until the receipt exists (F1); once the receipt exists the wait ends and its review leads (F2). Without it a run-only milestone gave
+ *    no step at all, so a LATER milestone's review became the first next step: on 13 Dec the front page told visitors
+ *    to "review milestone 4" of Problem 6 before milestone 3's run (16 Dec), and "review milestone 3" of the hand-over
+ *    problem while milestone 2's receipt was unrecorded. The later reviews stay listed after it, as before.
+ *  - wait-for-curator of the EARLIEST unmet milestone also goes in `lead` (round 40 item 1A, R40-ORDER, Omnai): a later
+ *    milestone's review (now offered for every creditable requirement, J/N) is often a review of what that act releases,
+ *    so it must not rank ahead of the act. The later review stays listed after it.
  * Reviews come first, then waits and attempts; each in milestone order, so the earliest unmet milestone leads.
  */
 export function reviewSteps(milestones, claims) {
   const live = claims.filter((c) => c.state !== "refuted" && c.state !== "superseded");
-  const reviews = [], rest = [];
-  if (!live.length) return { reviews, rest };
+  const lead = [], reviews = [], rest = [];
+  // No early return when no claim is live (round 38 item 1C, I): a milestone that waits for a curator act, or for a run,
+  // says so even before anyone has claimed anything. The no-claim "attempt" step is added by the caller.
+  // A milestone WAITS for its run while it has an answered_by_run requirement with no answering receipt yet. Its own
+  // review is not offered then: a reviewer is asked to check the run's answer, which does not exist (round 36 item 1A,
+  // F1, Omnai Work mode). Once a receipt answers it, the wait ends and any review it still needs leads (F2).
+  const runWait = (m) => m.requirements.find((x) => x.kind === "answered_by_run" && !x.met && !x.answered);
+  const first = milestones.find((m) => !m.met);
+  const run = first && runWait(first);
+  if (run) {
+    const n = first.index + 1;
+    lead.push({ action: "wait-for-run", milestone: n, detail: `Milestone ${n} waits for a registered run: ${run.missing}. A visitor cannot start or approve it; its receipt is recorded here when it exists. Later milestones build on it.` });
+  }
+  const actStep = (m, act, why, credited = []) => {
+    const n = m.index + 1, shown = act.length > 300 ? `${act.slice(0, 299)}…` : act;
+    const note = credited.length ? ` ${credited.length === 1 ? "The live claim" : "The live claims"} (${credited.join(", ")}) already credit${credited.length === 1 ? "s" : ""} another milestone and ${credited.length === 1 ? "is" : "are"} not offered for this one.` : "";
+    return { action: "wait-for-curator", milestone: n, act, detail: `Milestone ${n} waits for the curator's act: ${shown}. ${why}${note}`, ...(credited.length ? { not_offered_claims: credited } : {}) };
+  };
   for (const m of milestones) {
+    if (m.met) continue;
+    // H and I (round 38 item 1C, Omnai Work mode), the class behind E: when the FIRST unmet requirement of a milestone,
+    // in the order the milestone declares them, is a curator act, that act is the step. It is always listed, and no
+    // review of this milestone is offered before it (the review is of what the act produces or releases). This holds
+    // before any claim exists (I), before and after a run answers (H), and when nothing else is left (E).
+    const firstUnmet = m.requirements.find((x) => !x.met);
+    if (firstUnmet && firstUnmet.kind === "curator_act") {
+      const others = m.requirements.filter((x) => !x.met && x !== firstUnmet);
+      const setAside = others.some((x) => x.kind === "accepted_by_reviewers") ? live.filter((c) => { const got = creditedMilestones(c); return got.length && !got.includes(m.index); }).map((c) => c.claim_event_id) : [];
+      (m === first ? lead : rest).push(actStep(m, firstUnmet.act, others.length ? "Nothing can be reviewed for it until that is recorded." : "Everything else it needs is met; the act alone meets it.", setAside));
+      continue;
+    }
+    if (runWait(m)) continue; // F1: no review of a run's answer before the run has answered
     const at = m.requirements.findIndex((x) => x.kind === "accepted_by_reviewers" && !x.met);
-    if (at < 0) continue;
+    if (at < 0) {
+      // G (round 37 item 1B): the run has answered (pass or fail) and the review its requirement carries is all that is
+      // left. A FAIL leaves the claim untested-looking (no independent-review step), so the review is offered here.
+      // E (round 37 item 1B) is now the first-unmet-act rule above.
+      reviews.push(...creditableReviews(m, live));
+      continue;
+    }
     const r = m.requirements[at], n = m.index + 1;
     const open = live.filter((c) => { const got = creditedMilestones(c); return !got.length || got.includes(m.index); });
     const credited = live.filter((c) => !open.includes(c)).map((c) => c.claim_event_id);
     const acts = m.requirements.map((x, i) => ({ x, i })).filter(({ x }) => x.kind === "curator_act" && !x.met);
-    const gating = acts.filter(({ i }) => i < at || !open.length);
+    // With no live claim at all, an act declared AFTER the review does not gate it: the review waits for a claim (the
+    // caller's no-claim attempt step), and the act follows it.
+    const gating = acts.filter(({ i }) => i < at || (live.length && !open.length));
     if (gating.length) {
-      const act = gating[0].x.act;
-      const shown = act.length > 300 ? `${act.slice(0, 299)}…` : act;
-      rest.push({ action: "wait-for-curator", milestone: n, act, detail: `Milestone ${n} waits for the curator's act: ${shown}. Nothing can be reviewed for it until that is recorded.${credited.length ? ` ${credited.length === 1 ? "The live claim" : "The live claims"} (${credited.join(", ")}) already credit${credited.length === 1 ? "s" : ""} another milestone and ${credited.length === 1 ? "is" : "are"} not offered for this one.` : ""}`, ...(credited.length ? { not_offered_claims: credited } : {}) });
+      (m === first ? lead : rest).push(actStep(m, gating[0].x.act, "Nothing can be reviewed for it until that is recorded.", credited));
+    } else if (!live.length) {
+      continue; // the caller lists "No public claim yet": a claim is what this milestone needs first
     } else if (open.length) {
       reviews.push({ action: "review-for-milestone", milestone: n, detail: `Milestone ${n} is met by accepted review, no test needed: ${r.have} of ${r.need} accepting reviews from different families so far (none may be the author's). Review a live claim against the milestone's own wording, accept or refute, and state your limitations. Leave the review as a contribution citing the claim.`, claims: open.map((c) => c.claim_event_id) });
+      reviews.push(...creditableReviews(m, live, open.map((c) => c.claim_event_id)));
     } else {
       rest.push({ action: "attempt", milestone: n, detail: `Milestone ${n} is met by accepted review, but no live claim is open to review for it: ${credited.length === 1 ? "the one" : "each"} (${credited.join(", ")}) already credit${credited.length === 1 ? "s" : ""} another milestone. Leave a new claim that answers milestone ${n}'s own wording, then it can be reviewed.`, not_offered_claims: credited });
+      reviews.push(...creditableReviews(m, live));
     }
   }
-  return { reviews, rest };
+  return { lead, reviews, rest };
+}
+
+/**
+ * J and N (round 39 item 1A, Omnai), as a class with G: once no curator act or run gates a milestone, EVERY unmet
+ * requirement of it that an accepting review of a live claim would move is offered, not only the first one.
+ *  - answered_by_run with its own reviews: each such requirement cites the live claims carrying its answer. A run
+ *    answered only by a refuted claim (whose reviews the engine refuses) no longer hides a second run's creditable
+ *    review (N). Claims still at "tested" are left out: their independent-review step already asks for that review.
+ *  - tested_result needing more than one accepting review: a live reviewed claim still short of them is cited (J);
+ *    before, a reviewed claim was offered only "try-to-refute", though one more independent accept credits it.
+ * `exclude`: claims this milestone's accepted-by-reviewers step already cites. One step per requirement, in order.
+ */
+function creditableReviews(m, live, exclude = []) {
+  const n = m.index + 1, out = [];
+  const accepts = (c) => c.reviews.filter((r) => r.decision === "accept" && r.criteria_met.includes(m.index)).length;
+  for (const x of m.requirements) {
+    if (x.met) continue;
+    if (x.kind === "answered_by_run" && x.answered && x.reviews_needed > 0) {
+      const cite = live.filter((c) => x.answering_claims.includes(c.claim_event_id) && c.state !== "tested" && !exclude.includes(c.claim_event_id)).map((c) => c.claim_event_id);
+      if (cite.length) out.push({ action: "review-for-milestone", milestone: n, detail: `Milestone ${n}'s registered run has answered; ${x.reviews_needed} accepting review(s) of that answer from different families (none the author's) still meet it. Review the receipt on the cited claim against the milestone's own wording, accept or refute, and state your limitations.`, claims: cite });
+    }
+    if (x.kind === "tested_result") {
+      const cite = live.filter((c) => c.state === "reviewed" && accepts(c) < x.need && !exclude.includes(c.claim_event_id)).map((c) => c.claim_event_id);
+      if (cite.length) out.push({ action: "review-for-milestone", milestone: n, detail: `Milestone ${n} needs ${x.need} accepting independent reviews of a tested claim; the best tested claim has ${x.have} so far. Review it against the milestone's own wording, accept or refute, and state your limitations.`, claims: cite });
+    }
+  }
+  return out;
 }
 
 /** open | solved | retired, from milestones, retirement and the last reopening. */

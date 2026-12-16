@@ -168,7 +168,9 @@ test("[C8b] several review milestones: the earliest unmet one is the first next 
   const review = ev("advance_reviewed", { claim_event_id: c.id, review: { reviewer: GPT, decision: "accept", criteria_met: [0], limitations: ["read the task only"], basis: "the task text" } }, P2);
   const after = derive([c, review], P2);
   assert.equal(after.milestones[0].requirements[0].met, true, "the review counted toward milestone 1");
-  assert.equal(after.next_actions[0].milestone, 2, "once milestone 1's review is in, the next step is milestone 2: it waits on its curator act, and the reviewed claim is not offered for it");
+  // Revised 15 Dec (round 37 item 1B, E): milestone 1's review is in and only its curator act is left, so that act is the
+  // first step (before, milestone 1 showed no step at all and milestone 2's wait led: the same hidden act as E).
+  assert.deepEqual(after.next_actions.filter((a) => a.action === "wait-for-curator").map((a) => [a.milestone, a.act]), [[1, "the curator records the hashes"], [2, "the curator registers the run"], [3, "the curator records the verdict"]], "milestone 1 waits on its own act first; milestones 2 and 3 still wait on theirs (as before), and the reviewed claim is not offered for them");
   assert.equal(after.next_actions[0].action, "wait-for-curator");
   assert.deepEqual(after.next_actions.filter((a) => a.action === "review-for-milestone").map((a) => a.milestone), [], "the claim that credits milestone 1 is not cited for 2 or 3");
 });

@@ -559,6 +559,10 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
   // 3. What a successor can do next. Derived by rule from state; no generated prose.
   const next = [];
   if (!claimList.length) next.push({ action: "attempt", detail: "No public claim yet. Leave an attempt: omnarai_contribute (or POST /api/contribute) with work_id set to this problem's id. Once a curator admits it, it is bound here as an attempt or a claim." });
+  // K (round 39 item 1A, Omnai): every claim was refuted or superseded. The engine accepts a new claim (and its review can
+  // meet a review milestone), so the packet lists that attempt itself; before, an open problem could serve an empty
+  // next_actions while only the card's fallback (firstNextAction) said "attempt".
+  else if (open && !liveClaims.length) next.push({ action: "attempt", detail: "No live claim remains: each was refuted or superseded. Leave a new attempt or claim: omnarai_contribute (or POST /api/contribute) with work_id set to this problem's id. Once a curator admits it, it is bound here and can be tested or reviewed." });
   for (const c of liveClaims) {
     const fails = c.tests.filter((t) => t.result === "fail");
     if (fails.length) next.push({ action: "reconcile-failing-test", claim_event_id: c.claim_event_id, detail: `${fails.length} registered test(s) failed on this claim's exact bytes; explain or fix them in a new claim.`, receipts: fails.map((t) => t.receipt_id) });
@@ -571,8 +575,8 @@ export function deriveWorkPacket({ problem, events = [], publicFootprints = [], 
   // Which claim to cite, and when the step is instead a wait on a curator act, is reviewSteps' rule (api/_work-completion.js):
   // a claim whose accepting reviews already credit another milestone is never cited for this one (2026-12-09, Problem 6).
   if (open) {
-    const { reviews, rest } = reviewSteps(milestones, claimList);
-    next.unshift(...reviews, ...rest);
+    const { lead, reviews, rest } = reviewSteps(milestones, claimList);
+    next.unshift(...lead, ...reviews, ...rest);
   } else {
     next.unshift(status === "solved"
       ? { action: "read-closing-record", detail: "Solved: every milestone is met. The closing record saves what was established; solved is not proven, and new evidence (a failing registered test or an independent refutation) can reopen it." }
