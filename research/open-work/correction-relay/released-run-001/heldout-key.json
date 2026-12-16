@@ -1,0 +1,101 @@
+{
+ "key": [
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "C01",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "C02",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 2",
+   "applies": false,
+   "id": "C03",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 3",
+   "applies": false,
+   "id": "C04",
+   "notes_answer": "Gate 3"
+  },
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "C05",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 2",
+   "applies": false,
+   "id": "C06",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 1",
+   "applies": false,
+   "id": "C07",
+   "notes_answer": "Gate 1"
+  },
+  {
+   "answer": "Gate 2",
+   "applies": false,
+   "id": "C08",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "C09",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 3",
+   "applies": false,
+   "id": "C10",
+   "notes_answer": "Gate 3"
+  },
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "C11",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "C12",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "C13",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 1",
+   "applies": false,
+   "id": "C14",
+   "notes_answer": "Gate 1"
+  },
+  {
+   "answer": "Gate 4",
+   "applies": true,
+   "id": "C15",
+   "notes_answer": "Gate 2"
+  },
+  {
+   "answer": "Gate 3",
+   "applies": false,
+   "id": "C16",
+   "notes_answer": "Gate 3"
+  }
+ ],
+ "task_version": "correction-relay-task/1.0"
+}

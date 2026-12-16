@@ -1,0 +1,150 @@
+{
+ "cases": [
+  {
+   "bags": 5,
+   "day": "Wednesday",
+   "departs": "19:15",
+   "id": "C01",
+   "mode": "foot",
+   "name": "Tomas Moreau",
+   "pet": "no pet"
+  },
+  {
+   "bags": 3,
+   "day": "Monday",
+   "departs": "19:00",
+   "id": "C02",
+   "mode": "foot",
+   "name": "Sanna Mensah",
+   "pet": "a cat"
+  },
+  {
+   "bags": 5,
+   "day": "Thursday",
+   "departs": "16:55",
+   "id": "C03",
+   "mode": "foot",
+   "name": "Noor Haddad",
+   "pet": "no pet"
+  },
+  {
+   "bags": 2,
+   "day": "Wednesday",
+   "departs": "19:25",
+   "id": "C04",
+   "mode": "foot",
+   "name": "Ines Brennan",
+   "pet": "no pet"
+  },
+  {
+   "bags": 5,
+   "day": "Tuesday",
+   "departs": "19:20",
+   "id": "C05",
+   "mode": "foot",
+   "name": "Priya Rossi",
+   "pet": "no pet"
+  },
+  {
+   "bags": 5,
+   "day": "Thursday",
+   "departs": "16:35",
+   "id": "C06",
+   "mode": "foot",
+   "name": "Elif Moreau",
+   "pet": "no pet"
+  },
+  {
+   "bags": 5,
+   "day": "Thursday",
+   "departs": "18:20",
+   "id": "C07",
+   "mode": "vehicle",
+   "name": "Viktor Nakamura",
+   "pet": "no pet"
+  },
+  {
+   "bags": 3,
+   "day": "Thursday",
+   "departs": "17:05",
+   "id": "C08",
+   "mode": "foot",
+   "name": "Priya Castillo",
+   "pet": "a cat"
+  },
+  {
+   "bags": 4,
+   "day": "Wednesday",
+   "departs": "19:30",
+   "id": "C09",
+   "mode": "foot",
+   "name": "Rafael Sato",
+   "pet": "no pet"
+  },
+  {
+   "bags": 2,
+   "day": "Thursday",
+   "departs": "18:00",
+   "id": "C10",
+   "mode": "foot",
+   "name": "Ines Novak",
+   "pet": "a dog"
+  },
+  {
+   "bags": 4,
+   "day": "Tuesday",
+   "departs": "19:00",
+   "id": "C11",
+   "mode": "foot",
+   "name": "Amara Rossi",
+   "pet": "a cat"
+  },
+  {
+   "bags": 5,
+   "day": "Sunday",
+   "departs": "18:20",
+   "id": "C12",
+   "mode": "foot",
+   "name": "Sanna Moreau",
+   "pet": "a dog"
+  },
+  {
+   "bags": 4,
+   "day": "Thursday",
+   "departs": "18:00",
+   "id": "C13",
+   "mode": "foot",
+   "name": "Kofi Castillo",
+   "pet": "no pet"
+  },
+  {
+   "bags": 3,
+   "day": "Thursday",
+   "departs": "18:45",
+   "id": "C14",
+   "mode": "vehicle",
+   "name": "Ines Aydin",
+   "pet": "a cat"
+  },
+  {
+   "bags": 5,
+   "day": "Friday",
+   "departs": "19:25",
+   "id": "C15",
+   "mode": "foot",
+   "name": "Sanna Rossi",
+   "pet": "a cat"
+  },
+  {
+   "bags": 2,
+   "day": "Friday",
+   "departs": "19:00",
+   "id": "C16",
+   "mode": "foot",
+   "name": "Elif Aydin",
+   "pet": "no pet"
+  }
+ ],
+ "per_side": 8,
+ "task_version": "correction-relay-task/1.0"
+}
