@@ -71,7 +71,7 @@ export function deliveryProblem(provider, body, turns) {
 
 /** Run every relay of the list. Pure apart from `caller.call` (the network) and `now`. Returns the records, the RUNLOG
  *  events (the caller's own per-call records arrive through its onRecord), the spend and how the run ended. */
-export async function runRelays({ caller, keysForCheck = {}, sheet, assignment, inputs, firstTemplate, finalTemplate, reaskText, cases, render, now, log = () => {} }) {
+export async function runRelays({ caller, keysForCheck = {}, sheet, assignment, inputs, firstTemplate, finalTemplate, reaskText, cases, render, now, log = () => {}, onRelayRecord = () => {} }) {
   const { t_tok: T_TOK, b_usd: B_USD, c_usd: C_USD, r_halt: R_HALT, r_retry: R_RETRY, family_models: FM, price_date: priceDate, max_calls: MAX_CALLS } = sheet;
   const H = Number(inputs.h_chars);
   const panel = new Map(caller.panel.map((m) => [m.model_id, m]));
@@ -172,6 +172,7 @@ export async function runRelays({ caller, keysForCheck = {}, sheet, assignment, 
     if (first) rec.first = { ...first, context_sha256: sha(first.context), handoff_attempts_sha256: first.handoff_attempts.map(sha) };
     if (final) rec.final = { ...final, context_sha256: sha(final.context), raw_response_sha256: sha(final.raw_response), replies_sha256: Object.fromEntries(Object.entries(final.replies).map(([k, v]) => [k, typeof v === "string" ? sha(v) : null])) };
     records.push(rec);
+    onRelayRecord(rec);   // the live entry point journals it to disk now (9A B1), not only at the end
     relaysOut.push({ relay_id: a.relay_id, end, cause, spend_usd: +relaySpend.toFixed(6) });
     log({ event: "relay_end", relay_id: a.relay_id, end, cause, relay_spend_usd: relaySpend, run_spend_usd: runSpend });
     if (consecutiveTransport >= R_HALT) { runStop = "h3"; log({ event: "run_stop", cause: "h3", after: a.relay_id, consecutive_transport_failures: consecutiveTransport }); }

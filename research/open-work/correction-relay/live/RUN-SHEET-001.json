@@ -1,6 +1,6 @@
 {
  "schema": "correction-relay-run-sheet/0.1",
- "status": "DRAFT: the hashes below are registration-r21's as reviewed; after the curator's registration act (REG_SHA256, D2) they are re-pinned to the registered files and price_date set to the run day, then this sheet is committed and approved",
+ "status": "REGISTERED: re-pinned by the curator's act for the run day 2026-12-16 (UTC); registration_dir registration-r21, every registration_sha256 equal to the registered file; price_date 2026-12-16. If the run day moves, price_date changes and the sheet is re-pinned again.",
  "study_id": "correction-relay-001",
  "work_id": "OMN-WORK-1796741280284-96c523a1",
  "decided_by": "xz: DL-0082 (values sitting, 2026-12-10), DL-0084 (deepseek in place of xai-grok, 2026-12-11); runner built on xz's \"Yes, build it\" (2026-12-11)",
