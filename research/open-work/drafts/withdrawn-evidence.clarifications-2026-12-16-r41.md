@@ -13,4 +13,4 @@ WE-CL15, third clause (revised 16 Dec). "the frozen case package assigns disjoin
 WE-CL16, added the same relay (xz, 16 Dec ~01:30 UTC, DL-0128): the round designer found WE-CL9 and the revised
 WE-CL15 decide the key label of an M1-excluded case's pairs two ways; the curator adopted, verbatim:
 
-WE-CL16 (16 Dec; WE-CL9 x WE-CL15). WE-CL9's rule that the key labels every non-scored pair applies to pairs found non-scored after the key is written (under WE-CL3 or WE-CL14); the pairs of a case excluded at M1 under WE-CL15 are omitted from both the blind key and the tool output, still count in excluded_pairs and total_target_pairs under WE-CL10, and a label for any of them in either file makes the run INCONCLUSIVE."
+WE-CL16 (16 Dec; WE-CL9 x WE-CL15). WE-CL9's rule that the key labels every non-scored pair applies to pairs found non-scored after the key is written (under WE-CL3 or WE-CL14); the pairs of a case excluded at M1 under WE-CL15 are omitted from both the blind key and the tool output, still count in excluded_pairs and total_target_pairs under WE-CL10, and a label for any of them in either file makes the run INCONCLUSIVE.
