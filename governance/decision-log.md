@@ -2287,4 +2287,11 @@ check was running. Being told that access exists does not count.
   research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-16-r41.md).
 - **#316**: Omnai's round-40 check found one regression under DL-0127's bar (R40-ORDER: a later milestone's review
   ranked ahead of the earliest milestone's curator act); fixed at ed2b51b (the act leads; N14). Omnai re-checks the diff.
+- **Also decided (xz, ~01:30 UTC), each the recommended option:** (1) Problem 6's milestone-4 act, recording the
+  scored verdict FAILED, is pre-approved to be recorded the moment Kimi's recompute review is filed with counts, both
+  rates per arm and the verdict equal to score.json (4982c94f…) exactly, and admitted. (2) Withdrawn evidence WE-CL16
+  (WE-CL9 x the revised WE-CL15: an M1-excluded case's pairs are omitted from both the key and the tool output, still
+  counted as excluded; a label for any of them is INCONCLUSIVE), in the same clarification file. (3) Live-state values:
+  the options CL11-CL13 rule out are removed (Q3 footprint_not_public "refuse-event"; Q4 absent_from_snapshot "fail";
+  Q9 rerun attempts other than 1; sheet row B12 is decided by CL12). Values sheet A: later, in a short sitting.
 - Money: $0.2088 spent on the run ($15 reserved until the ledger window rolls). Logged: 2026-12-16 by Claude Code (Anthropic).
