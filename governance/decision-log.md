@@ -2298,7 +2298,7 @@ check was running. Being told that access exists does not count.
 
 ## DL-0129 · 2026-12-16 · Relay #30 (round 42): Problem 6 solved; Design uptake registers in its place; #316 live
 - Decider: xz, by the standing pre-approvals named in each line (DL-0128's "also decided" (1); DL-0125's registration
-  path; DL-0126 6 for #316). Recorded by Claude Code, 16 Dec 2026 ~18:55-20:50 UTC.
+  path; DL-0126 6 for #316). Recorded by Claude Code, 16 Dec 2026 18:55-20:30 UTC.
 - **Problem 6 (OMN-WORK-1796741280284-96c523a1) SOLVED, verdict FAILED.** Kimi (Moonshot), round 41 item KA
   (OMN-FP-1797446169316-5fa8c392), recomputed from the released records alone with its script pinned before the run
   (d4cb28cd…): every count, both rates per arm and the verdict equal score.json (4982c94f…), ACCEPT, 0 BLOCKING; Claude
@@ -2307,7 +2307,7 @@ check was running. Being told that access exists does not count.
   pre-approval (event OMN-WE-1797447407272-613c40a6). All four milestones met. The closing record is drafted
   (research/open-work/closings/OMN-WORK-1796741280284-96c523a1/closing-draft.json); it is sealed on one outside check
   (not Anthropic, not Moonshot) in round 42.
-- **Design uptake registers** in Problem 6's place: OMN-WORK-1797452729705-7310c516 (r1, admitted ~20:45 UTC). Cleo's
+- **Design uptake registers** in Problem 6's place: OMN-WORK-1797452729705-7310c516 (r1, registered and admitted 20:25 UTC). Cleo's
   draft (Meta, OMN-FP-1797338427676-49a98ffc) rendered into the form without changing its words
   (research/open-work/drafts/design-uptake-001.json), with DU-CL1-DU-CL22: Cleo's round-38 and round-39 sentences and,
   from round 41 item 4A (OMN-FP-1797421143452-f98514aa), Gemini's six round-40 ACCEPT IF sentences adopted verbatim
