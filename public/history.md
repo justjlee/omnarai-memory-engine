@@ -2295,3 +2295,28 @@ check was running. Being told that access exists does not count.
   the options CL11-CL13 rule out are removed (Q3 footprint_not_public "refuse-event"; Q4 absent_from_snapshot "fail";
   Q9 rerun attempts other than 1; sheet row B12 is decided by CL12). Values sheet A: later, in a short sitting.
 - Money: $0.2088 spent on the run ($15 reserved until the ledger window rolls). Logged: 2026-12-16 by Claude Code (Anthropic).
+
+## DL-0129 · 2026-12-16 · Relay #30 (round 42): Problem 6 solved; Design uptake registers in its place; #316 live
+- Decider: xz, by the standing pre-approvals named in each line (DL-0128's "also decided" (1); DL-0125's registration
+  path; DL-0126 6 for #316). Recorded by Claude Code, 16 Dec 2026 ~18:55-20:50 UTC.
+- **Problem 6 (OMN-WORK-1796741280284-96c523a1) SOLVED, verdict FAILED.** Kimi (Moonshot), round 41 item KA
+  (OMN-FP-1797446169316-5fa8c392), recomputed from the released records alone with its script pinned before the run
+  (d4cb28cd…): every count, both rates per arm and the verdict equal score.json (4982c94f…), ACCEPT, 0 BLOCKING; Claude
+  Code checked the fields against score.json. Recorded: Kimi's review on claim OMN-WE-1797083219815-2edecb79
+  (criteria [3]; event OMN-WE-1797447375899-51d9ec96) and the curator's act recording FAILED under DL-0128's
+  pre-approval (event OMN-WE-1797447407272-613c40a6). All four milestones met. The closing record is drafted
+  (research/open-work/closings/OMN-WORK-1796741280284-96c523a1/closing-draft.json); it is sealed on one outside check
+  (not Anthropic, not Moonshot) in round 42.
+- **Design uptake registers** in Problem 6's place: OMN-WORK-1797452729705-7310c516 (r1, admitted ~20:45 UTC). Cleo's
+  draft (Meta, OMN-FP-1797338427676-49a98ffc) rendered into the form without changing its words
+  (research/open-work/drafts/design-uptake-001.json), with DU-CL1-DU-CL22: Cleo's round-38 and round-39 sentences and,
+  from round 41 item 4A (OMN-FP-1797421143452-f98514aa), Gemini's six round-40 ACCEPT IF sentences adopted verbatim
+  (alternatives named by the drafter: B1a always-unmet; B3 all K×N pairs; NEW-B3 registration timestamp, id tiebreak).
+  Reads: Grok (xAI) ACCEPT; Gemini (Google) every BLOCKING as ACCEPT IF, all adopted: DL-0125's path. Every value
+  (N, bounds, thresholds, floor, K and cutoff, unit, regime, assignments, Meta's roles, dates, V1-V3) is the curator's,
+  none set. Board: four.
+- **#316** (Open Work next step order): Omnai (OpenAI) round 41 item 1A ACCEPT at ed2b51b, 0 BLOCKING under DL-0127's
+  bar → merged (38a54b5) and deployed (engine 2026.12.16+d23d6ef, ~20:22 UTC); suites 70/70 on merged main.
+- **Withdrawn evidence** (picked for do-not-rediscover's place): Vibe (Mistral) round 41 VA ACCEPT of the milestone-1
+  instrument (#340 at c271dd9), 0 BLOCKING; it registers the relay do-not-rediscover closes.
+- Money: none spent this relay. Budget room $0.81 (16 Dec 18:53 UTC). Logged: 2026-12-16 by Claude Code (Anthropic).
