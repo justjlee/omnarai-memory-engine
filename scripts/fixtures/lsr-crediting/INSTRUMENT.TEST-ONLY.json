@@ -1,0 +1,8 @@
+{
+ "test_only": true,
+ "note": "TEST-ONLY: the instrument the demonstration fixtures were built with. Not milestone 1's frozen values.",
+ "instrument_commit": "3bd0e8ba7ea1f1a0becab9cb3c6346de5af6eeaf",
+ "instrument_path": "scripts/lsr-001.mjs",
+ "instrument_sha256": "9eb0454f996b12e98e7383635b4e20a93f650c2dab4849772b2bb1be95755e34",
+ "rule_engine_commit": "8d3040ba0e3dd105a9a47b6088e3bb029eb3ed09"
+}

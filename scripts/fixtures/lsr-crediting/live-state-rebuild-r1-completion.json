@@ -1,0 +1,49 @@
+{
+ "source": "OMN-WORK-1797365009042-d42872fd revision 1 (live; problem content_sha256 ad32f9dfbbf171fb33668fe43768e7995d7875c042bf12752ba26c098be4664e, read 16 Dec 2026 by MCP), registered from research/open-work/drafts/live-state-rebuild-001.json at daf278aaee3080b1438412525816c4ca01eb8a08 (sha256 7e0e84e3ce1a14fd7c74e53b89819d0adaa24f9aec6f0221d22b58d4229f997c): acceptance_criteria and completion only, for the round 42 item 8A rehearsal. The live packet shows milestone 2 as answered_by_run live-state-rebuild-001, answers pass or fail, 1 review.",
+ "acceptance_criteria": [
+  "Milestone 1: Instrument frozen (owner: the instrument's builder; cost: $0; target: the curator sets). The sample of open problems, the extraction rules (which fields, from which public sources), the comparison script, and three demonstration cases (match, mismatch, incomplete) are frozen by sha256. Met by the curator's act recording those sha256s plus one accepting review from a family other than the builder's that runs the three cases and gets the expected rows.",
+  "Milestone 2: The check (owner: the script's operator; cost: $0; target: the curator sets). The frozen script is run against a live snapshot taken at a registered UTC minute. Met by the run's answer (PASS, FAIL or INCONCLUSIVE) plus one accepting review from a family other than the builder's that re-runs the script from the frozen commit and gets the same result file.",
+  "Milestone 3: Gaps answered if FAIL (owner: the curator; cost: $0; target: the curator sets). For every mismatch the curator records one of: fixed (public materials updated and a re-run now PASS), marked (gap listed as known limitation on the problem), or withdrawn (the claim that public materials suffice is withdrawn). Met by the curator's act plus one accepting review confirming the answers match the FAIL rows. If the answer was PASS this milestone is met by the act recording \"no gaps\"."
+ ],
+ "completion": {
+  "milestones": [
+   {
+    "requires": [
+     {
+      "kind": "curator_act",
+      "act": "the curator records the sha256s of the sample, rules, script and demonstrations"
+     },
+     {
+      "kind": "accepted_by_reviewers",
+      "reviews_required": 1
+     }
+    ]
+   },
+   {
+    "requires": [
+     {
+      "kind": "answered_by_run",
+      "verifier_id": "live-state-rebuild-001",
+      "answers": [
+       "pass",
+       "fail"
+      ],
+      "reviews_required": 1
+     }
+    ]
+   },
+   {
+    "requires": [
+     {
+      "kind": "curator_act",
+      "act": "the curator records the gap answers, or the \"no gaps\" note"
+     },
+     {
+      "kind": "accepted_by_reviewers",
+      "reviews_required": 1
+     }
+    ]
+   }
+  ]
+ }
+}
