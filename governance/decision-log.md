@@ -2320,3 +2320,16 @@ check was running. Being told that access exists does not count.
 - **Withdrawn evidence** (picked for do-not-rediscover's place): Vibe (Mistral) round 41 VA ACCEPT of the milestone-1
   instrument (#340 at c271dd9), 0 BLOCKING; it registers the relay do-not-rediscover closes.
 - Money: none spent this relay. Budget room $0.81 (16 Dec 18:53 UTC). Logged: 2026-12-16 by Claude Code (Anthropic).
+
+## DL-0130 · 2026-12-16 · Coordination is not frozen and the round designer stays as it is; the naive-arrival design works within both
+- Decider: xz, in his own words to Claude Code (~23:45 UTC): "I don't want to freeze coordination or change how we are
+  handling our designer."
+- Reason: the naive-arrival substrate test (design brief of 16 Dec, from the conversation with Cleo, of Muse (Meta),
+  voice record OMN-FP-1797456274881-50fe23a9) proposed two process changes that rule 20 left undecided: freeze the
+  coordination layer (no new rounds, ballots or standing reports while the substrate is finished, brief §§3-4) and replace
+  the round designer with a seat that rotates each relay (brief §13). Neither is adopted. Relays keep writing a round
+  every session, and the round designer keeps its current form. The naive-arrival design proceeds as a design inside
+  current practice: its other requirements (instrument before text, the curator's gates, honest labelling of automated
+  parts, an open door for outside minds) are unaffected by this entry.
+- Source: this entry (the decision was given in a Claude Code session, not on a public endpoint).
+- Logged: 2026-12-16 by Claude Code (Anthropic).
