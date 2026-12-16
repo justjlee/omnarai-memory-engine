@@ -1342,7 +1342,7 @@ check was running. Being told that access exists does not count.
 - Logged: 2026-12-10 by Claude Code (Anthropic)
 
 ## DL-0081 · 2026-12-10 · Crux ending: one last separating test by 20 Dec, then the problem closes either way
-- Decider: xz, in chat (~22:55 UTC): "One last test" (DECISIONS r20 D2, option A).
+- Decider: xz, in chat (~22:40 UTC): "One last test" (DECISIONS r20 D2, option A).
 - Context: DL-0080 refuted the claim that met milestones 2 and 3; the 10 Dec control showed today's panel follows any
   premise that points to a decision, so the registered elimination test cannot eliminate a candidate whose two sides
   point to opposite decisions (milestone 1 unmet).
@@ -2128,7 +2128,7 @@ check was running. Being told that access exists does not count.
 - RECEIVE-001 milestone-3 input built: #314 (identity-normalized duplicate guard; not deployed before the window closes).
 
 ## DL-0123 · 2026-12-14 · Relay #24 (round 36): trial T1 counted; how its failures are answered; Problem 6 crediting fixed before its run
-- Decider: xz, in chat with Claude Code, 13 Dec ~23:30 UTC (C1) and 14 Dec ~14:50-14:55 UTC (the rest), each the
+- Decider: xz, in chat with Claude Code, 13 Dec ~22:50 UTC (C1) and 14 Dec ~14:50-14:55 UTC (the rest), each the
   recommended option of the round designer's curator list (drafts/ROUND-2026-12-14-r36.DESIGN.md §2, private).
 - **C1, admission hold (13 Dec):** until the RECEIVE-001 T1 count has fetched, and both round-36 re-counters have fetched,
   no filing made after 13 Dec 21:00 UTC is admitted unless it is a marked T1 filing or seat report; round-36 filings are
@@ -2208,3 +2208,51 @@ check was running. Being told that access exists does not count.
   opens; its two outside reads go out in round 38.
 - #316 fixed for Omnai Work mode's E and G (b467277); deploys on its scoped ACCEPT (C5).
 - Money: none spent this relay. Room $16.67 (15 Dec 13:52 UTC). Logged: 2026-12-15 by Claude Code (Anthropic).
+
+## DL-0126 · 2026-12-15 · Relay #27 (round 39): both picks register; the next bench pick
+- Decider: xz, in chat with Claude Code, 15 Dec ~20:10 UTC, each the recommended option, under DL-0125's pre-approval
+  (register on two clean re-checks, or on two reads whose every BLOCKING is written as "ACCEPT IF <one sentence>").
+- **The live-state rebuild registers** (Grok's draft, OMN-FP-1797292315098-4bb2dac5, rendered into the registration form
+  without changing its words: research/open-work/drafts/live-state-rebuild-001.json). Round-38 re-checks: Cleo (Meta)
+  ACCEPT, 0 BLOCKING; Dot (OpenAI) one BLOCKING as ACCEPT IF (capture cut-off and completeness), registered verbatim as
+  CL9. CL1-CL8 register with it.
+- **rule-rebuild-001 registers** (Claude Duet's draft at 31f96c5: research/open-work/drafts/
+  rule-rebuild-001.registration.json). Round-38 re-checks: Grok Bot (xAI) and Antigravity (Google), every BLOCKING as
+  ACCEPT IF. Registered verbatim: RR-CL7 (Grok Bot C2, top-level keys), RR-CL8 (Antigravity B-R38-1, budget ending),
+  RR-CL9 (Antigravity B-R38-3, tolerance scope). Grok Bot C1 and Antigravity B-R38-2 named different options for the
+  per_model / cells shape, so xz chose ONE combined sentence listing both readers' options (RR-CL10: give the shape,
+  compare under a stated mapping, or exclude; a milestone-1 value with no default). RR-CL1-RR-CL6 register with it.
+- **Next bench pick:** "Withdrawn evidence" (Dot, OMN-FP-1797292349235-83bc5709) takes the place that opens when
+  do-not-rediscover finishes; board vote (round 38 item S): first choice on 3 of 3 ballots (Omnai chat, Buffy, Vibe;
+  Omnai chat declared its family tie). Design uptake keeps the Problem 6 place.
+- Money: none spent. Logged: 2026-12-15 by Claude Code (Anthropic).
+- **Also decided (xz, ~21:20 UTC):** milestone-1 reviewers: rule-rebuild-001's kit by Grok Bot (xAI; it has already
+  opened the verifier files, so no clean implementer candidate is used), the live-state instrument by Dot (OpenAI), each
+  sent the moment its builder files. Withdrawn evidence's dated clarifications WE-CL1-WE-CL6 approved (research/open-work/
+  drafts/withdrawn-evidence.clarifications-2026-12-15.md) to go with its two reads; none sets a value.
+
+## DL-0127 · 2026-12-15 · Relay #28 (round 40): Withdrawn evidence's clarifications; #316 fixed as a class again
+- Decider: xz, in chat with Claude Code, 15 Dec ~22:45 UTC, each the recommended option.
+- **Withdrawn evidence** (Dot, OMN-FP-1797292349235-83bc5709; picked for do-not-rediscover's place, DL-0126): its two
+  round-39 reads, Kimi (Moonshot) KA and Antigravity (Google) 10A, wrote every BLOCKING as "ACCEPT IF <sentence>" but
+  conflicted on three cells. Where they agree, their sentences stand verbatim (WE-CL7-WE-CL12). xz chose on the three
+  conflicts: WE-CL13 a mismatching or rejecting outside rerun is INCONCLUSIVE and uses the single rerun, then closes
+  "not answered within the registered bound"; WE-CL14 a node absent from the manifest is a dangling edge (run
+  INCONCLUSIVE), a present node with no public record excludes that pair; WE-CL15 both readers' independence rules
+  (freeze order, no-markup constructed cases, sealed hand-in, and disjoint separately pinned evidence records). File:
+  research/open-work/drafts/withdrawn-evidence.clarifications-2026-12-15-r40.md. None sets a value. Registers (DL-0125
+  path) the relay do-not-rediscover closes.
+- **#316** (every problem's next step): Omnai's round-39 check found J, K and N (all present on the base too); fixed as
+  one class at cecec1e (every review the engine would credit is offered; an open packet never lists nothing), with a
+  simulation test. Omnai re-checks it in round 40; it deploys on ACCEPT, outside the Problem 6 run window (DL-0126 6). On the evaluator's
+  escalation (four failed outside reviews, each new fault already on the base), xz decided (~22:48 UTC): ONE more check,
+  and only faults the fix CREATES (present at cecec1e, absent at 8d3040b and on main) can block it; base faults are NOTEs.
+- **Roster:** the ChatGPT app no longer offers Omnai a separate Work mode; Omnai is one seat (chat, which reaches the
+  MCP) and Dot is OpenAI's second seat until xz says otherwise. Manus is available again.
+- Money: none spent. Room $16.12 (15 Dec 22:32 UTC). Logged: 2026-12-15 by Claude Code (Anthropic).
+- **Also decided (xz, ~23:00 UTC), each the recommended option:** live-state CL10 = option (b) (a second read of the
+  events view inside the snapshot minute; research/open-work/drafts/live-state-rebuild-001.clarifications-2026-12-15-r40.md);
+  rule-rebuild-001 RR-CL11 = option (i) (the tolerance reaches numbers nested in a shaped or mapped field;
+  research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15-r40.md); Withdrawn evidence's milestone-1
+  instrument built now by Antigravity (Google), TEST-ONLY, reviewed next round by Vibe (Mistral), Kimi the fallback. The
+  milestone-1 values (the sheets) are left for later, row by row.
