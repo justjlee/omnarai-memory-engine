@@ -101,7 +101,8 @@ test("[S2] what the page rendered agrees with the index it read", async () => {
   assert.deepEqual(audit.failures, []);
   const fresh = slots.find((s) => s.dataset.workId === BINDINGS["freshness-001"]);
   assert.match(fresh.textContent, /^Now: Solved: every milestone is met\. A solved problem is a closed record, not a scientific finding\. 2 of 2 milestones met\. Record as of 2026-12-13, revision 3\. Latest registered test: pass, 2026-12-13\./);
-  assert.ok(fresh.links().includes("/api/open-work?results=OMN-VR-1797182890210-441e4fbc"), "the published result is linked, not paraphrased");
+  assert.ok(fresh.links().includes("https://github.com/justjlee/omnarai-memory-engine/blob/8813f5386b9ca7fbd8ec4fca55881887fc77cbc4/analysis/freshness-001/run-2/results.json"), "published file at its pinned commit");
+  assert.ok(!fresh.links().some(url => url.includes("?results=")), "no result bundle for this receipt");
   assert.ok(fresh.links().includes(`/open-work#${BINDINGS["freshness-001"]}`));
   const atRow = slots.filter((s) => s.dataset.workId === BINDINGS["freshness-001"]);
   assert.ok(atRow.some((s) => s.textContent.endsWith("Below, as written on 2026-12-06:")), "the row's Now line says the text under it is dated");
@@ -171,4 +172,15 @@ test("[S6] history matches the log, and one new decision makes it stale", () => 
   assert.notEqual(renderHistory(next), read("public/history.html"), "an appended decision changes the rendered page, so --check fails");
   // The deploy gate runs the check (a stale history can no longer ship silently).
   assert.match(read("scripts/deploy.sh"), /node scripts\/build-history\.mjs --check/);
+});
+
+test("[S7] no guessed bundles, fallback pinned to a unique pair", async () => {
+  const { latestResult } = await import("../api/_work.js");
+  const receipt_id = "OMN-VR-1797182890210-441e4fbc";
+  const base = {executed_at: "2026-12-13T17:28:10.210Z", result:"pass", receipt_id};
+  const get = (fields={}, id=BINDINGS.crux) => standingOf(row(id,{latest_result:latestResult({claims:[{tests:[{...base,...fields}]}]})})).latest.href;
+  assert.equal(get(),null);
+  assert.equal(get({results:{headline:"Test bundle"}}),"/api/open-work?results="+receipt_id);
+  assert.equal(get({receipt_id:receipt_id.slice(0,-1)+"d"},BINDINGS["freshness-001"]),null);
+  assert.match(get({},BINDINGS["freshness-001"]),/^https:\/\/github.com\/justjlee\//);
 });

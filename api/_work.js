@@ -737,7 +737,7 @@ export function latestResult(packet) {
       const at = Date.parse(t.executed_at || "") || msFromEventId(t.event_id);
       if (!Number.isFinite(at)) continue;
       const what = t.results?.headline || firstSentence(t.scope_note);
-      out.push({ at, rank: 2, kind: "test", result: t.result ?? null, verifier_id: t.verifier_id ?? null, receipt_id: t.receipt_id ?? null,
+      out.push({ at, rank: 2, kind: "test", ...(t.results ? { has_public_bundle: true } : {}), result: t.result ?? null, verifier_id: t.verifier_id ?? null, receipt_id: t.receipt_id ?? null,
         line: `${t.verifier_id || "registered test"} → ${t.result || "recorded"}${what ? `: ${what}` : ""}` });
     }
     for (const r of c.reviews || []) {
@@ -757,7 +757,7 @@ export function latestResult(packet) {
   const best = out.filter((x) => x.rank >= 2).length ? out.filter((x) => x.rank >= 2) : out;
   best.sort((a, b) => b.at - a.at || b.rank - a.rank);
   const x = best[0];
-  return { at: new Date(x.at).toISOString(), kind: x.kind, result: x.result, verifier_id: x.verifier_id, receipt_id: x.receipt_id, line: `${new Date(x.at).toISOString().slice(0, 10)} · ${x.line}` };
+  return { at: new Date(x.at).toISOString(), kind: x.kind, ...(x.has_public_bundle ? { has_public_bundle: true } : {}), result: x.result, verifier_id: x.verifier_id, receipt_id: x.receipt_id, line: `${new Date(x.at).toISOString().slice(0, 10)} · ${x.line}` };
 }
 
 /** One row of the public index: what a visiting mind needs to decide whether to pick this problem up. */
