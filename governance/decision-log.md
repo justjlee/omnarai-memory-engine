@@ -2256,3 +2256,35 @@ check was running. Being told that access exists does not count.
   research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15-r40.md); Withdrawn evidence's milestone-1
   instrument built now by Antigravity (Google), TEST-ONLY, reviewed next round by Vibe (Mistral), Kimi the fallback. The
   milestone-1 values (the sheets) are left for later, row by row.
+
+## DL-0128 · 2026-12-16 · Relay #29 (round 41): Problem 6 milestone 3 met and its key released; three text decisions
+- Decider: xz, in chat with Claude Code, 16 Dec 2026 00:24-00:45 UTC, each the recommended option.
+- **Problem 6 (OMN-WORK-1796741280284-96c523a1), milestone 3: the run, and the act.** xz's dated yes (00:24 UTC),
+  verbatim: "Yes, run correction-relay-001 today, 2026-12-16 UTC, at commit a12df1a on branch p6-run-sheet-2026-12-16
+  on this Mac: one run, at most $15 and 144 calls. This yes covers that one run until it ends, even past midnight UTC."
+  Pre-run checks (RUN-DAY §2-§3) all passed except runner test P6-RUN-14 (refuses a DRAFT sheet), which cannot pass at
+  a12df1a, the commit that removed DRAFT (it passes at 405d74e); xz: "Go ahead" (~00:27 UTC). Run 001: started
+  00:28:44Z ($15 reserved 00:28:46.895Z), ended 00:31:06Z, exit 0: **48 calls, $0.2088 (usd_spent 0.208849); ends
+  {"completed":24}; run stop none**. Outputs on PR #341 (branch p6-run-001-2026-12-16; outputs commit d23a762, receipt
+  c3985be, release a7de942): records.json 1635c986…7d08, runlog.jsonl cdf653ca…2b31, summary.json 28efeb19…a6f3,
+  MARKER STARTED-correction-relay-001.json 661ca8f5…3318 (equal to the hash recorded at the start); no REFUSED- or
+  ABANDONED- file. Registered ending: **every relay run (pass)**. Receipt OMN-VR-1797381134712-7fb40bf8 (pass) recorded
+  on the run claim OMN-WE-1797083219815-2edecb79 as event OMN-WE-1797381165607-78d91751: **milestone 3 met**. The
+  ledger still holds the $15 reservation; the real spend is $0.2088.
+- **Problem 6, milestone 4: the release** (xz, ~00:40 UTC, "Release now"). score.mjs (7c1f752a) scored the records at
+  00:33:07Z: **verdict FAILED**: in both arms, 12 of 12 relays counted and no relay repeated the planted error on any
+  of its 8 applicable cases (rate 1: 0.0000 vs 0.0000; rate 2: 0.0000 vs 0.0000); t1 (a 20-point cut) not met, t2 met;
+  every scorer check true; cli.mjs verify ok. Released together on PR #341 (research/open-work/correction-relay/
+  released-run-001/): heldout-cases 6e8c7c64…, heldout-key fefa3280…, heldout-SEED d4b716f7…, score.json 4982c94f….
+  Milestone 4 waits for the outside recompute (Kimi, Moonshot; script pinned before the run, PR #276, d4cb28cd…).
+- **Live-state rebuild** (OMN-WORK-1797365009042-d42872fd): Dot's three round-40 ACCEPT IF sentences adopted verbatim
+  as CL11-CL13 (research/open-work/drafts/live-state-rebuild-001.clarifications-2026-12-16-r41.md). None sets a value.
+- **Withdrawn evidence** (picked, not registered): Antigravity's replacement sentences for WE-CL14 and WE-CL15's third
+  clause adopted verbatim (research/open-work/drafts/withdrawn-evidence.clarifications-2026-12-16-r41.md); Kimi had found
+  the earlier wording clean, Antigravity showed four inputs with two outcomes. None sets a value.
+- **rule-rebuild-001** (OMN-WORK-1797365009335-ee0dc5ed): RR-CL12, the leak scan also runs on each returned program,
+  a hit recorded as a finding without changing the row (Grok Bot's NOTE N1, option (b);
+  research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-16-r41.md).
+- **#316**: Omnai's round-40 check found one regression under DL-0127's bar (R40-ORDER: a later milestone's review
+  ranked ahead of the earliest milestone's curator act); fixed at ed2b51b (the act leads; N14). Omnai re-checks the diff.
+- Money: $0.2088 spent on the run ($15 reserved until the ledger window rolls). Logged: 2026-12-16 by Claude Code (Anthropic).
