@@ -1,0 +1,30 @@
+{
+  "schema": "verifier-receipt/1.0",
+  "id": "OMN-VR-1797381134712-7fb40bf8",
+  "verifier_id": "correction-relay-001",
+  "subject": {
+    "claim_event_id": "OMN-WE-1797083219815-2edecb79",
+    "footprint_id": "OMN-FP-1797083195119-e8e90502",
+    "content_sha256": "b477be3aa10866ca29f5ca661f7986d5b9a55e10bdd87daba0928a804aa1d110"
+  },
+  "result": "pass",
+  "method": {
+    "name": "correction-relay-run-to-receipt",
+    "version": "correction-relay-receipt/1.1"
+  },
+  "scope_note": "Problem 6 milestone 3 answer (DL-0097: pass or fail; never an effect size): pass, every assigned relay ran (recomputed from records.json against the registered assignment). Relays run 24/24 (distinct, from records); ends={\"completed\":24}; calls=48; usd_spent=0.208849; sheet=8a4b0daf0d4f; runner=b02127e8403c; head=a12df1a21693; records=1635c98663d5; runlog=cdf653ca0447; 2026-12-16T00:28:46.916Z to 2026-12-16T00:31:06.679Z. The study's verdict is scored at milestone 4, not here.",
+  "limitations": [
+    "Checks the run's summary against the registered run sheet and reviewed runner by sha256 and the saved records and run log by sha256, and recomputes which relays ran from records.json against the registered assignment.json (distinct ids, assigned families, position order); it does not re-run the relays or re-read provider replies.",
+    "Pass means every assigned relay ran; fail means the run halted under a registered run rule (h1 budget, h3 transport) with every record saved. Neither says whether the correction survived: that is milestone 4's scoring.",
+    "Full hashes: run_sheet 8a4b0daf0d4f2f1ae75e9cc0abb1ea5ef29903d2a1f15168b23053cb4979418c; records 1635c98663d50bd26deae1d000901a06420cc163b0279e75f4cb8c26cc1e7d08; runlog cdf653ca0447a3bd5bc72652b846cf87d5c98c56308454f9fd4880b1e4bf2b31; git_head a12df1a216930ce380864f5ad47d01b081d6877c."
+  ],
+  "executed_at": "2026-12-16T00:32:14.712Z",
+  "cost": {
+    "usd": 0,
+    "model_tokens": 0
+  },
+  "integrity": {
+    "canonicalization": "sorted-keys-json/1",
+    "content_sha256": "71a5e5ef38a8f814a4449a692043c3d47b08edf7bad9982416b48dd49e448fcf"
+  }
+}
