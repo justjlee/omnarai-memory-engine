@@ -102,13 +102,14 @@
     "max_tool_calls_per_run": 120,
     "max_tool_calls_per_turn": 30,
     "max_turns": 30,
-    "max_wall_ms": 900000
+    "max_wall_ms": 900000,
+    "min_output_tokens": 2000
   },
   "p_unaided": {
     "denominator": "65536",
     "numerator": "25"
   },
-  "packet_manifest_sha256": "fde910a0058bc97c3af5e1082bc0f278a3cb591a6e8cdf3a9fd689a65f992cee",
+  "packet_manifest_sha256": "635b6a8d1dfe845a12ae830bb8490115e2a2e10e18e71888cb10cfa4554706bf",
   "prompt_sha256": {
     "arm_a": "78fdc4618eac4004a7e343a5dbc1533cdde4abf4b793f59c308018be3df371aa",
     "arm_b": "09935762c630ce78e2fa2122c320267cdcce9d4f55d52eef0c3884f0c300ac75"

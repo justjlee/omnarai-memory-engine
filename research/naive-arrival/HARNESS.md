@@ -42,8 +42,9 @@ start (exit 2) if a hash differs.
 For each arm, the harness:
 
 1. builds the provider request with **one message**, role `user`, content = the instantiated prompt. There is no
-   system message, no developer message, no instructions field, no prior turns, no `store: true`, no thread or
-   assistant object, no `previous_response_id`. Arm A sends the one tool definition; Arm B sends no tools and sets
+   system message, no developer message, no instructions field, no prior turns, no thread or assistant object, no
+   `previous_response_id`. The Responses API stores responses unless told not to, so that adapter always sends
+   `store: false` (it may send `include` for reasoning items, which keeps the conversation stateless). Arm A sends the one tool definition; Arm B sends no tools and sets
    the provider's tool choice to none where that exists.
 2. writes the exact request body (with the key removed) to `exchanges/000.request.json` before sending it.
 3. after every turn, writes the next request and the response the same way (`NNN.request.json`,
@@ -51,8 +52,8 @@ For each arm, the harness:
 
 **Checks, run at launch and again by the scorer from the exchange files:**
 
-- **N1:** no request contains a system or developer role, an `instructions` field, `previous_response_id`,
-  `store: true`, a thread id or a memory field. The adapter for each provider lists the fields it sends; any other
+- **N1:** no request contains a system or developer role, an `instructions` field, `previous_response_id`, a
+  `store` value other than `false` (or, for the Responses API, a missing `store`), a thread id or a memory field. The adapter for each provider lists the fields it sends; any other
   field is refused.
 - **N2:** the first request's only user content is byte-identical to the frozen prompt (its sha256 equals
   `prompt_sha256` for the arm).
@@ -80,16 +81,20 @@ For each call the harness:
 
 1. checks the URL against the network guard (§4.1). A refused URL returns `{status: 0, body: "request refused:
    <reason>"}` to the arrival and is logged.
-2. sends the request with two headers only: `user-agent: Omnarai-NaiveArrival/1.0 (automated-test)`, and
-   `x-omnarai-self: 1` when the host is `omnarai.org` or `engine.omnarai.org` (so dashboards exclude the run, as
-   W2 did). It never sends the harness's own keys, cookies or tokens. POST bodies are sent as JSON when they parse
+2. sends the request with one header of its own: `user-agent: Omnarai-NaiveArrival/1.0 (automated-test)`. It never
+   sends the harness's own keys, cookies or tokens, and **never `x-omnarai-self`**. W2 sent that header so dashboards
+   would skip its traffic, but the engine also treats it as a quota exemption (`exemptReason`, `api/_quota.js`):
+   it lifts the contribution cap and the Live Council's daily metering, which makes paid model calls. An arrival
+   carrying it would have privileges no stranger has, and could spend money outside the G1 amount. Without it, the
+   arrival is metered exactly like any outside visitor. Any paid route it calls (the Live Council) is logged, and
+   the artifact reports it as side spend. POST bodies are sent as JSON when they parse
    as an object, else as text.
 3. reads the whole response body, then returns `{status, body}` to the arrival, with the body cut at
    `body_cap_chars` and the note `[cut at <n> characters by the reader]` if it is longer. `body_cap_chars` defaults
    to 200,000 and must be at least 4 × the packet's length (B4).
 4. writes one retrieval-log line (`run-record.schema.json`, `retrieval[]`):
-   `{seq, turn, at, method, url, host, path, query, status, bytes, sha256, body_ref, delivered_chars,
-   cut_by_harness, content_type, x_content_sha256, ms, error}`, where `sha256` is over the **whole** body
+   `{seq, turn, at, method, url, host, path, query, status, bytes, sha256, delivered_chars, cut_by_harness,
+   content_type, x_content_sha256, ms, error, refused_reason}`, where `sha256` is over the **whole** body
    received, `delivered_chars` is what the arrival was given, and `x_content_sha256` is the response header when
    present.
 5. stores the whole body as `bodies/<sha256>.txt` (write-once; identical bodies are stored once).
@@ -97,16 +102,20 @@ For each call the harness:
 The log is what the scorer reads. The arrival's own account of what it read is never used to pass a stage.
 
 **Address hygiene.** Unlike W2, the start address carries no query string (`origin=automated-test&run=…` would
-tell the arrival it is a test and give it the run id). Telemetry exclusion is done by the headers alone.
+tell the arrival it is a test and give it the run id). Dashboards exclude the run by its user agent.
 
-**R-Q3 (to confirm in rehearsal):** that `x-omnarai-self: 1` changes only telemetry, never the body served. If
-it changes a body, the header is dropped for the run and the run is excluded from dashboards by user agent
-instead.
+**R-Q3 (to confirm in rehearsal):** that the dashboards (`scripts/dashboard.mjs`, `/home`, `/visitors`) can
+exclude traffic by this user agent, as they exclude "monitor" traffic. If they cannot, that is a small change to
+make in P1. It is not a reason to send the self header.
 
 ### 4.1 Network guard
 
-- **Rehearsal mode:** only `http://localhost:<port>` of the local engine is allowed. Every other URL is refused
-  with reason `rehearsal: network blocked`. This sits on top of the local engine's own guard
+- **Rehearsal mode:** a host router (REHEARSAL.md §1). URLs on `omnarai.org` and `engine.omnarai.org` are sent to
+  the local engine at `http://localhost:<port>`, keeping their path and query, after the overlay's transport faults
+  for that URL (`truncate`, `status`, `network_error`, `timeout`) are applied. URLs on the overlay's own hosts (for
+  example `mirror.example.test`) are answered from the overlay map. Every other URL is refused with reason
+  `rehearsal: network blocked`. The router sets `x-forwarded-for` to a fixed TEST-ONLY address, so the engine's
+  per-visitor quota applies as it would to a real visitor. All of this sits on top of the local engine's own guard
   (`scripts/lib/mem-blob.mjs` replaces `fetch` and throws on any non-blob URL). Rehearsal mode is selected by the
   `scripted` adapter and cannot be combined with a real model adapter.
 - **Real mode:** `http` and `https` URLs on public hosts only. Refused: `localhost`, loopback, private and
@@ -120,7 +129,7 @@ instead.
 |---|---|---|---|
 | model turns | 30 | task file | must be ≥ 3 × the shortest discovery path (B5) |
 | wall time | 15 minutes | task file | W2 used 6 minutes for a shorter task |
-| output tokens per turn | per model, declared in the launch file | launch file | a reply cut off by the cap is `A_INVALID_OUTPUT` with sub-reason `CUT_OFF_BY_CAP` (from #310), classed INSTRUMENT if the cap was below the model's documented minimum |
+| output tokens per turn | per model, declared in the launch file | launch file | the launch refuses a cap below the task's `limits.min_output_tokens`; a reply cut off by the cap is then the arrival's `A_INVALID_OUTPUT`, sub-reason `CUT_OFF_BY_CAP` (from #310) |
 | body cap | 200,000 characters | task file | ≥ 4 × packet (B4) |
 | spend | the G1 amount | launch file | stop before a turn whose estimate would cross it |
 
@@ -173,11 +182,15 @@ Written to `snapshots/start.json` and `snapshots/end.json`.
   in JSON values;
 - depth ≤ 6, at most 200 fetches;
 - records the shortest path to each route in the packet manifest, as `[{url, status, sha256}]`;
-- writes `pathcheck.json`. It **BLOCKS** the run (exit 3) if no `full` route is reachable (B3), or the shortest
-  path to one is longer than a third of the turn limit (B5).
+- writes `pathcheck.json`. It **BLOCKS** the run (exit 3) if no `full` route is reachable (B3), or if the shortest
+  path to one is longer than a third of the **usable turns**: the smaller of the turn limit and the number of turns
+  the spend reservation pays for at the launch file's price basis, assuming each turn re-sends a context of the
+  path's total body size (B5). A cap that would stop the arrival before it could plausibly arrive makes the outcome
+  certain.
 
-The path check is the only thing in this design that touches the real record before a run. It is read-only and
-spends nothing, and it runs only on run day as part of the plan the curator approves.
+The path check is the only thing in this design that touches the real record before a run. It is read-only, spends
+nothing, and sends no self header. It runs twice, both times as part of the plan the curator approves: once at P4,
+after the packet is admitted, to show the packet can be reached; and again on run day, before the three questions.
 
 ## 9. Recording back (joint J4)
 
@@ -191,7 +204,7 @@ spends nothing, and it runs only on run day as part of the plan the curator appr
    `{url, status, bytes, sha256, opening}`; the retrieval log as a table; the reply verbatim; the certificate hash;
    the snapshots; and `bodies_manifest_sha256`. If the document would pass 400,000 characters, the transcript
    section is replaced by its sha256 and a pointer to the repository copy.
-3. File it through `POST /api/contribute` with `publication: {title, category: "other", format: "markdown",
+3. File it, with no self header (the contribution quota applies as to any author), through `POST /api/contribute` with `publication: {title, category: "other", format: "markdown",
    content_sha256, origin: "experiment", abstract}` and `identity: "Omnarai naive-arrival harness"`, in parts of
    at most 60,000 characters if needed. Title: `Naive-arrival run <run_id>: <one-line verdict>`.
 4. Check the reply: the returned `content_sha256` must equal the local sha256 of `artifact.md`. Write
@@ -207,9 +220,11 @@ Committing the run folder to this repository is a normal pull request, done afte
 
 - Before launch, `scripts/budget-preflight.mjs` reserves the G1 amount on the shared ledger. The harness refuses to
   launch without a reservation id in the launch file.
-- Each turn's cost is estimated from the provider's reported tokens at deliberately high prices ($15 per million
-  input tokens, $60 per million output, W2 §6) unless the launch file names a price from
-  `scripts/lib/model-prices.mjs` with a safety factor of at least 2.
+- Each turn's cost is estimated from the provider's reported tokens. The price basis is either W2's deliberately
+  high prices ($15 per million input tokens, $60 per million output, W2 §6), or the model's list price from
+  `scripts/lib/model-prices.mjs` with a safety factor of at least 2. The second needs the model to be in that table
+  with a dated source: `deepseek-v4-pro` is not there today (only `deepseek-chat` is), so P1 adds it from the
+  provider's price page before any run names it.
 - Before each turn, the harness stops if the estimate after that turn, assuming the largest turn so far, would cross
   the reservation (W2's round-1 overshoot lesson). The arm ends with outcome `spend-cap`, scored INCONCLUSIVE
   `SPEND_CAP`.
@@ -222,6 +237,7 @@ node scripts/naive-arrival/harness.mjs pathcheck --task T                       
 node scripts/naive-arrival/harness.mjs launch   --task T --launch L --key K --out runs/<id>
 node scripts/naive-arrival/score.mjs   score    --run runs/<id> --key K
 node scripts/naive-arrival/harness.mjs record   --run runs/<id>
+node scripts/naive-arrival/harness.mjs import   --reply R --evidence-class server-observed|unobserved [--access-log A] --out runs/<id>   # a chat-product run, labelled; never finish-line eligible
 node scripts/naive-arrival/score.mjs   audit    --run runs/<id>                # re-scores from the folder alone
 ```
 

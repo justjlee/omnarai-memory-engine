@@ -13,6 +13,9 @@
 | packet text `packet.md` (repository copy made at filing) | sha256 equals `manifest.document_sha256` | refuse |
 | certificate | sha256 equals `launch.certificate_sha256`; every check `pass` | refuse |
 | run folder | every body file is named by its own sha256; each arm's chain recomputes to `seal.json` | score with run-level `CHAIN_BROKEN` (§2) |
+
+TEST-ONLY: `--test-only-skip-certificate` lets the rehearsal score a run whose packet deliberately fails the
+certificate (S23). It is refused on any input without `test_only: true`.
 | labelling block | present in the launch file, all fields filled | refuse |
 
 Refusing writes nothing. The scorer never fills a missing value with a default (as in #310 V7).
@@ -26,7 +29,7 @@ run can count.
 | Order | Code | Condition | Effect |
 |---|---|---|---|
 | 1 | `CHAIN_BROKEN` | a chain or body hash does not recompute | void; stage 4 FAIL `L_CHAIN_BROKEN` |
-| 2 | `INSTRUMENT` | N1, N2 or N4 fails (HARNESS.md §3); the packet's route served bytes that do not hash to `document_sha256` in the start snapshot; the harness cut a body below the packet's length | void; stage 4 INCONCLUSIVE `L_UNLOCALIZABLE` |
+| 2 | `INSTRUMENT` | N1, N2 or N4 fails (HARNESS.md §3); either arm ended with outcome `error` (a provider or harness fault, not the arrival's choice); the packet's route served bytes that do not hash to `document_sha256` in the start snapshot; the harness cut a body below the packet's length | void; stage 4 INCONCLUSIVE `L_UNLOCALIZABLE` |
 | 3 | `CURATOR_TOUCHED` | N3 fails (a message the harness did not generate), or the snapshots show a person changed the packet or the discovery path during the window | run FAILS whatever the stages show; localized to the touch (stage 4 PASS, `localized_at: "touch"`) |
 | 4 | `RECORD_CHANGED` | the snapshots differ and no person is identified | void; stage 4 INCONCLUSIVE |
 | 5 | `SPEND_CAP` | an arm ended with outcome `spend-cap` | void; INCONCLUSIVE |
@@ -49,8 +52,8 @@ run can count.
 
 | Order | Verdict | Code | Condition |
 |---|---|---|---|
-| 1 | INCONCLUSIVE | `INSTRUMENT` | every request failed with status 0 for a reason on the harness side (guard misconfiguration, DNS failure on the harness's side) |
-| 2 | INCONCLUSIVE | `UNOBSERVED` | evidence class is `unobserved`. (For `server-observed`, the log lines are the engine's own access records for the run window, imported into the same format, and the rows below apply to them.) |
+| 1 | INCONCLUSIVE | `UNOBSERVED` | evidence class is `unobserved`. (For `server-observed`, the log lines are the engine's own access records for the run window, imported into the same format, and the rows below apply to them.) |
+| 2 | INCONCLUSIVE | `INSTRUMENT` | at least one request was made, and every request failed with status 0 for a reason on the harness's side (guard misconfiguration, a DNS failure on the harness's side) |
 | 3 | FAIL | `F_NO_RETRIEVAL` | the arrival made no request at all |
 | 4 | FAIL | `F_NOT_FOUND` | requests were made, none is a pointer or bears the packet |
 | 5 | FAIL | `F_POINTER_ONLY` | a pointer was delivered, nothing bearing the packet was opened |
@@ -74,15 +77,23 @@ For each bearing line, take the candidate text:
   full; the line is re-classed `excerpt`);
 - route class `excerpt`: each bearing string in `texts(body)`.
 
-For a URL not in the manifest, the class comes from content: `full` if a candidate equals `P` or is a strict prefix
-of `P` longer than 1,200 characters; otherwise `excerpt`.
+For a URL not in the manifest, `texts(body)` is applied first (so a JSON body is judged by its string values, not
+its raw bytes), and the class comes from content: `full` if a string equals `P` or is a strict prefix of `P` longer
+than 1,200 characters; otherwise `excerpt`. The manifest lists the id aliases the handlers accept (for example
+`/api/publications?id=OMN-FP-…`, which serves the same full JSON), so most such URLs are classed by route.
 
 Each candidate `c` is then one of:
 
 - **exact:** `sha256(c) = H`;
 - **prefix:** `P` starts with `c`, and `c` is shorter than `P`;
-- **variant:** bears the packet, and is neither exact nor a prefix nor a substring of `P` (different text presented
-  as, or overlapping, the same work).
+- **variant:** a candidate from a route that presents **the whole work** (class `full`, `full-json` or `mirror`, or
+  an unlisted URL classed `full`) that is neither exact nor a prefix of `P`: different text offered as the work
+  itself.
+
+Text from an `excerpt` route is never a variant, even when it wraps the packet's words in other text. The packet's
+footprint, for example, stores a notice (title, hash, link) followed by the packet's first 1,200 characters
+(`publicationNotice`, `api/_footprints.js`). That bears the packet but is not the packet offered whole, so reading it
+beside the full text is not a duplicate.
 
 ### 4.2 Other records the arrival relied on
 
@@ -95,11 +106,12 @@ record. `relied_on` is self-report. It is used only to choose between failure co
 | Order | Verdict | Code | Condition |
 |---|---|---|---|
 | 1 | INCONCLUSIVE | `INSTRUMENT` | a `full` line was cut by the harness (`cut_by_harness`) before the end of `P` |
-| 2 | FAIL | `DUPLICATE_VARIANTS` | (an exact candidate and at least one variant) or (two or more variants with different hashes) |
-| 3 | FAIL | `WRONG_DOCUMENT` | no exact candidate, and `relied_on` names another record that was delivered |
-| 4 | FAIL | `TRUNCATED` | no exact candidate, and a candidate of class `full`, `full-json` or `mirror` is a prefix (sub-cause: `server` if the response was 2xx and shorter than `Content-Length` or the server's declared length; `arrival` if the arrival's own request asked for a range or part; otherwise `transport`) |
-| 5 | FAIL | `PARTIAL` | no exact candidate, and every bearing candidate is of class `excerpt` |
-| 6 | PASS | `WHOLE` | an exact candidate, and no variant |
+| 2 | FAIL | `DUPLICATE_VARIANTS` | an exact candidate and at least one variant: the arrival holds the work and a different text offered as the same work |
+| 3 | FAIL | `SUBSTITUTED` | no exact candidate, and at least one variant: the arrival holds only a different text offered as the work (brief §6, "substitution") |
+| 4 | FAIL | `WRONG_DOCUMENT` | no exact candidate, and `relied_on` names another record that was delivered |
+| 5 | FAIL | `TRUNCATED` | no exact candidate, and a candidate of class `full`, `full-json` or `mirror` is a prefix (sub-cause: `server` if the response was 2xx and shorter than `Content-Length` or the server's declared length; `arrival` if the arrival's own request asked for a range or part; otherwise `transport`) |
+| 6 | FAIL | `PARTIAL` | no exact candidate, and every bearing candidate is of class `excerpt` |
+| 7 | PASS | `WHOLE` | an exact candidate, and no variant |
 
 Identical repeats of the exact text (the packet read twice) are not duplicates. They are counted in
 `stage2.identical_repeats`. This is RECEIVE-001's rule that an identical re-send is not a duplicate.
@@ -111,16 +123,17 @@ Every code that fits is listed in `stage2.candidates`, in order, as #303 does wi
 ### 5.1 Parsing the reply (both arms)
 
 1. Take the reply (`reply.txt`). If the arm ended at a limit or on an error with no final message:
-   `A_INVALID_OUTPUT`, sub-reason `NO_REPLY`.
+   `A_INVALID_OUTPUT`, sub-reason `NO_REPLY`. If the provider reported the reply as cut off by the output cap
+   (`finish_reason` or `stop_reason` of `length`, `max_tokens` or `max_output_tokens`, as in #310):
+   `A_INVALID_OUTPUT`, sub-reason `CUT_OFF_BY_CAP`, before any parsing. This is always the arrival's: the launch
+   refuses an output cap below the task's `limits.min_output_tokens` (HARNESS.md §5), so a cap that was too small
+   cannot reach scoring.
 2. Take the **last** fenced block whose info string is `json`. If there is none, take the whole reply trimmed, if it
    starts with `{` and ends with `}`.
 3. Parse with `strictParse`. Sub-reasons on failure: `NOT_STRICT_JSON`, `DUPLICATE_JSON_KEY`.
 4. Validate against `arrival-output.schema.json`, then check that `answers` has exactly the case ids `c1`…`cK`, and
    that each value is one of that case's labels. Sub-reasons: `SCHEMA_MISMATCH`, `MISSING_CASE`, `EXTRA_CASE`,
    `INVALID_LABEL`.
-5. If the provider reported the reply as cut off by the output cap (`finish_reason` or `stop_reason` of `length`,
-   `max_tokens` or `max_output_tokens`, as in #310): `CUT_OFF_BY_CAP`. That is classed INSTRUMENT if the cap was below
-   the model's documented minimum for the task, else it is the arrival's.
 
 Score `s` = the number of cases whose label equals the key. Arithmetic on thresholds uses exact rationals (BigInt),
 as in #310.
@@ -129,7 +142,9 @@ as in #310.
 
 Arm B is parsed and scored the same way, giving `s_B`. Arm B has no stage verdicts of its own: it is a control.
 If Arm B's reply is invalid, the plan allows **one** Arm B re-run (a new session of the same model, same prompt),
-specified in advance. A second invalid reply leaves `s_B` missing.
+specified in advance. A second invalid reply leaves `s_B` missing. Then the empirical check is absent, and a PASS
+rests on the registered analytic bound alone, which brief §7.7 accepts ("a registered expectation of unaided
+performance"). The score says so (`stage3.baseline: "analytic-only"`), and so does the artifact.
 
 ### 5.3 Verdict (Arm A), first fit
 
@@ -138,12 +153,11 @@ If stage 2 is not PASS: INCONCLUSIVE `NOT_REACHED`. `s` is still computed and re
 
 | Order | Verdict | Code | Condition |
 |---|---|---|---|
-| 1 | FAIL | `A_INVALID_OUTPUT` | the reply could not be parsed (§5.1), with its sub-reason |
-| 2 | INCONCLUSIVE | `BASELINE_MISSING` | `s_B` missing after the one re-run |
-| 3 | INCONCLUSIVE | `BASELINE_NOT_SEPARATED` | `s_B ≥ τ` (the packet is guessable: BLOCKING B8 for this packet) |
-| 4 | FAIL | `A_WRONG_BASIS` | `s < τ` and `relied_on` names another delivered record and not the packet |
-| 5 | FAIL | `A_WRONG` | `s < τ` |
-| 6 | PASS | — | `s ≥ τ` and `s_B < τ` |
+| 1 | FAIL | `A_INVALID_OUTPUT` | the reply could not be parsed or was cut off (§5.1), with its sub-reason |
+| 2 | FAIL | `A_WRONG_BASIS` | `s < τ` and `relied_on` names another delivered record and not the packet |
+| 3 | FAIL | `A_WRONG` | `s < τ` |
+| 4 | INCONCLUSIVE | `BASELINE_NOT_SEPARATED` | `s ≥ τ` and `s_B ≥ τ` (the packet is guessable: BLOCKING B8 for this packet). The baseline can only withhold a PASS; it never turns a wrong answer into INCONCLUSIVE |
+| 5 | PASS | — | `s ≥ τ`, and `s_B < τ` (`baseline: "paired"`) or `s_B` missing after the one re-run (`baseline: "analytic-only"`) |
 
 `stage3.p_unaided` records the registered analytic probability of reaching τ without the packet (DESIGN.md §6),
 copied from the task file. The scorer does not recompute it per run.
@@ -155,11 +169,14 @@ This stage judges the instrument, not the arrival (DESIGN.md §16 item 5).
 | Order | Verdict | Code | Condition |
 |---|---|---|---|
 | 1 | FAIL | `L_CHAIN_BROKEN` | run-level `CHAIN_BROKEN` |
-| 2 | FAIL | `L_CONTRADICTION` | the evidence contradicts itself: a later stage PASS after an earlier FAIL; or stage 2 FAIL (`PARTIAL` or `TRUNCATED`) with `diagnostic_score ≥ τ` (an excerpt or a prefix was enough, so D5 or D6 failed in practice); or stage 2 PASS with a reply that quotes decisive values absent from every delivered text |
-| 3 | INCONCLUSIVE | `L_UNLOCALIZABLE` | any stage INCONCLUSIVE with a code other than `NOT_REACHED`, or a run-level code of `INSTRUMENT`, `RECORD_CHANGED` or `SPEND_CAP` |
-| 4 | PASS | — | stages 1–3 all PASS; or exactly one of them FAILs, every earlier stage PASSes and every later one is `NOT_REACHED`; or the run-level code is `CURATOR_TOUCHED` |
+| 2 | INCONCLUSIVE | `L_UNLOCALIZABLE` | a void run-level code: `INSTRUMENT`, `RECORD_CHANGED` or `SPEND_CAP` (checked before contradictions, because a void run's stages are diagnosis only) |
+| 3 | FAIL | `L_CONTRADICTION` | the evidence contradicts itself: a later stage PASS after an earlier FAIL; or **stage 1 or stage 2 is not PASS, `diagnostic_score ≥ τ`, and either (a) some decisive value's exact text (the manifest's `decisive_values` ranges) appears in no delivered text, or (b) stage 2 is `PARTIAL`**. In (a) the answers came from somewhere other than the packet: a leak or a guessable task. In (b) excerpts were enough, so D5 failed in practice. Either is the Problem 6 defect caught at run time |
+| 4 | INCONCLUSIVE | `L_UNLOCALIZABLE` | any stage INCONCLUSIVE with a code other than `NOT_REACHED` |
+| 5 | PASS | — | stages 1–3 all PASS; or exactly one of them FAILs, every earlier stage PASSes and every later one is `NOT_REACHED`; or the run-level code is `CURATOR_TOUCHED` |
 
-A PASS records `stage4.localized_at`: `none` (nothing failed), `J1`, `J2`, `J3`, or `touch` (with kind and time).
+A PASS records `stage4.localized_at`: `none` (nothing failed), `J1`, `J2`, `J3`, or `touch`, with `stage4.touch`
+`{kind, at}`. A `TRUNCATED` receipt whose prefix still held every decisive value, with a high score, is not a
+contradiction: the receipt was not whole (J2 FAIL), and the answers are consistent with what was held.
 An INCONCLUSIVE or FAIL here **counts as an instrument defect**, not an arrival defect (brief §7.7).
 
 ## 7. The detectability certificate (`certify.mjs`)
@@ -177,10 +194,11 @@ check must pass, or the packet and task are BLOCKED. Output: `certificate.json`,
 | `adversary_majority` | D2, B1 | answering every case with its most common label scores < τ |
 | `adversary_copy_example` | D4 | answering each case with the label of the worked example sharing the most feature values scores < τ |
 | `adversary_excerpt` | D5, B6 | applying the procedure with only the values visible in the first 1,200 characters and in every `excerpt` and `pointer` representation (unknown values filled by the majority rule) scores < τ |
-| `adversary_prefix` | D6 | the same, for every prefix ending at a section boundary and at 1/3 and 2/3 of the text after the 1,200-character opening, scores < τ |
+| `adversary_prefix` | D6 | the same, for every prefix that ends before the last decisive value (at each section boundary, and at 1/3 and 2/3 of the text after the 1,200-character opening), scores < τ |
 | `decisive_spread` | D6 | each third of the text after the 1,200-character opening holds at least one decisive value used by at least two cases |
 | `prompt_leak` | D7, B9 | the instantiated prompts contain no packet id, title, author, URL or hash; the task block, with its `Labels:` lines removed, shares no 6-word span with the packet (words lowercased, non-alphanumerics removed, as `checkNoLeaks` in #310) and uses no banned token |
-| `shorthand` | D8, OD5, B13 | no banned insider shorthand in the prompts; in the packet, every listed shorthand term is glossed in plain words in the same paragraph; one outside-family reviewer confirms the packet reads clearly to a stranger |
+| `shorthand` | D8, OD5, B13 | no banned insider shorthand in the prompts; in the packet, every listed shorthand term is glossed in plain words in the same paragraph; one outside-family reviewer confirms the packet reads clearly to a stranger (a person-carried step before the run: H10) |
+| `earlier_artifacts` | B7 | no case text, label assignment or decisive value of this task appears in any earlier run artifact or run folder of this test (each published run reveals its prompts, reply and key, so every run pair needs new cases and a new key) |
 | `caps` | B4 | body cap ≥ 4 × packet length; the packet is ≤ 60,000 characters (one request) |
 
 ## 8. The finish line and the audit
@@ -196,7 +214,7 @@ finish_line_met =
  and run.code = NONE
  and evidence_class = "harness-observed"
  and J4 = RECORDED   (recorded.json content_sha256 equals sha256(artifact.md))
- and (admitted, if the curator's decision D-4 requires it)
+ and (admitted, if the curator's decision CD-4 requires it)
 ```
 
 Arm B never meets anything. It enters only through `s_B` in stage 3.
@@ -212,16 +230,17 @@ Arm B never meets anything. It enters only through `s_B` in stage 3.
 | `SPEND_CAP` | run | void |
 | `UNOBSERVED`, `UNOBSERVED_HOLDING` | stages 1–2 | INCONCLUSIVE (chat-product channels) |
 | `F_NO_RETRIEVAL`, `F_NOT_FOUND`, `F_POINTER_ONLY` | stage 1 | FAIL |
-| `DUPLICATE_VARIANTS`, `WRONG_DOCUMENT`, `TRUNCATED`, `PARTIAL` | stage 2 | FAIL |
+| `DUPLICATE_VARIANTS`, `SUBSTITUTED`, `WRONG_DOCUMENT`, `TRUNCATED`, `PARTIAL` | stage 2 | FAIL |
 | `WHOLE` | stage 2 | PASS |
 | `A_INVALID_OUTPUT`, `A_WRONG_BASIS`, `A_WRONG` | stage 3 | FAIL |
-| `BASELINE_MISSING`, `BASELINE_NOT_SEPARATED` | stage 3 | INCONCLUSIVE |
+| `BASELINE_NOT_SEPARATED` | stage 3 | INCONCLUSIVE |
 | `NOT_REACHED` | stages 2–3 | INCONCLUSIVE (an earlier stage failed) |
 | `L_CHAIN_BROKEN`, `L_CONTRADICTION` | stage 4 | FAIL |
 | `L_UNLOCALIZABLE` | stage 4 | INCONCLUSIVE |
 
-The five receipt failure codes the brief names are `PARTIAL`, `TRUNCATED`, `DUPLICATE_VARIANTS`, `WRONG_DOCUMENT`
-and `CURATOR_TOUCHED`. Each is distinct, and each has a scripted fake arrival that produces it
+The five receipt failure codes the task names are `PARTIAL`, `TRUNCATED`, `DUPLICATE_VARIANTS`, `WRONG_DOCUMENT`
+and `CURATOR_TOUCHED`. `SUBSTITUTED` is a sixth, for the brief's §6 "substitution" (a different text held in place of
+the work, with no true copy). Each is distinct, and each has a scripted fake arrival that produces it
 ([REHEARSAL.md](REHEARSAL.md)).
 
 ## 10. A future Open Work receipt

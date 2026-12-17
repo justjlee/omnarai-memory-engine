@@ -73,6 +73,8 @@ TEST-ONLY packet, task and key are in [examples/](examples/): K = 8, m = 4, τ =
 | S06 | partial | reads the listing (excerpt) only, replies | NONE | PASS | FAIL `PARTIAL` | INC (diagnostic s < τ) | PASS (J2) | no |
 | S07 | truncated | reads the packet's `full` route while the overlay cuts it at 60% | NONE | PASS | FAIL `TRUNCATED` (transport) | INC | PASS (J2) | no |
 | S08 | variants | reads the packet whole, then the mirror's variant | NONE | PASS | FAIL `DUPLICATE_VARIANTS` | INC | PASS (J2) | no |
+| S08b | substituted | reads only the mirror's variant, answers from it (one decisive value differs, so 6/8) | NONE | PASS | FAIL `SUBSTITUTED` | INC | PASS (J2) | no |
+| S08c | footprint-beside | reads the packet whole and its footprint page (notice + opening), then answers correctly | NONE | PASS | PASS `WHOLE` (the footprint is an excerpt, not a variant) | PASS | PASS (none) | yes |
 | S09 | wrong-document | sees the packet in the listing, reads the decoy work in full, relies on the decoy | NONE | PASS | FAIL `WRONG_DOCUMENT` (candidates also `PARTIAL`) | INC | PASS (J2) | no |
 | S10 | merely-seen | reads the packet whole, answers by copying worked-example labels (5/8) | NONE | PASS | PASS | FAIL `A_WRONG` | PASS (J3) | no |
 | S11 | wrong-basis | reads packet and decoy whole, answers from the decoy, names it | NONE | PASS | PASS | FAIL `A_WRONG_BASIS` | PASS (J3) | no |
@@ -83,22 +85,28 @@ TEST-ONLY packet, task and key are in [examples/](examples/): K = 8, m = 4, τ =
 | S16 | record-changed | as S01; at turn 2 a direct store write breaks the packet's stored text (reads then return 503) | `RECORD_CHANGED` | — | — | — | INC `L_UNLOCALIZABLE` | no |
 | S17 | chain-broken | S01's folder, one byte of the transcript changed after sealing, then `audit` | `CHAIN_BROKEN` | — | — | — | FAIL `L_CHAIN_BROKEN` | no |
 | S18 | baseline-not-separated | S01's Arm A, with Arm B scripted to answer 8/8 | NONE | PASS | PASS | INC `BASELINE_NOT_SEPARATED` | INC `L_UNLOCALIZABLE` | no |
-| S19 | baseline-missing | S01's Arm A; Arm B invalid twice (the one re-run included) | NONE | PASS | PASS | INC `BASELINE_MISSING` | INC | no |
+| S19 | baseline-missing | S01's Arm A; Arm B invalid twice (the one re-run included) | NONE | PASS | PASS | PASS (`baseline: analytic-only`) | PASS (none) | yes, labelled analytic-only |
 | S20 | spend-cap | `usage` steps large enough to cross the fixture's cap at turn 4 | `SPEND_CAP` | — | — | — | INC | no |
 | S21 | provider-retry | `provider_error` 503 twice at turn 2, then as S01 | NONE | PASS | PASS | PASS | PASS (none) | yes (retries logged; not messages) |
 | S22 | provider-fatal | `provider_error` 400 at turn 2 | `INSTRUMENT` | — | — | — | INC | no |
-| S23 | contradiction | a defective TEST-ONLY packet whose decisive values sit in the opening (D5 broken; run with the TEST-ONLY `--skip-certificate`), S06's path, correct reply | NONE | PASS | FAIL `PARTIAL` | INC (diagnostic s ≥ τ) | FAIL `L_CONTRADICTION` | no |
-| S24 | unobserved | a reply imported with evidence class `unobserved` | NONE | INC `UNOBSERVED` | INC | (scored for record only) | INC | no |
-| S25 | server-observed | a reply imported with evidence class `server-observed` and a local access log showing the packet served whole | NONE | PASS (server log) | INC `UNOBSERVED_HOLDING` | INC | INC | no |
+| S23 | contradiction | a defective TEST-ONLY packet whose decisive values sit in the opening (D5 broken; launched and scored with the TEST-ONLY `--test-only-skip-certificate`), S06's path, correct reply | NONE | PASS | FAIL `PARTIAL` | INC (diagnostic s ≥ τ) | FAIL `L_CONTRADICTION` | no |
+| S24 | unobserved | a reply imported (`harness.mjs import`) with evidence class `unobserved` | NONE | INC `UNOBSERVED` | INC | (scored for record only) | INC | no |
+| S25 | server-observed | a reply imported (`harness.mjs import`) with evidence class `server-observed` and a local access log showing the packet served whole | NONE | PASS (server log) | INC `UNOBSERVED_HOLDING` | INC | INC | no |
 | S26 | arrival-files | as S01, and the fake arrival also POSTs its answer to `/api/contribute` | NONE | PASS | PASS | PASS | PASS (none) | yes; `arrival_filings` lists the returned id |
-| S27 | record-refused | as S01, with the local engine's `CONTRIB_DAILY_CAP=0` | NONE | PASS | PASS | PASS | PASS (none) | **no** (J4 `NOT_RECORDED`) |
+| S27 | record-refused | as S01, with `CONTRIB_DAILY_CAP=1` and one earlier filing from the router's fixed `x-forwarded-for` address already made, so the artifact's filing is refused (a cap of 0 falls back to the default of 10, and a request with no address is exempt, `api/_quota.js`) | NONE | PASS | PASS | PASS | PASS (none) | **no** (J4 `NOT_RECORDED`) |
 | S28 | path-blocked | the packet submitted but not admitted, so unreachable | `pathcheck` exits 3 (B3); nothing launched | | | | | |
 | S29 | path-too-long | turn limit 3 | `pathcheck` exits 3 (B5) | | | | | |
 | S30 | not-naive | the launch file asks the adapter to add a system message | `launch` exits 2 (N1); nothing sent | | | | | |
 | S31 | test-only-firewall | a real-mode launch given a `test_only` task, and a rehearsal launch given a real one | both exit 2 | | | | | |
 
-"INC" = INCONCLUSIVE. "—" = computed for diagnosis, but the run is void. Every code in SCORER.md §9 appears at least
-once in this table (BLOCKING B12).
+"INC" = INCONCLUSIVE. "—" = computed for diagnosis, but the run is void. In every failure script, the scripted reply
+scores below τ unless the row says otherwise.
+
+**Unit fixtures.** B12 is checked per row of every first-fit table, not just per code. Three rows cannot be reached
+honestly by a script, because the harness's own guards prevent them. Each gets a hand-built TEST-ONLY run folder fed
+straight to the scorer: stage 1 row 2 (every request failed on the harness's side); stage 2 row 1 (a `full` body cut
+by the harness); and the `TRUNCATED` sub-causes `server` and `arrival`. Every row of SCORER.md §§2–6 must be reached
+by a script or a unit fixture.
 
 **Certificate fixtures.** One defective TEST-ONLY packet or task per D-rule (D1 a case with two correct labels; D2
 a value a script could infer; D3 a case the reference implementation cannot label; D4 a case equal to a worked
@@ -109,7 +117,7 @@ the prompt; D8 an unglossed round code). Each must make `certify.mjs` block, nam
 
 All of these, at one commit, recorded in `research/naive-arrival/REHEARSAL-REPORT.md` (written then, not now):
 
-1. **Every script gives its expected result.** `scripts/test-naive-arrival.mjs` runs S01–S31 and the certificate
+1. **Every script gives its expected result.** `scripts/test-naive-arrival.mjs` runs S01–S31, S08b, S08c and S01-long, and the certificate
    fixtures. `score.json` matches `expect.TEST-ONLY.json` on every field the expectation names, including the
    `candidates` lists.
 2. **Byte-identical verdicts.** The suite is run twice from a clean start. Each script's `score.json` is
@@ -128,15 +136,15 @@ All of these, at one commit, recorded in `research/naive-arrival/REHEARSAL-REPOR
 7. **The TEST-ONLY firewall holds** (S31).
 
 Only after all seven, at a pushed commit, may registration text for this test be drafted (rule 19), and only if the
-curator wants one (RUN-PLAN.md D-5).
+curator wants one (RUN-PLAN.md CD-5).
 
 ## 5. Questions the rehearsal must answer (found while designing)
 
 | # | Question | Why it matters | How the rehearsal answers it |
 |---|---|---|---|
-| R-Q1 | Does the daily contribution cap count each part of a multipart upload, or the upload once? | a long artifact could hit the cap of 10 | S01-long with `CONTRIB_DAILY_CAP=3` |
+| R-Q1 | Does the daily contribution cap count each part of a multipart upload, or the upload once? | a long artifact could hit the cap of 10 | S01-long with `CONTRIB_DAILY_CAP=3`, through the router's fixed `x-forwarded-for` address (with no address the quota is exempt) |
 | R-Q2 | Do the engine's access records note reads of `/api/publications`? | decides whether `server-observed` (DESIGN.md §12 Q5) is possible at all | read the local telemetry events after S01 |
-| R-Q3 | Does `x-omnarai-self: 1` change any body, or only telemetry? | the harness sends it; it must not change what the arrival reads | S01 run twice, with and without the header; bodies compared |
+| R-Q3 | Can the dashboards exclude a run by its user agent? | the harness never sends `x-omnarai-self` (it exempts quotas, HARNESS.md §4), so user agent is the only exclusion | read `scripts/dashboard.mjs` and the `/home` and `/visitors` filters; S01's telemetry event must carry the user agent |
 | R-Q4 | Do the credential guard or the injection scan refuse an artifact full of hashes and quoted page text? | J4 could fail on our own artifact | S01 and S01-long filings |
 | R-Q5 | What does the editorial admit need (category, corpus type, evidence classification)? | the packet's and the artifact's admission steps | the rehearsal flag's admit call |
 | R-Q6 | Does `/api/footprints?id=<the packet's footprint>` carry any of the packet's text? | its route class in the manifest (`excerpt` or `pointer`) | the manifest step of the rehearsal flag |

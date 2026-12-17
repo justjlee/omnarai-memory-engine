@@ -9,6 +9,15 @@
     "harness-observed",
     "J4 RECORDED with matching hash"
   ],
+  "class_rule": {
+    "accepted_classes": [
+      "b-fresh-api-session",
+      "c-never-seated-family",
+      "d-new-release"
+    ],
+    "arrival_class": "b-fresh-api-session",
+    "met": true
+  },
   "finish_line_met": true,
   "j4": {
     "admitted": true,
@@ -19,6 +28,6 @@
   },
   "run_id": "na-20261220-s01-golden",
   "schema": "naive-arrival-finish/1",
-  "score_sha256": "c96bcd60f34776cc979e513d58245d2111841afca6b56270acf6493c163ea539",
+  "score_sha256": "972ac08c56229d60226651ec9c861950f62979e0ab1ffed397502684f11a8f98",
   "test_only": true
 }

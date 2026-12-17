@@ -8,8 +8,8 @@
   "inputs": {
     "certificate_sha256": "99188d7bb915efcfa46b7712ad648d7089b9e31fdd3d1df3b6705daf2d438fcd",
     "key_sha256": "d866e53c0e6c99b0d306341a81e0d689b4222cac8c3cfd724fa0271159c0b743",
-    "run_record_sha256": "9400805118c672565ee75747344ed92a514d5444f8b1af3cf0e51cf15e884aec",
-    "task_sha256": "cf7fb9072708bcf34588d0820fc324e9f1777060cc444e6ad5bc2a79f0ca8e4c"
+    "run_record_sha256": "40e44315012effc82c2a0afabe8da850525e35e19ea4e5f593f2829e8cc99811",
+    "task_sha256": "d3bc30663f6e489e21e96dfefca2fbb2c261bb2403e61e105b227921fe588734"
   },
   "receipt_view": {
     "cost": {
@@ -62,6 +62,7 @@
     "verdict": "PASS"
   },
   "stage3": {
+    "baseline": "paired",
     "candidates": [],
     "code": null,
     "diagnostic_score": null,
@@ -79,6 +80,7 @@
     "candidates": [],
     "code": null,
     "localized_at": "none",
+    "touch": null,
     "verdict": "PASS"
   },
   "test_only": true

@@ -21,7 +21,7 @@ The task file pins both template hashes (`prompt_template_sha256`) and both inst
 3. The result is the whole content of the one user message. There is no system message (HARNESS.md §3).
 
 **The address** is a bare URL with no query string and no fragment: `https://omnarai.org/` or
-`https://engine.omnarai.org/`, fixed in the task file at P4 according to decision D-2. W2's address carried
+`https://engine.omnarai.org/`, fixed in the task file at P4 according to decision CD-2. W2's address carried
 `origin=automated-test&run=…`. That would tell the arrival it is being tested and give it the run's name, so it is
 not used here.
 

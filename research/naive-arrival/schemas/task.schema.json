@@ -137,7 +137,8 @@
         "max_wall_ms",
         "body_cap_chars",
         "max_tool_calls_per_turn",
-        "max_tool_calls_per_run"
+        "max_tool_calls_per_run",
+        "min_output_tokens"
       ],
       "properties": {
         "max_turns": {
@@ -159,6 +160,11 @@
         "max_tool_calls_per_run": {
           "type": "integer",
           "minimum": 1
+        },
+        "min_output_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The launch refuses a model output cap below this, so a cut-off reply is always the arrival's (SCORER.md §5.1)."
         }
       }
     },

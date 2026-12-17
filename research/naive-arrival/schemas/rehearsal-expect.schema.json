@@ -119,6 +119,7 @@
             "UNOBSERVED_HOLDING",
             "INSTRUMENT",
             "DUPLICATE_VARIANTS",
+            "SUBSTITUTED",
             "WRONG_DOCUMENT",
             "TRUNCATED",
             "PARTIAL",
@@ -134,6 +135,7 @@
               "UNOBSERVED_HOLDING",
               "INSTRUMENT",
               "DUPLICATE_VARIANTS",
+              "SUBSTITUTED",
               "WRONG_DOCUMENT",
               "TRUNCATED",
               "PARTIAL",
@@ -162,10 +164,9 @@
           "enum": [
             "NOT_REACHED",
             "A_INVALID_OUTPUT",
-            "BASELINE_MISSING",
-            "BASELINE_NOT_SEPARATED",
             "A_WRONG_BASIS",
             "A_WRONG",
+            "BASELINE_NOT_SEPARATED",
             null
           ]
         },
@@ -175,10 +176,9 @@
             "enum": [
               "NOT_REACHED",
               "A_INVALID_OUTPUT",
-              "BASELINE_MISSING",
-              "BASELINE_NOT_SEPARATED",
               "A_WRONG_BASIS",
-              "A_WRONG"
+              "A_WRONG",
+              "BASELINE_NOT_SEPARATED"
             ]
           }
         }

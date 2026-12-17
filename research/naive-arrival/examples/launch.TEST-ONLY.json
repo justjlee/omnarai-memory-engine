@@ -68,6 +68,6 @@
     "price_basis": "none-test-only",
     "reservation_id": null
   },
-  "task_sha256": "cf7fb9072708bcf34588d0820fc324e9f1777060cc444e6ad5bc2a79f0ca8e4c",
+  "task_sha256": "d3bc30663f6e489e21e96dfefca2fbb2c261bb2403e61e105b227921fe588734",
   "test_only": true
 }

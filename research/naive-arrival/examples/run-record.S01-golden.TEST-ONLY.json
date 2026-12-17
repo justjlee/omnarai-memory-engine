@@ -72,7 +72,7 @@
   "arrival_filings": [],
   "bodies_manifest_sha256": "260735c2613b18900c248a02abd1ab3a1b15993d5f1a9a2547e15c887104ba47",
   "evidence_class": "harness-observed",
-  "launch_sha256": "1811a1e4e524d6bffc4fec5f49abd71ce8c037490e26746741d11f5c0b31f282",
+  "launch_sha256": "e032d25be3d03711ff8f3241fce546da3c13585caabbed216f7d44a153710887",
   "packet": {
     "document_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706",
     "publication_id": "OMN-PUB-TESTONLY-0001"
@@ -229,6 +229,6 @@
       "x_content_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706"
     }
   },
-  "task_sha256": "cf7fb9072708bcf34588d0820fc324e9f1777060cc444e6ad5bc2a79f0ca8e4c",
+  "task_sha256": "d3bc30663f6e489e21e96dfefca2fbb2c261bb2403e61e105b227921fe588734",
   "test_only": true
 }

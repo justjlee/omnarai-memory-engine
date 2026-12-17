@@ -66,6 +66,20 @@
       "url_pattern": "https://engine.omnarai.org/api/publications?id=OMN-PUB-TESTONLY-0001"
     },
     {
+      "carries": "id alias: the same full JSON, reached by the footprint id",
+      "observed_sha256": null,
+      "observed_status": 200,
+      "route_class": "full-json",
+      "url_pattern": "https://engine.omnarai.org/api/publications?id=OMN-FP-TESTONLY-0001"
+    },
+    {
+      "carries": "the footprint: a notice (title, hash, link) and the first 1,200 characters",
+      "observed_sha256": null,
+      "observed_status": 200,
+      "route_class": "excerpt",
+      "url_pattern": "https://engine.omnarai.org/api/footprints?id=OMN-FP-TESTONLY-0001"
+    },
+    {
       "carries": "the listing: excerpt (first 400 characters) and integrity.content_sha256",
       "observed_sha256": null,
       "observed_status": 200,

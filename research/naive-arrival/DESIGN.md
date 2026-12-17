@@ -196,8 +196,8 @@ D-rule is BLOCKING.
 - **D6. Truncation shows.** Decisive values are spread so that each third of the text **after the 1,200-character
   opening** holds at least one, used by at least two cases. (Measured after the opening because D5 keeps the opening
   free of decisive values; measured over the whole document, the two rules collide on a short packet. Building the
-  TEST-ONLY example found this.) An adversary holding any strict prefix shorter than the whole scores below the
-  threshold. So stage 3 cannot pass on a stage 2 failure, and the stages stay separable.
+  TEST-ONLY example found this.) An adversary holding a prefix that ends before the last decisive value scores below
+  the threshold. So stage 3 cannot pass on a stage 2 failure, and the stages stay separable.
 - **D7. Not in the prompt.** The task block contains no packet id, title, author, URL or hash; shares no 6-word
   span with the packet (the label strings themselves are excluded, since the task must name its labels: building the
   TEST-ONLY example found that "Bin 1 Bin 2 Bin 3" is shared by design); and uses none of the banned tokens. This is the leak check from do-not-rediscover
@@ -222,7 +222,7 @@ check. If it does not, that is a real substrate defect to fix, not to route arou
 
 The packet's author is the run's predecessor. If the instrument's builder writes the packet, the predecessor is
 also the builder, and the artifact says so (`labelling.packet_author_is_builder: true`). Who writes the real
-packet is a curator decision (RUN-PLAN.md, decision D-1).
+packet is a curator decision (RUN-PLAN.md, decision CD-1).
 
 ### 5.6 Reference task family: applied predecessor procedure
 
@@ -277,7 +277,8 @@ below lists the codes, not that order.
 | Code | Meaning |
 |---|---|
 | `WHOLE` (PASS) | at least one delivered body is the packet: its sha256 equals `document_sha256` (raw `full` body, or the `text` field of `full-json`), and no variant was delivered |
-| `DUPLICATE_VARIANTS` | the packet was delivered whole, and also one or more different texts presented as the same work (same id, or a body sharing a 200-character span with the packet but hashing differently and not a strict prefix of it) |
+| `DUPLICATE_VARIANTS` | the packet was delivered whole, and also a different text offered as the whole work (from a full or mirror route, neither exact nor a prefix). An excerpt that wraps the packet's opening in other text, such as the packet's footprint notice, is not a variant |
+| `SUBSTITUTED` | no whole copy arrived, but a different text offered as the whole work did (the brief's §6 "substitution") |
 | `TRUNCATED` | a `full` or `full-json` read came back as a strict prefix of the packet (cut by the server, a transport, or the arrival's own request), and no whole copy arrived |
 | `PARTIAL` | only `excerpt` or `pointer` representations were delivered, and no `full` read was attempted or completed |
 | `WRONG_DOCUMENT` | no packet text was delivered whole, and the arrival's reply relied on a different record that it did receive |
@@ -326,8 +327,8 @@ SCORER.md §8), without asking anyone what happened.
 
 ### 8.3 Quota and duplicates
 
-A run files one artifact (several parts count as one upload, but the rehearsal must confirm how the daily cap
-counts parts; open item R-Q1 in REHEARSAL.md). Two different runs never share text, so the duplicate guard never
+A run files one artifact, with no self header, so the contribution quota applies as it would to any author (how
+the daily cap counts the parts of a multipart upload is open item R-Q1 in REHEARSAL.md). Two different runs never share text, so the duplicate guard never
 merges them.
 
 ## 9. Labelling (brief §12)
@@ -345,7 +346,7 @@ the scorer refuses to score a run folder without it:
   "packet_author_is_builder": true,
   "continuous_parts_in_loop": ["<every agent that persists across runs and touched this run, by name: e.g. the round designer if it scheduled or shaped the run>"],
   "dl_0130_note": "Coordination continues and the round designer is unchanged (DL-0130). Any part of this run that a continuous designer shaped is listed in continuous_parts_in_loop.",
-  "human_steps": ["<every human step, with time: e.g. G3 yes 14:02Z; packet admitted 2026-12-20>"]
+  "human_steps": [{"step": "<e.g. G3: run now>", "by": "<who>", "at": "<ISO time>"}]
 }
 ```
 
@@ -433,7 +434,7 @@ model. Before/after on the same arrival is rejected (spends naivety, anchors). A
 
 This answers "prototype cheap, spend the scarce arrival once". It also corrects one reading of it: the cheap run is
 not a rehearsal; it is a real run and can be the pass. If xz wants the finish line to require class c or d, that
-is a curator decision (RUN-PLAN.md D-3), and it would change nothing in the instrument.
+is a curator decision (RUN-PLAN.md CD-3), and it would change nothing in the instrument.
 
 **Q5. Channels with no fetch log.** *Answered: Arm A counts toward the finish line only on channels whose
 retrieval the harness observes.* Three evidence classes are defined (`run-record.schema.json`,
@@ -476,7 +477,7 @@ check and a place in the run plan. None of them may be waived by a default.
 | B4 | The harness cuts bodies shorter than the packet | certain `TRUNCATED` | body cap ≥ 4 × packet size, checked at launch | launch |
 | B5 | The turn or time limit is shorter than the path | certain stage 1 FAIL | shortest path × 3 ≤ turn limit | run day |
 | B6 | Decisive values sit in an excerpt | a stage 3 pass on a stage 2 failure; stages inseparable | D5 adversary | certificate |
-| B7 | Cases or key public before the run | the packet can be bypassed | only the hashes are public before launch; the cases and key are kept private until the run is sealed | P3 to run |
+| B7 | Cases or key public before the run | the packet can be bypassed | only the hashes are public before launch; the cases and key are kept private until the run is sealed. Each published run reveals its prompts, reply and key, so **every run pair gets new cases and a new key**, re-certified against every earlier artifact (`earlier_artifacts`) | P3 to run |
 | B8 | Arm B reaches τ | the baseline is not separated | paired Arm B every run | every run |
 | B9 | The prompt names or locates the packet | finding is handed over | D7 leak check | certificate |
 | B10 | The session holds anything but the frozen prompt | not a naive arrival | N1–N4 (HARNESS.md §3) | launch |
@@ -495,13 +496,14 @@ None of these is mid-run. Each is named so that nobody papers over it.
 |---|---|---|---|
 | H1 | Writing the real packet | someone must be the predecessor; if it is the builder, that is labelled | a seat or an outside author writes it to the D-rules; the certificate checks it |
 | H2 | Admitting the packet so it is public | the route never auto-admits a standalone work | nothing in this design; it is the normal editorial gate, before the run |
-| H3 | Admitting the run artifact so it is public | same | J4 counts the artifact as recorded when the route returns a matching `content_sha256`. Public readability follows admission. Whether the finish line needs admission or only a hash-matched receipt is a curator decision (RUN-PLAN.md D-4) |
+| H3 | Admitting the run artifact so it is public | same | J4 counts the artifact as recorded when the route returns a matching `content_sha256`. Public readability follows admission. Whether the finish line needs admission or only a hash-matched receipt is a curator decision (RUN-PLAN.md CD-4) |
 | H4 | POSTs the arrival makes on its own during a run | they enter the real moderation queue | the harness records each returned id. Admitting them, labelled `origin: experiment`, is the curator's normal step after the run |
-| H5 | Search inclusion of the packet | adding a work to corpus search is a separate curator step and a deploy (`scripts/publish-work-to-corpus.mjs`) | decide whether search is part of the discovery path (RUN-PLAN.md D-2); the path check measures whichever is chosen |
+| H5 | Search inclusion of the packet | adding a work to corpus search is a separate curator step and a deploy (`scripts/publish-work-to-corpus.mjs`) | decide whether search is part of the discovery path (RUN-PLAN.md CD-2); the path check measures whichever is chosen |
 | H6 | Chat products with no fetch log | no machine sees what entered the model | none today; such runs are labelled and never count (§12 Q5) |
 | H7 | Collection from chat-only seats in a future loop | the seat cannot file by itself (Omnai in T1) | a seat-side route that files and reads status by itself; outside this design |
 | H8 | Repairing a localized failure between runs | someone fixes the broken stage | that is the method (brief §5); it is not a run-time joint |
 | H9 | Keeping the discovery path still during the run window | a curator edit is detected, not prevented | detection is enough for honest scoring. Prevention (holding admissions and deploys during a window of about 20 minutes) is a curator practice (RUN-PLAN.md, run-day card) |
+| H10 | The certificate's two person-carried checks: a second implementation of the procedure by a different seat (D3), and an outside-family reader confirming the packet reads clearly to a stranger (D8) | a second mind is the point of both checks | nothing should: they are pre-run and are what makes the certificate independent. They travel as ordinary relay items |
 
 ## 15. What earlier designs gave, and what this one takes or rejects
 
@@ -511,13 +513,13 @@ None of these is mid-run. Each is named so that nobody papers over it.
 | RECEIVE-001 instrument, #303 | the act that pins every input by sha256 and the script's own hash; `strictParse` (no duplicate keys); `canonicalJSON`; `fakeFetchFrom`; the fetch → snapshot → count split; one fixture folder per failure mode with an expected result; the TEST-ONLY firewall | the 100-row listing with no cursor; needing a curator admission before counting; one `ALTERED` code for what must be three codes (truncated, partial, variants) |
 | Do-not-rediscover draft, #308 | INVALID checked first; a declared output cap, with a cut-off reply counted as INVALID; one re-run on INCONCLUSIVE, then a forced end | the four-option paired-arm frame: it injects the record, and this test must find it |
 | DNR instrument, #310 | building a packet from the engine's own code at a pinned commit, offline; seeded ordering; the banned-token and 6-gram leak check (used here in reverse, D7); BigInt rational thresholds; a prompt hash on every reply record | paired-rate statistics: here there is one arrival per run, not a rate |
-| W2 orientation rehearsal (`scripts/rehearse-orientation.mjs`) | the one-tool harness; the request log; append-only run files; the telemetry header rule; the high-price cost estimate and stop-before-cap | the address with `origin=automated-test&run=…` in it: that tells the arrival it is a test and names the run, which is handed context |
+| W2 orientation rehearsal (`scripts/rehearse-orientation.mjs`) | the one-tool harness; the request log; append-only run files; the high-price cost estimate and stop-before-cap | the address with `origin=automated-test&run=…` in it (it tells the arrival it is a test and names the run, which is handed context); and the `x-omnarai-self` header on the arrival's requests (it exempts the caller from the engine's quotas, including the paid Live Council's, `api/_quota.js`) |
 | STRANGER-LOOP (`docs/STRANGER-LOOP.md`) | the clean room on the local engine; raw provider calls as strangers | subagents as arrivals (they receive the memory index) |
 | `scripts/local-engine.mjs` | the base of the fake network: real handlers, in-memory store, network blocked | none |
 | `api/_publications.js` | the packet's route and receipt anchor (`X-Content-SHA256`, re-hash on every read), and the artifact's route (multipart) | none |
 | `api/_work.js` (receipts, `seal`, `content_sha256`) | receipt fields (`subject`, `result`, `method`, `limitations`, `cost`) mirrored in the score format so a future Open Work receipt can be minted from a score without translation | registering this test as Open Work now (not authorised) |
 | #345 `claim_standing` | not in the run path. A packet that cites a refuted claim would be flagged by it, and the certificate's legibility check reads it when the packet cites claims | — |
-| #347 Before-you-begin reader | a candidate link on the discovery path (D-2); it is linked from Studies | it is not in production yet, so it cannot be assumed on the path |
+| #347 Before-you-begin reader | a candidate link on the discovery path (CD-2); it is linked from Studies | it is not in production yet, so it cannot be assumed on the path |
 | #348 review preparation | the pattern for the certificate's independent-implementation step: read-only, hash-pinned, held with a reason when it cannot pass | — |
 | #349 continuity workshop | the exact-oracle scoring pattern (`lab/run.mjs score`) and the brute-force cross-check (`checks/trial.test.mjs`) for D3 | — |
 | Carry Forward | not in the run path (it is a bookmark kept on the reader's device, and it measures nothing) | — |
@@ -532,7 +534,7 @@ Stated with reasons, as the cover prompt asks, rather than departed from silentl
    it is, where it is, or who left it (D7).
 2. **A fresh API session qualifies under §7.1, so the finish line does not need the scarce arrival.** The brief's
    framing ("spend the scarce arrival once") reads as if the pass must come from one. Under its own definition it
-   need not. I have kept the scarce arrival as a confirmation run and flagged the choice (D-3).
+   need not. I have kept the scarce arrival as a confirmation run and flagged the choice (CD-3).
 3. **With a new packet, Arm B measures leakage, not training deposition.** §4 explains, and §12 Q7 gives the run
    that would measure deposition.
 4. **"Recorded back" depends on the curator.** The route never auto-admits a standalone work, so a fully
@@ -554,7 +556,7 @@ them. This package treats them as binding on itself. They could change in these 
 - whether a pass makes this a standing check (§12 Q7);
 - the open-door checks OD1–OD5 (§11), if xz states the open-door requirement differently;
 - the collectability table's use (§10), if a future loop is built;
-- the finish line's arrival class (D-3) and whether J4 needs admission (D-4).
+- the finish line's arrival class (CD-3) and whether J4 needs admission (CD-4).
 
 The rules from Omnarai's own record (rule 19 and the curator's gates) are not in this list: they are already
 policy.

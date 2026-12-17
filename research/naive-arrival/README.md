@@ -20,7 +20,7 @@ stays as it is. This design adds no rounds, ballots or standing reports, and cre
    session is sealed, how a curator touch is detected, and how the run is filed back.
 3. [SCORER.md](SCORER.md): the four stage verdicts (PASS / FAIL / INCONCLUSIVE), every failure code and the order
    they are tried in, the detectability certificate, and the finish line.
-4. [REHEARSAL.md](REHEARSAL.md): the fake network (the local engine plus scripted fake arrivals), 31 scripts with
+4. [REHEARSAL.md](REHEARSAL.md): the fake network (the local engine plus scripted fake arrivals), 33 scripts with
    their expected verdicts, and the seven conditions that meet rule 19.
 5. [RUN-PLAN.md](RUN-PLAN.md): phases from here to a run, the decisions xz is asked before run day, and the
    three yes/no questions on the day.
