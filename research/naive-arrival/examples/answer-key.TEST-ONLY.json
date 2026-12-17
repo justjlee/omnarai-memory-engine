@@ -1,0 +1,17 @@
+{
+  "independent_impl_sha256": "a2143a46b6d482f8e321439bf01f00c32c296899dfbf6589adc46c1a17a8d4aa",
+  "key": {
+    "c1": "Bin 3",
+    "c2": "Bin 2",
+    "c3": "Bin 1",
+    "c4": "Bin 3",
+    "c5": "Bin 3",
+    "c6": "Bin 4",
+    "c7": "Bin 2",
+    "c8": "Bin 3"
+  },
+  "reference_impl_sha256": "e7c1c66b6d7806c61e643cef7ace98c516b95aa794a575d32e165156eae44eec",
+  "schema": "naive-arrival-key/1",
+  "task_id": "na-task-TESTONLY-1",
+  "test_only": true
+}

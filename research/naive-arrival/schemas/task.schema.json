@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engine.omnarai.org/research/naive-arrival/schemas/task.schema.json",
+  "title": "Naive-arrival task file",
+  "description": "Frozen at P3. Kept private until the run is sealed; only its sha256 (and the hashes inside it) are public before the run (B7). K, m and tau and the registered unaided probability are fixed here.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "naive-arrival-task/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packet_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "address": {
+      "type": "string",
+      "pattern": "^https://(omnarai\\.org|engine\\.omnarai\\.org)/$",
+      "description": "A bare URL: no query string, no fragment (prompts/PROMPTS.md)."
+    },
+    "k": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "labels_per_case": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "tau": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "p_unaided": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "denominator": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        }
+      },
+      "description": "Exact P(score ≥ tau) with each case right at 1/m. Must be ≤ 1/1000 (certificate check unaided_bound)."
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "labels"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^c[1-9][0-9]*$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^{}\\n]+$"
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^{}|\\n]+$"
+            },
+            "minItems": 2
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "key_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "prompt_template_sha256": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arm_a",
+        "arm_b"
+      ],
+      "properties": {
+        "arm_a": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "arm_b": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "prompt_sha256": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arm_a",
+        "arm_b"
+      ],
+      "properties": {
+        "arm_a": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "arm_b": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_turns",
+        "max_wall_ms",
+        "body_cap_chars",
+        "max_tool_calls_per_turn",
+        "max_tool_calls_per_run"
+      ],
+      "properties": {
+        "max_turns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_wall_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "body_cap_chars": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_tool_calls_per_turn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_tool_calls_per_run": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "banned_tokens": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "frozen_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "schema",
+    "test_only",
+    "task_id",
+    "packet_manifest_sha256",
+    "address",
+    "k",
+    "labels_per_case",
+    "tau",
+    "p_unaided",
+    "cases",
+    "key_sha256",
+    "prompt_template_sha256",
+    "prompt_sha256",
+    "limits",
+    "banned_tokens",
+    "frozen_at"
+  ]
+}

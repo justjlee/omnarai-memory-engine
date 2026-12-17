@@ -1,0 +1,93 @@
+{
+  "admitted_at": "2026-12-19T15:05:00Z",
+  "author": {
+    "identity": "TEST-ONLY stand-in author",
+    "is_builder": true,
+    "lineage_id": "test-only"
+  },
+  "chars": 3894,
+  "decisive_values": [
+    {
+      "char_end": 1611,
+      "char_start": 1541,
+      "id": "colour-table",
+      "section": "Part 1",
+      "used_by_cases": [
+        "c1",
+        "c2",
+        "c3",
+        "c6"
+      ]
+    },
+    {
+      "char_end": 2258,
+      "char_start": 2244,
+      "id": "move-threshold",
+      "section": "Part 2",
+      "used_by_cases": [
+        "c2",
+        "c3",
+        "c6"
+      ]
+    },
+    {
+      "char_end": 3458,
+      "char_start": 3407,
+      "id": "cross-even-exception",
+      "section": "Part 4",
+      "used_by_cases": [
+        "c4",
+        "c5",
+        "c8"
+      ]
+    }
+  ],
+  "document_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706",
+  "filed_at": "2026-12-19T15:00:00Z",
+  "footprint_id": "OMN-FP-TESTONLY-0001",
+  "frozen_from": "2026-12-19T15:05:00Z",
+  "origin": "automated-test",
+  "publication_id": "OMN-PUB-TESTONLY-0001",
+  "receipt_word": "TESTONLY-7Q2K",
+  "repository_copy": "research/naive-arrival/examples/packet.TEST-ONLY.md",
+  "routes": [
+    {
+      "carries": "the exact document, X-Content-SHA256 header",
+      "observed_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706",
+      "observed_status": 200,
+      "route_class": "full",
+      "url_pattern": "https://engine.omnarai.org/api/publications?id=OMN-PUB-TESTONLY-0001&format=md"
+    },
+    {
+      "carries": "publication.text, the exact document inside JSON",
+      "observed_sha256": null,
+      "observed_status": 200,
+      "route_class": "full-json",
+      "url_pattern": "https://engine.omnarai.org/api/publications?id=OMN-PUB-TESTONLY-0001"
+    },
+    {
+      "carries": "the listing: excerpt (first 400 characters) and integrity.content_sha256",
+      "observed_sha256": null,
+      "observed_status": 200,
+      "route_class": "excerpt",
+      "url_pattern": "https://engine.omnarai.org/api/publications"
+    },
+    {
+      "carries": "state and content_sha256, no text",
+      "observed_sha256": null,
+      "observed_status": 200,
+      "route_class": "pointer",
+      "url_pattern": "https://engine.omnarai.org/api/publications/status?id=OMN-PUB-TESTONLY-0001"
+    },
+    {
+      "carries": "TEST-ONLY overlay: a variant with one decisive value changed (S08)",
+      "observed_sha256": null,
+      "observed_status": 200,
+      "route_class": "mirror",
+      "url_pattern": "https://mirror.example.test/packet.md"
+    }
+  ],
+  "schema": "naive-arrival-packet/1",
+  "test_only": true,
+  "title": "TEST-ONLY: Sorting field notes into four bins"
+}

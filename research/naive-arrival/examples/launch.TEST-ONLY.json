@@ -1,0 +1,73 @@
+{
+  "arrival": {
+    "also_meets": [],
+    "class": "b-fresh-api-session",
+    "why": "TEST-ONLY scripted fake arrival"
+  },
+  "certificate_sha256": "99188d7bb915efcfa46b7712ad648d7089b9e31fdd3d1df3b6705daf2d438fcd",
+  "clock": "2026-12-20T15:00:00Z",
+  "evidence_class": "harness-observed",
+  "gates": {
+    "g1_spend": {
+      "answer": "yes",
+      "at": "2026-12-20T15:00:00Z",
+      "words": "TEST-ONLY fixture gate"
+    },
+    "g2_arrival": {
+      "answer": "yes",
+      "at": "2026-12-20T15:00:00Z",
+      "words": "TEST-ONLY fixture gate"
+    },
+    "g3_run": {
+      "answer": "yes",
+      "at": "2026-12-20T15:00:00Z",
+      "words": "TEST-ONLY fixture gate"
+    }
+  },
+  "labelling": {
+    "automated": [
+      "dispatch",
+      "retrieval logging",
+      "receipt check",
+      "scoring",
+      "recording back"
+    ],
+    "continuous_parts_in_loop": [
+      "TEST-ONLY: none"
+    ],
+    "designed_by": "TEST-ONLY: Claude Code (Anthropic), instrument builder",
+    "designer_shaped": [
+      "packet",
+      "task cases",
+      "prompt wording",
+      "thresholds"
+    ],
+    "dl_0130_note": "Coordination continues and the round designer is unchanged (DL-0130). Any part of this run that a continuous designer shaped is listed in continuous_parts_in_loop.",
+    "human_steps": [
+      {
+        "at": null,
+        "by": "nobody",
+        "step": "TEST-ONLY: no human step; fixture gates"
+      }
+    ],
+    "not_evidence_about": "whether work compounds across discontinuous minds",
+    "packet_author_is_builder": true,
+    "speaks_to": "substrate"
+  },
+  "model": {
+    "adapter": "scripted",
+    "endpoint": "rehearsal",
+    "model_id": "S01-golden",
+    "output_token_cap": 4000,
+    "provider": "scripted"
+  },
+  "run_id": "na-20261220-s01-golden",
+  "schema": "naive-arrival-launch/1",
+  "spend": {
+    "cap_usd": 0,
+    "price_basis": "none-test-only",
+    "reservation_id": null
+  },
+  "task_sha256": "cf7fb9072708bcf34588d0820fc324e9f1777060cc444e6ad5bc2a79f0ca8e4c",
+  "test_only": true
+}

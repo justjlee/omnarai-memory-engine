@@ -1,0 +1,24 @@
+{
+  "admission_required": false,
+  "audit_reproduced_score": true,
+  "because": [
+    "stages 1-3 PASS in Arm A",
+    "Arm B 2 of 8, below tau 7",
+    "stage 4 PASS",
+    "no run-level code",
+    "harness-observed",
+    "J4 RECORDED with matching hash"
+  ],
+  "finish_line_met": true,
+  "j4": {
+    "admitted": true,
+    "content_sha256_matches": true,
+    "publication_id": "OMN-PUB-TESTONLY-0002",
+    "refusal_code": null,
+    "state": "RECORDED"
+  },
+  "run_id": "na-20261220-s01-golden",
+  "schema": "naive-arrival-finish/1",
+  "score_sha256": "c96bcd60f34776cc979e513d58245d2111841afca6b56270acf6493c163ea539",
+  "test_only": true
+}

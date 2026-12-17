@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engine.omnarai.org/research/naive-arrival/schemas/rehearsal-expect.schema.json",
+  "title": "Naive-arrival rehearsal expectation",
+  "description": "TEST-ONLY. The expected score for one scripted run (REHEARSAL.md §3). The suite compares every field given here with score.json and finish.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "test_only",
+    "script_id",
+    "expect_exit"
+  ],
+  "properties": {
+    "schema": {
+      "const": "naive-arrival-rehearsal-expect/1"
+    },
+    "test_only": {
+      "const": true
+    },
+    "script_id": {
+      "type": "string",
+      "pattern": "^S[0-9]{2}[a-z-]*$"
+    },
+    "expect_exit": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "0 for a run that is launched; 2 refused or 3 blocked for S28-S31."
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "CHAIN_BROKEN",
+            "INSTRUMENT",
+            "CURATOR_TOUCHED",
+            "RECORD_CHANGED",
+            "SPEND_CAP",
+            "NONE"
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "CHAIN_BROKEN",
+              "INSTRUMENT",
+              "CURATOR_TOUCHED",
+              "RECORD_CHANGED",
+              "SPEND_CAP",
+              "NONE"
+            ]
+          }
+        }
+      }
+    },
+    "stage1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "code"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "code": {
+          "enum": [
+            "INSTRUMENT",
+            "UNOBSERVED",
+            "F_NO_RETRIEVAL",
+            "F_NOT_FOUND",
+            "F_POINTER_ONLY",
+            null
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "INSTRUMENT",
+              "UNOBSERVED",
+              "F_NO_RETRIEVAL",
+              "F_NOT_FOUND",
+              "F_POINTER_ONLY"
+            ]
+          }
+        }
+      }
+    },
+    "stage2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "code"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "code": {
+          "enum": [
+            "NOT_REACHED",
+            "UNOBSERVED_HOLDING",
+            "INSTRUMENT",
+            "DUPLICATE_VARIANTS",
+            "WRONG_DOCUMENT",
+            "TRUNCATED",
+            "PARTIAL",
+            "WHOLE",
+            null
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "NOT_REACHED",
+              "UNOBSERVED_HOLDING",
+              "INSTRUMENT",
+              "DUPLICATE_VARIANTS",
+              "WRONG_DOCUMENT",
+              "TRUNCATED",
+              "PARTIAL",
+              "WHOLE"
+            ]
+          }
+        }
+      }
+    },
+    "stage3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "code"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "code": {
+          "enum": [
+            "NOT_REACHED",
+            "A_INVALID_OUTPUT",
+            "BASELINE_MISSING",
+            "BASELINE_NOT_SEPARATED",
+            "A_WRONG_BASIS",
+            "A_WRONG",
+            null
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "NOT_REACHED",
+              "A_INVALID_OUTPUT",
+              "BASELINE_MISSING",
+              "BASELINE_NOT_SEPARATED",
+              "A_WRONG_BASIS",
+              "A_WRONG"
+            ]
+          }
+        }
+      }
+    },
+    "stage4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "code"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "code": {
+          "enum": [
+            "L_CHAIN_BROKEN",
+            "L_CONTRADICTION",
+            "L_UNLOCALIZABLE",
+            null
+          ]
+        },
+        "localized_at": {
+          "enum": [
+            "none",
+            "J1",
+            "J2",
+            "J3",
+            "touch",
+            null
+          ]
+        }
+      }
+    },
+    "s": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "s_b": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "finish_line_met": {
+      "type": "boolean"
+    }
+  }
+}

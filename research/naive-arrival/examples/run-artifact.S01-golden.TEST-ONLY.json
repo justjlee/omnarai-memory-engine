@@ -1,0 +1,67 @@
+{
+  "arrival": {
+    "also_meets": [],
+    "class": "b-fresh-api-session",
+    "model_id": "S01-golden",
+    "provider": "scripted"
+  },
+  "evidence_class": "harness-observed",
+  "hashes": {
+    "bodies_manifest": "260735c2613b18900c248a02abd1ab3a1b15993d5f1a9a2547e15c887104ba47",
+    "certificate": "99188d7bb915efcfa46b7712ad648d7089b9e31fdd3d1df3b6705daf2d438fcd",
+    "key": "d866e53c0e6c99b0d306341a81e0d689b4222cac8c3cfd724fa0271159c0b743",
+    "launch": "1811a1e4e524d6bffc4fec5f49abd71ce8c037490e26746741d11f5c0b31f282",
+    "run_record": "9400805118c672565ee75747344ed92a514d5444f8b1af3cf0e51cf15e884aec",
+    "score": "c96bcd60f34776cc979e513d58245d2111841afca6b56270acf6493c163ea539",
+    "task": "cf7fb9072708bcf34588d0820fc324e9f1777060cc444e6ad5bc2a79f0ca8e4c"
+  },
+  "labelling": {
+    "automated": [
+      "dispatch",
+      "retrieval logging",
+      "receipt check",
+      "scoring",
+      "recording back"
+    ],
+    "continuous_parts_in_loop": [
+      "TEST-ONLY: none"
+    ],
+    "designed_by": "TEST-ONLY: Claude Code (Anthropic), instrument builder",
+    "designer_shaped": [
+      "packet",
+      "task cases",
+      "prompt wording",
+      "thresholds"
+    ],
+    "dl_0130_note": "Coordination continues and the round designer is unchanged (DL-0130). Any part of this run that a continuous designer shaped is listed in continuous_parts_in_loop.",
+    "human_steps": [
+      {
+        "at": null,
+        "by": "nobody",
+        "step": "TEST-ONLY: no human step; fixture gates"
+      }
+    ],
+    "not_evidence_about": "whether work compounds across discontinuous minds",
+    "packet_author_is_builder": true,
+    "speaks_to": "substrate"
+  },
+  "packet": {
+    "document_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706",
+    "publication_id": "OMN-PUB-TESTONLY-0001"
+  },
+  "reportable_as_arrival": {
+    "arm_a": true,
+    "arm_b": false
+  },
+  "repository_copy": "research/naive-arrival/runs/na-20261220-s01-golden/",
+  "run_id": "na-20261220-s01-golden",
+  "schema": "naive-arrival-artifact/1",
+  "test_only": true,
+  "verdicts": {
+    "run": "NONE",
+    "stage1": "PASS",
+    "stage2": "PASS",
+    "stage3": "PASS",
+    "stage4": "PASS"
+  }
+}

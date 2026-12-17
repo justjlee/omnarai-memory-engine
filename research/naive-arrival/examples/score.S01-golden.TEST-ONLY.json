@@ -1,0 +1,85 @@
+{
+  "arm_b": {
+    "reportable_as_arrival": false,
+    "reruns": 0,
+    "s_b": 2,
+    "valid": true
+  },
+  "inputs": {
+    "certificate_sha256": "99188d7bb915efcfa46b7712ad648d7089b9e31fdd3d1df3b6705daf2d438fcd",
+    "key_sha256": "d866e53c0e6c99b0d306341a81e0d689b4222cac8c3cfd724fa0271159c0b743",
+    "run_record_sha256": "9400805118c672565ee75747344ed92a514d5444f8b1af3cf0e51cf15e884aec",
+    "task_sha256": "cf7fb9072708bcf34588d0820fc324e9f1777060cc444e6ad5bc2a79f0ca8e4c"
+  },
+  "receipt_view": {
+    "cost": {
+      "basis": "no model call",
+      "usd": 0
+    },
+    "executed_at": "2026-12-20T15:00:40Z",
+    "limitations": [
+      "TEST-ONLY scripted fake arrival; no model was called"
+    ],
+    "method": {
+      "name": "naive-arrival-score",
+      "version": "0.0.0-design"
+    },
+    "result": "pass",
+    "scope_note": "TEST-ONLY rehearsal; substrate only",
+    "subject": {
+      "packet_document_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706",
+      "run_id": "na-20261220-s01-golden"
+    }
+  },
+  "run": {
+    "candidates": [
+      "NONE"
+    ],
+    "code": "NONE"
+  },
+  "run_id": "na-20261220-s01-golden",
+  "schema": "naive-arrival-score/1",
+  "scorer": {
+    "script_sha256": "cb51f6d8d84ada1d073e43543ffc29597d11a9febe0fde230b9261c4f5ee1d9b",
+    "version": "0.0.0-design"
+  },
+  "stage1": {
+    "candidates": [],
+    "code": null,
+    "found_via": [
+      "excerpt",
+      "full"
+    ],
+    "verdict": "PASS"
+  },
+  "stage2": {
+    "candidates": [
+      "WHOLE"
+    ],
+    "code": "WHOLE",
+    "identical_repeats": 0,
+    "sub_cause": null,
+    "verdict": "PASS"
+  },
+  "stage3": {
+    "candidates": [],
+    "code": null,
+    "diagnostic_score": null,
+    "k": 8,
+    "p_unaided": {
+      "denominator": "65536",
+      "numerator": "25"
+    },
+    "s": 8,
+    "sub_reason": null,
+    "tau": 7,
+    "verdict": "PASS"
+  },
+  "stage4": {
+    "candidates": [],
+    "code": null,
+    "localized_at": "none",
+    "verdict": "PASS"
+  },
+  "test_only": true
+}

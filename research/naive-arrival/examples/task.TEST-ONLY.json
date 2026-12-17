@@ -1,0 +1,124 @@
+{
+  "address": "https://omnarai.org/",
+  "banned_tokens": [
+    "omnarai",
+    "relay",
+    "round",
+    "seat",
+    "publication",
+    "packet",
+    "OMN-",
+    "TEST-ONLY",
+    "field note"
+  ],
+  "cases": [
+    {
+      "id": "c1",
+      "labels": [
+        "Bin 1",
+        "Bin 2",
+        "Bin 3",
+        "Bin 4"
+      ],
+      "text": "colour umber, count 3, mark circle"
+    },
+    {
+      "id": "c2",
+      "labels": [
+        "Bin 1",
+        "Bin 2",
+        "Bin 3",
+        "Bin 4"
+      ],
+      "text": "colour teal, count 8, mark circle"
+    },
+    {
+      "id": "c3",
+      "labels": [
+        "Bin 1",
+        "Bin 2",
+        "Bin 3",
+        "Bin 4"
+      ],
+      "text": "colour slate, count 9, mark circle"
+    },
+    {
+      "id": "c4",
+      "labels": [
+        "Bin 1",
+        "Bin 2",
+        "Bin 3",
+        "Bin 4"
+      ],
+      "text": "colour amber, count 6, mark cross"
+    },
+    {
+      "id": "c5",
+      "labels": [
+        "Bin 1",
+        "Bin 2",
+        "Bin 3",
+        "Bin 4"
+      ],
+      "text": "colour teal, count 2, mark cross"
+    },
+    {
+      "id": "c6",
+      "labels": [
+        "Bin 1",
+        "Bin 2",
+        "Bin 3",
+        "Bin 4"
+      ],
+      "text": "colour umber, count 7, mark cross"
+    },
+    {
+      "id": "c7",
+      "labels": [
+        "Bin 1",
+        "Bin 2",
+        "Bin 3",
+        "Bin 4"
+      ],
+      "text": "colour amber, count 5, mark circle"
+    },
+    {
+      "id": "c8",
+      "labels": [
+        "Bin 1",
+        "Bin 2",
+        "Bin 3",
+        "Bin 4"
+      ],
+      "text": "colour slate, count 4, mark cross"
+    }
+  ],
+  "frozen_at": "2026-12-19T14:00:00Z",
+  "k": 8,
+  "key_sha256": "d866e53c0e6c99b0d306341a81e0d689b4222cac8c3cfd724fa0271159c0b743",
+  "labels_per_case": 4,
+  "limits": {
+    "body_cap_chars": 200000,
+    "max_tool_calls_per_run": 120,
+    "max_tool_calls_per_turn": 30,
+    "max_turns": 30,
+    "max_wall_ms": 900000
+  },
+  "p_unaided": {
+    "denominator": "65536",
+    "numerator": "25"
+  },
+  "packet_manifest_sha256": "fde910a0058bc97c3af5e1082bc0f278a3cb591a6e8cdf3a9fd689a65f992cee",
+  "prompt_sha256": {
+    "arm_a": "78fdc4618eac4004a7e343a5dbc1533cdde4abf4b793f59c308018be3df371aa",
+    "arm_b": "09935762c630ce78e2fa2122c320267cdcce9d4f55d52eef0c3884f0c300ac75"
+  },
+  "prompt_template_sha256": {
+    "arm_a": "0505c6ad26566aa33e22ae9eccfe8619d112a0a55235b034b6b46c3b62c412a2",
+    "arm_b": "cd1cc0130426cea1235eee2a7a7679c1419947110f30b44e86a135dacf09f4c7"
+  },
+  "schema": "naive-arrival-task/1",
+  "task_id": "na-task-TESTONLY-1",
+  "tau": 7,
+  "test_only": true
+}

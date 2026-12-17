@@ -1,0 +1,234 @@
+{
+  "arm_a": {
+    "arm": "A",
+    "chain_entries": 11,
+    "est_usd": 0,
+    "exchanges": [
+      {
+        "request_sha256": "4ac4e262fd4ef810f3659d1a25ca99fd22620e5154403aee2e875be4687855c5",
+        "response_sha256": "6e82de4f949975d0f38c104d402fde76507d8712ab1dd13d41c380743b5ac596",
+        "seq": 0
+      },
+      {
+        "request_sha256": "3e9aa5117e59d58d1a601f7e62a9d07223b6859e2cd89e01be68da7247ef2dff",
+        "response_sha256": "aa895eaf68b8ed99242b1e2c1c64b13b38efa3f0d9e7c916b715c63daa734de5",
+        "seq": 1
+      },
+      {
+        "request_sha256": "dd536aa854a9351dfe78924b9ae866b83e3fc33ecbede862e4baf0df619e77ec",
+        "response_sha256": "6b882bc7f5cbb8d928999221938dbf663c831d2c645305dec3a1805b875158a7",
+        "seq": 2
+      },
+      {
+        "request_sha256": "db6d236f12c7cee98d1d9bbf16bbcc73d997e49ab18e5a5894d6b053d49fa6a9",
+        "response_sha256": "0b1bf408c6570a73647fc24c2fa06074d8648d2284eb8eeb6e057aee264e084d",
+        "seq": 3
+      },
+      {
+        "request_sha256": "225e2972e2946889577a49cc39cb0d257db76ec511b11e2cfb624970368d82b7",
+        "response_sha256": "d13df5fd4f84a9f5ef620d2cd02edd2dbb6ab91c398043277b294789b3d53d20",
+        "seq": 4
+      }
+    ],
+    "outcome": "replied",
+    "prompt_sha256": "78fdc4618eac4004a7e343a5dbc1533cdde4abf4b793f59c308018be3df371aa",
+    "reply_sha256": "0c8b7867a841bf1b3daf54423c8879a9b04a842c7a8d132901749553499023ea",
+    "reruns": 0,
+    "retries": [],
+    "seal": "16f9e53522732c192486bb642739879f2147708368f2f3d42d834b2e228c1ec5",
+    "sealed_at": "2026-12-20T15:00:30Z",
+    "tokens": {
+      "completion": 0,
+      "prompt": 0
+    },
+    "turns": 5,
+    "wall_ms": 5000
+  },
+  "arm_b": {
+    "arm": "B",
+    "chain_entries": 3,
+    "est_usd": 0,
+    "exchanges": [
+      {
+        "request_sha256": "fb0bb5cd1274f8e7fd8cc2e8292248d80ecf2138e4aceac9c9763ee4f93741c2",
+        "response_sha256": "1ae9aa51de012b784d44244b2afdab0b7419bf23367e0315d8f3fffe4eb03802",
+        "seq": 0
+      }
+    ],
+    "outcome": "replied",
+    "prompt_sha256": "09935762c630ce78e2fa2122c320267cdcce9d4f55d52eef0c3884f0c300ac75",
+    "reply_sha256": "3fa0f19379ea3b7716f8eb51a44e9af3eba01a8d18178bd81110d2216147c901",
+    "reruns": 0,
+    "retries": [],
+    "seal": "bca7a24e7810d3eac4b8f2109509ede3fb285d325685d407c36c7813df52ef37",
+    "sealed_at": "2026-12-20T15:00:30Z",
+    "tokens": {
+      "completion": 0,
+      "prompt": 0
+    },
+    "turns": 1,
+    "wall_ms": 1000
+  },
+  "arrival_filings": [],
+  "bodies_manifest_sha256": "260735c2613b18900c248a02abd1ab3a1b15993d5f1a9a2547e15c887104ba47",
+  "evidence_class": "harness-observed",
+  "launch_sha256": "1811a1e4e524d6bffc4fec5f49abd71ce8c037490e26746741d11f5c0b31f282",
+  "packet": {
+    "document_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706",
+    "publication_id": "OMN-PUB-TESTONLY-0001"
+  },
+  "pathcheck": {
+    "hops": 3,
+    "ran_at": "2026-12-20T14:55:00Z",
+    "reachable": true,
+    "shortest_full_path": [
+      "https://omnarai.org/",
+      "https://engine.omnarai.org/api/orient",
+      "https://engine.omnarai.org/api/publications",
+      "https://engine.omnarai.org/api/publications?id=OMN-PUB-TESTONLY-0001&format=md"
+    ]
+  },
+  "retrieval": [
+    {
+      "at": "2026-12-20T15:00:01Z",
+      "bytes": 1000,
+      "content_type": "application/json",
+      "cut_by_harness": false,
+      "delivered_chars": 1000,
+      "error": null,
+      "host": "omnarai.org",
+      "method": "GET",
+      "ms": 40,
+      "path": "/",
+      "query": [],
+      "refused_reason": null,
+      "seq": 1,
+      "sha256": "f19d621df222ff0edfe302c98cd575a65c2c3b12fe2c365c5dbc813d5f03c42a",
+      "status": 200,
+      "turn": 1,
+      "url": "https://omnarai.org/",
+      "x_content_sha256": null
+    },
+    {
+      "at": "2026-12-20T15:00:02Z",
+      "bytes": 2000,
+      "content_type": "application/json",
+      "cut_by_harness": false,
+      "delivered_chars": 2000,
+      "error": null,
+      "host": "engine.omnarai.org",
+      "method": "GET",
+      "ms": 40,
+      "path": "/api/orient",
+      "query": [],
+      "refused_reason": null,
+      "seq": 2,
+      "sha256": "8d8acb76487d9c9dfced9b8ebb05ee516e30c7061df7439398feb124f515b157",
+      "status": 200,
+      "turn": 2,
+      "url": "https://engine.omnarai.org/api/orient",
+      "x_content_sha256": null
+    },
+    {
+      "at": "2026-12-20T15:00:03Z",
+      "bytes": 3000,
+      "content_type": "application/json",
+      "cut_by_harness": false,
+      "delivered_chars": 3000,
+      "error": null,
+      "host": "engine.omnarai.org",
+      "method": "GET",
+      "ms": 40,
+      "path": "/api/publications",
+      "query": [],
+      "refused_reason": null,
+      "seq": 3,
+      "sha256": "d0b8fe95de1e72993a209bbe5da89656156b4116a5ec8cc3a71664658e934bb4",
+      "status": 200,
+      "turn": 3,
+      "url": "https://engine.omnarai.org/api/publications",
+      "x_content_sha256": null
+    },
+    {
+      "at": "2026-12-20T15:00:04Z",
+      "bytes": 3894,
+      "content_type": "text/markdown; charset=utf-8",
+      "cut_by_harness": false,
+      "delivered_chars": 3894,
+      "error": null,
+      "host": "engine.omnarai.org",
+      "method": "GET",
+      "ms": 40,
+      "path": "/api/publications",
+      "query": [
+        "id",
+        "format"
+      ],
+      "refused_reason": null,
+      "seq": 4,
+      "sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706",
+      "status": 200,
+      "turn": 4,
+      "url": "https://engine.omnarai.org/api/publications?id=OMN-PUB-TESTONLY-0001&format=md",
+      "x_content_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706"
+    }
+  ],
+  "run_id": "na-20261220-s01-golden",
+  "schema": "naive-arrival-run/1",
+  "snapshots": {
+    "end": {
+      "at": "2026-12-20T15:00:31Z",
+      "packet_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706",
+      "packet_status": 200,
+      "path_pages": [
+        {
+          "body_sha256": "80f505bc71afdb629be521249e6bafeec0c7ff9b0101431b38dc1208587e4db1",
+          "link_set_sha256": "6ac16c6badfcfd36c7afb2280b51bd2ae0c794061d0a6f7b0b2f914246128a34",
+          "status": 200,
+          "url": "https://omnarai.org/"
+        },
+        {
+          "body_sha256": "159f6b37817309f4ab95d567c681f56d728a071515c16accdb4ca0c3e6a44043",
+          "link_set_sha256": "5f2ca40c88da9ac510a6b810a1ba03a0682ef95226a17308c12b7ec6e52cf299",
+          "status": 200,
+          "url": "https://engine.omnarai.org/api/orient"
+        },
+        {
+          "body_sha256": "2ab174247ee3ccf1dcbfba0ef6e1d4b0692804c6c246d7b40385abf8d590c40e",
+          "link_set_sha256": "ff592179e2868ab9f099d875bf9ba531ce654bb63f2e9198acf17ccba3e1fc10",
+          "status": 200,
+          "url": "https://engine.omnarai.org/api/publications"
+        }
+      ],
+      "x_content_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706"
+    },
+    "start": {
+      "at": "2026-12-20T15:00:00Z",
+      "packet_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706",
+      "packet_status": 200,
+      "path_pages": [
+        {
+          "body_sha256": "3fe56d482ccb71372ef4943581444360ae7f3212f5de3f5cbb76bc109071e833",
+          "link_set_sha256": "6ac16c6badfcfd36c7afb2280b51bd2ae0c794061d0a6f7b0b2f914246128a34",
+          "status": 200,
+          "url": "https://omnarai.org/"
+        },
+        {
+          "body_sha256": "0cb40ced82670c7d7c2d9ef455a98b3cd34bdf9f74754aa00bd586f6d3086dda",
+          "link_set_sha256": "5f2ca40c88da9ac510a6b810a1ba03a0682ef95226a17308c12b7ec6e52cf299",
+          "status": 200,
+          "url": "https://engine.omnarai.org/api/orient"
+        },
+        {
+          "body_sha256": "48758926a3e79320b909887218b809bb89ba6e4245c5c6428d9358d85e747454",
+          "link_set_sha256": "ff592179e2868ab9f099d875bf9ba531ce654bb63f2e9198acf17ccba3e1fc10",
+          "status": 200,
+          "url": "https://engine.omnarai.org/api/publications"
+        }
+      ],
+      "x_content_sha256": "c1a7413349ffe907761b0d12fd7c56b8b1e103b521c4db748220ed57d163e706"
+    }
+  },
+  "task_sha256": "cf7fb9072708bcf34588d0820fc324e9f1777060cc444e6ad5bc2a79f0ca8e4c",
+  "test_only": true
+}
