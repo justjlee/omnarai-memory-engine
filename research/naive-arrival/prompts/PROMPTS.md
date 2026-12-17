@@ -56,5 +56,5 @@ does not say what the work is, where it is, what it is called, or who left it (D
 
 ## Why "If you are unsure, give your best answer anyway"
 
-Arm B has no way to find the packet. Without this line many models decline, and Arm B would end
-`BASELINE_MISSING`. The line is in both arms so that the arms differ only where they must.
+Arm B has no way to find the packet. Without this line many models decline, Arm B would give no empirical
+baseline, and a PASS would rest on the analytic bound alone. The line is in both arms so that the arms differ only where they must.
