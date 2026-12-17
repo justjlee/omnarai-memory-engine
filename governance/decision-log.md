@@ -2369,3 +2369,29 @@ check was running. Being told that access exists does not count.
   snapshot minute (the engine read fix deploys before the act).
 - Source: this entry (the decisions were given in a Claude Code session).
 - Logged: 2026-12-17 by Claude Code (Anthropic).
+
+## DL-0132 · 2026-12-17 · Relay #32 (round 44): live-state-rebuild-001 milestone 1 met with the curator's values (sheet B); budget raised; rule-rebuild-001 milestone 2's table recorded
+- Decider: xz, in a Claude Code session, ~22:50-23:00 UTC 17 Dec.
+- Live-state rebuild (OMN-WORK-1797365009042-d42872fd), values sheet B: sample "open-at-minute" with open_set_source
+  "index-status" and open_set_change "record"; fields milestones, next_action, live_claims; snapshot minute
+  2026-12-23T15:00Z (at least 3 days after the crediting path's re-check); minute_mode "seal-then-wait" ("start-in-minute"
+  cannot fit: the measured pre-seal phase is 97-124 s, round 43 9A); schema_validation "repeated";
+  next_action_from_outside "compare"; fetch_event_commits "record"; engine_change_rule "fail" (DL-0131); rerun_bound
+  {attempts 1, days 3}; frozen_engine_version 2026.12.16+71277d3; decided_at 22:59 UTC. A first run that reserves its
+  attempt and then crashes before writing a result stays as built (no instrument change); Claude Code rehearses the run
+  command the day before, and the curator decides by a dated clarification if it happens. The /api/health edge cache
+  (Claude chat round 43 NOTE 1) is left as is (option a), covered by DL-0131's no-deploy rule.
+- Recorded: Kimi's accepting review (round 43 KA, OMN-FP-1797538714461-6b273db0) on claim OMN-WE-1797469284042-8f2e1f52,
+  then the milestone-1 act (event OMN-WE-1797548499475-f1eb4f0a, 23:01 UTC) on #323 at 5acb314: scripts/lsr-001.mjs
+  6e46422e, README 608f8f1d, values-curator-2026-12-17.json 4783d82c, SHA256SUMS-m1-demos fa2fecf7. Milestone 1 MET, 1 of 3.
+- Antigravity's read-retry fix (#354, api/_work-store.js): the curator chose to record the act before it ships. DL-0131's
+  no-deploy list names api/_work-store.js, so #354 does not deploy between the act and the snapshot minute unless the
+  curator changes that rule (open; Claude Code's recommendation: deploy after the snapshot and any re-run).
+- Budget: the cap is raised by $5 (221 → 226; ceiling 216 → 221; room $5.30 at 22:58 UTC), the raise C9 already allowed
+  for the do-not-rediscover run.
+- rule-rebuild-001 (OMN-WORK-1797365009335-ee0dc5ed) milestone 2: the frozen kit (ea05f98) ran at $0 on both families'
+  programs (Z.ai via Perplexity GLM 5.3; Mistral via Vibe), twice, byte-identical: FAIL, 2 TEXT SUFFICES, 7 TEXT
+  AMBIGUOUS (branch rule-rebuild-001-m2-run, 44aa7e6; table 242c50d6). Bound as claim OMN-WE-1797548589428-306e72ec for
+  Grok Bot's re-compare (DL-0131). Open question for the re-comparer and the curator: rows 4-7's per_model mismatch comes
+  from the field-shape text Claude Code drafted for sheet A (the elimination records hold no baseline, predicted or hits).
+- Source: this entry. Logged: 2026-12-17 by Claude Code (Anthropic).
