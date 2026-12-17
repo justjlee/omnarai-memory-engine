@@ -38,7 +38,8 @@
 //      deadline passing, closes milestones 2 and 3 unmet by curator act (the result says so). B1 (round 42): the re-run
 //      is bound to the run ledger (write-once records of each attempt), not to the predecessor the caller names; the
 //      ledger's first-run record holds the original deadline. B2: every compared packet field is checked against the
-//      engine's shape before comparison; a malformed one is INCONCLUSIVE.
+//      engine's shape before comparison; a malformed one is INCONCLUSIVE. C3 (a), relay #31: the snapshot's reads run
+//      concurrently in three groups (health + index; every packet; then every CL10 second read), results in fixed order.
 //
 // No model is called. No key is read. The real path imports nothing from api/ (CL7). Exit 0 = a result file was written
 // (any outcome). Exit 2 = refused (no result).
@@ -830,21 +831,23 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
   if (values.minute_mode === "seal-then-wait") { const wait = minuteMs(values.snapshot_minute_utc) - Date.parse(now()); if (wait > 0) await sleep(wait); }
 
   // 5. The live snapshot, all inside the snapshot window: health, the index, each sampled problem's packet (CL9, CL13),
-  // then CL10's second read of each sampled problem's events view.
+  // then CL10's second read of each sampled problem's events view. C3 (a), relay #31: three groups, each read
+  // concurrently, in CL10's order: (1) health and the index; (2) every packet, only after (1); (3) every second events
+  // read, only after EVERY packet. What is read, sealed and compared, and the minute, are unchanged. Every result and
+  // failure is collected in the fixed order (health, index, then the sample's order), whichever read ends first, so
+  // the files a run writes do not depend on network timing.
   const snapshot_read_at = now();
-  const health = await keep(null, () => getJSON(net, `${base}/api/health`, "health"));
-  const index = await keep(null, () => getJSON(net, `${base}/api/open-work`, "live snapshot of the open-work index"));
+  const settle = async (fn) => { try { return { value: await fn() }; } catch (e) { if (e instanceof Incomplete) return { reason: e.message }; throw e; } };
+  const group = async (reads) => {
+    const out = await Promise.all(reads.map(([, fn]) => settle(fn)));
+    return out.map((r, k) => { if ("reason" in r) { failures.push({ problem: reads[k][0], reason: r.reason }); return null; } return r.value; });
+  };
+  const [health, index] = await group([[null, () => getJSON(net, `${base}/api/health`, "health")], [null, () => getJSON(net, `${base}/api/open-work`, "live snapshot of the open-work index")]]);
   if (index && !Array.isArray(index.problems)) failures.push({ problem: null, reason: "live snapshot: no problems list" });
   const packets = new Map();
-  for (const p of derived) {
-    const pk = await keep(p.id, () => getJSON(net, `${base}/api/open-work?id=${p.id}`, `snapshot packet ${p.id}`));
-    if (pk) packets.set(p.id, pk);
-  }
+  (await group(derived.map((p) => [p.id, () => getJSON(net, `${base}/api/open-work?id=${p.id}`, `snapshot packet ${p.id}`)]))).forEach((pk, k) => { if (pk) packets.set(derived[k].id, pk); });
   const rereads = new Map();
-  for (const p of derived) {
-    const view = await keep(p.id, () => readEventsView(net, p.id, base, "CL10 second events read"));
-    if (view) rereads.set(p.id, view);
-  }
+  (await group(derived.map((p) => [p.id, () => readEventsView(net, p.id, base, "CL10 second events read")]))).forEach((view, k) => { if (view) rereads.set(derived[k].id, view); });
   const snapshot_done_at = now();
   if (enforceMinute) {
     for (const [what, t] of [["started", snapshot_read_at], ["ended (the CL10 second events read included)", snapshot_done_at]]) if (t.slice(0, 16) + "Z" !== values.snapshot_minute_utc) failures.push({ problem: null, reason: `the snapshot ${what} at ${t}, outside the registered minute ${values.snapshot_minute_utc} (minute_mode ${JSON.stringify(values.minute_mode)}, Q2; CL10, CL13: a late read is INCONCLUSIVE)` });

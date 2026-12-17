@@ -1,4 +1,4 @@
-// Live-state rebuild instrument (scripts/lsr-001.mjs, instrument-rule/3), TEST-ONLY. Round 38, 39, 41 and 42 item 9A, Claude chat; Round 42 item 5A fixes (Dot B1, B2: [F10-B1], [F11-B2]), Claude Code.
+// Live-state rebuild instrument (scripts/lsr-001.mjs, instrument-rule/3), TEST-ONLY. Round 38, 39, 41 and 42 item 9A, Claude chat; Round 42 item 5A fixes (Dot B1, B2: [F10-B1], [F11-B2]), Claude Code; C3 (a), relay #31 ([C3a]), Claude Code.
 //
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-001.mjs
 //
@@ -718,4 +718,40 @@ test("[F11-B2] Dot's F11: a packet field outside the engine's shape is INCONCLUS
   assert.equal((await run((pk) => { pk.next_action.milestone = 1; })).outcome, "FAIL");
   assert.equal((await demo(load("D1-match"))).res.outcome, "PASS");
   assert.equal((await demo(load("D7-no-crediting-event-equal"))).res.outcome, "PASS");
+});
+
+// ── C3 (a), relay #31: the snapshot reads concurrently in three groups, in CL10's order ───────────────────────────────
+test("[C3a] the snapshot reads in three concurrent groups (health+index; every packet; then every CL10 re-read): reads that would end late one by one end inside the minute; order and results are fixed", async () => {
+  // A virtual clock: each read after the seal takes 12 s from when it starts. One by one, D1's six snapshot reads
+  // take 72 s (past the minute); in three groups, 36 s.
+  const T0 = Date.parse("2026-12-15T15:00:00.000Z"), D = 12000;
+  let t = T0, inSnap = false, inFlight = 0, maxInFlight = 0;
+  const spans = [];
+  const timed = (net) => async (u) => {
+    if (u.endsWith("/api/health")) inSnap = true;
+    if (!inSnap) return net(u);
+    const start = t; inFlight++; maxInFlight = Math.max(maxInFlight, inFlight);
+    await new Promise((r) => setImmediate(r));
+    t = Math.max(t, start + D); inFlight--;
+    spans.push({ u, start, end: start + D });
+    return net(u);
+  };
+  const r = (await demo(load("D1-match"), { wrap: timed, now: () => new Date(t).toISOString(), enforceMinute: true })).res;
+  assert.equal(r.outcome, "PASS", r.failures.map((f) => f.reason).join(" | "));
+  assert.equal(r.snapshot_done_at, "2026-12-15T15:00:36.000Z", "three groups of 12 s");
+  assert.equal(maxInFlight, 2, "two problems' packets (and re-reads) in flight together");
+  const kind = (u) => (u.endsWith("/api/health") || u.endsWith("/api/open-work") ? 1 : u.endsWith("&events=1") ? 3 : 2);
+  for (const g of [1, 2, 3]) assert.equal(new Set(spans.filter((s) => kind(s.u) === g).map((s) => s.start)).size, 1, `group ${g} starts together`);
+  const end = (g) => Math.max(...spans.filter((s) => kind(s.u) === g).map((s) => s.end)), start = (g) => Math.min(...spans.filter((s) => kind(s.u) === g).map((s) => s.start));
+  assert.ok(start(2) >= end(1) && start(3) >= end(2), "CL10's order: every packet after health and the index; every re-read after every packet");
+  // Whichever read ends first, the result is assembled in the fixed order: reverse the completion order (later
+  // problems answer first) and fail both packets; the files match a run whose reads end in order.
+  const fx = load("D1-match");
+  for (const id of ["OMN-WORK-1790000000001-0000000a", "OMN-WORK-1790000000002-0000000b"]) fx.network[`${L.ENGINE}/api/open-work?id=${id}`] = { status: 503, body: {} };
+  const reverse = (net) => async (u) => { const m = u.match(/(\d)-0000000[ab]/); await new Promise((res) => setTimeout(res, m ? (m[1] === "1" ? 30 : 1) : 0)); return net(u); };
+  const a = await demo(fx), b = await demo(fx, { wrap: reverse });
+  const strip = (x) => { const { run_id, ...rest } = x; return L.canonicalJSON(rest); }; // eslint-disable-line no-unused-vars
+  assert.equal(strip(b.res), strip(a.res));
+  assert.ok(readFileSync(a.derivedPath).equals(readFileSync(b.derivedPath)));
+  assert.deepEqual(b.res.failures.map((f) => f.problem), ["OMN-WORK-1790000000001-0000000a", "OMN-WORK-1790000000002-0000000b"]);
 });

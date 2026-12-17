@@ -13,7 +13,7 @@ Its milestone-1 reviewer is Dot (OpenAI), not Anthropic.
 | File | What it is |
 |---|---|
 | `scripts/lsr-001.mjs` | the instrument: fetch (CL4), instrument-rule/3 (CL3), seal (CL7), snapshot with the CL9 check, comparator (CL5); CLI `demo`, `live-test`, `run` |
-| `scripts/test-lsr-001.mjs` | 37 tests: [F10-B1] and [F11-B2] (Dot's round-42 B1 and B2, below), the 18 demos, every CL5 cell, CL7 order and seal, CL9 (LSR-F5, LSR-F6, six more ways the snapshot can differ), CL10 (LSR-F7 and seven more states of the second read, a late one included), CL11 (Dot's F7), CL12 (Dot's F9, the refreeze, the deadline), CL13 (Dot's F8, a packet without its values, a problem absent from the index), every curator value's every option (Q1, Q2, Q5, Q7, Q8, Q11), V1/V4/V5/V7/V8, the one engine pin, [X1] rule/3 against the engine at the live commit on 1400 generated histories over nine shapes (and the packet's values against the index row's), [Q5] on 700 histories with invalid records, and #316's own N12 (J, K, N) and N14 (R40-ORDER) states, plus JA, on rule/3 and the live engine side by side |
+| `scripts/test-lsr-001.mjs` | 38 tests: [C3a] (the concurrent snapshot, below), [F10-B1] and [F11-B2] (Dot's round-42 B1 and B2, below), the 18 demos, every CL5 cell, CL7 order and seal, CL9 (LSR-F5, LSR-F6, six more ways the snapshot can differ), CL10 (LSR-F7 and seven more states of the second read, a late one included), CL11 (Dot's F7), CL12 (Dot's F9, the refreeze, the deadline), CL13 (Dot's F8, a packet without its values, a problem absent from the index), every curator value's every option (Q1, Q2, Q5, Q7, Q8, Q11), V1/V4/V5/V7/V8, the one engine pin, [X1] rule/3 against the engine at the live commit on 1400 generated histories over nine shapes (and the packet's values against the index row's), [Q5] on 700 histories with invalid records, and #316's own N12 (J, K, N) and N14 (R40-ORDER) states, plus JA, on rule/3 and the live engine side by side |
 | `research/open-work/live-state-rebuild/x1-mutations.py` | TEST-ONLY: seventeen one-line errors in rule/3's new code (M9-M17 for the round-42 carry), each run against [X1], [N12] and [N14]; fifteen caught, M13 and M16 equivalent for the triple (below) |
 | `scripts/lib/lsr-engine-at.mjs` | TESTS ONLY: loads the engine at the pinned commit (the live engine, d23d6ef) (`git archive <commit> api scripts/lib` into `node_modules/.cache/lsr-engine/`, fetched from the public repository if missing). The commit is the instrument's `RULE_ENGINE_COMMIT`, read from `scripts/lsr-001.mjs`: ONE pin. The instrument never imports this file |
 | `research/open-work/live-state-rebuild/runs/` | the real path's run ledger (B1): created by the first `run`, write-once records only; commit and push it with each result. Empty (absent) until the registered run |
@@ -21,13 +21,56 @@ Its milestone-1 reviewer is Dot (OpenAI), not Anthropic.
 | `research/open-work/live-state-rebuild/demos/build-demos.mjs` | builds the 18 TEST-ONLY cases. Records are sealed by the engine's `seal()`; each live row AND each snapshot packet comes from the engine's own `deriveWorkPacket` + `openWorkRow` at the pinned commit, so every EQUAL case is also a cross-check |
 | `research/open-work/live-state-rebuild/demos/D*.TEST-ONLY.json` | the cases (below) |
 | `research/open-work/live-state-rebuild/live-test/local-engine.TEST-ONLY.mjs` | serves a given engine checkout's real handlers over HTTP on a TEST-ONLY in-memory store, seeded through the real write paths |
-| `research/open-work/live-state-rebuild/live-test/*.TEST-ONLY.json` | the TEST-ONLY probe values and results (local engine #325 + #316; public engine; the live engine at d23d6ef, round 42) |
+| `research/open-work/live-state-rebuild/live-test/*.TEST-ONLY.json` | the TEST-ONLY probe values and results (local engine #325 + #316; public engine; the live engine at d23d6ef, round 42; the live engine at 71277d3, C3 a timing) |
 
 Run: `node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-001.mjs` (the loader is needed by
 [X1], [Q5], [rule/3], [N12] and [N14], which load the engine at the pinned commit to cross-check). One demo: `node scripts/lsr-001.mjs demo
 research/open-work/live-state-rebuild/demos/D1-match.TEST-ONLY.json --out /tmp/d1.json` (it also writes
 `/tmp/d1.json.derived.json`). Rebuild the cases: `node --import ./scripts/lib/register-mem-blob.mjs
 research/open-work/live-state-rebuild/demos/build-demos.mjs`.
+
+## Concurrent snapshot (C3 a, relay #31)
+
+The curator approved C3 option (a) (xz, relay #31): the snapshot's reads run concurrently in groups, keeping CL10's
+order. No registered text changes: what is read, sealed and compared, and the minute, are as before. At 566bd6c the
+packets and the CL10 re-reads were read one at a time. On the live engine with four open problems that took about
+49-51 s of the 60 s minute (the round designer's measurement).
+
+| Group | Reads (concurrent within the group) | Starts |
+|---|---|---|
+| 1 | `GET /api/health` and `GET /api/open-work` | after the seal |
+| 2 | every sampled problem's packet `GET /api/open-work?id=<id>` | after group 1 has ended |
+| 3 | every CL10 second events read `GET /api/open-work?id=<id>&events=1` | after EVERY packet has ended |
+
+Results and failures are collected in a fixed order (health, index, then the sample's order), whichever read ends
+first. A run's files do not depend on network timing. The 18 demos give the same outcomes. Their files differ from
+566bd6c only in `instrument_sha256` and the two hashes that carry it (`probes/demo-hashes-c3a.txt`). The reads before
+the seal (events views, footprints) are unchanged and still run one at a time.
+
+Test [C3a] runs D1 on a virtual clock, with each read after the seal taking 12 s. One at a time, the six reads take
+72 s, and 566bd6c gives INCONCLUSIVE ("the snapshot ended … at 2026-12-15T15:01:12.000Z, outside the registered
+minute"). In three groups they take 36 s: PASS, ending 15:00:36. The test also checks three things. Each group's reads
+start together. No packet starts before group 1 ends, and no re-read starts before the last packet ends. With the
+completion order reversed and both packets failing, the result and the derived file equal those of an in-order run.
+
+**Live timing** (TEST-ONLY builder values `live-test/values-live-c3a.TEST-ONLY.json`: the four open problems on the
+live engine 2026.12.16+71277d3; three runs, all PASS 12/12 EQUAL, CL9 4/4, CL10 4/4, derived files byte-identical):
+
+| Run | Snapshot phase | Before the seal |
+|---|---|---|
+| 1 (cold) | 15.5 s | 98.4 s |
+| 2 (0.07 s after run 1) | 0.25 s | 1.3 s |
+| 3 (~4 min after run 1) | 0.25 s | 43.6 s |
+
+Details and the response headers: `probes/c3a-runs-and-live-timing.TEST-ONLY.txt`.
+
+NOTE (the edge cache; observed, not changed). These GETs are answered by the edge cache: `cache-control: public,
+max-age=0`, yet `x-vercel-cache: HIT` with `age` up to 36 s on events views and packets, and `/api/health` `STALE` at
+age 172 s. Runs 2 and 3 read their snapshots in a quarter of a second, so their reads were served from the cache. In
+run 3, the events views read before the seal had warmed the cache about 40 s earlier. So a CL10 second read inside
+the cache's lifetime can be the same cached copy as the first read, and a change made in between would not show. The
+engine version read from a STALE `/api/health` can also be minutes old. Both are questions for the registered text or
+the engine, not for this change.
 
 ## What changed in round 42, item 5A (Dot's B1 and B2, 16 Dec 2026)
 

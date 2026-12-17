@@ -1,0 +1,31 @@
+{
+ "schema": "lsr-values/4",
+ "test_only": true,
+ "note": "TEST-ONLY values chosen by the builder only to TIME the concurrent snapshot (C3 (a), relay #31) on the LIVE engine (2026.12.16+71277d3): the four open problems. Not the curator values; not a registration. snapshot_minute_utc is recorded only (live-test does not enforce the minute).",
+ "sample": [
+  "OMN-WORK-1797192734790-4b2e9753",
+  "OMN-WORK-1797452729705-7310c516",
+  "OMN-WORK-1797365009335-ee0dc5ed",
+  "OMN-WORK-1797365009042-d42872fd"
+ ],
+ "fields": [
+  "milestones",
+  "next_action",
+  "live_claims"
+ ],
+ "snapshot_minute_utc": "2026-12-17T00:45Z",
+ "decided_at": "2026-12-17T00:35:00Z",
+ "engine_change_rule": "fail",
+ "frozen_engine_version": "2026.12.16+71277d3",
+ "rerun_bound": {
+  "attempts": 1,
+  "days": 2
+ },
+ "fetch_event_commits": "no",
+ "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+ "open_set_source": "index-status",
+ "open_set_change": "inconclusive",
+ "minute_mode": "start-in-minute",
+ "schema_validation": "repeated",
+ "next_action_from_outside": "compare"
+}
