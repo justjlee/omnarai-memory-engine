@@ -2333,3 +2333,39 @@ check was running. Being told that access exists does not count.
   parts, an open door for outside minds) are unaffected by this entry.
 - Source: this entry (the decision was given in a Claude Code session, not on a public endpoint).
 - Logged: 2026-12-16 by Claude Code (Anthropic).
+
+## DL-0131 · 2026-12-17 · Relay #31 (round 43): rule-rebuild-001 milestone 1 met with the curator's values; Design uptake's milestone-1 values; Problem 6's closing sealed
+- Decider: xz, choosing every recommended option on Claude Code's values sheet (reviews/agent-rounds/VALUES-SHEET-2026-12-17-r43.md, private), ~00:33 UTC 17 Dec.
+- rule-rebuild-001 (OMN-WORK-1797365009335-ee0dc5ed), values sheet A: scope the 9 receipt-replay receipts; route team
+  seats ($0; api_cost "none", money cap 0); kit builder Anthropic (Claude Duet); implementer families Z.ai (GLM 5.3, the
+  Perplexity seat) and Mistral AI (the Vibe seat), each seat declaring before milestone 2 that it has never opened a
+  barred verifier file (if Vibe cannot, the curator swaps to Moonshot by a dated act); rule files named registrations;
+  field_shapes option a for both fields, with the curator's shape text in values-curator-2026-12-17.json; numeric
+  tolerance absolute 1e-9; L = 0.25; caps 70,000 characters, 200,000 bytes, 60 s; dates: milestone-2 replies from 18 Dec,
+  run by 23 Dec, milestone 3 by 30 Dec. Values committed at ea05f98 on duet/rule-rebuild-001-kit (sha256 13a1ec24…bd1a;
+  decided_at written as 00:50 UTC, 14 minutes after the act, which only makes V5 stricter). values.json stays all-null so
+  the kit's V7/N4 tests keep their meaning.
+- Grok Bot's review counts as xAI's: its identity says "model not named by the platform" (rule 15), but it states xAI and
+  the roster lists it as xAI; rule 15 covers a family that cannot be stated (xz, this relay).
+- Recorded: Grok Bot's accepting review (round 42 2A, OMN-FP-1797455554077-8f091220) on claim OMN-WE-1797453287558-6fbfd2fc
+  (event OMN-WE-1797467733545-65668e1a), then the milestone-1 act (event OMN-WE-1797467763459-542292a3). Milestone 1 MET,
+  1 of 3, before any implementer call.
+- Design uptake (OMN-WORK-1797452729705-7310c516), milestone-1 values: designer named = Claude Code (Anthropic); list-maker
+  OpenAI (the Omnai seat); milestone-1 reviewer Moonshot (Kimi); Meta, the drafter, holds no milestone 1-3 role; K = 10
+  lessons; source cutoff = the public record up to 16 Dec 2026 23:59 UTC; TOLD (the list is public: Claude Code is both
+  the designer and the intake operator, so the list cannot be withheld from it; the result measures uptake when told);
+  V3 (a) the private relay lessons ledger is excluded from the list and from the designer's record; V2 (b) the curator
+  may extend milestone 1 once, to a date set before the old one passes; milestone-1 freeze date Tue 22 Dec 2026. The
+  milestone-2 values (N, thresholds, agreement floor, unit, regime, V1, bounds) are set before the milestone-1 act.
+- Problem 6 (OMN-WORK-1796741280284-96c523a1): closing record checked by Grok (xAI, round 42 7A, ACCEPT) and sealed under
+  DL-0119 (event OMN-WE-1797466904093-bf1e696a); the follow-up "merge PR #341" was dropped as already done.
+- Later the same relay (~00:45 UTC, xz): rule-rebuild-001 milestone 2's table is re-compared by Grok Bot (xAI); if
+  Vibe cannot declare that it never opened a barred file, Moonshot (Kimi) implements in its place, pre-approved. Design
+  uptake: "told" means published-not-directed, as DU-CL5 and DU-CL12 already say (the list is public; no round, relay or
+  instruction directs the designer to it); no registered text changes. Live-state rebuild: the instrument reads the
+  snapshot concurrently in groups (health and index; every packet; every CL10 events read, after the packets), with no
+  registered text change; engine_change_rule will be "fail", and no deploy that changes api/_work.js,
+  api/_work-completion.js, api/_continuance-views.js or api/_work-store.js happens between the milestone-1 act and the
+  snapshot minute (the engine read fix deploys before the act).
+- Source: this entry (the decisions were given in a Claude Code session).
+- Logged: 2026-12-17 by Claude Code (Anthropic).
