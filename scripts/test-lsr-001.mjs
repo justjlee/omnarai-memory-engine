@@ -1,4 +1,4 @@
-// Live-state rebuild instrument (scripts/lsr-001.mjs, instrument-rule/3), TEST-ONLY. Round 38, 39, 41 and 42 item 9A, Claude chat.
+// Live-state rebuild instrument (scripts/lsr-001.mjs, instrument-rule/3), TEST-ONLY. Round 38, 39, 41 and 42 item 9A, Claude chat; Round 42 item 5A fixes (Dot B1, B2: [F10-B1], [F11-B2]), Claude Code.
 //
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-001.mjs
 //
@@ -117,19 +117,19 @@ test("[CL7c] the real path imports nothing from api/ (no static or dynamic impor
 });
 
 test("[CL5 re-run] one re-run takes a new minute, fresh fetches and a new derived file; the bounds hold", async () => {
-  const fx = load("D3-fetch-fails-while-another-differs");
-  const first = await demo(fx);
+  const fx = load("D3-fetch-fails-while-another-differs"), dir = tmp(); // B1: a re-run is made against its first run's ledger (one directory)
+  const first = await demo(fx, { dir });
   assert.equal(first.res.outcome, "INCONCLUSIVE");
-  await assert.rejects(demo(fx, { rerunOf: first.res }), /new registered minute/);
+  await assert.rejects(demo(fx, { dir, rerunOf: first.res }), /new registered minute/);
   const later = { snapshot_minute_utc: "2026-12-16T15:00Z", decided_at: "2026-12-16T14:00:00Z" };
-  const second = await demo(load("D1-match"), { rerunOf: first.res, values: later });
+  const second = await demo(load("D1-match"), { dir, rerunOf: first.res, values: later });
   assert.equal(second.res.attempt, 2); assert.equal(second.res.first_snapshot_minute_utc, "2026-12-15T15:00Z");
   assert.ok(second.log.some((u) => u.includes("&events=1")), "fresh fetches"); assert.notEqual(second.derivedPath, first.derivedPath);
-  await assert.rejects(demo(load("D1-match"), { rerunOf: { ...second.res, outcome: "INCONCLUSIVE" }, values: { snapshot_minute_utc: "2026-12-16T16:00Z", decided_at: "2026-12-16T15:30:00Z" } }), /already the one re-run.*CL12: milestones 2 and 3 close unmet by curator act \(the second INCONCLUSIVE\)/);
-  await assert.rejects(demo(load("D1-match"), { rerunOf: first.res, values: { snapshot_minute_utc: "2026-12-17T15:01Z", decided_at: "2026-12-17T14:00:00Z" } }), /past the re-run deadline 2026-12-17T15:00:00.000Z.*\(expiry\)/);
+  await assert.rejects(demo(load("D1-match"), { dir, rerunOf: { ...second.res, outcome: "INCONCLUSIVE" }, values: { snapshot_minute_utc: "2026-12-16T16:00Z", decided_at: "2026-12-16T15:30:00Z" } }), /already the one re-run.*CL12: milestones 2 and 3 close unmet by curator act \(the second INCONCLUSIVE\)/);
+  await assert.rejects(demo(load("D1-match"), { dir, rerunOf: first.res, values: { snapshot_minute_utc: "2026-12-17T15:01Z", decided_at: "2026-12-17T14:00:00Z" } }), /past the re-run deadline 2026-12-17T15:00:00.000Z.*\(expiry\)/);
   await assert.rejects(demo(load("D1-match"), { rerunOf: (await demo(load("D1-match"))).res, values: later }), /only an INCONCLUSIVE run is re-run/);
   await assert.rejects(demo(load("D1-match"), { rerunOf: { ...first.res, test_only: false }, values: later }), /never chain/);
-  const dir = tmp(), p = join(dir, "same.derived.json"); writeFileSync(p, "{}");
+  const p = join(tmp(), "same.derived.json"); writeFileSync(p, "{}");
   await assert.rejects(L.runOnce({ net: L.fixtureNet(fx), values: { ...fx.values, instrument_sha256: SHA }, testOnly: true, instrumentSha: SHA, derivedPath: p }), /already exists/);
 });
 
@@ -569,29 +569,35 @@ test("[CL12] rerun_bound.attempts must be 1; Dot's F9b/F9c values (attempts 2) a
 
 test("[CL12] F9: first INCONCLUSIVE leaves one re-run by the deadline; the second INCONCLUSIVE ends it; a third run is refused with the ending", async () => {
   const f9a = load("D1-match"); f9a.network[VIEW_B] = { status: 503, body: {} };
-  const a = (await demo(f9a)).res;
+  const dir = tmp(); // B1: the chain's run ledger
+  const a = (await demo(f9a, { dir })).res;
   assert.equal(a.outcome, "INCONCLUSIVE");
   assert.deepEqual(a.rerun, { remaining: 1, deadline_utc: "2026-12-17T15:00:00.000Z", if_not_rerun_by_deadline: "CL12: milestones 2 and 3 close unmet by curator act (expiry)" });
   const later = (min) => ({ snapshot_minute_utc: min, decided_at: "2026-12-15T15:00:30Z" });
-  const b = (await demo(f9a, { rerunOf: a, values: later("2026-12-15T15:01Z") })).res;
+  const b = (await demo(f9a, { dir, rerunOf: a, values: later("2026-12-15T15:01Z") })).res;
   assert.deepEqual([b.outcome, b.attempt, b.rerun_deadline_utc], ["INCONCLUSIVE", 2, "2026-12-17T15:00:00.000Z"]);
   assert.deepEqual(b.rerun, { remaining: 0, ending: "CL12: milestones 2 and 3 close unmet by curator act (the second INCONCLUSIVE)" });
-  await assert.rejects(demo(load("D1-match"), { rerunOf: b, values: later("2026-12-15T15:02Z") }), /already the one re-run \(attempt 2\); CL12: milestones 2 and 3 close unmet by curator act \(the second INCONCLUSIVE\)/);
-  const ok = (await demo(load("D1-match"), { rerunOf: a, values: later("2026-12-15T15:01Z") })).res;
+  await assert.rejects(demo(load("D1-match"), { dir, rerunOf: b, values: later("2026-12-15T15:02Z") }), /already the one re-run \(attempt 2\); CL12: milestones 2 and 3 close unmet by curator act \(the second INCONCLUSIVE\)/);
+  // A re-run that answers: another chain (its own first run and ledger). Re-running `a` again here is F10 ([F10-B1]).
+  const dir2 = tmp(), a2 = (await demo(f9a, { dir: dir2 })).res;
+  const ok = (await demo(load("D1-match"), { dir: dir2, rerunOf: a2, values: later("2026-12-15T15:01Z") })).res;
   assert.deepEqual([ok.outcome, ok.attempt, ok.rerun], ["PASS", 2, undefined]);
 });
 
 test("[CL12] a refreeze INCONCLUSIVE spends the same re-run and keeps the same deadline; neither can be reset", async () => {
   const fx = load("D14-engine-changed");
-  const a = (await demo(fx, { values: { engine_change_rule: "refreeze" } })).res;
+  const dir = tmp(); // B1: the chain's run ledger
+  const a = (await demo(fx, { dir, values: { engine_change_rule: "refreeze" } })).res;
   assert.deepEqual([a.outcome, a.rerun.remaining, a.rerun.deadline_utc], ["INCONCLUSIVE", 1, "2026-12-17T15:00:00.000Z"]);
   assert.match(a.failures.at(-1).reason, /the re-run after it is the one re-run, by the same deadline \(CL3, Q8, CL12\)/);
   const refrozen = { engine_change_rule: "refreeze", frozen_engine_version: "2026.12.20+changed", snapshot_minute_utc: "2026-12-16T15:00Z", decided_at: "2026-12-16T14:00:00Z" };
-  const b = (await demo(fx, { rerunOf: a, values: refrozen })).res;
+  await assert.rejects(demo(fx, { dir, rerunOf: a, values: { ...refrozen, rerun_bound: { attempts: 1, days: 5 } } }), /never resets the allowance or the deadline \(CL12\)/);
+  await assert.rejects(demo(fx, { dir, rerunOf: a, values: { ...refrozen, snapshot_minute_utc: "2026-12-17T15:01Z", decided_at: "2026-12-17T14:00:00Z" } }), /past the re-run deadline.*\(expiry\)/);
+  const b = (await demo(fx, { dir, rerunOf: a, values: refrozen })).res;
   assert.deepEqual([b.outcome, b.attempt, b.rerun_deadline_utc, b.engine_changed], ["FAIL", 2, "2026-12-17T15:00:00.000Z", false], "re-frozen: the same difference is now a FAIL on the frozen engine");
-  await assert.rejects(demo(fx, { rerunOf: a, values: { ...refrozen, rerun_bound: { attempts: 1, days: 5 } } }), /never resets the allowance or the deadline \(CL12\)/);
-  await assert.rejects(demo(fx, { rerunOf: a, values: { ...refrozen, snapshot_minute_utc: "2026-12-17T15:01Z", decided_at: "2026-12-17T14:00:00Z" } }), /past the re-run deadline.*\(expiry\)/);
-  const b2 = (await demo(fx, { rerunOf: a, values: { ...refrozen, frozen_engine_version: "2026.12.15+test-only" } })).res;
+  // A second refreeze INCONCLUSIVE: another chain (its own first run and ledger); re-running `a` here again is F10.
+  const dir2 = tmp(), a2 = (await demo(fx, { dir: dir2, values: { engine_change_rule: "refreeze" } })).res;
+  const b2 = (await demo(fx, { dir: dir2, rerunOf: a2, values: { ...refrozen, frozen_engine_version: "2026.12.15+test-only" } })).res;
   assert.deepEqual([b2.outcome, b2.attempt, b2.rerun.remaining], ["INCONCLUSIVE", 2, 0], "a second refreeze INCONCLUSIVE ends it");
   assert.match(b2.rerun.ending, /second INCONCLUSIVE/);
 });
@@ -628,4 +634,88 @@ test("[pin] the engine commit is one constant: the test loader reads the instrum
   assert.equal(pin, L.RULE_ENGINE_COMMIT);
   assert.ok(!/[0-9a-f]{40}/.test(readFileSync(join(ROOT, "scripts/lib/lsr-engine-at.mjs"), "utf8")), "no 40-hex literal in the loader");
   assert.equal((readFileSync(SCRIPT, "utf8").match(/"[0-9a-f]{40}"/g) || []).length, 1, "one quoted commit in the instrument: RULE_ENGINE_COMMIT");
+});
+
+// ── B1 and B2 (Dot, round 42 item 5A, OMN-FP-1797455020248-48d276a2) ────────────────────────────────────────────────
+test("[F10-B1] Dot's F10: once the one re-run is used, the first INCONCLUSIVE cannot be re-run again (new minute, new output); the deadline is the ledger's original one, across a refreeze", async () => {
+  const dir = tmp(), fx = load("D14-engine-changed"), rf = { engine_change_rule: "refreeze" };
+  const a = (await demo(fx, { dir, values: rf })).res;
+  assert.deepEqual([a.outcome, a.attempt, a.rerun_deadline_utc], ["INCONCLUSIVE", 1, "2026-12-17T15:00:00.000Z"]);
+  const b = (await demo(fx, { dir, rerunOf: a, values: { ...rf, snapshot_minute_utc: "2026-12-15T15:01Z" } })).res;
+  assert.deepEqual([b.outcome, b.attempt, b.rerun_deadline_utc, b.run_id, b.rerun.ending], ["INCONCLUSIVE", 2, "2026-12-17T15:00:00.000Z", a.run_id, "CL12: milestones 2 and 3 close unmet by curator act (the second INCONCLUSIVE)"]);
+  // F10 exactly: the original first result again, a fresh minute, fixtures that would now PASS.
+  await assert.rejects(demo(load("D1-match"), { dir, rerunOf: a, values: { snapshot_minute_utc: "2026-12-15T15:02Z" } }), /the one re-run of lsr-run-[0-9a-f-]{36} was already used \(attempt 2, minute 2026-12-15T15:01Z, INCONCLUSIVE\); a further re-run is refused whatever predecessor, minute or output it names \(CL12, B1\); CL12: milestones 2 and 3 close unmet by curator act \(the second INCONCLUSIVE\)/);
+  assert.match(a.run_id, /^lsr-run-[0-9a-f-]{36}$/);
+  // Dot's three that were already right stay right: a third using the latest, and expiry.
+  await assert.rejects(demo(load("D1-match"), { dir, rerunOf: b, values: { snapshot_minute_utc: "2026-12-15T15:02Z" } }), /already the one re-run \(attempt 2\)/);
+  await assert.rejects(demo(load("D1-match"), { dir, rerunOf: a, values: { snapshot_minute_utc: "2026-12-17T15:01Z", decided_at: "2026-12-17T14:00:00Z" } }), /past the re-run deadline 2026-12-17T15:00:00.000Z.*\(expiry\)/);
+  // The predecessor file is not the authority: the same run handed with its deadline, outcome or attempt edited, or
+  // from a directory without its ledger, is refused.
+  for (const edit of [{ rerun_deadline_utc: "2026-12-30T15:00:00.000Z" }, { attempt: 0 }, { failures: [] }]) await assert.rejects(demo(load("D1-match"), { dir, rerunOf: { ...a, ...edit }, values: { snapshot_minute_utc: "2026-12-15T15:02Z" } }), /is not the first run the ledger records|already used/);
+  await assert.rejects(demo(load("D1-match"), { rerunOf: a, values: { snapshot_minute_utc: "2026-12-15T15:02Z" } }), /holds no completed first run lsr-run-.*\(B1\)/);
+  await assert.rejects(demo(load("D1-match"), { dir, rerunOf: { ...a, run_id: undefined }, values: { snapshot_minute_utc: "2026-12-15T15:02Z" } }), /carries no registered run identity/);
+  // The ledger: write-once records of attempts 1 and 2 and their results; nothing for the refused runs.
+  const files = readdirSync(dir).sort();
+  assert.deepEqual(files.filter((f) => f.startsWith("lsr-run-")), [1, 2].flatMap((n) => [`${a.run_id}.attempt-${n}.json`, `${a.run_id}.attempt-${n}.result.json`]).sort());
+  assert.equal(files.filter((f) => f.endsWith(".derived.json")).length, 2, "the refused runs fetched nothing and wrote no derived file");
+  const rec = (n, k) => JSON.parse(readFileSync(L.ledgerFile(dir, a.run_id, n, k), "utf8"));
+  assert.deepEqual([rec(1).rerun_deadline_utc, rec(2).rerun_deadline_utc], ["2026-12-17T15:00:00.000Z", "2026-12-17T15:00:00.000Z"]);
+  assert.deepEqual([rec(1, "result").result_sha256, rec(2, "result").result_sha256], [L.resultSha256(a), L.resultSha256(b)]);
+  // A refreeze cannot move the deadline: a re-run whose values were re-frozen (new engine version) still gets the first's.
+  const dir2 = tmp(), a2 = (await demo(fx, { dir: dir2, values: rf })).res;
+  const b2 = (await demo(load("D1-match"), { dir: dir2, rerunOf: a2, values: { snapshot_minute_utc: "2026-12-16T15:00Z", frozen_engine_version: "2026.12.20+changed" } })).res;
+  assert.deepEqual([b2.attempt, b2.rerun_deadline_utc, b2.first_snapshot_minute_utc], [2, "2026-12-17T15:00:00.000Z", "2026-12-15T15:00Z"]);
+  // A re-run attempt is spent when it is reserved, even if it never writes a result (here: refused after the seal).
+  const dir3 = tmp(), a3 = (await demo(fx, { dir: dir3, values: rf })).res;
+  const p3 = join(dir3, "tampered.derived.json");
+  const tamper = (net) => async (u) => { if (u.endsWith("/api/health")) writeFileSync(p3, readFileSync(p3, "utf8").replace('"2/4"', '"3/4"')); return net(u); };
+  await assert.rejects(L.runOnce({ net: tamper(L.fixtureNet(load("D1-match"))), values: { ...load("D1-match").values, snapshot_minute_utc: "2026-12-15T15:01Z", instrument_sha256: SHA }, testOnly: true, instrumentSha: SHA, derivedPath: p3, rerunOf: a3, now: () => "2026-12-15T15:01:00Z" }), /changed after it was sealed/);
+  await assert.rejects(demo(load("D1-match"), { dir: dir3, rerunOf: a3, values: { snapshot_minute_utc: "2026-12-15T15:02Z" } }), /already used \(attempt 2, minute 2026-12-15T15:01Z, reserved; a reserved attempt is spent/);
+  // The real path's ledger holds ONE registered run: a second first run is refused (tested here with singleChain on).
+  const dir4 = tmp(), one = (p) => L.runOnce({ net: L.fixtureNet(fx), values: { ...fx.values, ...rf, instrument_sha256: SHA }, testOnly: true, instrumentSha: SHA, derivedPath: join(dir4, p), now: () => fx.clock, singleChain: true });
+  await one("first.derived.json");
+  await assert.rejects(one("second.derived.json"), /already holds the registered run \(lsr-run-.*\); CL12 allows that run and one re-run of it/);
+  // A demo keeps no ledger, so its result can never be re-run; the real path refuses to run without one.
+  const nd = tmp(), d = await L.runOnce({ net: L.fixtureNet(fx), values: { ...fx.values, ...rf, instrument_sha256: SHA }, testOnly: true, instrumentSha: SHA, derivedPath: join(nd, "d.json"), now: () => fx.clock, ledgerDir: null });
+  assert.equal(d.run_id, null); assert.deepEqual(readdirSync(nd), ["d.json"]);
+  await assert.rejects(demo(load("D1-match"), { dir: nd, rerunOf: d, values: { snapshot_minute_utc: "2026-12-15T15:01Z" } }), /carries no registered run identity/);
+  await assert.rejects(L.runOnce({ net: L.fixtureNet(fx), values: { ...realValues, sample: fx.values.sample, instrument_sha256: SHA }, testOnly: false, instrumentSha: SHA, derivedPath: join(tmp(), "d.json"), ledgerDir: null }), /always keeps the run ledger \(B1\)/);
+});
+
+test("[F11-B2] Dot's F11: a packet field outside the engine's shape is INCONCLUSIVE before comparison, never stringified and scored", async () => {
+  const PK_B = `${L.ENGINE}/api/open-work?id=OMN-WORK-1790000000002-0000000b`, B = "OMN-WORK-1790000000002-0000000b";
+  const run = async (edit) => { const fx = load("D1-match"); edit(fx.network[PK_B].body); return (await demo(fx)).res; };
+  // F11 exactly: next_action.milestone {"index":1}.
+  const f11 = await run((pk) => { pk.next_action.milestone = { index: 1 }; });
+  assert.equal(f11.outcome, "INCONCLUSIVE");
+  assert.ok(!f11.rows.some((r) => r.problem === B), "nothing of B's is compared");
+  assert.match(f11.failures.map((f) => f.reason).join(" | "), /CL13: the snapshot packet carries no usable next_action \(B2, the engine's shape at d23d6ef: next_action\.milestone is \{"index":1\}; the engine's is absent or a milestone number, an integer 1\.\.2\).*INCONCLUSIVE before comparison/);
+  // Every other way out of the engine's shape, each naming its field.
+  const bad = [
+    ["next_action", (pk) => { pk.next_action.milestone = null; }, /next_action\.milestone is null/],
+    ["next_action", (pk) => { pk.next_action.milestone = 0; }, /next_action\.milestone is 0/],
+    ["next_action", (pk) => { pk.next_action.milestone = 3; }, /next_action\.milestone is 3/],
+    ["next_action", (pk) => { pk.next_action.milestone = "2"; }, /next_action\.milestone is "2"/],
+    ["next_action", (pk) => { pk.next_action.milestone = 1.5; }, /next_action\.milestone is 1\.5/],
+    ["next_action", (pk) => { pk.next_action.action = ""; }, /next_action\.action is ""/],
+    ["next_action", (pk) => { pk.next_action = ["wait-for-curator", 2]; }, /next_action is not an object/],
+    ["milestones", (pk) => { pk.milestones[0].met = "true"; }, /milestones\[0\]\.met is "true"/],
+    ["milestones", (pk) => { pk.milestones[1].index = 0; }, /milestones\[1\]\.index is 0, not 1/],
+    ["claims", (pk) => { pk.claims[0].state = "live"; }, /claims\[0\]\.state is "live"/],
+    ["next_action_from", (pk) => { pk.next_action_from = { kind: "other" }; }, /next_action_from is \{"kind":"other"\}/],
+    ["next_action_from", (pk) => { delete pk.next_action_from; }, /next_action_from is null/],
+  ];
+  for (const [field, edit, why] of bad) {
+    const r = await run(edit);
+    const reasons = r.failures.map((f) => f.reason).join(" | ");
+    assert.equal(r.outcome, "INCONCLUSIVE", reasons);
+    assert.ok(!r.rows.some((x) => x.problem === B), `${field}: nothing of B's is compared`);
+    assert.match(reasons, new RegExp(`CL13: the snapshot packet carries no usable ${field} \\(B2`), field); assert.match(reasons, why, field);
+  }
+  // The engine's own shapes are scored: a step without a milestone is valid (a different value is a FAIL, not unusable).
+  const noMs = await run((pk) => { delete pk.next_action.milestone; });
+  assert.equal(noMs.outcome, "FAIL"); assert.deepEqual(noMs.rows.filter((x) => x.verdict === "DIFFERS").map((x) => [x.field, x.derived, x.live]), [["next_action", "wait-for-curator 2", "wait-for-curator"]]);
+  assert.equal((await run((pk) => { pk.next_action.milestone = 1; })).outcome, "FAIL");
+  assert.equal((await demo(load("D1-match"))).res.outcome, "PASS");
+  assert.equal((await demo(load("D7-no-crediting-event-equal"))).res.outcome, "PASS");
 });

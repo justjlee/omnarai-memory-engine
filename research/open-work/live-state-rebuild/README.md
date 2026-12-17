@@ -13,9 +13,10 @@ Its milestone-1 reviewer is Dot (OpenAI), not Anthropic.
 | File | What it is |
 |---|---|
 | `scripts/lsr-001.mjs` | the instrument: fetch (CL4), instrument-rule/3 (CL3), seal (CL7), snapshot with the CL9 check, comparator (CL5); CLI `demo`, `live-test`, `run` |
-| `scripts/test-lsr-001.mjs` | 35 tests: the 18 demos, every CL5 cell, CL7 order and seal, CL9 (LSR-F5, LSR-F6, six more ways the snapshot can differ), CL10 (LSR-F7 and seven more states of the second read, a late one included), CL11 (Dot's F7), CL12 (Dot's F9, the refreeze, the deadline), CL13 (Dot's F8, a packet without its values, a problem absent from the index), every curator value's every option (Q1, Q2, Q5, Q7, Q8, Q11), V1/V4/V5/V7/V8, the one engine pin, [X1] rule/3 against the engine at the live commit on 1400 generated histories over nine shapes (and the packet's values against the index row's), [Q5] on 700 histories with invalid records, and #316's own N12 (J, K, N) and N14 (R40-ORDER) states, plus JA, on rule/3 and the live engine side by side |
+| `scripts/test-lsr-001.mjs` | 37 tests: [F10-B1] and [F11-B2] (Dot's round-42 B1 and B2, below), the 18 demos, every CL5 cell, CL7 order and seal, CL9 (LSR-F5, LSR-F6, six more ways the snapshot can differ), CL10 (LSR-F7 and seven more states of the second read, a late one included), CL11 (Dot's F7), CL12 (Dot's F9, the refreeze, the deadline), CL13 (Dot's F8, a packet without its values, a problem absent from the index), every curator value's every option (Q1, Q2, Q5, Q7, Q8, Q11), V1/V4/V5/V7/V8, the one engine pin, [X1] rule/3 against the engine at the live commit on 1400 generated histories over nine shapes (and the packet's values against the index row's), [Q5] on 700 histories with invalid records, and #316's own N12 (J, K, N) and N14 (R40-ORDER) states, plus JA, on rule/3 and the live engine side by side |
 | `research/open-work/live-state-rebuild/x1-mutations.py` | TEST-ONLY: seventeen one-line errors in rule/3's new code (M9-M17 for the round-42 carry), each run against [X1], [N12] and [N14]; fifteen caught, M13 and M16 equivalent for the triple (below) |
 | `scripts/lib/lsr-engine-at.mjs` | TESTS ONLY: loads the engine at the pinned commit (the live engine, d23d6ef) (`git archive <commit> api scripts/lib` into `node_modules/.cache/lsr-engine/`, fetched from the public repository if missing). The commit is the instrument's `RULE_ENGINE_COMMIT`, read from `scripts/lsr-001.mjs`: ONE pin. The instrument never imports this file |
+| `research/open-work/live-state-rebuild/runs/` | the real path's run ledger (B1): created by the first `run`, write-once records only; commit and push it with each result. Empty (absent) until the registered run |
 | `research/open-work/live-state-rebuild/values.json` | every curator value, all `null` (CL8, round 39 (c)); `run` refuses until each is set, and refuses any value outside its options |
 | `research/open-work/live-state-rebuild/demos/build-demos.mjs` | builds the 18 TEST-ONLY cases. Records are sealed by the engine's `seal()`; each live row AND each snapshot packet comes from the engine's own `deriveWorkPacket` + `openWorkRow` at the pinned commit, so every EQUAL case is also a cross-check |
 | `research/open-work/live-state-rebuild/demos/D*.TEST-ONLY.json` | the cases (below) |
@@ -27,6 +28,96 @@ Run: `node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-
 research/open-work/live-state-rebuild/demos/D1-match.TEST-ONLY.json --out /tmp/d1.json` (it also writes
 `/tmp/d1.json.derived.json`). Rebuild the cases: `node --import ./scripts/lib/register-mem-blob.mjs
 research/open-work/live-state-rebuild/demos/build-demos.mjs`.
+
+## What changed in round 42, item 5A (Dot's B1 and B2, 16 Dec 2026)
+
+Dot (OpenAI) reviewed e786ee4 for round 42 item 5A (footprint OMN-FP-1797455020248-48d276a2) and found two blocking
+gaps, each with a probe. One commit fixes both, TEST-ONLY like everything here; nothing in it is a result, no value was
+chosen, rule/3 is unchanged.
+
+### B1 (Dot, round 42)
+
+Finding: after a refreeze INCONCLUSIVE (attempt 1) and a second INCONCLUSIVE (attempt 2), handing the instrument the
+FIRST result again with a fresh minute and fixtures that pass gave `PASS attempt=2` (F10): the check incremented the
+caller's chosen predecessor without consuming the re-run. ACCEPT IF: the re-run consumes the sole authorized attempt
+against a durable registered run identity and authoritative history, rejecting reuse even with a new output/minute and
+preserving the original deadline across refreeze.
+
+Design (the smallest that meets it): **a run ledger of write-once records.** Every run writes itself into a ledger
+directory; the predecessor file a caller names is checked against it and never trusted for the count, the bound or the
+deadline.
+
+| Record (in the ledger directory) | Written | Holds |
+|---|---|---|
+| `<run_id>.attempt-1.json` | by the first run, before any fetch | the registered run identity `run_id` (minted here, `lsr-run-<uuid>`), the minute, `rerun_bound` and the ORIGINAL `rerun_deadline_utc` |
+| `<run_id>.attempt-1.result.json` | when the first run ends | the sha256 of its result (canonical JSON, as `run` writes it) and its outcome |
+| `<run_id>.attempt-2.json` | by the re-run, exclusively (`wx`), before any fetch | the reservation that consumes the one re-run, with the predecessor's sha256 |
+| `<run_id>.attempt-2.result.json` | when the re-run ends | as for attempt 1 |
+| `lsr-registered-run.json` | real path only, by the first run, exclusively | the one registered run: a second first run in the real ledger is refused |
+
+A re-run is accepted only when: the predecessor carries a `run_id`; the ledger holds that run's attempt-1 record and
+result; the predecessor's sha256 equals the recorded result's (an edited deadline, outcome or attempt is refused); the
+recorded outcome is INCONCLUSIVE; `rerun_bound` equals the first run's; the minute is later than the first run's and not
+past the deadline **read from the ledger's attempt-1 record** (a refreeze's new values cannot move it); and no
+attempt-2 record exists. The attempt-2 record is created with `wx`, so it is consumed at the moment the re-run starts,
+whatever happens after: a reserved attempt that never writes a result is spent. Once it exists, every further re-run of
+that run is refused, whatever predecessor, minute or output it names, with the CL12 ending. Records are never
+rewritten.
+
+Where the ledger is: `run` (the real path) always uses one fixed directory, `research/open-work/live-state-rebuild/runs/`
+(`RUN_LEDGER_DIR`), not an option, holding one registered run; the ledger records are committed and pushed with each
+result, like the result itself. `live-test` and a direct `runOnce` call keep it in the derived file's directory (a
+TEST-ONLY path may hold several chains, keyed by `run_id`; `singleChain: true` gives the real path's one-run rule, which
+[F10-B1] tests). The `demo` CLI keeps none (`run_id` null; a demo never chains, and such a result can never be re-run);
+the real path refuses to run without a ledger. Every result now carries `run_id`, and a re-run's carries
+`rerun_of_result_sha256`.
+
+Dot's probe on this commit (`check.mjs`, unchanged): refreeze INCONCLUSIVE attempt=1; second-inc INCONCLUSIVE attempt=2,
+the same 2026-12-17T15:00:00.000Z deadline and the closing-act line; third-using-latest refused; expiry refused with the
+closing-act line; **F10-reuse-first refused** ("the one re-run of lsr-run-… was already used (attempt 2, minute
+2026-12-15T15:01Z, INCONCLUSIVE); a further re-run is refused whatever predecessor, minute or output it names (CL12,
+B1); CL12: milestones 2 and 3 close unmet by curator act (the second INCONCLUSIVE)").
+
+NOTE (not decided here): a FIRST run that reserves attempt 1 and then never writes a result (a crash, or the CL7 refusal
+when the derived file is changed after the seal) leaves nothing to re-run, and on the real path no second first run is
+allowed. What follows then is the curator's call under CL12; the instrument only refuses and says why.
+
+Tests changed with it: [CL5 re-run] and the two [CL12] chain tests now make each re-run against its first run's ledger
+(one directory). Two lines in them re-ran a first result after its one re-run had been used (F10's shape, which passed
+at e786ee4); each now uses a second chain of its own, and the reuse itself is [F10-B1].
+
+### B2 (Dot, round 42)
+
+Finding: changing only the packet's `next_action.milestone` to `{"index":1}` (history and re-reads unchanged) gave FAIL
+(F11): `packetTriple` stringified the object and the comparison scored it. ACCEPT IF: selected projection fields are
+validated against their engine schema, including an optional milestone index when present, and an unusable selected
+field yields INCONCLUSIVE before comparison.
+
+Fix: `packetTriple` checks every field the comparison reads against the shape the engine emits at `RULE_ENGINE_COMMIT`
+(d23d6ef) before any value is built. A field that is missing (as before, CL13) or present but outside that shape makes
+the run INCONCLUSIVE with the field and why ("CL13: the snapshot packet carries no usable next_action (B2, the engine's
+shape at d23d6ef: next_action.milestone is {"index":1}; the engine's is absent or a milestone number, an integer
+1..2) … INCONCLUSIVE before comparison"); nothing of that problem is compared.
+
+| Field | The engine's shape at d23d6ef (where) |
+|---|---|
+| `milestones` | a list; entry k an object with `index` === k and a boolean `met` (`api/_work-completion.js` `deriveMilestones`) |
+| `claims` | a list of objects whose `state` is one of claimed, tested, reviewed, refuted, superseded (`api/_work.js` `CLAIM_STATES`) |
+| `next_action` | an object with a non-empty string `action`; `milestone` OPTIONAL: absent (packet steps without a milestone, a comparison's `next`, a registered update's `next_action`), or, when present, the milestone NUMBER, an integer from 1 to the number of milestones (`api/_work-completion.js` `reviewSteps`: `milestone: n`, n = index + 1). Never null, never an object |
+| `next_action_from` | an object whose `kind` is packet, comparison or registered-update (`api/_work-updates.js` `resolveGuidance`); it decides Q7, so it is checked too |
+
+All three compared fields and `next_action_from` are checked whichever `fields` are selected, as CL13's missing-field
+check already did (the packet is one binding). A valid shape with a different value is still compared: a step served
+without its milestone is a FAIL ("wait-for-curator 2" vs "wait-for-curator"), not unusable. [X1] (1400 engine packets)
+and [N12]/[N14] pass the check unchanged.
+
+### Runs, probes and hashes (5A)
+
+`scripts/lsr-001.mjs` sha256 changed (B1, B2); `scripts/test-lsr-001.mjs` 37 tests. [F10-B1] and [F11-B2] fail on
+e786ee4's instrument (F10: "Missing expected rejection"; F11: FAIL, expected INCONCLUSIVE) and pass on this one. The
+suite, probe41 and the demo hashes for this commit are in `probes/r42-5a-runs.txt`; the demo table is
+`probes/demo-hashes-r42-5a.txt` (script `probes/demo-hashes-r42-5a.py`: `demo-hashes-r42.py` with OLD = a worktree of
+e786ee4 and `run_id` also set aside).
 
 ## What changed in round 42 (rule/3 re-aligned to the live engine, 16 Dec 2026)
 
@@ -149,7 +240,7 @@ a re-run, an absent problem ignored) fails at least one test.
 | 4 | `git-commit:<sha>` (git against the public repository) | before the seal, only as `fetch_event_commits` says | whether a named commit is public (recorded; with "require", missing is INCONCLUSIVE) | nothing is derived from it |
 | 5 | `GET /api/health` | after the seal, in the snapshot window | the engine version (for `engine_change_rule`) | compared to `frozen_engine_version` |
 | 6 | `GET /api/open-work` (snapshot index) | after the seal | whether each sampled problem is listed (absent → INCONCLUSIVE, CL13); the open set for `open_set_changed` | never compared field by field (CL13); the listing and status only |
-| 7 | `GET /api/open-work?id=<id>` (snapshot packet) | after the seal | **the compared live values** (CL13) and the history CL9 checks | CL9: the packet's problem revision and seal equal the derived ones, and its history lists exactly the derived event ids with the same kind, time and revision. Values and history are the same read |
+| 7 | `GET /api/open-work?id=<id>` (snapshot packet) | after the seal | **the compared live values** (CL13) and the history CL9 checks | CL9: the packet's problem revision and seal equal the derived ones, and its history lists exactly the derived event ids with the same kind, time and revision. Values and history are the same read. B2: each compared field is in the engine's shape, else INCONCLUSIVE before comparison |
 | 8 | `GET /api/open-work?id=<id>&events=1` (CL10 second read) | after the seal, last, inside the minute | nothing scored; it confirms the events behind (2) did not change | the same event ids with the same seals as the sealed derived file (CL10); every record re-hashes |
 
 A compared value from an unbound read would be a bug: since CL13 every compared value comes from read 7, bound by CL9,

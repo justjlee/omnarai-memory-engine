@@ -35,7 +35,10 @@
 //      events read differed (CL10), for ANY sampled problem, whatever the others show; also when no field was compared.
 //      Otherwise FAIL if any compared field differs (the field and both values listed), else PASS. CL12: one re-run
 //      after an INCONCLUSIVE, inside the curator's deadline counted from the first run; the second INCONCLUSIVE, or the
-//      deadline passing, closes milestones 2 and 3 unmet by curator act (the result says so).
+//      deadline passing, closes milestones 2 and 3 unmet by curator act (the result says so). B1 (round 42): the re-run
+//      is bound to the run ledger (write-once records of each attempt), not to the predecessor the caller names; the
+//      ledger's first-run record holds the original deadline. B2: every compared packet field is checked against the
+//      engine's shape before comparison; a malformed one is INCONCLUSIVE.
 //
 // No model is called. No key is read. The real path imports nothing from api/ (CL7). Exit 0 = a result file was written
 // (any outcome). Exit 2 = refused (no result).
@@ -44,9 +47,10 @@
 //   node scripts/lsr-001.mjs demo <case.TEST-ONLY.json> --out <file>                          fake network, TEST-ONLY
 //   node scripts/lsr-001.mjs live-test --values <v.TEST-ONLY.json> --engine <base> --out <file>  TEST-ONLY, real HTTP
 //   node scripts/lsr-001.mjs run --values <values.json> --out <file> [--rerun-of <first result.json>]
-// The derived file is written beside the result as <out>.derived.json.
-import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+// The derived file is written beside the result as <out>.derived.json. `run` keeps its run ledger (B1) in
+// research/open-work/live-state-rebuild/runs/ (RUN_LEDGER_DIR); --rerun-of is checked against it.
+import { createHash, randomUUID } from "node:crypto";
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
@@ -571,20 +575,51 @@ export function deriveTriple({ problem, events, verifiers, footprints }, { schem
 // next_action / next_action_from (api/_continuance-views.js at RULE_ENGINE_COMMIT): milestones met over total from its
 // milestones list, the live claims (state neither refuted nor superseded) from its claims list, the served next_action.
 // A packet missing one of these is an unusable oracle: the caller makes the run INCONCLUSIVE (a missing binding, CL13).
+// B2 (Dot, round 42): each field the comparison reads is checked against the shape the engine emits at
+// RULE_ENGINE_COMMIT BEFORE anything is compared; a field that is present but not in that shape is unusable too (the
+// same INCONCLUSIVE, with the field and why), never stringified into a value and scored. The engine's shapes:
+//   milestones        array; entry k is an object with index === k (integer) and met a boolean (_work-completion.js
+//                     deriveMilestones)
+//   claims            array of objects whose state is one of CLAIM_STATES (_work.js)
+//   next_action       an object with a non-empty string action; milestone is OPTIONAL: absent (packet steps without a
+//                     milestone, a comparison's step, a registered update's step) or, when present, the milestone NUMBER,
+//                     an integer 1..milestones.length (_work-completion.js reviewSteps: `milestone: n`, n = index + 1).
+//                     Never null, never an object.
+//   next_action_from  an object whose kind is packet, comparison or registered-update (_work-updates.js resolveGuidance)
+export const CLAIM_STATES = ["claimed", "tested", "reviewed", "refuted", "superseded"];
+export const NEXT_ACTION_FROM_KINDS = ["packet", "comparison", "registered-update"];
 const isLiveState = (s) => s !== "refuted" && s !== "superseded";
+const isObj = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
 export function packetTriple(pk) {
-  const missing = [];
+  const missing = [], why = [];
+  const bad = (field, reason) => { if (!missing.includes(field)) missing.push(field); why.push(reason); };
   const ms = pk?.milestones;
-  if (!Array.isArray(ms) || !ms.every((m) => m && typeof m.met === "boolean")) missing.push("milestones");
-  if (!Array.isArray(pk?.claims) || !pk.claims.every((c) => c && typeof c.state === "string")) missing.push("claims");
+  if (!Array.isArray(ms)) bad("milestones", "milestones is not a list");
+  else ms.forEach((m, k) => {
+    if (!isObj(m)) bad("milestones", `milestones[${k}] is not an object`);
+    else {
+      if (!Number.isInteger(m.index) || m.index !== k) bad("milestones", `milestones[${k}].index is ${JSON.stringify(m.index)}, not ${k}`);
+      if (typeof m.met !== "boolean") bad("milestones", `milestones[${k}].met is ${JSON.stringify(m.met)}, not a boolean`);
+    }
+  });
+  const cs = pk?.claims;
+  if (!Array.isArray(cs)) bad("claims", "claims is not a list");
+  else cs.forEach((c, k) => { if (!isObj(c) || !CLAIM_STATES.includes(c.state)) bad("claims", `claims[${k}].state is ${JSON.stringify(c?.state)}, not one of ${CLAIM_STATES.join(", ")}`); });
   const na = pk?.next_action;
-  if (!na || typeof na.action !== "string") missing.push("next_action");
-  if (missing.length) return { missing };
+  if (!isObj(na)) bad("next_action", "next_action is not an object");
+  else {
+    if (typeof na.action !== "string" || !na.action.trim()) bad("next_action", `next_action.action is ${JSON.stringify(na.action)}, not a non-empty string`);
+    const total = Array.isArray(ms) ? ms.length : null;
+    if ("milestone" in na && !(Number.isInteger(na.milestone) && na.milestone >= 1 && (total === null || na.milestone <= total))) bad("next_action", `next_action.milestone is ${JSON.stringify(na.milestone)}; the engine's is absent or a milestone number, an integer 1..${total ?? "n"}`);
+  }
+  const from = pk?.next_action_from;
+  if (!isObj(from) || !NEXT_ACTION_FROM_KINDS.includes(from.kind)) bad("next_action_from", `next_action_from is ${JSON.stringify(from ?? null)}; its kind must be one of ${NEXT_ACTION_FROM_KINDS.join(", ")}`);
+  if (missing.length) return { missing, why };
   return {
     milestones: `${ms.filter((m) => m.met).length}/${ms.length}`,
-    next_action: na.milestone != null ? `${na.action} ${na.milestone}` : na.action,
-    live_claims: pk.claims.filter((c) => isLiveState(c.state)).length,
-    from: pk.next_action_from ?? null,
+    next_action: "milestone" in na ? `${na.action} ${na.milestone}` : na.action,
+    live_claims: cs.filter((c) => isLiveState(c.state)).length,
+    from,
   };
 }
 // The index row's triple. CL13: never compared; kept for the tests, which check that the engine's own index row and
@@ -645,23 +680,60 @@ export function eventsReadDiff(view, p) {
   return d; // the problem's own revision and seal are CL9's check against the packet
 }
 
+// ── B1 (Dot, round 42): the run ledger ──────────────────────────────────────────────────────────────────────────────
+// CL12 allows one re-run of the registered run. The predecessor a caller names is not trusted to say how many attempts
+// were used: every run writes itself into a run ledger (a directory of write-once records), and a re-run is checked
+// against it. A first run mints the registered run identity `run_id` and records, before any fetch,
+// `<run_id>.attempt-1.json` (its minute, rerun_bound and the ORIGINAL deadline), then `<run_id>.attempt-1.result.json`
+// (the sha256 of its result) when it ends. A re-run must name that recorded first result (same sha256), takes its
+// deadline and bound from the ledger (never from the file it was handed or from its own values, a refreeze's
+// included), and consumes the one re-run by creating `<run_id>.attempt-2.json` exclusively (`wx`) BEFORE any fetch:
+// once that record exists, every further re-run of that run is refused, whatever predecessor, minute or output it
+// names. On the real path (`run`) the ledger is one fixed directory (RUN_LEDGER_DIR) holding ONE registered run
+// (`lsr-registered-run.json`, also write-once): a second first run is refused. Records are never rewritten.
+export const LEDGER_SCHEMA = "lsr-ledger/1";
+export const RUN_LEDGER_DIR = fileURLToPath(new URL("../research/open-work/live-state-rebuild/runs", import.meta.url));
+const RUN_ID = /^lsr-run-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const dirOf = (p) => (p.includes("/") ? p.slice(0, p.lastIndexOf("/")) || "/" : ".");
+export const ledgerFile = (dir, runId, attempt, kind = "attempt") => `${dir}/${runId}.attempt-${attempt}${kind === "result" ? ".result" : ""}.json`;
+const registeredFile = (dir) => `${dir}/lsr-registered-run.json`;
+// The sha256 a ledger records for a result: of its canonical JSON as written to disk (writeResult), so the object a
+// run returns and the file `run` writes hash the same.
+export const resultSha256 = (r) => sha256(canonicalJSON(JSON.parse(JSON.stringify(r))));
+const writeOnce = (file, doc, onExists) => {
+  try { writeFileSync(file, canonicalJSON(doc) + "\n", { flag: "wx" }); } catch (e) { if (e.code === "EEXIST") onExists(); throw e; }
+};
+const readLedger = (file) => {
+  if (!existsSync(file)) return null;
+  const d = strictParse(readFileSync(file, "utf8"), `run ledger ${file}`);
+  if (d?.schema !== LEDGER_SCHEMA) refuse(`run ledger ${file}: not an ${LEDGER_SCHEMA} record`);
+  return d;
+};
+
 // ── One run ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 // derivedPath: where the sealed derived file goes (must not exist yet: every run, a re-run included, writes a new one
 // from fresh fetches). now(): the clock (demos pass a fixed one, so their files are byte-identical). sleep(ms): the wait
 // for minute_mode "seal-then-wait". enforceMinute: whether a snapshot outside the registered minute is INCONCLUSIVE
 // (the real path always; a TEST-ONLY path when a test asks for it).
 const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export async function runOnce({ net, values, testOnly, instrumentSha, base = ENGINE, derivedPath, rerunOf = null, now = () => new Date().toISOString(), sleep = realSleep, enforceMinute = !testOnly }) {
+// ledgerDir: the run ledger (B1). Default: the derived file's directory. `null` keeps none: TEST-ONLY only (the demo
+// CLI, which never chains); such a run carries run_id null and can never be re-run. singleChain: the ledger holds one
+// registered run, so a second first run is refused (the real path always; a TEST-ONLY path when a test asks for it).
+export async function runOnce({ net, values, testOnly, instrumentSha, base = ENGINE, derivedPath, rerunOf = null, now = () => new Date().toISOString(), sleep = realSleep, enforceMinute = !testOnly, ledgerDir, singleChain = !testOnly }) {
   validateValues(values, { testOnly });
   if (values.instrument_sha256 !== instrumentSha) refuse(`instrument sha256 ${instrumentSha} is not the frozen one in values (${values.instrument_sha256}) (V1)`);
   if (!derivedPath) refuse("a derived-file path is required");
   if (!testOnly && !enforceMinute) refuse("the real path always enforces the registered minute (V5)");
+  const ledger = ledgerDir === undefined ? dirOf(derivedPath) : ledgerDir;
+  if (ledger === null && !testOnly) refuse("the real path always keeps the run ledger (B1)");
+  if (!testOnly && !singleChain) refuse("the real path's run ledger always holds one registered run (B1)");
   if (existsSync(derivedPath)) refuse(`derived file ${derivedPath} already exists: every run writes a new one from fresh fetches (CL5, CL7)`);
   // CL12: exactly one re-run, after an INCONCLUSIVE of any cause (an engine-change "refreeze" included), inside the
-  // curator's deadline counted from the FIRST run's minute. The re-run carries the first run's rerun_bound and deadline;
-  // values that would move either are refused (a refreeze never resets them). A second re-run, or one past the
+  // curator's deadline counted from the FIRST run's minute. B1: the allowance, the bound and the deadline are read from
+  // the run ledger's records of the first run, never from the predecessor file or the re-run's values (a refreeze never
+  // resets them); the re-run consumes the allowance by its write-once ledger record. A second re-run, or one past the
   // deadline, is refused and prints the closing-act ending.
-  let attempt = 1;
+  let attempt = 1, run_id = null, first = null;
   let rerun_deadline_utc = new Date(minuteMs(values.snapshot_minute_utc) + values.rerun_bound.days * 86400000).toISOString();
   if (rerunOf) {
     if (rerunOf.schema !== RESULT_SCHEMA) refuse(`rerun-of: not an ${RESULT_SCHEMA} file`);
@@ -669,14 +741,48 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
     if (Boolean(rerunOf.test_only) !== Boolean(testOnly)) refuse("rerun-of: a TEST-ONLY run and a real run never chain (V4)");
     attempt = rerunOf.attempt + 1;
     if (attempt > 2) refuse(`rerun-of: that run was already the one re-run (attempt ${rerunOf.attempt}); ${CL12_ENDING} (the second INCONCLUSIVE)`);
-    if (canonicalJSON(values.rerun_bound) !== canonicalJSON(rerunOf.rerun_bound)) refuse(`rerun-of: rerun_bound ${canonicalJSON(values.rerun_bound)} is not the first run's ${canonicalJSON(rerunOf.rerun_bound)}: a re-run, a refreeze's included, never resets the allowance or the deadline (CL12)`);
-    rerun_deadline_utc = rerunOf.rerun_deadline_utc;
-    if (!(minuteMs(values.snapshot_minute_utc) > minuteMs(rerunOf.snapshot_minute_utc))) refuse("rerun-of: a re-run takes a new registered minute, later than the previous run's (CL5)");
-    if (minuteMs(values.snapshot_minute_utc) > Date.parse(rerun_deadline_utc)) refuse(`rerun-of: the minute ${values.snapshot_minute_utc} is past the re-run deadline ${rerun_deadline_utc} (${values.rerun_bound.days} day(s) from the first run); ${CL12_ENDING} (expiry)`);
+    // B1: the authoritative history is the ledger.
+    if (ledger === null) refuse("rerun-of: a re-run is checked against the run ledger, and this run keeps none (B1)");
+    if (typeof rerunOf.run_id !== "string" || !RUN_ID.test(rerunOf.run_id)) refuse("rerun-of: that run carries no registered run identity (run_id): it was never written into a run ledger, so it cannot be re-run (B1)");
+    run_id = rerunOf.run_id;
+    first = readLedger(ledgerFile(ledger, run_id, 1));
+    const firstResult = readLedger(ledgerFile(ledger, run_id, 1, "result"));
+    if (!first || !firstResult) refuse(`rerun-of: the run ledger ${ledger} holds no completed first run ${run_id}; a re-run is made against its first run's ledger (B1)`);
+    if (first.run_id !== run_id || firstResult.run_id !== run_id || first.attempt !== 1 || firstResult.attempt !== 1) refuse(`rerun-of: the run ledger's records for ${run_id} do not name that run's attempt 1 (B1)`);
+    if (Boolean(first.test_only) !== Boolean(testOnly)) refuse("rerun-of: a TEST-ONLY run and a real run never chain (V4)");
+    const handed = resultSha256(rerunOf);
+    if (handed !== firstResult.result_sha256) refuse(`rerun-of: that result (sha256 ${handed}) is not the first run the ledger records for ${run_id} (${firstResult.result_sha256}); only the recorded first run's INCONCLUSIVE is re-run, unaltered (B1)`);
+    if (firstResult.outcome !== "INCONCLUSIVE") refuse(`rerun-of: the ledger records ${run_id}'s first run as ${firstResult.outcome}; only an INCONCLUSIVE run is re-run (CL1, B1)`);
+    if (canonicalJSON(values.rerun_bound) !== canonicalJSON(first.rerun_bound)) refuse(`rerun-of: rerun_bound ${canonicalJSON(values.rerun_bound)} is not the first run's ${canonicalJSON(first.rerun_bound)}: a re-run, a refreeze's included, never resets the allowance or the deadline (CL12)`);
+    rerun_deadline_utc = first.rerun_deadline_utc; // the ORIGINAL deadline, as the ledger recorded it before the first run fetched anything
+    if (!(minuteMs(values.snapshot_minute_utc) > minuteMs(first.snapshot_minute_utc))) refuse("rerun-of: a re-run takes a new registered minute, later than the previous run's (CL5)");
+    if (minuteMs(values.snapshot_minute_utc) > Date.parse(rerun_deadline_utc)) refuse(`rerun-of: the minute ${values.snapshot_minute_utc} is past the re-run deadline ${rerun_deadline_utc} (${first.rerun_bound.days} day(s) from the first run); ${CL12_ENDING} (expiry)`);
   }
+  const spent = () => {
+    const used = readLedger(ledgerFile(ledger, run_id, 2));
+    const usedResult = readLedger(ledgerFile(ledger, run_id, 2, "result"));
+    const how = !usedResult ? "reserved; a reserved attempt is spent whether or not it wrote a result" : usedResult.outcome;
+    refuse(`rerun-of: the one re-run of ${run_id} was already used (attempt 2, minute ${used?.snapshot_minute_utc ?? "?"}, ${how}); a further re-run is refused whatever predecessor, minute or output it names (CL12, B1)${!usedResult || usedResult.outcome === "INCONCLUSIVE" ? `; ${CL12_ENDING} (the second INCONCLUSIVE)` : ""}`);
+  };
+  if (rerunOf && existsSync(ledgerFile(ledger, run_id, 2))) spent();
   const values_sha256 = sha256(canonicalJSON(values));
   const started_at = now();
-  const head = { schema: RESULT_SCHEMA, instrument: INSTRUMENT, rule: RULE, rule_engine_commit: RULE_ENGINE_COMMIT, instrument_sha256: instrumentSha, values_sha256, test_only: Boolean(testOnly), snapshot_minute_utc: values.snapshot_minute_utc, minute_mode: values.minute_mode, started_at, attempt, rerun_bound: values.rerun_bound, rerun_deadline_utc, ...(rerunOf ? { rerun_of_values_sha256: rerunOf.values_sha256, first_snapshot_minute_utc: rerunOf.first_snapshot_minute_utc ?? rerunOf.snapshot_minute_utc } : {}) };
+  // B1: reserve the attempt in the ledger BEFORE any fetch. Write-once: two re-runs of one run cannot both start.
+  if (ledger !== null) {
+    mkdirSync(ledger, { recursive: true });
+    if (attempt === 1) {
+      run_id = `lsr-run-${randomUUID()}`;
+      if (singleChain) {
+        const held = readdirSync(ledger).filter((f) => /^lsr-run-.*\.attempt-1\.json$/.test(f));
+        const already = () => refuse(`the run ledger ${ledger} already holds the registered run (${readLedger(registeredFile(ledger))?.run_id ?? held[0]}); CL12 allows that run and one re-run of it (--rerun-of), and nothing else (B1)`);
+        if (held.length) already();
+        writeOnce(registeredFile(ledger), { schema: LEDGER_SCHEMA, registered_run: true, run_id, test_only: Boolean(testOnly), reserved_at: started_at }, already);
+      }
+    }
+    const reservation = { schema: LEDGER_SCHEMA, run_id, attempt, test_only: Boolean(testOnly), instrument_sha256: instrumentSha, values_sha256, snapshot_minute_utc: values.snapshot_minute_utc, rerun_bound: attempt === 1 ? values.rerun_bound : first.rerun_bound, rerun_deadline_utc, derived_file: derivedPath, reserved_at: started_at, ...(rerunOf ? { rerun_of_result_sha256: resultSha256(rerunOf) } : {}) };
+    writeOnce(ledgerFile(ledger, run_id, attempt), reservation, attempt === 2 ? spent : () => refuse(`run ledger: ${ledgerFile(ledger, run_id, attempt)} already exists (B1)`));
+  }
+  const head = { schema: RESULT_SCHEMA, instrument: INSTRUMENT, rule: RULE, rule_engine_commit: RULE_ENGINE_COMMIT, instrument_sha256: instrumentSha, values_sha256, test_only: Boolean(testOnly), run_id, snapshot_minute_utc: values.snapshot_minute_utc, minute_mode: values.minute_mode, started_at, attempt, rerun_bound: values.rerun_bound, rerun_deadline_utc, ...(rerunOf ? { rerun_of_values_sha256: rerunOf.values_sha256, rerun_of_result_sha256: resultSha256(rerunOf), first_snapshot_minute_utc: first.snapshot_minute_utc } : {}) };
   const failures = [];
   const keep = async (problem, fn) => { try { return await fn(); } catch (e) { if (e instanceof Incomplete) { failures.push({ problem, reason: e.message }); return null; } throw e; } };
   const derive = (id, rec) => keep(id, async () => { try { return deriveTriple(rec, { schemaValidation: values.schema_validation }); } catch (e) { if (e instanceof Incomplete) throw e; incomplete(`problem ${id}: the records are not in the shape the rule reads (${e.message})`); } });
@@ -768,7 +874,7 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
     // CL13: the compared values come from the packet CL9 checked, never from the index row.
     if (!pk) continue;
     const l = packetTriple(pk);
-    if (l.missing) { failures.push({ problem: p.id, reason: `CL13: the snapshot packet carries no usable ${l.missing.join(", ")}, so no compared value is bound to the checked history` }); continue; }
+    if (l.missing) { failures.push({ problem: p.id, reason: `CL13: the snapshot packet carries no usable ${l.missing.join(", ")} (B2, the engine's shape at ${RULE_ENGINE_COMMIT.slice(0, 7)}: ${l.why.join("; ")}), so no compared value is bound to the checked history; INCONCLUSIVE before comparison` }); continue; }
     for (const f of values.fields) {
       const outside = f === "next_action" && l.from?.kind && l.from.kind !== "packet";
       const verdict = outside && values.next_action_from_outside === "out-of-scope" ? "OUT-OF-SCOPE" : p.triple[f] === l[f] ? "EQUAL" : "DIFFERS";
@@ -791,7 +897,7 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
   const rerun = outcome !== "INCONCLUSIVE" ? null
     : attempt === 1 ? { remaining: 1, deadline_utc: rerun_deadline_utc, if_not_rerun_by_deadline: `${CL12_ENDING} (expiry)` }
       : { remaining: 0, ending: `${CL12_ENDING} (the second INCONCLUSIVE)` };
-  return {
+  const result = {
     ...head,
     engine_version, frozen_engine_version: values.frozen_engine_version, engine_changed,
     ...(engine_changed && rows.some((r) => r.verdict === "DIFFERS") ? { engine_change_disposition: values.engine_change_rule } : {}),
@@ -800,6 +906,9 @@ export async function runOnce({ net, values, testOnly, instrumentSha, base = ENG
     derived_sha256, problems: derived.map(({ triple, event_list, ...p }) => p), // eslint-disable-line no-unused-vars
     snapshot_check: cl9, events_reread_check: cl10, rows, failures, outcome, ...(rerun ? { rerun } : {}),
   };
+  // B1: the ledger records what this attempt returned (write-once), so a re-run can be bound to exactly this result.
+  if (ledger !== null) writeOnce(ledgerFile(ledger, run_id, attempt, "result"), { schema: LEDGER_SCHEMA, run_id, attempt, test_only: Boolean(testOnly), result_sha256: resultSha256(result), outcome, derived_sha256, values_sha256 }, () => refuse(`run ledger: ${ledgerFile(ledger, run_id, attempt, "result")} already exists (B1)`));
+  return result;
 }
 
 // ── The real network ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -852,7 +961,7 @@ async function main(argv) {
     const fx = strictParse(readFileSync(file, "utf8"), file);
     if (fx.test_only !== true) refuse("demo: case file not marked test_only");
     const values = { ...fx.values, instrument_sha256: instrumentSha256() };
-    const res = await runOnce({ net: fixtureNet(fx), values, testOnly: true, instrumentSha: instrumentSha256(), derivedPath, now: () => fx.clock });
+    const res = await runOnce({ net: fixtureNet(fx), values, testOnly: true, instrumentSha: instrumentSha256(), derivedPath, now: () => fx.clock, ledgerDir: null }); // a demo never chains: no run ledger (B1)
     writeResult(out, { ...res, case: fx.case, expected: fx.expected, as_expected: res.outcome === fx.expected });
     console.log(`${fx.case}: ${res.outcome} (expected ${fx.expected})`);
     if (res.rerun) console.log(res.rerun.ending ?? `one re-run remains, by ${res.rerun.deadline_utc}; if none by then: ${res.rerun.if_not_rerun_by_deadline}`);
@@ -882,7 +991,7 @@ async function main(argv) {
     const nowIso = new Date().toISOString(), nowMinute = nowIso.slice(0, 16) + "Z";
     if (values.minute_mode === "start-in-minute" && nowMinute !== values.snapshot_minute_utc) refuse(`run: starts only in the registered minute ${values.snapshot_minute_utc} (now ${nowMinute}) (minute_mode "start-in-minute", Q2; V5)`);
     if (values.minute_mode === "seal-then-wait" && !(Date.parse(nowIso) < minuteMs(values.snapshot_minute_utc))) refuse(`run: with minute_mode "seal-then-wait" it starts before the registered minute ${values.snapshot_minute_utc} (now ${nowIso}) (Q2; V5)`);
-    const res = await runOnce({ net: realNet(), values, testOnly: false, instrumentSha: instrumentSha256(), derivedPath, rerunOf });
+    const res = await runOnce({ net: realNet(), values, testOnly: false, instrumentSha: instrumentSha256(), derivedPath, rerunOf, ledgerDir: RUN_LEDGER_DIR }); // B1: the one fixed run ledger
     writeResult(out, res);
     console.log(res.outcome);
     if (res.rerun) console.log(res.rerun.ending ?? `one re-run remains, by ${res.rerun.deadline_utc}; if none by then: ${res.rerun.if_not_rerun_by_deadline}`);
