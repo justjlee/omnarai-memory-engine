@@ -17,9 +17,11 @@
 //   first run's own result and values files, through the run ledger (B1), and its values may differ from the first
 //   run's only in snapshot_minute_utc and decided_at (NOTE 2); the values' decided_at and the curator's freeze
 //   (pin frozen_at) must both be strictly before the run's started_at (B2); CL9, CL10 and every live value are
-//   recomputed from the capture evidence (lsr-capture/1: each sampled problem's snapshot packet and CL10 second events
-//   read), bound to the result by its view_sha256 and the packet's re-hashed snapshot_sha256 (B3). The instrument at
-//   47591e7 writes no capture file, so until it does every real result is refused (CAPTURE).
+//   checked (B3). Default, the curator's option (a): only what the frozen instrument writes. Every CL10 row carries a
+//   64-hex view_sha256, and its same_events is exactly whether that hash equals the sealed derived file's first-read
+//   view_sha256 for the problem (else CL10_UNBOUND); live values stay as the result states them. Optional, stronger:
+//   with capture evidence (lsr-capture/1: each sampled problem's snapshot packet and CL10 second events read, which the
+//   instrument at 47591e7 does not save), CL9, CL10 and every live value are recomputed from it.
 // Every field the receipt states is listed with its source in research/open-work/live-state-rebuild/CREDITING.md.
 //
 // Two traps it guards against, the same as scripts/lib/run-crediting.mjs:
@@ -180,8 +182,22 @@ function packetTriple(pk) {
   if (missing.length) return { missing };
   return { milestones: `${ms.filter((m) => m.met).length}/${ms.length}`, next_action: "milestone" in na ? `${na.action} ${na.milestone}` : na.action, live_claims: cs.filter((c) => c.state !== "refuted" && c.state !== "superseded").length, from };
 }
+// B3, the default (curator's option (a)): what the frozen instrument writes, checked against the sealed derived file.
+// No capture is needed; the live values stay as the result states them (the receipt says so).
+function checkSealedHashes({ result, derived }) {
+  derived.problems.forEach((p, i) => {
+    const c10 = result.events_reread_check[i], c9 = result.snapshot_check[i];
+    need(c10.problem === p.id && result.sample[i] === p.id && result.problems[i]?.id === p.id, "CL10_UNBOUND", `CL10: row ${i + 1} is ${c10.problem}; the sealed derived file and the sample have ${p.id} there`);
+    need(HEX64.test(c10.view_sha256 || ""), "CL10_UNBOUND", `CL10: ${p.id}: the result records no 64-hex view_sha256 for its second events read, so its same_events is not bound to anything the run sealed (B3)`);
+    need(HEX64.test(p.view_sha256 || ""), "CL10_UNBOUND", `CL10: ${p.id}: the sealed derived file records no 64-hex view_sha256 for its first events read (B3)`);
+    const equal = c10.view_sha256 === p.view_sha256;
+    need(c10.same_events === equal, "CL10_UNBOUND", `CL10: ${p.id}: same_events is ${c10.same_events}, but the second read's view_sha256 ${short(c10.view_sha256)} ${equal ? "equals" : "is not"} the sealed first read's ${short(p.view_sha256)} (B3)`);
+    need(p.events === p.event_list.length && c10.events === p.events && c9.snapshot_events === p.events, "RESULT_MISMATCH", `${p.id}: event counts disagree (derived ${p.events}, its event list ${p.event_list.length}, CL10 ${c10.events}, CL9 ${c9.snapshot_events})`);
+    need(c9.snapshot_sha256 === undefined || c9.snapshot_sha256 === null || HEX64.test(c9.snapshot_sha256), "RESULT_MISMATCH", `CL9: ${p.id}: snapshot_sha256 is not 64 hex`);
+  });
+  return null;
+}
 function checkCapture(captureBytes, { result, derived, values, rows, testOnly }) {
-  need(captureBytes != null, "CAPTURE", "no capture evidence: CL9, CL10 and every live value are checked from each sampled problem's snapshot packet and CL10 second events read, and the result file holds only their hashes (snapshot_sha256, view_sha256). The instrument at 47591e7 writes neither read to disk, so a result without a capture file (lsr-capture/1) is never credited (B3)");
   const cap = parse(captureBytes, "the capture file");
   need(isObj(cap) && cap.schema === LSR_SCHEMAS.capture, "CAPTURE", `the capture file's schema is ${JSON.stringify(cap?.schema)}, not ${LSR_SCHEMAS.capture}`);
   requireKeys(cap, CAPTURE_KEYS, "CAPTURE", "the capture file");
@@ -344,7 +360,7 @@ function checkLedger(ledger, result, testOnly, { values, predecessor }) {
  *  NO_RUN_ID, LEDGER, LEDGER_MISMATCH, PREDECESSOR, RERUN_VALUES, CAPTURE, CAPTURE_MISMATCH, CAPTURE_UNBOUND. `ledger`:
  *  {file name: bytes} of every file in the run ledger directory; required when the result carries a run_id, refused
  *  when it carries none. `predecessor`: {resultBytes, valuesBytes} of the first run, required for attempt 2 only (B1).
- *  `captureBytes`: the lsr-capture/1 file of this attempt, always required (B3). */
+ *  `captureBytes`: optional lsr-capture/1 file of this attempt (B3's stronger path); without it, option (a). */
 export function checkLsrResult({ resultBytes, derivedBytes, valuesBytes, captureBytes = null, ledger = null, predecessor = null, pins, allowTestOnly = false }) {
   const pin = checkPins(pins);
   const result = parse(resultBytes, "the result file");
@@ -498,8 +514,9 @@ export function checkLsrResult({ resultBytes, derivedBytes, valuesBytes, capture
     need(minute <= Date.parse(result.rerun_deadline_utc), "RERUN", `the re-run's minute is past the deadline ${result.rerun_deadline_utc} (CL12)`);
   }
 
-  // B3: CL9, CL10 and every live value recomputed from the capture evidence bound to this result.
-  const capture = checkCapture(captureBytes, { result, derived, values, rows, testOnly });
+  // B3: by default (option (a)) CL10 bound by the sealed view hashes; with capture evidence, CL9, CL10 and every live
+  // value recomputed from it.
+  const capture = captureBytes == null ? checkSealedHashes({ result, derived }) : checkCapture(captureBytes, { result, derived, values, rows, testOnly });
 
   // B1: the run ledger records this result file (checked last, so every other refusal reads as before), and an attempt 2
   // is matched to its first run's own files.
@@ -543,7 +560,7 @@ export function lsrReceipt({ resultBytes, derivedBytes, valuesBytes, captureByte
   need(RECEIPT_ID_RE.test(id || ""), "BAD_ID", "receipt id must be OMN-VR-<13 digits>-<8 hex>");
   need(UTC.test(executedAt || ""), "BAD_TIME", "executedAt must be ISO-8601 UTC");
   const c = checkLsrResult({ resultBytes, derivedBytes, valuesBytes, captureBytes, ledger, predecessor, pins, allowTestOnly });
-  const fileHashes = [c.hashes.result, c.hashes.derived, c.hashes.values_file, c.hashes.values, c.pins.instrument_sha256, c.capture.sha256, ...(c.ledger ? [c.ledger.result_sha256, ...c.ledger.records.map((x) => x.sha256), ...(c.ledger.first ? Object.values(c.ledger.first) : [])] : [])];
+  const fileHashes = [c.hashes.result, c.hashes.derived, c.hashes.values_file, c.hashes.values, c.pins.instrument_sha256, ...(c.capture ? [c.capture.sha256] : []), ...(c.ledger ? [c.ledger.result_sha256, ...c.ledger.records.map((x) => x.sha256), ...(c.ledger.first ? Object.values(c.ledger.first) : [])] : [])];
   need(!fileHashes.includes(sub.content_sha256), "BAD_SUBJECT", "the subject's content_sha256 is the hash of a run file or pin: a receipt names the bound claim (claim-subject), never a run file");
   need(Date.parse(executedAt) >= Date.parse(c.result.snapshot_done_at), "BAD_TIME", "executedAt must not be before the snapshot ended");
   const r = c.result, k = c.counts;
@@ -567,9 +584,10 @@ export function lsrReceipt({ resultBytes, derivedBytes, valuesBytes, captureByte
   }
   const head = [
     ...(c.testOnly ? ["TEST-ONLY: built from the instrument's own demonstration files for a rehearsal on a local engine; never record it on the live engine."] : []),
-    "Checks the result file against its sealed derived file, the values file it ran on, its capture evidence and the frozen pins given to the converter: every pin in every file, the derived file's sha256, each row's derived value against the sealed triple, each verdict recomputed from its two values, the outcome from the rows and failures, CL9 and CL10 recomputed from the captured snapshot packets and second events reads, each live value recomputed from its packet, the engine-change and open-set rules, time order (policy decided and frozen before the start) and the CL12 attempt. It does not re-fetch the engine or re-run the instrument, so it cannot itself show the live values were what the engine served at that minute: milestone 2's review re-runs the frozen script for that.",
+    `Checks the result file against its sealed derived file, the values file it ran on${c.capture ? ", its capture evidence" : ""} and the frozen pins given to the converter: every pin in every file, the derived file's sha256, each row's derived value against the sealed triple, each verdict recomputed from its two values, the outcome from the rows and failures, ${c.capture ? "CL9 and CL10 recomputed from the captured snapshot packets and second events reads, each live value recomputed from its packet" : "CL10 by the sealed view hashes, CL9 by the sealed event counts"}, the engine-change and open-set rules, time order (policy decided and frozen before the start) and the CL12 attempt. It does not re-fetch the engine or re-run the instrument, so it cannot itself show the live values were what the engine served at that minute: milestone 2's review re-runs the frozen script for that.`,
+    ...(c.capture ? [] : ["Live values are as the frozen instrument's result states; CL10 is checked by its sealed view hashes; raw snapshot bodies are not saved by the instrument frozen at milestone 1."]),
     `Full hashes: instrument_sha256 ${c.pins.instrument_sha256}; values_sha256 ${c.pins.values_sha256}; rule_engine_commit ${c.pins.rule_engine_commit}; result file ${c.hashes.result}; derived file ${c.hashes.derived}; values file bytes ${c.hashes.values_file}.`,
-    `Run: values decided ${c.values.decided_at}, frozen ${c.pins.frozen_at}, started ${r.started_at}, sealed ${r.sealed_at}, snapshot ${r.snapshot_read_at} to ${r.snapshot_done_at}; attempt ${r.attempt}; re-run deadline ${r.rerun_deadline_utc}. CL9 same state on ${r.snapshot_check.length} of ${r.sample.length} problems; CL10 same events on ${r.events_reread_check.length} of ${r.sample.length}; both recomputed from capture file ${c.capture.sha256} (B3).${r.open_set_changed !== undefined ? ` Open set changed at the snapshot: ${r.open_set_changed}.` : ""}`,
+    `Run: values decided ${c.values.decided_at}, frozen ${c.pins.frozen_at}, started ${r.started_at}, sealed ${r.sealed_at}, snapshot ${r.snapshot_read_at} to ${r.snapshot_done_at}; attempt ${r.attempt}; re-run deadline ${r.rerun_deadline_utc}. CL9 same state on ${r.snapshot_check.length} of ${r.sample.length} problems; CL10 same events on ${r.events_reread_check.length} of ${r.sample.length}; ${c.capture ? `both recomputed from capture file ${c.capture.sha256} (B3)` : "CL10 bound by the sealed view hashes (B3, option (a))"}.${r.open_set_changed !== undefined ? ` Open set changed at the snapshot: ${r.open_set_changed}.` : ""}`,
     c.ledger
       ? `Run ledger (B1): run_id ${r.run_id}; the attempt-${r.attempt} reservation and the recorded result sha256 ${c.ledger.result_sha256} (sorted-keys JSON of the result) match the result file. Ledger files (sha256): ${c.ledger.records.map((x) => `${x.name} ${x.sha256}`).join("; ")}.`.slice(0, 1000)
       : "Run ledger: none (run_id null). The instrument's demo keeps no ledger; on the real path such a result is refused (B1).",

@@ -11,7 +11,9 @@
 // (<case>.capture.TEST-ONLY.json, build-captures.mjs), a re-run its first run's own files (the predecessor), and the
 // pins the curator's freeze time (frozen_at). The FAIL demos serve packets edited after the engine hashed them, so
 // they are refused; resealed/ holds D2 and D14 re-run by the instrument with their packets re-sealed. The tests
-// [R43-F1], [R43-F2], [R43-F4] are Dot's probes and [R43-N2] Claude chat's NOTE 2.
+// [R43-F1], [R43-F2], [R43-F4] are Dot's probes and [R43-N2] Claude chat's NOTE 2. Capture is optional: without it
+// (the curator's option (a)) CL10 is bound by the sealed view hashes ([R43-F4], [R43-A]); with it ([R43-F4-capture])
+// everything is recomputed from the captured reads.
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-receipt.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -119,7 +121,7 @@ test("[LSR-V] live-state-rebuild-001: data-only, US$0, in RUN_VERIFIERS, registr
 });
 
 // ── Every demo through the converter (item 8A (b)) ────────────────────────────────────────────────────────────────
-test("[LSR-1] the instrument's 18 demos: PASS → pass, every INCONCLUSIVE refused (CL1), every FAIL demo refused (B3: its served packet does not re-hash) and its re-sealed copy → fail; the files are the demos at 47591e7", () => {
+test("[LSR-1] the instrument's 18 demos: PASS → pass, every INCONCLUSIVE refused (CL1), FAIL → fail without capture (option (a)) but refused with its capture (B3: its served packet does not re-hash), its re-sealed copy → fail; the files are the demos at 47591e7", () => {
   assert.equal(NAMES.length, 18);
   assert.equal(INST.instrument_commit, "47591e79ef02c58f715e9be3af8e6690d01b9f93");
   assert.equal(INST.rule_engine_commit, "d23d6ef45d5473827fe687f7595bf64c6f97d01c");
@@ -134,7 +136,13 @@ test("[LSR-1] the instrument's 18 demos: PASS → pass, every INCONCLUSIVE refus
     if (r.outcome === "INCONCLUSIVE") { refused(f, "INCONCLUSIVE", { allowTestOnly: true }); continue; }
     // B3: every FAIL demo edits its served packet after the engine hashed it, so the captured packet is not the one the
     // engine sealed and the converter refuses it. The re-sealed copies (below) are the FAIL answers.
-    if (r.outcome === "FAIL") { refused(f, "CAPTURE_MISMATCH", { allowTestOnly: true }); continue; }
+    if (r.outcome === "FAIL") {
+      refused(f, "CAPTURE_MISMATCH", { allowTestOnly: true });
+      // Option (a), the default: without capture the FAIL demo converts as the instrument's result states it.
+      const { captureBytes, ...bare } = f;  
+      assert.equal(build(bare, { allowTestOnly: true }).result, "fail", n);
+      continue;
+    }
     const rc = build(f, { allowTestOnly: true });
     assert.equal(rc.result, r.outcome === "PASS" ? "pass" : "fail", n);
     assert.deepEqual(W.validateReceipt(rc), []);
@@ -491,7 +499,7 @@ test("[LSR-CLI] register-verifier live-state-rebuild-001 dry-runs; lsr-receipt r
   const i = cli(...args("D3-fetch-fails-while-another-differs"), "--allow-test-only"); assert.equal(i.status, 1); assert.match(i.stderr, /INCONCLUSIVE/);
   const m = cli(...args("D1-match", { ...p, values_sha256: "a".repeat(64) }), "--allow-test-only"); assert.equal(m.status, 1); assert.match(m.stderr, /PIN_MISMATCH/);
   const full = args("D1-match");
-  for (const o of ["--derived", "--values", "--capture", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--frozen-at"]) {
+  for (const o of ["--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--frozen-at"]) {
     const j = full.indexOf(o), a = [...full.slice(0, j), ...full.slice(j + 2)];
     const r = cli(...a, "--allow-test-only"); assert.equal(r.status, 1); assert.match(r.stderr, new RegExp(`${o} is required; it has no default`));
   }
@@ -533,9 +541,9 @@ test("[LSR-LE] scripts/local-engine.mjs --live-state-rehearsal: PASS and FAIL re
   const r = spawnSync(process.execPath, ["--import", "./scripts/lib/register-mem-blob.mjs", "scripts/local-engine.mjs", "--no-demo", "--port", "0", "--live-state-rehearsal", D, "--exit-after-rehearsal"], { encoding: "utf8", timeout: 60000 });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /milestone 2 \(pass\): met=true/);
-  assert.match(r.stdout, /pass receipt OMN-VR-\S+ from first-pass with its run ledger \(3 records, run lsr-run-/);
+  assert.match(r.stdout, /pass receipt OMN-VR-\S+ from first-pass, no capture \(option \(a\)\) with its run ledger \(3 records, run lsr-run-/);
   assert.match(r.stdout, /milestone 2 \(fail\): met=true/);
-  for (const what of ["a FAIL demo whose served packet does not re-hash \\(D2\\): CAPTURE_MISMATCH", "a result with no capture evidence: CAPTURE", "a re-run without its first run's files: PREDECESSOR", "a curator freeze \\(frozen_at\\) after the run started \\(B2\\): BAD_TIME", "INCONCLUSIVE \\(D3\\): INCONCLUSIVE", "TEST-ONLY on the real path .*: TEST_ONLY", "a values pin .*: PIN_MISMATCH", "an instrument pin .*: PIN_MISMATCH", "a rule engine commit .*: PIN_MISMATCH", "a ledger-chain result with no run ledger: LEDGER", "a ledger-chain result with another run's ledger .*: LEDGER_MISMATCH", "a second attempt-1 record of the same run: LEDGER", "a demo \\(run_id null\\) handed a run ledger: LEDGER"]) assert.match(r.stdout, new RegExp(`refused ${what}`));
+  for (const what of ["a FAIL demo whose served packet does not re-hash \\(D2\\): CAPTURE_MISMATCH", "a CL10 row with no view_sha256 \\(R43-F4, no capture\\): CL10_UNBOUND", "a re-run without its first run's files: PREDECESSOR", "a curator freeze \\(frozen_at\\) after the run started \\(B2\\): BAD_TIME", "INCONCLUSIVE \\(D3\\): INCONCLUSIVE", "TEST-ONLY on the real path .*: TEST_ONLY", "a values pin .*: PIN_MISMATCH", "an instrument pin .*: PIN_MISMATCH", "a rule engine commit .*: PIN_MISMATCH", "a ledger-chain result with no run ledger: LEDGER", "a ledger-chain result with another run's ledger .*: LEDGER_MISMATCH", "a second attempt-1 record of the same run: LEDGER", "a demo \\(run_id null\\) handed a run ledger: LEDGER"]) assert.match(r.stdout, new RegExp(`refused ${what}`));
   assert.doesNotMatch(r.stdout, /NOT REFUSED/);
 });
 
@@ -599,13 +607,40 @@ test("[R43-F2] B2: a result whose values were decided, or frozen by the curator,
   probeRefused(h, "BAD_PINS", three);
 });
 
-test("[R43-F4] B3: CL9, CL10 and every live value are recomputed from bound capture evidence; missing evidence is refused", () => {
+test("[R43-F4] B3, option (a), no capture: every CL10 row needs a 64-hex view_sha256, and same_events must equal whether it is the sealed first read's", () => {
+  const { captureBytes, ...f } = demo("D1-match"), r = JSON.parse(f.resultBytes);  
+  // Dot's probe: view_sha256 removed from every events_reread_check entry, same_events and counts kept.
+  probeRefused({ ...f, resultBytes: J({ ...r, events_reread_check: r.events_reread_check.map(({ view_sha256, ...c }) => c) }) }, "CL10_UNBOUND");  
+  // same_events true with a second-read hash that is not the sealed first read's; one row's hash not 64 hex.
+  probeRefused({ ...f, resultBytes: J({ ...r, events_reread_check: r.events_reread_check.map((c, i) => (i === 1 ? { ...c, view_sha256: "a".repeat(64) } : c)) }) }, "CL10_UNBOUND");
+  probeRefused({ ...f, resultBytes: J({ ...r, events_reread_check: r.events_reread_check.map((c, i) => (i === 0 ? { ...c, view_sha256: c.view_sha256.slice(0, 63) } : c)) }) }, "CL10_UNBOUND");
+  // The unaltered demo converts without capture, and its receipt says what was and was not checked.
+  const rc = probe(f);
+  assert.equal(rc.result, "pass");
+  assert.ok(rc.limitations.includes("Live values are as the frozen instrument's result states; CL10 is checked by its sealed view hashes; raw snapshot bodies are not saved by the instrument frozen at milestone 1."), rc.limitations.join("\n"));
+});
+
+test("[R43-A] option (a): real-shaped results the instrument wrote at 47591e7 (run_id set, its run ledger) are credited without capture", () => {
+  for (const [name, n] of [["first-pass", 1], ["rerun-pass", 2]]) {
+    const { captureBytes, ...f } = chain(name, n), r = JSON.parse(f.resultBytes);  
+    assert.match(r.run_id, /^lsr-run-/);
+    const rc = probe(f);
+    assert.equal(rc.result, "pass", name);
+    assert.ok(W.isIntact(rc) && W.validateReceipt(rc).length === 0, name);
+    assert.ok(rc.limitations.some((l) => l.startsWith("Live values are as the frozen instrument's result states")), name);
+    assert.ok(rc.limitations.join("\n").includes(`run_id ${r.run_id}`), name);
+  }
+  // The instrument's own FAIL demo converts as fail without capture (its edited packet is not visible on this path).
+  const { captureBytes, ...d2 } = demo("D2-one-field-differs");  
+  assert.equal(probe(d2).result, "fail");
+});
+
+test("[R43-F4-capture] B3, the optional stronger path: with capture, CL9, CL10 and every live value are recomputed from it", () => {
   const f = demo("D1-match"), r = JSON.parse(f.resultBytes), cap = JSON.parse(f.captureBytes);
   assert.equal(probe(f).result, "pass");
-  // Dot's probe: view_sha256 removed from every events_reread_check entry, same_events and counts kept.
+  assert.ok(!probe(f).limitations.some((l) => l.startsWith("Live values are as the frozen")));
+  // With capture, a missing view_sha256 or snapshot_sha256 is missing evidence.
   probeRefused({ ...f, resultBytes: J({ ...r, events_reread_check: r.events_reread_check.map(({ view_sha256, ...c }) => c) }) }, "CAPTURE");  
-  // No capture at all (the instrument at 47591e7 writes none); snapshot_sha256 removed.
-  probeRefused({ ...f, captureBytes: null }, "CAPTURE");
   probeRefused({ ...f, resultBytes: J({ ...r, snapshot_check: r.snapshot_check.map(({ snapshot_sha256, ...c }) => c) }) }, "CAPTURE");  
   // A second events read that dropped an event, with the result's view_sha256 made to match it: CL10 recomputed.
   const shortView = { ...cap.problems[1].events_view, events: cap.problems[1].events_view.events.slice(1) };

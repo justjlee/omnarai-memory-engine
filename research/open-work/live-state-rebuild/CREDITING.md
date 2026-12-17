@@ -5,7 +5,8 @@ Round 43 item 8A (17 Dec 2026): aligned to the instrument at `47591e7` (draft PR
 Round 43, Dot's REJECT at `a1d9353` (OMN-FP-1797538123101-9bbda49e) and Claude chat's NOTE 2, fixed on `a235e0f`:
 - **B1** (`[R43-F1]`): an attempt-2 result needs its predecessor, the first run's own result and values files (`--first-result`, `--first-values`), and is refused (`PREDECESSOR`) unless their hashes, INCONCLUSIVE outcome, minute, start and inherited deadline are the ones the run ledger recorded for attempt 1 and the re-run names.
 - **B2** (`[R43-F2]`): refused (`BAD_TIME`) unless the values' `decided_at` and the curator's freeze (new required pin `--frozen-at`) are both strictly before the result's `started_at`.
-- **B3** (`[R43-F4]`): every result needs its capture evidence (`--capture`, `lsr-capture/1`: each sampled problem's snapshot packet and CL10 second events read); CL10 is recomputed from the read whose sha256 is the result's `view_sha256`, CL9 and every live value from the packet that re-hashes to its `snapshot_sha256`; missing evidence is refused (`CAPTURE`), mismatched (`CAPTURE_MISMATCH`), a next action from outside the packet (`CAPTURE_UNBOUND`). **The instrument at `47591e7` writes no capture file, so every real result is refused until it does.** The FAIL demos' served packets do not re-hash (edited after the engine hashed them), so they are refused; `resealed/` holds D2 and D14 re-sealed and re-run by the instrument (`build-captures.mjs`).
+- **B3, with `--capture`** (`[R43-F4-capture]`): the optional capture evidence (`--capture`, `lsr-capture/1`: each sampled problem's snapshot packet and CL10 second events read); CL10 is recomputed from the read whose sha256 is the result's `view_sha256`, CL9 and every live value from the packet that re-hashes to its `snapshot_sha256`; missing evidence is refused (`CAPTURE`), mismatched (`CAPTURE_MISMATCH`), a next action from outside the packet (`CAPTURE_UNBOUND`). The instrument at `47591e7` writes no capture file, so the real path uses option (a) (next line). The FAIL demos' served packets do not re-hash (edited after the engine hashed them), so they are refused; `resealed/` holds D2 and D14 re-sealed and re-run by the instrument (`build-captures.mjs`).
+- **B3 default, the curator's option (a)** (`[R43-F4]`, `[R43-A]`): without `--capture` nothing new is needed from the run. Every CL10 row must carry a 64-hex `view_sha256` whose equality with the sealed derived file's first-read `view_sha256` is exactly its `same_events` (else `CL10_UNBOUND`); problems, sample and event counts must match the derived file. Live values stay as the result states them, and the receipt says so. `--capture` is optional and runs the full recompute above (`CAPTURE*` refusals only then).
 - **NOTE 2** (`[R43-N2]`): an attempt-2 result whose values differ from the first run's in anything but `snapshot_minute_utc` and `decided_at` is refused (`RERUN_VALUES`).
 
 Problem: OMN-WORK-1797365009042-d42872fd (revision 1, content_sha256 `ad32f9df…664e`). Milestone 2 is met only by an answer from the registered run **live-state-rebuild-001: pass or fail** plus one accepting review:
@@ -24,7 +25,7 @@ Nothing here is registered on the live engine. Registering the verifier is the c
 | `scripts/lib/run-crediting.mjs` | Adds the verifier to `RUN_VERIFIERS`, so `open-work-curator.mjs` knows it (`KNOWN_VERIFIERS`), as `correction-relay-001` and `receipt-replay-001` are. |
 | `scripts/open-work-curator.mjs` | New command `lsr-receipt`. |
 | `scripts/local-engine.mjs` | New TEST-ONLY rehearsal `--live-state-rehearsal <dir>` (and `--exit-after-rehearsal`). |
-| `scripts/test-lsr-receipt.mjs` | 29 tests. |
+| `scripts/test-lsr-receipt.mjs` | 31 tests. |
 | `scripts/fixtures/lsr-crediting/` | The instrument's own 18 demonstrations at `47591e7` (draft PR #323), each as result, derived and values file, rebuilt byte for byte by `build-fixtures.mjs`; `ledger-chains/`, two run-ledger chains written by the instrument's own `runOnce` (`capture-ledger-chains.mjs`; run_id is random, so a re-capture differs); the live revision-1 completion block. All TEST-ONLY. |
 
 The code hash of `scripts/lib/lsr-crediting.mjs` at the commit that adds it is printed by test `[LSR-V]` and given in the PR.
@@ -36,8 +37,9 @@ The curator, after the run, with the frozen milestone-1 values from the act (non
 ```
 node scripts/open-work-curator.mjs claim-subject OMN-WORK-1797365009042-d42872fd <OMN-WE-claim>
 node scripts/open-work-curator.mjs lsr-receipt OMN-WORK-1797365009042-d42872fd <OMN-WE-claim> <result.json> \
-  --derived <result.json>.derived.json --values <values.json> --capture <capture.json> \
+  --derived <result.json>.derived.json --values <values.json> \
   --instrument-sha256 <frozen> --values-sha256 <frozen> --rule-engine-commit <frozen> --frozen-at <freeze time> \
+  [--capture <capture.json>] \
   [--first-result <attempt-1 result.json> --first-values <attempt-1 values.json>]   # attempt 2 only
 node scripts/open-work-curator.mjs record-receipt OMN-WORK-1797365009042-d42872fd <OMN-WE-claim> <result.json>.work-receipt.json [--yes]
 ```

@@ -36,9 +36,9 @@
 // Round 43 item 8A (17 Dec 2026): the fixtures are the demos at 47591e7; the pass copy now converts the instrument-written
 // run-ledger chain ledger-chains/first-pass (D1 with its run ledger, B1) instead of the bare D1 demo, and the refusals
 // add a chain result with no ledger, with another run's ledger, and with a second attempt-1 record of its run.
-// Round 43 (Dot's B1-B3): every input carries its capture evidence and the pins the curator's freeze time; the fail
-// copy converts D2 re-sealed (resealed/: the FAIL demos' served packets do not re-hash, B3), and the refusals add the
-// bare D2 demo, a result with no capture, a re-run without its first run's files and values decided after the start.
+// Round 43 (Dot's B1-B3; the curator's option (a)): the pins add the curator's freeze time; both copies convert
+// without capture (CL10 bound by the sealed view hashes), and the refusals add D2 with its capture (its served packet
+// does not re-hash), a CL10 row with no view_sha256, a re-run without its first run's files and a freeze after the start.
 // --home-draft <file.html> serves that file at /home-draft (assets from ../omnarai-home beside it when present).
 // --operator turns on a LOCAL operator sign-in (passphrase "local-curator") so the curator's dashboard can be previewed
 // signed in: open /home-draft?engine=http://localhost:<port>. This server stands in for omnarai.org: a request whose
@@ -301,7 +301,8 @@ if (LSR_REHEARSAL) {
   await registerVerifier(LIVE_STATE_REBUILD_VERIFIER, { curator: "xz" });
   await moderateWorkRecord({ record: `verifier:${LIVE_STATE_REBUILD_VERIFIER.id}`, action: "admit", curator: "xz" });
   say(`verifier:${LIVE_STATE_REBUILD_VERIFIER.id} registered and admitted`);
-  for (const [demo, want] of [["first-pass", "pass"], ["D2-one-field-differs-resealed", "fail"]]) {
+  // Option (a): both copies convert WITHOUT capture (the default path: CL10 by the sealed view hashes).
+  for (const [demo, want] of [["first-pass", "pass"], ["D2-one-field-differs", "fail"]]) {
     const p = await registerProblem({ title: `[TEST-ONLY] Live-state rebuild crediting rehearsal, ${want} (round 42 item 8A)`, objective: "TEST-ONLY local rehearsal of crediting milestone 2 of OMN-WORK-1797365009042-d42872fd from the instrument's result file.", why_it_matters: "The crediting path is built, reviewed and rehearsed before the snapshot minute.", acceptance_criteria: live.acceptance_criteria, completion: live.completion, exclusions: [], open_questions: [], known_failures: [], evidence_refs: [] }, { curator: "xz" });
     await moderateWorkRecord({ record: `${p.id}@r1`, action: "admit", curator: "xz" });
     say(`problem ${p.id} registered and admitted (TEST-ONLY copy of revision 1's completion block)`);
@@ -324,7 +325,7 @@ if (LSR_REHEARSAL) {
     const rv = await recordWorkEvent({ problem_id: p.id, problem_revision: 1, kind: "advance_reviewed", claim_event_id: claim.id, review: { reviewer: { kind: "model", id: "TEST-ONLY reviewer (stand-in, not Anthropic)", lineage_id: "moonshot-kimi" }, decision: "accept", criteria_met: [1], limitations: ["TEST-ONLY stand-in: no review took place"], basis: "TEST-ONLY: stands for a re-run of the frozen instrument giving the same result file sha256" } }, { curator: "xz" });
     await moderateWorkRecord({ record: rv.id, action: "admit", curator: "xz" });
     say(`review ${rv.id} (TEST-ONLY stand-in, criteria_met [1]) recorded before the receipt`);
-    const input = { ...files(demo), allowTestOnly: true };
+    const input = { ...files(demo), captureBytes: null, allowTestOnly: true };
     input.pins = pinsOf(input);
     checkLsrResult(input);
     const pub = await loadPublicWork();
@@ -334,7 +335,7 @@ if (LSR_REHEARSAL) {
     const now = Date.now();
     const receipt = lsrReceipt({ ...input, subject: { claim_event_id: cl.claim_event_id, footprint_id: cl.footprint_id, content_sha256: cl.content_sha256 }, id: mintReceiptId(now, randomBytes(4)), executedAt: new Date(now).toISOString() });
     if (receipt.result !== want) throw new Error(`${demo} gave ${receipt.result}, expected ${want}`);
-    say(`${receipt.result} receipt ${receipt.id} from ${demo}${input.ledger ? ` with its run ledger (${Object.keys(input.ledger).length} records, run ${JSON.parse(input.resultBytes).run_id})` : " (a demo: run_id null, no ledger)"} (TEST-ONLY by record-receipt's own check: ${isTestOnlyReceipt(receipt)})`);
+    say(`${receipt.result} receipt ${receipt.id} from ${demo}, no capture (option (a))${input.ledger ? ` with its run ledger (${Object.keys(input.ledger).length} records, run ${JSON.parse(input.resultBytes).run_id})` : " (a demo: run_id null, no ledger)"} (TEST-ONLY by record-receipt's own check: ${isTestOnlyReceipt(receipt)})`);
     const te = await recordWorkEvent({ problem_id: p.id, problem_revision: 1, kind: receipt.result === "fail" ? "advance_refuted" : "advance_tested", claim_event_id: claim.id, receipt }, { curator: "xz" });
     await moderateWorkRecord({ record: te.id, action: "admit", curator: "xz" });
     say(`recorded as ${receipt.result === "fail" ? "advance_refuted" : "advance_tested"} (event ${te.id}, admitted)`);
@@ -351,7 +352,8 @@ if (LSR_REHEARSAL) {
   const d2 = files("D2-one-field-differs");
   refuse("a FAIL demo whose served packet does not re-hash (D2)", { ...d2, pins: pinsOf(d2), allowTestOnly: true });
   const d1c = files("D1-match");
-  refuse("a result with no capture evidence", { ...d1c, captureBytes: null, pins: pinsOf(d1c), allowTestOnly: true });
+  const d1r = JSON.parse(d1c.resultBytes);
+  refuse("a CL10 row with no view_sha256 (R43-F4, no capture)", { ...d1c, captureBytes: null, resultBytes: Buffer.from(JSON.stringify({ ...d1r, events_reread_check: d1r.events_reread_check.map(({ view_sha256, ...c }) => c) }) + "\n"), pins: pinsOf(d1c), allowTestOnly: true });
   const rerunDir = join(LSR_REHEARSAL, "ledger-chains", "rerun-pass"), a2 = chainFiles(rerunDir, 2);
   refuse("a re-run without its first run's files", { ...a2, pins: pinsOf(a2), allowTestOnly: true });
   refuse("a curator freeze (frozen_at) after the run started (B2)", { ...d1c, pins: { ...pinsOf(d1c), frozen_at: "2026-12-15T15:00:06.000Z" }, allowTestOnly: true });

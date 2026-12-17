@@ -45,8 +45,8 @@
 //                                         record-receipt (scripts/lib/run-crediting.mjs). --started-act: a started run with
 //                                         no summary (DL-0095/DL-0100), credited as fail on the curator's recorded act
 //   node scripts/open-work-curator.mjs lsr-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> --derived <file> --values <file>
-//                                         --capture <file> --instrument-sha256 <hex64> --values-sha256 <hex64>
-//                                         --rule-engine-commit <hex40> --frozen-at <ISO UTC>
+//                                         --instrument-sha256 <hex64> --values-sha256 <hex64>
+//                                         --rule-engine-commit <hex40> --frozen-at <ISO UTC> [--capture <file>]
 //                                         [--first-result <file> --first-values <file>]
 //                                         the live-state rebuild's run (live-state-rebuild-001, milestone 2) → <result.json>.work-receipt.json,
 //                                         sealed, for record-receipt (scripts/lib/lsr-crediting.mjs). PASS → pass, FAIL → fail;
@@ -55,9 +55,9 @@
 //                                         Round 43: a result with a run_id is checked against its run ledger, read from
 //                                         research/open-work/live-state-rebuild/runs/ on the real path (--ledger <dir> only
 //                                         with --allow-test-only); a result with no run_id (a demo) is refused on the real path.
-//                                         Round 43 (Dot's B1-B3): --capture (lsr-capture/1, the snapshot packets and CL10
-//                                         second events reads; the instrument at 47591e7 writes none, so the real path
-//                                         refuses until it does), --frozen-at (the curator's freeze, before the run's
+//                                         Round 43 (Dot's B1-B3): optional --capture (lsr-capture/1, the snapshot packets
+//                                         and CL10 second events reads, which the instrument at 47591e7 does not save;
+//                                         without it CL10 is bound by the sealed view hashes, option (a)), --frozen-at (the curator's freeze, before the run's
 //                                         start) and, for attempt 2 only, the first run's own result and values files.
 //   node scripts/open-work-curator.mjs rr-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> --freeze <file> --sample <file> --rules <file>
 //                                         the receipt replay run (receipt-replay-001, milestone 3) → <run-dir>/work-receipt.json,
@@ -239,9 +239,9 @@ async function main() {
     // Round 42 item 8A: the live-state rebuild's result file → a sealed receipt. Every check runs BEFORE the public
     // record is read, so a refused result never touches the store.
     const [problemId, claimEventId, resultFile] = args;
-    const usage = "usage: lsr-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> --derived <file> --values <file> --capture <file> --instrument-sha256 <hex64> --values-sha256 <hex64> --rule-engine-commit <hex40> --frozen-at <ISO UTC> [--first-result <file> --first-values <file>] [--allow-test-only [--ledger <dir>]]";
+    const usage = "usage: lsr-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> --derived <file> --values <file> --instrument-sha256 <hex64> --values-sha256 <hex64> --rule-engine-commit <hex40> --frozen-at <ISO UTC> [--capture <file>] [--first-result <file> --first-values <file>] [--allow-test-only [--ledger <dir>]]";
     if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "") || !resultFile) throw new Error(usage);
-    for (const f of ["--derived", "--values", "--capture", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--frozen-at"]) if (!opt(f)) throw new Error(`${f} is required; it has no default (V7). ${usage}`);
+    for (const f of ["--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--frozen-at"]) if (!opt(f)) throw new Error(`${f} is required; it has no default (V7). ${usage}`);
     // B1 (round 43): an attempt 2 names its first run's own files; the converter refuses a re-run without them.
     if (Boolean(opt("--first-result")) !== Boolean(opt("--first-values"))) throw new Error(`PREDECESSOR: --first-result and --first-values go together (the first run's result file and the values it ran on). ${usage}`);
     const allowTestOnly = flag("--allow-test-only");
@@ -258,7 +258,7 @@ async function main() {
       }
     } else if (opt("--ledger")) throw new Error(`LEDGER: no run ledger at ${ledgerDir}`);
     const input = {
-      resultBytes: readFileSync(resultFile), derivedBytes: readFileSync(opt("--derived")), valuesBytes: readFileSync(opt("--values")), captureBytes: readFileSync(opt("--capture")), ledger,
+      resultBytes: readFileSync(resultFile), derivedBytes: readFileSync(opt("--derived")), valuesBytes: readFileSync(opt("--values")), captureBytes: opt("--capture") ? readFileSync(opt("--capture")) : null, ledger,
       predecessor: opt("--first-result") ? { resultBytes: readFileSync(opt("--first-result")), valuesBytes: readFileSync(opt("--first-values")) } : null,
       pins: { instrument_sha256: opt("--instrument-sha256"), values_sha256: opt("--values-sha256"), rule_engine_commit: opt("--rule-engine-commit"), frozen_at: opt("--frozen-at") },
       allowTestOnly,
