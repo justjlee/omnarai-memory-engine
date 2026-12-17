@@ -53,6 +53,11 @@ async function mapLimit(items, limit, fn) {
   return out;
 }
 const READ_CONCURRENCY = 12;
+// Transient read errors (dropped connection, 429, 5xx) are retried a fixed small number of times with linear
+// backoff before a record counts as missing (matching api/_footprints.js and api/_protocol.js). Integrity failures
+// are never retried (fail closed).
+export const READ_RETRIES = 2;
+export const READ_RETRY_BACKOFF_MS = 150;
 
 export class WorkValidationError extends Error {
   constructor(errors) { super(`work record failed validation: ${errors.slice(0, 5).join("; ")}`); this.errors = errors; this.status = 400; }
@@ -80,8 +85,13 @@ export function createWorkStore({ list = blobList, put = blobPut, fetchImpl = (.
   }
   async function readJson(url) {
     const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return null;
-    return res.json();
+    if (res.ok) return res.json();
+    if (res.status === 429 || res.status >= 500) {
+      const err = new Error(`work store read failed: HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return null;
   }
   // Write-once. No `access`: the _blob.js router classes work/ as private and sets it.
   async function putOnce(path, rec) {
@@ -323,8 +333,17 @@ async function moderationIndex(store) {
 }
 
 async function readIntact(store, blob) {
+  let body;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      body = await store.readJson(blob.url);
+      break;
+    } catch {
+      if (attempt >= READ_RETRIES) return null;
+      await new Promise((r) => setTimeout(r, READ_RETRY_BACKOFF_MS * (attempt + 1)));
+    }
+  }
   try {
-    const body = await store.readJson(blob.url);
     return body && isIntact(body) ? body : null;
   } catch {
     return null;
