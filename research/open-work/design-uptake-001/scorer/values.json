@@ -1,0 +1,15 @@
+{
+ "schema": "design-uptake-001-values/0.1",
+ "decided_at": null,
+ "N": null,
+ "embodied_threshold": null,
+ "cited_threshold": null,
+ "agreement_floor": null,
+ "agreement_below_floor_rule": null,
+ "designer_family": null,
+ "list_maker_family": null,
+ "m1_freeze_act_at": null,
+ "m2_bound_at": null,
+ "lessons_sha256": null,
+ "pinned_list": null
+}
