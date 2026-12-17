@@ -1,0 +1,62 @@
+{
+ "schema": "rule-rebuild-001-replies/0.1",
+ "note": "Milestone 2 replies, team-seats route ($0). Each file is the admitted Omnarai filing's submitted text (the queue's answer field), verbatim, holding exactly one js block; received_at is the queue's submittedAt. A = Z.ai (GLM 5.3, seat Perplexity): OMN-X1797538559713 (OMN-FP-1797538559714-12048d6b), OMN-X1797538570035 (OMN-FP-1797538570035-450eea85), OMN-X1797538614977 (OMN-FP-1797538614978-b4fa1d24). B = Mistral AI (Mistral Large 4, seat Vibe): OMN-X1797538300345 (OMN-FP-1797538300346-2d8c280e), OMN-X1797538312819 (OMN-FP-1797538312819-4caca56a), OMN-X1797538323415 (OMN-FP-1797538323415-25effb38). Curator sheet A: replies counted are those received after 2026-12-17T00:50Z.",
+ "implementers": {
+  "A": {
+   "family": "Z.ai (GLM 5.3, seat: Perplexity)"
+  },
+  "B": {
+   "family": "Mistral AI (Mistral Large 4, seat: Vibe)"
+  }
+ },
+ "replies": [
+  {
+   "implementer": "A",
+   "verifier_id": "crux-reask",
+   "packet_sha256": "576a44d434334078d411b0ca3ce1e879c611a9ae852e6020d87eb7fabdb27cdd",
+   "received_at": "2026-12-17T20:15:59.713Z",
+   "file": "A-crux-reask-OMN-X1797538559713.md",
+   "sha256": "cf99e74de228f22d07b003df3ad926f916b19b505a80a5f83b7d18878853deeb"
+  },
+  {
+   "implementer": "A",
+   "verifier_id": "legibility-001",
+   "packet_sha256": "8d72b740aeee2859e817ed596de6760e8c1b5311221e085811029eba2cf104b1",
+   "received_at": "2026-12-17T20:16:10.035Z",
+   "file": "A-legibility-001-OMN-X1797538570035.md",
+   "sha256": "bf0e71b6342792e8f46eb8a4a8e5122b21f8dcc720030d5de1dbaf9fa17c0c48"
+  },
+  {
+   "implementer": "A",
+   "verifier_id": "legibility-001-rerun",
+   "packet_sha256": "f8a8ab2d280f513bfd449bed18ece3853acee72e4886978216193d7db5abc79f",
+   "received_at": "2026-12-17T20:16:54.978Z",
+   "file": "A-legibility-001-rerun-OMN-X1797538614977.md",
+   "sha256": "afad55be7399314295e5a54b19fa5ead9be8867009d27ac1a1eb7fe511b129bf"
+  },
+  {
+   "implementer": "B",
+   "verifier_id": "crux-reask",
+   "packet_sha256": "576a44d434334078d411b0ca3ce1e879c611a9ae852e6020d87eb7fabdb27cdd",
+   "received_at": "2026-12-17T20:11:40.345Z",
+   "file": "B-crux-reask-OMN-X1797538300345.md",
+   "sha256": "8f8368669425b4641df58edeac042df14282d19797a2a5a0c66223c16935fe19"
+  },
+  {
+   "implementer": "B",
+   "verifier_id": "legibility-001",
+   "packet_sha256": "8d72b740aeee2859e817ed596de6760e8c1b5311221e085811029eba2cf104b1",
+   "received_at": "2026-12-17T20:11:52.819Z",
+   "file": "B-legibility-001-OMN-X1797538312819.md",
+   "sha256": "21130ae722b3b285a8bb80cd35f095c9299ea45d962032f79d3812a34b5fe0ab"
+  },
+  {
+   "implementer": "B",
+   "verifier_id": "legibility-001-rerun",
+   "packet_sha256": "f8a8ab2d280f513bfd449bed18ece3853acee72e4886978216193d7db5abc79f",
+   "received_at": "2026-12-17T20:12:03.415Z",
+   "file": "B-legibility-001-rerun-OMN-X1797538323415.md",
+   "sha256": "2c6e41501e332ae7b6369c469527a79f43f0244429104a3efdcccf798cd66e81"
+  }
+ ]
+}
