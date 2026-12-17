@@ -1,9 +1,12 @@
 // Live-state rebuild, milestone 2 (OMN-WORK-1797365009042-d42872fd): the live-state-rebuild-001 verifier and its
 // converter from the instrument's result file to a receipt (scripts/lib/lsr-crediting.mjs, `open-work-curator.mjs
-// lsr-receipt`). Round 42 item 8A, Claude Duet (Anthropic, Claude), 16 Dec 2026; curator-prompted; initiated by xz.
+// lsr-receipt`). Round 42 item 8A, Claude Duet (Anthropic, Claude), 16 Dec 2026; round 43 item 8A (17 Dec 2026)
+// aligned it to the instrument at 47591e7 (run_id, the run ledger B1, NOTE-5). Curator-prompted; initiated by xz.
 // $0, no network, no key. The demonstration files in scripts/fixtures/lsr-crediting/ are the instrument's own demos at
-// 3bd0e8b (draft PR #323), rebuilt byte for byte by build-fixtures.mjs; all TEST-ONLY. The "real" files here are
-// SYNTHETIC: a demo with its TEST-ONLY marks removed and its hashes recomputed, to test the non-TEST-ONLY path only.
+// 47591e7 (draft PR #323), rebuilt byte for byte by build-fixtures.mjs; ledger-chains/ holds two run-ledger chains the
+// instrument's own runOnce wrote (capture-ledger-chains.mjs); all TEST-ONLY. The "real" files here are SYNTHETIC: a
+// demo with its TEST-ONLY marks removed, a run_id and a run ledger in the instrument's record shape added, and its
+// hashes recomputed, to test the non-TEST-ONLY path only.
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-receipt.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -14,7 +17,7 @@ import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import * as W from "../api/_work.js";
 import { validateCompletion } from "../api/_work-completion.js";
-import { LIVE_STATE_REBUILD_VERIFIER, LSR_PROBLEM_ID, canonicalJSON, checkLsrResult, lsrReceipt } from "./lib/lsr-crediting.mjs";
+import { LIVE_STATE_REBUILD_VERIFIER, LSR_PROBLEM_ID, canonicalJSON, checkLsrResult, lsrReceipt, lsrResultSha256 } from "./lib/lsr-crediting.mjs";
 import { RUN_VERIFIERS, isTestOnlyReceipt } from "./lib/run-crediting.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -27,13 +30,33 @@ const SUBJECT = { claim_event_id: "OMN-WE-1797455000000-0c1a1a00", footprint_id:
 let ms = 1797455000000;
 const AT = "2026-12-15T15:01:00.000Z";
 const build = (f, extra = {}) => lsrReceipt({ ...f, pins: "pins" in extra ? extra.pins : pinsOf(f), subject: SUBJECT, id: W.mintReceiptId(++ms, randomBytes(4)), executedAt: AT, ...extra });
-const refused = (f, code, extra) => assert.throws(() => build(f, extra), (e) => { assert.equal(e.code, code, e.message); return true; });
+const refused = (f, code, extra) => assert.throws(() => build(f, extra), (e) => { assert.equal(e.code, code, e.message); if (process.env.LSR_SHOW) console.log(`# ${e.message.slice(0, 220)}`); return true; });
 const B = (o) => Buffer.from(canonicalJSON(o) + "\n");
 
+// A run ledger in the instrument's record shape (lsr-ledger/1 at 47591e7: runOnce's reservation, result record and
+// registered-run record, each sorted-keys JSON + "\n"), written for a SYNTHETIC result. An attempt-2 result gets the
+// first run's records too (an INCONCLUSIVE whose result sha256 is the one the re-run names).
+const RID = "lsr-run-00000000-0000-4000-8000-0000000000a1";
+function synthLedger(r, valuesSha) {
+  const t = Boolean(r.test_only), L = {};
+  const put = (name, o) => { L[name] = B({ schema: "lsr-ledger/1", ...o }); };
+  const firstStart = r.attempt === 2 ? `${r.first_snapshot_minute_utc.slice(0, 16)}:05.000Z` : r.started_at;
+  put("lsr-registered-run.json", { registered_run: true, run_id: r.run_id, test_only: t, reserved_at: firstStart });
+  if (r.attempt === 2) {
+    put(`${r.run_id}.attempt-1.json`, { run_id: r.run_id, attempt: 1, test_only: t, instrument_sha256: r.instrument_sha256, values_sha256: r.rerun_of_values_sha256, snapshot_minute_utc: r.first_snapshot_minute_utc, rerun_bound: r.rerun_bound, rerun_deadline_utc: r.rerun_deadline_utc, derived_file: "first.derived.json", reserved_at: firstStart });
+    put(`${r.run_id}.attempt-1.result.json`, { run_id: r.run_id, attempt: 1, test_only: t, result_sha256: r.rerun_of_result_sha256, outcome: "INCONCLUSIVE", derived_sha256: "e".repeat(64), values_sha256: r.rerun_of_values_sha256 });
+  }
+  put(`${r.run_id}.attempt-${r.attempt}.json`, { run_id: r.run_id, attempt: r.attempt, test_only: t, instrument_sha256: r.instrument_sha256, values_sha256: valuesSha, snapshot_minute_utc: r.snapshot_minute_utc, rerun_bound: r.rerun_bound, rerun_deadline_utc: r.rerun_deadline_utc, derived_file: "run.derived.json", reserved_at: r.started_at, ...(r.attempt === 2 ? { rerun_of_result_sha256: r.rerun_of_result_sha256 } : {}) });
+  put(`${r.run_id}.attempt-${r.attempt}.result.json`, { run_id: r.run_id, attempt: r.attempt, test_only: t, result_sha256: lsrResultSha256(r), outcome: r.outcome, derived_sha256: r.derived_sha256, values_sha256: r.values_sha256 });
+  return L;
+}
+
 /** A variant of a demo: edit the parsed result, derived and values objects; every hash that depends on an edited file is
- *  recomputed unless `keep` names it, so each test breaks exactly one thing. `real` removes every TEST-ONLY mark
- *  (SYNTHETIC: the non-TEST-ONLY path's test input, not a run). */
-function variant(name, { result = (r) => r, derived = (d) => d, values = (v) => v, keep = [], real = false } = {}) {
+ *  recomputed unless `keep` names it, so each test breaks exactly one thing. `real` removes every TEST-ONLY mark and
+ *  gives the result a run_id and a run ledger that records it (SYNTHETIC: the non-TEST-ONLY path's test input, not a
+ *  run). `ledger` edits that ledger ({file name: bytes}), or replaces it (null: none). `ledgerFrom` builds the ledger
+ *  from the result as it was BEFORE `result` edited it (a result file changed after the ledger recorded it). */
+function variant(name, { result = (r) => r, derived = (d) => d, values = (v) => v, keep = [], real = false, ledger = (L) => L, ledgerFrom = "after" } = {}) {
   const f = demo(name);
   let v = JSON.parse(f.valuesBytes), d = JSON.parse(f.derivedBytes), r = JSON.parse(f.resultBytes);
   if (real) {
@@ -41,6 +64,7 @@ function variant(name, { result = (r) => r, derived = (d) => d, values = (v) => 
     for (const k of ["case", "expected", "as_expected", "engine_base", "note"]) delete r[k];
     v.frozen_engine_version = r.frozen_engine_version = "2026.12.15-synthetic";
     if (r.engine_version === "2026.12.15+test-only") r.engine_version = "2026.12.15-synthetic";
+    r.run_id = RID;
   }
   v = values(v);
   const vs = sha(canonicalJSON(v));
@@ -48,8 +72,10 @@ function variant(name, { result = (r) => r, derived = (d) => d, values = (v) => 
   d = derived(d);
   const dBytes = B(d);
   if (!keep.includes("derived_sha256")) r.derived_sha256 = sha(dBytes);
+  const before = r;
   r = result(r);
-  return { resultBytes: B(r), derivedBytes: dBytes, valuesBytes: B(v) };
+  const L = real && r.run_id ? ledger(synthLedger(ledgerFrom === "before" ? before : r, sha(canonicalJSON(v)))) : ledger(null);
+  return { resultBytes: B(r), derivedBytes: dBytes, valuesBytes: B(v), ...(L ? { ledger: L } : {}) };
 }
 const real = (name, o = {}) => variant(name, { ...o, real: true });
 
@@ -69,15 +95,17 @@ test("[LSR-V] live-state-rebuild-001: data-only, US$0, in RUN_VERIFIERS, registr
 });
 
 // ── Every demo through the converter (item 8A (b)) ────────────────────────────────────────────────────────────────
-test("[LSR-1] the instrument's 18 demos: PASS → pass, FAIL → fail, every INCONCLUSIVE refused (CL1); the files are the demos at 3bd0e8b", () => {
+test("[LSR-1] the instrument's 18 demos: PASS → pass, FAIL → fail, every INCONCLUSIVE refused (CL1); the files are the demos at 47591e7", () => {
   assert.equal(NAMES.length, 18);
-  assert.equal(INST.instrument_commit, "3bd0e8ba7ea1f1a0becab9cb3c6346de5af6eeaf");
+  assert.equal(INST.instrument_commit, "47591e79ef02c58f715e9be3af8e6690d01b9f93");
+  assert.equal(INST.rule_engine_commit, "d23d6ef45d5473827fe687f7595bf64c6f97d01c");
   const seen = { PASS: 0, FAIL: 0, INCONCLUSIVE: 0 };
   for (const n of NAMES) {
     const f = demo(n), r = JSON.parse(f.resultBytes);
     assert.equal(r.instrument_sha256, INST.instrument_sha256, n);
     assert.equal(sha(canonicalJSON(JSON.parse(f.valuesBytes))), r.values_sha256, `${n}: values file is the one the run hashed`);
     assert.equal(r.expected, r.outcome, `${n}: the demo met its own expectation`);
+    assert.equal(r.run_id, null, `${n}: a demo keeps no run ledger (B1), so its run_id is null`);
     seen[r.outcome]++;
     if (r.outcome === "INCONCLUSIVE") { refused(f, "INCONCLUSIVE", { allowTestOnly: true }); continue; }
     const rc = build(f, { allowTestOnly: true });
@@ -202,12 +230,120 @@ test("[LSR-CL12] attempts: only 1 or 2; the deadline is minute + days; a re-run 
   refused(real("D1-match", { result: (r) => ({ ...r, rerun_deadline_utc: "2026-12-18T15:00:00.000Z" }) }), "RERUN");
   const rerun = (minute, deadline = "2026-12-17T15:00:00.000Z") => real("D1-match", {
     values: (v) => ({ ...v, snapshot_minute_utc: minute, decided_at: `${minute.slice(0, 11)}14:00:00.000Z` }),
-    result: (r) => { const t = `${minute.slice(0, 16)}:05.000Z`; return { ...r, snapshot_minute_utc: minute, attempt: 2, rerun_of_values_sha256: "c".repeat(64), first_snapshot_minute_utc: "2026-12-15T15:00Z", rerun_deadline_utc: deadline, started_at: t, sealed_at: t, snapshot_read_at: t, snapshot_done_at: t }; },
+    result: (r) => { const t = `${minute.slice(0, 16)}:05.000Z`; return { ...r, snapshot_minute_utc: minute, attempt: 2, rerun_of_values_sha256: "c".repeat(64), rerun_of_result_sha256: "d".repeat(64), first_snapshot_minute_utc: "2026-12-15T15:00Z", rerun_deadline_utc: deadline, started_at: t, sealed_at: t, snapshot_read_at: t, snapshot_done_at: t }; },
   });
   assert.equal(build(rerun("2026-12-16T15:00Z"), { executedAt: "2026-12-16T15:01:00.000Z" }).result, "pass");
   refused(rerun("2026-12-16T15:00Z", "2026-12-18T15:00:00.000Z"), "RERUN", { executedAt: "2026-12-16T15:01:00.000Z" });
   refused(rerun("2026-12-17T15:01Z"), "RERUN", { executedAt: "2026-12-17T15:02:00.000Z" });
   refused(rerun("2026-12-15T15:00Z"), "RERUN");
+});
+
+// ── B1: the run ledger (round 43 item 8A (a), (b)) ─────────────────────────────────────────────────────────────
+const C = path.join(D, "ledger-chains");
+const chainLedger = (chain) => Object.fromEntries(readdirSync(path.join(C, chain, "runs")).sort().map((f) => [f, readFileSync(path.join(C, chain, "runs", f))]));
+const chain = (name, n, ledger = chainLedger(name)) => ({ resultBytes: readFileSync(path.join(C, name, `attempt-${n}.result.TEST-ONLY.json`)), derivedBytes: readFileSync(path.join(C, name, `attempt-${n}.derived.TEST-ONLY.json`)), valuesBytes: readFileSync(path.join(C, name, `values-${n}.TEST-ONLY.json`)), ...(ledger ? { ledger } : {}) });
+const relabel = (L, from, to) => Object.fromEntries(Object.entries(L).map(([k, b]) => [k.replace(from, to), Buffer.from(b.toString().replaceAll(from, to))]));
+const edit = (L, name, fn) => ({ ...L, [name]: B(fn(JSON.parse(L[name]))) });
+
+test("[LSR-B1] ledgers the instrument wrote at 47591e7: attempt 1 and the one re-run convert with their ledger; the receipt names run_id and every record", () => {
+  const notes = JSON.parse(readFileSync(path.join(C, "CHAINS.TEST-ONLY.json"), "utf8"));
+  assert.equal(notes.instrument_commit, "47591e79ef02c58f715e9be3af8e6690d01b9f93");
+  assert.equal(notes.instrument_sha256, INST.instrument_sha256);
+  for (const [name, n, records] of [["first-pass", 1, 3], ["rerun-pass", 2, 5]]) {
+    const f = chain(name, n), r = JSON.parse(f.resultBytes);
+    assert.match(r.run_id, /^lsr-run-[0-9a-f-]{36}$/);
+    assert.equal(lsrResultSha256(r), JSON.parse(f.ledger[`${r.run_id}.attempt-${n}.result.json`]).result_sha256, "the converter's result sha256 is the one the instrument recorded");
+    const c = checkLsrResult({ ...f, pins: pinsOf(f), allowTestOnly: true });
+    assert.equal(c.outcome, "PASS");
+    assert.equal(c.ledger.records.length, records);
+    const rc = build(f, { allowTestOnly: true, executedAt: "2026-12-15T15:02:00.000Z" });
+    const all = rc.limitations.join("\n");
+    assert.match(all, new RegExp(`run_id ${r.run_id}`));
+    for (const [file, b] of Object.entries(f.ledger)) assert.ok(all.includes(`${file} ${sha(b)}`), file);
+  }
+  refused(chain("rerun-pass", 1), "INCONCLUSIVE", { allowTestOnly: true });
+  // A result with a run_id and no ledger; a demo (run_id null) handed a ledger: both refused, never ignored.
+  refused(chain("first-pass", 1, null), "LEDGER", { allowTestOnly: true });
+  refused({ ...demo("D1-match"), ledger: chainLedger("first-pass") }, "LEDGER", { allowTestOnly: true });
+  // The synthetic real file converts with its ledger, and a TEST-ONLY ledger never vouches for a real result.
+  assert.equal(build(real("D1-match")).result, "pass");
+  refused(real("D1-match", { ledger: (L) => Object.fromEntries(Object.entries(L).map(([k, b]) => [k, B({ ...JSON.parse(b), test_only: true })])) }), "TEST_ONLY");
+});
+test("[LSR-B1-demo] a demo result (run_id null) is never credited on the real path, with or without a ledger", () => {
+  refused(real("D1-match", { result: (r) => ({ ...r, run_id: null }) }), "NO_RUN_ID");
+  refused(real("D2-one-field-differs", { result: (r) => ({ ...r, run_id: null }), ledger: () => chainLedger("first-pass") }), "NO_RUN_ID");
+  refused(real("D1-match", { ledger: () => null }), "LEDGER");
+  refused(real("D1-match", { ledger: () => ({}) }), "LEDGER");
+  refused(real("D1-match", { result: (r) => ({ ...r, run_id: "run-1" }) }), "BAD_RESULT");
+  // The real path's ledger holds its one registered run.
+  refused(real("D1-match", { ledger: (L) => { const x = { ...L }; delete x["lsr-registered-run.json"]; return x; } }), "LEDGER");
+});
+test("[LSR-B1-match] refused: run_id or attempt not matching the ledger record, a result edited after the ledger recorded it", () => {
+  const other = "lsr-run-00000000-0000-4000-8000-0000000000b2";
+  // The result names another run than the ledger records (instrument-written chain and synthetic real).
+  const f = chain("first-pass", 1), rid = JSON.parse(f.resultBytes).run_id;
+  refused({ ...f, ledger: relabel(f.ledger, rid, other) }, "LEDGER_MISMATCH", { allowTestOnly: true });
+  refused(real("D1-match", { ledger: (L) => relabel(L, RID, other) }), "LEDGER_MISMATCH");
+  refused({ ...f, ledger: chainLedger("rerun-pass") }, "LEDGER_MISMATCH", { allowTestOnly: true });
+  // A record whose content names another run or attempt than its file name.
+  refused({ ...f, ledger: edit(f.ledger, `${rid}.attempt-1.json`, (o) => ({ ...o, run_id: other })) }, "LEDGER", { allowTestOnly: true });
+  refused({ ...f, ledger: edit(f.ledger, `${rid}.attempt-1.result.json`, (o) => ({ ...o, attempt: 2 })) }, "LEDGER", { allowTestOnly: true });
+  // The result is attempt 2 but the ledger holds only attempt 1 (no re-run was ever reserved).
+  const twoNoLedger = real("D1-match", {
+    values: (v) => ({ ...v, snapshot_minute_utc: "2026-12-16T15:00Z", decided_at: "2026-12-16T14:00:00.000Z" }),
+    result: (r) => { const t = "2026-12-16T15:00:05.000Z"; return { ...r, snapshot_minute_utc: "2026-12-16T15:00Z", attempt: 2, rerun_of_values_sha256: "c".repeat(64), rerun_of_result_sha256: "d".repeat(64), first_snapshot_minute_utc: "2026-12-15T15:00Z", rerun_deadline_utc: "2026-12-17T15:00:00.000Z", started_at: t, sealed_at: t, snapshot_read_at: t, snapshot_done_at: t }; },
+  });
+  assert.equal(build(twoNoLedger, { executedAt: "2026-12-16T15:01:00.000Z" }).result, "pass");
+  refused({ ...twoNoLedger, ledger: Object.fromEntries(Object.entries(twoNoLedger.ledger).filter(([k]) => !k.includes("attempt-2"))) }, "LEDGER_MISMATCH", { executedAt: "2026-12-16T15:01:00.000Z" });
+  // Attempt 2 whose reservation names another predecessor, or whose first run the ledger records as PASS.
+  refused({ ...twoNoLedger, ledger: edit(twoNoLedger.ledger, `${RID}.attempt-2.json`, (o) => ({ ...o, rerun_of_result_sha256: "f".repeat(64) })) }, "LEDGER_MISMATCH", { executedAt: "2026-12-16T15:01:00.000Z" });
+  refused({ ...twoNoLedger, ledger: edit(twoNoLedger.ledger, `${RID}.attempt-1.result.json`, (o) => ({ ...o, outcome: "PASS" })) }, "LEDGER_MISMATCH", { executedAt: "2026-12-16T15:01:00.000Z" });
+  // The result file changed after the ledger recorded it (its sha256 no longer the recorded one); its reservation's
+  // start, minute or values not the result's.
+  refused(real("D1-match", { result: (r) => ({ ...r, snapshot_done_at: "2026-12-15T15:00:09.000Z" }), ledgerFrom: "before" }), "LEDGER_MISMATCH");
+  refused(real("D1-match", { ledger: (L) => edit(L, `${RID}.attempt-1.json`, (o) => ({ ...o, reserved_at: "2026-12-15T15:00:04.000Z" })) }), "LEDGER");
+  refused(real("D1-match", { ledger: (L) => edit(edit(L, `${RID}.attempt-1.json`, (o) => ({ ...o, reserved_at: "2026-12-15T15:00:04.000Z" })), "lsr-registered-run.json", (o) => ({ ...o, reserved_at: "2026-12-15T15:00:04.000Z" })) }), "LEDGER_MISMATCH");
+  refused(real("D1-match", { ledger: (L) => edit(L, `${RID}.attempt-1.json`, (o) => ({ ...o, values_sha256: "a".repeat(64) })) }), "LEDGER_MISMATCH");
+  refused(real("D1-match", { ledger: (L) => edit(L, `${RID}.attempt-1.result.json`, (o) => ({ ...o, outcome: "FAIL" })) }), "LEDGER_MISMATCH");
+  // Attempt 1 credited while the ledger records a re-run of it.
+  refused(real("D1-match", { ledger: (L) => ({ ...L, [`${RID}.attempt-2.json`]: B({ ...JSON.parse(L[`${RID}.attempt-1.json`]), attempt: 2, rerun_of_result_sha256: "f".repeat(64) }) }) }), "LEDGER_MISMATCH");
+  // A ledger record that is not one: wrong schema, unknown key, duplicate key, not .json.
+  refused(real("D1-match", { ledger: (L) => edit(L, `${RID}.attempt-1.json`, (o) => ({ ...o, schema: "lsr-ledger/2" })) }), "LEDGER");
+  refused(real("D1-match", { ledger: (L) => edit(L, `${RID}.attempt-1.json`, (o) => ({ ...o, extra: 1 })) }), "LEDGER");
+  refused(real("D1-match", { ledger: (L) => ({ ...L, [`${RID}.attempt-1.json`]: Buffer.from(L[`${RID}.attempt-1.json`].toString().replace('{"attempt":1,', '{"attempt":2,"attempt":1,')) }) }), "DUPLICATE_KEY");
+  refused(real("D1-match", { ledger: (L) => ({ ...L, "notes.txt": Buffer.from("x") }) }), "LEDGER");
+});
+test("[LSR-B1-twice] refused: a second attempt-1 for the same run (a copy under another name, a second first run)", () => {
+  const f = chain("first-pass", 1), rid = JSON.parse(f.resultBytes).run_id;
+  refused({ ...f, ledger: { ...f.ledger, [`${rid}.attempt-1.copy.json`]: f.ledger[`${rid}.attempt-1.json`] } }, "LEDGER", { allowTestOnly: true });
+  refused({ ...f, ledger: { ...f.ledger, [`${rid}.attempt-1.again.json`]: B({ ...JSON.parse(f.ledger[`${rid}.attempt-1.json`]), reserved_at: "2026-12-15T15:00:06.000Z" }) } }, "LEDGER", { allowTestOnly: true });
+  refused({ ...f, ledger: { ...f.ledger, [`${rid}.attempt-1.result.copy.json`]: f.ledger[`${rid}.attempt-1.result.json`] } }, "LEDGER", { allowTestOnly: true });
+  // A second first run in the same ledger: another run's attempt 1 (the instrument's other chain), or a second registered record.
+  const second = relabel(Object.fromEntries(Object.entries(chainLedger("rerun-pass")).filter(([k]) => k.includes("attempt-1"))), JSON.parse(chain("rerun-pass", 1).resultBytes).run_id, "lsr-run-00000000-0000-4000-8000-0000000000c3");
+  refused({ ...f, ledger: { ...f.ledger, ...second } }, "LEDGER", { allowTestOnly: true });
+  refused(real("D1-match", { ledger: (L) => ({ ...L, "lsr-registered-run.copy.json": L["lsr-registered-run.json"] }) }), "LEDGER");
+  assert.throws(() => checkLsrResult({ ...f, ledger: { ...f.ledger, [`${rid}.attempt-1.copy.json`]: f.ledger[`${rid}.attempt-1.json`] }, pins: pinsOf(f), allowTestOnly: true }), /are both the .* attempt 1 reservation/);
+});
+
+// ── NOTE-5 (round 43 item 8A (c)) ──────────────────────────────────────────────────────────────────────────────
+test("[LSR-N5] a real receipt whose engine_version contains \"test-only\" is not read as a test; the text reverses exactly", () => {
+  const V = "2026.12.15+test-only";
+  for (const name of ["D1-match", "D14-engine-changed"]) {
+    const f = real(name, { values: (v) => ({ ...v, frozen_engine_version: V }), result: (r) => ({ ...r, frozen_engine_version: V, engine_version: r.engine_changed ? "2026.12.20+DRY-RUN" : V }) });
+    const r = JSON.parse(f.resultBytes);
+    assert.equal(r.test_only, false);
+    const rc = build(f);
+    assert.equal(isTestOnlyReceipt(rc), false, `${name}: ${rc.scope_note}`);
+    assert.doesNotMatch(`${rc.scope_note}\n${rc.limitations.join("\n")}`, /TEST-ONLY|DRY-RUN/i);
+    assert.ok(rc.scope_note.replaceAll("\\u002d", "-").includes(`engine ${r.engine_version}`), rc.scope_note);
+    assert.match(rc.limitations.join("\n"), /\(NOTE-5\)/);
+    assert.deepEqual(W.validateReceipt(rc), []);
+  }
+  // A receipt that copies no such text carries no NOTE-5 line; a TEST-ONLY receipt keeps its own mark untouched.
+  assert.doesNotMatch(build(real("D1-match")).limitations.join("\n"), /NOTE-5/);
+  const t = build(demo("D1-match"), { allowTestOnly: true });
+  assert.equal(isTestOnlyReceipt(t), true);
+  assert.match(t.scope_note, /engine 2026\.12\.15\+test-only/);
 });
 
 // ── The receipt ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -312,6 +448,18 @@ test("[LSR-CLI] register-verifier live-state-rebuild-001 dry-runs; lsr-receipt r
   const rc = lsrReceipt({ ...demo("D1-match"), pins: p, allowTestOnly: true, subject: SUBJECT, id: W.mintReceiptId(++ms, randomBytes(4)), executedAt: AT });
   const rr = cli("record-receipt", LSR_PROBLEM_ID, SUBJECT.claim_event_id, put("work-receipt.json", JSON.stringify(rc, null, 2) + "\n"));
   assert.equal(rr.status, 1); assert.match(rr.stderr, /TEST_ONLY/);
+  // Round 43 (B1): the real path reads the instrument's fixed ledger (none in this checkout) and refuses --ledger;
+  // a demo handed a ledger and a chain handed another chain's ledger are refused on a rehearsal.
+  const nl = cli("lsr-receipt", LSR_PROBLEM_ID, SUBJECT.claim_event_id, path.join(dir, "result.json"), "--derived", path.join(dir, "derived.json"), "--values", path.join(dir, "values.json"), ...pin);
+  assert.equal(nl.status, 1); assert.match(nl.stderr, /LEDGER: the result names run lsr-run-/);
+  const lo = cli("lsr-receipt", LSR_PROBLEM_ID, SUBJECT.claim_event_id, path.join(dir, "result.json"), "--derived", path.join(dir, "derived.json"), "--values", path.join(dir, "values.json"), ...pin, "--ledger", path.join(C, "first-pass", "runs"));
+  assert.equal(lo.status, 1); assert.match(lo.stderr, /LEDGER: --ledger is for TEST-ONLY rehearsals/);
+  const dl = cli(...args("D1-match"), "--allow-test-only", "--ledger", path.join(C, "first-pass", "runs"));
+  assert.equal(dl.status, 1); assert.match(dl.stderr, /LEDGER: the result has no run_id/);
+  const cf = (n, k) => path.join(C, "first-pass", n === "values" ? "values-1.TEST-ONLY.json" : `attempt-1.${n}.TEST-ONLY.json`);
+  const cp = pinsOf(chain("first-pass", 1));
+  const wl = cli("lsr-receipt", LSR_PROBLEM_ID, SUBJECT.claim_event_id, cf("result"), "--derived", cf("derived"), "--values", cf("values"), "--instrument-sha256", cp.instrument_sha256, "--values-sha256", cp.values_sha256, "--rule-engine-commit", cp.rule_engine_commit, "--allow-test-only", "--ledger", path.join(C, "rerun-pass", "runs"));
+  assert.equal(wl.status, 1); assert.match(wl.stderr, /LEDGER_MISMATCH/);
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -320,7 +468,8 @@ test("[LSR-LE] scripts/local-engine.mjs --live-state-rehearsal: PASS and FAIL re
   const r = spawnSync(process.execPath, ["--import", "./scripts/lib/register-mem-blob.mjs", "scripts/local-engine.mjs", "--no-demo", "--port", "0", "--live-state-rehearsal", D, "--exit-after-rehearsal"], { encoding: "utf8", timeout: 60000 });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /milestone 2 \(pass\): met=true/);
+  assert.match(r.stdout, /pass receipt OMN-VR-\S+ from first-pass with its run ledger \(3 records, run lsr-run-/);
   assert.match(r.stdout, /milestone 2 \(fail\): met=true/);
-  for (const what of ["INCONCLUSIVE \\(D3\\): INCONCLUSIVE", "TEST-ONLY on the real path .*: TEST_ONLY", "a values pin .*: PIN_MISMATCH", "an instrument pin .*: PIN_MISMATCH", "a rule engine commit .*: PIN_MISMATCH"]) assert.match(r.stdout, new RegExp(`refused ${what}`));
+  for (const what of ["INCONCLUSIVE \\(D3\\): INCONCLUSIVE", "TEST-ONLY on the real path .*: TEST_ONLY", "a values pin .*: PIN_MISMATCH", "an instrument pin .*: PIN_MISMATCH", "a rule engine commit .*: PIN_MISMATCH", "a ledger-chain result with no run ledger: LEDGER", "a ledger-chain result with another run's ledger .*: LEDGER_MISMATCH", "a second attempt-1 record of the same run: LEDGER", "a demo \\(run_id null\\) handed a run ledger: LEDGER"]) assert.match(r.stdout, new RegExp(`refused ${what}`));
   assert.doesNotMatch(r.stdout, /NOT REFUSED/);
 });

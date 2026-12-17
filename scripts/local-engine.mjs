@@ -33,6 +33,9 @@
 // `open-work-curator.mjs lsr-receipt`, and records them. Milestone 2 reads met on both copies. It then shows the
 // converter refusing INCONCLUSIVE (D3), TEST-ONLY without the rehearsal switch, and a pin that is not the frozen one;
 // nothing is recorded for those. --exit-after-rehearsal exits instead of serving (for the test).
+// Round 43 item 8A (17 Dec 2026): the fixtures are the demos at 47591e7; the pass copy now converts the instrument-written
+// run-ledger chain ledger-chains/first-pass (D1 with its run ledger, B1) instead of the bare D1 demo, and the refusals
+// add a chain result with no ledger, with another run's ledger, and with a second attempt-1 record of its run.
 // --home-draft <file.html> serves that file at /home-draft (assets from ../omnarai-home beside it when present).
 // --operator turns on a LOCAL operator sign-in (passphrase "local-curator") so the curator's dashboard can be previewed
 // signed in: open /home-draft?engine=http://localhost:<port>. This server stands in for omnarai.org: a request whose
@@ -40,7 +43,7 @@
 // unchanged), and the handlers' Set-Cookie is passed back to the browser. This script is never deployed.
 // Curator secret: "local-curator".
 import { createServer } from "node:http";
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as mem from "./lib/mem-blob.mjs";
@@ -282,13 +285,16 @@ if (LSR_REHEARSAL) {
   const say = (...a) => console.log("[lsr-rehearsal]", ...a);
   const live = JSON.parse(readFileSync(join(ROOT, "scripts/fixtures/lsr-crediting/live-state-rebuild-r1-completion.json"), "utf8"));
   const inst = JSON.parse(readFileSync(join(LSR_REHEARSAL, "INSTRUMENT.TEST-ONLY.json"), "utf8"));
-  const files = (name) => ({ resultBytes: readFileSync(join(LSR_REHEARSAL, `${name}.result.TEST-ONLY.json`)), derivedBytes: readFileSync(join(LSR_REHEARSAL, `${name}.derived.TEST-ONLY.json`)), valuesBytes: readFileSync(join(LSR_REHEARSAL, `${name}.values.TEST-ONLY.json`)) });
+  const chainDir = join(LSR_REHEARSAL, "ledger-chains", "first-pass");
+  const chainLedger = (dir) => Object.fromEntries(readdirSync(join(dir, "runs")).sort().map((f) => [f, readFileSync(join(dir, "runs", f))]));
+  const chainFiles = () => ({ resultBytes: readFileSync(join(chainDir, "attempt-1.result.TEST-ONLY.json")), derivedBytes: readFileSync(join(chainDir, "attempt-1.derived.TEST-ONLY.json")), valuesBytes: readFileSync(join(chainDir, "values-1.TEST-ONLY.json")), ledger: chainLedger(chainDir) });
+  const files = (name) => name === "first-pass" ? chainFiles() : ({ resultBytes: readFileSync(join(LSR_REHEARSAL, `${name}.result.TEST-ONLY.json`)), derivedBytes: readFileSync(join(LSR_REHEARSAL, `${name}.derived.TEST-ONLY.json`)), valuesBytes: readFileSync(join(LSR_REHEARSAL, `${name}.values.TEST-ONLY.json`)) });
   // The pins a real run would get from the curator's milestone-1 act; here, the demo's own (TEST-ONLY).
   const pinsOf = (f) => ({ instrument_sha256: inst.instrument_sha256, values_sha256: JSON.parse(f.resultBytes).values_sha256, rule_engine_commit: inst.rule_engine_commit });
   await registerVerifier(LIVE_STATE_REBUILD_VERIFIER, { curator: "xz" });
   await moderateWorkRecord({ record: `verifier:${LIVE_STATE_REBUILD_VERIFIER.id}`, action: "admit", curator: "xz" });
   say(`verifier:${LIVE_STATE_REBUILD_VERIFIER.id} registered and admitted`);
-  for (const [demo, want] of [["D1-match", "pass"], ["D2-one-field-differs", "fail"]]) {
+  for (const [demo, want] of [["first-pass", "pass"], ["D2-one-field-differs", "fail"]]) {
     const p = await registerProblem({ title: `[TEST-ONLY] Live-state rebuild crediting rehearsal, ${want} (round 42 item 8A)`, objective: "TEST-ONLY local rehearsal of crediting milestone 2 of OMN-WORK-1797365009042-d42872fd from the instrument's result file.", why_it_matters: "The crediting path is built, reviewed and rehearsed before the snapshot minute.", acceptance_criteria: live.acceptance_criteria, completion: live.completion, exclusions: [], open_questions: [], known_failures: [], evidence_refs: [] }, { curator: "xz" });
     await moderateWorkRecord({ record: `${p.id}@r1`, action: "admit", curator: "xz" });
     say(`problem ${p.id} registered and admitted (TEST-ONLY copy of revision 1's completion block)`);
@@ -321,7 +327,7 @@ if (LSR_REHEARSAL) {
     const now = Date.now();
     const receipt = lsrReceipt({ ...input, subject: { claim_event_id: cl.claim_event_id, footprint_id: cl.footprint_id, content_sha256: cl.content_sha256 }, id: mintReceiptId(now, randomBytes(4)), executedAt: new Date(now).toISOString() });
     if (receipt.result !== want) throw new Error(`${demo} gave ${receipt.result}, expected ${want}`);
-    say(`${receipt.result} receipt ${receipt.id} from ${demo} (TEST-ONLY by record-receipt's own check: ${isTestOnlyReceipt(receipt)})`);
+    say(`${receipt.result} receipt ${receipt.id} from ${demo}${input.ledger ? ` with its run ledger (${Object.keys(input.ledger).length} records, run ${JSON.parse(input.resultBytes).run_id})` : " (a demo: run_id null, no ledger)"} (TEST-ONLY by record-receipt's own check: ${isTestOnlyReceipt(receipt)})`);
     const te = await recordWorkEvent({ problem_id: p.id, problem_revision: 1, kind: receipt.result === "fail" ? "advance_refuted" : "advance_tested", claim_event_id: claim.id, receipt }, { curator: "xz" });
     await moderateWorkRecord({ record: te.id, action: "admit", curator: "xz" });
     say(`recorded as ${receipt.result === "fail" ? "advance_refuted" : "advance_tested"} (event ${te.id}, admitted)`);
@@ -341,6 +347,12 @@ if (LSR_REHEARSAL) {
   refuse("a values pin that is not the frozen one (D1 against D12's values_sha256)", { ...d1, pins: { ...pinsOf(d1), values_sha256: JSON.parse(files("D12-open-at-minute").resultBytes).values_sha256 }, allowTestOnly: true });
   refuse("an instrument pin that is not the frozen one", { ...d1, pins: { ...pinsOf(d1), instrument_sha256: "0".repeat(64) }, allowTestOnly: true });
   refuse("a rule engine commit that is not the frozen one", { ...d1, pins: { ...pinsOf(d1), rule_engine_commit: "0".repeat(40) }, allowTestOnly: true });
+  // Round 43 (B1): the run ledger.
+  const ch = chainFiles(), rid = JSON.parse(ch.resultBytes).run_id;
+  refuse("a ledger-chain result with no run ledger", { ...ch, ledger: null, pins: pinsOf(ch), allowTestOnly: true });
+  refuse("a ledger-chain result with another run's ledger (rerun-pass)", { ...ch, ledger: chainLedger(join(LSR_REHEARSAL, "ledger-chains", "rerun-pass")), pins: pinsOf(ch), allowTestOnly: true });
+  refuse("a second attempt-1 record of the same run", { ...ch, ledger: { ...ch.ledger, [`${rid}.attempt-1.copy.json`]: ch.ledger[`${rid}.attempt-1.json`] }, pins: pinsOf(ch), allowTestOnly: true });
+  refuse("a demo (run_id null) handed a run ledger", { ...d1, ledger: ch.ledger, pins: pinsOf(d1), allowTestOnly: true });
   if (EXIT_AFTER_REHEARSAL) process.exit(process.exitCode ?? 0);
 }
 

@@ -4,11 +4,15 @@
 // reads the files; this module never re-runs the instrument and never fetches anything.
 //
 // What it does: turns the instrument's result file (scripts/lsr-001.mjs, schema lsr-result/4, draft PR #323 at
-// 3bd0e8ba7ea1f1a0becab9cb3c6346de5af6eeaf), with its sealed derived file (lsr-derived/3) and the values file it ran
-// on (lsr-values/4), into a sealed verifier receipt the engine can credit:
+// 47591e79ef02c58f715e9be3af8e6690d01b9f93; round 43 aligned it from 3bd0e8b), with its sealed derived file
+// (lsr-derived/3), the values file it ran on (lsr-values/4) and the run ledger it wrote (lsr-ledger/1, B1), into a
+// sealed verifier receipt the engine can credit:
 //   PASS → "pass", FAIL → "fail". INCONCLUSIVE never makes a receipt (CL1: it meets nothing; CL12 governs the one
 //   re-run). A TEST-ONLY result is refused on the real path (V4). A result whose pins differ from the frozen
 //   milestone-1 values given by the caller (instrument_sha256, values_sha256, rule_engine_commit) is refused (V1).
+//   Round 43: a result with a run_id is bound to its run ledger (research/open-work/live-state-rebuild/runs/ on the
+//   real path): the attempt's reservation and the recorded result sha256 must match the result file, else refused. A
+//   demo result (run_id null, no ledger) is never credited on the real path.
 // Every field the receipt states is listed with its source in research/open-work/live-state-rebuild/CREDITING.md.
 //
 // Two traps it guards against, the same as scripts/lib/run-crediting.mjs:
@@ -49,7 +53,10 @@ const onlyKeys = (o, keys, code, what) => { const extra = Object.keys(o).filter(
 const requireKeys = (o, keys, code, what) => { const miss = keys.filter((k) => !Object.hasOwn(o, k)); need(!miss.length, code, `${what} lacks ${miss.join(", ")}`); };
 
 export const LSR_PROBLEM_ID = "OMN-WORK-1797365009042-d42872fd";
-export const LSR_SCHEMAS = Object.freeze({ result: "lsr-result/4", derived: "lsr-derived/3", values: "lsr-values/4", rule: "instrument-rule/3" });
+export const LSR_SCHEMAS = Object.freeze({ result: "lsr-result/4", derived: "lsr-derived/3", values: "lsr-values/4", rule: "instrument-rule/3", ledger: "lsr-ledger/1" });
+// The instrument's run ledger on the real path (B1 at 47591e7: scripts/lsr-001.mjs RUN_LEDGER_DIR), from the repo root.
+export const LSR_RUN_LEDGER_DIR = "research/open-work/live-state-rebuild/runs";
+const RUN_ID = /^lsr-run-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export const LIVE_STATE_REBUILD_VERIFIER = Object.freeze({
   id: "live-state-rebuild-001",
@@ -64,11 +71,11 @@ export const LIVE_STATE_REBUILD_VERIFIER = Object.freeze({
   code: Object.freeze({ path: "scripts/lib/lsr-crediting.mjs" }),
 });
 
-// The result file's keys (lsr-result/4 at 3bd0e8b, scripts/lsr-001.mjs runOnce). Optional ones appear only as runOnce
+// The result file's keys (lsr-result/4 at 47591e7, scripts/lsr-001.mjs runOnce; run_id and rerun_of_result_sha256 are B1's). Optional ones appear only as runOnce
 // writes them; the TEST-ONLY keys only on a TEST-ONLY path's result (`demo`: case, expected, as_expected; `live-test`:
 // engine_base, note).
-const RESULT_REQUIRED = ["schema", "instrument", "rule", "rule_engine_commit", "instrument_sha256", "values_sha256", "test_only", "snapshot_minute_utc", "minute_mode", "started_at", "attempt", "rerun_bound", "rerun_deadline_utc", "engine_version", "frozen_engine_version", "engine_changed", "sealed_at", "snapshot_read_at", "snapshot_done_at", "sample", "derived_sha256", "problems", "snapshot_check", "events_reread_check", "rows", "failures", "outcome"];
-const RESULT_OPTIONAL = ["rerun_of_values_sha256", "first_snapshot_minute_utc", "engine_change_disposition", "open_set_changed", "rerun"];
+const RESULT_REQUIRED = ["schema", "instrument", "rule", "rule_engine_commit", "instrument_sha256", "values_sha256", "test_only", "run_id", "snapshot_minute_utc", "minute_mode", "started_at", "attempt", "rerun_bound", "rerun_deadline_utc", "engine_version", "frozen_engine_version", "engine_changed", "sealed_at", "snapshot_read_at", "snapshot_done_at", "sample", "derived_sha256", "problems", "snapshot_check", "events_reread_check", "rows", "failures", "outcome"];
+const RESULT_OPTIONAL = ["rerun_of_values_sha256", "rerun_of_result_sha256", "first_snapshot_minute_utc", "engine_change_disposition", "open_set_changed", "rerun"];
 const RESULT_TEST_ONLY = ["case", "expected", "as_expected", "engine_base", "note"];
 const DERIVED_REQUIRED = ["schema", "rule", "rule_engine_commit", "instrument_sha256", "values_sha256", "test_only", "sample", "problems", "failures_before_seal"];
 const DERIVED_OPTIONAL = ["sample_read"];
@@ -86,10 +93,104 @@ export function checkPins(pins) {
   return { instrument_sha256: pins.instrument_sha256, values_sha256: pins.values_sha256, rule_engine_commit: pins.rule_engine_commit };
 }
 
+// ── The run ledger (B1 at 47591e7) ──────────────────────────────────────────────────────────────────────────────────
+// The instrument writes, write-once, into one directory: lsr-registered-run.json (the real path's one registered run),
+// <run_id>.attempt-N.json (the reservation, written before any fetch) and <run_id>.attempt-N.result.json (the sha256 of
+// the result it returned: of its sorted-keys JSON, as writeResult writes it, without the trailing newline). Each record
+// is sorted-keys JSON + "\n". The converter reads every file the caller gives it from that directory.
+const LEDGER_KEYS = Object.freeze({
+  registered: ["schema", "registered_run", "run_id", "test_only", "reserved_at"],
+  attempt: ["schema", "run_id", "attempt", "test_only", "instrument_sha256", "values_sha256", "snapshot_minute_utc", "rerun_bound", "rerun_deadline_utc", "derived_file", "reserved_at"],
+  result: ["schema", "run_id", "attempt", "test_only", "result_sha256", "outcome", "derived_sha256", "values_sha256"],
+});
+const LEDGER_NAME = /^(lsr-run-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.attempt-([12])(\.result)?\.json$/;
+// The sha256 the ledger records for a result (scripts/lsr-001.mjs resultSha256 at 47591e7).
+export const lsrResultSha256 = (result) => sha256(canonicalJSON(result));
+
+/** Binds a result that carries a run_id to its run ledger. `ledger`: {file name: bytes} for EVERY file in the ledger
+ *  directory. Refusals: LEDGER (the directory is not one run's write-once chain) and LEDGER_MISMATCH (the chain does not
+ *  record this result file). Returns the records it read and the sha256 of each file, for the receipt. */
+function checkLedger(ledger, result, testOnly) {
+  need(isObj(ledger) && Object.keys(ledger).length, "LEDGER", `the result names run ${result.run_id}: its run ledger (every file in ${LSR_RUN_LEDGER_DIR}/ on the real path) is required (B1)`);
+  const recs = [];
+  for (const name of Object.keys(ledger).sort()) {
+    need(/\.json$/.test(name), "LEDGER", `run ledger: ${name} is not a ledger record (only lsr-registered-run.json and <run_id>.attempt-N[.result].json belong there)`);
+    const d = parse(ledger[name], `run ledger ${name}`);
+    need(isObj(d) && d.schema === LSR_SCHEMAS.ledger, "LEDGER", `run ledger: ${name} is not an ${LSR_SCHEMAS.ledger} record`);
+    const kind = d.registered_run !== undefined ? "registered" : d.result_sha256 !== undefined ? "result" : "attempt";
+    const keys = LEDGER_KEYS[kind];
+    requireKeys(d, keys, "LEDGER", `run ledger ${name}`);
+    onlyKeys(d, [...keys, ...(kind === "attempt" ? ["rerun_of_result_sha256"] : [])], "LEDGER", `run ledger ${name}`);
+    recs.push({ name, kind, d, sha256: sha256(ledger[name]) });
+  }
+  // Content first, names second: two records of the same attempt (a copy under another name, or a second first run)
+  // are refused as such whatever the files are called.
+  const seen = new Map();
+  for (const r of recs) {
+    const key = r.kind === "registered" ? "registered" : `${r.d.run_id} attempt ${r.d.attempt} ${r.kind === "result" ? "result" : "reservation"}`;
+    need(!seen.has(key), "LEDGER", `run ledger: ${seen.get(key)} and ${r.name} are both the ${key === "registered" ? "registered-run record" : key} (records are write-once; one registered run and one of each attempt record, B1)`);
+    seen.set(key, r.name);
+  }
+  const firsts = [...new Set(recs.filter((r) => r.kind !== "registered").map((r) => r.d.run_id))];
+  need(firsts.length === 1, "LEDGER", `run ledger: it holds records of ${firsts.length} runs (${firsts.join(", ")}); it holds one registered run and its one re-run (B1, CL12)`);
+  for (const r of recs) {
+    if (r.kind === "registered") need(r.name === "lsr-registered-run.json" && r.d.registered_run === true, "LEDGER", `run ledger: ${r.name} is not lsr-registered-run.json`);
+    else {
+      const m = LEDGER_NAME.exec(r.name);
+      need(m && m[1] === r.d.run_id && Number(m[2]) === r.d.attempt && Boolean(m[3]) === (r.kind === "result"), "LEDGER", `run ledger: ${r.name} holds ${r.d.run_id} attempt ${r.d.attempt} ${r.kind === "result" ? "result" : "reservation"}; its name says otherwise (B1)`);
+    }
+    need(RUN_ID.test(r.d.run_id || ""), "LEDGER", `run ledger: ${r.name} names no valid run_id`);
+    need(r.d.test_only === testOnly, "TEST_ONLY", `run ledger: ${r.name} has test_only ${r.d.test_only}; the result has ${testOnly} (a TEST-ONLY run and a real run never mix, V4)`);
+  }
+  const get = (kind, attempt) => recs.find((r) => r.kind === kind && (attempt === undefined || r.d.attempt === attempt))?.d;
+  // The registered run: required on the real path (it keeps one registered run, B1); optional on a TEST-ONLY chain.
+  const reg = get("registered");
+  need(reg || testOnly, "LEDGER", "run ledger: no lsr-registered-run.json; the real path's ledger holds one registered run (B1)");
+  need(result.run_id === firsts[0], "LEDGER_MISMATCH", `the result names run ${result.run_id}; the run ledger records run ${firsts[0]}`);
+  if (reg) need(reg.run_id === result.run_id, "LEDGER_MISMATCH", `the registered run is ${reg.run_id}, not the result's ${result.run_id}`);
+  const a1 = get("attempt", 1), r1 = get("result", 1), a2 = get("attempt", 2), r2 = get("result", 2);
+  need(a1, "LEDGER", `run ledger: no reservation of ${result.run_id} attempt 1; every run reserves its attempt before any fetch (B1)`);
+  if (reg) need(reg.reserved_at === a1.reserved_at, "LEDGER", "run ledger: the registered run and its attempt 1 were not reserved at the same moment");
+  need(!a1.rerun_of_result_sha256, "LEDGER", "run ledger: attempt 1's reservation names a predecessor");
+  need(r1 || !a2, "LEDGER", "run ledger: an attempt 2 is reserved but attempt 1 recorded no result");
+  // This result's own attempt.
+  const mine = result.attempt === 1 ? a1 : a2, mineResult = result.attempt === 1 ? r1 : r2;
+  need(mine, "LEDGER_MISMATCH", `the result is attempt ${result.attempt} of ${result.run_id}; the run ledger holds no reservation of that attempt (B1)`);
+  need(mineResult, "LEDGER_MISMATCH", `the result is attempt ${result.attempt} of ${result.run_id}; the run ledger recorded no result for that attempt, so this file is not one the instrument returned (B1)`);
+  const resultSha = lsrResultSha256(result);
+  for (const [what, got, want] of [
+    ["recorded result sha256", mineResult.result_sha256, resultSha],
+    ["recorded outcome", mineResult.outcome, result.outcome],
+    ["recorded derived_sha256", mineResult.derived_sha256, result.derived_sha256],
+    ["recorded values_sha256", mineResult.values_sha256, result.values_sha256],
+    ["reservation's instrument_sha256", mine.instrument_sha256, result.instrument_sha256],
+    ["reservation's values_sha256", mine.values_sha256, result.values_sha256],
+    ["reservation's snapshot minute", mine.snapshot_minute_utc, result.snapshot_minute_utc],
+    ["reservation's rerun_deadline_utc", mine.rerun_deadline_utc, result.rerun_deadline_utc],
+    ["reservation's reserved_at", mine.reserved_at, result.started_at],
+  ]) need(got === want, "LEDGER_MISMATCH", `attempt ${result.attempt}: the run ledger's ${what} ${HEX64.test(got) ? short(got) : got} is not the result file's ${HEX64.test(want) ? short(want) : want} (B1)`);
+  need(same(mine.rerun_bound, result.rerun_bound), "LEDGER_MISMATCH", `attempt ${result.attempt}: the run ledger's rerun_bound is not the result's`);
+  need(typeof mine.derived_file === "string" && mine.derived_file.length > 0, "LEDGER", "run ledger: the reservation names no derived file");
+  if (result.attempt === 1) {
+    need(!a2 && !r2, "LEDGER_MISMATCH", `the run ledger records a re-run of ${result.run_id}: attempt 1 is not the run's answer (CL12, B1)`);
+  } else {
+    // The one re-run: of the recorded first run's INCONCLUSIVE, unaltered, with its bound and its original deadline.
+    need(r1.outcome === "INCONCLUSIVE", "LEDGER_MISMATCH", `the run ledger records attempt 1 as ${r1.outcome}; only an INCONCLUSIVE run is re-run (CL1, B1)`);
+    need(a2.rerun_of_result_sha256 === r1.result_sha256 && result.rerun_of_result_sha256 === r1.result_sha256, "LEDGER_MISMATCH", `the re-run names predecessor ${short(result.rerun_of_result_sha256)} (reservation ${short(a2.rerun_of_result_sha256)}); the run ledger's first result is ${short(r1.result_sha256)} (B1)`);
+    need(result.rerun_of_values_sha256 === a1.values_sha256 && r1.values_sha256 === a1.values_sha256, "LEDGER_MISMATCH", "the re-run's rerun_of_values_sha256 is not the first run's as the ledger records it");
+    need(result.first_snapshot_minute_utc === a1.snapshot_minute_utc, "LEDGER_MISMATCH", `the re-run's first_snapshot_minute_utc ${result.first_snapshot_minute_utc} is not the ledger's ${a1.snapshot_minute_utc}`);
+    need(same(a2.rerun_bound, a1.rerun_bound) && a2.rerun_deadline_utc === a1.rerun_deadline_utc, "LEDGER_MISMATCH", "the re-run's bound and deadline are not the first run's as the ledger recorded them (CL12, B1)");
+    need(Date.parse(a1.reserved_at) < Date.parse(a2.reserved_at), "LEDGER", "run ledger: attempt 2 was reserved before attempt 1");
+  }
+  return { records: recs.map(({ name, sha256: h }) => ({ name, sha256: h })), result_sha256: resultSha };
+}
+
 /** Reads a result file, its derived file and its values file, checks them against the pins, and recomputes the answer.
  *  Pure: the caller reads the files. Refusals, each with a code: BAD_PINS, BAD_JSON, DUPLICATE_KEY, BAD_RESULT,
- *  BAD_DERIVED, BAD_VALUES, TEST_ONLY, PIN_MISMATCH, DERIVED_MISMATCH, RESULT_MISMATCH, INCONCLUSIVE, BAD_TIME, RERUN. */
-export function checkLsrResult({ resultBytes, derivedBytes, valuesBytes, pins, allowTestOnly = false }) {
+ *  BAD_DERIVED, BAD_VALUES, TEST_ONLY, PIN_MISMATCH, DERIVED_MISMATCH, RESULT_MISMATCH, INCONCLUSIVE, BAD_TIME, RERUN,
+ *  NO_RUN_ID, LEDGER, LEDGER_MISMATCH. `ledger`: {file name: bytes} of every file in the run ledger directory; required
+ *  when the result carries a run_id, refused when it carries none. */
+export function checkLsrResult({ resultBytes, derivedBytes, valuesBytes, ledger = null, pins, allowTestOnly = false }) {
   const pin = checkPins(pins);
   const result = parse(resultBytes, "the result file");
   const derived = parse(derivedBytes, "the derived file");
@@ -116,6 +217,11 @@ export function checkLsrResult({ resultBytes, derivedBytes, valuesBytes, pins, a
   onlyKeys(derived, [...DERIVED_REQUIRED, ...DERIVED_OPTIONAL], "BAD_DERIVED", "the derived file");
   requireKeys(values, VALUES_REQUIRED, "BAD_VALUES", "the values file");
   onlyKeys(values, ["schema", "test_only", "note", ...VALUES_REQUIRED], "BAD_VALUES", "the values file");
+
+  // B1: the registered run identity. A demo (run_id null) keeps no ledger and is never credited on the real path.
+  need(result.run_id === null || RUN_ID.test(result.run_id || ""), "BAD_RESULT", `the result's run_id ${JSON.stringify(result.run_id)} is not null or lsr-run-<uuid>`);
+  need(result.run_id !== null || testOnly, "NO_RUN_ID", "the result has no run_id: it was never written into a run ledger (a demo), so it is never credited on the real path (B1)");
+  need(result.run_id !== null || ledger == null, "LEDGER", "the result has no run_id, so no run ledger records it; a ledger given with it is refused rather than ignored");
 
   // V1: every pin, in every file that carries it.
   const valuesSha = sha256(canonicalJSON(values));
@@ -223,18 +329,22 @@ export function checkLsrResult({ resultBytes, derivedBytes, valuesBytes, pins, a
   // CL12: attempt 1, or the one re-run, inside the deadline counted from the first run's minute.
   need(result.attempt === 1 || result.attempt === 2, "RERUN", `attempt ${JSON.stringify(result.attempt)}: only the first run and the one re-run exist (CL12)`);
   if (result.attempt === 1) {
-    need(result.rerun_of_values_sha256 === undefined && result.first_snapshot_minute_utc === undefined, "RERUN", "a first run names no earlier run");
+    need(result.rerun_of_values_sha256 === undefined && result.rerun_of_result_sha256 === undefined && result.first_snapshot_minute_utc === undefined, "RERUN", "a first run names no earlier run");
     need(result.rerun_deadline_utc === new Date(minute + values.rerun_bound.days * 86400000).toISOString(), "RERUN", `the re-run deadline ${result.rerun_deadline_utc} is not the minute + ${values.rerun_bound.days} day(s)`);
   } else {
-    need(HEX64.test(result.rerun_of_values_sha256 || "") && MINUTE.test(result.first_snapshot_minute_utc || ""), "RERUN", "the re-run names the first run's values_sha256 and minute");
+    need(HEX64.test(result.rerun_of_values_sha256 || "") && HEX64.test(result.rerun_of_result_sha256 || "") && MINUTE.test(result.first_snapshot_minute_utc || ""), "RERUN", "the re-run names the first run's values_sha256, result sha256 and minute");
+    need(result.run_id !== null, "RERUN", "a re-run is made against its first run's ledger, so it carries a run_id (B1)");
     const first = minuteMs(result.first_snapshot_minute_utc);
     need(minute > first, "RERUN", "the re-run's minute is later than the first run's (CL5)");
     need(result.rerun_deadline_utc === new Date(first + values.rerun_bound.days * 86400000).toISOString(), "RERUN", "the re-run inherits the first run's deadline, never reset (CL12)");
     need(minute <= Date.parse(result.rerun_deadline_utc), "RERUN", `the re-run's minute is past the deadline ${result.rerun_deadline_utc} (CL12)`);
   }
 
+  // B1: the run ledger records this result file (checked last, so every other refusal reads as before).
+  const ledgerCheck = result.run_id === null ? null : checkLedger(ledger, result, testOnly);
+
   return {
-    result, derived, values, rows, counts, outcome, answer: outcome === "PASS" ? "pass" : "fail", testOnly, pins: pin,
+    result, derived, values, rows, counts, outcome, answer: outcome === "PASS" ? "pass" : "fail", testOnly, pins: pin, ledger: ledgerCheck,
     hashes: { result: sha256(resultBytes), derived: derivedSha, values_file: sha256(valuesBytes), values: valuesSha },
   };
 }
@@ -265,32 +375,42 @@ function pack(lines, room, resultSha, prefix) {
 }
 
 /** The result → a sealed receipt for record-receipt. Subject: the bound milestone-2 claim, never a run file. */
-export function lsrReceipt({ resultBytes, derivedBytes, valuesBytes, pins, subject, id, executedAt, allowTestOnly = false }) {
+export function lsrReceipt({ resultBytes, derivedBytes, valuesBytes, ledger = null, pins, subject, id, executedAt, allowTestOnly = false }) {
   const sub = checkSubject(subject);
   need(RECEIPT_ID_RE.test(id || ""), "BAD_ID", "receipt id must be OMN-VR-<13 digits>-<8 hex>");
   need(UTC.test(executedAt || ""), "BAD_TIME", "executedAt must be ISO-8601 UTC");
-  const c = checkLsrResult({ resultBytes, derivedBytes, valuesBytes, pins, allowTestOnly });
-  const fileHashes = [c.hashes.result, c.hashes.derived, c.hashes.values_file, c.hashes.values, c.pins.instrument_sha256];
+  const c = checkLsrResult({ resultBytes, derivedBytes, valuesBytes, ledger, pins, allowTestOnly });
+  const fileHashes = [c.hashes.result, c.hashes.derived, c.hashes.values_file, c.hashes.values, c.pins.instrument_sha256, ...(c.ledger ? [c.ledger.result_sha256, ...c.ledger.records.map((x) => x.sha256)] : [])];
   need(!fileHashes.includes(sub.content_sha256), "BAD_SUBJECT", "the subject's content_sha256 is the hash of a run file or pin: a receipt names the bound claim (claim-subject), never a run file");
   need(Date.parse(executedAt) >= Date.parse(c.result.snapshot_done_at), "BAD_TIME", "executedAt must not be before the snapshot ended");
   const r = c.result, k = c.counts;
   // No instrument label, file name or value text is copied into the receipt: the scope note and limitations are this
   // module's own words plus ids, hashes, times and the compared values. (A TEST-ONLY mark anywhere in them makes
-  // record-receipt refuse the receipt; the instrument's label at 3bd0e8b still says "TEST-ONLY draft".)
+  // record-receipt refuse the receipt; the instrument's label at 47591e7 still says "TEST-ONLY draft".)
+  // NOTE-5 (round 42): text copied from the engine (its version string, the compared values) is not this module's
+  // word. On the real path, where it spells test-only or dry-run, its hyphen is written as the escape \u002d, so
+  // record-receipt's TEST-ONLY check (/TEST-ONLY|DRY-RUN/i) reads only this converter's own mark; the text stays
+  // readable and reverses exactly (replace "\u002d" with "-").
+  let escaped = 0;
+  const inert = (text) => (c.testOnly ? text : text.replace(/(TEST|DRY)-(ONLY|RUN)/gi, (m, a, b) => { escaped++; return `${a}\\u002d${b}`; }));
   const tag = c.testOnly ? "[TEST-ONLY, not study evidence] " : "";
-  const engine = r.engine_changed ? `engine ${r.engine_version}, not the frozen ${r.frozen_engine_version} (curator's rule: ${r.engine_change_disposition ?? c.values.engine_change_rule})` : `engine ${r.engine_version} (the frozen version)`;
+  const engine = inert(r.engine_changed ? `engine ${r.engine_version}, not the frozen ${r.frozen_engine_version} (curator's rule: ${r.engine_change_disposition ?? c.values.engine_change_rule})` : `engine ${r.engine_version} (the frozen version)`);
   const scope_note = `${tag}Live-state rebuild (${LSR_PROBLEM_ID}) milestone 2 answer: ${c.answer} (the run's ${r.outcome}, attempt ${r.attempt} of 2). ${r.sample.length} sampled problem(s), ${k.EQUAL + k.DIFFERS} compared field(s): EQUAL ${k.EQUAL}, DIFFERS ${k.DIFFERS}, OUT-OF-SCOPE ${k["OUT-OF-SCOPE"]}. Snapshot minute ${r.snapshot_minute_utc}, ${engine}. Pass means every compared field derived from the sealed records equalled the CL9-checked snapshot packet; fail means at least one differed (each listed in the limitations). Either answers the question; an INCONCLUSIVE run gets no receipt (CL1, CL12). Pins: instrument ${short(c.pins.instrument_sha256)}, values ${short(c.pins.values_sha256)}, rule engine commit ${short(c.pins.rule_engine_commit)}; result ${short(c.hashes.result)}, derived ${short(c.hashes.derived)}.`;
-  const differs = c.rows.filter((x) => x.verdict === "DIFFERS").map((x) => `${x.problem} ${x.field}: derived ${show(x.derived)}, live ${show(x.live)} → DIFFERS`);
+  const differs = c.rows.filter((x) => x.verdict === "DIFFERS").map((x) => inert(`${x.problem} ${x.field}: derived ${show(x.derived)}, live ${show(x.live)} → DIFFERS`));
   const others = [];
   for (const p of c.derived.problems) {
     const rs = c.rows.filter((x) => x.problem === p.id && x.verdict !== "DIFFERS");
-    if (rs.length) others.push(`${p.id}: ${rs.map((x) => `${x.field} ${show(x.derived)} ${x.verdict === "EQUAL" ? "=" : "(OUT-OF-SCOPE, live from " + show(x.live_from?.kind) + ")"}`).join(", ")}`);
+    if (rs.length) others.push(inert(`${p.id}: ${rs.map((x) => `${x.field} ${show(x.derived)} ${x.verdict === "EQUAL" ? "=" : "(OUT-OF-SCOPE, live from " + show(x.live_from?.kind) + ")"}`).join(", ")}`));
   }
   const head = [
     ...(c.testOnly ? ["TEST-ONLY: built from the instrument's own demonstration files for a rehearsal on a local engine; never record it on the live engine."] : []),
     "Checks the result file only, against its sealed derived file, the values file it ran on and the frozen pins given to the converter: every pin in every file, the derived file's sha256, each row's derived value against the sealed triple, each verdict recomputed from its two values, the outcome from the rows and failures, the CL9 and CL10 checks (one per problem, same state, the sealed event counts), the engine-change and open-set rules, time order and the CL12 attempt. It does not re-fetch the engine or re-run the instrument, so it cannot itself show the live values were what the engine served at that minute: milestone 2's review re-runs the frozen script for that.",
     `Full hashes: instrument_sha256 ${c.pins.instrument_sha256}; values_sha256 ${c.pins.values_sha256}; rule_engine_commit ${c.pins.rule_engine_commit}; result file ${c.hashes.result}; derived file ${c.hashes.derived}; values file bytes ${c.hashes.values_file}.`,
     `Run: started ${r.started_at}, sealed ${r.sealed_at}, snapshot ${r.snapshot_read_at} to ${r.snapshot_done_at}; attempt ${r.attempt}; re-run deadline ${r.rerun_deadline_utc}. CL9 same state on ${r.snapshot_check.length} of ${r.sample.length} problems; CL10 same events on ${r.events_reread_check.length} of ${r.sample.length}.${r.open_set_changed !== undefined ? ` Open set changed at the snapshot: ${r.open_set_changed}.` : ""}`,
+    c.ledger
+      ? `Run ledger (B1): run_id ${r.run_id}; the attempt-${r.attempt} reservation and the recorded result sha256 ${c.ledger.result_sha256} (sorted-keys JSON of the result) match the result file. Ledger files (sha256): ${c.ledger.records.map((x) => `${x.name} ${x.sha256}`).join("; ")}.`.slice(0, 1000)
+      : "Run ledger: none (run_id null). The instrument's demo keeps no ledger; on the real path such a result is refused (B1).",
+    ...(escaped ? ["Engine-copied text above that spells test\\u002donly or dry\\u002drun shows its hyphen as the escape \\u002d (NOTE-5), so it is not read as this receipt's own mark; read it with the hyphen."] : []),
   ];
   const room = 12 - head.length;
   const dItems = differs.length ? pack(differs, Math.max(1, room - (others.length ? 1 : 0)), c.hashes.result, "Differs (V6): ") : [];

@@ -1,0 +1,15 @@
+{
+ "test_only": true,
+ "note": "TEST-ONLY: run-ledger chains written by the instrument's own runOnce (fixture network). run_id is random on every capture.",
+ "instrument_commit": "47591e79ef02c58f715e9be3af8e6690d01b9f93",
+ "instrument_sha256": "6e46422efdb3994cca09f29189fdeb71f5dfefa9bae668766b27099c2da99ea8",
+ "chains": {
+  "first-pass": [
+   "PASS"
+  ],
+  "rerun-pass": [
+   "INCONCLUSIVE",
+   "PASS"
+  ]
+ }
+}

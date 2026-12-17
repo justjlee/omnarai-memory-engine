@@ -50,6 +50,9 @@
 //                                         sealed, for record-receipt (scripts/lib/lsr-crediting.mjs). PASS → pass, FAIL → fail;
 //                                         INCONCLUSIVE, TEST-ONLY (without --allow-test-only) and any pin that is not the frozen
 //                                         one given here are refused before the public record is read. Every option is required.
+//                                         Round 43: a result with a run_id is checked against its run ledger, read from
+//                                         research/open-work/live-state-rebuild/runs/ on the real path (--ledger <dir> only
+//                                         with --allow-test-only); a result with no run_id (a demo) is refused on the real path.
 //   node scripts/open-work-curator.mjs rr-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> --freeze <file> --sample <file> --rules <file>
 //                                         the receipt replay run (receipt-replay-001, milestone 3) → <run-dir>/work-receipt.json,
 //                                         sealed, for record-receipt. --freeze: the curator's act as receipt-replay-freeze/1;
@@ -67,6 +70,8 @@
 // review, recorded separately). Design: docs/open-work/DESIGN-OPEN-WORK-DOOR.md.
 import { readFileSync, readdirSync, statSync, existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+const ROOT_DIR = fileURLToPath(new URL("..", import.meta.url)); // the repo root (lsr-receipt's run ledger, B1)
 import { createHash } from "node:crypto";
 import { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord, loadPublicWork, pendingTowardWork, planBinding, bindFootprint, publishResults } from "../api/_work-store.js";
 import { WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, validateProblem, validateReceipt, isIntact, seal, WORK_PROBLEM_SCHEMA, deriveWorkPacket, openWorkRow } from "../api/_work.js";
@@ -79,13 +84,13 @@ import { randomBytes } from "node:crypto";
 // blocked registering any new verifier). 2026-12-12: correction-relay-001 (Problem 6 M3) and is1-data-only (hand-over
 // M2): without them neither registered run could be credited. 2026-12-13: receipt-replay-001 (receipt replay M3).
 const KNOWN_VERIFIERS = Object.freeze({ [CRUX_VERIFIER.id]: CRUX_VERIFIER, [FRESHNESS_VERIFIER.id]: FRESHNESS_VERIFIER, ...RUN_VERIFIERS });
-import { LSR_PROBLEM_ID, checkLsrResult, lsrReceipt } from "./lib/lsr-crediting.mjs";
+import { LSR_PROBLEM_ID, LSR_RUN_LEDGER_DIR, checkLsrResult, lsrReceipt } from "./lib/lsr-crediting.mjs";
 import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison, planCompletionEvent, recordCompletionEvent } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
 const opt = (name, dflt = null) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules", "--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit"].includes(argv[i - 1])));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules", "--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--ledger"].includes(argv[i - 1])));
 const [cmd, ...args] = positional;
 const write = flag("--yes");
 const curator = opt("--curator", "xz");
@@ -228,20 +233,34 @@ async function main() {
     // Round 42 item 8A: the live-state rebuild's result file → a sealed receipt. Every check runs BEFORE the public
     // record is read, so a refused result never touches the store.
     const [problemId, claimEventId, resultFile] = args;
-    const usage = "usage: lsr-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> --derived <file> --values <file> --instrument-sha256 <hex64> --values-sha256 <hex64> --rule-engine-commit <hex40> [--allow-test-only]";
+    const usage = "usage: lsr-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> --derived <file> --values <file> --instrument-sha256 <hex64> --values-sha256 <hex64> --rule-engine-commit <hex40> [--allow-test-only [--ledger <dir>]]";
     if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "") || !resultFile) throw new Error(usage);
     for (const f of ["--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit"]) if (!opt(f)) throw new Error(`${f} is required; it has no default (V7). ${usage}`);
     const allowTestOnly = flag("--allow-test-only");
+    // B1: the run ledger. The real path reads the instrument's one fixed ledger directory (when it exists); --ledger
+    // names another only on a TEST-ONLY rehearsal. Every file in it is read; a sub-folder is refused.
+    if (opt("--ledger") && !allowTestOnly) throw new Error(`LEDGER: --ledger is for TEST-ONLY rehearsals; the real path reads ${LSR_RUN_LEDGER_DIR}/ (B1)`);
+    const ledgerDir = allowTestOnly ? opt("--ledger") : path.join(ROOT_DIR, LSR_RUN_LEDGER_DIR);
+    let ledger = null;
+    if (ledgerDir && existsSync(ledgerDir)) {
+      ledger = {};
+      for (const e of readdirSync(ledgerDir, { withFileTypes: true })) {
+        if (!e.isFile()) throw new Error(`LEDGER: ${path.join(ledgerDir, e.name)} is not a file; a run ledger holds only its records (B1)`);
+        ledger[e.name] = readFileSync(path.join(ledgerDir, e.name));
+      }
+    } else if (opt("--ledger")) throw new Error(`LEDGER: no run ledger at ${ledgerDir}`);
     const input = {
-      resultBytes: readFileSync(resultFile), derivedBytes: readFileSync(opt("--derived")), valuesBytes: readFileSync(opt("--values")),
+      resultBytes: readFileSync(resultFile), derivedBytes: readFileSync(opt("--derived")), valuesBytes: readFileSync(opt("--values")), ledger,
       pins: { instrument_sha256: opt("--instrument-sha256"), values_sha256: opt("--values-sha256"), rule_engine_commit: opt("--rule-engine-commit") },
       allowTestOnly,
     };
-    const checked = checkLsrResult(input);
-    if (!checked.testOnly) {
+    const realPathChecks = () => {
       if (problemId !== LSR_PROBLEM_ID) throw new Error(`WRONG_PROBLEM: live-state-rebuild-001 answers ${LSR_PROBLEM_ID}, not ${problemId}`);
       for (const f of [resultFile, opt("--derived"), opt("--values")]) if (/TEST-ONLY|DRY-RUN/i.test(path.basename(f))) throw new Error(`TEST_ONLY: ${path.basename(f)} is named as a TEST-ONLY or dry-run file; the real path takes only the run's own files (V4)`);
-    }
+    };
+    if (!allowTestOnly) realPathChecks(); // before the files are read as a run (round 43: so they come before the ledger's)
+    const checked = checkLsrResult(input);
+    if (allowTestOnly && !checked.testOnly) realPathChecks();
     const subject = await claimSubject(problemId, claimEventId);
     const now = Date.now();
     const receipt = lsrReceipt({ ...input, subject, id: mintReceiptId(now, randomBytes(4)), executedAt: new Date(now).toISOString() });
