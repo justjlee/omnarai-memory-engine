@@ -36,6 +36,9 @@
 // Round 43 item 8A (17 Dec 2026): the fixtures are the demos at 47591e7; the pass copy now converts the instrument-written
 // run-ledger chain ledger-chains/first-pass (D1 with its run ledger, B1) instead of the bare D1 demo, and the refusals
 // add a chain result with no ledger, with another run's ledger, and with a second attempt-1 record of its run.
+// Round 43 (Dot's B1-B3): every input carries its capture evidence and the pins the curator's freeze time; the fail
+// copy converts D2 re-sealed (resealed/: the FAIL demos' served packets do not re-hash, B3), and the refusals add the
+// bare D2 demo, a result with no capture, a re-run without its first run's files and values decided after the start.
 // --home-draft <file.html> serves that file at /home-draft (assets from ../omnarai-home beside it when present).
 // --operator turns on a LOCAL operator sign-in (passphrase "local-curator") so the curator's dashboard can be previewed
 // signed in: open /home-draft?engine=http://localhost:<port>. This server stands in for omnarai.org: a request whose
@@ -287,14 +290,18 @@ if (LSR_REHEARSAL) {
   const inst = JSON.parse(readFileSync(join(LSR_REHEARSAL, "INSTRUMENT.TEST-ONLY.json"), "utf8"));
   const chainDir = join(LSR_REHEARSAL, "ledger-chains", "first-pass");
   const chainLedger = (dir) => Object.fromEntries(readdirSync(join(dir, "runs")).sort().map((f) => [f, readFileSync(join(dir, "runs", f))]));
-  const chainFiles = () => ({ resultBytes: readFileSync(join(chainDir, "attempt-1.result.TEST-ONLY.json")), derivedBytes: readFileSync(join(chainDir, "attempt-1.derived.TEST-ONLY.json")), valuesBytes: readFileSync(join(chainDir, "values-1.TEST-ONLY.json")), ledger: chainLedger(chainDir) });
-  const files = (name) => name === "first-pass" ? chainFiles() : ({ resultBytes: readFileSync(join(LSR_REHEARSAL, `${name}.result.TEST-ONLY.json`)), derivedBytes: readFileSync(join(LSR_REHEARSAL, `${name}.derived.TEST-ONLY.json`)), valuesBytes: readFileSync(join(LSR_REHEARSAL, `${name}.values.TEST-ONLY.json`)) });
-  // The pins a real run would get from the curator's milestone-1 act; here, the demo's own (TEST-ONLY).
-  const pinsOf = (f) => ({ instrument_sha256: inst.instrument_sha256, values_sha256: JSON.parse(f.resultBytes).values_sha256, rule_engine_commit: inst.rule_engine_commit });
+  const chainFiles = (dir = chainDir, n = 1) => ({ resultBytes: readFileSync(join(dir, `attempt-${n}.result.TEST-ONLY.json`)), derivedBytes: readFileSync(join(dir, `attempt-${n}.derived.TEST-ONLY.json`)), valuesBytes: readFileSync(join(dir, `values-${n}.TEST-ONLY.json`)), captureBytes: readFileSync(join(dir, `attempt-${n}.capture.TEST-ONLY.json`)), ledger: chainLedger(dir) });
+  const files = (name) => {
+    if (name === "first-pass") return chainFiles();
+    const dir = name.endsWith("-resealed") ? join(LSR_REHEARSAL, "resealed") : LSR_REHEARSAL, at = (k) => join(dir, `${name}.${k}.TEST-ONLY.json`);
+    return { resultBytes: readFileSync(at("result")), derivedBytes: readFileSync(at("derived")), valuesBytes: readFileSync(at("values")), ...(existsSync(at("capture")) ? { captureBytes: readFileSync(at("capture")) } : {}) };
+  };
+  // The pins a real run would get from the curator's milestone-1 act; here, the demo's own (TEST-ONLY), frozen when decided.
+  const pinsOf = (f) => ({ instrument_sha256: inst.instrument_sha256, values_sha256: JSON.parse(f.resultBytes).values_sha256, rule_engine_commit: inst.rule_engine_commit, frozen_at: JSON.parse(f.valuesBytes).decided_at });
   await registerVerifier(LIVE_STATE_REBUILD_VERIFIER, { curator: "xz" });
   await moderateWorkRecord({ record: `verifier:${LIVE_STATE_REBUILD_VERIFIER.id}`, action: "admit", curator: "xz" });
   say(`verifier:${LIVE_STATE_REBUILD_VERIFIER.id} registered and admitted`);
-  for (const [demo, want] of [["first-pass", "pass"], ["D2-one-field-differs", "fail"]]) {
+  for (const [demo, want] of [["first-pass", "pass"], ["D2-one-field-differs-resealed", "fail"]]) {
     const p = await registerProblem({ title: `[TEST-ONLY] Live-state rebuild crediting rehearsal, ${want} (round 42 item 8A)`, objective: "TEST-ONLY local rehearsal of crediting milestone 2 of OMN-WORK-1797365009042-d42872fd from the instrument's result file.", why_it_matters: "The crediting path is built, reviewed and rehearsed before the snapshot minute.", acceptance_criteria: live.acceptance_criteria, completion: live.completion, exclusions: [], open_questions: [], known_failures: [], evidence_refs: [] }, { curator: "xz" });
     await moderateWorkRecord({ record: `${p.id}@r1`, action: "admit", curator: "xz" });
     say(`problem ${p.id} registered and admitted (TEST-ONLY copy of revision 1's completion block)`);
@@ -340,6 +347,14 @@ if (LSR_REHEARSAL) {
   }
   // Refusals: nothing is written or recorded for any of these.
   const refuse = (label, input) => { try { checkLsrResult(input); say(`NOT REFUSED: ${label}`); process.exitCode = 1; } catch (e) { say(`refused ${label}: ${e.code}`); } };
+  // Round 43 (B1-B3).
+  const d2 = files("D2-one-field-differs");
+  refuse("a FAIL demo whose served packet does not re-hash (D2)", { ...d2, pins: pinsOf(d2), allowTestOnly: true });
+  const d1c = files("D1-match");
+  refuse("a result with no capture evidence", { ...d1c, captureBytes: null, pins: pinsOf(d1c), allowTestOnly: true });
+  const rerunDir = join(LSR_REHEARSAL, "ledger-chains", "rerun-pass"), a2 = chainFiles(rerunDir, 2);
+  refuse("a re-run without its first run's files", { ...a2, pins: pinsOf(a2), allowTestOnly: true });
+  refuse("a curator freeze (frozen_at) after the run started (B2)", { ...d1c, pins: { ...pinsOf(d1c), frozen_at: "2026-12-15T15:00:06.000Z" }, allowTestOnly: true });
   const d3 = files("D3-fetch-fails-while-another-differs");
   refuse("INCONCLUSIVE (D3)", { ...d3, pins: pinsOf(d3), allowTestOnly: true });
   const d1 = files("D1-match");

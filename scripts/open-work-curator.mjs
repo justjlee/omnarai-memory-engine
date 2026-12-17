@@ -45,7 +45,9 @@
 //                                         record-receipt (scripts/lib/run-crediting.mjs). --started-act: a started run with
 //                                         no summary (DL-0095/DL-0100), credited as fail on the curator's recorded act
 //   node scripts/open-work-curator.mjs lsr-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> --derived <file> --values <file>
-//                                         --instrument-sha256 <hex64> --values-sha256 <hex64> --rule-engine-commit <hex40>
+//                                         --capture <file> --instrument-sha256 <hex64> --values-sha256 <hex64>
+//                                         --rule-engine-commit <hex40> --frozen-at <ISO UTC>
+//                                         [--first-result <file> --first-values <file>]
 //                                         the live-state rebuild's run (live-state-rebuild-001, milestone 2) → <result.json>.work-receipt.json,
 //                                         sealed, for record-receipt (scripts/lib/lsr-crediting.mjs). PASS → pass, FAIL → fail;
 //                                         INCONCLUSIVE, TEST-ONLY (without --allow-test-only) and any pin that is not the frozen
@@ -53,6 +55,10 @@
 //                                         Round 43: a result with a run_id is checked against its run ledger, read from
 //                                         research/open-work/live-state-rebuild/runs/ on the real path (--ledger <dir> only
 //                                         with --allow-test-only); a result with no run_id (a demo) is refused on the real path.
+//                                         Round 43 (Dot's B1-B3): --capture (lsr-capture/1, the snapshot packets and CL10
+//                                         second events reads; the instrument at 47591e7 writes none, so the real path
+//                                         refuses until it does), --frozen-at (the curator's freeze, before the run's
+//                                         start) and, for attempt 2 only, the first run's own result and values files.
 //   node scripts/open-work-curator.mjs rr-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> --freeze <file> --sample <file> --rules <file>
 //                                         the receipt replay run (receipt-replay-001, milestone 3) → <run-dir>/work-receipt.json,
 //                                         sealed, for record-receipt. --freeze: the curator's act as receipt-replay-freeze/1;
@@ -90,7 +96,7 @@ import { planRevision, registerRevision, planReview, recordReview, planCompariso
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
 const opt = (name, dflt = null) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules", "--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--ledger"].includes(argv[i - 1])));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules", "--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--ledger", "--capture", "--frozen-at", "--first-result", "--first-values"].includes(argv[i - 1])));
 const [cmd, ...args] = positional;
 const write = flag("--yes");
 const curator = opt("--curator", "xz");
@@ -233,9 +239,11 @@ async function main() {
     // Round 42 item 8A: the live-state rebuild's result file → a sealed receipt. Every check runs BEFORE the public
     // record is read, so a refused result never touches the store.
     const [problemId, claimEventId, resultFile] = args;
-    const usage = "usage: lsr-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> --derived <file> --values <file> --instrument-sha256 <hex64> --values-sha256 <hex64> --rule-engine-commit <hex40> [--allow-test-only [--ledger <dir>]]";
+    const usage = "usage: lsr-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> --derived <file> --values <file> --capture <file> --instrument-sha256 <hex64> --values-sha256 <hex64> --rule-engine-commit <hex40> --frozen-at <ISO UTC> [--first-result <file> --first-values <file>] [--allow-test-only [--ledger <dir>]]";
     if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "") || !resultFile) throw new Error(usage);
-    for (const f of ["--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit"]) if (!opt(f)) throw new Error(`${f} is required; it has no default (V7). ${usage}`);
+    for (const f of ["--derived", "--values", "--capture", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--frozen-at"]) if (!opt(f)) throw new Error(`${f} is required; it has no default (V7). ${usage}`);
+    // B1 (round 43): an attempt 2 names its first run's own files; the converter refuses a re-run without them.
+    if (Boolean(opt("--first-result")) !== Boolean(opt("--first-values"))) throw new Error(`PREDECESSOR: --first-result and --first-values go together (the first run's result file and the values it ran on). ${usage}`);
     const allowTestOnly = flag("--allow-test-only");
     // B1: the run ledger. The real path reads the instrument's one fixed ledger directory (when it exists); --ledger
     // names another only on a TEST-ONLY rehearsal. Every file in it is read; a sub-folder is refused.
@@ -250,13 +258,14 @@ async function main() {
       }
     } else if (opt("--ledger")) throw new Error(`LEDGER: no run ledger at ${ledgerDir}`);
     const input = {
-      resultBytes: readFileSync(resultFile), derivedBytes: readFileSync(opt("--derived")), valuesBytes: readFileSync(opt("--values")), ledger,
-      pins: { instrument_sha256: opt("--instrument-sha256"), values_sha256: opt("--values-sha256"), rule_engine_commit: opt("--rule-engine-commit") },
+      resultBytes: readFileSync(resultFile), derivedBytes: readFileSync(opt("--derived")), valuesBytes: readFileSync(opt("--values")), captureBytes: readFileSync(opt("--capture")), ledger,
+      predecessor: opt("--first-result") ? { resultBytes: readFileSync(opt("--first-result")), valuesBytes: readFileSync(opt("--first-values")) } : null,
+      pins: { instrument_sha256: opt("--instrument-sha256"), values_sha256: opt("--values-sha256"), rule_engine_commit: opt("--rule-engine-commit"), frozen_at: opt("--frozen-at") },
       allowTestOnly,
     };
     const realPathChecks = () => {
       if (problemId !== LSR_PROBLEM_ID) throw new Error(`WRONG_PROBLEM: live-state-rebuild-001 answers ${LSR_PROBLEM_ID}, not ${problemId}`);
-      for (const f of [resultFile, opt("--derived"), opt("--values")]) if (/TEST-ONLY|DRY-RUN/i.test(path.basename(f))) throw new Error(`TEST_ONLY: ${path.basename(f)} is named as a TEST-ONLY or dry-run file; the real path takes only the run's own files (V4)`);
+      for (const f of [resultFile, opt("--derived"), opt("--values"), opt("--capture"), opt("--first-result"), opt("--first-values")].filter(Boolean)) if (/TEST-ONLY|DRY-RUN/i.test(path.basename(f))) throw new Error(`TEST_ONLY: ${path.basename(f)} is named as a TEST-ONLY or dry-run file; the real path takes only the run's own files (V4)`);
     };
     if (!allowTestOnly) realPathChecks(); // before the files are read as a run (round 43: so they come before the ledger's)
     const checked = checkLsrResult(input);

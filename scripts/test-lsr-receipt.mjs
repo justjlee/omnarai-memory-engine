@@ -7,10 +7,15 @@
 // instrument's own runOnce wrote (capture-ledger-chains.mjs); all TEST-ONLY. The "real" files here are SYNTHETIC: a
 // demo with its TEST-ONLY marks removed, a run_id and a run ledger in the instrument's record shape added, and its
 // hashes recomputed, to test the non-TEST-ONLY path only.
+// Round 43 (Dot's B1-B3, Claude chat's NOTE 2; Claude Code for xz): every result now needs its capture evidence
+// (<case>.capture.TEST-ONLY.json, build-captures.mjs), a re-run its first run's own files (the predecessor), and the
+// pins the curator's freeze time (frozen_at). The FAIL demos serve packets edited after the engine hashed them, so
+// they are refused; resealed/ holds D2 and D14 re-run by the instrument with their packets re-sealed. The tests
+// [R43-F1], [R43-F2], [R43-F4] are Dot's probes and [R43-N2] Claude chat's NOTE 2.
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-receipt.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -24,8 +29,13 @@ const sha = (b) => createHash("sha256").update(b).digest("hex");
 const D = "scripts/fixtures/lsr-crediting/";
 const INST = JSON.parse(readFileSync(path.join(D, "INSTRUMENT.TEST-ONLY.json"), "utf8"));
 const NAMES = [...new Set(readdirSync(D).filter((f) => f.endsWith(".result.TEST-ONLY.json")).map((f) => f.replace(".result.TEST-ONLY.json", "")))].sort();
-const demo = (name) => ({ resultBytes: readFileSync(path.join(D, `${name}.result.TEST-ONLY.json`)), derivedBytes: readFileSync(path.join(D, `${name}.derived.TEST-ONLY.json`)), valuesBytes: readFileSync(path.join(D, `${name}.values.TEST-ONLY.json`)) });
-const pinsOf = (f) => ({ instrument_sha256: INST.instrument_sha256, values_sha256: JSON.parse(f.resultBytes).values_sha256, rule_engine_commit: INST.rule_engine_commit });
+const dirOf = (name) => (name.endsWith("-resealed") ? path.join(D, "resealed") : D);
+const demo = (name) => {
+  const at = (k) => path.join(dirOf(name), `${name}.${k}.TEST-ONLY.json`);
+  return { resultBytes: readFileSync(at("result")), derivedBytes: readFileSync(at("derived")), valuesBytes: readFileSync(at("values")), ...(existsSync(at("capture")) ? { captureBytes: readFileSync(at("capture")) } : {}) };
+};
+// frozen_at (B2): the curator's freeze; here, the moment the values say they were decided.
+const pinsOf = (f) => ({ instrument_sha256: INST.instrument_sha256, values_sha256: JSON.parse(f.resultBytes).values_sha256, rule_engine_commit: INST.rule_engine_commit, frozen_at: JSON.parse(f.valuesBytes).decided_at });
 const SUBJECT = { claim_event_id: "OMN-WE-1797455000000-0c1a1a00", footprint_id: "OMN-FP-1797455000000-0f0f0f00", content_sha256: sha("rehearsal claim") };
 let ms = 1797455000000;
 const AT = "2026-12-15T15:01:00.000Z";
@@ -37,14 +47,16 @@ const B = (o) => Buffer.from(canonicalJSON(o) + "\n");
 // registered-run record, each sorted-keys JSON + "\n"), written for a SYNTHETIC result. An attempt-2 result gets the
 // first run's records too (an INCONCLUSIVE whose result sha256 is the one the re-run names).
 const RID = "lsr-run-00000000-0000-4000-8000-0000000000a1";
-function synthLedger(r, valuesSha) {
+// `first` (round 43, B1): the synthetic first run (firstRun()); its records are written from its own files.
+function synthLedger(r, valuesSha, first = null) {
   const t = Boolean(r.test_only), L = {};
   const put = (name, o) => { L[name] = B({ schema: "lsr-ledger/1", ...o }); };
-  const firstStart = r.attempt === 2 ? `${r.first_snapshot_minute_utc.slice(0, 16)}:05.000Z` : r.started_at;
+  const p = first?.p;
+  const firstStart = r.attempt === 2 ? (p ? p.started_at : `${r.first_snapshot_minute_utc.slice(0, 16)}:05.000Z`) : r.started_at;
   put("lsr-registered-run.json", { registered_run: true, run_id: r.run_id, test_only: t, reserved_at: firstStart });
   if (r.attempt === 2) {
-    put(`${r.run_id}.attempt-1.json`, { run_id: r.run_id, attempt: 1, test_only: t, instrument_sha256: r.instrument_sha256, values_sha256: r.rerun_of_values_sha256, snapshot_minute_utc: r.first_snapshot_minute_utc, rerun_bound: r.rerun_bound, rerun_deadline_utc: r.rerun_deadline_utc, derived_file: "first.derived.json", reserved_at: firstStart });
-    put(`${r.run_id}.attempt-1.result.json`, { run_id: r.run_id, attempt: 1, test_only: t, result_sha256: r.rerun_of_result_sha256, outcome: "INCONCLUSIVE", derived_sha256: "e".repeat(64), values_sha256: r.rerun_of_values_sha256 });
+    put(`${r.run_id}.attempt-1.json`, { run_id: r.run_id, attempt: 1, test_only: t, instrument_sha256: r.instrument_sha256, values_sha256: p ? first.vsha : r.rerun_of_values_sha256, snapshot_minute_utc: p ? p.snapshot_minute_utc : r.first_snapshot_minute_utc, rerun_bound: r.rerun_bound, rerun_deadline_utc: p ? p.rerun_deadline_utc : r.rerun_deadline_utc, derived_file: "first.derived.json", reserved_at: firstStart });
+    put(`${r.run_id}.attempt-1.result.json`, { run_id: r.run_id, attempt: 1, test_only: t, result_sha256: p ? first.rsha : r.rerun_of_result_sha256, outcome: p ? p.outcome : "INCONCLUSIVE", derived_sha256: p ? p.derived_sha256 : "e".repeat(64), values_sha256: p ? first.vsha : r.rerun_of_values_sha256 });
   }
   put(`${r.run_id}.attempt-${r.attempt}.json`, { run_id: r.run_id, attempt: r.attempt, test_only: t, instrument_sha256: r.instrument_sha256, values_sha256: valuesSha, snapshot_minute_utc: r.snapshot_minute_utc, rerun_bound: r.rerun_bound, rerun_deadline_utc: r.rerun_deadline_utc, derived_file: "run.derived.json", reserved_at: r.started_at, ...(r.attempt === 2 ? { rerun_of_result_sha256: r.rerun_of_result_sha256 } : {}) });
   put(`${r.run_id}.attempt-${r.attempt}.result.json`, { run_id: r.run_id, attempt: r.attempt, test_only: t, result_sha256: lsrResultSha256(r), outcome: r.outcome, derived_sha256: r.derived_sha256, values_sha256: r.values_sha256 });
@@ -56,7 +68,9 @@ function synthLedger(r, valuesSha) {
  *  gives the result a run_id and a run ledger that records it (SYNTHETIC: the non-TEST-ONLY path's test input, not a
  *  run). `ledger` edits that ledger ({file name: bytes}), or replaces it (null: none). `ledgerFrom` builds the ledger
  *  from the result as it was BEFORE `result` edited it (a result file changed after the ledger recorded it). */
-function variant(name, { result = (r) => r, derived = (d) => d, values = (v) => v, keep = [], real = false, ledger = (L) => L, ledgerFrom = "after" } = {}) {
+// `capture` edits the capture file (it follows the result's run_id, attempt, minute and test_only first); `first` is the
+// synthetic first run of an attempt-2 variant (firstRun()), handed over as its predecessor.
+function variant(name, { result = (r) => r, derived = (d) => d, values = (v) => v, keep = [], real = false, ledger = (L) => L, ledgerFrom = "after", capture = (c) => c, first = null } = {}) {
   const f = demo(name);
   let v = JSON.parse(f.valuesBytes), d = JSON.parse(f.derivedBytes), r = JSON.parse(f.resultBytes);
   if (real) {
@@ -74,10 +88,20 @@ function variant(name, { result = (r) => r, derived = (d) => d, values = (v) => 
   if (!keep.includes("derived_sha256")) r.derived_sha256 = sha(dBytes);
   const before = r;
   r = result(r);
-  const L = real && r.run_id ? ledger(synthLedger(ledgerFrom === "before" ? before : r, sha(canonicalJSON(v)))) : ledger(null);
-  return { resultBytes: B(r), derivedBytes: dBytes, valuesBytes: B(v), ...(L ? { ledger: L } : {}) };
+  let cap = f.captureBytes ? JSON.parse(f.captureBytes) : null;
+  if (cap) { cap = { ...cap, run_id: r.run_id, attempt: r.attempt, snapshot_minute_utc: r.snapshot_minute_utc, test_only: Boolean(r.test_only) }; if (!cap.test_only) delete cap.note; }
+  cap = capture(cap);
+  const L = real && r.run_id ? ledger(synthLedger(ledgerFrom === "before" ? before : r, sha(canonicalJSON(v)), first)) : ledger(null);
+  return { resultBytes: B(r), derivedBytes: dBytes, valuesBytes: B(v), ...(cap ? { captureBytes: B(cap) } : {}), ...(L ? { ledger: L } : {}), ...(first ? { predecessor: first.files } : {}) };
 }
 const real = (name, o = {}) => variant(name, { ...o, real: true });
+// A SYNTHETIC first run of RID: the synthetic real D1 made INCONCLUSIVE (its one re-run open), for attempt-2 variants.
+function firstRun() {
+  const f = real("D1-match", { result: (r) => ({ ...r, outcome: "INCONCLUSIVE", failures: [{ problem: null, reason: "SYNTHETIC: a snapshot read answered 503" }], rerun: { remaining: 1, deadline_utc: r.rerun_deadline_utc, if_not_rerun_by_deadline: "CL12: milestones 2 and 3 close unmet by curator act (expiry)" } }) });
+  const p = JSON.parse(f.resultBytes);
+  return { files: { resultBytes: f.resultBytes, valuesBytes: f.valuesBytes }, p, rsha: lsrResultSha256(p), vsha: sha(canonicalJSON(JSON.parse(f.valuesBytes))) };
+}
+const FIRST = firstRun();
 
 // ── The verifier (item 8A (a)) ────────────────────────────────────────────────────────────────────────────────────
 test("[LSR-V] live-state-rebuild-001: data-only, US$0, in RUN_VERIFIERS, registrable by the engine, its code hash", () => {
@@ -95,7 +119,7 @@ test("[LSR-V] live-state-rebuild-001: data-only, US$0, in RUN_VERIFIERS, registr
 });
 
 // ── Every demo through the converter (item 8A (b)) ────────────────────────────────────────────────────────────────
-test("[LSR-1] the instrument's 18 demos: PASS → pass, FAIL → fail, every INCONCLUSIVE refused (CL1); the files are the demos at 47591e7", () => {
+test("[LSR-1] the instrument's 18 demos: PASS → pass, every INCONCLUSIVE refused (CL1), every FAIL demo refused (B3: its served packet does not re-hash) and its re-sealed copy → fail; the files are the demos at 47591e7", () => {
   assert.equal(NAMES.length, 18);
   assert.equal(INST.instrument_commit, "47591e79ef02c58f715e9be3af8e6690d01b9f93");
   assert.equal(INST.rule_engine_commit, "d23d6ef45d5473827fe687f7595bf64c6f97d01c");
@@ -108,6 +132,9 @@ test("[LSR-1] the instrument's 18 demos: PASS → pass, FAIL → fail, every INC
     assert.equal(r.run_id, null, `${n}: a demo keeps no run ledger (B1), so its run_id is null`);
     seen[r.outcome]++;
     if (r.outcome === "INCONCLUSIVE") { refused(f, "INCONCLUSIVE", { allowTestOnly: true }); continue; }
+    // B3: every FAIL demo edits its served packet after the engine hashed it, so the captured packet is not the one the
+    // engine sealed and the converter refuses it. The re-sealed copies (below) are the FAIL answers.
+    if (r.outcome === "FAIL") { refused(f, "CAPTURE_MISMATCH", { allowTestOnly: true }); continue; }
     const rc = build(f, { allowTestOnly: true });
     assert.equal(rc.result, r.outcome === "PASS" ? "pass" : "fail", n);
     assert.deepEqual(W.validateReceipt(rc), []);
@@ -115,6 +142,14 @@ test("[LSR-1] the instrument's 18 demos: PASS → pass, FAIL → fail, every INC
     assert.equal(isTestOnlyReceipt(rc), true, `${n}: a demo's receipt is TEST-ONLY by record-receipt's own check`);
   }
   assert.deepEqual(seen, { PASS: 4, FAIL: 4, INCONCLUSIVE: 10 });
+  for (const n of ["D2-one-field-differs-resealed", "D14-engine-changed-resealed"]) {
+    const f = demo(n), r = JSON.parse(f.resultBytes);
+    assert.equal(r.outcome, "FAIL", n);
+    assert.equal(r.as_expected, true, n);
+    const rc = build(f, { allowTestOnly: true });
+    assert.equal(rc.result, "fail", n);
+    assert.ok(W.isIntact(rc) && isTestOnlyReceipt(rc), n);
+  }
 });
 
 // ── V4 TEST-ONLY ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -201,11 +236,11 @@ test("[LSR-CL9/10] every sampled problem's snapshot and re-read checks must be t
   refused(real("D1-match", { result: (r) => ({ ...r, snapshot_check: r.snapshot_check.map((c, i) => (i ? c : { ...c, snapshot_events: c.snapshot_events + 1 })) }) }), "RESULT_MISMATCH");
 });
 test("[LSR-CL3] engine change: D14's recorded disposition converts as fail; the flag is recomputed; refreeze makes FAIL INCONCLUSIVE", () => {
-  const rc = build(real("D14-engine-changed"));
+  const rc = build(real("D14-engine-changed-resealed"));
   assert.equal(rc.result, "fail");
   assert.match(rc.scope_note, /not the frozen/);
-  refused(real("D14-engine-changed", { result: (r) => ({ ...r, engine_changed: false }) }), "RESULT_MISMATCH");
-  refused(real("D14-engine-changed", { values: (v) => ({ ...v, engine_change_rule: "refreeze" }), result: (r) => ({ ...r, engine_change_disposition: "refreeze" }) }), "RESULT_MISMATCH");
+  refused(real("D14-engine-changed-resealed", { result: (r) => ({ ...r, engine_changed: false }) }), "RESULT_MISMATCH");
+  refused(real("D14-engine-changed-resealed", { values: (v) => ({ ...v, engine_change_rule: "refreeze" }), result: (r) => ({ ...r, engine_change_disposition: "refreeze" }) }), "RESULT_MISMATCH");
   refused(real("D1-match", { result: (r) => ({ ...r, engine_change_disposition: "fail" }) }), "RESULT_MISMATCH");
 });
 test("[LSR-Q1] open-at-minute: D12 converts; an open set that changed under \"inconclusive\" is refused", () => {
@@ -230,7 +265,8 @@ test("[LSR-CL12] attempts: only 1 or 2; the deadline is minute + days; a re-run 
   refused(real("D1-match", { result: (r) => ({ ...r, rerun_deadline_utc: "2026-12-18T15:00:00.000Z" }) }), "RERUN");
   const rerun = (minute, deadline = "2026-12-17T15:00:00.000Z") => real("D1-match", {
     values: (v) => ({ ...v, snapshot_minute_utc: minute, decided_at: `${minute.slice(0, 11)}14:00:00.000Z` }),
-    result: (r) => { const t = `${minute.slice(0, 16)}:05.000Z`; return { ...r, snapshot_minute_utc: minute, attempt: 2, rerun_of_values_sha256: "c".repeat(64), rerun_of_result_sha256: "d".repeat(64), first_snapshot_minute_utc: "2026-12-15T15:00Z", rerun_deadline_utc: deadline, started_at: t, sealed_at: t, snapshot_read_at: t, snapshot_done_at: t }; },
+    result: (r) => { const t = `${minute.slice(0, 16)}:05.000Z`; return { ...r, snapshot_minute_utc: minute, attempt: 2, rerun_of_values_sha256: FIRST.vsha, rerun_of_result_sha256: FIRST.rsha, first_snapshot_minute_utc: "2026-12-15T15:00Z", rerun_deadline_utc: deadline, started_at: t, sealed_at: t, snapshot_read_at: t, snapshot_done_at: t }; },
+    first: FIRST,
   });
   assert.equal(build(rerun("2026-12-16T15:00Z"), { executedAt: "2026-12-16T15:01:00.000Z" }).result, "pass");
   refused(rerun("2026-12-16T15:00Z", "2026-12-18T15:00:00.000Z"), "RERUN", { executedAt: "2026-12-16T15:01:00.000Z" });
@@ -241,7 +277,15 @@ test("[LSR-CL12] attempts: only 1 or 2; the deadline is minute + days; a re-run 
 // ── B1: the run ledger (round 43 item 8A (a), (b)) ─────────────────────────────────────────────────────────────
 const C = path.join(D, "ledger-chains");
 const chainLedger = (chain) => Object.fromEntries(readdirSync(path.join(C, chain, "runs")).sort().map((f) => [f, readFileSync(path.join(C, chain, "runs", f))]));
-const chain = (name, n, ledger = chainLedger(name)) => ({ resultBytes: readFileSync(path.join(C, name, `attempt-${n}.result.TEST-ONLY.json`)), derivedBytes: readFileSync(path.join(C, name, `attempt-${n}.derived.TEST-ONLY.json`)), valuesBytes: readFileSync(path.join(C, name, `values-${n}.TEST-ONLY.json`)), ...(ledger ? { ledger } : {}) });
+const chain = (name, n, ledger = chainLedger(name)) => {
+  const at = (f) => path.join(C, name, f), cap = at(`attempt-${n}.capture.TEST-ONLY.json`);
+  return {
+    resultBytes: readFileSync(at(`attempt-${n}.result.TEST-ONLY.json`)), derivedBytes: readFileSync(at(`attempt-${n}.derived.TEST-ONLY.json`)), valuesBytes: readFileSync(at(`values-${n}.TEST-ONLY.json`)),
+    ...(existsSync(cap) ? { captureBytes: readFileSync(cap) } : {}), ...(ledger ? { ledger } : {}),
+    // B1 (round 43): the re-run's predecessor, the first run's own result and values files.
+    ...(n === 2 ? { predecessor: { resultBytes: readFileSync(at("attempt-1.result.TEST-ONLY.json")), valuesBytes: readFileSync(at("values-1.TEST-ONLY.json")) } } : {}),
+  };
+};
 const relabel = (L, from, to) => Object.fromEntries(Object.entries(L).map(([k, b]) => [k.replace(from, to), Buffer.from(b.toString().replaceAll(from, to))]));
 const edit = (L, name, fn) => ({ ...L, [name]: B(fn(JSON.parse(L[name]))) });
 
@@ -291,7 +335,8 @@ test("[LSR-B1-match] refused: run_id or attempt not matching the ledger record, 
   // The result is attempt 2 but the ledger holds only attempt 1 (no re-run was ever reserved).
   const twoNoLedger = real("D1-match", {
     values: (v) => ({ ...v, snapshot_minute_utc: "2026-12-16T15:00Z", decided_at: "2026-12-16T14:00:00.000Z" }),
-    result: (r) => { const t = "2026-12-16T15:00:05.000Z"; return { ...r, snapshot_minute_utc: "2026-12-16T15:00Z", attempt: 2, rerun_of_values_sha256: "c".repeat(64), rerun_of_result_sha256: "d".repeat(64), first_snapshot_minute_utc: "2026-12-15T15:00Z", rerun_deadline_utc: "2026-12-17T15:00:00.000Z", started_at: t, sealed_at: t, snapshot_read_at: t, snapshot_done_at: t }; },
+    result: (r) => { const t = "2026-12-16T15:00:05.000Z"; return { ...r, snapshot_minute_utc: "2026-12-16T15:00Z", attempt: 2, rerun_of_values_sha256: FIRST.vsha, rerun_of_result_sha256: FIRST.rsha, first_snapshot_minute_utc: "2026-12-15T15:00Z", rerun_deadline_utc: "2026-12-17T15:00:00.000Z", started_at: t, sealed_at: t, snapshot_read_at: t, snapshot_done_at: t }; },
+    first: FIRST,
   });
   assert.equal(build(twoNoLedger, { executedAt: "2026-12-16T15:01:00.000Z" }).result, "pass");
   refused({ ...twoNoLedger, ledger: Object.fromEntries(Object.entries(twoNoLedger.ledger).filter(([k]) => !k.includes("attempt-2"))) }, "LEDGER_MISMATCH", { executedAt: "2026-12-16T15:01:00.000Z" });
@@ -328,7 +373,7 @@ test("[LSR-B1-twice] refused: a second attempt-1 for the same run (a copy under 
 // ── NOTE-5 (round 43 item 8A (c)) ──────────────────────────────────────────────────────────────────────────────
 test("[LSR-N5] a real receipt whose engine_version contains \"test-only\" is not read as a test; the text reverses exactly", () => {
   const V = "2026.12.15+test-only";
-  for (const name of ["D1-match", "D14-engine-changed"]) {
+  for (const name of ["D1-match", "D14-engine-changed-resealed"]) {
     const f = real(name, { values: (v) => ({ ...v, frozen_engine_version: V }), result: (r) => ({ ...r, frozen_engine_version: V, engine_version: r.engine_changed ? "2026.12.20+DRY-RUN" : V }) });
     const r = JSON.parse(f.resultBytes);
     assert.equal(r.test_only, false);
@@ -354,7 +399,7 @@ test("[LSR-S] subject: the bound claim only, never a hash of a run file or pin",
   refused(f, "BAD_SUBJECT", { subject: null });
 });
 test("[LSR-R] the receipt: sealed, valid, this verifier; full hashes; every DIFFERS row; never the instrument's label", () => {
-  const f = real("D2-one-field-differs"), rc = build(f);
+  const f = real("D2-one-field-differs-resealed"), rc = build(f);
   assert.deepEqual(W.validateReceipt(rc), []);
   assert.ok(W.isIntact(rc));
   assert.equal(rc.verifier_id, "live-state-rebuild-001");
@@ -370,13 +415,27 @@ test("[LSR-R] the receipt: sealed, valid, this verifier; full hashes; every DIFF
 test("[LSR-R2] a large open sample: limitations stay ≤ 12 items of ≤ 1000 characters and point to the result file for the rest", () => {
   const N = 60;
   const ids = Array.from({ length: N }, (_, i) => `OMN-WORK-17900000${String(i).padStart(5, "0")}-${(0xa0000000 + i).toString(16)}`);
-  const big = real("D2-one-field-differs", {
-    derived: (d) => ({ ...d, sample: ids, problems: ids.map((id) => ({ ...d.problems[1], id })) }),
+  // B3: each copy of problem B gets its own capture: its records re-sealed under the new id, its packet re-hashed.
+  const base = demo("D2-one-field-differs-resealed"), cap0 = JSON.parse(base.captureBytes).problems[1], d1 = JSON.parse(base.derivedBytes).problems[1];
+  const reseal = (rec) => { const { integrity, ...rest } = rec; return { ...rest, integrity: { ...integrity, content_sha256: sha(canonicalJSON(rest)) } }; };
+  const per = ids.map((id) => {
+    const problem = reseal({ ...cap0.events_view.problem, id });
+    const events = cap0.events_view.events.map((x) => reseal({ ...x, problem_id: id }));
+    const view = { ...cap0.events_view, problem, events };
+    const { snapshot_sha256, next_action, next_action_from, ...proj } = cap0.packet;  
+    const projection = { ...proj, problem: { ...proj.problem, id, content_sha256: problem.integrity.content_sha256 } };
+    const packet = { ...projection, snapshot_sha256: sha(canonicalJSON(projection)), next_action, next_action_from: { ...next_action_from, id } };
+    const seals = new Map(events.map((x) => [x.id, x.integrity.content_sha256]));
+    return { id, view, packet, dp: { ...d1, id, problem_sha256: problem.integrity.content_sha256, event_list: d1.event_list.map((x) => ({ ...x, sha256: seals.get(x.id) })) } };
+  });
+  const big = real("D2-one-field-differs-resealed", {
+    derived: (d) => ({ ...d, sample: ids, problems: per.map((x) => x.dp) }),
     result: (r) => {
       const two = r.rows.filter((x) => x.problem === r.sample[1]);
-      return { ...r, sample: ids, problems: ids.map((id) => ({ ...r.problems[1], id })), rows: ids.flatMap((id) => two.map((x) => ({ ...x, problem: id }))), snapshot_check: ids.map((id) => ({ ...r.snapshot_check[1], problem: id })), events_reread_check: ids.map((id) => ({ ...r.events_reread_check[1], problem: id })) };
+      return { ...r, sample: ids, problems: per.map(({ dp: { triple, event_list, ...p } }) => p), rows: ids.flatMap((id) => two.map((x) => ({ ...x, problem: id, ...(x.live_from ? { live_from: { ...x.live_from, id } } : {}) }))), snapshot_check: per.map((x) => ({ ...r.snapshot_check[1], problem: x.id, snapshot_sha256: x.packet.snapshot_sha256 })), events_reread_check: per.map((x) => ({ ...r.events_reread_check[1], problem: x.id, view_sha256: sha(canonicalJSON(x.view)) })) };  
     },
     values: (v) => ({ ...v, sample: ids }),
+    capture: (c) => ({ ...c, problems: per.map((x) => ({ id: x.id, packet: x.packet, events_view: x.view })) }),
   });
   const rc = build(big);
   assert.equal(rc.result, "fail");
@@ -401,12 +460,12 @@ test("[LSR-RH1] live revision 1: M2 is answered_by_run live-state-rebuild-001; a
   assert.deepEqual(validateCompletion(LIVE.completion, LIVE.acceptance_criteria.length), []);
   assert.deepEqual(LIVE.completion.milestones[M2].requires, [{ kind: "answered_by_run", verifier_id: "live-state-rebuild-001", answers: ["pass", "fail"], reviews_required: 1 }]);
   const claim = ev("advance_claimed", { source: { footprint_id: RUN.id, content_sha256: RUN.integrity.content_sha256 } });
-  const ok = derive([claim, review(claim), receiptOn(claim, "D2-one-field-differs")]);
+  const ok = derive([claim, review(claim), receiptOn(claim, "D2-one-field-differs-resealed")]);
   assert.equal(ok.milestones[M2].met, true, JSON.stringify(ok.milestones[M2]));
-  const trap = derive([claim, receiptOn(claim, "D2-one-field-differs"), review(claim)]);
+  const trap = derive([claim, receiptOn(claim, "D2-one-field-differs-resealed"), review(claim)]);
   assert.equal(trap.milestones[M2].met, false);
   assert.ok(trap.history.some((h) => h.effect === "refused" && h.reason === "claim-is-refuted"), JSON.stringify(trap.history));
-  assert.equal(derive([claim, receiptOn(claim, "D2-one-field-differs")]).milestones[M2].met, false, "a receipt alone is not enough");
+  assert.equal(derive([claim, receiptOn(claim, "D2-one-field-differs-resealed")]).milestones[M2].met, false, "a receipt alone is not enough");
 });
 test("[LSR-RH2] live revision 1: a PASS answer meets M2 with its review in either order; an unregistered verifier never does", () => {
   const claim = ev("advance_claimed", { source: { footprint_id: RUN.id, content_sha256: RUN.integrity.content_sha256 } });
@@ -426,12 +485,13 @@ test("[LSR-CLI] register-verifier live-state-rebuild-001 dry-runs; lsr-receipt r
   assert.match(d.stdout, /DRY RUN/);
   const f = (n, k) => path.join(D, `${n}.${k}.TEST-ONLY.json`);
   const p = pinsOf(demo("D1-match"));
-  const args = (n, pins = p) => ["lsr-receipt", LSR_PROBLEM_ID, SUBJECT.claim_event_id, f(n, "result"), "--derived", f(n, "derived"), "--values", f(n, "values"), "--instrument-sha256", pins.instrument_sha256, "--values-sha256", pins.values_sha256, "--rule-engine-commit", pins.rule_engine_commit];
+  // An INCONCLUSIVE demo has no capture (nothing to credit); D1's stands in, since INCONCLUSIVE is refused before it is read.
+  const args = (n, pins = p) => ["lsr-receipt", LSR_PROBLEM_ID, SUBJECT.claim_event_id, f(n, "result"), "--derived", f(n, "derived"), "--values", f(n, "values"), "--capture", existsSync(f(n, "capture")) ? f(n, "capture") : f("D1-match", "capture"), "--instrument-sha256", pins.instrument_sha256, "--values-sha256", pins.values_sha256, "--rule-engine-commit", pins.rule_engine_commit, "--frozen-at", pins.frozen_at];
   const t = cli(...args("D1-match")); assert.equal(t.status, 1); assert.match(t.stderr, /TEST_ONLY/);
   const i = cli(...args("D3-fetch-fails-while-another-differs"), "--allow-test-only"); assert.equal(i.status, 1); assert.match(i.stderr, /INCONCLUSIVE/);
   const m = cli(...args("D1-match", { ...p, values_sha256: "a".repeat(64) }), "--allow-test-only"); assert.equal(m.status, 1); assert.match(m.stderr, /PIN_MISMATCH/);
   const full = args("D1-match");
-  for (const o of ["--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit"]) {
+  for (const o of ["--derived", "--values", "--capture", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--frozen-at"]) {
     const j = full.indexOf(o), a = [...full.slice(0, j), ...full.slice(j + 2)];
     const r = cli(...a, "--allow-test-only"); assert.equal(r.status, 1); assert.match(r.stderr, new RegExp(`${o} is required; it has no default`));
   }
@@ -439,7 +499,7 @@ test("[LSR-CLI] register-verifier live-state-rebuild-001 dry-runs; lsr-receipt r
   const dir = mkdtempSync(path.join(tmpdir(), "lsr-"));
   const s = real("D1-match"), sp = pinsOf(s);
   const put = (n, b) => { const q = path.join(dir, n); writeFileSync(q, b); return q; };
-  const pin = ["--instrument-sha256", sp.instrument_sha256, "--values-sha256", sp.values_sha256, "--rule-engine-commit", sp.rule_engine_commit];
+  const pin = ["--instrument-sha256", sp.instrument_sha256, "--values-sha256", sp.values_sha256, "--rule-engine-commit", sp.rule_engine_commit, "--frozen-at", sp.frozen_at, "--capture", put("capture.json", s.captureBytes)];
   const w = cli("lsr-receipt", "OMN-WORK-1797116463362-bd01c71a", SUBJECT.claim_event_id, put("result.json", s.resultBytes), "--derived", put("derived.json", s.derivedBytes), "--values", put("values.json", s.valuesBytes), ...pin);
   assert.equal(w.status, 1); assert.match(w.stderr, /WRONG_PROBLEM/);
   const n = cli("lsr-receipt", LSR_PROBLEM_ID, SUBJECT.claim_event_id, put("result.TEST-ONLY.json", s.resultBytes), "--derived", path.join(dir, "derived.json"), "--values", path.join(dir, "values.json"), ...pin);
@@ -458,8 +518,13 @@ test("[LSR-CLI] register-verifier live-state-rebuild-001 dry-runs; lsr-receipt r
   assert.equal(dl.status, 1); assert.match(dl.stderr, /LEDGER: the result has no run_id/);
   const cf = (n, k) => path.join(C, "first-pass", n === "values" ? "values-1.TEST-ONLY.json" : `attempt-1.${n}.TEST-ONLY.json`);
   const cp = pinsOf(chain("first-pass", 1));
-  const wl = cli("lsr-receipt", LSR_PROBLEM_ID, SUBJECT.claim_event_id, cf("result"), "--derived", cf("derived"), "--values", cf("values"), "--instrument-sha256", cp.instrument_sha256, "--values-sha256", cp.values_sha256, "--rule-engine-commit", cp.rule_engine_commit, "--allow-test-only", "--ledger", path.join(C, "rerun-pass", "runs"));
+  const wl = cli("lsr-receipt", LSR_PROBLEM_ID, SUBJECT.claim_event_id, cf("result"), "--derived", cf("derived"), "--values", cf("values"), "--capture", cf("capture"), "--instrument-sha256", cp.instrument_sha256, "--values-sha256", cp.values_sha256, "--rule-engine-commit", cp.rule_engine_commit, "--frozen-at", cp.frozen_at, "--allow-test-only", "--ledger", path.join(C, "rerun-pass", "runs"));
   assert.equal(wl.status, 1); assert.match(wl.stderr, /LEDGER_MISMATCH/);
+  // Round 43 (B1): a re-run without its first run's files (--first-result, --first-values) is refused.
+  const rf = (k) => path.join(C, "rerun-pass", k === "values" ? "values-2.TEST-ONLY.json" : `attempt-2.${k}.TEST-ONLY.json`), rp = pinsOf(chain("rerun-pass", 2));
+  const rr2 = ["lsr-receipt", LSR_PROBLEM_ID, SUBJECT.claim_event_id, rf("result"), "--derived", rf("derived"), "--values", rf("values"), "--capture", rf("capture"), "--instrument-sha256", rp.instrument_sha256, "--values-sha256", rp.values_sha256, "--rule-engine-commit", rp.rule_engine_commit, "--frozen-at", rp.frozen_at, "--allow-test-only", "--ledger", path.join(C, "rerun-pass", "runs")];
+  const np = cli(...rr2); assert.equal(np.status, 1); assert.match(np.stderr, /PREDECESSOR/);
+  const half = cli(...rr2, "--first-result", path.join(C, "rerun-pass", "attempt-1.result.TEST-ONLY.json")); assert.equal(half.status, 1); assert.match(half.stderr, /--first-result and --first-values go together/);
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -470,6 +535,110 @@ test("[LSR-LE] scripts/local-engine.mjs --live-state-rehearsal: PASS and FAIL re
   assert.match(r.stdout, /milestone 2 \(pass\): met=true/);
   assert.match(r.stdout, /pass receipt OMN-VR-\S+ from first-pass with its run ledger \(3 records, run lsr-run-/);
   assert.match(r.stdout, /milestone 2 \(fail\): met=true/);
-  for (const what of ["INCONCLUSIVE \\(D3\\): INCONCLUSIVE", "TEST-ONLY on the real path .*: TEST_ONLY", "a values pin .*: PIN_MISMATCH", "an instrument pin .*: PIN_MISMATCH", "a rule engine commit .*: PIN_MISMATCH", "a ledger-chain result with no run ledger: LEDGER", "a ledger-chain result with another run's ledger .*: LEDGER_MISMATCH", "a second attempt-1 record of the same run: LEDGER", "a demo \\(run_id null\\) handed a run ledger: LEDGER"]) assert.match(r.stdout, new RegExp(`refused ${what}`));
+  for (const what of ["a FAIL demo whose served packet does not re-hash \\(D2\\): CAPTURE_MISMATCH", "a result with no capture evidence: CAPTURE", "a re-run without its first run's files: PREDECESSOR", "a curator freeze \\(frozen_at\\) after the run started \\(B2\\): BAD_TIME", "INCONCLUSIVE \\(D3\\): INCONCLUSIVE", "TEST-ONLY on the real path .*: TEST_ONLY", "a values pin .*: PIN_MISMATCH", "an instrument pin .*: PIN_MISMATCH", "a rule engine commit .*: PIN_MISMATCH", "a ledger-chain result with no run ledger: LEDGER", "a ledger-chain result with another run's ledger .*: LEDGER_MISMATCH", "a second attempt-1 record of the same run: LEDGER", "a demo \\(run_id null\\) handed a run ledger: LEDGER"]) assert.match(r.stdout, new RegExp(`refused ${what}`));
   assert.doesNotMatch(r.stdout, /NOT REFUSED/);
+});
+
+// ── Round 43: Dot's BLOCKING B1-B3 (OMN-FP-1797538123101-9bbda49e) and Claude chat's NOTE 2, as regression tests ────
+// Dot's probe encoding: the D1-match fixtures; J(x) = canonical JSON + "\n"; values digest = sha256(canonicalJSON(values))
+// with no newline; result.derived_sha256 = sha256(J(derived)); lsrReceipt with allowTestOnly, executedAt
+// 2026-12-15T15:05:00.000Z, id OMN-VR-1797455000001-ffffffff and the synthetic subject below. Each of these four tests
+// fails on a235e0f (the probe is credited there) and passes here.
+const J = (x) => Buffer.from(canonicalJSON(x) + "\n");
+const PROBE = { allowTestOnly: true, executedAt: "2026-12-15T15:05:00.000Z", id: "OMN-VR-1797455000001-ffffffff", subject: { claim_event_id: "OMN-WE-1797455000000-0c1a1a00", footprint_id: "OMN-FP-1797455000000-0f0f0f00", content_sha256: "f".repeat(64) } };
+const probe = (f, pins = pinsOf(f)) => lsrReceipt({ ...f, pins, ...PROBE });
+const probeRefused = (f, code, pins) => assert.throws(() => probe(f, pins), (e) => { assert.equal(e.code, code, e.message); if (process.env.LSR_SHOW) console.log(`# ${e.code}: ${e.message.slice(0, 260)}`); return true; });
+
+test("[R43-F1] B1: an attempt-2 receipt is refused unless its predecessor is the first run the ledger recorded (values, result, INCONCLUSIVE, minute, deadline)", () => {
+  const F = chain("rerun-pass", 2), r = JSON.parse(F.resultBytes), rid = r.run_id, z = "0".repeat(64);
+  assert.equal(probe(F).result, "pass", "the instrument-written re-run converts with its first run's files");
+  // Dot's literal edit (only rerun_of_values_sha256 → 64 zeros) no longer matches the ledger.
+  probeRefused({ ...F, resultBytes: J({ ...r, rerun_of_values_sha256: z }) }, "LEDGER_MISMATCH");
+  // The same wrong first pin with the ledger's attempt-1 records rewritten to agree with it (and the attempt-2 result
+  // record re-hashed): a235e0f credits this; the first run's own values file does not hash to zeros.
+  const r2 = { ...r, rerun_of_values_sha256: z };
+  let L = edit(F.ledger, `${rid}.attempt-1.json`, (o) => ({ ...o, values_sha256: z }));
+  L = edit(L, `${rid}.attempt-1.result.json`, (o) => ({ ...o, values_sha256: z }));
+  L = edit(L, `${rid}.attempt-2.result.json`, (o) => ({ ...o, result_sha256: lsrResultSha256(r2) }));
+  probeRefused({ ...F, resultBytes: J(r2), ledger: L }, "PREDECESSOR");
+  // No predecessor; a predecessor whose result, outcome, values, minute or deadline is not the recorded first run's.
+  probeRefused({ ...F, predecessor: null }, "PREDECESSOR");
+  const p = JSON.parse(F.predecessor.resultBytes), pv = JSON.parse(F.predecessor.valuesBytes);
+  probeRefused({ ...F, predecessor: { ...F.predecessor, resultBytes: J((({ rerun, ...x }) => ({ ...x, outcome: "PASS", failures: [] }))(p)) } }, "PREDECESSOR");  
+  probeRefused({ ...F, predecessor: { ...F.predecessor, resultBytes: J({ ...p, rerun_deadline_utc: "2026-12-18T15:00:00.000Z" }) } }, "PREDECESSOR");
+  probeRefused({ ...F, predecessor: { ...F.predecessor, valuesBytes: J({ ...pv, snapshot_minute_utc: "2026-12-15T14:59Z" }) } }, "PREDECESSOR");
+  probeRefused({ ...F, predecessor: { resultBytes: chain("first-pass", 1).resultBytes, valuesBytes: chain("first-pass", 1).valuesBytes } }, "PREDECESSOR");
+  // A predecessor handed with a first run or a demo is refused, never ignored.
+  probeRefused({ ...chain("first-pass", 1), predecessor: F.predecessor }, "PREDECESSOR");
+  probeRefused({ ...demo("D1-match"), predecessor: F.predecessor }, "PREDECESSOR");
+});
+
+test("[R43-F2] B2: a result whose values were decided, or frozen by the curator, at or after the run's start is refused", () => {
+  const f = demo("D1-match");
+  const at = ({ decided, started, mode = "seal-then-wait" }) => {
+    const v = JSON.parse(f.valuesBytes), d = JSON.parse(f.derivedBytes), r = JSON.parse(f.resultBytes);
+    v.minute_mode = r.minute_mode = mode; v.decided_at = decided; r.started_at = started;
+    const vs = sha(canonicalJSON(v));
+    d.values_sha256 = r.values_sha256 = vs;
+    r.derived_sha256 = sha(J(d));
+    return { ...f, resultBytes: J(r), derivedBytes: J(d), valuesBytes: J(v) };
+  };
+  // Dot's probe: decided 14:59:59, started 14:59:00, snapshot at 15:00Z unchanged.
+  const g = at({ decided: "2026-12-15T14:59:59.000Z", started: "2026-12-15T14:59:00.000Z" });
+  probeRefused(g, "BAD_TIME", { ...pinsOf(g), frozen_at: "2026-12-15T14:00:00.000Z" });
+  const g2 = at({ decided: "2026-12-15T14:59:00.000Z", started: "2026-12-15T14:59:00.000Z" });
+  probeRefused(g2, "BAD_TIME", { ...pinsOf(g2), frozen_at: "2026-12-15T14:00:00.000Z" });
+  // Decided in time, but the curator's freeze is not before the start.
+  const h = at({ decided: "2026-12-15T14:58:00.000Z", started: "2026-12-15T14:59:00.000Z" });
+  probeRefused(h, "BAD_TIME", { ...pinsOf(h), frozen_at: "2026-12-15T14:59:30.000Z" });
+  probeRefused(h, "BAD_TIME", { ...pinsOf(h), frozen_at: "2026-12-15T14:59:00.000Z" });
+  // Both before the start: credited.
+  assert.equal(probe(h, { ...pinsOf(h), frozen_at: "2026-12-15T14:58:30.000Z" }).result, "pass");
+  // The freeze is a required pin (V7).
+  const { frozen_at, ...three } = pinsOf(h);  
+  probeRefused(h, "BAD_PINS", three);
+});
+
+test("[R43-F4] B3: CL9, CL10 and every live value are recomputed from bound capture evidence; missing evidence is refused", () => {
+  const f = demo("D1-match"), r = JSON.parse(f.resultBytes), cap = JSON.parse(f.captureBytes);
+  assert.equal(probe(f).result, "pass");
+  // Dot's probe: view_sha256 removed from every events_reread_check entry, same_events and counts kept.
+  probeRefused({ ...f, resultBytes: J({ ...r, events_reread_check: r.events_reread_check.map(({ view_sha256, ...c }) => c) }) }, "CAPTURE");  
+  // No capture at all (the instrument at 47591e7 writes none); snapshot_sha256 removed.
+  probeRefused({ ...f, captureBytes: null }, "CAPTURE");
+  probeRefused({ ...f, resultBytes: J({ ...r, snapshot_check: r.snapshot_check.map(({ snapshot_sha256, ...c }) => c) }) }, "CAPTURE");  
+  // A second events read that dropped an event, with the result's view_sha256 made to match it: CL10 recomputed.
+  const shortView = { ...cap.problems[1].events_view, events: cap.problems[1].events_view.events.slice(1) };
+  const cap2 = { ...cap, problems: cap.problems.map((e, i) => (i === 1 ? { ...e, events_view: shortView } : e)) };
+  probeRefused({ ...f, captureBytes: J(cap2), resultBytes: J({ ...r, events_reread_check: r.events_reread_check.map((c, i) => (i === 1 ? { ...c, view_sha256: sha(canonicalJSON(shortView)) } : c)) }) }, "RESULT_MISMATCH");
+  probeRefused({ ...f, captureBytes: J(cap2) }, "CAPTURE_MISMATCH");
+  // A packet edited with its snapshot_sha256 kept (it no longer re-hashes); a live value the packet does not give.
+  const pk = cap.problems[1].packet;
+  probeRefused({ ...f, captureBytes: J({ ...cap, problems: cap.problems.map((e, i) => (i === 1 ? { ...e, packet: { ...pk, claims: [...pk.claims, { ...pk.claims[0], id: "OMN-WE-1790000000999-00000999" }] } } : e)) }) }, "CAPTURE_MISMATCH");
+  probeRefused({ ...f, captureBytes: J({ ...cap, problems: cap.problems.map((e, i) => (i === 1 ? { ...e, packet: { ...pk, next_action: { action: "something-else" } } } : e)) }) }, "CAPTURE_MISMATCH");
+  // A next action from outside the packet (a comparison) is not bound by any hash the run recorded.
+  probeRefused({ ...f, captureBytes: J({ ...cap, problems: cap.problems.map((e, i) => (i === 1 ? { ...e, packet: { ...pk, next_action_from: { kind: "comparison", id: "x" } } } : e)) }) }, "CAPTURE_UNBOUND");
+  // Another attempt's capture, or another problem order.
+  probeRefused({ ...f, captureBytes: J({ ...cap, attempt: 2 }) }, "CAPTURE_MISMATCH");
+  probeRefused({ ...f, captureBytes: J({ ...cap, problems: [...cap.problems].reverse() }) }, "CAPTURE_MISMATCH");
+});
+
+test("[R43-N2] NOTE 2: an attempt-2 result whose values differ from the first run's in anything but snapshot_minute_utc and decided_at is refused", () => {
+  const F = chain("rerun-pass", 2), rid = JSON.parse(F.resultBytes).run_id;
+  const v1 = JSON.parse(F.predecessor.valuesBytes), v2 = JSON.parse(F.valuesBytes);
+  assert.deepEqual(Object.keys(v1).filter((k) => canonicalJSON(v1[k]) !== canonicalJSON(v2[k])).sort(), ["decided_at", "snapshot_minute_utc"]);
+  // The re-run's values changed in one more field, every hash and ledger record re-made to agree with it.
+  const changed = (fn) => {
+    const v = fn({ ...v2 }), d = JSON.parse(F.derivedBytes), r = JSON.parse(F.resultBytes), vs = sha(canonicalJSON(v));
+    d.values_sha256 = r.values_sha256 = vs;
+    r.derived_sha256 = sha(J(d));
+    let L = edit(F.ledger, `${rid}.attempt-2.json`, (o) => ({ ...o, values_sha256: vs }));
+    L = edit(L, `${rid}.attempt-2.result.json`, (o) => ({ ...o, values_sha256: vs, derived_sha256: r.derived_sha256, result_sha256: lsrResultSha256(r) }));
+    return { ...F, resultBytes: J(r), derivedBytes: J(d), valuesBytes: J(v), ledger: L };
+  };
+  probeRefused(changed((v) => ({ ...v, fetch_event_commits: "record" })), "RERUN_VALUES");
+  probeRefused(changed((v) => ({ ...v, open_set_change: "inconclusive" })), "RERUN_VALUES");
+  probeRefused(changed((v) => ({ ...v, engine_change_rule: "refreeze" })), "RERUN_VALUES");
+  // Only the minute and its decision time changed (the chain as written): credited.
+  assert.equal(probe(F).result, "pass");
 });
