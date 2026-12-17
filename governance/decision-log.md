@@ -2359,5 +2359,13 @@ check was running. Being told that access exists does not count.
   milestone-2 values (N, thresholds, agreement floor, unit, regime, V1, bounds) are set before the milestone-1 act.
 - Problem 6 (OMN-WORK-1796741280284-96c523a1): closing record checked by Grok (xAI, round 42 7A, ACCEPT) and sealed under
   DL-0119 (event OMN-WE-1797466904093-bf1e696a); the follow-up "merge PR #341" was dropped as already done.
+- Later the same relay (~00:45 UTC, xz): rule-rebuild-001 milestone 2's table is re-compared by Grok Bot (xAI); if
+  Vibe cannot declare that it never opened a barred file, Moonshot (Kimi) implements in its place, pre-approved. Design
+  uptake: "told" means published-not-directed, as DU-CL5 and DU-CL12 already say (the list is public; no round, relay or
+  instruction directs the designer to it); no registered text changes. Live-state rebuild: the instrument reads the
+  snapshot concurrently in groups (health and index; every packet; every CL10 events read, after the packets), with no
+  registered text change; engine_change_rule will be "fail", and no deploy that changes api/_work.js,
+  api/_work-completion.js, api/_continuance-views.js or api/_work-store.js happens between the milestone-1 act and the
+  snapshot minute (the engine read fix deploys before the act).
 - Source: this entry (the decisions were given in a Claude Code session).
 - Logged: 2026-12-17 by Claude Code (Anthropic).
