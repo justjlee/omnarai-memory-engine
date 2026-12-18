@@ -1,0 +1,43 @@
+{
+  "schema": "withdrawn-evidence-values-addendum/1",
+  "draft_key": "withdrawn-evidence-001",
+  "decision": "xz, 18 Dec 2026, relay #33 decision 7: before Withdrawn evidence registers, the values template gains the case-author and rubric-author role fields.",
+  "extends": {
+    "file": "research/open-work/withdrawn-evidence/values-template.json",
+    "commit": "c271dd92aa27def1a95527b75bccf0084b819ef0",
+    "pr": 340,
+    "sha256": "77d04624cc6a21ebad2df39d6c5db2e85e91cd179270ea30647f3437a5cae420"
+  },
+  "freeze_rule": "The milestone-1 freeze's values file is #340's values-template.json plus this addendum: the two keys under roles below are added to that file's roles object, beside suggester_family ... m2_reviewer_family. Each is a curator value set at milestone 1, with no default.",
+  "roles": {
+    "case_author_family": null,
+    "rubric_author_family": null
+  },
+  "schema_fragment": {
+    "note": "Shape in #340's style (schemas/values.schema.json, roles.properties): a non-empty family name. Not yet in #340's schema or loader; see loader_note.",
+    "roles.properties": {
+      "case_author_family": { "type": "string", "minLength": 1 },
+      "rubric_author_family": { "type": "string", "minLength": 1 }
+    },
+    "roles.required_add": ["case_author_family", "rubric_author_family"]
+  },
+  "options": {
+    "roles.case_author_family": {
+      "what": "The family that authors the frozen case records (including any constructed-case author). No family chosen; no default.",
+      "bars_the_form_states": [
+        "Section 10 (FAMILIES, drafter): \"Dot (OpenAI) suggests; a non-OpenAI family builds. A separate non-builder family authors the key without seeing program output. OpenAI and instrument builders cannot review; the key author cannot review M2. No family is under test.\"",
+        "WE-CL11: \"The key author (and any separate manifest builder or constructed-case author) is barred from reviewing M1 as well as M2, and the M2 reviewer's family must also differ from the M2 claim author's (runner's) family.\"",
+        "WE-CL15: \"constructed cases are not authored by the manifest builder and carry no explicit support-set markup\"; the case records are frozen \"BEFORE the manifest and blind key are written\"."
+      ]
+    },
+    "roles.rubric_author_family": {
+      "what": "The family that authors the shared written rubric pinned by rubric_sha256. No family chosen; no default.",
+      "bars_the_form_states": [
+        "Section 10 (FAMILIES, drafter): \"Dot (OpenAI) suggests; a non-OpenAI family builds. A separate non-builder family authors the key without seeing program output. OpenAI and instrument builders cannot review; the key author cannot review M2. No family is under test.\"",
+        "WE-CL15: \"M1 freezes the case records (with pre-withdrawal claim statuses, constructed-case files pinned by commit if used, and a shared written rubric defining sufficient support, citation-only, previously supported, and unresolvable exclusions) BEFORE the manifest and blind key are written\"."
+      ],
+      "not_stated": "Neither section 10, WE-CL11 nor WE-CL15 names a family bar for the rubric author beyond these; any further bar is a curator value set at milestone 1."
+    }
+  },
+  "loader_note": "NOTE for the freeze: #340's loader (validateValues in scripts/withdrawn-evidence.mjs, schemas/values.schema.json with additionalProperties false on roles) REFUSES these two keys today: \"V7: curator values incomplete or invalid: $.roles.case_author_family: is not an allowed field; $.roles.rubric_author_family: is not an allowed field\" (probed 18 Dec at c271dd9 on the TEST-ONLY pass fixture). Before the freeze a builder adds them to the values schema (and the template) with a test; #340 itself is not changed here."
+}

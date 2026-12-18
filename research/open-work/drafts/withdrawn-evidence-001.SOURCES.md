@@ -15,6 +15,14 @@ Sources:
 - **#340** = the milestone-1 instrument, draft PR #340, branch antigravity/withdrawn-evidence-m1-instrument, commit
   c271dd92aa27def1a95527b75bccf0084b819ef0
 - **Format** = Design uptake's form, `design-uptake-001.json` (registered 16 Dec as OMN-WORK-1797452729705-7310c516, DL-0129)
+- **AG-39b** = Antigravity's round-39 10A read of WE-CL1-WE-CL6, OMN-FP-1797373457157-4dbe200b ("Round 39 item 10A:
+  Withdrawn evidence read (WE-CL1–WE-CL6) — ACCEPT WITH CONDITIONS (part 1 of 3)", B-WE-1..B-WE-5), admitted 15 Dec,
+  content_sha256 56054a9f813b2e0165b17ede07fe5b9515dd779f0c9a231351beeb769e1afcec (fetched whole 18 Dec, integrity
+  verified true). Cited by the curator's decision 7, relay #33.
+- **D7** = the curator's relay-#33 decision 7 (xz, 18 Dec 2026): "Withdrawn evidence's form: before it registers, the
+  values template gains the case-author and rubric-author role fields and the form cites Antigravity's round-39 read
+  (OMN-FP-1797373457157-4dbe200b); the bracketed pointer stays."
+- **Addendum** = `research/open-work/drafts/withdrawn-evidence-001.values-addendum.json` (added 18 Dec under D7)
 
 A script check confirmed every field marked "verbatim" below is a character-for-character substring of its source
 (whitespace normalised): 33 checks, 0 failures.
@@ -49,7 +57,9 @@ A script check confirmed every field marked "verbatim" below is a character-for-
 | open_questions[30] WE-CL16 | quoted sentence | CL-c, verbatim |
 | known_failures | [] | none in the sources |
 | evidence_refs | Dot's draft; Kimi r39 KA (…319bd393); Antigravity r39 10A parts 1-3 (…bcdbc04e, …cb6bf3f5, …fa1dc77b); Kimi r40 (…043a1c6f); Antigravity r40 (…282becc8); Antigravity r40 10B (…f6193a03); Vibe r41 VA (…a27fa9ad); Grok r43 7A (…2cadcacf) | the footprints CL-b, CL-c, DL-0129 and the round-43 check name |
-| source_suggestion (file only, not registered) | provenance; Dot's NOTE and how it is met; Dot §11 verbatim | Dot head NOTE and §11; DL-0126, DL-0127, DL-0129 |
+| source_suggestion (file only, not registered) | provenance; Dot's NOTE and how it is met; Dot §11 verbatim; after the round-39 reads, the AG-39b citation (18 Dec) | Dot head NOTE and §11; DL-0126, DL-0127, DL-0129; AG-39b and D7 |
+| open_questions[10] Assignments, last sentence (18 Dec) | "The milestone-1 freeze's values file is that template plus ...values-addendum.json, which records the case-author and rubric-author roles (roles.case_author_family and roles.rubric_author_family, each null, no default)." | D7; Addendum. My wording. Item now 955/1000 characters |
+| Addendum file | two null role fields under `roles`, in #340's `*_family` naming; a `schema_fragment` in #340's schema style; the bars the form states, quoted; the loader NOTE | D7; #340 values-template.json and schemas/values.schema.json; form exclusions[4] (§10), WE-CL11, WE-CL15 (6 quotes, script-checked verbatim against the form, 0 failures) |
 
 ## Wording I chose (each is mine, not a source's)
 
@@ -89,13 +99,30 @@ A script check confirmed every field marked "verbatim" below is a character-for-
    input across WE-CL1-16.
 5. **#340's README maps only WE-CL1-WE-CL15**; WE-CL16 came after the build. Its behaviour (README note 2) matches
    WE-CL16, and Vibe's ACCEPT checked against WE-CL16.
-6. **Roles with no field in #340's values file:** case authors and the rubric author have no `*_family` field (a
-   constructed case names `constructed_author_family` in the cases file; the rubric is pinned only by
-   `rubric_sha256`). The milestone-1 act must record those two roles outside values.json.
-7. **Not placed:** a second Antigravity round-39 10A filing, "Withdrawn evidence read (WE-CL1-WE-CL6)",
-   OMN-FP-1797373457157-4dbe200b / …460797-6bda256c / …464136-4498c59a (B-WE-1..B-WE-5), admitted 15 Dec. CL-b cites
-   only the other 10A triple (…bcdbc04e/…cb6bf3f5/…fa1dc77b). Left out of evidence_refs. The curator should decide
-   whether it is a duplicate or a separate read.
+6. **Roles with no field in #340's values file (resolved 18 Dec, D7).** Case authors and the rubric author had no
+   `*_family` field in #340's values-template.json (a constructed case names `constructed_author_family` in the cases
+   file; the rubric is pinned only by `rubric_sha256`). Now the milestone-1 freeze's values file is #340's template
+   plus the Addendum, and those two roles are recorded there as `roles.case_author_family` and
+   `roles.rubric_author_family`, each null, no default (the form's Assignments item says so). They are no longer
+   recorded outside values.json.
+
+   **NOTE for the freeze: #340's loader refuses the two new keys.** `validateValues` checks the values file against
+   `schemas/values.schema.json`, whose `roles` object has `additionalProperties: false`. Probed 18 Dec at c271dd9 on
+   the TEST-ONLY pass fixture: unchanged, ACCEPTED; with the two keys under `roles`, REFUSED with "V7: curator values
+   incomplete or invalid: $.roles.case_author_family: is not an allowed field; $.roles.rubric_author_family: is not an
+   allowed field" (at the top level, also refused). So before the milestone-1 freeze a builder adds both keys to
+   values.schema.json (`roles.properties` and `roles.required`, shape in the Addendum's `schema_fragment`) and to
+   values-template.json, with a test (a missing or null value refused, as V7 does for the others). Whether either new
+   role is also checked against the others (for example `constructed_author_family` against `case_author_family`) is
+   not stated by the form and is not decided here. #340 (ACCEPTED by Vibe) is not changed by this commit.
+7. **Cited (18 Dec, D7):** the second Antigravity round-39 10A filing, "Withdrawn evidence read (WE-CL1-WE-CL6)",
+   OMN-FP-1797373457157-4dbe200b (AG-39b, part 1 of 3; parts 2 and 3 are …460797-6bda256c and …464136-4498c59a),
+   is now cited in the form's source_suggestion, beside the round-39 reads. CL-b cites only the other 10A triple
+   (…bcdbc04e/…cb6bf3f5/…fa1dc77b). D7 names only part 1, so parts 2 and 3 are not cited, and evidence_refs is
+   unchanged (10 ids). Note: source_suggestion is NOT one of the fields `register` stores (scripts/open-work-curator.mjs
+   copies title, objective, why_it_matters, success_contract, completion, acceptance_criteria, exclusions,
+   open_questions, known_failures, evidence_refs), so the registered problem will not carry this citation unless
+   4dbe200b is also added to evidence_refs (room: 10 of 24). Left for the curator.
 8. Grok's round-43 check (OMN-FP-1797538054236-2cadcacf, ACCEPT) was admitted 17 Dec 22:51 UTC. No DL entry yet
    records it.
 
@@ -111,6 +138,19 @@ The tool runs `validateProblem` on a sealed preview before it prints and throws 
 validated. Direct check with `validateProblem` from api/_work.js: `[]`. Control: the same form with an extra
 1,001-character item gives `["open_questions must be ≤ 40 non-empty strings of ≤ 1000 chars"]`. Sizes: 2 milestones,
 7 exclusions, 31 open_questions (limit 40), 10 evidence_refs (limit 24), objective 899/4000, title 116/160.
+
+### Re-run after D7 (18 Dec 2026, no --yes, no --env-file, no storage touched)
+
+```
+$ node scripts/open-work-curator.mjs register research/open-work/drafts/withdrawn-evidence-001.json withdrawn-evidence-001
+DRY RUN (add --yes to write): register problem "Withdrawn evidence: when evidence is withdrawn, can Omnarai flag only the downstream claims that lose their support?" (private until admitted)
+{ ...the ten registered fields, equal to the form's; open_questions[10] now ends with the values-addendum sentence... }      exit 0
+```
+
+Still validates. Direct `validateProblem` check: `[]`. Sizes: 2 milestones, 7 exclusions, 31 open_questions (limit
+40), longest item 955/1000 (the Assignments item), 10 evidence_refs (limit 24), objective 899/4000, title 116/160. The
+bracketed WE-CL15 pointer "[third clause: as revised 16 Dec, the next item]" is unchanged (checked). The Addendum is
+one JSON value (parses); the dry run does not read it.
 
 To register (curator only, on his yes): the same command with `--yes --env-file <production env>`, then
 `admit <id>@r1`, then merge #340.
