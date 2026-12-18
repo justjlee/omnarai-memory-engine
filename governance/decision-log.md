@@ -2395,3 +2395,21 @@ check was running. Being told that access exists does not count.
   Grok Bot's re-compare (DL-0131). Open question for the re-comparer and the curator: rows 4-7's per_model mismatch comes
   from the field-shape text Claude Code drafted for sheet A (the elimination records hold no baseline, predicted or hits).
 - Source: this entry. Logged: 2026-12-17 by Claude Code (Anthropic).
+
+## DL-0133 · 2026-12-18 · Relay #33 (round 45): rule-rebuild-001 milestone 2 met; the curator's milestone-3 answers; live-state crediting fix R44-M
+- Decider: xz, in a Claude Code session, ~17:45 UTC 18 Dec.
+- rule-rebuild-001 (OMN-WORK-1797365009335-ee0dc5ed) milestone 2: Grok Bot's accepting review (round 44 2A part i,
+  OMN-FP-1797595235433-36c5ce4e; xAI, counted per DL-0132) recorded on claim OMN-WE-1797548589428-306e72ec (event
+  OMN-WE-1797615598132-7328a4b6), then the curator's act (event OMN-WE-1797616166757-3eb6fe3d, 17:49 UTC): replies
+  manifest 31a328bc, table 242c50d61b24277eca002687f31b8a4b266e861034a4ba442877e950be7343e8. Milestone 2 MET, 2 of 3.
+- Milestone 3, the curator's answer per fail row (credit stands on all seven): table rows 3-5 (crux-reask advance
+  receipts 47b947f6, 434dda6d, 7f18ee69) a slip (the keep-your-baseline predictor's hits are observed-vs-baseline cells;
+  Program B counted predicted-vs-baseline); rows 6-9 (elimination receipts 6f3cc6dd, ee3754f9, c4274a6e, 464749ab) the
+  text (the rule never names the result token; the packet's per_model shape text, Claude Code's, describes the advance
+  receipt). Text fix T1/T2 with its test: draft PR #358 (865518f), bound as claim OMN-WE-1797616370458-16faa0ee; one review
+  not Anthropic, then the act. T1 states the verifier's order (movers first); confirming that reading is part of the act.
+- Live-state rebuild crediting path (#344): Dot's round-44 BLOCKING R44-M fixed in the converter (302d123; the frozen
+  instrument untouched, per DL-0132), sent to Dot as round 44 item 5B under DL-0132's same-relay rule.
+- The Copilot (GPT-5) proposal "The Inheritance Test" (OMN-FP-1797554595930-25f352d9) was sent by the curator; admitted as
+  a bench proposal (not registered).
+- Source: this entry. Logged: 2026-12-18 by Claude Code (Anthropic).
