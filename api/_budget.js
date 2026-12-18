@@ -194,6 +194,7 @@ export async function windowLedger() {
   const days = windowDaySet();
   let micros = 0;
   const markers = new Map(); // pathname -> microdollars, for the markers inside the window
+  const markerUrls = new Map(); // pathname -> url, for the one body read of a marker a settle record names
   let cursor;
   do {
     const page = await list({ prefix: PREFIX, cursor, limit: 1000 });
@@ -206,40 +207,56 @@ export async function windowLedger() {
       if (m) {
         micros += parseInt(m[1], 10);
         markers.set(b.pathname, parseInt(m[1], 10));
+        markerUrls.set(b.pathname, b.url);
       }
     }
     cursor = page.hasMore ? page.cursor : null;
   } while (cursor);
-  const records = await readSettleRecords(markers);
-  const settle = settleLedger(markers, records);
+  const { records, kinds } = await readSettleRecords(markers, markerUrls);
+  const settle = settleLedger(markers, records, kinds);
   const total = micros + settle.adjustMicros;
-  return { spent: total / 1e6, markerMicros: micros, totalMicros: total, markers, records, settle };
+  return { spent: total / 1e6, markerMicros: micros, totalMicros: total, markers, markerUrls, records, kinds, settle };
 }
 
-// ── Settle records (2026-12-18, round 44) ────────────────────────────────────
+// ── Settle records (2026-12-18, round 44; policy of xz, 18 Dec 2026, relay #34) ──
 // A local run reserves its ESTIMATE before it spends (scripts/budget-preflight.mjs).
-// Once the run is over, an operator can settle that one reservation with the run's
-// REAL spend and the file that proves it (scripts/budget-settle.mjs). The window then
-// counts the real spend in place of the reservation, on the reservation's own day,
-// so it ages out when the reservation would have.
+// Once the run is over, the operator can settle that one reservation with the run's
+// REAL spend, read from the run's own spend file, under a curator decision
+// (scripts/budget-settle.mjs). The window then counts the real spend in place of the
+// reservation, on the reservation's own day, so it ages out when the reservation
+// would have.
 //
 //   budget/settle/<reservation day>/<reservation file stem>__<8 hex>__<real micros>.json
 //
-// The body is one canonical JSON text (settleBody). Every rule fails toward
-// counting the reservation IN FULL:
+// The body is one canonical JSON text (settleBody, schema budget-settle/2). The
+// curator's policy (docs/budget-settle/README.md, "The curator's answers") is
+// enforced HERE as well as in the CLI, so a record that does not meet it is ignored
+// and the reservation counts in full:
+//   Q1 the amount is the run's spend file's `spent_usd`: the record carries that
+//      number (proof.spent_usd) and the file's sha256 (a 64-hex STRING), and
+//      real_usd must be exactly String(proof.spent_usd), real_usd_micros its ceiling;
+//   Q2 only with a curator act: the record names a decision-log number (dl, DL-####);
+//   Q3 only paid-run reservations: the marker's own body must say kind "study"
+//      (one body read of each marker a settle record names);
+//   Q4 no corrections: two or more records naming one reservation are a CONFLICT.
+//      The reservation then counts at least in full, and at least the highest amount
+//      among the conflicting records that would each be counted on its own; never less.
+// Every other rule fails toward counting the reservation IN FULL:
 //   • a settle record whose pathname or body is malformed, unreadable, or does not
-//     agree with itself is ignored;
-//   • two or more settle records naming the same reservation are all ignored
-//     (a reservation settles once; a second record, or a race, undoes nothing);
+//     agree with itself or with its marker is ignored;
 //   • a settle record naming no marker inside the window changes nothing.
 // A LIST failure of the settle prefix THROWS, like a list failure of the markers,
 // so checkBudget refuses (fail closed).
 export const SETTLE_PREFIX = "budget/settle/";
-export const SETTLE_SCHEMA = "budget-settle/1";
+export const SETTLE_SCHEMA = "budget-settle/2";
+export const SETTLE_KIND = "study"; // Q3: the only marker kind a settle record may name
+export const DL_RE = /^DL-\d{4}$/; // Q2: the curator decision a settle record must name
 const MARKER_RE = /^budget\/spend\/(\d{4}-\d{2}-\d{2})\/((\d{4}-\d{2}-\d{2})T[0-9-]+Z__[a-z0-9]+__(\d+))\.json$/;
 const SETTLE_RE = /^budget\/settle\/(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2}T[0-9-]+Z__[a-z0-9]+__\d+)__([0-9a-f]{8})__(\d+)\.json$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const isSha256 = (x) => typeof x === "string" && SHA256_RE.test(x);
+const isDl = (x) => typeof x === "string" && DL_RE.test(x);
 
 /** A reservation marker's parts, or null when the pathname is not a marker the settle step accepts. */
 export function parseMarker(pathname) {
@@ -270,20 +287,33 @@ export function usdToMicrosCeil(text) {
   return Number(micros);
 }
 
+/**
+ * Q1: a spend file's `spent_usd` (a JSON number) as the plain decimal text the
+ * record carries in real_usd, or null when it is not a finite, non-negative number
+ * that prints as a plain decimal (a value below $0.000001 prints with an exponent
+ * and is refused, so its reservation keeps counting in full).
+ */
+export function spentUsdToDecimal(n) {
+  if (typeof n !== "number" || !Number.isFinite(n) || n < 0) return null;
+  const s = String(n);
+  return usdToMicrosCeil(s) === null ? null : s;
+}
+
 /** The settle record's one canonical body text. */
-export function settleBody({ reservation, reservationMicros, realUsd, realMicros, proofPath, proofSha256, settledAt }) {
+export function settleBody({ reservation, reservationMicros, realUsd, realMicros, proofPath, proofSha256, proofSpentUsd, dl, settledAt }) {
   return JSON.stringify({
     schema: SETTLE_SCHEMA,
     reservation,
     reservation_usd_micros: reservationMicros,
     real_usd: realUsd,
     real_usd_micros: realMicros,
-    proof: { path: proofPath, sha256: proofSha256 },
+    proof: { path: proofPath, sha256: proofSha256, spent_usd: proofSpentUsd },
+    dl,
     settled_at: settledAt,
   });
 }
 
-/** Check one settle record (pathname + raw body). Returns { ok, reason, record }. */
+/** Check one settle record (pathname + raw body) on its own. Returns { ok, reason, record }. Never throws. */
 export function checkSettleRecord(pathname, body) {
   const p = parseSettlePathname(pathname);
   if (!p) return { ok: false, reason: "malformed-pathname" };
@@ -294,25 +324,46 @@ export function checkSettleRecord(pathname, body) {
   const marker = parseMarker(o.reservation);
   const fields = {
     reservation: o.reservation, reservationMicros: o.reservation_usd_micros, realUsd: o.real_usd,
-    realMicros: o.real_usd_micros, proofPath: o.proof.path, proofSha256: o.proof.sha256, settledAt: o.settled_at,
+    realMicros: o.real_usd_micros, proofPath: o.proof.path, proofSha256: o.proof.sha256,
+    proofSpentUsd: o.proof.spent_usd, dl: o.dl, settledAt: o.settled_at,
   };
   // Byte-exact to the canonical text: refuses duplicate keys, extra keys, reordered keys and stray whitespace.
   if (o.schema !== SETTLE_SCHEMA || settleBody(fields) !== body) return { ok: false, reason: "malformed-body" };
   if (!marker || o.reservation !== p.reservation) return { ok: false, reason: "reservation-mismatch" };
   if (fields.reservationMicros !== marker.micros) return { ok: false, reason: "reservation-amount-mismatch" };
   if (typeof fields.realUsd !== "string" || usdToMicrosCeil(fields.realUsd) === null) return { ok: false, reason: "malformed-real-usd" };
-  if (fields.realMicros !== usdToMicrosCeil(fields.realUsd) || fields.realMicros !== p.realMicros) return { ok: false, reason: "real-amount-mismatch" };
-  if (typeof fields.proofPath !== "string" || !fields.proofPath.trim() || !SHA256_RE.test(String(fields.proofSha256))) return { ok: false, reason: "malformed-proof" };
-  if (typeof fields.settledAt !== "string" || !ISO_RE.test(fields.settledAt) || new Date(fields.settledAt).toISOString() !== fields.settledAt) return { ok: false, reason: "malformed-settled-at" };
+  if (!Number.isSafeInteger(fields.realMicros) || fields.realMicros < 0 || fields.realMicros !== usdToMicrosCeil(fields.realUsd) || fields.realMicros !== p.realMicros) return { ok: false, reason: "real-amount-mismatch" };
+  // B1: the digest must itself be a string of 64 lowercase hex characters (an array that prints as one is refused).
+  if (typeof fields.proofPath !== "string" || !fields.proofPath.trim() || !isSha256(fields.proofSha256)) return { ok: false, reason: "malformed-proof" };
+  // Q1 / B3: the amount is the spend file's own figure, never one typed beside it.
+  if (spentUsdToDecimal(fields.proofSpentUsd) === null || String(fields.proofSpentUsd) !== fields.realUsd) return { ok: false, reason: "amount-not-from-proof" };
+  // Q2: a curator act.
+  if (!isDl(fields.dl)) return { ok: false, reason: "missing-or-malformed-dl" };
+  // NOTE (round 45): an impossible ISO-shaped instant is refused, never thrown.
+  const t = typeof fields.settledAt === "string" && ISO_RE.test(fields.settledAt) ? new Date(fields.settledAt) : null;
+  if (!t || Number.isNaN(t.getTime()) || t.toISOString() !== fields.settledAt) return { ok: false, reason: "malformed-settled-at" };
   return { ok: true, reason: null, record: { pathname, ...fields } };
+}
+
+/** Q3: the kind a marker body declares, or null when the body is absent, not JSON, or names no kind. */
+export function markerKindOf(body) {
+  if (typeof body !== "string") return null;
+  try {
+    const o = JSON.parse(body);
+    return o && typeof o === "object" && !Array.isArray(o) && typeof o.kind === "string" ? o.kind : null;
+  } catch { return null; }
 }
 
 /**
  * Pure: the settle adjustment for a window. `markers` maps each in-window marker
  * pathname to its microdollars; `records` is [{ pathname, body }] (body null when
- * unread). Returns { adjustMicros, settled, ignored }.
+ * unread); `kinds` maps each marker a record names to the kind its body declares
+ * (absent or null = unread, so no record for it counts). Returns
+ * { adjustMicros, settled, conflicts, ignored }. The adjustment for a reservation
+ * is never below what the reservation would count with no record at all, except for
+ * one record, valid on its own, that settles it lower.
  */
-export function settleLedger(markers, records) {
+export function settleLedger(markers, records, kinds = new Map()) {
   const groups = new Map(); // reservation pathname -> records naming it
   const ignored = [];
   for (const r of records || []) {
@@ -323,23 +374,54 @@ export function settleLedger(markers, records) {
   }
   let adjustMicros = 0;
   const settled = [];
+  const conflicts = [];
   for (const [reservation, rs] of groups) {
     if (!markers.has(reservation)) { for (const r of rs) ignored.push({ pathname: r.pathname, reason: "no-reservation-in-window" }); continue; }
-    if (rs.length > 1) { for (const r of rs) ignored.push({ pathname: r.pathname, reason: "duplicate" }); continue; }
-    const c = checkSettleRecord(rs[0].pathname, rs[0].body);
-    if (!c.ok) { ignored.push({ pathname: rs[0].pathname, reason: c.reason }); continue; }
     const reservationMicros = markers.get(reservation);
-    if (reservationMicros !== c.record.reservationMicros) { ignored.push({ pathname: rs[0].pathname, reason: "reservation-amount-mismatch" }); continue; }
-    adjustMicros += c.record.realMicros - reservationMicros;
-    settled.push({ reservation, reservationMicros, realMicros: c.record.realMicros, settle: rs[0].pathname });
+    const kind = kinds.get(reservation) ?? null;
+    // Each record on its own: would it be counted if it were the only one?
+    const valid = [];
+    for (const r of rs) {
+      const c = checkSettleRecord(r.pathname, r.body);
+      if (!c.ok) { ignored.push({ pathname: r.pathname, reason: c.reason }); continue; }
+      if (c.record.reservationMicros !== reservationMicros) { ignored.push({ pathname: r.pathname, reason: "reservation-amount-mismatch" }); continue; }
+      if (kind !== SETTLE_KIND) { ignored.push({ pathname: r.pathname, reason: kind === null ? "marker-kind-unread" : "not-a-study-reservation" }); continue; }
+      valid.push(c.record);
+    }
+    if (rs.length > 1) {
+      // Q4 / B2: a conflict. Count at least the reservation and at least the highest valid settled amount.
+      const counted = Math.max(reservationMicros, ...valid.map((v) => v.realMicros));
+      for (const v of valid) ignored.push({ pathname: v.pathname, reason: "conflict" });
+      adjustMicros += counted - reservationMicros;
+      conflicts.push({ reservation, reservationMicros, countedMicros: counted, records: rs.map((r) => r.pathname) });
+      continue;
+    }
+    if (!valid.length) continue;
+    adjustMicros += valid[0].realMicros - reservationMicros;
+    settled.push({ reservation, reservationMicros, realMicros: valid[0].realMicros, settle: valid[0].pathname });
   }
-  return { adjustMicros, settled, ignored };
+  return { adjustMicros, settled, conflicts, ignored };
+}
+
+async function readBody(url) {
+  try {
+    const res = await blobFetch(`${url}?ts=${Date.now()}`, { cache: "no-store" });
+    return res.ok ? await res.text() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Q3: read one marker's body (one fetch) and return the kind it declares, or null. Never throws. */
+export async function readMarkerKind(url) {
+  return url ? markerKindOf(await readBody(url)) : null;
 }
 
 // LIST every settle record (THROWS on a list failure) and read the body of each one
-// whose reservation is inside the window. A body that cannot be read is null, so
-// that record is ignored and its reservation counts in full.
-async function readSettleRecords(markers) {
+// whose reservation is inside the window, plus the body of each marker so named
+// (Q3). A body that cannot be read is null, so that record is ignored and its
+// reservation counts in full. With no settle record, nothing but the LIST happens.
+async function readSettleRecords(markers, markerUrls = new Map()) {
   const out = [];
   let cursor;
   do {
@@ -347,26 +429,27 @@ async function readSettleRecords(markers) {
     for (const b of page.blobs || []) out.push({ pathname: b.pathname, url: b.url, body: null });
     cursor = page.hasMore ? page.cursor : null;
   } while (cursor);
+  const kinds = new Map();
   for (const r of out) {
     const p = parseSettlePathname(r.pathname);
     if (!p || !markers.has(p.reservation)) continue;
-    try {
-      const res = await blobFetch(`${r.url}?ts=${Date.now()}`, { cache: "no-store" });
-      if (res.ok) r.body = await res.text();
-    } catch {
-      r.body = null;
-    }
+    r.body = await readBody(r.url);
+    if (!kinds.has(p.reservation)) kinds.set(p.reservation, await readMarkerKind(markerUrls.get(p.reservation)));
   }
-  return out.map(({ pathname, body }) => ({ pathname, body }));
+  return { records: out.map(({ pathname, body }) => ({ pathname, body })), kinds };
 }
 
-/** Write one settle record. Never overwrites. Returns the pathname written (throws on a failed write). */
-export async function writeSettleRecord({ reservation, realUsd, proofPath, proofSha256, now = new Date(), nonce }) {
+/**
+ * Write one settle record. Never overwrites. Returns { pathname, body } (throws on a
+ * malformed input or a failed write). The amount is the spend file's `spent_usd`.
+ */
+export async function writeSettleRecord({ reservation, proofSpentUsd, proofPath, proofSha256, dl, now = new Date(), nonce }) {
   const marker = parseMarker(reservation);
-  const realMicros = usdToMicrosCeil(realUsd);
-  if (!marker || realMicros === null || !SHA256_RE.test(String(proofSha256)) || !/^[0-9a-f]{8}$/.test(String(nonce))) throw new Error("settle: malformed input");
+  const realUsd = spentUsdToDecimal(proofSpentUsd);
+  const realMicros = realUsd === null ? null : usdToMicrosCeil(realUsd);
+  if (!marker || realMicros === null || !isSha256(proofSha256) || !isDl(dl) || typeof proofPath !== "string" || !proofPath.trim() || !/^[0-9a-f]{8}$/.test(String(nonce))) throw new Error("settle: malformed input");
   const pathname = `${SETTLE_PREFIX}${marker.day}/${marker.stem}__${nonce}__${realMicros}.json`;
-  const body = settleBody({ reservation, reservationMicros: marker.micros, realUsd: String(realUsd), realMicros, proofPath, proofSha256, settledAt: now.toISOString() });
+  const body = settleBody({ reservation, reservationMicros: marker.micros, realUsd, realMicros, proofPath, proofSha256, proofSpentUsd, dl, settledAt: now.toISOString() });
   await put(pathname, body, { access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: false });
   return { pathname, body };
 }
