@@ -53,6 +53,12 @@ node scripts/lsr-side-capture.mjs \
   --out-dir research/open-work/live-state-rebuild/side-capture-attempt-1
 ```
 
+It takes minutes, not seconds: the reads are sequential, about 5 s each. A TEST-ONLY trial on 18 Dec (20:38 UTC,
+the four problems of `live-test/result-live-c3a-1`, live engine 2026.12.18+309a132) made 71 reads (health, the
+index, 4 packets, 4 events views, 61 footprints) in 6 min 13 s: 71 ok, 0 failed, 1.3 MB of bodies, 62 MISS, 3 HIT,
+6 STALE. To keep the gap small, the curator admits nothing on the sampled problems until the capture prints its
+count line, as for the run itself.
+
 For a re-run (CL12), run the same command with `result-attempt-2.json` and `side-capture-attempt-2`. Then commit
 the capture directory unchanged, in its own commit after the run's files (its message names it a side capture), and
 push. Never edit or re-take a capture: the script refuses an existing directory. If the capture fails or is
