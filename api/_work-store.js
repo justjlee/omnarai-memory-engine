@@ -58,6 +58,7 @@ const READ_CONCURRENCY = 12;
 // are never retried (fail closed).
 export const READ_RETRIES = 2;
 export const READ_RETRY_BACKOFF_MS = 150;
+const READ_JSON_STRICT = Symbol("readJsonStrict");
 
 export class WorkValidationError extends Error {
   constructor(errors) { super(`work record failed validation: ${errors.slice(0, 5).join("; ")}`); this.errors = errors; this.status = 400; }
@@ -85,6 +86,11 @@ export function createWorkStore({ list = blobList, put = blobPut, fetchImpl = (.
   }
   async function readJson(url) {
     const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return null;
+    return res.json();
+  }
+  async function readJsonStrict(url) {
+    const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
     if (res.ok) return res.json();
     if (res.status === 429 || res.status >= 500) {
       const err = new Error(`work store read failed: HTTP ${res.status}`);
@@ -106,7 +112,7 @@ export function createWorkStore({ list = blobList, put = blobPut, fetchImpl = (.
     }
     return rec;
   }
-  return { listAll, readJson, putOnce };
+  return { listAll, readJson, putOnce, [READ_JSON_STRICT]: readJsonStrict };
 }
 let defaultStore = null;
 export const getDefaultWorkStore = () => (defaultStore ||= createWorkStore());
@@ -336,7 +342,9 @@ async function readIntact(store, blob) {
   let body;
   for (let attempt = 0; ; attempt++) {
     try {
-      body = await store.readJson(blob.url);
+      body = await (typeof store[READ_JSON_STRICT] === "function"
+        ? store[READ_JSON_STRICT](blob.url)
+        : store.readJson(blob.url));
       break;
     } catch {
       if (attempt >= READ_RETRIES) return null;

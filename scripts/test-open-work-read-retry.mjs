@@ -10,6 +10,10 @@
 //   [RR4] not intact (or missing null) -> absent with NO retry (fail closed)
 //   [RR5] createWorkStore HTTP statuses: 502, 429, and truncated JSON retry; 404 does not retry
 //   [RR6] existing fixtures: clean vs recovered-transient throws and clean main baseline are byte-identical
+//   [F-R44-CC1] /api/on-deck/status keeps main response (200 "received") when on-deck entry returns 503; readJson returns null on 429/5xx
+//   [F-R44-CC2] /api/on-deck keeps main response (200, 0 entries) when on-deck entry returns 503
+//   [F-R44-CC3] putOnce keeps main response (WorkConflictError 409) when existing body fetch returns 503
+//   [MI-1]..[MI-8] malformed-input sweep on readIntact (null, non-JSON, truncated, empty, 429, 5xx, timeout, non-intact JSON)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -19,6 +23,7 @@ import { list as blobList, blobFetch } from "../api/_blob.js";
 import * as W from "../api/_work.js";
 import * as WorkStore from "../api/_work-store.js";
 import { openWorkIndex, serveOpenWork } from "../api/_continuance-views.js";
+import { createSuggestionStore, serveSuggestionStatus, serveOnDeck } from "../api/_suggestions.js";
 import { fresh, buildInterventionCase, draftFor, curator } from "./lib/open-work-compare-fixture.mjs";
 import { planComparison, recordPlannedComparison } from "./lib/open-work-curation.mjs";
 import { scaleFixture } from "./lib/open-work-scale-fixture.mjs";
@@ -382,3 +387,192 @@ test("[RR6] public index and packet on existing fixtures are byte-identical when
   assert.equal(sha256(JSON.stringify((await callServe({ id: fx.problem.id, format: "brief" })).body)), "0ffbf326e5c8ef8dd051337f56b0c2d0e9668714be9d62bab36d343b2ba3b9e5");
   assert.equal(sha256(JSON.stringify((await callServe({ id: fx.problem.id, events: "1" })).body)), "f56411948df5fbdd4d57ae4b4bf7380aa6ca1fe954e18dc8a462864717b9da02");
 });
+
+const callHandler = (fn, req, deps) => new Promise((resolve, reject) => {
+  const res = {
+    statusCode: 200,
+    setHeader() { return this; },
+    status(code) { this.statusCode = code; return this; },
+    json(o) { resolve({ status: this.statusCode, body: o }); return this; },
+  };
+  Promise.resolve(fn(req, res, deps)).catch(reject);
+});
+
+async function seedSuggestionOnDeck503() {
+  mem.__reset();
+  const prev = process.env.OMNARAI_SUGGESTIONS;
+  process.env.OMNARAI_SUGGESTIONS = "1";
+  const id = "OMN-SG-1790000000000-0000abcd";
+  const st = createSuggestionStore({ fetchImpl: (...a) => blobFetch(...a) });
+  await st.appendStatus(id, { status: "received" }, { nowMs: 1790000000000, bytes: Buffer.from([0, 0, 0, 1]) });
+  await st.appendStatus(id, { status: "on-deck", reason: "probe" }, { nowMs: 1790000001000, bytes: Buffer.from([0, 0, 0, 2]) });
+  let reads = 0;
+  const fetchImpl = (u, o) => {
+    if (String(u).includes("__on-deck__")) {
+      reads++;
+      return Promise.resolve(new Response("busy", { status: 503 }));
+    }
+    return blobFetch(u, o);
+  };
+  return {
+    id,
+    fetchImpl,
+    getReads: () => reads,
+    restore: () => {
+      if (prev === undefined) delete process.env.OMNARAI_SUGGESTIONS;
+      else process.env.OMNARAI_SUGGESTIONS = prev;
+    },
+  };
+}
+
+async function runProblemSweep(respond) {
+  const { urls } = await seedInterventionWithComparison();
+  const baseUrl = (u) => String(u).split("?")[0];
+  let attempts = 0;
+  const store = WorkStore.createWorkStore({
+    list: blobList,
+    fetchImpl: async (url, init) => {
+      if (baseUrl(url) === urls.problem) {
+        attempts++;
+        return respond(attempts, url, init);
+      }
+      return blobFetch(url, init);
+    },
+  });
+  const pub = await WorkStore.loadPublicWork({ store, includeFootprints: false });
+  return { pub, attempts };
+}
+
+test("[F-R44-CC1] /api/on-deck/status keeps main response (200 received) on 503; readJson returns null on 429/5xx", async () => {
+  const fx = await seedSuggestionOnDeck503();
+  try {
+    const r = await callHandler(
+      serveSuggestionStatus,
+      { method: "GET", query: { id: fx.id } },
+      { store: createSuggestionStore({ fetchImpl: fx.fetchImpl }) },
+    );
+    assert.equal(r.status, 200);
+    assert.equal(r.body?.status, "received");
+    assert.equal(fx.getReads(), 1);
+
+    for (const status of [429, 500, 502, 503]) {
+      const s = WorkStore.createWorkStore({
+        fetchImpl: async () => new Response("err", { status }),
+      });
+      assert.equal(await s.readJson("https://mem.invalid/test.json"), null, `readJson(${status}) must return null`);
+    }
+  } finally {
+    fx.restore();
+  }
+});
+
+test("[F-R44-CC2] /api/on-deck keeps main response (200, 0 entries) when on-deck status entry returns 503", async () => {
+  const fx = await seedSuggestionOnDeck503();
+  try {
+    const r = await callHandler(
+      serveOnDeck,
+      { method: "GET", query: {} },
+      { store: createSuggestionStore({ fetchImpl: fx.fetchImpl }), slots: async () => [] },
+    );
+    assert.equal(r.status, 200);
+    assert.equal(r.body?.entries?.length, 0);
+    assert.equal(fx.getReads(), 1);
+  } finally {
+    fx.restore();
+  }
+});
+
+test("[F-R44-CC3] putOnce keeps main response (WorkConflictError 409) when existing body fetch returns 503", async () => {
+  const path = "work/problems/OMN-WORK-1790000000000-0000beef/r1.json";
+  const st = WorkStore.createWorkStore({
+    put: async () => { throw new Error("exists"); },
+    list: async () => ({ blobs: [{ pathname: path, url: `https://mem.invalid/${path}` }] }),
+    fetchImpl: async () => new Response("busy", { status: 503 }),
+  });
+  await assert.rejects(
+    () => st.putOnce(path, { integrity: { content_sha256: "a".repeat(64) } }),
+    (err) => {
+      assert.ok(err instanceof WorkStore.WorkConflictError, `expected WorkConflictError, got ${err?.constructor?.name}`);
+      assert.equal(err.code, "WORK_RECORD_CONFLICT");
+      assert.equal(err.status, 409);
+      return true;
+    },
+  );
+});
+
+test("[MI-1] readIntact: null body (200 JSON null & store null) -> left out at once (1 attempt, 0 retries)", async () => {
+  const r1 = await runProblemSweep(() => new Response("null", { status: 200, headers: { "content-type": "application/json" } }));
+  assert.equal(r1.pub.problems.length, 0);
+  assert.equal(r1.attempts, 1);
+
+  const { base, urls } = await seedInterventionWithComparison();
+  const s = makeTrackedStore(base, async (url, _n, read) => (url === urls.problem ? null : read()));
+  const pub = await WorkStore.loadPublicWork({ store: s, includeFootprints: false });
+  assert.equal(pub.problems.length, 0);
+  assert.equal(s.count(urls.problem), 1);
+});
+
+test("[MI-2] readIntact: non-JSON body (200 HTML text) -> retried then left out (1 + READ_RETRIES attempts)", async () => {
+  const r = await runProblemSweep(() => new Response("<html>502 Bad Gateway</html>", { status: 200, headers: { "content-type": "text/html" } }));
+  assert.equal(r.pub.problems.length, 0);
+  assert.equal(r.attempts, 1 + WorkStore.READ_RETRIES);
+});
+
+test("[MI-3] readIntact: truncated JSON body (200 partial JSON) -> retried then left out (1 + READ_RETRIES attempts)", async () => {
+  const r = await runProblemSweep(() => new Response('{"schema":"work-problem/1.0","id":', { status: 200 }));
+  assert.equal(r.pub.problems.length, 0);
+  assert.equal(r.attempts, 1 + WorkStore.READ_RETRIES);
+});
+
+test("[MI-4] readIntact: empty body (200 empty string) -> retried then left out (1 + READ_RETRIES attempts)", async () => {
+  const r = await runProblemSweep(() => new Response("", { status: 200 }));
+  assert.equal(r.pub.problems.length, 0);
+  assert.equal(r.attempts, 1 + WorkStore.READ_RETRIES);
+});
+
+test("[MI-5] readIntact: HTTP 429 (with Retry-After: 5 header) -> retried then left out, ignores Retry-After", async () => {
+  const t0 = Date.now();
+  const r = await runProblemSweep(() => new Response("rate limited", { status: 429, headers: { "Retry-After": "5" } }));
+  const elapsed = Date.now() - t0;
+  assert.equal(r.pub.problems.length, 0);
+  assert.equal(r.attempts, 1 + WorkStore.READ_RETRIES);
+  assert.ok(elapsed >= 350 && elapsed < 2500, `expected bounded backoff ignoring Retry-After: 5, got ${elapsed}ms`);
+});
+
+test("[MI-6] readIntact: HTTP 5xx (500, 502, 503) -> retried then left out (1 + READ_RETRIES attempts each)", async () => {
+  for (const status of [500, 502, 503]) {
+    const r = await runProblemSweep(() => new Response("server error", { status }));
+    assert.equal(r.pub.problems.length, 0, `HTTP ${status}`);
+    assert.equal(r.attempts, 1 + WorkStore.READ_RETRIES, `HTTP ${status}`);
+  }
+});
+
+test("[MI-7] readIntact: timeout (TimeoutError/AbortError) -> retried then left out; transient timeout recovers", async () => {
+  const rPersist = await runProblemSweep(() => {
+    const err = new Error("The operation timed out.");
+    err.name = "TimeoutError";
+    throw err;
+  });
+  assert.equal(rPersist.pub.problems.length, 0);
+  assert.equal(rPersist.attempts, 1 + WorkStore.READ_RETRIES);
+
+  const rTransient = await runProblemSweep((n, url, init) => {
+    if (n === 1) {
+      const err = new Error("aborted");
+      err.name = "AbortError";
+      throw err;
+    }
+    return blobFetch(url, init);
+  });
+  assert.equal(rTransient.pub.problems.length, 1);
+  assert.equal(rTransient.attempts, 2);
+});
+
+test("[MI-8] readIntact: non-intact valid JSON ({}, [], 42, string) -> left out at once (1 attempt, 0 retries)", async () => {
+  for (const bodyText of ["{}", "[]", "42", '"str"']) {
+    const r = await runProblemSweep(() => new Response(bodyText, { status: 200, headers: { "content-type": "application/json" } }));
+    assert.equal(r.pub.problems.length, 0, bodyText);
+    assert.equal(r.attempts, 1, bodyText);
+  }
+});
+
