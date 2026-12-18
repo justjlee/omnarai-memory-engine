@@ -34,7 +34,12 @@ const methodGuard = (req, res) => {
   res.status(405).json({ error: "GET only.", code: "METHOD_NOT_ALLOWED", agent_action: "This is a read surface. Work enters Omnarai as Footprints: POST /api/contribute or /api/voice-records." });
   return true;
 };
-const cache = (res) => res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
+// 2026-12-18: stale-while-revalidate added, the same rule as the engine's other read routes (the orientation bundle,
+// which carries this same Open Work index, already had it). Without it, every request more than 60 s after the last
+// one rebuilt the index (~6.5 s: every work record is re-read), so omnarai.org's request-time fill gave up and showed
+// visitors a list baked days earlier. With it, such a request gets the last copy at once (at most ~6 minutes old)
+// while the CDN rebuilds it in the background for the next reader.
+const cache = (res) => res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
 
 // ── Open Work: GET /api/open-work (rewrite → council.js?_view=open-work), behind OMNARAI_OPEN_WORK ─────────
 // Design: docs/open-work/DESIGN-OPEN-WORK-DOOR.md. With the flag unset the route answers 404 OPEN_WORK_NOT_OPEN
