@@ -182,6 +182,28 @@ function packetTriple(pk) {
   if (missing.length) return { missing };
   return { milestones: `${ms.filter((m) => m.met).length}/${ms.length}`, next_action: "milestone" in na ? `${na.action} ${na.milestone}` : na.action, live_claims: cs.filter((c) => c.state !== "refuted" && c.state !== "superseded").length, from };
 }
+// R44-M: the frozen field formats packetTriple writes (milestones "met/total", live_claims a count, next_action
+// "<action>" or "<action> <milestone>"). The engine's actions are single words; a value outside these is refused.
+function parseMilestones(v) {
+  if (typeof v !== "string") return null;
+  const m = /^(0|[1-9][0-9]*)\/(0|[1-9][0-9]*)$/.exec(v);
+  if (!m) return null;
+  const met = Number(m[1]), total = Number(m[2]);
+  return Number.isSafeInteger(met) && Number.isSafeInteger(total) && met <= total ? { met, total } : null;
+}
+function rowValueOk(field, v, total) {
+  if (field === "milestones") return parseMilestones(v) !== null;
+  if (field === "live_claims") return Number.isSafeInteger(v) && v >= 0;
+  if (field === "next_action") {
+    if (typeof v !== "string") return false;
+    const m = /^(\S+)(?: ([1-9][0-9]*))?$/.exec(v);
+    if (!m) return false;
+    if (m[2] === undefined) return true;
+    const n = Number(m[2]);
+    return Number.isSafeInteger(n) && (total === null || n <= total);
+  }
+  return false;
+}
 // B3, the default (curator's option (a)): what the frozen instrument writes, checked against the sealed derived file.
 // No capture is needed; the live values stay as the result states them (the receipt says so).
 function checkSealedHashes({ result, derived }) {
@@ -444,10 +466,25 @@ export function checkLsrResult({ resultBytes, derivedBytes, valuesBytes, capture
   // derived value is the sealed triple's, each verdict follows from its two values.
   const want = derived.problems.flatMap((p) => values.fields.map((f) => ({ problem: p.id, field: f, derived: p.triple[f] })));
   need(Array.isArray(result.rows) && result.rows.length === want.length, "RESULT_MISMATCH", `the result has ${result.rows?.length} rows; ${derived.problems.length} problem(s) × ${values.fields.length} field(s) need ${want.length}`);
+  // R44-M (Dot, round 44 5A): before any verdict on either path, every row must carry BOTH its own values, each in the
+  // frozen field's output format (packetTriple above, the instrument's): milestones "met/total" (non-negative integers,
+  // met <= total), live_claims a non-negative integer, next_action one non-blank action word with, where it names one,
+  // its milestone (a positive integer, at most that problem's milestone total). A missing or malformed value is never
+  // read as a disagreement, so missing evidence never earns a FAIL.
+  const totals = new Map();
+  for (const p of derived.problems) {
+    const d = parseMilestones(p.triple.milestones);
+    const liveRow = result.rows.find((r) => isObj(r) && r.problem === p.id && r.field === "milestones");
+    const l = liveRow ? parseMilestones(liveRow.live) : null;
+    totals.set(p.id, { derived: d ? d.total : null, live: l ? l.total : d ? d.total : null });
+  }
   const rows = result.rows.map((r, i) => {
     const w = want[i], at = `row ${i + 1}`;
     need(isObj(r) && r.problem === w.problem && r.field === w.field, "RESULT_MISMATCH", `${at} is ${r?.problem} ${r?.field}; expected ${w.problem} ${w.field}`);
     onlyKeys(r, ["problem", "field", "derived", "live", "live_source", "verdict", "live_from"], "BAD_RESULT", at);
+    for (const side of ["derived", "live"]) {
+      need(side in r && rowValueOk(r.field, r[side], totals.get(r.problem)?.[side] ?? null), "BAD_ROW", `${at} (${r.problem} ${r.field}): the ${side} value ${side in r ? JSON.stringify(r[side]) : "is missing"}${side in r ? " is not in the frozen field's output format" : ""}; a row needs both its values, well formed, before any verdict (R44-M)`);
+    }
     need(same(r.derived, w.derived), "RESULT_MISMATCH", `${at}: derived ${JSON.stringify(r.derived)} is not the sealed triple's ${JSON.stringify(w.derived)}`);
     need(r.live_source === "snapshot packet", "RESULT_MISMATCH", `${at}: the live value must come from the CL9-checked snapshot packet, not ${JSON.stringify(r.live_source)}`);
     need(r.field === "next_action" ? isObj(r.live_from) : r.live_from === undefined, "BAD_RESULT", `${at}: live_from is required on next_action rows only`);

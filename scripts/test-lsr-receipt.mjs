@@ -227,9 +227,9 @@ test("[LSR-V2] the outcome, each verdict and each derived value are recomputed; 
   // A DIFFERS row relabelled EQUAL (and the outcome made PASS to match): the verdict is recomputed from its two values.
   refused(real("D2-one-field-differs", { result: (r) => ({ ...r, outcome: "PASS", rows: r.rows.map((x) => (x.verdict === "DIFFERS" ? { ...x, verdict: "EQUAL" } : x)) }) }), "RESULT_MISMATCH");
   // A row's live value changed with its EQUAL verdict kept.
-  refused(real("D1-match", { result: (r) => ({ ...r, rows: r.rows.map((x, i) => (i ? x : { ...x, live: "something else" })) }) }), "RESULT_MISMATCH");
+  refused(real("D1-match", { result: (r) => ({ ...r, rows: r.rows.map((x, i) => (i ? x : { ...x, live: "1/4" })) }) }), "RESULT_MISMATCH");
   // A row's derived value that is not the sealed triple's (live changed too, so the verdict still reads EQUAL).
-  refused(real("D1-match", { result: (r) => ({ ...r, rows: r.rows.map((x, i) => (i ? x : { ...x, derived: "made up", live: "made up" })) }) }), "RESULT_MISMATCH");
+  refused(real("D1-match", { result: (r) => ({ ...r, rows: r.rows.map((x, i) => (i ? x : { ...x, derived: "3/4", live: "3/4" })) }) }), "RESULT_MISMATCH");
   // A row dropped, rows reordered, a failure listed under PASS, a failure before the seal.
   refused(real("D1-match", { result: (r) => ({ ...r, rows: r.rows.slice(1) }) }), "RESULT_MISMATCH");
   refused(real("D1-match", { result: (r) => ({ ...r, rows: [...r.rows].reverse() }) }), "RESULT_MISMATCH");
@@ -676,4 +676,29 @@ test("[R43-N2] NOTE 2: an attempt-2 result whose values differ from the first ru
   probeRefused(changed((v) => ({ ...v, engine_change_rule: "refreeze" })), "RERUN_VALUES");
   // Only the minute and its decision time changed (the chain as written): credited.
   assert.equal(probe(F).result, "pass");
+});
+
+// ── Round 44: Dot's BLOCKING R44-M (OMN-FP-1797594988860-d30753f6), as a regression test ─────────────────────────────
+// At 4db5c20 a row whose live value was deleted (or null, -1, "0", {}, 0.5), relabelled DIFFERS with the outcome FAIL
+// and a matching run ledger, was credited as a valid FAIL receipt. Every case below is credited there and refused here.
+test("[R44-M] a row missing either value, or with a value outside the frozen field's format, is refused before any verdict", () => {
+  const mk = (edit) => real("D1-match", { capture: () => null, result: (r) => { edit(r.rows); r.outcome = "FAIL"; return r; } });
+  const dropLive = (rows) => { delete rows[0].live; rows[0].verdict = "DIFFERS"; };
+  // Dot's probe M and M2-M6 (row 1 is milestones "2/4").
+  probeRefused(mk(dropLive), "BAD_ROW");
+  for (const val of [null, -1, "0", {}, 0.5]) probeRefused(mk((rows) => { rows[0].live = val; rows[0].verdict = "DIFFERS"; }), "BAD_ROW");
+  // The derived side too, and each field's own format.
+  const at = (field, i = 0) => (rows) => rows.findIndex((x, k) => x.field === field && k >= i);
+  const set = (field, side, val) => mk((rows) => { const k = at(field)(rows); rows[k][side] = val; rows[k].verdict = "DIFFERS"; });
+  probeRefused(mk((rows) => { delete rows[0].derived; rows[0].verdict = "DIFFERS"; }), "BAD_ROW");
+  for (const val of ["3/2", "1/", "01/4", " 2/4", 2]) probeRefused(set("milestones", "live", val), "BAD_ROW");
+  for (const val of ["3", -1, 1.5, null]) probeRefused(set("live_claims", "live", val), "BAD_ROW");
+  for (const val of ["", " ", "wait-for-run 0", "wait-for-run 9", "wait for run", "wait-for-run 3 ", 3]) probeRefused(set("next_action", "live", val), "BAD_ROW");
+  // A well-formed disagreement is still a FAIL (the instrument's own D2 demo, and a synthetic real one).
+  const { captureBytes, ...d2 } = demo("D2-one-field-differs");
+  assert.equal(probe(d2).result, "fail");
+  const f = mk((rows) => { rows[0].live = "1/4"; rows[0].verdict = "DIFFERS"; });
+  assert.equal(probe(f).result, "fail");
+  const ok = real("D1-match", { capture: () => null });
+  assert.equal(probe(ok).result, "pass");
 });
