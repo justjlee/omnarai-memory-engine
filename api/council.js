@@ -114,7 +114,15 @@ async function findDivergenceRecord(id) {
 // the fan-out is cheap; revisit with an index blob if it ever grows large.
 async function loadContributions() {
   try {
-    const { blobs } = await list({ prefix: CONTRIB_PREFIX });
+    // Every page: one list call returns at most 1,000 blobs, and the queue passed 1,000 on 18 Dec 2026, which hid every
+    // newer contribution from GET /api/contributions (relay #33). Page through until hasMore is false.
+    const blobs = [];
+    let cursor;
+    do {
+      const page = await list({ prefix: CONTRIB_PREFIX, limit: 1000, cursor });
+      blobs.push(...(page.blobs || []));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
     if (!blobs.length) return [];
     const entries = await Promise.all(
       blobs.map(async (b) => {
