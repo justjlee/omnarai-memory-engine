@@ -2413,3 +2413,26 @@ check was running. Being told that access exists does not count.
 - The Copilot (GPT-5) proposal "The Inheritance Test" (OMN-FP-1797554595930-25f352d9) was sent by the curator; admitted as
   a bench proposal (not registered).
 - Source: this entry. Logged: 2026-12-18 by Claude Code (Anthropic).
+
+## DL-0134 · 2026-12-18 · Relay #34 (round 46): rule-rebuild-001 SOLVED; host loss registered in its place; the budget settle policy; the live-state side capture
+- Decider: xz, in a Claude Code session, ~19:55-21:15 UTC 18 Dec.
+- rule-rebuild-001 (OMN-WORK-1797365009335-ee0dc5ed) milestone 3: Antigravity's accepting review (round 45 10A,
+  OMN-FP-1797620455296-feb5a6e9; Google, outside RR-CL5's barred families) recorded on claim OMN-WE-1797616370458-16faa0ee
+  (event OMN-WE-1797623639092-c879bdad), then the curator's act (event OMN-WE-1797623937375-a27fe1ef), confirming T1's
+  movers-first order on the (movers >= 2, clear < 4) cells the written rule leaves open. All three milestones met:
+  **SOLVED 18 Dec 2026.**
+- Host loss (Omnai's draft, revisions OMN-FP-1797373142733-b0dc87dc, OMN-FP-1797595175073-2f1cad4c,
+  OMN-FP-1797623198512-c50b628e) registered in rule-rebuild-001's place as OMN-WORK-1797627048880-b1c4537d (draft
+  host-loss-001.json at c7bee73, PR #365), Field 10 option (b): milestone 1 is the instrument's freeze and fake-network
+  rehearsal (instrument #363 at b17d315, bound as attempt). Curator values: R1 = 1, R2 = 1; the instrument's README
+  readings Q1-Q17 as built; capture owner = the primary operator (Claude Code, Anthropic), permitted to share the
+  builder's family and the runner's family. The data values (slice, classes, census, sources, groups, pins, bytes, proof,
+  floor, owners, cutoffs) remain open.
+- Budget settle step (#357) policy, answering its README Q1-Q4 after Dot's REJECT (round 45 5A,
+  OMN-FP-1797620205431-de712490): Q1 the settled amount is taken from the run's own spend file and is never lower than it;
+  Q2 a settle needs a curator act naming a decision-log number; Q3 only paid-run ("study") reservations may be settled;
+  Q4 no corrections (conflicting records keep at least the reservation and any higher valid amount).
+- Live-state rebuild run (Wed 23 Dec 15:00 UTC): a read-only side capture (PR #366) saves the public responses right
+  after the instrument exits, labelled as not the instrument's own bytes (Kimi's NOTE N1, round 45 KA,
+  OMN-FP-1797621764657-1ef69451). The frozen instrument is unchanged.
+- Source: this entry. Logged: 2026-12-18 by Claude Code (Anthropic).
