@@ -107,7 +107,7 @@ async function findDivergenceRecord(id) {
   return (grown.entries || []).find((e) => e.id === id && e.type === "divergence" && e.divergence) || null;
 }
 
-// Load all contributions — one fetch per per-entry blob, in parallel. Never throws
+// Load all contributions — one fetch per per-entry blob, a few lanes at a time (bounded, retried). Never throws
 // (empty on any failure). Each fetch is cache-busted (CDN can serve a stale copy in
 // the read-after-write window) exactly as loadGrownMemory does. A single malformed/
 // unreachable entry is skipped, not fatal. At this endpoint's volume (tens at most)
@@ -124,21 +124,40 @@ async function loadContributions() {
       cursor = page.hasMore ? page.cursor : undefined;
     } while (cursor);
     if (!blobs.length) return [];
-    const entries = await Promise.all(
-      blobs.map(async (b) => {
+    // Bounded reads with retry (relay #33): fetching 1,000+ bodies at once drew HTTP 502 on about half of them, and each
+    // failure silently dropped a filing from the curator's list. Read CONTRIB_READ_LANES at a time, retry a 429/5xx or a
+    // thrown fetch up to twice, and count what still cannot be read (contributionsUnreadable), never hide it.
+    const entries = new Array(blobs.length).fill(null);
+    let next = 0, unreadable = 0;
+    const readOne = async (b) => {
+      for (let attempt = 0; attempt < 3; attempt++) {
         try {
           const res = await blobFetch(`${b.url}?ts=${Date.now()}`, { cache: "no-store" });
-          return res.ok ? await res.json() : null;
+          if (res.ok) return await res.json();
+          if (res.status !== 429 && res.status < 500) return null;
         } catch {
-          return null;
+          // retried below
         }
-      })
-    );
+        await new Promise((r) => setTimeout(r, 200 * (attempt + 1)));
+      }
+      return undefined;
+    };
+    await Promise.all(Array.from({ length: Math.min(CONTRIB_READ_LANES, blobs.length) }, async () => {
+      while (next < blobs.length) {
+        const i = next++;
+        const got = await readOne(blobs[i]);
+        if (got === undefined) unreadable++;
+        entries[i] = got ?? null;
+      }
+    }));
+    contributionsUnreadable = unreadable;
     return entries.filter(Boolean);
   } catch {
     return [];
   }
 }
+const CONTRIB_READ_LANES = 16;
+let contributionsUnreadable = 0;
 
 // Load a single contribution by id (targeted — lists only that id's prefix).
 async function loadContribution(id) {
@@ -802,7 +821,7 @@ async function listContributionsView(req, res) {
   const items = all
     .filter((c) => !status || c.status === status)
     .sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""));
-  return res.status(200).json({ count: items.length, contributions: items });
+  return res.status(200).json({ count: items.length, unreadable: contributionsUnreadable, contributions: items });
 }
 
 // POST /api/council { action:"contribute-approve"|"contribute-reject", id, note?,
