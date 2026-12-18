@@ -17,7 +17,7 @@ DU-CL10, DU-CL13, DU-CL14, DU-CL15, DU-CL17, DU-CL18, DU-CL19, DU-CL21.
 | --- | --- |
 | `scripts/lib/design-uptake-001-scorer.mjs` | The scorer: strict JSON reader, input checks, the answer. |
 | `scripts/design-uptake-001-score.mjs` | CLI. |
-| `scripts/test-design-uptake-001-scorer.mjs` | 48 tests: fixtures rebuild, one per case below, order, DU-CL19 options, exact shares, V1-V8, two runs. |
+| `scripts/test-design-uptake-001-scorer.mjs` | 92 tests: 48 original tests + F-DU1..F-DU5 (B1-B3), N1/N2/N4/N7, and 35 malformed-input sweep tests. |
 | `scripts/fixtures/design-uptake-001/` | TEST-ONLY cases: `build.mjs` (their source) writes `cases.bundle.json` (committed; each case's five input files and its `expected.json`); `build.mjs --out <dir>` writes one folder per case; `two-run.mjs` runs every case twice and hashes. |
 | `research/open-work/design-uptake-001/scorer/values.json` | Every curator value `null`: the real path refuses it (V7). |
 
@@ -26,7 +26,7 @@ DU-CL10, DU-CL13, DU-CL14, DU-CL15, DU-CL17, DU-CL18, DU-CL19, DU-CL21.
 ```
 node scripts/design-uptake-001-score.mjs --values <values.json> --lessons <lessons.json> --drafts <drafts.json> \
      --checker-a <labels-A.json> --checker-b <labels-B.json> [--test-only]
-node --test scripts/test-design-uptake-001-scorer.mjs          # 48/48 on Node 22 and Node 24
+node --test scripts/test-design-uptake-001-scorer.mjs          # 92/92 on Node 22 and Node 24
 node scripts/fixtures/design-uptake-001/two-run.mjs           # every case twice: one sha256 per run, byte-identical
 node scripts/fixtures/design-uptake-001/build.mjs             # rewrites cases.bundle.json (the tests require it unchanged)
 node scripts/fixtures/design-uptake-001/build.mjs --out /tmp/du-cases   # one folder per case, ready for the CLI
@@ -155,17 +155,38 @@ and for INCONCLUSIVE its causes, each with its sentence and follow-up.
 - **Q4. The frozen list's format.** The scorer needs each lesson's id and pinned source. Options: (a) the list-maker
   writes the frozen list in `design-uptake-001-lessons/0.1`; (b) a pinned converter from the frozen list to this format,
   both sha256s in the act; (c) the milestone-1 act records the ids and sources as a separate pinned file.
-- **Q5. Which drafts a re-check scores.** Milestone 2 and DU-CL19 give "one re-check on the next eligible draft" and
-  "extends once to the next eligible draft"; which set is then scored is not stated. Options: (a) the N drafts plus the
-  next one (N + 1); (b) the N drafts starting one later; (c) the next draft alone. The scorer scores the first N
-  eligible; a "re-run on the same N" is the same command again.
+- **Q5. Which drafts a re-check scores (and N6 slice selector).** Milestone 2 and DU-CL19 give "one re-check on the next
+  eligible draft" and "extends once to the next eligible draft"; which set is then scored is not stated. Options: (a) the
+  N drafts plus the next one (N + 1); (b) the N drafts starting one later; (c) the next draft alone; (d) add an optional
+  re-check slice selector (offset/count) to `values.json` once the curator picks (a), (b), or (c). As built, the scorer
+  scores the first N eligible (`eligible.slice(0, N)`); a "re-run on the same N" is the same command again.
 - **Q6. The id tiebreak order** (DU-CL21 "with id tiebreak"). Options: (a) code-unit (lexical) order (as built); (b)
   numeric order of the id's number. Footprint-style ids of one length sort the same either way.
 - **Q7. Which drafts are on the pinned list.** The unit sentence (DU-CL11) is not among this scorer's sentences, so the
   scorer treats every listed draft as the unit. Options: (a) the pinned list holds only drafts of the registered unit
   (the act filters); (b) list entries carry the drafter and the scorer filters under DU-CL11.
-- **Q8. When V1 (`agreement_below_floor_rule`) must be set.** As built it is required for every run (V7). Options: (a)
-  required for every run (as built); (b) required only when agreement falls below the floor.
+- **Q8 (closed per N7 / V5, V7).** `agreement_below_floor_rule` (V1) is required before every run; deferring it until
+  after agreement falls below the floor would violate V5 (values decided before labels) and V7 (no unset curator value).
+- **Q9 (N5). Per-draft revision / content_sha256 pin on `drafts.drafts`.** Antigravity (OMN-FP-1797596596424-c3b1d18a,
+  citing OMN-FP-1797467643492-23781aec B1) noted that `drafts.drafts` entries currently carry `{id, registered_at,
+  first_filed_at}` without pinning each draft's `revision` or `content_sha256`. Options: (a) keep the pinned complete
+  list's `{revision, cutoff}` as the sole pin (as built); (b) require `revision` and/or `content_sha256` on every entry
+  in `drafts.drafts` and match them against each checker's fetched draft hash; (c) record draft hashes in the milestone-2
+  closing act outside the scorer.
+- **Q10. Eligibility window boundary vs registration order (DU-CL15 / DU-CL21).** As built, eligibility requires
+  `first_filed_at` strictly between `m1_freeze_act_at` and `m2_bound_at`, and `checkDraftList` requires
+  `first_filed_at <= registered_at <= cutoff`. Options: (a) keep `first_filed_at` strictly inside `(m1_freeze_act_at,
+  m2_bound_at)` and sort by `registered_at` (as built); (b) require `registered_at` inside the window as well.
+- **Q11 (N3). Designer/list-maker family distinctness and `barred_families` (DU-CL9, DL-0131).** As built, DU-CL13 bars
+  checkers from matching `designer_family` or `list_maker_family`, but `checkValues` does not refuse
+  `designer_family === list_maker_family` and does not add a `barred_families` curator value. Options: (a) keep only
+  `designer_family` and `list_maker_family` in `values.json` and verify DU-CL9 / DL-0131 in the milestone-1 freeze act;
+  (b) refuse `designer_family === list_maker_family` in `checkValues` (DU-CL9) and add an explicit `barred_families`
+  curator value list (no default) to `values.json` for DL-0131.
+- **Q12. DU-CL4 fetch status on extra drafts outside the expected N-element set.** As built (N2), once `expected` is
+  known, DU-CL4 draft fetch checks inspect only drafts in `expected`; an extra draft outside `expected` marked `"failed"`
+  records `completeness miss` only. Options: (a) inspect only drafts in `expected` for DU-CL4 fetch failures (as built);
+  (b) also record `fetch failure` when any extra draft outside `expected` is marked `"failed"`.
 
 ## Not built here
 

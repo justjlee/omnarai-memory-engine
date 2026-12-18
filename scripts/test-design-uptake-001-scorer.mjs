@@ -57,7 +57,13 @@ for (const c of CASES) {
     if (e.notes) { assert.equal(o.notes.length, e.notes); assert.ok(o.notes.every((n) => n.credited_to === null)); }
     if (e.answer === "INCONCLUSIVE") {
       assert.ok(o.decided_by.includes("DU-CL17"));
-      assert.equal(o.milestone_2, "an INCONCLUSIVE meets nothing and earns one re-check (milestone 2 text)");
+      const isV1aOnly = o.inconclusive_causes.length === 1 && o.inconclusive_causes[0].cause === "agreement below floor" && o.values.agreement_below_floor_rule === "a";
+      assert.equal(
+        o.milestone_2,
+        isV1aOnly
+          ? "an INCONCLUSIVE meets nothing; under curator value V1 (a) (DU-CL19), milestones 2 and 3 close unmet"
+          : "an INCONCLUSIVE meets nothing; follow-up and re-check limits follow DU-CL19 and DU-CL7",
+      );
       assert.equal(o.follow_up.startsWith("CURATOR QUESTION Q1"), Boolean(e.follow_up_question));
     }
   });
@@ -165,4 +171,298 @@ test("two runs byte-identical (every case: exit code, stdout, stderr)", () => {
   const a = runAll({ dir: FX, cases: CASES }), b = runAll({ dir: FX, cases: CASES });
   console.log(`# two-run receipts sha256 ${a} ${b} (node ${process.version}, ${CASES.length} cases)`);
   assert.equal(a, b);
+});
+
+// --- Antigravity BLOCKING probes (OMN-FP-1797596596424-c3b1d18a): FAIL at 07589c1, PASS after fix ---
+
+test("F-DU1 (B1): drafts.fetch=\"failed\" with empty checker drafts ({}) and empty lesson labels returns INCONCLUSIVE (fetch failure)", () => {
+  const x = load("pass");
+  x.drafts.fetch = "failed";
+  x.drafts.drafts = [];
+  for (const c of x.checkers) {
+    c.drafts = {};
+    c.labels = Object.fromEntries(Object.keys(c.labels).map((l) => [l, {}]));
+  }
+  const r = scoreOf(x);
+  assert.equal(r.answer, "INCONCLUSIVE");
+  assert.deepEqual(r.inconclusive_causes.map((c) => c.cause), ["fetch failure"]);
+  assert.deepEqual(r.fetched_sets, { A: [], B: [] });
+});
+
+test("F-DU2 (B1): empty checker A drafts ({}) with empty lesson labels returns INCONCLUSIVE (completeness miss)", () => {
+  const x = load("pass");
+  x.checkers[0].drafts = {};
+  x.checkers[0].labels = Object.fromEntries(Object.keys(x.checkers[0].labels).map((l) => [l, {}]));
+  const r = scoreOf(x);
+  assert.equal(r.answer, "INCONCLUSIVE");
+  assert.deepEqual(r.inconclusive_causes.map((c) => c.cause), ["completeness miss"]);
+});
+
+test("F-DU3 (B2): receipt.milestone_2 defers to DU-CL19/DU-CL7 and for V1=\"a\" alone states M2/M3 close unmet", () => {
+  const a = load("inconclusive-agreement-below-floor");
+  a.values.agreement_below_floor_rule = "a";
+  const ra = scoreOf(a);
+  assert.equal(ra.answer, "INCONCLUSIVE");
+  assert.equal(ra.milestone_2, "an INCONCLUSIVE meets nothing; under curator value V1 (a) (DU-CL19), milestones 2 and 3 close unmet");
+  for (const rule of ["b", "c"]) {
+    const x = load("inconclusive-agreement-below-floor");
+    x.values.agreement_below_floor_rule = rule;
+    assert.equal(scoreOf(x).milestone_2, "an INCONCLUSIVE meets nothing; follow-up and re-check limits follow DU-CL19 and DU-CL7");
+  }
+  const f = scoreOf(load("inconclusive-fetch-draft"));
+  assert.equal(f.milestone_2, "an INCONCLUSIVE meets nothing; follow-up and re-check limits follow DU-CL19 and DU-CL7");
+  const two = scoreOf(load("inconclusive-two-causes"));
+  assert.equal(two.milestone_2, "an INCONCLUSIVE meets nothing; follow-up and re-check limits follow DU-CL19 and DU-CL7");
+});
+
+test("F-DU4 (B3): score refuses labelled_at <= registered_at for any draft marked \"whole\"", () => {
+  const before = load("pass");
+  for (const c of before.checkers) c.labelled_at = "2027-01-02T00:00:00Z"; // < D1.registered_at (2027-01-05)
+  assert.throws(() => scoreOf(before), /labelled draft D1 at or before its registered_at/);
+  const equal = load("pass");
+  equal.checkers[0].labelled_at = "2027-01-12T00:00:00Z"; // === D2.registered_at
+  assert.throws(() => scoreOf(equal), /labelled draft D2 at or before its registered_at/);
+  // a draft marked "failed" is not fetched whole, so labelled_at <= registered_at is not refused for it
+  const failedDraft = load("inconclusive-fetch-draft");
+  failedDraft.checkers[0].labelled_at = "2027-01-10T00:00:00Z"; // > D1.registered_at (2027-01-05), < D2.registered_at (2027-01-12), D2 is "failed"
+  assert.equal(scoreOf(failedDraft).answer, "INCONCLUSIVE");
+});
+
+test("F-DU5 (B3): checkDraftList refuses registered_at > cutoff and registered_at < first_filed_at", () => {
+  const afterCutoff = load("pass");
+  afterCutoff.drafts.drafts = afterCutoff.drafts.drafts.filter((d) => d.id !== "D3");
+  afterCutoff.drafts.drafts.find((d) => d.id === "D2").registered_at = "2027-02-10T00:00:00Z"; // > cutoff (2027-02-01)
+  assert.throws(() => scoreOf(afterCutoff), /registered_at .* is after cutoff/);
+  const beforeFiled = load("pass");
+  beforeFiled.drafts.drafts.find((d) => d.id === "D1").registered_at = "2027-01-03T00:00:00Z"; // < first_filed_at (2027-01-04)
+  assert.throws(() => scoreOf(beforeFiled), /registered_at .* is before first_filed_at/);
+});
+
+// --- Adopted Antigravity NOTEs (N1, N2, N4, N7; no curator value chosen) ---
+
+test("N1: agreement below floor (V1=\"b\") + zero credited applicable pairs deduplicates matching extensions without Q1", () => {
+  const x = load("inconclusive-two-causes");
+  x.values.agreement_below_floor_rule = "b";
+  const r = scoreOf(x);
+  assert.equal(r.answer, "INCONCLUSIVE");
+  assert.deepEqual(r.inconclusive_causes.map((c) => c.cause), ["agreement below floor", "zero credited applicable pairs"]);
+  assert.ok(!r.follow_up.startsWith("CURATOR QUESTION Q1"), r.follow_up);
+  assert.match(r.follow_up, /extend once to the next eligible draft within the re-check bound/);
+});
+
+test("N2: extra draft outside expected marked \"failed\" triggers completeness miss only, not DU-CL4 fetch failure", () => {
+  const x = load("pass");
+  x.checkers[0].drafts.D3 = "failed";
+  for (const l of Object.keys(x.checkers[0].labels)) x.checkers[0].labels[l].D3 = null;
+  const r = scoreOf(x);
+  assert.equal(r.answer, "INCONCLUSIVE");
+  assert.deepEqual(r.inconclusive_causes.map((c) => c.cause), ["completeness miss"]);
+});
+
+test("N4: iso() refuses impossible UTC calendar date (2026-02-30T00:00:00Z) and checkValues refuses decided_at >= m2_bound_at", () => {
+  const badDate = load("pass");
+  badDate.values.decided_at = "2026-02-30T00:00:00Z";
+  assert.throws(() => scoreOf(badDate), /invalid UTC calendar date/);
+  const lateDecision = load("pass");
+  lateDecision.values.decided_at = lateDecision.values.m2_bound_at;
+  assert.throws(() => scoreOf(lateDecision), /decided_at must be before m2_bound_at/);
+  const afterBound = load("pass");
+  afterBound.values.decided_at = "2027-01-21T00:00:00Z";
+  assert.throws(() => scoreOf(afterBound), /decided_at must be before m2_bound_at/);
+});
+
+test("N7: whitespace-only revision is refused in values and drafts, and NO ANSWER precedes label checks when eligible < N", () => {
+  const wsVal = load("pass");
+  wsVal.values.pinned_list.revision = "   ";
+  wsVal.drafts.revision = "   ";
+  assert.throws(() => scoreOf(wsVal), /pinned_list.revision: must be a non-empty string/);
+  const wsDraft = load("pass");
+  wsDraft.drafts.revision = "   ";
+  assert.throws(() => S.checkDraftList(wsDraft.drafts), /drafts.revision: must be a non-empty string/);
+  const noAns = load("no-answer-under-n");
+  for (const c of noAns.checkers) { c.drafts = {}; c.labels = {}; }
+  const r = scoreOf(noAns);
+  assert.equal(r.answer, "NO ANSWER");
+  assert.deepEqual(r.eligible_drafts, ["D1", "D2", "D3"]);
+});
+
+// --- Malformed-input sweep (one test name per case, every credited/compared input) ---
+
+test("malformed: values null is refused", () => {
+  const x = load("pass"); x.values = null;
+  assert.throws(() => scoreOf(x), /values: must be an object \(V8\)/);
+});
+
+test("malformed: values unknown extra key is refused", () => {
+  const x = load("pass"); x.values.extra_key = 1;
+  assert.throws(() => scoreOf(x), /values: unknown key "extra_key"/);
+});
+
+test("malformed: values wrong schema is refused", () => {
+  const x = load("pass"); x.values.schema = "wrong/0.1";
+  assert.throws(() => scoreOf(x), /values: schema must be/);
+});
+
+test("malformed: values N = 0 (out-of-range) is refused", () => {
+  const x = load("pass"); x.values.N = 0;
+  assert.throws(() => scoreOf(x), /values\.N: must be a whole number of drafts, 1 or more/);
+});
+
+test("malformed: values N = 1.5 (non-integer) is refused", () => {
+  const x = load("pass"); x.values.N = 1.5;
+  assert.throws(() => scoreOf(x), /values\.N: must be a whole number of drafts, 1 or more/);
+});
+
+test("malformed: values N wrong type (string) is refused", () => {
+  const x = load("pass"); x.values.N = "2";
+  assert.throws(() => scoreOf(x), /values\.N: must be a whole number of drafts, 1 or more/);
+});
+
+test("malformed: values embodied_threshold > 1 (out-of-range) is refused", () => {
+  const x = load("pass"); x.values.embodied_threshold = 1.01;
+  assert.throws(() => scoreOf(x), /embodied_threshold: must be a number from 0 to 1/);
+});
+
+test("malformed: values cited_threshold < 0 (out-of-range) is refused", () => {
+  const x = load("pass"); x.values.cited_threshold = -0.1;
+  assert.throws(() => scoreOf(x), /cited_threshold: must be a number from 0 to 1/);
+});
+
+test("malformed: values agreement_floor wrong type (string) is refused", () => {
+  const x = load("pass"); x.values.agreement_floor = "0.8";
+  assert.throws(() => scoreOf(x), /agreement_floor: must be a number from 0 to 1/);
+});
+
+test("malformed: values m1_freeze_act_at >= m2_bound_at is refused", () => {
+  const x = load("pass"); x.values.m1_freeze_act_at = x.values.m2_bound_at;
+  assert.throws(() => scoreOf(x), /m1_freeze_act_at must be before m2_bound_at/);
+});
+
+test("malformed: values lessons_sha256 wrong format is refused", () => {
+  const x = load("pass"); x.values.lessons_sha256 = "not-a-sha";
+  assert.throws(() => scoreOf(x), /values\.lessons_sha256: must be the frozen list's sha256 \(V1\)/);
+});
+
+test("malformed: values pinned_list empty map ({}) is refused", () => {
+  const x = load("pass"); x.values.pinned_list = {};
+  assert.throws(() => scoreOf(x), /pinned_list: missing revision/);
+});
+
+test("malformed: values designer_family empty string is refused", () => {
+  const x = load("pass"); x.values.designer_family = "   ";
+  assert.throws(() => scoreOf(x), /values.designer_family: must be a family name/);
+});
+
+test("malformed: lessons empty list ([]) is refused", () => {
+  const x = load("pass"); x.lessons.lessons = [];
+  assert.throws(() => scoreOf(x), /lessons: must list K >= 1 lessons/);
+});
+
+test("malformed: lessons missing signature text is refused", () => {
+  const x = load("pass"); x.lessons.lessons[0].signature = "";
+  assert.throws(() => scoreOf(x), /lessons\[0\]\.signature: must be text/);
+});
+
+test("malformed: lessons duplicate lesson id is refused", () => {
+  const x = load("pass"); x.lessons.lessons.push({ ...x.lessons.lessons[0] });
+  assert.throws(() => scoreOf(x), /duplicate lesson id L1/);
+});
+
+test("malformed: lessons wrong root type (array) is refused", () => {
+  const x = load("pass"); x.lessons = [];
+  assert.throws(() => scoreOf(x), /lessons: must be an object \(V8\)/);
+});
+
+test("malformed: drafts fetch wrong value (\"partial\") is refused", () => {
+  const x = load("pass"); x.drafts.fetch = "partial";
+  assert.throws(() => scoreOf(x), /drafts.fetch: must be "whole" or "failed"/);
+});
+
+test("malformed: drafts fetch=\"failed\" with non-empty drafts list is refused", () => {
+  const x = load("pass"); x.drafts.fetch = "failed";
+  assert.throws(() => scoreOf(x), /a list whose fetch "failed" holds no drafts/);
+});
+
+test("malformed: drafts drafts wrong type (empty map {}) is refused", () => {
+  const x = load("pass"); x.drafts.drafts = {};
+  assert.throws(() => scoreOf(x), /drafts.drafts: must be a list/);
+});
+
+test("malformed: drafts duplicate draft id is refused", () => {
+  const x = load("pass"); x.drafts.drafts.push({ ...x.drafts.drafts[0] });
+  assert.throws(() => scoreOf(x), /duplicate draft id/);
+});
+
+test("malformed: drafts registered_at after cutoff is refused", () => {
+  const x = load("pass"); x.drafts.drafts[1].registered_at = "2027-02-02T00:00:00Z";
+  assert.throws(() => scoreOf(x), /is after cutoff/);
+});
+
+test("malformed: drafts registered_at before first_filed_at is refused", () => {
+  const x = load("pass"); x.drafts.drafts.find((d) => d.id === "D1").registered_at = "2027-01-01T00:00:00Z";
+  assert.throws(() => scoreOf(x), /is before first_filed_at/);
+});
+
+test("malformed: drafts first_filed_at impossible calendar date is refused", () => {
+  const x = load("pass"); x.drafts.drafts[1].first_filed_at = "2027-04-31T00:00:00Z";
+  assert.throws(() => scoreOf(x), /invalid UTC calendar date/);
+});
+
+test("malformed: checkers missing second checker (length 1) is refused", () => {
+  const x = load("pass"); x.checkers = [x.checkers[0]];
+  assert.throws(() => scoreOf(x), /exactly two checkers' label maps/);
+});
+
+test("malformed: checker labels null is refused", () => {
+  const x = load("pass"); x.checkers[0].labels = null;
+  assert.throws(() => scoreOf(x), /checker A.labels: must be an object/);
+});
+
+test("malformed: checker labels empty map ({}) when lessons non-empty is refused", () => {
+  const x = load("pass"); x.checkers[0].labels = {};
+  assert.throws(() => scoreOf(x), /checker A.labels: missing pair: lesson L1 has no labels/);
+});
+
+test("malformed: checker drafts empty map ({}) on fetch=\"whole\" yields INCONCLUSIVE (completeness miss)", () => {
+  const x = load("pass");
+  x.checkers[1].drafts = {};
+  x.checkers[1].labels = Object.fromEntries(Object.keys(x.checkers[1].labels).map((l) => [l, {}]));
+  const r = scoreOf(x);
+  assert.equal(r.answer, "INCONCLUSIVE");
+  assert.deepEqual(r.inconclusive_causes.map((c) => c.cause), ["completeness miss"]);
+});
+
+test("malformed: checker drafts status wrong value (\"ok\") is refused", () => {
+  const x = load("pass"); x.checkers[0].drafts.D1 = "ok";
+  assert.throws(() => scoreOf(x), /checker A.drafts.D1: must be "whole" or "failed"/);
+});
+
+test("malformed: checker label value wrong type (number) is refused", () => {
+  const x = load("pass"); x.checkers[0].labels.L1.D1 = 123;
+  assert.throws(() => scoreOf(x), /checker A\.labels\.L1\.D1: unknown label/);
+});
+
+test("malformed: checker label value unknown string is refused", () => {
+  const x = load("pass"); x.checkers[0].labels.L1.D1 = "PRESENT";
+  assert.throws(() => scoreOf(x), /checker A\.labels\.L1\.D1: unknown label/);
+});
+
+test("malformed: checker labelled_at before values.decided_at is refused", () => {
+  const x = load("pass"); x.checkers[0].labelled_at = "2026-12-31T00:00:00Z";
+  assert.throws(() => scoreOf(x), /labelled before the values were decided/);
+});
+
+test("malformed: checker labelled_at before draft.registered_at is refused", () => {
+  const x = load("pass"); x.checkers[1].labelled_at = "2027-01-04T00:00:00Z";
+  assert.throws(() => scoreOf(x), /labelled draft D1 at or before its registered_at/);
+});
+
+test("malformed: checker notes wrong type (string instead of array) is refused", () => {
+  const x = load("pass"); x.checkers[0].notes = "free text";
+  assert.throws(() => scoreOf(x), /checker A.notes: must be a list/);
+});
+
+test("malformed: checker same seat id for A and B is refused", () => {
+  const x = load("pass"); x.checkers[1].checker = x.checkers[0].checker;
+  assert.throws(() => scoreOf(x), /the two checkers must be two seats/);
 });

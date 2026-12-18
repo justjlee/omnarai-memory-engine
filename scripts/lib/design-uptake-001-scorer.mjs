@@ -84,7 +84,14 @@ function keysExactly(o, what, required, optional = []) {
   for (const k of Object.keys(o)) if (!required.includes(k) && !optional.includes(k)) refuse(`${what}: unknown key ${JSON.stringify(k)} (V8)`);
   for (const k of required) if (!Object.hasOwn(o, k)) refuse(`${what}: missing ${k}`);
 }
-const iso = (v, what) => { if (typeof v !== "string" || !ISO.test(v) || Number.isNaN(Date.parse(v))) refuse(`${what}: must be an ISO UTC time like 2027-01-02T00:00:00Z`); return v; };
+const iso = (v, what) => {
+  if (typeof v !== "string" || !ISO.test(v)) refuse(`${what}: must be an ISO UTC time like 2027-01-02T00:00:00Z`);
+  const ms = Date.parse(v);
+  if (Number.isNaN(ms)) refuse(`${what}: must be an ISO UTC time like 2027-01-02T00:00:00Z`);
+  const norm = v.includes(".") ? `${v.slice(0, v.indexOf("."))}.${v.slice(v.indexOf(".") + 1, -1).padEnd(3, "0")}Z` : `${v.slice(0, -1)}.000Z`;
+  if (new Date(ms).toISOString() !== norm) refuse(`${what}: invalid UTC calendar date ${v} (V8)`);
+  return v;
+};
 const id = (v, what) => { if (typeof v !== "string" || !ID.test(v)) refuse(`${what}: must be an id string`); return v; };
 const share = (v, what) => { if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 1) refuse(`${what}: must be a number from 0 to 1`); return v; };
 const testOnlyKey = (o, what) => { if (Object.hasOwn(o, "test_only") && o.test_only !== true) refuse(`${what}: test_only, when present, must be true`); };
@@ -107,10 +114,11 @@ export function checkValues(v) {
   for (const k of ["designer_family", "list_maker_family"]) if (typeof v[k] !== "string" || !v[k].trim()) refuse(`values.${k}: must be a family name`);
   iso(v.m1_freeze_act_at, "values.m1_freeze_act_at"); iso(v.m2_bound_at, "values.m2_bound_at");
   if (!(Date.parse(v.m1_freeze_act_at) < Date.parse(v.m2_bound_at))) refuse("values: m1_freeze_act_at must be before m2_bound_at");
+  if (!(Date.parse(v.decided_at) < Date.parse(v.m2_bound_at))) refuse("values: decided_at must be before m2_bound_at (V5)");
   if (typeof v.lessons_sha256 !== "string" || !HEX.test(v.lessons_sha256)) refuse("values.lessons_sha256: must be the frozen list's sha256 (V1)");
   keysExactly(v.pinned_list, "values.pinned_list", ["revision", "cutoff"]);
   if (v.pinned_list.revision === null || v.pinned_list.cutoff === null) refuse("curator values not set (no default; V7): pinned_list.revision or pinned_list.cutoff");
-  if (typeof v.pinned_list.revision !== "string" || !v.pinned_list.revision) refuse("values.pinned_list.revision: must be a string");
+  if (typeof v.pinned_list.revision !== "string" || !v.pinned_list.revision.trim()) refuse("values.pinned_list.revision: must be a non-empty string");
   iso(v.pinned_list.cutoff, "values.pinned_list.cutoff");
   return v;
 }
@@ -132,7 +140,7 @@ export function checkDraftList(d) {
   if (d.schema !== "design-uptake-001-drafts/0.1") refuse("drafts: schema must be design-uptake-001-drafts/0.1");
   testOnlyKey(d, "drafts");
   if (!["whole", "failed"].includes(d.fetch)) refuse('drafts.fetch: must be "whole" or "failed"');
-  if (typeof d.revision !== "string" || !d.revision) refuse("drafts.revision: must be a string"); iso(d.cutoff, "drafts.cutoff");
+  if (typeof d.revision !== "string" || !d.revision.trim()) refuse("drafts.revision: must be a non-empty string"); iso(d.cutoff, "drafts.cutoff");
   if (!Array.isArray(d.drafts)) refuse("drafts.drafts: must be a list");
   if (d.fetch === "failed" && d.drafts.length) refuse('drafts: a list whose fetch "failed" holds no drafts');
   const seen = new Set();
@@ -140,6 +148,8 @@ export function checkDraftList(d) {
     keysExactly(x, `drafts.drafts[${n}]`, ["id", "registered_at", "first_filed_at"]);
     id(x.id, `drafts.drafts[${n}].id`); if (seen.has(x.id)) refuse(`drafts: duplicate draft id ${x.id} (V8)`); seen.add(x.id);
     iso(x.registered_at, `drafts.drafts[${n}].registered_at`); iso(x.first_filed_at, `drafts.drafts[${n}].first_filed_at`);
+    if (Date.parse(x.registered_at) > Date.parse(d.cutoff)) refuse(`drafts.drafts[${n}]: registered_at (${x.registered_at}) is after cutoff (${d.cutoff}) (V5, DU-CL15)`);
+    if (Date.parse(x.registered_at) < Date.parse(x.first_filed_at)) refuse(`drafts.drafts[${n}]: registered_at (${x.registered_at}) is before first_filed_at (${x.first_filed_at}) (V5, DU-CL15)`);
   });
   return d;
 }
@@ -152,7 +162,7 @@ export function checkLabels(c, what, lessonIds) {
   iso(c.labelled_at, `${what}.labelled_at`);
   if (typeof c.lessons_sha256 !== "string" || !HEX.test(c.lessons_sha256)) refuse(`${what}.lessons_sha256: must be a sha256`);
   if (!["whole", "failed"].includes(c.lessons_list_fetch)) refuse(`${what}.lessons_list_fetch: must be "whole" or "failed"`);
-  if (!isObj(c.drafts) || Object.keys(c.drafts).length === 0) refuse(`${what}.drafts: must map each fetched draft id to "whole" or "failed"`);
+  if (!isObj(c.drafts)) refuse(`${what}.drafts: must map each fetched draft id to "whole" or "failed"`);
   for (const [d, s] of Object.entries(c.drafts)) { id(d, `${what}.drafts key`); if (!["whole", "failed"].includes(s)) refuse(`${what}.drafts.${d}: must be "whole" or "failed"`); }
   // one label per (lesson, draft) pair of this checker's own set: a missing or extra pair is refused (README Q2)
   if (!isObj(c.labels)) refuse(`${what}.labels: must be an object`);
@@ -195,32 +205,20 @@ export function score({ values, lessons, drafts, checkers, shas, testOnly = fals
   checkValues(values); checkLessons(lessons); checkDraftList(drafts);
   if (!Array.isArray(checkers) || checkers.length !== 2) refuse("exactly two checkers' label maps (DU-CL13)");
   const lessonIds = lessons.lessons.map((l) => l.id);
-  checkers.forEach((c, n) => checkLabels(c, `checker ${"AB"[n]}`, lessonIds));
   // V4: TEST-ONLY inputs only under --test-only, and --test-only only with TEST-ONLY inputs
-  const marked = [values, lessons, drafts, ...checkers].map((o) => o.test_only === true);
+  const marked = [values, lessons, drafts, ...checkers].map((o) => isObj(o) && o.test_only === true);
   if (!testOnly && marked.some(Boolean)) refuse("a TEST-ONLY input on the real path (V4)");
   if (testOnly && !marked.every(Boolean)) refuse("--test-only takes only inputs marked test_only (V4)");
   // V1: bound to the frozen list and the pinned complete list
   if (shas.lessons !== values.lessons_sha256) refuse(`lessons file sha256 ${shas.lessons} is not values.lessons_sha256 (V1)`);
-  checkers.forEach((c, n) => { if (c.lessons_sha256 !== values.lessons_sha256) refuse(`checker ${"AB"[n]} scored a list other than the frozen list (V1)`); });
   if (drafts.revision !== values.pinned_list.revision || drafts.cutoff !== values.pinned_list.cutoff) refuse("the complete list is not at the pinned revision and cutoff (V1, DU-CL15)");
-  // DU-CL13: two checkers, distinct families, neither the designer's nor the list-maker's
-  const fam = (s) => s.trim().toLowerCase();
-  if (checkers[0].checker === checkers[1].checker) refuse("the two checkers must be two seats");
-  if (fam(checkers[0].family) === fam(checkers[1].family)) refuse("the two checkers must be from distinct families (DU-CL13)");
-  for (const c of checkers) for (const k of ["designer_family", "list_maker_family"]) if (fam(c.family) === fam(values[k])) refuse(`checker ${c.checker} is of the ${k.replace("_family", "").replace("_", "-")}'s family (DU-CL13)`);
-  // V5: the values were decided before the labels; the labels were made after the freeze act
-  for (const c of checkers) {
-    if (!(Date.parse(values.decided_at) < Date.parse(c.labelled_at))) refuse(`checker ${c.checker} labelled before the values were decided (V5)`);
-    if (!(Date.parse(values.m1_freeze_act_at) < Date.parse(c.labelled_at))) refuse(`checker ${c.checker} labelled before the milestone-1 freeze act (V5)`);
-  }
   const K = lessonIds.length, N = values.N;
   const receipt = {
     scorer: SCORER_VERSION, work_id: WORK_ID, registered_text_sha256: REGISTERED_TEXT_SHA256, ...(testOnly ? { test_only: true } : {}),
     inputs: { values: shas.values, lessons: shas.lessons, drafts: shas.drafts, checker_A: shas.checkers[0], checker_B: shas.checkers[1] },
     pinned_list: { revision: drafts.revision, cutoff: drafts.cutoff, fetch: drafts.fetch },
     values: { N, embodied_threshold: values.embodied_threshold, cited_threshold: values.cited_threshold, agreement_floor: values.agreement_floor, agreement_below_floor_rule: values.agreement_below_floor_rule },
-    K, checkers: checkers.map((c) => ({ checker: c.checker, family: c.family, labelled_at: c.labelled_at })),
+    K, checkers: checkers.map((c) => ({ checker: isObj(c) ? c.checker : null, family: isObj(c) ? c.family : null, labelled_at: isObj(c) ? c.labelled_at : null })),
   };
   const causes = [];
   const cause = (name, sentence, detail) => {
@@ -228,7 +226,7 @@ export function score({ values, lessons, drafts, checkers, shas, testOnly = fals
     if (!c) causes.push({ cause: name, sentence, detail, follow_up: FOLLOW_UP[name] });
     else { c.detail += `; ${detail}`; for (const s of sentence.split(", ")) if (!c.sentence.split(", ").includes(s)) c.sentence += `, ${s}`; }
   };
-  // DU-CL15, DU-CL21: the next N eligible drafts on the pinned complete list
+  // DU-CL15, DU-CL21: the next N eligible drafts on the pinned complete list (N7: NO ANSWER precedes label checks)
   let expected = null;
   if (drafts.fetch === "failed") cause("fetch failure", "DU-CL21", "the complete list could not be fetched");
   else {
@@ -241,13 +239,31 @@ export function score({ values, lessons, drafts, checkers, shas, testOnly = fals
     }
     expected = eligible.slice(0, N).map((d) => d.id);
   }
+  checkers.forEach((c, n) => checkLabels(c, `checker ${"AB"[n]}`, lessonIds));
+  checkers.forEach((c, n) => { if (c.lessons_sha256 !== values.lessons_sha256) refuse(`checker ${"AB"[n]} scored a list other than the frozen list (V1)`); });
+  // DU-CL13: two checkers, distinct families, neither the designer's nor the list-maker's
+  const fam = (s) => s.trim().toLowerCase();
+  if (checkers[0].checker === checkers[1].checker) refuse("the two checkers must be two seats");
+  if (fam(checkers[0].family) === fam(checkers[1].family)) refuse("the two checkers must be from distinct families (DU-CL13)");
+  for (const c of checkers) for (const k of ["designer_family", "list_maker_family"]) if (fam(c.family) === fam(values[k])) refuse(`checker ${c.checker} is of the ${k.replace("_family", "").replace("_", "-")}'s family (DU-CL13)`);
+  // V5: labels after values decided, after freeze act, and (B3) after registered_at for every draft marked "whole"
+  const draftById = new Map(drafts.drafts.map((d) => [d.id, d]));
+  for (const c of checkers) {
+    if (!(Date.parse(values.decided_at) < Date.parse(c.labelled_at))) refuse(`checker ${c.checker} labelled before the values were decided (V5)`);
+    if (!(Date.parse(values.m1_freeze_act_at) < Date.parse(c.labelled_at))) refuse(`checker ${c.checker} labelled before the milestone-1 freeze act (V5)`);
+    for (const [dId, st] of Object.entries(c.drafts)) {
+      if (st === "whole" && draftById.has(dId) && !(Date.parse(draftById.get(dId).registered_at) < Date.parse(c.labelled_at))) {
+        refuse(`checker ${c.checker} labelled draft ${dId} at or before its registered_at (${draftById.get(dId).registered_at}) (V5)`);
+      }
+    }
+  }
   receipt.scored_drafts = expected;
   const sets = checkers.map((c) => Object.keys(c.drafts).sort());
   receipt.fetched_sets = { A: sets[0], B: sets[1] };
   // DU-CL4: the frozen list or any draft in the scored set not fetched whole
   checkers.forEach((c) => {
     if (c.lessons_list_fetch === "failed") cause("fetch failure", "DU-CL4", `checker ${c.checker} could not fetch the frozen list whole`);
-    for (const [d, s] of Object.entries(c.drafts)) if (s === "failed") cause("fetch failure", "DU-CL4", `checker ${c.checker} could not fetch draft ${d} whole`);
+    for (const [d, s] of Object.entries(c.drafts)) if (s === "failed" && (!expected || expected.includes(d))) cause("fetch failure", "DU-CL4", `checker ${c.checker} could not fetch draft ${d} whole`);
   });
   if (expected) {
     const want = [...expected].sort().join("\n");
@@ -304,9 +320,16 @@ export function score({ values, lessons, drafts, checkers, shas, testOnly = fals
     // DU-CL17: any INCONCLUSIVE rule takes precedence over PASS or FAIL
     receipt.decided_by = [...new Set([...causes.flatMap((c) => c.sentence.split(", ")), "DU-CL17"])];
     receipt.reason = causes.map((c) => `${c.cause}: ${c.detail}`).join("; ");
+    const causeNames = causes.map((c) => c.cause);
+    const sameExtension = causes.length === 2 && causeNames.includes("agreement below floor") && causeNames.includes("zero credited applicable pairs") && values.agreement_below_floor_rule === "b";
     const ups = [...new Set(causes.map((c) => c.follow_up))];
-    receipt.follow_up = ups.length === 1 ? ups[0] : `CURATOR QUESTION Q1 (README): causes with different follow-ups: ${ups.join(" | ")}`;
-    receipt.milestone_2 = "an INCONCLUSIVE meets nothing and earns one re-check (milestone 2 text)";
+    receipt.follow_up = sameExtension
+      ? "extend once to the next eligible draft within the re-check bound (DU-CL19; both agreement below floor under curator value V1 (b) and zero credited applicable pairs name this extension)"
+      : ups.length === 1 ? ups[0] : `CURATOR QUESTION Q1 (README): causes with different follow-ups: ${ups.join(" | ")}`;
+    const isV1aOnly = causes.length === 1 && causes[0].cause === "agreement below floor" && values.agreement_below_floor_rule === "a";
+    receipt.milestone_2 = isV1aOnly
+      ? "an INCONCLUSIVE meets nothing; under curator value V1 (a) (DU-CL19), milestones 2 and 3 close unmet"
+      : "an INCONCLUSIVE meets nothing; follow-up and re-check limits follow DU-CL19 and DU-CL7";
   } else if (receipt.answer) {
     receipt.milestone_2 = "answered PASS or FAIL: the run's answer milestone 2 needs, with its one accepting review (milestone 2 text)";
   }
