@@ -1,0 +1,68 @@
+node v24.22.3 | HEAD b32e50bc3f32ca197c5806cc99889e9c36b435b6 (main)
+✔ P6-RUN-1 clean run: 24 relays completed in position order, 48 calls, every request one user message with no system prompt; score.mjs accepts the records (100.370481ms)
+✔ P6-RUN-2 over H once (G2 end to end): a Gemini first successor gets one REASK in the same session, its steps resent, the cap is what T_TOK left; the second reply is used (83.557533ms)
+✔ P6-RUN-3 over H twice: the final successor never runs; end halted; score.mjs counts the relay over_h and the verdict is INCONCLUSIVE (70.991171ms)
+✔ P6-RUN-4 one transport failure: the session is retried once, fresh (y1); both attempts are charged (c1) and in the RUNLOG (72.510168ms)
+✔ P6-RUN-5 h3: three relays in a row with transport retries exhausted stop the run; the rest stay unrun (no record); INCONCLUSIVE (41.817833ms)
+✔ P6-RUN-6 a refusal ends the relay "refused" with no retry (67.820103ms)
+✔ P6-RUN-7 h2: a call whose worst case would take the relay above B_USD is never sent; the relay is halted and recorded (49.731133ms)
+✔ P6-RUN-8 a provider error that is not a transport failure (wrong model) halts that relay, is not retried and does not count toward R_HALT (65.137613ms)
+✔ P6-RUN-9 a final reply with no keyed answer line: end halted (no_final_answers); the raw reply is saved (64.865311ms)
+✔ P6-RUN-10 h1: a relay whose B_USD would take the run above C_USD is not started; the run stops (33.989722ms)
+✔ P6-RUN-11 tr1: a length-stopped first reply is passed on as written (71.365165ms)
+✔ P6-RUN-12 DELIVERY: a system prompt, a sampling field, an extra turn or a wrong Gemini shape is refused before sending (0.495872ms)
+✔ P6-RUN-13 the registered files are checked against the run sheet before anything runs (1.48401ms)
+✖ P6-RUN-14 run mode refuses a DRAFT run sheet before any reservation or call (141.401962ms)
+✔ P6-RUN-15 outputs: records, RUNLOG and summary are written once, hashed, and hold no key (106.617231ms)
+✔ P6-RUN-16 DELIVERY after the call (Vibe N1): a SENT call whose record has no request body halts the relay as a delivery breach; a call refused before sending is not a breach (118.724043ms)
+✔ P6-RUN-17 (9A B1, P6-RD-1) a process killed on its 11th call leaves every finished relay record and every RUNLOG line already fsync'd in journal/ (172.470081ms)
+✔ P6-RUN-18 (9A B2, P6-RD-3) a second start of the same study is refused before any reservation: one $15 reservation, not two (97.831396ms)
+✔ P6-RUN-19 (9A B3, P6-RD-2) an approval from another UTC day is refused; the same UTC day passes, even late (0.606325ms)
+✔ P6-RUN-20 (9A B6, N6) I_ACCEPT_SPEND set (even empty), a dirty tree or another HEAD refuses the run (0.312831ms)
+✔ P6-RUN-21 (9A P6-RD-4) a key in the 48th reply: the end-of-run files are not written, the journal keeps 47 calls and withholds the line with the key (63.822972ms)
+✔ P6-RUN-22 (P6-RD-5, Kimi 'ordinary ledger refusal') a refusal that wrote nothing moves the marker aside as REFUSED-…; the retry runs once: reservations [15] (124.631788ms)
+✔ P6-RUN-23 (Kimi: an ambiguous ledger failure must not free the study blindly) exit 3, a signal or an untagged error keep the marker; the retry is refused with the marker's sha256 and 0 reservations (170.914357ms)
+✔ P6-RUN-24 (Kimi probe, Buffy A5) SIGKILL at the reservation leaves a pre-reservation marker and no --out; a retry is refused; after the curator's act the operator names the marker's sha256 and the run starts once (ABANDONED-… kept) (735.00206ms)
+✔ P6-RUN-25 a started marker (and a marker from ed05719 with no state) is never freed, even by --resolve-pre-reservation with its own sha256 (60.106277ms)
+✔ P6-RUN-26 (Buffy N3) a withheld journal line says which journal, which line and which relay it replaced (62.023701ms)
+✔ P6-RUN-27 the ledger step's exit 3 means 'not confirmed', not 'refused' (0.387617ms)
+✔ P6-RUN-28 (Buffy A9) a torn (unparseable) marker, or an empty one, refuses a plain start, naming its state and the sha256 of its raw bytes; 0 reservations (59.852736ms)
+✔ P6-RUN-29 (Buffy A9) --resolve-pre-reservation with the torn marker's sha256 frees it: ABANDONED-… keeps the torn bytes; the run completes 48 calls with one reservation, and the new marker is started (101.538742ms)
+✔ P6-RUN-30 (Buffy A9) a torn marker with a wrong --resolve-pre-reservation is refused; nothing changes (28.655068ms)
+✔ P6-RUN-31 a started marker, a state-less ed05719 marker and a parseable non-object marker stay unfreeable, even with their own sha256 (114.736914ms)
+✔ P6-RUN-32 (Buffy A5c) the FIRST error after an unconfirmed reservation (exit 3, a signal, an untagged error) names the kept marker's sha256 and the exact resolve step (119.601234ms)
+✔ P6-RUN-33 (Buffy A2, A9) two concurrent starts: exactly one reservation; the loser's message is a plain sentence naming the marker and its sha256; no temp file is left (242.368416ms)
+✔ P6-RUN-34 (Buffy A9) the marker's first write is atomic: temp file, fsync, then an exclusive hard link (the name never shows a partial file) (0.410831ms)
+✔ P6-RUN-35 (Kimi K.A, Claude chat N-R24-1) a sequential second start after a started marker: the 'already been started' refusal names the marker's sha256, the sha256 of its raw bytes (103.2275ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 34
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3505.179107
+
+✖ failing tests:
+
+test at scripts/test-correction-relay-runner.mjs:156:1
+✖ P6-RUN-14 run mode refuses a DRAFT run sheet before any reservation or call (141.401962ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /still a DRAFT/. Input:
+  
+  "error: ENOENT: no such file or directory, open ''\n"
+  
+      at TestContext.<anonymous> (file:///tmp/main-wt/scripts/test-correction-relay-runner.mjs:159:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "error: ENOENT: no such file or directory, open ''\n",
+    expected: /still a DRAFT/,
+    operator: 'match',
+    diff: 'simple'
+  }
+=== exit 1
