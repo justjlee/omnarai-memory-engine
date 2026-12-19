@@ -1,6 +1,8 @@
 {
   "byte_rule": null,
   "capture_owner": null,
+  "capture_permission_builder_family": null,
+  "capture_permission_runner_family": null,
   "census": null,
   "cutoffs": null,
   "eligible_sources": null,

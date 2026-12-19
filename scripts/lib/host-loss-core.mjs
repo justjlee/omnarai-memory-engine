@@ -2,6 +2,8 @@
 // replay scorer and its input checks. TEST-ONLY build: no value is chosen here, no default is supplied, and nothing
 // in this file makes a network request, reads the clock or reads a key.
 // Claude chat (Anthropic, Claude Opus 5.5), 18 Dec 2026, round 45 item 9A; curator-prompted; initiated by xz.
+// Round 46 item 9A (19 Dec 2026): revision 3 (OMN-FP-1797623198512-c50b628e) Field 9's two capture permissions and
+// Field 10's capture check (a capturer of the builder's or the runner's family needs the matching permission).
 //
 // What it reads (all JSON, parsed by a parser that REFUSES duplicate keys at every depth):
 //   values   host-loss-values/1   every Field 9 value; any null refuses the run.
@@ -12,7 +14,8 @@
 //
 // Outcome order (Field 6 and Field 8, first fit), written once here and used by scoreRun:
 //   run level, INCONCLUSIVE first: invalid pin, AMBIGUOUS_GROUP, duplicate or incomplete rows, zero eligible rows,
-//     fixtures on the real path, then the binding checks (freeze, instrument, capture window, capturer, time order),
+//     fixtures on the real path, then the binding checks (freeze, instrument, capture window, capturer and its
+//     Field 10 family permissions, time order),
 //     then a malformed capture entry; an exception anywhere is EXECUTION_FAILURE.
 //   per row: RECOVERED on one exact witness outside the removed group; otherwise an unresolved eligible lookup
 //     (5xx, 429, timeout, truncation, missing required capture) is INCONCLUSIVE; otherwise LOST.
@@ -140,7 +143,13 @@ function sortDeep(x) {
 export const VALUE_KEYS = Object.freeze([
   "slice", "file_classes", "census", "eligible_sources", "row_rule", "groups", "origin_redirect_map",
   "pin_policy", "byte_rule", "proof_per_source", "floor", "owners", "r1", "r2", "cutoffs", "capture_owner",
+  // revision 3 (OMN-FP-1797623198512-c50b628e) Field 9: "permission to share the builder family (yes or no) and the
+  // runner family (yes or no)"; yes = true, no = false. Round 46 item 9A.
+  "capture_permission_builder_family", "capture_permission_runner_family",
 ]);
+// Field 10 (revision 3): "Runner family means operator family or xz personally if operating." xz is recognised by
+// the exact name "xz" (README Q19).
+export const XZ = "xz";
 const FILE_CLASSES = ["code", "data", "worksheets"];
 const ROW_RULES = ["canonical_per_file", "each_hosting_group_per_file"];
 const PIN_POLICIES = ["pre_published_only", "pre_published_else_m1_original"];
@@ -229,9 +238,11 @@ export function checkValues(v, serializers = SERIALIZERS) {
     if (!isPosInt(f.p)) bad("floor.p", "OUT_OF_RANGE", "p is a positive integer");
     if (isPosInt(f.p) && isPosInt(f.q) && f.p > f.q) bad("floor", "OUT_OF_RANGE", "p <= q");
   }
-  // owners (operator from the builder's family, or xz, is a curator value) and reviewer counts
+  // owners (operator from the builder's family, or xz, is a curator value) and reviewer counts. Each owner carries its
+  // family, because Field 10's capture check compares the capturer's family with the builder's and the runner's.
   const o = v.owners;
-  if (!isObj(o) || Object.keys(o).length !== 2 || !isStr(o.builder) || !isStr(o.operator)) bad("owners", "WRONG_TYPE", "{builder, operator}");
+  const isParty = (p) => isObj(p) && Object.keys(p).length === 2 && isStr(p.name) && isStr(p.family);
+  if (!isObj(o) || Object.keys(o).length !== 2 || !isParty(o.builder) || !isParty(o.operator)) bad("owners", "WRONG_TYPE", "{builder: {name, family}, operator: {name, family}}");
   if (!isPosInt(v.r1)) bad("r1", "OUT_OF_RANGE", "a positive integer");
   if (!isPosInt(v.r2)) bad("r2", "OUT_OF_RANGE", "a positive integer");
   // cutoffs, strictly ordered: freeze < alternate_capture <= capture_cutoff < retry_cutoff < final_deadline
@@ -250,7 +261,21 @@ export function checkValues(v, serializers = SERIALIZERS) {
   // capture owner (Omnai revision 3 names who captures; which families may is a curator value)
   const co = v.capture_owner;
   if (!isObj(co) || Object.keys(co).length !== 2 || !isStr(co.name) || !isStr(co.family)) bad("capture_owner", "WRONG_TYPE", "{name, family}");
+  // the two capture permissions: yes (true) or no (false), nothing else
+  for (const k of ["capture_permission_builder_family", "capture_permission_runner_family"])
+    if (typeof v[k] !== "boolean") bad(k, "WRONG_TYPE", "true (yes) or false (no)");
   return errs;
+}
+
+// Field 10 (revision 3): "M1 capture owner needs all applicable Field 9 permissions, including both if families
+// coincide. Runner family means operator family or xz personally if operating." Returns the permissions a capturer
+// lacks ([] when none is needed or all needed are yes). Families compare as exact strings (README Q18).
+export function missingCapturePermissions(capturer, values) {
+  const need = [];
+  if (capturer.family === values.owners.builder.family) need.push("capture_permission_builder_family");
+  const runnerMatch = values.owners.operator.name === XZ ? capturer.name === XZ : capturer.family === values.owners.operator.family;
+  if (runnerMatch) need.push("capture_permission_runner_family");
+  return need.filter((k) => values[k] !== true);
 }
 
 // ── (c) group map loader ──
@@ -459,6 +484,8 @@ function score(values, files, freeze, capture, meta, hashes, serializers) {
     }
     if (!isObj(capture.capturer) || capture.capturer.name !== values.capture_owner.name || capture.capturer.family !== values.capture_owner.family || Object.keys(capture.capturer).length !== 2)
       reason("CAPTURER_MISMATCH", "capturer is not the named capture owner");
+    else for (const k of missingCapturePermissions(capture.capturer, values))
+      reason("CAPTURER_MISMATCH", `the capturer's family needs ${k} = true (Field 10); it is false`);
     copies = capture.copies;
     for (const [n, c] of copies.entries()) { const e = checkCopy(c); if (e) reason("MALFORMED_CAPTURE", `copy #${n}: ${e}`); }
   }
