@@ -1,0 +1,953 @@
+{
+  "byte_rule": {
+    "data": {
+      "mode": "static_raw"
+    },
+    "worksheets": {
+      "mode": "static_raw"
+    }
+  },
+  "capture_owner": {
+    "family": "Anthropic",
+    "name": "Claude Code"
+  },
+  "capture_permission_builder_family": true,
+  "capture_permission_runner_family": true,
+  "census": {
+    "cap": 40,
+    "mode": "capped_sample",
+    "seed": "20261219"
+  },
+  "cutoffs": {
+    "alternate_capture": "2026-12-23T00:00:00Z",
+    "capture_cutoff": "2026-12-27T23:59:59Z",
+    "final_deadline": "2026-12-30T23:59:59Z",
+    "freeze": "2026-12-22T23:59:59Z",
+    "retry_cutoff": "2026-12-29T23:59:59Z"
+  },
+  "eligible_sources": [
+    "gh",
+    "hf",
+    "ia"
+  ],
+  "file_classes": [
+    "data",
+    "worksheets"
+  ],
+  "floor": {
+    "p": 3,
+    "q": 4
+  },
+  "format": "host-loss-values/1",
+  "groups": {
+    "grouping_evidence": "storage_operator",
+    "per_file": {
+      "analysis/freshness-001/run-2-credit/run-binding.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/freshness-001/run-2-credit/sensitivity-provenance.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/freshness-001/run-2-credit/sensitivity.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/freshness-001/run-2/results.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1-combined/results.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1-rerun/results.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1-rerun/scored.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1-rerun/sessions.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1-rerun/snapshot.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1-rerun/spend-score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1-rerun/spend.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1/results.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1/scored.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1/sessions.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1/snapshot.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase1/spend-score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase2/released-q5.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase2/results.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase2/scored.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase2/sessions.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase2/snapshot.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "analysis/q5-legibility/phase2/spend.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "docs/freshness-001-preregistration.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "docs/freshness-001/D4-HASHES.txt": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "docs/q5-legibility/CHANGES-MILESTONE-4.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "docs/q5-legibility/PHASE1-RESULTS.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "docs/q5-legibility/PHASE2-RESULTS.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "docs/q5-legibility/PREREGISTRATION.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "docs/search-displacement-001/PREDICTION.txt": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/inheritance-001/PROTOCOL.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/inheritance-001/REFUSAL-DIAGNOSTIC-001.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/inheritance-001/RESULTS-PILOT-002.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/inheritance-001/handover-run1-live/out/raw-run.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/inheritance-001/handover-run1-live/registration.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/inheritance-001/handover-run1-rerun-live/out/call-log.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/inheritance-001/handover-run1-rerun-live/out/raw-run.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/HASHES.txt": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/live/RUN-SHEET-001.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/live/run-001/records.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/live/run-001/runlog.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/live/run-001/summary.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/materials/FLAWED-RECORD.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/materials/RULEBOOK.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/practice/practice-key.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/registration-r21/P6-M2-registration-r21.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/registration-r21/SHA256SUMS.txt": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/registration-r21/assignment.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/registration-r21/c6c-out.txt": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/released-run-001/heldout-SEED.txt": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/released-run-001/heldout-cases.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/released-run-001/heldout-key.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/correction-relay/released-run-001/score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/baseline-2026-11-24/baseline.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/baseline-2026-11-24/replies.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/baseline-2026-11-24/spend.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/REGISTRATION.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/cells.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/proposal.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/receipt.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/replies.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/spend.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/proposal.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/receipt.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/replies.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/spend.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/cells.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/proposal.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/receipt.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/replies.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/spend.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/cells.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/proposal.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/replies.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/spend.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-25-relay001-p1/cells.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-25-relay001-p1/proposal.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-25-relay001-p1/spend.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/cells.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/receipt.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/replies.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/spend.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/OPERATOR-NOTE.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/preregistration.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/proposal.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/receipt.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/replies.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/binding.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/receipt.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/spend.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/drafts/correction-two-handoffs-TERMS.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/drafts/handover-run1-SIGNING-TEXT-r4-filled.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/drafts/receipt-replay-TERMS.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/drafts/relay-audit-rule-systems-TERMS.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/freshness-001/m1-policy.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/comparison-rule.json@16ff45a": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/comparison-rule.json@4d45e1f": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/bundles/01-OMN-VR-1796502000000-9856ca53/bundle.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/bundles/02-OMN-VR-1796593797000-2f3214b6/bundle.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/bundles/03-OMN-VR-1795645545055-47b947f6/bundle.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/bundles/05-OMN-VR-1796818448950-7f18ee69/bundle.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/bundles/07-OMN-VR-1796934883682-ee3754f9/bundle.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/bundles/09-OMN-VR-1796935007698-464749ab/bundle.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/rows.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/run-2026-12-13/run.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receipt-replay/sample-2026-12-12.jsonl": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receive-001/PROTOCOL.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receive-001/trial-T1/act.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receive-001/trial-T1/hold-1/count/table.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receive-001/trial-T1/hold-1/count/table.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/receive-001/trial-T1/roster.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/relay-audit/selection/SELECTION-OFFICIAL-2026-12-12.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/reviews/2026-11-29-claude-fable-5.2-OMN-WE-1795645492447.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/A-crux-reask-OMN-X1797538559713.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/A-legibility-001-OMN-X1797538570035.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/A-legibility-001-rerun-OMN-X1797538614977.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-rerun-OMN-X1797538323415.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/manifest.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/packets-m1/legibility-001.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      },
+      "research/open-work/rule-rebuild-001/values-curator-2026-12-17.json": {
+        "canonical": "vercel_github",
+        "hosting": [
+          "vercel_github"
+        ]
+      }
+    }
+  },
+  "origin_redirect_map": {
+    "github_hosts": [
+      "github.com",
+      "raw.githubusercontent.com"
+    ],
+    "hosts": {
+      "engine.omnarai.org": "vercel_github",
+      "github.com": "vercel_github",
+      "huggingface.co": "hf",
+      "omnarai.vercel.app": "vercel_github",
+      "raw.githubusercontent.com": "vercel_github",
+      "web.archive.org": "ia"
+    },
+    "vercel_github": "one_group",
+    "vercel_hosts": [
+      "engine.omnarai.org",
+      "omnarai.vercel.app"
+    ]
+  },
+  "owners": {
+    "builder": {
+      "family": "Anthropic",
+      "name": "Claude chat"
+    },
+    "operator": {
+      "family": "Anthropic",
+      "name": "Claude Code"
+    }
+  },
+  "pin_policy": "pre_published_else_m1_original",
+  "proof_per_source": {
+    "gh": "git_hf_commit",
+    "hf": "git_hf_commit",
+    "ia": "archive_capture"
+  },
+  "r1": 1,
+  "r2": 1,
+  "row_rule": "canonical_per_file",
+  "slice": {
+    "id": "closed-problems-2026-12-19",
+    "kind": "closed_study"
+  }
+}
