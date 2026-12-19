@@ -1,0 +1,109 @@
+node v24.14.0 | HEAD 51cf7f9da75ecc170943a0edc1afbf6c48a8bdee
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-427Z__lj3zmc__15000000.json
+[budget] rolling-30d spent ~$0.12 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.12.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-444Z__oc8pz9__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-448Z__6hpynn__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-451Z__vfd5mc__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-452Z__fmwhxn__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-453Z__2ets1k__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-472Z__ppso0p__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-473Z__cqbfxm__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-474Z__p2j3xf__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-478Z__p36bgu__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-479Z__278zgb__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-480Z__oh864o__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-483Z__6khwt1__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-621Z__7mna79__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-625Z__qj8htn__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-625Z__ojh78e__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-626Z__kb2giw__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-627Z__zrpf0z__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-628Z__lm9est__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-628Z__kti5rg__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-629Z__e7jlf5__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-630Z__3wjh0k__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-630Z__1fd5kn__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-631Z__51jlt3__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-632Z__ywybos__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-633Z__gi2ii6__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-639Z__d23xqi__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-644Z__3dyc3o__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-649Z__1z8il4__15000000.json
+[budget] rolling-30d spent ~$15.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$30.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-650Z__75bvz4__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-652Z__8sai4u__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-656Z__dz1bsg__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-663Z__7naohq__15000000.json
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "bind test" est ~$15.00 → projected ~$15.00.
+[budget] reservation budget/spend/2026-12-19/2026-12-19T16-07-05-665Z__n8dm58__15000000.json
+✔ BS-01 reserve 15 then settle 0.21: the window counts 0.21 (18.844667ms)
+✔ BS-02 other markers keep counting: council 0.12 + reservation 15 settled to 0.21 counts 0.33 (3.280125ms)
+✔ BS-03 a second settle of the same reservation is refused and writes nothing (3.467ms)
+✔ BS-04 two settle records for one reservation (a race, or one forced in) are a conflict: both at 0.21, the reservation counts in full (0.876083ms)
+✔ BS-05 settle above the reservation: the larger (the real spend) counts (1.486542ms)
+✔ BS-06 settle of a missing reservation is refused, and a record forced in for one changes nothing (1.794875ms)
+✔ BS-07 a reservation outside the window is refused (it already counts nothing) (0.716417ms)
+✔ BS-08 with no settle record the window is byte-identical to main's sum (empty, mixed, out-of-window, junk, 2,500 markers over three pages) (15.433916ms)
+✔ BS-09 fail closed: a list error on the markers or on the settle records refuses (2.506167ms)
+✔ BS-10 a malformed settle record leaves the reservation counted in full (one row per fault) (3.546375ms)
+✔ BS-11 an unreadable settle body leaves the reservation counted in full (0.086459ms)
+✔ BS-12 the CLI's default is a dry run: it prints the window before and after and writes nothing (1.042916ms)
+✔ BS-13 --yes writes exactly one record: it names the reservation, the real spend, the spend file (text and sha256) and a verified act (1.52775ms)
+✔ BS-14 refusals before any read: a bad pathname, a bad amount, a missing proof file (2.89925ms)
+✔ BS-15 a failed write is reported as not confirmed (exit 3), never as written (1.113042ms)
+✔ BS-16 amounts: rounded UP past six decimals, so the window never counts less than the real spend (0.064916ms)
+✔ BS-17 the command line: usage exits 2; no act key refuses; a dry run on an empty in-memory ledger refuses with exit 1 and writes nothing (134.454583ms)
+✔ R45-B1 a proof sha256 given as an array (that prints as the hex) is refused: the reservation counts in full (0.741083ms)
+✔ R45-B2 a conflict never counts less than the reservation or the highest valid settled amount (1.4725ms)
+✔ R45-B3 the amount is the spend file's: an operator amount below it is refused, and a record carrying one is ignored (1.325792ms)
+✔ R45-Q3 a council marker cannot be settled: the CLI refuses and a record forced in for it is ignored (1.495625ms)
+✔ R45-NOTE an impossible ISO-shaped settled_at is refused as malformed-settled-at, never thrown; spending is not paused (0.583625ms)
+✔ POL-Q2a a settle without a decision-log number: the CLI refuses and a record without one is ignored (0.787208ms)
+✔ POL-Q2b a malformed decision-log number: refused by the CLI, ignored by the window (9.25525ms)
+✔ POL-Q3 a marker that is not a paid-run reservation (council, cron, no kind, unreadable body) cannot be settled (4.690625ms)
+✔ POL-Q1a --real-usd is only a cross-check: any difference from the spend file refuses; exact agreement, or no --real-usd, takes the file's amount (4.338125ms)
+✔ POL-Q1b a spend file without a usable spent_usd (missing, negative, NaN, null, text, not JSON, an array, an exponent) is refused (5.331625ms)
+✔ R46-F1 another run's spend file is refused for this reservation, by the CLI and by the window (3.243875ms)
+✔ R46-F2 an ambiguous spend report (a duplicate key anywhere) is refused before any reduction (3.16725ms)
+✔ R46-F3 a form-only DL is not a curator act: an unrelated DL-0001 is refused by the CLI and ignored by the window (7.016625ms)
+✔ R46-NOTE3 the --real-usd cross-check needs exact decimal agreement, not the same microdollar (2.445875ms)
+✔ R46-BIND the reservation pathname reaches the run: preflightSpend returns it, the preflight CLI can write it to a file (35.160875ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 332.264042
