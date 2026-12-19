@@ -1,6 +1,7 @@
 // Host loss: TEST-ONLY fake network and the rehearsal scenarios. Every host here ends in .test (never a real host),
 // every value is a fixture value marked test_only, and nothing here is a curator choice.
 // Claude chat (Anthropic, Claude Opus 5.5), 18 Dec 2026, round 45 item 9A; curator-prompted; initiated by xz.
+// Round 46 item 9A (19 Dec 2026): owners carry families; the two capture permissions; HL-F52, HL-F53.
 //
 // (f) Each scenario builds values, a frozen file list, a freeze and a capture (by "fetching" from the fake network
 // below while the original still exists), then runs the real scorer offline. Each has ONE expected verdict and, where
@@ -48,13 +49,16 @@ function baseValues() {
     byte_rule: { worksheets: { mode: "static_raw" }, data: { mode: "static_raw" } },
     proof_per_source: { gh: "git_hf_commit", hf: "git_hf_commit", ia: "archive_capture" },
     floor: { p: 1, q: 1 },
-    owners: { builder: "TEST-ONLY builder", operator: "TEST-ONLY operator" },
+    owners: { builder: { name: "TEST-ONLY builder", family: "TEST-ONLY builder family" }, operator: { name: "TEST-ONLY operator", family: "TEST-ONLY operator family" } },
     r1: 1, r2: 1,
     cutoffs: {
       freeze: "2027-01-05T00:00:00Z", alternate_capture: "2027-01-06T00:00:00Z", capture_cutoff: "2027-01-08T00:00:00Z",
       retry_cutoff: "2027-01-20T00:00:00Z", final_deadline: "2027-01-31T00:00:00Z",
     },
     capture_owner: { name: "TEST-ONLY capturer", family: "TEST-ONLY family" },
+    // round 46 item 9A: fixture permissions are both no; the base capturer's family is neither the builder's nor the
+    // runner's, so no permission is needed and the base run scores.
+    capture_permission_builder_family: false, capture_permission_runner_family: false,
   };
 }
 const fileEntry = (file_id, path, cls, body) => ({ file_id, path, class: cls, published_pin_sha256: sha256(B(body)), m1_original_sha256: sha256(B(body)), private: false, sealed: false });
@@ -188,6 +192,12 @@ export const SCENARIOS = [
   { id: "HL-F49", title: "a group not in the frozen map", expect: { verdict: "INCONCLUSIVE", reasons: ["AMBIGUOUS_GROUP"] }, edit(c) { c.values.groups.per_file.d1.canonical = "nowhere"; } },
   { id: "HL-F50", title: "a group entry for a file the list lacks", expect: { verdict: "INCONCLUSIVE", reasons: ["AMBIGUOUS_GROUP"] }, edit(c) { c.values.groups.per_file.z9 = { canonical: "engine", hosting: ["engine"] }; } },
   { id: "HL-F51", title: "a file-list entry missing a field", expect: { verdict: "INCONCLUSIVE", reasons: ["INCOMPLETE_ROW"] }, edit(c) { delete c.files.files[1].sealed; } },
+  // round 46 item 9A: revision 3 Field 10, the capture owner's family permissions
+  { id: "HL-F52", title: "capture owner of the builder's family, builder-family permission no", expect: { verdict: "INCONCLUSIVE", reasons: ["CAPTURER_MISMATCH"] }, edit(c) {
+    c.values.capture_owner = { name: "TEST-ONLY capturer", family: "TEST-ONLY builder family" }; } },
+  { id: "HL-F53", title: "builder, operator and capture owner of one family, both permissions yes", expect: { verdict: "PASS" }, edit(c) {
+    c.values.owners.operator.family = "TEST-ONLY builder family"; c.values.capture_owner = { name: "TEST-ONLY operator", family: "TEST-ONLY builder family" };
+    c.values.capture_permission_builder_family = true; c.values.capture_permission_runner_family = true; } },
 ];
 
 export function buildScenario(s, instrument) {

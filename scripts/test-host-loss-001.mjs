@@ -64,8 +64,11 @@ for (const k of VALUE_KEYS) {
 }
 
 // ── (f2) malformed-input sweep: values (each refused) ──
-const WRONG = { slice: "s", file_classes: "data", census: "all", eligible_sources: "gh", row_rule: 7, groups: [], origin_redirect_map: "map", pin_policy: true, byte_rule: [], proof_per_source: "x", floor: 1, owners: "o", r1: "1", r2: "1", cutoffs: [], capture_owner: "c" };
-const EMPTY = { slice: {}, file_classes: [], census: {}, eligible_sources: [], row_rule: "", groups: {}, origin_redirect_map: {}, pin_policy: "", byte_rule: {}, proof_per_source: {}, floor: {}, owners: {}, r1: 0, r2: 0, cutoffs: {}, capture_owner: {} };
+const WRONG = { slice: "s", file_classes: "data", census: "all", eligible_sources: "gh", row_rule: 7, groups: [], origin_redirect_map: "map", pin_policy: true, byte_rule: [], proof_per_source: "x", floor: 1, owners: "o", r1: "1", r2: "1", cutoffs: [], capture_owner: "c", capture_permission_builder_family: "yes", capture_permission_runner_family: "no" };
+const EMPTY = { slice: {}, file_classes: [], census: {}, eligible_sources: [], row_rule: "", groups: {}, origin_redirect_map: {}, pin_policy: "", byte_rule: {}, proof_per_source: {}, floor: {}, owners: {}, r1: 0, r2: 0, cutoffs: {}, capture_owner: {}, capture_permission_builder_family: "", capture_permission_runner_family: "" };
+test("the malformed sweep has a wrong and an empty case for every Field 9 value", () => {
+  for (const k of VALUE_KEYS) { assert.ok(Object.hasOwn(WRONG, k), `WRONG.${k}`); assert.ok(Object.hasOwn(EMPTY, k), `EMPTY.${k}`); }
+});
 for (const k of VALUE_KEYS) {
   test(`values.${k} missing -> refused MISSING_VALUE`, () => assert.equal(refusedCode(() => run((c) => { delete c.values[k]; })), "MISSING_VALUE"));
   test(`values.${k} empty -> refused`, () => assert.ok(refusedCode(() => run((c) => { c.values[k] = EMPTY[k]; }))));
@@ -105,7 +108,14 @@ const RANGE = [
   ["group entry canonical empty", (c) => { c.values.groups.per_file.d1.canonical = ""; }],
   ["grouping evidence unknown", (c) => { c.values.groups.grouping_evidence = "vibes"; }],
   ["slice kind unknown", (c) => { c.values.slice.kind = "open_study"; }],
-  ["owners operator empty", (c) => { c.values.owners.operator = ""; }],
+  ["owners operator as a bare name (no family)", (c) => { c.values.owners.operator = "TEST-ONLY operator"; }],
+  ["owners builder as a bare name (no family)", (c) => { c.values.owners.builder = "TEST-ONLY builder"; }],
+  ["owners builder family missing", (c) => { delete c.values.owners.builder.family; }],
+  ["owners builder family empty", (c) => { c.values.owners.builder.family = ""; }],
+  ["owners operator family wrong type", (c) => { c.values.owners.operator.family = 7; }],
+  ["owners operator name empty", (c) => { c.values.owners.operator.name = ""; }],
+  ["owners operator extra field", (c) => { c.values.owners.operator.role = "runner"; }],
+  ["owners extra owner", (c) => { c.values.owners.capturer = { name: "x", family: "y" }; }],
   ["capture owner family missing", (c) => { delete c.values.capture_owner.family; }],
   ["unknown top-level value", (c) => { c.values.tolerance = 1; }],
   ["format wrong", (c) => { c.values.format = "host-loss-values/2"; }],
@@ -322,4 +332,71 @@ test("CLI rehearse exits 0 with every scenario as expected and no branch missing
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, new RegExp(`scenarios ${SCENARIOS.length}, as expected ${SCENARIOS.length}, mismatched 0`));
   assert.match(r.stdout, /required not reached: none/);
+});
+
+// ── round 46 item 9A: revision 3 Field 9's two capture permissions and Field 10's capture check ──
+// Field 9: "permission to share the builder family (yes or no) and the runner family (yes or no)".
+// Field 10: "M1 capture owner needs all applicable Field 9 permissions, including both if families coincide. Runner
+// family means operator family or xz personally if operating."
+const PERMS = ["capture_permission_builder_family", "capture_permission_runner_family"];
+for (const k of PERMS) {
+  test(`HLP ${k} missing -> refused MISSING_VALUE`, () => assert.equal(refusedCode(() => run((c) => { delete c.values[k]; })), "MISSING_VALUE"));
+  test(`HLP ${k} null -> refused NULL_VALUE`, () => assert.equal(refusedCode(() => run((c) => { c.values[k] = null; })), "NULL_VALUE"));
+  for (const [name, val] of [["the string yes", "yes"], ["the string no", "no"], ["the number 1", 1], ["the number 0", 0], ["an object", { yes: true }], ["a list", [true]], ["an empty string", ""]])
+    test(`HLP ${k} as ${name} -> refused WRONG_TYPE`, () => assert.equal(refusedCode(() => run((c) => { c.values[k] = val; })), "WRONG_TYPE"));
+  test(`HLP check-values names ${k} as NULL_VALUE in the template`, () => {
+    const errs = checkValues(parseStrictJson(readFileSync(TEMPLATE), "template"));
+    assert.ok(errs.some((e) => e.path === k && e.code === "NULL_VALUE"));
+  });
+}
+// cases: [id, title, edit of values (the capturer is the capture owner), expected verdict]
+const B_FAM = "TEST-ONLY builder family", R_FAM = "TEST-ONLY operator family";
+const setPerm = (c, b, r) => { c.values.capture_permission_builder_family = b; c.values.capture_permission_runner_family = r; };
+const owner = (c, name, family) => { c.values.capture_owner = { name, family }; };
+const CAPTURE_CASES = [
+  ["HLP-01", "capturer of the builder's family, builder permission yes", (c) => { owner(c, "cap", B_FAM); setPerm(c, true, false); }, "PASS"],
+  ["HLP-02", "capturer of the builder's family, builder permission no", (c) => { owner(c, "cap", B_FAM); setPerm(c, false, true); }, "INCONCLUSIVE"],
+  ["HLP-03", "capturer of the runner's family, runner permission yes", (c) => { owner(c, "cap", R_FAM); setPerm(c, false, true); }, "PASS"],
+  ["HLP-04", "capturer of the runner's family, runner permission no", (c) => { owner(c, "cap", R_FAM); setPerm(c, true, false); }, "INCONCLUSIVE"],
+  ["HLP-05", "families coincide, builder yes and runner no", (c) => { c.values.owners.operator.family = B_FAM; owner(c, "cap", B_FAM); setPerm(c, true, false); }, "INCONCLUSIVE"],
+  ["HLP-06", "families coincide, builder no and runner yes", (c) => { c.values.owners.operator.family = B_FAM; owner(c, "cap", B_FAM); setPerm(c, false, true); }, "INCONCLUSIVE"],
+  ["HLP-07", "families coincide, both yes", (c) => { c.values.owners.operator.family = B_FAM; owner(c, "cap", B_FAM); setPerm(c, true, true); }, "PASS"],
+  ["HLP-08", "families coincide, both no", (c) => { c.values.owners.operator.family = B_FAM; owner(c, "cap", B_FAM); setPerm(c, false, false); }, "INCONCLUSIVE"],
+  ["HLP-09", "the decided case (decision 5): Anthropic builder and operator, capture owner Claude Code (Anthropic), both yes", (c) => {
+    c.values.owners = { builder: { name: "Claude chat", family: "Anthropic" }, operator: { name: "Claude Code", family: "Anthropic" } };
+    owner(c, "Claude Code", "Anthropic"); setPerm(c, true, true); }, "PASS"],
+  ["HLP-10", "the decided shape with the runner permission no", (c) => {
+    c.values.owners = { builder: { name: "Claude chat", family: "Anthropic" }, operator: { name: "Claude Code", family: "Anthropic" } };
+    owner(c, "Claude Code", "Anthropic"); setPerm(c, true, false); }, "INCONCLUSIVE"],
+  ["HLP-11", "xz operating, xz captures, runner permission yes", (c) => { c.values.owners.operator = { name: "xz", family: "xz" }; owner(c, "xz", "xz"); setPerm(c, false, true); }, "PASS"],
+  ["HLP-12", "xz operating, xz captures, runner permission no", (c) => { c.values.owners.operator = { name: "xz", family: "xz" }; owner(c, "xz", "xz"); setPerm(c, false, false); }, "INCONCLUSIVE"],
+  ["HLP-13", "xz operating: a capturer sharing the operator entry's family string is not xz personally", (c) => {
+    c.values.owners.operator = { name: "xz", family: R_FAM }; owner(c, "cap", R_FAM); setPerm(c, false, false); }, "PASS"],
+  ["HLP-14", "xz operating, capturer of the builder's family, builder yes, runner no", (c) => { c.values.owners.operator = { name: "xz", family: "xz" }; owner(c, "cap", B_FAM); setPerm(c, true, false); }, "PASS"],
+  ["HLP-15", "capturer of neither family, both permissions no", (c) => { owner(c, "cap", "TEST-ONLY third family"); setPerm(c, false, false); }, "PASS"],
+  ["HLP-16", "families compare exactly: a case-different family is another family", (c) => { owner(c, "cap", B_FAM.toUpperCase()); setPerm(c, false, false); }, "PASS"],
+  ["HLP-17", "xz captures while not operating, xz is not the builder's family, both no", (c) => { owner(c, "xz", "xz"); setPerm(c, false, false); }, "PASS"],
+];
+for (const [id, title, edit, verdict] of CAPTURE_CASES) test(`${id} ${title} -> ${verdict}`, () => {
+  const r = run(edit);
+  assert.equal(r.verdict, verdict, JSON.stringify(r.reasons));
+  if (verdict === "INCONCLUSIVE") { assert.equal(r.reasons.length, r.reasons.filter((x) => x.code === "CAPTURER_MISMATCH").length); assert.match(r.reasons[0].detail, /capture_permission_/); }
+});
+test("HLP-18 families coincide, both no: both missing permissions are named", () => {
+  const r = run((c) => { c.values.owners.operator.family = B_FAM; owner(c, "cap", B_FAM); setPerm(c, false, false); });
+  assert.deepEqual(r.reasons.map((x) => x.detail.match(/capture_permission_\w+/)[0]).sort(), [...PERMS].sort());
+});
+test("HLP-19 a capturer who is not the capture owner is CAPTURER_MISMATCH once, whatever the permissions", () => {
+  const r = run((c) => { owner(c, "cap", B_FAM); setPerm(c, false, false); c.capturer = { name: "someone else", family: B_FAM }; });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.deepEqual(r.reasons.map((x) => x.code), ["CAPTURER_MISMATCH"]);
+  assert.match(r.reasons[0].detail, /not the named capture owner/);
+});
+test("HLP-20 the permission check runs on the real path too (CLI score)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "hl-"));
+  const { inputs } = buildScenario({ edit(c) { owner(c, "cap", B_FAM); setPerm(c, false, false); } }, INS);
+  for (const k of ["values", "files", "freeze", "capture"]) writeFileSync(join(dir, `${k}.json`), inputs[k]);
+  const r = cli("score", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--freeze", join(dir, "freeze.json"), "--capture", join(dir, "capture.json"), "--executed-at", "2027-01-10T00:00:00Z", "--attempt", "1");
+  assert.equal(r.status, 0, r.stderr);
+  const codes = JSON.parse(r.stdout).reasons.map((x) => x.code);
+  assert.ok(codes.includes("FIXTURE_ON_REAL_PATH") && codes.includes("CAPTURER_MISMATCH"), String(codes));
 });
