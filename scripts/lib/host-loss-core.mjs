@@ -4,6 +4,8 @@
 // Claude chat (Anthropic, Claude Opus 5.5), 18 Dec 2026, round 45 item 9A; curator-prompted; initiated by xz.
 // Round 46 item 9A (19 Dec 2026): revision 3 (OMN-FP-1797623198512-c50b628e) Field 9's two capture permissions and
 // Field 10's capture check (a capturer of the builder's or the runner's family needs the matching permission).
+// Relay #35 freeze candidate (Claude Code, Anthropic, 19 Dec 2026): review NOTEs fixed (Grok Bot N2-N4, Kimi N2-N3,
+// Claude Duet HLC-N1); see the README section "Freeze candidate (relay #35)".
 //
 // What it reads (all JSON, parsed by a parser that REFUSES duplicate keys at every depth):
 //   values   host-loss-values/1   every Field 9 value; any null refuses the run.
@@ -38,6 +40,9 @@ const refuse = (code, detail) => { throw new Refused(code, detail); };
 // ── strict JSON (V8): valid UTF-8, no BOM, no duplicate key, no __proto__ key, nothing after the value ──
 export function parseStrictJson(bytes, what) {
   if (bytes == null) refuse("MISSING_INPUT", `${what} is missing`);
+  // HLC-N1: TextDecoder drops a leading UTF-8 BOM (EF BB BF), so the raw bytes are checked before decoding.
+  if (typeof bytes !== "string" && bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf)
+    refuse("MALFORMED_JSON", `${what} starts with a byte-order mark`);
   let text;
   try { text = typeof bytes === "string" ? bytes : new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
   catch { refuse("MALFORMED_JSON", `${what} is not valid UTF-8`); }
@@ -119,7 +124,10 @@ export function canonicalJson(v) {
 }
 
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
-const isStr = (x) => typeof x === "string" && x.length > 0;
+// Grok Bot N2: a whitespace-only string is empty (HL-G09).
+const isStr = (x) => typeof x === "string" && x.trim().length > 0;
+// Grok Bot N3 / Kimi N3: a test_only marker is either absent or exactly true, on every input.
+const testOnlyOk = (o) => !Object.hasOwn(o, "test_only") || o.test_only === true;
 const isPosInt = (x) => Number.isSafeInteger(x) && x > 0;
 const isUtc = (x) => typeof x === "string" && UTC.test(x) && !Number.isNaN(Date.parse(x)) && new Date(Date.parse(x)).toISOString().slice(0, 19) === x.slice(0, 19);
 const t = (x) => Date.parse(x);
@@ -162,7 +170,7 @@ export function checkValues(v, serializers = SERIALIZERS) {
   if (!isObj(v)) { bad("", "WRONG_TYPE", "values must be an object"); return errs; }
   if (v.format !== "host-loss-values/1") bad("format", "WRONG_FORMAT", "format must be host-loss-values/1");
   for (const k of Object.keys(v)) if (!VALUE_KEYS.includes(k) && k !== "format" && k !== "test_only") bad(k, "UNKNOWN_KEY", "not a Field 9 value");
-  if ("test_only" in v && v.test_only !== true) bad("test_only", "WRONG_TYPE", "test_only is either absent or true");
+  if (!testOnlyOk(v)) bad("test_only", "WRONG_TYPE", "test_only is either absent or true");
   for (const k of VALUE_KEYS) {
     if (!(k in v)) bad(k, "MISSING_VALUE", "every Field 9 value must be present");
     else if (v[k] === null) bad(k, "NULL_VALUE", "a curator value is still null");
@@ -336,6 +344,7 @@ export function census(fileList, values) {
   const fault = (code, file_id, why) => out.faults.push({ code, file_id: file_id ?? null, why });
   if (!isObj(fileList) || fileList.format !== "host-loss-files/1" || !Array.isArray(fileList.files)) { fault("INCOMPLETE_ROW", null, "file list must be host-loss-files/1 with a files array"); return out; }
   for (const k of Object.keys(fileList)) if (!["format", "slice_id", "test_only", "files"].includes(k)) fault("INCOMPLETE_ROW", null, `unknown file-list field ${k}`);
+  if (!testOnlyOk(fileList)) fault("INCOMPLETE_ROW", null, "file list test_only is either absent or true");
   if (fileList.slice_id !== values.slice.id) fault("SLICE_MISMATCH", null, "file list slice_id differs from the slice value");
   const seen = new Set(); const kept = [];
   for (const [n, f] of fileList.files.entries()) {
@@ -385,6 +394,8 @@ export function checkCopy(c) {
   if (!isStr(c.file_id) || !isStr(c.source_id)) return "file_id and source_id are non-empty strings";
   if (hostOf(c.url) === null) return "url is an http(s) URL";
   if (!Array.isArray(c.redirect_chain) || c.redirect_chain.length > 10) return "redirect_chain is a list of at most 10 URLs";
+  // Grok Bot N4: every hop is checked here, so a bad hop is caught even on a copy the scorer later ignores.
+  if (c.redirect_chain.some((u) => hostOf(u) === null)) return "every redirect_chain hop is an http(s) URL";
   if (!STATUSES.includes(c.status)) return `status is one of ${STATUSES.join(", ")}`;
   if (c.proof !== null && (!isObj(c.proof) || Object.keys(c.proof).length !== 2 || !PROOF_KINDS.includes(c.proof.kind) || !isUtc(c.proof.date))) return "proof is null or {kind, date}";
   if (c.status === "ok") {
@@ -462,7 +473,8 @@ function score(values, files, freeze, capture, meta, hashes, serializers) {
   // binding: freeze binds values, file list and instrument; capture binds the freeze
   const fz = isObj(freeze) && freeze.format === "host-loss-freeze/1" && isUtc(freeze.frozen_at)
     && ["values_sha256", "file_list_sha256", "instrument_sha256"].every((k) => typeof freeze[k] === "string" && HEX64.test(freeze[k]))
-    && Object.keys(freeze).every((k) => ["format", "test_only", "frozen_at", "values_sha256", "file_list_sha256", "instrument_sha256"].includes(k));
+    && Object.keys(freeze).every((k) => ["format", "test_only", "frozen_at", "values_sha256", "file_list_sha256", "instrument_sha256"].includes(k))
+    && testOnlyOk(freeze);
   if (!fz) reason("FREEZE_MISMATCH", "freeze is not a well-formed host-loss-freeze/1 record");
   else {
     if (freeze.values_sha256 !== hashes.values_sha256) reason("FREEZE_MISMATCH", "values differ from the frozen values");
@@ -471,7 +483,8 @@ function score(values, files, freeze, capture, meta, hashes, serializers) {
     if (t(freeze.frozen_at) > t(ct.freeze)) reason("TIME_ORDER", "frozen after the freeze cutoff");
   }
   const capOk = isObj(capture) && capture.format === "host-loss-capture/1" && Array.isArray(capture.copies)
-    && Object.keys(capture).every((k) => ["format", "test_only", "freeze_sha256", "captured_at", "capturer", "copies"].includes(k));
+    && Object.keys(capture).every((k) => ["format", "test_only", "freeze_sha256", "captured_at", "capturer", "copies"].includes(k))
+    && testOnlyOk(capture);
   let copies = [];
   if (!capOk) reason("MALFORMED_CAPTURE", "capture is not a well-formed host-loss-capture/1 record");
   else {
@@ -487,7 +500,15 @@ function score(values, files, freeze, capture, meta, hashes, serializers) {
     else for (const k of missingCapturePermissions(capture.capturer, values))
       reason("CAPTURER_MISMATCH", `the capturer's family needs ${k} = true (Field 10); it is false`);
     copies = capture.copies;
-    for (const [n, c] of copies.entries()) { const e = checkCopy(c); if (e) reason("MALFORMED_CAPTURE", `copy #${n}: ${e}`); }
+    // Kimi N2: one copy per (file_id, source_id); a repeated pair is malformed (K-C3).
+    const pairs = new Set();
+    for (const [n, c] of copies.entries()) {
+      const e = checkCopy(c);
+      if (e) { reason("MALFORMED_CAPTURE", `copy #${n}: ${e}`); continue; }
+      const pair = `${c.file_id}\u0000${c.source_id}`;
+      if (pairs.has(pair)) reason("MALFORMED_CAPTURE", `copy #${n}: (${c.file_id}, ${c.source_id}) appears twice`);
+      pairs.add(pair);
+    }
   }
   if (meta.attempt === 1 && t(meta.executed_at) > t(ct.final_deadline)) reason("TIME_ORDER", "executed after the final deadline");
   if (meta.attempt === 2 && t(meta.executed_at) > t(ct.retry_cutoff)) reason("TIME_ORDER", "the replay finished after the retry cutoff");
@@ -519,7 +540,7 @@ function score(values, files, freeze, capture, meta, hashes, serializers) {
   const listed = isObj(files) && Array.isArray(files.files) ? files.files : [];
   for (const k of Object.keys(values.groups.per_file)) if (!listed.some((f) => isObj(f) && f.file_id === k))
     reason("AMBIGUOUS_GROUP", `groups.per_file names ${k}, which the frozen file list lacks`);
-  // every hop of every eligible, proven copy must be mapped
+  // every hop of every copy of an eligible file from an eligible source must be mapped (any status, proven or not: Q1)
   const eligibleSet = new Set(values.eligible_sources);
   const knownFiles = new Set(cs.eligible.map((f) => f.file_id));
   const exclusionsCopies = { ineligible_source: 0, other_file: 0 };
