@@ -2464,4 +2464,16 @@ check was running. Being told that access exists does not count.
   (b), the other questions as built. Noted with the values: no eligible draft exists yet (DU-CL11 counts only problems
   the orchestrator originated); Claude Code is to draft at least two problems for the bench by 31 Jan 2027, each read by
   two outside families as every bench draft.
+- Later the same sitting (~16:05-16:30 UTC): host loss: the capture plan (each eligible source's location, index and
+  proof route for each sampled file) is frozen at milestone 1 beside the values and named in the freeze; capture limits
+  30 s timeout, 1 retry, 1 s between requests, 10 redirect hops, 100 MiB per file; the slice is all 10 closed problems
+  (rule-rebuild-001 included); Hugging Face's own storage hosts (hf.co, cdn-lfs*.hf.co, cdn-lfs.huggingface.co,
+  cas-*.xethub.hf.co) map to Hugging Face and archive.org to the Internet Archive; Vercel and GitHub stay one group,
+  knowing a GitHub copy then never witnesses. Budget settle (#357): the design built for Dot's R46-F1..F3 is kept (a
+  spend file names its own reservation; one strict parser; the decision-log entry names the reservation, the spend
+  file's sha256 and the amount; the record is signed with the curator's key); no reservation made before it can be
+  settled. Design uptake scorer: a checker whose fetched hash for a scored draft differs from the pinned entry has not
+  fetched that draft whole (DU-CL4 fetch failure), and Antigravity's N-R46-1 is fixed. Do-not-rediscover: the curator's
+  milestone-2 act is pre-approved for the moment Vibe's re-score ACCEPTs with table sha256 14231121…38eaad; anything
+  else returns to the curator.
 - Source: this entry. Logged: 2026-12-19 by Claude Code (Anthropic).
