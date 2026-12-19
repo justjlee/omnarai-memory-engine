@@ -327,6 +327,52 @@ test("CLI score on the real path with fixture inputs gives INCONCLUSIVE FIXTURE_
   const rec = JSON.parse(r.stdout);
   assert.equal(rec.verdict, "INCONCLUSIVE"); assert.equal(rec.reasons[0].code, "FIXTURE_ON_REAL_PATH"); assert.equal(rec.test_only, false);
 });
+// README Q20 option (b) (curator, 19 Dec 2026, DL-0135): an inconsistent capture owner is refused at check-values and
+// at freeze too (scoring still reports CAPTURER_MISMATCH: HL-F52 is unchanged).
+const q20Values = (edit) => {
+  const { inputs } = buildScenario({ edit() {} }, INS);
+  const v = JSON.parse(Buffer.from(inputs.values).toString("utf8"));
+  edit(v);
+  return { v, inputs };
+};
+const q20Write = (v, inputs) => {
+  const dir = mkdtempSync(join(tmpdir(), "hl-q20-"));
+  writeFileSync(join(dir, "values.json"), canonicalJson(v)); writeFileSync(join(dir, "files.json"), inputs.files);
+  return dir;
+};
+for (const [id, title, edit, need] of [
+  ["Q20-01", "capture owner of the builder's family, builder permission no", (v) => { v.capture_owner = { name: "cap", family: v.owners.builder.family }; v.capture_permission_builder_family = false; v.capture_permission_runner_family = true; }, ["capture_permission_builder_family"]],
+  ["Q20-02", "capture owner of the runner's family, runner permission no", (v) => { v.capture_owner = { name: "cap", family: v.owners.operator.family }; v.capture_permission_runner_family = false; v.capture_permission_builder_family = true; }, ["capture_permission_runner_family"]],
+  ["Q20-03", "one family for builder, operator and capture owner, both no", (v) => { v.owners.operator.family = v.owners.builder.family; v.capture_owner = { name: "cap", family: v.owners.builder.family }; v.capture_permission_builder_family = false; v.capture_permission_runner_family = false; }, ["capture_permission_builder_family", "capture_permission_runner_family"]],
+]) {
+  test(`${id} check-values refuses ${title} (README Q20 (b))`, () => {
+    const { v, inputs } = q20Values(edit);
+    assert.deepEqual(checkValues(v), []);
+    const r = cli("check-values", join(q20Write(v, inputs), "values.json"));
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    const lines = r.stdout.trim().split("\n");
+    assert.equal(lines.length, need.length);
+    for (const [i, k] of need.entries()) { assert.match(lines[i], /^CAPTURE_OWNER_LACKS_PERMISSION\tcapture_owner\t/); assert.ok(lines[i].includes(k)); }
+  });
+  test(`${id} freeze refuses ${title} and writes nothing (README Q20 (b))`, () => {
+    const { v, inputs } = q20Values(edit);
+    const dir = q20Write(v, inputs);
+    const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--out", join(dir, "freeze.json"));
+    assert.equal(r.status, 2); assert.match(r.stderr, /REFUSED CAPTURE_OWNER_LACKS_PERMISSION/);
+    assert.throws(() => readFileSync(join(dir, "freeze.json")));
+  });
+}
+test("Q20-04 check-values and freeze accept a capture owner with every permission it needs (both yes)", () => {
+  const { v, inputs } = q20Values((x) => { x.owners.operator.family = x.owners.builder.family; x.capture_owner = { name: "cap", family: x.owners.builder.family }; x.capture_permission_builder_family = true; x.capture_permission_runner_family = true; });
+  const dir = q20Write(v, inputs);
+  assert.equal(cli("check-values", join(dir, "values.json")).status, 0);
+  const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--out", join(dir, "freeze.json"));
+  assert.equal(r.status, 0, r.stderr);
+});
+test("Q20-05 a capture owner matching neither family needs no permission (both no is accepted)", () => {
+  const { v, inputs } = q20Values((x) => { x.capture_owner = { name: "cap", family: "Neither-TEST" }; x.capture_permission_builder_family = false; x.capture_permission_runner_family = false; });
+  assert.equal(cli("check-values", join(q20Write(v, inputs), "values.json")).status, 0);
+});
 test("CLI rehearse exits 0 with every scenario as expected and no branch missing", () => {
   const r = cli("rehearse");
   assert.equal(r.status, 0, r.stdout + r.stderr);

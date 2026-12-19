@@ -286,6 +286,13 @@ export function missingCapturePermissions(capturer, values) {
   return need.filter((k) => values[k] !== true);
 }
 
+// README Q20, option (b) (curator, 19 Dec 2026, DL-0135): values whose capture owner lacks a Field 10 permission it
+// needs are refused at check-values and at freeze, not only caught at scoring (scoring still reports CAPTURER_MISMATCH).
+// Call only on values checkValues accepted. Returns the permissions the named capture owner lacks.
+export function capturePermissionConflicts(values) {
+  return missingCapturePermissions(values.capture_owner, values);
+}
+
 // ── (c) group map loader ──
 function checkMapShape(m) {
   if (!isObj(m)) return ["WRONG_TYPE", "{hosts, vercel_github, vercel_hosts, github_hosts}"];

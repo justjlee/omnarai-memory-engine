@@ -13,7 +13,7 @@
 // Every argument is required; none has a default. Exit 0 = done, 1 = rehearsal mismatch, 2 = refused.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { parseStrictJson, checkValues, scoreRun, freezeRecord, canonicalJson, instrumentSha256, Refused } from "./lib/host-loss-core.mjs";
+import { parseStrictJson, checkValues, capturePermissionConflicts, scoreRun, freezeRecord, canonicalJson, instrumentSha256, Refused } from "./lib/host-loss-core.mjs";
 
 function args(argv, need) {
   const out = {};
@@ -42,6 +42,8 @@ async function main(argv) {
     const v = parseStrictJson(readFileSync(rest[0]), "values");
     const errs = checkValues(v);
     if (errs.length) { for (const e of errs) process.stdout.write(`${e.code}\t${e.path || "(root)"}\t${e.why}\n`); return 2; }
+    const lacks = capturePermissionConflicts(v);
+    if (lacks.length) { for (const k of lacks) process.stdout.write(`CAPTURE_OWNER_LACKS_PERMISSION\tcapture_owner\tthe capture owner's family needs ${k} = true (Field 10; README Q20 (b))\n`); return 2; }
     process.stdout.write("values: every Field 9 value present and valid\n");
     return 0;
   }
@@ -65,8 +67,11 @@ async function main(argv) {
     const o = args(rest, ["values", "files", "frozen-at", "out"]);
     required(o, ["values", "files", "frozen-at", "out"]);
     const valuesBytes = readFileSync(o.values), filesBytes = readFileSync(o.files);
-    const errs = checkValues(parseStrictJson(valuesBytes, "values"));
+    const fv = parseStrictJson(valuesBytes, "values");
+    const errs = checkValues(fv);
     if (errs.length) throw new Refused(errs[0].code, errs.map((e) => `${e.path} ${e.code}`).join("; "));
+    const lacks = capturePermissionConflicts(fv);
+    if (lacks.length) throw new Refused("CAPTURE_OWNER_LACKS_PERMISSION", `the capture owner's family needs ${lacks.join(" and ")} = true (Field 10; README Q20 (b))`);
     parseStrictJson(filesBytes, "files");
     writeFileSync(o.out, freezeRecord({ valuesBytes, filesBytes, frozenAt: o["frozen-at"], instrument: instrumentSha256(), testOnly: false }));
     process.stdout.write(`freeze written to ${o.out}\n`);

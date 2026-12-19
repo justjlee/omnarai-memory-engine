@@ -214,3 +214,13 @@ INCOMPLETE_ROW · F52 CAPTURER_MISMATCH (builder-family permission no) · F53 PA
 
 The rehearsal hash depends on the instrument's sha256 (each receipt carries it), so it changes with any code change; two
 runs of the same code give the same hash.
+
+## Q20 (b) (relay #35, curator decision DL-0135)
+
+The curator chose README Q20 option (b): values whose capture owner lacks a Field 10 permission it needs are refused at
+`check-values` (exit 2, one `CAPTURE_OWNER_LACKS_PERMISSION` line per missing permission) and at `freeze` (refused,
+nothing written), as well as at scoring (CAPTURER_MISMATCH, unchanged; HL-F52 keeps its verdict). New export
+`capturePermissionConflicts(values)` in `host-loss-core.mjs`. Tests Q20-01..Q20-03 (each at check-values and at freeze)
+fail on 3b2194e and pass here; Q20-04 and Q20-05 are guards that pass on both. 422/422 on Node 24.14 (also network
+blocked) and Node 22.24; rehearse 53/53, 45 branches. instrument_sha256 5d4bcc4ca18e6b916fcfd298cdf1c20d64c57dfd4e4642003484308a947d1d06;
+rehearsal_sha256 07a14a73ac51272885b77ed7d6d32a539175a8a212e2eedf06c8876c96428ed2 (both change with any code change).
