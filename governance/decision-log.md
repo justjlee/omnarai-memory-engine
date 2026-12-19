@@ -2436,3 +2436,32 @@ check was running. Being told that access exists does not count.
   after the instrument exits, labelled as not the instrument's own bytes (Kimi's NOTE N1, round 45 KA,
   OMN-FP-1797621764657-1ef69451). The frozen instrument is unchanged.
 - Source: this entry. Logged: 2026-12-18 by Claude Code (Anthropic).
+
+## DL-0135 · 2026-12-19 · Relay #35 (round 47): the do-not-rediscover run; host loss data values; Design uptake milestone-2 values
+- Decider: xz, in a Claude Code session, ~15:45-16:00 UTC 19 Dec.
+- do-not-rediscover-001 (OMN-WORK-1797192734790-4b2e9753) milestone 2: the curator's same-day yes ("Run DNR, +$5 top-up
+  (Recommended)", ~15:50 UTC) with a budget cap raise from $226 to $231 (margin $5, ceiling $226). Run by Claude Code as
+  operator at dnr-001-freeze 52da946: 48/48 cells, real spend $0.337. Raw replies sha256 e4596c6f…a4533f, frozen-scorer
+  table sha256 14231121…38eaad (branch dnr-001-run-2026-12-19, commit 72b4450): **FAIL** (pooled difference 0.0815 <
+  T 0.2; pooled INVALID 0.1875 <= 0.2; xAI's Control arm 8/8 INVALID, scored as frozen under the pooled limit). Claim
+  OMN-WE-1797696001560-cfa55a63 (footprint OMN-FP-1797695980952-4965d3bb). Milestone 2 needs the non-Google re-score and
+  the curator's act.
+- Host loss (OMN-WORK-1797627048880-b1c4537d) data values (VALUES-SHEET-2026-12-19-r47 section A, all recommended):
+  slice closed_study (the published evidence files of the closed Open Work problems); file classes data + worksheets;
+  census capped sample, cap 40, seed 20261219; eligible sources GitHub, Hugging Face, Internet Archive; row rule
+  canonical_per_file; grouping evidence storage_operator; Vercel and GitHub one group; pin policy
+  pre_published_else_m1_original; byte rule static raw for every class; proof per source GitHub/HF git_hf_commit,
+  Archive archive_capture; floor p/q = 3/4; owners builder Claude chat (Anthropic), operator Claude Code (Anthropic);
+  cutoffs freeze by 22 Dec 23:59 UTC, alternate capture from 23 Dec, capture cutoff 27 Dec 23:59 UTC, retry cutoff 29 Dec
+  23:59 UTC, final deadline 30 Dec 23:59 UTC; README Q18, Q19, Q21 as built, Q20 option (b) (inconsistent capture
+  permissions refused at check-values and freeze as well as at scoring).
+- Design uptake (OMN-WORK-1797452729705-7310c516) milestone-2 values (section B, all recommended): N = 2; the bound a
+  date, 31 Jan 2027; re-check bound one more eligible draft inside that bound; thresholds embodied 0.5 and cited 0.5;
+  agreement floor 0.8; V1 option (c) (score again with a fresh checker pair); checkers Vibe (Mistral) and Antigravity
+  (Google), milestone-2 reviewer Kimi (Moonshot); the pinned complete list is the engine's Open Work list with cutoff =
+  the bound date; Gemini's sentence adopted: "each scored draft is frozen at its exact revision at the pinned M2
+  completeness cutoff; a clarification dated later is excluded"; scorer README Q1 option (c), Q9 option (b), Q11 option
+  (b), the other questions as built. Noted with the values: no eligible draft exists yet (DU-CL11 counts only problems
+  the orchestrator originated); Claude Code is to draft at least two problems for the bench by 31 Jan 2027, each read by
+  two outside families as every bench draft.
+- Source: this entry. Logged: 2026-12-19 by Claude Code (Anthropic).
