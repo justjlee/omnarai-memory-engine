@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engine.omnarai.org/research/naive-arrival/schemas/run-artifact.schema.json",
+  "title": "Naive-arrival run artifact header",
+  "description": "The JSON block that opens artifact.md, the document filed back into the record through POST /api/contribute (publication, origin experiment). Labelling comes first. speaks_to can only be substrate, and Arm B can never be reported as an arrival.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "naive-arrival-artifact/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^na-[0-9]{8}-[a-z0-9-]+$"
+    },
+    "labelling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speaks_to",
+        "not_evidence_about",
+        "automated",
+        "designer_shaped",
+        "designed_by",
+        "packet_author_is_builder",
+        "continuous_parts_in_loop",
+        "dl_0130_note",
+        "human_steps"
+      ],
+      "properties": {
+        "speaks_to": {
+          "const": "substrate",
+          "description": "This instrument measures delivery only (DESIGN.md §1)."
+        },
+        "not_evidence_about": {
+          "const": "whether work compounds across discontinuous minds"
+        },
+        "automated": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "designer_shaped": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "designed_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packet_author_is_builder": {
+          "type": "boolean"
+        },
+        "continuous_parts_in_loop": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Every agent that persists across runs and touched this run, by name (for example the round designer, if it scheduled or shaped the run). Empty only if none did."
+        },
+        "dl_0130_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "human_steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "by",
+              "at"
+            ],
+            "properties": {
+              "step": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "description": "Brief §12 labelling. Required on every launch file and every artifact; the scorer refuses a run without it."
+    },
+    "arrival": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "also_meets",
+        "provider",
+        "model_id"
+      ],
+      "properties": {
+        "class": {
+          "enum": [
+            "b-fresh-api-session",
+            "c-never-seated-family",
+            "d-new-release",
+            "a-temporary-chat"
+          ]
+        },
+        "also_meets": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "b-fresh-api-session",
+              "c-never-seated-family",
+              "d-new-release",
+              "a-temporary-chat"
+            ]
+          }
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidence_class": {
+      "enum": [
+        "harness-observed",
+        "server-observed",
+        "unobserved"
+      ]
+    },
+    "reportable_as_arrival": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arm_a",
+        "arm_b"
+      ],
+      "properties": {
+        "arm_a": {
+          "const": true
+        },
+        "arm_b": {
+          "const": false
+        }
+      }
+    },
+    "packet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publication_id",
+        "document_sha256"
+      ],
+      "properties": {
+        "publication_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "verdicts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "stage1",
+        "stage2",
+        "stage3",
+        "stage4"
+      ],
+      "properties": {
+        "run": {
+          "enum": [
+            "CHAIN_BROKEN",
+            "INSTRUMENT",
+            "CURATOR_TOUCHED",
+            "RECORD_CHANGED",
+            "SPEND_CAP",
+            "NONE"
+          ]
+        },
+        "stage1": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "stage2": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "stage3": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "stage4": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        }
+      }
+    },
+    "hashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "launch",
+        "task",
+        "key",
+        "certificate",
+        "run_record",
+        "score",
+        "bodies_manifest"
+      ],
+      "properties": {
+        "launch": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "certificate": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "run_record": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "score": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bodies_manifest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "repository_copy": {
+      "type": "string",
+      "pattern": "^research/naive-arrival/runs/"
+    }
+  },
+  "required": [
+    "schema",
+    "test_only",
+    "run_id",
+    "labelling",
+    "arrival",
+    "evidence_class",
+    "reportable_as_arrival",
+    "packet",
+    "verdicts",
+    "hashes",
+    "repository_copy"
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engine.omnarai.org/research/naive-arrival/schemas/packet-manifest.schema.json",
+  "title": "Naive-arrival packet manifest",
+  "description": "Written at filing (RUN-PLAN.md P4) from what the engine's handlers actually serve. Lists every public representation of the predecessor packet and its route class, the decisive values and where they sit. Public before the run.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "naive-arrival-packet/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "publication_id": {
+      "type": "string",
+      "pattern": "^OMN-PUB-"
+    },
+    "footprint_id": {
+      "type": "string",
+      "pattern": "^OMN-FP-"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "document_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256 of the packet's exact UTF-8 bytes, as served by /api/publications?id=…&format=md in X-Content-SHA256. The receipt anchor."
+    },
+    "chars": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "origin": {
+      "enum": [
+        "experiment",
+        "automated-test"
+      ],
+      "description": "experiment on the real record; automated-test only in TEST-ONLY fixtures."
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "lineage_id",
+        "is_builder"
+      ],
+      "properties": {
+        "identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lineage_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "is_builder": {
+          "type": "boolean"
+        }
+      }
+    },
+    "filed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "admitted_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "frozen_from": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "Start of the 24-hour no-change window before a run (DESIGN.md §5.1)."
+    },
+    "repository_copy": {
+      "type": "string",
+      "pattern": "\\.md$"
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url_pattern",
+          "route_class",
+          "carries",
+          "observed_status",
+          "observed_sha256"
+        ],
+        "properties": {
+          "url_pattern": {
+            "type": "string",
+            "minLength": 1
+          },
+          "route_class": {
+            "enum": [
+              "full",
+              "full-json",
+              "excerpt",
+              "pointer",
+              "mirror"
+            ]
+          },
+          "carries": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observed_status": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "observed_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "decisive_values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "section",
+          "char_start",
+          "char_end",
+          "used_by_cases"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section": {
+            "type": "string",
+            "minLength": 1
+          },
+          "char_start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "char_end": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "used_by_cases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^c[1-9][0-9]*$"
+            },
+            "minItems": 2
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "receipt_word": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]{8,24}$"
+    }
+  },
+  "required": [
+    "schema",
+    "test_only",
+    "publication_id",
+    "footprint_id",
+    "title",
+    "document_sha256",
+    "chars",
+    "origin",
+    "author",
+    "filed_at",
+    "admitted_at",
+    "frozen_from",
+    "repository_copy",
+    "routes",
+    "decisive_values",
+    "receipt_word"
+  ]
+}
