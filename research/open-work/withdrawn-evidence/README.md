@@ -97,3 +97,18 @@ node scripts/withdrawn-evidence.mjs rerun-compare \
 1. **WE-CL14 transitive exclusion & link-level check** (`WE-R40-F1`, `WE-R40-F2`): A link with `record: null` (when its evidence node exists in the manifest) excludes its target pair (`excluded_we_cl14`), AND any target claim reachable from an excluded target along `supports` is also marked `excluded_we_cl14` (`"upstream_excluded:<id>"`), so an unresolvable link never silently drops out downstream.
 2. **WE-CL15 excluded-case accounting & overlap** (`WE-R40-F3`, `WE-R40-F4`): Cases marked `excluded_at_m1` or lacking non-empty `manifest_evidence_refs` / `key_evidence_refs` are excluded at M1: their non-withdrawn target claims count in `excluded_pairs` and `total_target_pairs`, and are omitted from both tool output and blind key (labeling them triggers `INCONCLUSIVE`). Non-empty overlapping refs between manifest and key on an included case yield `INCONCLUSIVE` (`EVIDENCE_DISJOINTNESS_VIOLATION`).
 3. **WE-CL8 (ii) withdrawn non-root claims** (`WE-AG-F2`): A non-root target claim listed in `withdrawn` is excluded from scored targets (`withdrawn_target`), excluded from `total_target_pairs`, and omitted from both tool and key labels (preventing circular re-derivation while keeping `exclusion_share` focused on unwithdrawn downstream targets).
+
+## Role keys (relay #35)
+
+Added by Claude Code (Anthropic), relay #35, TEST-ONLY, $0. No values chosen. The registration form (branch `withdrawn-evidence-001-registration`, commit `36ef759`, relay #33 decision 7; it also cites Antigravity's round-39 10A read, OMN-FP-1797373457157-4dbe200b) says the milestone-1 freeze's values file is this `values-template.json` plus `research/open-work/drafts/withdrawn-evidence-001.values-addendum.json`, which adds two role keys. At `c271dd9` the loader refused both (`roles` has `additionalProperties: false`). Now:
+
+| Key | Shape | Enforced |
+|---|---|---|
+| `roles.case_author_family` | non-empty string (same as the other `*_family` roles) | Required, `null` refused, no default (V7). When the frozen slice holds a constructed case, it may not be the manifest builder (WE-CL15) or the M1/M2 reviewer (WE-CL11): `CASE_AUTHOR_CONFLICT` (validate-m1 refuses; scoring gives `INCONCLUSIVE`). |
+| `roles.rubric_author_family` | non-empty string | Required, `null` refused, no default (V7). No family bar: the form states none. |
+
+Why the case-author bar is conditional: the form's Assignments item names "the case authors (including any constructed-case author)" as one role, and the form's bars (WE-CL11, WE-CL15) name only a constructed-case author. With public-record cases only, no bar is applied.
+
+Left open (not stated by the form; each a curator value or a later decision, none enforced here): whether a constructed case's `constructed_author_family` must equal `roles.case_author_family`; any bar on public-record case authors (for example against the key author, the builder or the reviewers); any bar on the rubric author (for example against the key author or the reviewers); whether OpenAI or the instrument builder may author cases or the rubric.
+
+Tests: five `Role keys (relay #35)` tests in `scripts/test-withdrawn-evidence.mjs` (valid case, missing key, null, wrong type or empty, the conditional case-author bar). Run: `node --test scripts/test-withdrawn-evidence.mjs`. The three TEST-ONLY fixture `values.json` files carry test family names for both keys. Changing the loader changes `INSTRUMENT_SHA256` and the template's sha256, so the form's INSTRUMENT pins need updating if this is merged.

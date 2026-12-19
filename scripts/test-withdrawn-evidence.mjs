@@ -65,6 +65,8 @@ function makeTestValues(overrides = {}) {
       m1_reviewer_family: "xai",
       m2_runner_family: "meta",
       m2_reviewer_family: "mistral",
+      case_author_family: "zhipu",
+      rubric_author_family: "deepseek",
       allow_openai_key_author: false,
       require_distinct_m1_m2_reviewers: true,
     },
@@ -763,6 +765,131 @@ test("V1-V8 verifier contract: pins, raw recompute, manifest binding, TEST-ONLY 
   assert.equal(strictParseJSON('{"a":1}{"b":2}').code, "MALFORMED_JSON");
   assert.equal(strictParseJSON('{"outer":[{"k":1,"k":2}]}').code, "DUPLICATE_KEY");
   assert.equal(strictParseJSON('{"a":1,"\\u0061":2}').code, "DUPLICATE_KEY");
+});
+
+// ── 5b. Role keys from the registration form (relay #35) ──────────────────────────────────────────────────────────
+// Form commit 36ef759 (relay #33 decision 7) adds roles.case_author_family and roles.rubric_author_family, each a
+// curator value set at milestone 1 with no default. Each test below fails on #340's head (c271dd9), where the
+// values schema's roles object has additionalProperties:false and does not list the two keys.
+
+const NEW_ROLE_KEYS = ["case_author_family", "rubric_author_family"];
+const withRoles = (rolesPatch) => {
+  const v = makeTestValues();
+  return { ...v, roles: { ...v.roles, ...rolesPatch } };
+};
+const refusalMessage = (fn) => {
+  try {
+    fn();
+  } catch (e) {
+    if (e instanceof Refusal) return e.message;
+    throw e;
+  }
+  return null;
+};
+
+test("Role keys (relay #35): valid values with case_author_family and rubric_author_family are accepted", () => {
+  const { values } = validateValues(toBuf(makeTestValues()), { testOnly: true });
+  assert.equal(values.roles.case_author_family, "zhipu");
+  assert.equal(values.roles.rubric_author_family, "deepseek");
+  // The three TEST-ONLY fixture bundles carry both keys and still validate.
+  for (const d of ["pass", "fail", "inconclusive"]) {
+    const vb = fs.readFileSync(path.join(FIXTURES_DIR, d, "values.json"));
+    const { values: fv } = validateValues(vb, { testOnly: true });
+    for (const k of NEW_ROLE_KEYS) assert.equal(typeof fv.roles[k], "string", `${d}: roles.${k}`);
+  }
+});
+
+test("Role keys (relay #35): each key is REQUIRED; a missing key is refused (V7)", () => {
+  for (const k of NEW_ROLE_KEYS) {
+    const v = makeTestValues();
+    const roles = { ...v.roles };
+    delete roles[k];
+    const msg = refusalMessage(() => validateValues(toBuf({ ...v, roles }), { testOnly: true }));
+    assert.ok(msg, `expected Refusal when roles.${k} is missing`);
+    assert.match(msg, /V7/);
+    assert.ok(msg.includes(k), `refusal names ${k}: ${msg}`);
+  }
+});
+
+test("Role keys (relay #35): null is refused, no default (V7); values-template.json carries both keys as null", () => {
+  for (const k of NEW_ROLE_KEYS) {
+    const msg = refusalMessage(() => validateValues(toBuf(withRoles({ [k]: null })), { testOnly: true }));
+    assert.ok(msg, `expected Refusal when roles.${k} is null`);
+    assert.match(msg, /V7/);
+    assert.ok(msg.includes(k), `refusal names ${k}: ${msg}`);
+  }
+  const template = JSON.parse(fs.readFileSync(path.join(WE_DIR, "values-template.json"), "utf8"));
+  for (const k of NEW_ROLE_KEYS) {
+    assert.ok(Object.prototype.hasOwnProperty.call(template.roles, k), `template.roles has ${k}`);
+    assert.equal(template.roles[k], null, `template.roles.${k} is null`);
+  }
+  // Template with every other value filled but the two new keys left null is still refused.
+  const filled = { ...makeTestValues(), roles: { ...makeTestValues().roles, case_author_family: null, rubric_author_family: null } };
+  assert.throws(() => validateValues(toBuf(filled), { testOnly: true }), Refusal);
+});
+
+test("Role keys (relay #35): wrong type or empty family name is refused, like the other *_family roles", () => {
+  for (const k of NEW_ROLE_KEYS) {
+    for (const bad of [42, true, ["zhipu"], { family: "zhipu" }, "", "   "]) {
+      assert.throws(
+        () => validateValues(toBuf(withRoles({ [k]: bad })), { testOnly: true }),
+        Refusal,
+        `expected Refusal for roles.${k}=${JSON.stringify(bad)}`
+      );
+    }
+  }
+  // Same shape as an existing role: the schema entry for each new key equals m2_reviewer_family's.
+  for (const k of NEW_ROLE_KEYS) {
+    assert.deepEqual(SCHEMAS.values.properties.roles.properties[k], SCHEMAS.values.properties.roles.properties.m2_reviewer_family);
+    assert.ok(SCHEMAS.values.properties.roles.required.includes(k));
+  }
+});
+
+test("Role keys (relay #35): case_author_family bars apply only when the slice holds constructed cases (WE-CL15, WE-CL11)", () => {
+  const passDir = path.join(FIXTURES_DIR, "pass");
+  const casesBytes = fs.readFileSync(path.join(passDir, "cases.json"));
+  const manifestBytes = fs.readFileSync(path.join(passDir, "manifest.json"));
+  const keyBytes = fs.readFileSync(path.join(passDir, "key.json"));
+  const sealingBytes = fs.readFileSync(path.join(passDir, "sealing.json"));
+  const baseValues = JSON.parse(fs.readFileSync(path.join(passDir, "values.json"), "utf8"));
+  const vWith = (patch) => toBuf({ ...baseValues, roles: { ...baseValues.roles, ...patch } });
+
+  // The pass fixture holds two constructed cases: the fixture's own case_author_family passes validate-m1.
+  assert.equal(validateM1({ casesBytes, manifestBytes, valuesBytes: vWith({}), testOnly: true }).ok, true);
+
+  // WE-CL15: the case author may not be the manifest builder.
+  const m1Builder = validateM1({ casesBytes, manifestBytes, valuesBytes: vWith({ case_author_family: "anthropic" }), testOnly: true });
+  assert.equal(m1Builder.ok, false);
+  assert.ok(m1Builder.errors.some((e) => e.startsWith("CASE_AUTHOR_CONFLICT") && e.includes("WE-CL15")));
+
+  // WE-CL11: the case author may not review M1 or M2.
+  for (const reviewer of ["xai", "mistral"]) {
+    const m1Rev = validateM1({ casesBytes, manifestBytes, valuesBytes: vWith({ case_author_family: reviewer }), testOnly: true });
+    assert.equal(m1Rev.ok, false, `case_author_family=${reviewer}`);
+    assert.ok(m1Rev.errors.some((e) => e.startsWith("CASE_AUTHOR_CONFLICT") && e.includes("WE-CL11")));
+  }
+  const rScore = scoreRun({ casesBytes, manifestBytes, keyBytes, valuesBytes: vWith({ case_author_family: "anthropic" }), sealingBytes, executedAt: EXECUTED_AT, testOnly: true });
+  assert.equal(rScore.verdict, "INCONCLUSIVE");
+  assert.ok(rScore.inconclusive_reasons.some((r) => r.code === "CASE_AUTHOR_CONFLICT"));
+
+  // Public-record-only slice: the form states no family bar for these case authors, so none is applied.
+  const c1 = makeSimpleCase("C-PUB", ["a"], ["x"], ["a"]);
+  const mc1 = {
+    case_id: "C-PUB",
+    roots: ["a"],
+    targets: { x: { support_sets: [[{ evidence: "a", record: mRef() }]], citation_only: [], unresolvable_links: [] } },
+  };
+  const kc1 = { case_id: "C-PUB", evidence_refs_used: [kRef()], labels: { x: "RECHECK" } };
+  for (const caf of ["anthropic", "xai", "mistral"]) {
+    const b = makeBundle({ casesList: [c1], manifestCases: [mc1], keyCases: [kc1], valuesObj: withRoles({ case_author_family: caf }) });
+    const r = scoreRun({ ...b, executedAt: EXECUTED_AT, testOnly: true });
+    assert.equal(r.verdict, "PASS", `public-only slice, case_author_family=${caf}`);
+  }
+
+  // The rubric author: the form states no family bar, so any non-empty family name is accepted at the values level.
+  for (const raf of ["openai", "google", "anthropic", "moonshot", "xai", "meta", "mistral", "zhipu"]) {
+    assert.doesNotThrow(() => validateValues(toBuf(withRoles({ rubric_author_family: raf })), { testOnly: true }), `rubric_author_family=${raf}`);
+  }
 });
 
 // ── 6. rerun-compare (WE-CL13) ─────────────────────────────────────────────────────────────────────────────────────
