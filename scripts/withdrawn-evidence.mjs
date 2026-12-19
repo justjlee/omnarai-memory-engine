@@ -290,8 +290,13 @@ export function validateValues(valuesBytes, { testOnly = false } = {}) {
     "m1_reviewer_family",
     "m2_runner_family",
     "m2_reviewer_family",
+    // Relay #35: the registration form's two role keys (relay #33 decision 7; form commit 36ef759,
+    // research/open-work/drafts/withdrawn-evidence-001.values-addendum.json). Required, no default (V7).
+    "case_author_family",
+    "rubric_author_family",
   ];
   for (const k of roleNames) {
+    if (typeof r[k] !== "string") refuse(`V7: roles.${k} must be a string family name`);
     if (!r[k].trim()) refuse(`V7: roles.${k} must be non-empty`);
   }
   if (r.builder_family === r.suggester_family) {
@@ -408,6 +413,20 @@ function analyzeCasesAndManifest({ casesObj, casesSha, manifestObj, values }) {
           addReason(reasons, "CONSTRUCTED_AUTHOR_CONFLICT", `case ${c.case_id}: constructed author ${c.constructed_author_family} cannot also review M1/M2 (WE-CL11)`);
         }
       }
+    }
+  }
+  // Relay #35: the form's Assignments item names "the case authors (including any constructed-case author)" as
+  // one role, roles.case_author_family. When the frozen slice holds a constructed case, that role includes a
+  // constructed-case author, so the two bars the form states for a constructed-case author apply to it:
+  // WE-CL15 (not authored by the manifest builder) and WE-CL11 (barred from reviewing M1 and M2).
+  // The form states no family bar for case authors of public-record cases, nor for the rubric author.
+  if (constructedCount > 0) {
+    const caf = values.roles.case_author_family;
+    if (caf === manifestObj.author_family || caf === values.roles.manifest_builder_family) {
+      addReason(reasons, "CASE_AUTHOR_CONFLICT", `roles.case_author_family=${caf} is the manifest builder, and the slice holds constructed cases (WE-CL15)`);
+    }
+    if (caf === values.roles.m1_reviewer_family || caf === values.roles.m2_reviewer_family) {
+      addReason(reasons, "CASE_AUTHOR_CONFLICT", `roles.case_author_family=${caf} cannot also review M1/M2, and the slice holds constructed cases (WE-CL11)`);
     }
   }
   const constructedShare = totalCases > 0 ? constructedCount / totalCases : 0;
