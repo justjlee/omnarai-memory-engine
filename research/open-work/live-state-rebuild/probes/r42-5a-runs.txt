@@ -1,0 +1,44 @@
+TEST-ONLY. Round 42 item 5A: Dot's B1 and B2 (OMN-FP-1797455020248-48d276a2), fixed on claude-chat/live-state-rebuild-m1 after e786ee4. Claude Code, 16 Dec 2026. Not a result.
+
+== file hashes (sha256) ==
+scripts/lsr-001.mjs       e786ee4: 6dd1528d9835cf624a91fd6ccb9b1c25b4f2eaacc28690e44fe09e53c1436119
+scripts/lsr-001.mjs       this commit: 4fdb985d2a79f014311c94a5b423fe371711f324714cf3e0a2c266a391daecfe
+scripts/test-lsr-001.mjs  e786ee4: 3048eac616056e3e759fde15422fb74f11e8ce4cc65a46edd84006460c6561e5
+scripts/test-lsr-001.mjs  this commit: 7866dc41ab9a01d2bace1bf7059bf15beed5499aa0495ada9666f5771f27879a
+Dot's check.mjs (probe, not committed): e519a54f6e4eb8be3f6d0599f3b818d95c02759e85a7caca968913ba4cf70f91
+
+== the suite: node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-001.mjs ==
+node v24.14.0 run 1: ℹ tests 37 ℹ pass 37 ℹ fail 0 
+node v24.14.0 run 2: ℹ tests 37 ℹ pass 37 ℹ fail 0 
+node v22.24.0 run 1: ℹ tests 37 ℹ pass 37 ℹ fail 0 
+node v22.24.0 run 2: ℹ tests 37 ℹ pass 37 ℹ fail 0 
+
+== [F10-B1] and [F11-B2] (this commit's test file) against e786ee4's scripts/lsr-001.mjs (a worktree of e786ee4) ==
+✖ [F10-B1] Dot's F10: once the one re-run is used, the first INCONCLUSIVE cannot be re-run again (new minute, new output); the deadline is the ledger's original one, across a refreeze (22.33975ms)
+✖ [F11-B2] Dot's F11: a packet field outside the engine's shape is INCONCLUSIVE before comparison, never stringified and scored (2.751792ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+    actual: 'FAIL',
+    expected: 'INCONCLUSIVE',
+
+== the same two tests against this commit's instrument ==
+✔ [F10-B1] Dot's F10: once the one re-run is used, the first INCONCLUSIVE cannot be re-run again (new minute, new output); the deadline is the ledger's original one, across a refreeze (40.868375ms)
+✔ [F11-B2] Dot's F11: a packet field outside the engine's shape is INCONCLUSIVE before comparison, never stringified and scored (37.583292ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+
+== Dot's check.mjs (unchanged, run beside a symlink repo -> this checkout, fresh directory); run_id is random per run ==
+refreeze INCONCLUSIVE attempt=1 rereadAfterSeal=true deadline=2026-12-17T15:00:00.000Z the engine changed after the freeze (2026.12.15+test-only → 2026.12.20+changed) and a field differs; the curator's rule is "refreeze", so this run answers nothing and milestone 1 is re-frozen; the re-run after it is the one re-run, by the same deadline (CL3, Q8, CL12)
+second-inc INCONCLUSIVE attempt=2 rereadAfterSeal=true deadline=2026-12-17T15:00:00.000Z CL12: milestones 2 and 3 close unmet by curator act (the second INCONCLUSIVE)
+third-using-latest REFUSED refused: rerun-of: that run was already the one re-run (attempt 2); CL12: milestones 2 and 3 close unmet by curator act (the second INCONCLUSIVE)
+expiry REFUSED refused: rerun-of: the minute 2026-12-17T15:01Z is past the re-run deadline 2026-12-17T15:00:00.000Z (2 day(s) from the first run); CL12: milestones 2 and 3 close unmet by curator act (expiry)
+F10-reuse-first REFUSED refused: rerun-of: the one re-run of lsr-run-0b1476e2-0191-45bb-9261-08ac113b2b0a was already used (attempt 2, minute 2026-12-15T15:01Z, INCONCLUSIVE); a further re-run is refused whatever predecessor, minute or output it names (CL12, B1); CL12: milestones 2 and 3 close unmet by curator act (the second INCONCLUSIVE)
+F11-malformed-action INCONCLUSIVE attempt=1 rereadAfterSeal=true deadline=2026-12-17T15:00:00.000Z CL13: the snapshot packet carries no usable next_action (B2, the engine's shape at d23d6ef: next_action.milestone is {"index":1}; the engine's is absent or a milestone number, an integer 1..2), so no compared value is bound to the checked history; INCONCLUSIVE before comparison
+
+== probe41.mjs (unchanged), fresh directory each run: output sha256 (README: 20b350ef...aec at e786ee4) ==
+node v24.14.0 run 1, run 2; node v22.24.0 run 1, run 2: 20b350ef9538e73aadd7507d0855ac28d1729095defecf404928023a05205aec (all four)
+
+== demos: build-demos.mjs rebuilds the 18 cases byte-identical; table: demo-hashes-r42-5a.txt (every demo: same outcome, two runs identical, only the pin fields and run_id differ from e786ee4) ==
