@@ -35,6 +35,7 @@
 //     simultaneous runs before the true $100 could be touched. The unbypassable
 //     floor is still provider-side spend limits — this is the graceful layer.
 
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { list, put, blobFetch } from "./_blob.js";
 
 const PREFIX = "budget/spend/";
@@ -218,24 +219,32 @@ export async function windowLedger() {
   return { spent: total / 1e6, markerMicros: micros, totalMicros: total, markers, markerUrls, records, kinds, settle };
 }
 
-// ── Settle records (2026-12-18, round 44; policy of xz, 18 Dec 2026, relay #34) ──
+// ── Settle records (2026-12-18, round 44; policy of xz, 18 Dec 2026, relay #34; round 46 fix) ──
 // A local run reserves its ESTIMATE before it spends (scripts/budget-preflight.mjs).
 // Once the run is over, the operator can settle that one reservation with the run's
-// REAL spend, read from the run's own spend file, under a curator decision
+// REAL spend, read from the run's own spend file, under a curator act
 // (scripts/budget-settle.mjs). The window then counts the real spend in place of the
 // reservation, on the reservation's own day, so it ages out when the reservation
 // would have.
 //
 //   budget/settle/<reservation day>/<reservation file stem>__<8 hex>__<real micros>.json
 //
-// The body is one canonical JSON text (settleBody, schema budget-settle/2). The
+// The body is one canonical JSON text (settleBody, schema budget-settle/3). The
 // curator's policy (docs/budget-settle/README.md, "The curator's answers") is
 // enforced HERE as well as in the CLI, so a record that does not meet it is ignored
 // and the reservation counts in full:
-//   Q1 the amount is the run's spend file's `spent_usd`: the record carries that
-//      number (proof.spent_usd) and the file's sha256 (a 64-hex STRING), and
-//      real_usd must be exactly String(proof.spent_usd), real_usd_micros its ceiling;
-//   Q2 only with a curator act: the record names a decision-log number (dl, DL-####);
+//   Q1 the amount is the run's spend file's `spent_usd`, and the spend file is the
+//      reservation's OWN (round 46, Dot R46-F1/F2): the record carries the spend file's
+//      whole text (proof.text) and its sha256; the reader re-hashes the text, parses it
+//      with a strict parser (any duplicate key anywhere refuses; exactly one top-level
+//      `spent_usd`, a plain decimal number token; a top-level `reservation` naming
+//      THIS marker's pathname), and requires real_usd to be that `spent_usd` token's
+//      exact text, real_usd_micros its ceiling;
+//   Q2 only with a curator act (round 46, Dot R46-F3): the record carries an act
+//      { dl, acted_at, mac } whose mac is an HMAC-SHA256, under a key derived from the
+//      curator's credential (INGEST_SECRET), over the act payload naming this
+//      reservation, its amount, the spend file's sha256, the real amount and the DL
+//      number. The reader recomputes and compares it; a form-only DL is not an act;
 //   Q3 only paid-run reservations: the marker's own body must say kind "study"
 //      (one body read of each marker a settle record names);
 //   Q4 no corrections: two or more records naming one reservation are a CONFLICT.
@@ -243,20 +252,30 @@ export async function windowLedger() {
 //      among the conflicting records that would each be counted on its own; never less.
 // Every other rule fails toward counting the reservation IN FULL:
 //   • a settle record whose pathname or body is malformed, unreadable, or does not
-//     agree with itself or with its marker is ignored;
+//     agree with itself, with its spend file, with its act or with its marker is ignored;
+//   • with no act key in the environment (INGEST_SECRET unset) no act verifies, so every
+//     reservation counts in full;
 //   • a settle record naming no marker inside the window changes nothing.
 // A LIST failure of the settle prefix THROWS, like a list failure of the markers,
 // so checkBudget refuses (fail closed).
 export const SETTLE_PREFIX = "budget/settle/";
-export const SETTLE_SCHEMA = "budget-settle/2";
+export const SETTLE_SCHEMA = "budget-settle/3";
+export const SETTLE_ACT_SCHEMA = "budget-settle-act/1";
 export const SETTLE_KIND = "study"; // Q3: the only marker kind a settle record may name
-export const DL_RE = /^DL-\d{4}$/; // Q2: the curator decision a settle record must name
+export const DL_RE = /^DL-\d{4}$/; // Q2: the form of the decision-log number an act names
+const ACT_KEY_LABEL = "omnarai/budget-settle-act/1";
 const MARKER_RE = /^budget\/spend\/(\d{4}-\d{2}-\d{2})\/((\d{4}-\d{2}-\d{2})T[0-9-]+Z__[a-z0-9]+__(\d+))\.json$/;
 const SETTLE_RE = /^budget\/settle\/(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2}T[0-9-]+Z__[a-z0-9]+__\d+)__([0-9a-f]{8})__(\d+)\.json$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const isSha256 = (x) => typeof x === "string" && SHA256_RE.test(x);
 const isDl = (x) => typeof x === "string" && DL_RE.test(x);
+const isInstant = (x) => {
+  if (typeof x !== "string" || !ISO_RE.test(x)) return false;
+  const t = new Date(x);
+  return !Number.isNaN(t.getTime()) && t.toISOString() === x;
+};
+export const sha256Hex = (text) => createHash("sha256").update(typeof text === "string" ? Buffer.from(text, "utf8") : text).digest("hex");
 
 /** A reservation marker's parts, or null when the pathname is not a marker the settle step accepts. */
 export function parseMarker(pathname) {
@@ -288,44 +307,197 @@ export function usdToMicrosCeil(text) {
 }
 
 /**
- * Q1: a spend file's `spent_usd` (a JSON number) as the plain decimal text the
- * record carries in real_usd, or null when it is not a finite, non-negative number
- * that prints as a plain decimal (a value below $0.000001 prints with an exponent
- * and is refused, so its reservation keeps counting in full).
+ * NOTE 3 (round 46): exact decimal agreement, never "the same microdollar". "0.21" and
+ * "0.210000" agree; "0.2099999" and "0.21" do not. False for anything that is not a
+ * plain decimal.
  */
+export function sameDecimal(a, b) {
+  if (usdToMicrosCeil(a) === null || usdToMicrosCeil(b) === null) return false;
+  const norm = (s) => { const [i, f = ""] = String(s).split("."); const g = f.replace(/0+$/, ""); return g ? `${i}.${g}` : i; };
+  return norm(a) === norm(b);
+}
+
+// ── The strict spend-report parser (round 46, Dot R46-F1 and R46-F2) ──────────
+// A small RFC 8259 scanner: it validates the whole text, refuses a duplicate key in
+// ANY object (keys compared after unescaping), and returns the raw text of each
+// top-level member, so the amount is the spend file's own number token, never a
+// float re-printed.
+class SpendReportRefused extends Error {}
+function scanTopObject(text) {
+  let i = 0;
+  const n = text.length;
+  const top = new Map();
+  let topIsObject = false;
+  const fail = (reason) => { throw new SpendReportRefused(reason); };
+  const ws = () => { while (i < n && (text[i] === " " || text[i] === "\t" || text[i] === "\n" || text[i] === "\r")) i++; };
+  const NUM = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  const str = () => {
+    const s = i;
+    if (text[i] !== '"') fail("not-json");
+    i++;
+    while (i < n) {
+      const c = text.charCodeAt(i);
+      if (c === 0x22) { i++; return JSON.parse(text.slice(s, i)); }
+      if (c < 0x20) fail("not-json");
+      if (c === 0x5c) {
+        const e = text[i + 1];
+        if (e !== undefined && '"\\/bfnrt'.includes(e)) { i += 2; continue; }
+        if (e === "u" && /^[0-9a-fA-F]{4}$/.test(text.slice(i + 2, i + 6))) { i += 6; continue; }
+        fail("not-json");
+      }
+      i++;
+    }
+    return fail("not-json");
+  };
+  const value = (depth) => {
+    if (depth > 64) fail("too-deep");
+    ws();
+    const c = text[i];
+    if (c === "{") {
+      if (depth === 0) topIsObject = true;
+      i++;
+      const keys = new Set();
+      ws();
+      if (text[i] === "}") { i++; return; }
+      for (;;) {
+        ws();
+        const k = str();
+        if (keys.has(k)) fail("duplicate-key");
+        keys.add(k);
+        ws();
+        if (text[i] !== ":") fail("not-json");
+        i++;
+        ws();
+        const start = i;
+        value(depth + 1);
+        if (depth === 0) top.set(k, text.slice(start, i));
+        ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "}") { i++; return; }
+        fail("not-json");
+      }
+    }
+    if (c === "[") {
+      i++;
+      ws();
+      if (text[i] === "]") { i++; return; }
+      for (;;) {
+        value(depth + 1);
+        ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "]") { i++; return; }
+        fail("not-json");
+      }
+    }
+    if (c === '"') { str(); return; }
+    for (const lit of ["true", "false", "null"]) if (text.startsWith(lit, i)) { i += lit.length; return; }
+    NUM.lastIndex = i;
+    const m = NUM.exec(text);
+    if (!m || !m[0]) fail("not-json");
+    i += m[0].length;
+  };
+  value(0);
+  ws();
+  if (i !== n) fail("not-json");
+  if (!topIsObject) fail("not-an-object");
+  return top;
+}
+
+/**
+ * Parse one spend report (the run's spend.json) strictly. Returns
+ * { ok: true, reservation, spentText, spentMicros } or { ok: false, reason }. Never throws.
+ * Refused: not text, over MAX_SPEND_REPORT_CHARS ("too-large"), not JSON, not an object, any duplicate key at any depth
+ * ("duplicate-key"), no top-level spent_usd ("no-spent-usd"), a spent_usd that is not
+ * a plain non-negative decimal number token ("malformed-spent-usd": no sign, no
+ * exponent, no string, null or array), no top-level reservation ("no-reservation"), or
+ * one that is not a reservation marker pathname ("malformed-reservation").
+ */
+export const MAX_SPEND_REPORT_CHARS = 1000000; // a spend.json is a few KB; the record carries it whole
+export function parseSpendReport(text) {
+  if (typeof text !== "string") return { ok: false, reason: "unreadable" };
+  if (text.length > MAX_SPEND_REPORT_CHARS) return { ok: false, reason: "too-large" };
+  let top;
+  try { top = scanTopObject(text); } catch (e) {
+    if (e instanceof SpendReportRefused) return { ok: false, reason: e.message };
+    return { ok: false, reason: "not-json" };
+  }
+  if (!top.has("spent_usd")) return { ok: false, reason: "no-spent-usd" };
+  const spentText = top.get("spent_usd");
+  const spentMicros = usdToMicrosCeil(spentText);
+  if (spentMicros === null) return { ok: false, reason: "malformed-spent-usd" };
+  if (!top.has("reservation")) return { ok: false, reason: "no-reservation" };
+  let reservation;
+  try { reservation = JSON.parse(top.get("reservation")); } catch { reservation = null; }
+  if (typeof reservation !== "string" || !parseMarker(reservation)) return { ok: false, reason: "malformed-reservation" };
+  return { ok: true, reservation, spentText, spentMicros };
+}
+
+/** Q1 (kept for callers of round 45): a JSON number as plain decimal text, or null. */
 export function spentUsdToDecimal(n) {
   if (typeof n !== "number" || !Number.isFinite(n) || n < 0) return null;
   const s = String(n);
   return usdToMicrosCeil(s) === null ? null : s;
 }
 
+// ── The curator act (round 46, Dot R46-F3) ─────────────────────────────────────
+/** The act key, derived from the curator's credential; null when INGEST_SECRET is unset (then no act verifies). */
+export function settleActKey(env = process.env) {
+  const s = String(env?.INGEST_SECRET || "").trim();
+  return s ? createHmac("sha256", s).update(ACT_KEY_LABEL).digest() : null;
+}
+
+/** The one canonical text an act's mac covers. */
+export function settleActPayload({ reservation, reservationMicros, proofSha256, realUsd, realMicros, dl, actedAt }) {
+  return JSON.stringify({
+    schema: SETTLE_ACT_SCHEMA,
+    reservation,
+    reservation_usd_micros: reservationMicros,
+    proof_sha256: proofSha256,
+    real_usd: realUsd,
+    real_usd_micros: realMicros,
+    dl,
+    acted_at: actedAt,
+  });
+}
+
+/** The act's mac (64 hex), or throws when there is no key. */
+export function settleActMac(fields, key) {
+  if (!key) throw new Error("settle: no act key (INGEST_SECRET is not set)");
+  return createHmac("sha256", key).update(settleActPayload(fields)).digest("hex");
+}
+
 /** The settle record's one canonical body text. */
-export function settleBody({ reservation, reservationMicros, realUsd, realMicros, proofPath, proofSha256, proofSpentUsd, dl, settledAt }) {
+export function settleBody({ reservation, reservationMicros, realUsd, realMicros, proofPath, proofSha256, proofText, dl, actedAt, actMac, settledAt }) {
   return JSON.stringify({
     schema: SETTLE_SCHEMA,
     reservation,
     reservation_usd_micros: reservationMicros,
     real_usd: realUsd,
     real_usd_micros: realMicros,
-    proof: { path: proofPath, sha256: proofSha256, spent_usd: proofSpentUsd },
-    dl,
+    proof: { path: proofPath, sha256: proofSha256, text: proofText },
+    act: { dl, acted_at: actedAt, mac: actMac },
     settled_at: settledAt,
   });
 }
 
-/** Check one settle record (pathname + raw body) on its own. Returns { ok, reason, record }. Never throws. */
-export function checkSettleRecord(pathname, body) {
+/**
+ * Check one settle record (pathname + raw body) on its own. Returns { ok, reason, record }. Never throws.
+ * `actKey` defaults to the key from the environment (settleActKey()); null means no act can verify.
+ */
+export function checkSettleRecord(pathname, body, { actKey } = {}) {
+  const key = actKey === undefined ? settleActKey() : actKey;
   const p = parseSettlePathname(pathname);
   if (!p) return { ok: false, reason: "malformed-pathname" };
   if (typeof body !== "string") return { ok: false, reason: "unreadable-body" };
   let o;
   try { o = JSON.parse(body); } catch { return { ok: false, reason: "malformed-body" }; }
-  if (!o || typeof o !== "object" || Array.isArray(o) || !o.proof || typeof o.proof !== "object" || Array.isArray(o.proof)) return { ok: false, reason: "malformed-body" };
+  const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+  if (!isObj(o) || !isObj(o.proof) || !isObj(o.act)) return { ok: false, reason: "malformed-body" };
   const marker = parseMarker(o.reservation);
   const fields = {
     reservation: o.reservation, reservationMicros: o.reservation_usd_micros, realUsd: o.real_usd,
-    realMicros: o.real_usd_micros, proofPath: o.proof.path, proofSha256: o.proof.sha256,
-    proofSpentUsd: o.proof.spent_usd, dl: o.dl, settledAt: o.settled_at,
+    realMicros: o.real_usd_micros, proofPath: o.proof.path, proofSha256: o.proof.sha256, proofText: o.proof.text,
+    dl: o.act.dl, actedAt: o.act.acted_at, actMac: o.act.mac, settledAt: o.settled_at,
   };
   // Byte-exact to the canonical text: refuses duplicate keys, extra keys, reordered keys and stray whitespace.
   if (o.schema !== SETTLE_SCHEMA || settleBody(fields) !== body) return { ok: false, reason: "malformed-body" };
@@ -334,14 +506,25 @@ export function checkSettleRecord(pathname, body) {
   if (typeof fields.realUsd !== "string" || usdToMicrosCeil(fields.realUsd) === null) return { ok: false, reason: "malformed-real-usd" };
   if (!Number.isSafeInteger(fields.realMicros) || fields.realMicros < 0 || fields.realMicros !== usdToMicrosCeil(fields.realUsd) || fields.realMicros !== p.realMicros) return { ok: false, reason: "real-amount-mismatch" };
   // B1: the digest must itself be a string of 64 lowercase hex characters (an array that prints as one is refused).
-  if (typeof fields.proofPath !== "string" || !fields.proofPath.trim() || !isSha256(fields.proofSha256)) return { ok: false, reason: "malformed-proof" };
-  // Q1 / B3: the amount is the spend file's own figure, never one typed beside it.
-  if (spentUsdToDecimal(fields.proofSpentUsd) === null || String(fields.proofSpentUsd) !== fields.realUsd) return { ok: false, reason: "amount-not-from-proof" };
-  // Q2: a curator act.
+  if (typeof fields.proofPath !== "string" || !fields.proofPath.trim() || !isSha256(fields.proofSha256) || typeof fields.proofText !== "string") return { ok: false, reason: "malformed-proof" };
+  // R46-F1: the pinned spend file is the one carried here, byte for byte.
+  if (sha256Hex(fields.proofText) !== fields.proofSha256) return { ok: false, reason: "proof-digest-mismatch" };
+  // R46-F2: one unambiguous spend report.
+  const rep = parseSpendReport(fields.proofText);
+  if (!rep.ok) return { ok: false, reason: `spend-report-${rep.reason}` };
+  // R46-F1: the spend report is this reservation's own.
+  if (rep.reservation !== o.reservation) return { ok: false, reason: "proof-not-bound-to-reservation" };
+  // Q1 / B3: the amount is the spend file's own figure, exactly, never one typed beside it.
+  if (rep.spentText !== fields.realUsd) return { ok: false, reason: "amount-not-from-proof" };
+  // Q2 / R46-F3: a verified curator act for this reservation, this proof and this amount.
   if (!isDl(fields.dl)) return { ok: false, reason: "missing-or-malformed-dl" };
+  if (!isInstant(fields.actedAt)) return { ok: false, reason: "malformed-acted-at" };
+  if (!isSha256(fields.actMac)) return { ok: false, reason: "act-not-verified" };
+  if (!key) return { ok: false, reason: "act-key-unavailable" };
+  const want = Buffer.from(settleActMac(fields, key), "hex");
+  if (!timingSafeEqual(want, Buffer.from(fields.actMac, "hex"))) return { ok: false, reason: "act-not-verified" };
   // NOTE (round 45): an impossible ISO-shaped instant is refused, never thrown.
-  const t = typeof fields.settledAt === "string" && ISO_RE.test(fields.settledAt) ? new Date(fields.settledAt) : null;
-  if (!t || Number.isNaN(t.getTime()) || t.toISOString() !== fields.settledAt) return { ok: false, reason: "malformed-settled-at" };
+  if (!isInstant(fields.settledAt)) return { ok: false, reason: "malformed-settled-at" };
   return { ok: true, reason: null, record: { pathname, ...fields } };
 }
 
@@ -358,12 +541,13 @@ export function markerKindOf(body) {
  * Pure: the settle adjustment for a window. `markers` maps each in-window marker
  * pathname to its microdollars; `records` is [{ pathname, body }] (body null when
  * unread); `kinds` maps each marker a record names to the kind its body declares
- * (absent or null = unread, so no record for it counts). Returns
- * { adjustMicros, settled, conflicts, ignored }. The adjustment for a reservation
- * is never below what the reservation would count with no record at all, except for
- * one record, valid on its own, that settles it lower.
+ * (absent or null = unread, so no record for it counts); `actKey` defaults to the
+ * environment's. Returns { adjustMicros, settled, conflicts, ignored }. The adjustment
+ * for a reservation is never below what the reservation would count with no record at
+ * all, except for one record, valid on its own, that settles it lower.
  */
-export function settleLedger(markers, records, kinds = new Map()) {
+export function settleLedger(markers, records, kinds = new Map(), { actKey } = {}) {
+  const key = actKey === undefined ? settleActKey() : actKey;
   const groups = new Map(); // reservation pathname -> records naming it
   const ignored = [];
   for (const r of records || []) {
@@ -382,7 +566,7 @@ export function settleLedger(markers, records, kinds = new Map()) {
     // Each record on its own: would it be counted if it were the only one?
     const valid = [];
     for (const r of rs) {
-      const c = checkSettleRecord(r.pathname, r.body);
+      const c = checkSettleRecord(r.pathname, r.body, { actKey: key });
       if (!c.ok) { ignored.push({ pathname: r.pathname, reason: c.reason }); continue; }
       if (c.record.reservationMicros !== reservationMicros) { ignored.push({ pathname: r.pathname, reason: "reservation-amount-mismatch" }); continue; }
       if (kind !== SETTLE_KIND) { ignored.push({ pathname: r.pathname, reason: kind === null ? "marker-kind-unread" : "not-a-study-reservation" }); continue; }
@@ -440,16 +624,31 @@ async function readSettleRecords(markers, markerUrls = new Map()) {
 }
 
 /**
- * Write one settle record. Never overwrites. Returns { pathname, body } (throws on a
- * malformed input or a failed write). The amount is the spend file's `spent_usd`.
+ * Build one settle record (pathname + canonical body) from the run's spend file text
+ * and the curator's act, and check it exactly as the window reader will. Throws on
+ * anything the reader would ignore. Pure (no store access).
  */
-export async function writeSettleRecord({ reservation, proofSpentUsd, proofPath, proofSha256, dl, now = new Date(), nonce }) {
+export function buildSettleRecord({ reservation, proofPath, proofText, dl, actedAt, actMac, now = new Date(), nonce, actKey }) {
   const marker = parseMarker(reservation);
-  const realUsd = spentUsdToDecimal(proofSpentUsd);
-  const realMicros = realUsd === null ? null : usdToMicrosCeil(realUsd);
-  if (!marker || realMicros === null || !isSha256(proofSha256) || !isDl(dl) || typeof proofPath !== "string" || !proofPath.trim() || !/^[0-9a-f]{8}$/.test(String(nonce))) throw new Error("settle: malformed input");
-  const pathname = `${SETTLE_PREFIX}${marker.day}/${marker.stem}__${nonce}__${realMicros}.json`;
-  const body = settleBody({ reservation, reservationMicros: marker.micros, realUsd, realMicros, proofPath, proofSha256, proofSpentUsd, dl, settledAt: now.toISOString() });
+  if (!marker || !/^[0-9a-f]{8}$/.test(String(nonce))) throw new Error("settle: malformed input");
+  const rep = parseSpendReport(proofText);
+  if (!rep.ok) throw new Error(`settle: the spend report is refused (${rep.reason})`);
+  const pathname = `${SETTLE_PREFIX}${marker.day}/${marker.stem}__${nonce}__${rep.spentMicros}.json`;
+  const body = settleBody({
+    reservation, reservationMicros: marker.micros, realUsd: rep.spentText, realMicros: rep.spentMicros,
+    proofPath, proofSha256: sha256Hex(proofText), proofText, dl, actedAt, actMac, settledAt: now.toISOString(),
+  });
+  const c = checkSettleRecord(pathname, body, { actKey });
+  if (!c.ok) throw new Error(`settle: the record would not be counted (${c.reason})`);
+  return { pathname, body };
+}
+
+/**
+ * Write one settle record. Never overwrites. Returns { pathname, body } (throws on a
+ * malformed input, on a record the reader would ignore, or on a failed write).
+ */
+export async function writeSettleRecord(args) {
+  const { pathname, body } = buildSettleRecord(args);
   await put(pathname, body, { access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: false });
   return { pathname, body };
 }
@@ -512,7 +711,17 @@ export function budgetNotice(budget) {
  * charged — same reasoning as _quota.js's recordCouncilRun). Never throws: a
  * lost marker under-counts by one run (~$0.12), which the margin absorbs.
  */
-export async function recordSpend(kind, { usd } = {}) {
+export async function recordSpend(kind, opts = {}) {
+  return (await recordSpendAt(kind, opts)).ok;
+}
+
+/**
+ * recordSpend, returning the marker's pathname as well: { ok, pathname } (pathname
+ * null when the write failed). Round 46: a paid run keeps this pathname and writes it
+ * into its spend file as `reservation`, which is what binds the spend file to its
+ * own reservation for the settle step. Never throws.
+ */
+export async function recordSpendAt(kind, { usd } = {}) {
   const cost = Number.isFinite(usd) ? usd : estimatedCostUsd(kind);
   const micros = Math.max(0, Math.round(cost * 1e6));
   const now = new Date();
@@ -526,9 +735,9 @@ export async function recordSpend(kind, { usd } = {}) {
       contentType: "application/json",
       addRandomSuffix: false, allowOverwrite: true,
     });
-    return true;
+    return { ok: true, pathname: key };
   } catch {
-    return false;
+    return { ok: false, pathname: null };
   }
 }
 

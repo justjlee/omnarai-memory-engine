@@ -1,18 +1,28 @@
 // Settle one budget reservation with the run's REAL spend (round 44, 2026-12-18;
-// the curator's policy, xz, 18 Dec 2026, relay #34).
+// the curator's policy, xz, 18 Dec 2026, relay #34; round 46 fix of Dot's R46-F1/F2/F3).
 //
-// A local run reserves its estimate before it spends (scripts/budget-preflight.mjs).
-// Once it is over, the operator names that one reservation marker, the run's own spend
-// file and the curator decision that allows the settle. The rolling 30-day window then
+// A local run reserves its estimate before it spends (scripts/budget-preflight.mjs), keeps
+// the reservation marker's pathname, and writes it into its spend file as "reservation".
+// Once the run is over, the operator names that one reservation marker, the run's own spend
+// file and the curator's decision-log entry for this settle. The rolling 30-day window then
 // counts the real spend in place of the reservation (api/_budget.js, "Settle records").
 //
-//   node scripts/budget-settle.mjs --reservation <budget/spend/…json> --proof <path/to/spend.json> --dl DL-#### [--real-usd <decimal>] [--yes]
+//   node scripts/budget-settle.mjs --reservation <budget/spend/…json> --proof <path/to/spend.json> --dl DL-#### [--decision-log <path>] [--real-usd <decimal>] [--yes]
 //
 // The curator's policy, enforced here and again by the window reader:
-//   Q1 the amount is the spend file's `spent_usd` (a finite, non-negative JSON number),
-//      rounded UP to whole microdollars, never lower. --real-usd is optional: when given
-//      it is only a cross-check, and any difference from the file refuses.
-//   Q2 --dl names the curator's decision-log entry (DL-####); without it, refused.
+//   Q1 the amount is the spend file's `spent_usd`, and the spend file must be the
+//      reservation's own: the strict parser refuses any duplicate key, needs exactly one
+//      top-level `spent_usd` (a plain non-negative decimal number token) and a top-level
+//      `reservation` equal to --reservation. The amount is that token's exact text, rounded
+//      UP to whole microdollars, never lower. --real-usd is optional: when given it is only
+//      a cross-check and must agree with the file as an exact decimal (NOTE 3: "0.21" and
+//      "0.210" agree; "0.2099999" and "0.21" do not).
+//   Q2 a curator act: the decision-log entry --dl (in --decision-log, default
+//      governance/decision-log.md of this checkout) must exist once and name this
+//      reservation's pathname, the spend file's sha256 and the amount; the record carries an
+//      act whose mac (HMAC-SHA256 under a key derived from INGEST_SECRET, the curator's
+//      credential) covers the reservation, its amount, the sha256, the real amount and the DL.
+//      Without INGEST_SECRET in the environment, refused.
 //   Q3 only paid-run reservations: the marker's body must say kind "study".
 //   Q4 no corrections: a reservation with any settle record already is refused.
 //
@@ -30,43 +40,87 @@
 // docs/budget-settle/README.md.
 
 import fs from "node:fs";
-import { createHash, randomBytes } from "node:crypto";
+import path from "node:path";
+import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
-  windowLedger, settleLedger, parseMarker, parseSettlePathname, usdToMicrosCeil, spentUsdToDecimal, readMarkerKind,
-  writeSettleRecord, settleBody, SETTLE_PREFIX, SETTLE_KIND, DL_RE,
+  windowLedger, settleLedger, parseMarker, parseSettlePathname, usdToMicrosCeil, readMarkerKind, parseSpendReport,
+  sameDecimal, sha256Hex, settleActKey, settleActMac, buildSettleRecord, writeSettleRecord, SETTLE_KIND, DL_RE,
 } from "../api/_budget.js";
 
 const usd = (micros) => `$${(micros / 1e6).toFixed(6)}`;
+export const DEFAULT_DECISION_LOG = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "governance", "decision-log.md");
+
+/**
+ * R46-F3 (writer side): the decision-log entry `dl` must appear exactly once as a heading
+ * ("## DL-#### ...") and its section must name the reservation pathname, the spend file's
+ * sha256 and the amount (as a whole decimal token). Returns null when it does, else the reason.
+ */
+export function decisionLogNames(text, { dl, reservation, proofSha256, realUsd }) {
+  if (typeof text !== "string") return "the decision log cannot be read";
+  const lines = text.split("\n");
+  const heads = [];
+  lines.forEach((l, i) => { if (new RegExp(`^## ${dl}(?![0-9])`).test(l)) heads.push(i); });
+  if (heads.length !== 1) return `${dl} ${heads.length ? "appears more than once" : "is not an entry"} in the decision log`;
+  let end = heads[0] + 1;
+  while (end < lines.length && !/^## /.test(lines[end])) end++;
+  const section = lines.slice(heads[0], end).join("\n");
+  const missing = [];
+  if (!section.includes(reservation)) missing.push("the reservation pathname");
+  if (!section.includes(proofSha256)) missing.push("the spend file's sha256");
+  const amt = realUsd.replace(/\./g, "\\.");
+  if (!new RegExp(`(^|[^0-9.])${amt}([^0-9]|$)`).test(section)) missing.push(`the amount ${realUsd}`);
+  return missing.length ? `${dl} does not name ${missing.join(", ")}: it is not the curator's act for this settle` : null;
+}
 
 /**
  * The whole settle step. Returns { code, ... } and never exits; the CLI below maps code to the exit status.
  * `log` receives each printed line. `realUsd` is optional (a cross-check against the spend file).
+ * `env` supplies INGEST_SECRET (the act key); `decisionLogPath` the decision log to check --dl against.
  */
-export async function settleReservation({ reservation, realUsd, proofPath, dl, yes = false, now = new Date(), nonce, log = console.log }) {
+export async function settleReservation({ reservation, realUsd, proofPath, dl, decisionLogPath = DEFAULT_DECISION_LOG, yes = false, now = new Date(), nonce, log = console.log, env = process.env }) {
   const refuse = (reason) => { log(`[settle] REFUSED: ${reason}. Nothing was written.`); return { code: 1, reason }; };
 
   const marker = parseMarker(reservation);
   if (!marker) return refuse(`"${reservation}" is not a reservation marker pathname (budget/spend/<day>/<ts>__<rand>__<micros>.json)`);
-  // Q2: a curator act.
+  // Q2: a curator act names a decision-log number.
   if (typeof dl !== "string" || !DL_RE.test(dl)) return refuse(`--dl ${dl === undefined ? "is missing" : `"${dl}" is not a decision-log number`}: a settle needs the curator's decision (DL-####)`);
   if (realUsd !== undefined && usdToMicrosCeil(realUsd) === null) return refuse(`--real-usd "${realUsd}" is not a plain decimal amount in dollars`);
 
-  // Q1: the amount comes from the run's own spend file.
+  // Q1: the amount comes from the run's own spend file, parsed strictly.
   if (typeof proofPath !== "string" || !proofPath.trim()) return refuse("--proof is not a file path");
   let proofBytes;
   try { proofBytes = fs.readFileSync(proofPath); } catch (e) { return refuse(`the proof file cannot be read (${e.code || e.message})`); }
-  const proofSha256 = createHash("sha256").update(proofBytes).digest("hex");
-  let proof;
-  try { proof = JSON.parse(proofBytes.toString("utf8")); } catch { return refuse("the proof file is not JSON (it must be the run's spend.json)"); }
-  if (!proof || typeof proof !== "object" || Array.isArray(proof) || !Object.hasOwn(proof, "spent_usd")) return refuse("the proof file has no spent_usd (it must be the run's spend.json)");
-  const proofSpentUsd = proof.spent_usd;
-  const realText = spentUsdToDecimal(proofSpentUsd);
-  if (realText === null) return refuse(`the proof file's spent_usd (${JSON.stringify(proofSpentUsd)}) is not a finite, non-negative amount in plain decimal dollars`);
-  const realMicros = usdToMicrosCeil(realText);
-  if (realUsd !== undefined && usdToMicrosCeil(realUsd) !== realMicros) {
-    return refuse(`--real-usd ${realUsd} (${usd(usdToMicrosCeil(realUsd))}) differs from the proof file's spent_usd ${realText} (${usd(realMicros)}); the amount is the file's, never another`);
+  const proofText = proofBytes.toString("utf8");
+  if (!Buffer.from(proofText, "utf8").equals(proofBytes)) return refuse("the proof file is not UTF-8 text (it must be the run's spend.json)");
+  const proofSha256 = sha256Hex(proofBytes);
+  const rep = parseSpendReport(proofText);
+  if (!rep.ok) {
+    const why = {
+      "too-large": "is too large for a spend report", "not-json": "is not JSON", "not-an-object": "is not a JSON object", "too-deep": "is nested too deeply",
+      "duplicate-key": "has a duplicate key (an ambiguous spend report)", "no-spent-usd": "has no spent_usd",
+      "malformed-spent-usd": "has a spent_usd that is not a plain, non-negative decimal number",
+      "no-reservation": "names no reservation (the run must write its reservation pathname into its spend.json)",
+      "malformed-reservation": "names a reservation that is not a marker pathname",
+    }[rep.reason] || rep.reason;
+    return refuse(`the proof file ${why} (it must be this run's own spend.json)`);
   }
+  // R46-F1: the spend file is this reservation's own.
+  if (rep.reservation !== reservation) return refuse(`the proof file is the spend report of ${rep.reservation}, not of ${reservation}: a settle takes only the reservation's own spend file`);
+  const realText = rep.spentText;
+  const realMicros = rep.spentMicros;
+  // NOTE 3: exact decimal agreement.
+  if (realUsd !== undefined && !sameDecimal(realUsd, realText)) {
+    return refuse(`--real-usd ${realUsd} differs from the proof file's spent_usd ${realText}; the amount is the file's, never another, and a cross-check must agree exactly`);
+  }
+
+  // R46-F3: the curator's act.
+  const actKey = settleActKey(env);
+  if (!actKey) return refuse("INGEST_SECRET (the curator's credential) is not set, so no curator act can be made");
+  let logText;
+  try { logText = fs.readFileSync(decisionLogPath, "utf8"); } catch (e) { return refuse(`the decision log cannot be read (${e.code || e.message})`); }
+  const notAct = decisionLogNames(logText, { dl, reservation, proofSha256, realUsd: realText });
+  if (notAct) return refuse(notAct);
 
   let before;
   try { before = await windowLedger(); } catch (e) { return refuse(`the ledger cannot be read (${String(e?.message || e)}), so nothing can be checked`); }
@@ -80,36 +134,36 @@ export async function settleReservation({ reservation, realUsd, proofPath, dl, y
   if (kind !== SETTLE_KIND) return refuse(`${reservation} is ${kind === null ? "a marker whose body cannot be read or names no kind" : `a "${kind}" marker`}; only a paid-run reservation (kind "${SETTLE_KIND}") may be settled`);
 
   const n = nonce || randomBytes(4).toString("hex");
-  const plannedPath = `${SETTLE_PREFIX}${marker.day}/${marker.stem}__${n}__${realMicros}.json`;
+  const actedAt = now.toISOString();
+  const actMac = settleActMac({ reservation, reservationMicros: marker.micros, proofSha256, realUsd: realText, realMicros, dl, actedAt }, actKey);
+  const args = { reservation, proofPath, proofText, dl, actedAt, actMac, now, nonce: n, actKey };
   // The window after, computed by the same rule the ledger applies, on the exact record that would be written.
-  const plannedBody = settleBody({
-    reservation, reservationMicros: marker.micros, realUsd: realText, realMicros,
-    proofPath, proofSha256, proofSpentUsd, dl, settledAt: now.toISOString(),
-  });
+  let planned;
+  try { planned = buildSettleRecord(args); } catch (e) { return refuse(String(e?.message || e)); }
   const kinds = new Map(before.kinds);
   kinds.set(reservation, kind);
-  const afterSettle = settleLedger(before.markers, [...before.records, { pathname: plannedPath, body: plannedBody }], kinds);
+  const afterSettle = settleLedger(before.markers, [...before.records, planned], kinds, { actKey });
   const afterMicros = before.markerMicros + afterSettle.adjustMicros;
-  if (!afterSettle.settled.some((s) => s.settle === plannedPath)) {
-    const why = afterSettle.ignored.filter((i) => i.pathname === plannedPath).map((i) => i.reason).join(", ");
+  if (!afterSettle.settled.some((s) => s.settle === planned.pathname)) {
+    const why = afterSettle.ignored.filter((i) => i.pathname === planned.pathname).map((i) => i.reason).join(", ");
     return refuse(`the record would not be counted (${why || "unknown"})`);
   }
 
   log(`[settle] reservation   ${reservation} (${usd(marker.micros)}, kind "${kind}")`);
   log(`[settle] real spend    spent_usd ${realText} from the proof file -> ${realMicros} microdollars (${usd(realMicros)}), counted in its place`);
-  log(`[settle] proof         ${proofPath} sha256 ${proofSha256}`);
-  log(`[settle] decision      ${dl}`);
+  log(`[settle] proof         ${proofPath} sha256 ${proofSha256} (names this reservation)`);
+  log(`[settle] curator act   ${dl} (names this reservation, sha256 and amount), mac ${actMac.slice(0, 12)}…`);
   log(`[settle] window before ${usd(before.totalMicros)} (${before.markers.size} markers, ${before.settle.settled.length} settled, ${before.settle.conflicts.length} in conflict)`);
   log(`[settle] window after  ${usd(afterMicros)}`);
 
   if (!yes) {
-    log(`[settle] DRY RUN: nothing written. Re-run with --yes to write ${plannedPath}.`);
-    return { code: 0, dryRun: true, before: before.totalMicros, after: afterMicros, plannedPath, proofSha256, realMicros };
+    log(`[settle] DRY RUN: nothing written. Re-run with --yes to write ${planned.pathname}.`);
+    return { code: 0, dryRun: true, before: before.totalMicros, after: afterMicros, plannedPath: planned.pathname, proofSha256, realMicros };
   }
 
   let written;
   try {
-    written = await writeSettleRecord({ reservation, proofSpentUsd, proofPath, proofSha256, dl, now, nonce: n });
+    written = await writeSettleRecord(args);
   } catch (e) {
     log(`[settle] NOT CONFIRMED: the write failed (${String(e?.message || e)}); it may or may not have landed. Read the ledger before any retry.`);
     return { code: 3, reason: "write-failed" };
@@ -137,11 +191,12 @@ function arg(name) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const reservation = arg("--reservation"), proofPath = arg("--proof"), dl = arg("--dl");
   const hasReal = process.argv.includes("--real-usd"), realUsd = hasReal ? arg("--real-usd") : undefined;
+  const hasLog = process.argv.includes("--decision-log"), decisionLogPath = hasLog ? arg("--decision-log") : DEFAULT_DECISION_LOG;
   const bad = (v) => !v || v.startsWith("--");
-  if (bad(reservation) || bad(proofPath) || bad(dl) || (hasReal && bad(realUsd))) {
-    console.error("usage: budget-settle.mjs --reservation <budget/spend/…json> --proof <path/to/spend.json> --dl DL-#### [--real-usd <decimal>] [--yes]");
+  if (bad(reservation) || bad(proofPath) || bad(dl) || (hasReal && bad(realUsd)) || (hasLog && bad(decisionLogPath))) {
+    console.error("usage: budget-settle.mjs --reservation <budget/spend/…json> --proof <path/to/spend.json> --dl DL-#### [--decision-log <path>] [--real-usd <decimal>] [--yes]");
     process.exit(2);
   }
-  const r = await settleReservation({ reservation, realUsd, proofPath, dl, yes: process.argv.includes("--yes") });
+  const r = await settleReservation({ reservation, realUsd, proofPath, dl, decisionLogPath, yes: process.argv.includes("--yes") });
   process.exit(r.code);
 }

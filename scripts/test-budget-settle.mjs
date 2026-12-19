@@ -1,6 +1,8 @@
 // The budget settle step (round 44, 2026-12-18): a settled reservation counts its real
 // spend in place of its estimate; every rule fails toward counting the reservation in full.
 // Round 45 (relay #34): Dot's B1-B4 + NOTE as R45-* regressions, and the curator's policy (xz, 18 Dec 2026) as POL-*.
+// Round 46 (relay #35): Dot's R46-F1, R46-F2, R46-F3 and NOTE 3 as R46-* regressions (schema budget-settle/3: the
+// spend file is bound to its own reservation, parsed strictly, and the curator's act is a verified mac).
 // In-memory blob store only: nothing here can reach a real ledger.
 //
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-budget-settle.mjs
@@ -13,12 +15,18 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { __reset, __dumpPrivate, __seedPrivate, __readPrivateRaw } from "@vercel/blob";
 import { list, put } from "../api/_blob.js";
+// Names that existed at ce2f92e are imported by name; the round-46 names through the namespace, so this file still
+// loads at ce2f92e and each R46 test there fails on its finding, not on an import.
+import * as B from "../api/_budget.js";
 import {
   spentLast30DaysUsd, checkBudget, budgetStatus, settleLedger, checkSettleRecord, usdToMicrosCeil, settleBody,
   writeSettleRecord, parseMarker,
 } from "../api/_budget.js";
 import { preflightSpend } from "./budget-preflight.mjs";
 import { settleReservation } from "./budget-settle.mjs";
+
+// The act key in this hermetic run only (the real one derives from the curator's INGEST_SECRET).
+process.env.INGEST_SECRET = "r46-hermetic-test-curator-secret";
 
 // main b32e50bc3f32ca197c5806cc99889e9c36b435b6's spentLast30DaysUsd, verbatim but for its name: the reference
 // the new window must equal, byte for byte, whenever no settle record changes it.
@@ -49,12 +57,24 @@ async function spentLast30DaysUsdOnMain() {
 const faults = globalThis.__MEM_BLOB__.faults;
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "settle-"));
 const sha = (b) => createHash("sha256").update(b).digest("hex");
-const spendFile = (spent = 0.21) => {
-  const p = path.join(tmp(), "spend.json");
-  fs.writeFileSync(p, JSON.stringify({ ceiling_usd: 15, spent_usd: spent, calls: 3, no_usage: 0, halted: false, by_model: {} }, null, 1));
-  return p;
-};
+const writeTmp = (name, text) => { const p = path.join(tmp(), name); fs.writeFileSync(p, text); return p; };
+// A run's spend.json. Round 46: it names its own reservation (the pathname preflightSpend returned).
+const spendText = (res, spent = 0.21, extra = {}) => JSON.stringify({ ceiling_usd: 15, reservation: res, spent_usd: spent, calls: 3, no_usage: 0, halted: false, by_model: {}, ...extra }, null, 1);
+const spendFile = (res, spent = 0.21, extra) => writeTmp("spend.json", spendText(res, spent, extra));
+// A decision log whose entry `dl` is the curator's act for this reservation, this spend file and this amount.
+const actLog = (res, proofPath, amount, dl = "DL-0999") => writeTmp("decision-log.md", [
+  "# Decision log (test fixture)", "",
+  `## ${dl} · 2026-12-19 · Settle the paid-run reservation`,
+  `- Decider: xz. Reservation ${res}; spend file sha256 ${sha(fs.readFileSync(proofPath))}; settled at $${amount}.`, "",
+  "## DL-1000 · 2026-12-19 · Another decision", "- Unrelated.", "",
+].join("\n"));
 const quiet = { log: () => {} };
+// The settle CLI step with a bound spend file and a decision-log act, unless the caller gives its own.
+async function settle(res, { spent = 0.21, proof, dl = "DL-0999", decisionLogPath, amount, ...rest } = {}) {
+  const proofPath = proof ?? spendFile(res, spent);
+  const logPath = decisionLogPath ?? actLog(res, proofPath, amount ?? String(spent), dl);
+  return settleReservation({ reservation: res, proofPath, dl, decisionLogPath: logPath, ...quiet, ...rest });
+}
 const settles = () => __dumpPrivate("budget/settle/");
 const markers = () => __dumpPrivate("budget/spend/");
 const dayAgo = (n) => new Date(Date.now() - n * 86400000);
@@ -70,12 +90,33 @@ async function reserve(usd) {
   return added[0];
 }
 const freshLedger = () => { __reset(); delete faults.list; delete faults.put; };
+const recordAt = (res, micros, nonce = "000000a1") => { const { day, stem } = parseMarker(res); return `budget/settle/${day}/${stem}__${nonce}__${micros}.json`; };
+const studyAt = (micros = 15000000, rand = "study1", p = markerAt(new Date(), micros, rand)) => { __seedPrivate(p, { at: "x", kind: "study", usd: micros / 1e6 }); return p; };
+// A schema-3 record's fields for `res`, its proof text naming `res`; the act's mac is computed over the final fields
+// (so each override below fails on its own rule alone) unless `actMac` is overridden.
+function fieldsFor(res, spent = 0.21, over = {}, key = B.settleActKey()) {
+  const proofText = "proofText" in over ? over.proofText : JSON.stringify({ reservation: res, spent_usd: spent });
+  const realUsd = "realUsd" in over ? over.realUsd : String(spent);
+  const f = {
+    reservation: res, reservationMicros: parseMarker(res).micros, realUsd, realMicros: usdToMicrosCeil(String(realUsd)),
+    proofPath: "runs/p6/spend.json", proofSha256: sha(String(proofText)), proofText, dl: "DL-0999",
+    actedAt: "2026-12-18T12:00:00.000Z", settledAt: "2026-12-18T12:00:00.000Z", ...over,
+  };
+  if (!("actMac" in over)) f.actMac = key ? B.settleActMac(f, key) : "0".repeat(64);
+  return f;
+}
+const bodyFor = (res, spent, over, key) => settleBody(fieldsFor(res, spent, over, key));
+// Arguments for writeSettleRecord (a record valid on its own).
+const writeArgs = (res, spent, nonce) => {
+  const f = fieldsFor(res, spent);
+  return { reservation: res, proofPath: f.proofPath, proofText: f.proofText, dl: f.dl, actedAt: f.actedAt, actMac: f.actMac, now: new Date(f.settledAt), nonce };
+};
 
 test("BS-01 reserve 15 then settle 0.21: the window counts 0.21", async () => {
   freshLedger();
   const res = await reserve(15);
   assert.equal(await spentLast30DaysUsd(), 15);
-  const r = await settleReservation({ dl: "DL-0001", reservation: res, realUsd: "0.21", proofPath: spendFile(), yes: true, ...quiet });
+  const r = await settle(res, { realUsd: "0.21", yes: true });
   assert.equal(r.code, 0, JSON.stringify(r));
   assert.equal(settles().length, 1);
   assert.equal(await spentLast30DaysUsd(), 0.21);
@@ -88,17 +129,17 @@ test("BS-02 other markers keep counting: council 0.12 + reservation 15 settled t
   seedMarker(markerAt(new Date(), 120000, "cnc001"));
   const res = await reserve(15);
   assert.equal(await spentLast30DaysUsd(), 15.12);
-  assert.equal((await settleReservation({ dl: "DL-0001", reservation: res, realUsd: "0.21", proofPath: spendFile(), yes: true, ...quiet })).code, 0);
+  assert.equal((await settle(res, { realUsd: "0.21", yes: true })).code, 0);
   assert.equal(await spentLast30DaysUsd(), 0.33);
 });
 
 test("BS-03 a second settle of the same reservation is refused and writes nothing", async () => {
   freshLedger();
   const res = await reserve(15);
-  assert.equal((await settleReservation({ dl: "DL-0001", reservation: res, realUsd: "0.21", proofPath: spendFile(), yes: true, ...quiet })).code, 0);
+  assert.equal((await settle(res, { yes: true })).code, 0);
   const once = settles();
   for (const yes of [false, true]) {
-    const r = await settleReservation({ dl: "DL-0001", reservation: res, realUsd: "0.05", proofPath: spendFile(0.05), yes, ...quiet });
+    const r = await settle(res, { spent: 0.05, realUsd: "0.05", yes });
     assert.equal(r.code, 1);
     assert.match(r.reason, /settles once/);
   }
@@ -109,10 +150,9 @@ test("BS-03 a second settle of the same reservation is refused and writes nothin
 test("BS-04 two settle records for one reservation (a race, or one forced in) are a conflict: both at 0.21, the reservation counts in full", async () => {
   freshLedger();
   const res = await reserve(15);
-  const proof = sha("p");
-  await writeSettleRecord({ reservation: res, proofSpentUsd: 0.21, dl: "DL-0001", proofPath: "a/spend.json", proofSha256: proof, nonce: "00000001" });
+  await writeSettleRecord(writeArgs(res, 0.21, "00000001"));
   assert.equal(await spentLast30DaysUsd(), 0.21);
-  await writeSettleRecord({ reservation: res, proofSpentUsd: 0.21, dl: "DL-0001", proofPath: "a/spend.json", proofSha256: proof, nonce: "00000002" });
+  await writeSettleRecord(writeArgs(res, 0.21, "00000002"));
   assert.equal(settles().length, 2);
   assert.equal(await spentLast30DaysUsd(), 15);
 });
@@ -120,7 +160,7 @@ test("BS-04 two settle records for one reservation (a race, or one forced in) ar
 test("BS-05 settle above the reservation: the larger (the real spend) counts", async () => {
   freshLedger();
   const res = await reserve(15);
-  assert.equal((await settleReservation({ dl: "DL-0001", reservation: res, realUsd: "18.5", proofPath: spendFile(18.5), yes: true, ...quiet })).code, 0);
+  assert.equal((await settle(res, { spent: 18.5, realUsd: "18.5", yes: true })).code, 0);
   assert.equal(await spentLast30DaysUsd(), 18.5);
 });
 
@@ -128,11 +168,11 @@ test("BS-06 settle of a missing reservation is refused, and a record forced in f
   freshLedger();
   await reserve(15);
   const ghost = markerAt(new Date(), 9000000, "zzz999");
-  const r = await settleReservation({ dl: "DL-0001", reservation: ghost, realUsd: "0.21", proofPath: spendFile(), yes: true, ...quiet });
+  const r = await settle(ghost, { yes: true });
   assert.equal(r.code, 1);
   assert.match(r.reason, /no reservation/);
   assert.deepEqual(settles(), []);
-  await writeSettleRecord({ reservation: ghost, proofSpentUsd: 0.21, dl: "DL-0001", proofPath: "a/spend.json", proofSha256: sha("p"), nonce: "0000000a" });
+  await writeSettleRecord(writeArgs(ghost, 0.21, "0000000a"));
   assert.equal(await spentLast30DaysUsd(), 15);
   assert.equal(await spentLast30DaysUsd(), await spentLast30DaysUsdOnMain());
 });
@@ -141,7 +181,7 @@ test("BS-07 a reservation outside the window is refused (it already counts nothi
   freshLedger();
   const old = markerAt(dayAgo(40), 15000000);
   seedMarker(old);
-  const r = await settleReservation({ dl: "DL-0001", reservation: old, realUsd: "0.21", proofPath: spendFile(), yes: true, ...quiet });
+  const r = await settle(old, { yes: true });
   assert.equal(r.code, 1);
   assert.deepEqual(settles(), []);
 });
@@ -168,14 +208,16 @@ test("BS-08 with no settle record the window is byte-identical to main's sum (em
 test("BS-09 fail closed: a list error on the markers or on the settle records refuses", async () => {
   for (const prefix of ["budget/spend/", "budget/settle/"]) {
     freshLedger();
-    await reserve(15);
+    const res = await reserve(15);
+    const proof = spendFile(res);
+    const log = actLog(res, proof, "0.21");
     faults.list = (p) => String(p || "").startsWith(prefix);
     try {
       await assert.rejects(spentLast30DaysUsd(), /injected list failure/);
       const b = await checkBudget("council");
       assert.equal(b.allowed, false);
       assert.equal(b.reason, "ledger-unavailable-failclosed");
-      const r = await settleReservation({ dl: "DL-0001", reservation: markers()[0], realUsd: "0.21", proofPath: spendFile(), yes: true, ...quiet });
+      const r = await settle(res, { proof, decisionLogPath: log, yes: true });
       assert.equal(r.code, 1);
       assert.match(r.reason, /ledger cannot be read/);
     } finally { delete faults.list; }
@@ -187,25 +229,28 @@ test("BS-10 a malformed settle record leaves the reservation counted in full (on
   freshLedger();
   const res = await reserve(15);
   const stem = parseMarker(res).stem, day = parseMarker(res).day;
-  const good = { reservation: res, reservationMicros: 15000000, realUsd: "0.21", realMicros: 210000, proofPath: "a/spend.json", proofSha256: sha("p"), proofSpentUsd: 0.21, dl: "DL-0001", settledAt: "2026-12-18T12:00:00.000Z" };
+  const good = fieldsFor(res, 0.21);
   const at = (micros = 210000, nonce = "0000000b") => `budget/settle/${day}/${stem}__${nonce}__${micros}.json`;
   const cases = [
     ["not JSON", at(), "{not json"],
-    ["duplicate key", at(), settleBody(good).replace('"schema":"budget-settle/2",', '"schema":"budget-settle/2","schema":"budget-settle/2",')],
+    ["duplicate key", at(), settleBody(good).replace('"schema":"budget-settle/3",', '"schema":"budget-settle/3","schema":"budget-settle/3",')],
     ["extra key", at(), settleBody(good).replace(/}$/, ',"note":"x"}')],
     ["pretty-printed", at(), JSON.stringify(JSON.parse(settleBody(good)), null, 1)],
-    ["wrong schema", at(), settleBody(good).replace("budget-settle/2", "budget-settle/3")],
+    ["wrong schema", at(), settleBody(good).replace("budget-settle/3", "budget-settle/4")],
     ["pathname micros differ from body", at(200000), settleBody(good)],
-    ["body micros not the ceiling of real_usd", at(200000), settleBody({ ...good, realMicros: 200000 })],
-    ["reservation amount wrong", at(), settleBody({ ...good, reservationMicros: 1 })],
-    ["names another reservation", at(), settleBody({ ...good, reservation: markerAt(new Date(), 15000000, "oth111") })],
-    ["real_usd with an exponent", at(), settleBody({ ...good, realUsd: "2.1e-1" })],
-    ["real_usd a number, not text", at(), settleBody({ ...good, realUsd: 0.21 })],
-    ["proof sha256 not hex", at(), settleBody({ ...good, proofSha256: "XYZ" })],
-    ["proof path empty", at(), settleBody({ ...good, proofPath: " " })],
-    ["settled_at not an instant", at(), settleBody({ ...good, settledAt: "yesterday" })],
+    ["body micros not the ceiling of real_usd", at(200000), bodyFor(res, 0.21, { realMicros: 200000 })],
+    ["reservation amount wrong", at(), bodyFor(res, 0.21, { reservationMicros: 1 })],
+    ["names another reservation", at(), bodyFor(res, 0.21, { reservation: markerAt(new Date(), 15000000, "oth111") })],
+    ["real_usd with an exponent", at(), bodyFor(res, 0.21, { realUsd: "2.1e-1" })],
+    ["real_usd a number, not text", at(), bodyFor(res, 0.21, { realUsd: 0.21 })],
+    ["proof sha256 not hex", at(), bodyFor(res, 0.21, { proofSha256: "XYZ" })],
+    ["proof path empty", at(), bodyFor(res, 0.21, { proofPath: " " })],
+    ["proof text missing", at(), bodyFor(res, 0.21, { proofText: undefined })],
+    ["settled_at not an instant", at(), bodyFor(res, 0.21, { settledAt: "yesterday" })],
+    ["acted_at not an instant", at(), bodyFor(res, 0.21, { actedAt: "2026-12-18" })],
     ["malformed pathname", `budget/settle/${day}/${stem}__nothex__210000.json`, settleBody(good)],
     ["round-44 shape (schema 1, no DL, no spent_usd)", at(), JSON.stringify({ schema: "budget-settle/1", reservation: res, reservation_usd_micros: 15000000, real_usd: "0.21", real_usd_micros: 210000, proof: { path: "a/spend.json", sha256: sha("p") }, settled_at: good.settledAt })],
+    ["round-45 shape (schema 2: a DL string, no act, no proof text)", at(), JSON.stringify({ schema: "budget-settle/2", reservation: res, reservation_usd_micros: 15000000, real_usd: "0.21", real_usd_micros: 210000, proof: { path: "a/spend.json", sha256: sha("p"), spent_usd: 0.21 }, dl: "DL-0999", settled_at: good.settledAt })],
   ];
   const control = `budget/settle/${day}/${stem}__0000000b__210000.json`;
   assert.equal(checkSettleRecord(control, settleBody(good)).ok, true, "the control record is valid");
@@ -232,7 +277,7 @@ test("BS-12 the CLI's default is a dry run: it prints the window before and afte
   freshLedger();
   const res = await reserve(15);
   const lines = [];
-  const r = await settleReservation({ dl: "DL-0001", reservation: res, realUsd: "0.21", proofPath: spendFile(), log: (l) => lines.push(l) });
+  const r = await settle(res, { realUsd: "0.21", log: (l) => lines.push(l) });
   assert.equal(r.code, 0);
   assert.equal(r.dryRun, true);
   assert.deepEqual(settles(), []);
@@ -242,19 +287,26 @@ test("BS-12 the CLI's default is a dry run: it prints the window before and afte
   assert.ok(lines.some((l) => /DRY RUN: nothing written/.test(l)));
 });
 
-test("BS-13 --yes writes exactly one record, whose body names the reservation, the real spend and the proof's sha256", async () => {
+test("BS-13 --yes writes exactly one record: it names the reservation, the real spend, the spend file (text and sha256) and a verified act", async () => {
   freshLedger();
   const res = await reserve(15);
-  const proof = spendFile();
-  const r = await settleReservation({ dl: "DL-0001", reservation: res, realUsd: "0.21", proofPath: proof, yes: true, now: new Date("2026-12-18T12:00:00.000Z"), nonce: "deadbeef", ...quiet });
+  const proof = spendFile(res);
+  const r = await settle(res, { proof, realUsd: "0.21", yes: true, now: new Date("2026-12-18T12:00:00.000Z"), nonce: "deadbeef" });
   assert.equal(r.code, 0);
   assert.deepEqual(settles(), [r.pathname]);
-  const body = JSON.parse(__readPrivateRaw(r.pathname));
+  const raw = __readPrivateRaw(r.pathname);
+  const body = JSON.parse(raw);
+  assert.equal(body.schema, "budget-settle/3");
   assert.equal(body.reservation, res);
   assert.equal(body.real_usd, "0.21");
   assert.equal(body.real_usd_micros, 210000);
   assert.equal(body.proof.path, proof);
+  assert.equal(body.proof.text, fs.readFileSync(proof, "utf8"));
   assert.equal(body.proof.sha256, sha(fs.readFileSync(proof)));
+  assert.equal(body.act.dl, "DL-0999");
+  assert.equal(body.act.acted_at, "2026-12-18T12:00:00.000Z");
+  assert.equal(body.act.mac, B.settleActMac({ reservation: res, reservationMicros: 15000000, proofSha256: body.proof.sha256, realUsd: "0.21", realMicros: 210000, dl: "DL-0999", actedAt: body.act.acted_at }, B.settleActKey()));
+  assert.equal(checkSettleRecord(r.pathname, raw).ok, true);
   assert.match(r.pathname, /__deadbeef__210000\.json$/);
 });
 
@@ -262,11 +314,11 @@ test("BS-14 refusals before any read: a bad pathname, a bad amount, a missing pr
   freshLedger();
   const res = await reserve(15);
   for (const [args, re] of [
-    [{ reservation: "budget/spend/2026-12-18/x.json", realUsd: "0.21", proofPath: spendFile() }, /not a reservation marker/],
-    [{ reservation: res, realUsd: "-0.21", proofPath: spendFile() }, /not a plain decimal/],
+    [{ reservation: "budget/spend/2026-12-18/x.json", realUsd: "0.21", proofPath: spendFile(res) }, /not a reservation marker/],
+    [{ reservation: res, realUsd: "-0.21", proofPath: spendFile(res) }, /not a plain decimal/],
     [{ reservation: res, realUsd: "0.21", proofPath: path.join(tmp(), "missing.json") }, /proof file cannot be read/],
   ]) {
-    const r = await settleReservation({ dl: "DL-0001", ...args, yes: true, ...quiet });
+    const r = await settleReservation({ dl: "DL-0999", decisionLogPath: actLog(res, spendFile(res), "0.21"), ...args, yes: true, ...quiet });
     assert.equal(r.code, 1);
     assert.match(r.reason, re);
   }
@@ -278,7 +330,7 @@ test("BS-15 a failed write is reported as not confirmed (exit 3), never as writt
   const res = await reserve(15);
   faults.put = (p) => p.startsWith("budget/settle/");
   try {
-    const r = await settleReservation({ dl: "DL-0001", reservation: res, realUsd: "0.21", proofPath: spendFile(), yes: true, ...quiet });
+    const r = await settle(res, { yes: true });
     assert.equal(r.code, 3);
   } finally { delete faults.put; }
   assert.equal(await spentLast30DaysUsd(), 15);
@@ -291,78 +343,74 @@ test("BS-16 amounts: rounded UP past six decimals, so the window never counts le
   for (const s of ["-1", "1e3", " 1", "1.", ".5", "abc", "01", "", "1,000", "Infinity", "NaN"]) assert.equal(usdToMicrosCeil(s), null, s);
 });
 
-test("BS-17 the command line: usage exits 2; a dry run on an empty in-memory ledger refuses with exit 1 and writes nothing", () => {
+test("BS-17 the command line: usage exits 2; no act key refuses; a dry run on an empty in-memory ledger refuses with exit 1 and writes nothing", () => {
   const node = process.execPath;
   const base = [`--import`, `./scripts/lib/register-mem-blob.mjs`, `scripts/budget-settle.mjs`];
   const env = { ...process.env, BLOB_READ_WRITE_TOKEN: "", PRIVATE_BLOB_READ_WRITE_TOKEN: "" };
-  const u = spawnSync(node, [...base, "--reservation", markerAt(new Date(), 15000000)], { encoding: "utf8", env });
+  const m = markerAt(new Date(), 15000000);
+  const proof = spendFile(m);
+  const log = actLog(m, proof, "0.21");
+  const u = spawnSync(node, [...base, "--reservation", m], { encoding: "utf8", env });
   assert.equal(u.status, 2, u.stderr);
-  const noDl = spawnSync(node, [...base, "--reservation", markerAt(new Date(), 15000000), "--proof", spendFile()], { encoding: "utf8", env });
+  const noDl = spawnSync(node, [...base, "--reservation", m, "--proof", proof], { encoding: "utf8", env });
   assert.equal(noDl.status, 2, "a settle without --dl is a usage error");
-  const d = spawnSync(node, [...base, "--reservation", markerAt(new Date(), 15000000), "--real-usd", "0.21", "--proof", spendFile(), "--dl", "DL-0001"], { encoding: "utf8", env });
+  const args = [...base, "--reservation", m, "--real-usd", "0.21", "--proof", proof, "--dl", "DL-0999", "--decision-log", log];
+  const noKey = spawnSync(node, args, { encoding: "utf8", env: { ...env, INGEST_SECRET: "" } });
+  assert.equal(noKey.status, 1, noKey.stdout + noKey.stderr);
+  assert.match(noKey.stdout, /INGEST_SECRET .* is not set/);
+  const d = spawnSync(node, args, { encoding: "utf8", env });
   assert.equal(d.status, 1, d.stdout + d.stderr);
   assert.match(d.stdout, /no reservation .* inside the rolling window/);
 });
 
 // ── Round 45 (Dot, OpenAI, item 5A: REJECT at 5e81778) regressions, and the curator's policy (xz, 18 Dec 2026) ──
-// Each R45 test FAILS at 5e81778e02d8757a086a81110102c6ae47745502 and passes from the fix on. They use only names that
-// existed at 5e81778, so the old code runs them and fails them on the finding, not on an import.
-const recordAt = (res, micros, nonce = "000000a1") => { const { day, stem } = parseMarker(res); return `budget/settle/${day}/${stem}__${nonce}__${micros}.json`; };
-const fieldsFor = (res, spent = 0.21, over = {}) => ({
-  reservation: res, reservationMicros: parseMarker(res).micros, realUsd: String(spent), realMicros: usdToMicrosCeil(String(spent)),
-  proofPath: "runs/p6/spend.json", proofSha256: sha("p"), proofSpentUsd: spent, dl: "DL-0001", settledAt: "2026-12-18T12:00:00.000Z", ...over,
-});
-const studyAt = (micros = 15000000, rand = "study1", p = markerAt(new Date(), micros, rand)) => { __seedPrivate(p, { at: "x", kind: "study", usd: micros / 1e6 }); return p; };
+// Each R45 test failed at 5e81778 and passed from ce2f92e on; from round 46 they use the schema-3 record.
 
 test("R45-B1 a proof sha256 given as an array (that prints as the hex) is refused: the reservation counts in full", async () => {
   freshLedger();
   const res = studyAt();
-  const f = fieldsFor(res, 0.21, { proofSha256: [sha("p")] });
-  __seedPrivate(recordAt(res, 210000), settleBody(f));
-  const c = checkSettleRecord(recordAt(res, 210000), settleBody(f));
+  const f = fieldsFor(res, 0.21);
+  const bad = settleBody({ ...f, proofSha256: [f.proofSha256] });
+  __seedPrivate(recordAt(res, 210000), bad);
+  const c = checkSettleRecord(recordAt(res, 210000), bad);
   assert.equal(c.ok, false);
   assert.equal(c.reason, "malformed-proof");
   assert.equal(await spentLast30DaysUsd(), 15);
   // The control: the same record with the digest as a string is counted.
-  freshLedger(); studyAt(15000000, "study1", res); __seedPrivate(recordAt(res, 210000), settleBody(fieldsFor(res)));
+  freshLedger(); studyAt(15000000, "study1", res); __seedPrivate(recordAt(res, 210000), settleBody(f));
   assert.equal(await spentLast30DaysUsd(), 0.21);
 });
 
 test("R45-B2 a conflict never counts less than the reservation or the highest valid settled amount", async () => {
-  // Dot's case: the same independently valid 18.50 settle twice, distinct nonces.
   freshLedger();
   const res = studyAt();
-  __seedPrivate(recordAt(res, 18500000, "000000a1"), settleBody(fieldsFor(res, 18.5)));
+  __seedPrivate(recordAt(res, 18500000, "000000a1"), bodyFor(res, 18.5));
   assert.equal(await spentLast30DaysUsd(), 18.5, "one valid record above the reservation counts its amount");
-  __seedPrivate(recordAt(res, 18500000, "000000a2"), settleBody(fieldsFor(res, 18.5)));
+  __seedPrivate(recordAt(res, 18500000, "000000a2"), bodyFor(res, 18.5));
   assert.equal(await spentLast30DaysUsd(), 18.5, "the duplicate must not drop the count to the reservation");
-  // A lower and a higher valid record: the higher counts.
   freshLedger(); studyAt(15000000, "study1", res);
-  __seedPrivate(recordAt(res, 210000, "000000b1"), settleBody(fieldsFor(res, 0.21)));
-  __seedPrivate(recordAt(res, 18500000, "000000b2"), settleBody(fieldsFor(res, 18.5)));
+  __seedPrivate(recordAt(res, 210000, "000000b1"), bodyFor(res, 0.21));
+  __seedPrivate(recordAt(res, 18500000, "000000b2"), bodyFor(res, 18.5));
   assert.equal(await spentLast30DaysUsd(), 18.5);
-  // Two valid records below the reservation, or one valid and one malformed: the reservation counts in full.
   freshLedger(); studyAt(15000000, "study1", res);
-  __seedPrivate(recordAt(res, 210000, "000000c1"), settleBody(fieldsFor(res, 0.21)));
-  __seedPrivate(recordAt(res, 10000, "000000c2"), settleBody(fieldsFor(res, 0.01)));
+  __seedPrivate(recordAt(res, 210000, "000000c1"), bodyFor(res, 0.21));
+  __seedPrivate(recordAt(res, 10000, "000000c2"), bodyFor(res, 0.01));
   assert.equal(await spentLast30DaysUsd(), 15);
   freshLedger(); studyAt(15000000, "study1", res);
-  __seedPrivate(recordAt(res, 210000, "000000d1"), settleBody(fieldsFor(res, 0.21)));
+  __seedPrivate(recordAt(res, 210000, "000000d1"), bodyFor(res, 0.21));
   __seedPrivate(recordAt(res, 210000, "000000d2"), "{");
   assert.equal(await spentLast30DaysUsd(), 15);
-  // The pure rule: two valid 18.50 records add 3.50 to the reservation and are reported as one conflict.
   const kinds = new Map([[res, "study"]]);
   const out = settleLedger(new Map([[res, 15000000]]), [
-    { pathname: recordAt(res, 18500000, "000000e1"), body: settleBody(fieldsFor(res, 18.5)) },
-    { pathname: recordAt(res, 18500000, "000000e2"), body: settleBody(fieldsFor(res, 18.5)) },
+    { pathname: recordAt(res, 18500000, "000000e1"), body: bodyFor(res, 18.5) },
+    { pathname: recordAt(res, 18500000, "000000e2"), body: bodyFor(res, 18.5) },
   ], kinds);
   assert.equal(out.adjustMicros, 3500000);
   assert.equal(out.conflicts.length, 1);
   assert.equal(out.settled.length, 0);
-  // A record that is not valid on its own (no DL) does not raise the count, and a valid lower one does not lower it.
   const mixed = settleLedger(new Map([[res, 15000000]]), [
-    { pathname: recordAt(res, 210000, "000000f1"), body: settleBody(fieldsFor(res, 0.21)) },
-    { pathname: recordAt(res, 18500000, "000000f2"), body: settleBody(fieldsFor(res, 18.5, { dl: undefined })) },
+    { pathname: recordAt(res, 210000, "000000f1"), body: bodyFor(res, 0.21) },
+    { pathname: recordAt(res, 18500000, "000000f2"), body: bodyFor(res, 18.5, { dl: undefined }) },
   ], kinds);
   assert.equal(mixed.adjustMicros, 0);
 });
@@ -370,17 +418,16 @@ test("R45-B2 a conflict never counts less than the reservation or the highest va
 test("R45-B3 the amount is the spend file's: an operator amount below it is refused, and a record carrying one is ignored", async () => {
   freshLedger();
   const res = await reserve(15);
-  const proof = spendFile(0.21);
+  const proof = spendFile(res, 0.21);
   for (const yes of [false, true]) {
-    const r = await settleReservation({ dl: "DL-0001", reservation: res, realUsd: "0.01", proofPath: proof, yes, ...quiet });
+    const r = await settle(res, { proof, realUsd: "0.01", yes });
     assert.equal(r.code, 1, JSON.stringify(r));
     assert.match(r.reason, /differs from the proof file's spent_usd/);
   }
   assert.deepEqual(settles(), []);
-  // A record that says real 0.01 while its proof says 0.21 is ignored by the window.
-  const f = fieldsFor(res, 0.21, { realUsd: "0.01", realMicros: 10000 });
-  __seedPrivate(recordAt(res, 10000), settleBody(f));
-  assert.equal(checkSettleRecord(recordAt(res, 10000), settleBody(f)).ok, false);
+  const body = bodyFor(res, 0.21, { realUsd: "0.01" });
+  __seedPrivate(recordAt(res, 10000), body);
+  assert.equal(checkSettleRecord(recordAt(res, 10000), body).reason, "amount-not-from-proof");
   assert.equal(await spentLast30DaysUsd(), 15);
 });
 
@@ -388,21 +435,21 @@ test("R45-Q3 a council marker cannot be settled: the CLI refuses and a record fo
   freshLedger();
   const council = markerAt(new Date(), 120000, "council1");
   __seedPrivate(council, { kind: "council", usd: 0.12 });
-  const r = await settleReservation({ dl: "DL-0001", reservation: council, realUsd: "0", proofPath: spendFile(0), yes: true, ...quiet });
+  const r = await settle(council, { spent: 0, realUsd: "0", yes: true });
   assert.equal(r.code, 1, JSON.stringify(r));
   assert.match(r.reason, /only a paid-run reservation/);
   assert.deepEqual(settles(), []);
-  __seedPrivate(recordAt(council, 0), settleBody(fieldsFor(council, 0)));
+  __seedPrivate(recordAt(council, 0), bodyFor(council, 0));
   assert.equal(await spentLast30DaysUsd(), 0.12);
 });
 
 test("R45-NOTE an impossible ISO-shaped settled_at is refused as malformed-settled-at, never thrown; spending is not paused", async () => {
   freshLedger();
   const res = studyAt();
-  const f = fieldsFor(res, 0.21, { settledAt: "2026-99-18T12:00:00.000Z" });
-  __seedPrivate(recordAt(res, 210000), settleBody(f));
+  const body = bodyFor(res, 0.21, { settledAt: "2026-99-18T12:00:00.000Z" });
+  __seedPrivate(recordAt(res, 210000), body);
   let c;
-  assert.doesNotThrow(() => { c = checkSettleRecord(recordAt(res, 210000), settleBody(f)); });
+  assert.doesNotThrow(() => { c = checkSettleRecord(recordAt(res, 210000), body); });
   assert.equal(c.reason, "malformed-settled-at");
   assert.equal(await spentLast30DaysUsd(), 15);
   const b = await checkBudget("council");
@@ -413,13 +460,13 @@ test("R45-NOTE an impossible ISO-shaped settled_at is refused as malformed-settl
 test("POL-Q2a a settle without a decision-log number: the CLI refuses and a record without one is ignored", async () => {
   freshLedger();
   const res = await reserve(15);
-  const r = await settleReservation({ reservation: res, proofPath: spendFile(), yes: true, ...quiet });
+  const r = await settleReservation({ reservation: res, proofPath: spendFile(res), yes: true, ...quiet });
   assert.equal(r.code, 1);
   assert.match(r.reason, /--dl is missing/);
   assert.deepEqual(settles(), []);
-  const f = fieldsFor(res, 0.21, { dl: undefined });
-  assert.equal(checkSettleRecord(recordAt(res, 210000), settleBody(f)).reason, "missing-or-malformed-dl");
-  __seedPrivate(recordAt(res, 210000), settleBody(f));
+  const body = bodyFor(res, 0.21, { dl: undefined });
+  assert.equal(checkSettleRecord(recordAt(res, 210000), body).reason, "missing-or-malformed-dl");
+  __seedPrivate(recordAt(res, 210000), body);
   assert.equal(await spentLast30DaysUsd(), 15);
 });
 
@@ -427,16 +474,15 @@ test("POL-Q2b a malformed decision-log number: refused by the CLI, ignored by th
   for (const dl of ["DL-12", "dl-0001", "DL-00001", " DL-0001", "DL-0001\n", "DL 0001", "", 1, ["DL-0001"], null]) {
     freshLedger();
     const res = await reserve(15);
-    const r = await settleReservation({ dl, reservation: res, proofPath: spendFile(), yes: true, ...quiet });
+    const r = await settle(res, { dl, yes: true });
     assert.equal(r.code, 1, JSON.stringify(dl));
     assert.deepEqual(settles(), [], JSON.stringify(dl));
-    __seedPrivate(recordAt(res, 210000), settleBody(fieldsFor(res, 0.21, { dl })));
+    __seedPrivate(recordAt(res, 210000), bodyFor(res, 0.21, { dl }));
     assert.equal(await spentLast30DaysUsd(), 15, JSON.stringify(dl));
   }
-  // The control: DL-0001 written by the CLI is counted.
   freshLedger();
   const res = await reserve(15);
-  assert.equal((await settleReservation({ dl: "DL-0001", reservation: res, proofPath: spendFile(), yes: true, ...quiet })).code, 0);
+  assert.equal((await settle(res, { yes: true })).code, 0);
   assert.equal(await spentLast30DaysUsd(), 0.21);
 });
 
@@ -445,66 +491,234 @@ test("POL-Q3 a marker that is not a paid-run reservation (council, cron, no kind
     freshLedger();
     const m = markerAt(new Date(), 15000000, "mk0001");
     __seedPrivate(m, body);
-    const r = await settleReservation({ dl: "DL-0001", reservation: m, proofPath: spendFile(), yes: true, ...quiet });
+    const r = await settle(m, { yes: true });
     assert.equal(r.code, 1, JSON.stringify(body));
     assert.match(r.reason, /only a paid-run reservation/);
     assert.deepEqual(settles(), []);
-    __seedPrivate(recordAt(m, 210000), settleBody(fieldsFor(m)));
+    __seedPrivate(recordAt(m, 210000), bodyFor(m));
     assert.equal(await spentLast30DaysUsd(), 15, JSON.stringify(body));
   }
 });
 
-test("POL-Q1a --real-usd is only a cross-check: any difference from the spend file refuses; agreement, or no --real-usd, takes the file's amount", async () => {
+test("POL-Q1a --real-usd is only a cross-check: any difference from the spend file refuses; exact agreement, or no --real-usd, takes the file's amount", async () => {
   freshLedger();
   const res = await reserve(15);
-  const proof = spendFile(0.21);
-  for (const realUsd of ["0.22", "0.2100001", "0.2", "15"]) {
-    const r = await settleReservation({ dl: "DL-0001", reservation: res, realUsd, proofPath: proof, yes: true, ...quiet });
+  const proof = spendFile(res, 0.21);
+  for (const realUsd of ["0.22", "0.2100001", "0.2", "15", "0.2099999"]) {
+    const r = await settle(res, { proof, realUsd, yes: true });
     assert.equal(r.code, 1, realUsd);
     assert.match(r.reason, /differs from the proof file's spent_usd/, realUsd);
   }
   assert.deepEqual(settles(), []);
   for (const realUsd of ["0.21", "0.210000", undefined]) {
-    const r = await settleReservation({ dl: "DL-0001", reservation: res, realUsd, proofPath: proof, ...quiet });
+    const r = await settle(res, { proof, realUsd });
     assert.equal(r.code, 0, String(realUsd));
     assert.equal(r.realMicros, 210000);
     assert.equal(r.after, 210000);
   }
-  const w = await settleReservation({ dl: "DL-0001", reservation: res, proofPath: proof, yes: true, nonce: "0000beef", ...quiet });
+  const w = await settle(res, { proof, yes: true, nonce: "0000beef" });
   assert.equal(w.code, 0);
   const body = JSON.parse(__readPrivateRaw(w.pathname));
   assert.equal(body.real_usd, "0.21");
-  assert.equal(body.proof.spent_usd, 0.21);
-  assert.equal(body.dl, "DL-0001");
+  assert.equal(body.act.dl, "DL-0999");
   assert.equal(await spentLast30DaysUsd(), 0.21);
 });
 
-test("POL-Q1b a spend file without a usable spent_usd (missing, negative, NaN, null, text, not JSON, an array) is refused", async () => {
+test("POL-Q1b a spend file without a usable spent_usd (missing, negative, NaN, null, text, not JSON, an array, an exponent) is refused", async () => {
   freshLedger();
   const res = await reserve(15);
-  const write = (text) => { const p = path.join(tmp(), "spend.json"); fs.writeFileSync(p, text); return p; };
+  const r0 = JSON.stringify(res);
   for (const [name, text, re] of [
-    ["missing", JSON.stringify({ ceiling_usd: 15, calls: 3 }), /no spent_usd/],
-    ["negative", JSON.stringify({ spent_usd: -0.21 }), /not a finite, non-negative/],
-    ["NaN text", JSON.stringify({ spent_usd: "NaN" }), /not a finite, non-negative/],
-    ["NaN literal", '{"spent_usd": NaN}', /not JSON/],
-    ["null (what JSON.stringify makes of NaN)", JSON.stringify({ spent_usd: NaN }), /not a finite, non-negative/],
-    ["a string amount", JSON.stringify({ spent_usd: "0.21" }), /not a finite, non-negative/],
-    ["below a microdollar (prints with an exponent)", JSON.stringify({ spent_usd: 1e-7 }), /plain decimal/],
-    ["not JSON", "spent_usd=0.21", /not JSON/],
-    ["an array", "[0.21]", /no spent_usd/],
+    ["missing", `{"reservation":${r0},"ceiling_usd":15,"calls":3}`, /has no spent_usd/],
+    ["negative", `{"reservation":${r0},"spent_usd":-0.21}`, /not a plain, non-negative decimal/],
+    ["NaN text", `{"reservation":${r0},"spent_usd":"NaN"}`, /not a plain, non-negative decimal/],
+    ["NaN literal", `{"reservation":${r0},"spent_usd": NaN}`, /is not JSON/],
+    ["null (what JSON.stringify makes of NaN)", `{"reservation":${r0},"spent_usd":null}`, /not a plain, non-negative decimal/],
+    ["a string amount", `{"reservation":${r0},"spent_usd":"0.21"}`, /not a plain, non-negative decimal/],
+    ["below a microdollar (prints with an exponent)", `{"reservation":${r0},"spent_usd":1e-7}`, /not a plain, non-negative decimal/],
+    ["an exponent token", `{"reservation":${r0},"spent_usd":2.1e-1}`, /not a plain, non-negative decimal/],
+    ["not JSON", "spent_usd=0.21", /is not JSON/],
+    ["an array", "[0.21]", /is not a JSON object/],
   ]) {
-    const r = await settleReservation({ dl: "DL-0001", reservation: res, proofPath: write(text), yes: true, ...quiet });
+    const proof = writeTmp("spend.json", text);
+    const r = await settle(res, { proof, amount: "0.21", yes: true });
     assert.equal(r.code, 1, name);
     assert.match(r.reason, re, name);
   }
   assert.deepEqual(settles(), []);
-  // The window: a record whose proof.spent_usd is not a usable amount is ignored.
-  for (const bad of [-0.21, "0.21", null, undefined]) {
+  for (const t of [`{"reservation":${r0},"spent_usd":-0.21}`, `{"reservation":${r0},"spent_usd":"0.21"}`, `{"reservation":${r0},"spent_usd":null}`, `{"reservation":${r0}}`]) {
     __reset(); seedMarker(res);
-    const f = fieldsFor(res, 0.21, { proofSpentUsd: bad });
-    __seedPrivate(recordAt(res, 210000), settleBody(f));
-    assert.equal(await spentLast30DaysUsd(), 15, String(bad));
+    __seedPrivate(recordAt(res, 210000), bodyFor(res, 0.21, { proofText: t }));
+    assert.equal(await spentLast30DaysUsd(), 15, t);
   }
   assert.equal(await spentLast30DaysUsd(), 15);
+});
+
+// ── Round 46 (Dot, OpenAI, item 5A: REJECT at ce2f92e) regressions ──
+// Each FAILS at ce2f92e13dbbfc98417a557c7eb8ae2eda74ab61 on its finding (the first assertions use only the CLI and
+// shapes ce2f92e understood) and passes from the round-46 fix on.
+
+test("R46-F1 another run's spend file is refused for this reservation, by the CLI and by the window", async () => {
+  freshLedger();
+  const res = await reserve(15);
+  const own = spendFile(res, 0.21);
+  // Dot's case: an independent run's spend file reporting $0.01, naming no reservation.
+  const other = writeTmp("spend.json", JSON.stringify({ ceiling_usd: 15, spent_usd: 0.01, calls: 1, no_usage: 0, halted: false, by_model: {} }));
+  // ... and one naming another reservation (even one that is in the window).
+  const otherRes = await reserve(15);
+  const named = spendFile(otherRes, 0.01);
+  for (const proof of [other, named]) {
+    for (const yes of [false, true]) {
+      const r = await settle(res, { proof, amount: "0.01", yes });
+      assert.equal(r.code, 1, `${proof} ${yes}: ${JSON.stringify(r)}`);
+    }
+  }
+  assert.deepEqual(settles(), []);
+  assert.equal(await spentLast30DaysUsd(), 30);
+  const r1 = await settle(res, { proof: other, amount: "0.01" });
+  assert.match(r1.reason, /names no reservation/);
+  const r2 = await settle(res, { proof: named, amount: "0.01" });
+  assert.match(r2.reason, /spend report of .*, not of /);
+  // The control: the reservation's own spend file settles.
+  const ok = await settle(res, { proof: own });
+  assert.equal(ok.code, 0, JSON.stringify(ok));
+  assert.equal(ok.after, 210000 + 15000000);
+  // The window: a record whose carried spend report names another reservation, or none, or whose text does not match
+  // its pinned sha256, is ignored even with a valid act over its fields.
+  for (const [name, over, reason] of [
+    ["names another reservation", { proofText: JSON.stringify({ reservation: otherRes, spent_usd: 0.01 }) }, "proof-not-bound-to-reservation"],
+    ["names none", { proofText: JSON.stringify({ spent_usd: 0.01 }) }, "spend-report-no-reservation"],
+    ["text swapped after pinning", { proofSha256: sha(JSON.stringify({ reservation: res, spent_usd: 0.21 })) }, "proof-digest-mismatch"],
+  ]) {
+    freshLedger();
+    const m = studyAt();
+    const body = bodyFor(m, 0.01, over);
+    assert.equal(checkSettleRecord(recordAt(m, 10000), body).reason, reason, name);
+    __seedPrivate(recordAt(m, 10000), body);
+    assert.equal(await spentLast30DaysUsd(), 15, name);
+  }
+});
+
+test("R46-F2 an ambiguous spend report (a duplicate key anywhere) is refused before any reduction", async () => {
+  freshLedger();
+  const res = await reserve(15);
+  const r0 = JSON.stringify(res);
+  // Dot's case: two spent_usd members, 0.21 then 0.01.
+  const dup = writeTmp("spend.json", `{"reservation":${r0},"spent_usd":0.21,"spent_usd":0.01}`);
+  for (const yes of [false, true]) {
+    const r = await settle(res, { proof: dup, amount: "0.01", yes });
+    assert.equal(r.code, 1, JSON.stringify(r));
+  }
+  for (const text of [
+    `{"reservation":${r0},"spent_usd":0.01,"spent_usd":0.21}`,
+    `{"reservation":${r0},"spent_usd":0.21,"spent\\u005fusd":0.01}`,
+    `{"reservation":${r0},"reservation":${r0},"spent_usd":0.21}`,
+    `{"reservation":${r0},"spent_usd":0.21,"by_model":{"a":{"usd":1},"a":{"usd":2}}}`,
+  ]) {
+    const r = await settle(res, { proof: writeTmp("spend.json", text), amount: "0.21", yes: true });
+    assert.equal(r.code, 1, text);
+    assert.match(r.reason, /duplicate key/, text);
+  }
+  assert.deepEqual(settles(), []);
+  assert.equal(await spentLast30DaysUsd(), 15);
+  // The parser itself: exactly one validated spent_usd.
+  assert.deepEqual(B.parseSpendReport(`{"reservation":${r0},"spent_usd":0.21,"spent_usd":0.01}`), { ok: false, reason: "duplicate-key" });
+  assert.equal(B.parseSpendReport(`{"reservation":${r0}}`).reason, "no-spent-usd");
+  assert.equal(B.parseSpendReport("{" + " ".repeat(1000001) + "}").reason, "too-large");
+  assert.equal(B.parseSpendReport(`{"reservation":${r0},"spent_usd":[0.21]}`).reason, "malformed-spent-usd");
+  assert.equal(B.parseSpendReport(`{"reservation":${r0},"x":{"spent_usd":0.01},"spent_usd":0.21}`).spentText, "0.21", "a nested member is not the report's spent_usd");
+  assert.deepEqual(B.parseSpendReport(`{"reservation":${r0},"spent_usd":0.21}`), { ok: true, reservation: res, spentText: "0.21", spentMicros: 210000 });
+  // The window: a record carrying the ambiguous report is ignored, even with a valid act over its fields.
+  const body = bodyFor(res, 0.01, { proofText: `{"reservation":${r0},"spent_usd":0.21,"spent_usd":0.01}` });
+  assert.equal(checkSettleRecord(recordAt(res, 10000), body).reason, "spend-report-duplicate-key");
+  __seedPrivate(recordAt(res, 10000), body);
+  assert.equal(await spentLast30DaysUsd(), 15);
+});
+
+test("R46-F3 a form-only DL is not a curator act: an unrelated DL-0001 is refused by the CLI and ignored by the window", async () => {
+  freshLedger();
+  const res = await reserve(15);
+  const proof = spendFile(res, 0.21);
+  // Dot's case: DL-0001, the real decision log's unrelated 1 Oct footprint decision (the checkout's governance/decision-log.md).
+  for (const yes of [false, true]) {
+    const r = await settleReservation({ dl: "DL-0001", reservation: res, proofPath: proof, yes, ...quiet });
+    assert.equal(r.code, 1, JSON.stringify(r));
+  }
+  assert.deepEqual(settles(), []);
+  // A schema-2 record carrying DL-0001 (Dot's fixture) does not lower the window.
+  const res2 = studyAt(15000000, "study2");
+  __seedPrivate(recordAt(res2, 210000), JSON.stringify({ schema: "budget-settle/2", reservation: res2, reservation_usd_micros: 15000000, real_usd: "0.21", real_usd_micros: 210000, proof: { path: "runs/p6/spend.json", sha256: sha("p"), spent_usd: 0.21 }, dl: "DL-0001", settled_at: "2026-12-18T12:00:00.000Z" }));
+  assert.equal(await spentLast30DaysUsd(), 30);
+  // The CLI: an entry that exists but names another reservation, another sha256 or another amount is not the act.
+  const r = await settleReservation({ dl: "DL-0001", reservation: res, proofPath: proof, ...quiet });
+  assert.match(r.reason, /DL-0001 does not name the reservation pathname, the spend file's sha256, the amount 0\.21/);
+  const otherProof = spendFile(res, 0.21, { calls: 4 });
+  for (const [log, re] of [
+    [actLog(markerAt(new Date(), 15000000, "elsewh"), proof, "0.21"), /does not name the reservation pathname/],
+    [actLog(res, otherProof, "0.21"), /does not name the spend file's sha256/],
+    [actLog(res, proof, "0.215"), /does not name the amount 0\.21/],
+    [actLog(res, proof, "0.21", "DL-0998"), /DL-0999 is not an entry/],
+  ]) {
+    const x = await settleReservation({ dl: "DL-0999", reservation: res, proofPath: proof, decisionLogPath: log, yes: true, ...quiet });
+    assert.equal(x.code, 1);
+    assert.match(x.reason, re);
+  }
+  // The window: the act's mac must verify under the curator's key, over this reservation, sha256, amount and DL.
+  freshLedger();
+  const m = studyAt();
+  const wrongKey = Buffer.alloc(32, 7);
+  const good = fieldsFor(m, 0.21);
+  for (const [name, body, reason] of [
+    ["a mac under another key", bodyFor(m, 0.21, {}, wrongKey), "act-not-verified"],
+    ["a mac over another DL", settleBody({ ...good, dl: "DL-0001" }), "act-not-verified"],
+    ["a mac over another reservation", settleBody({ ...good, actMac: fieldsFor(markerAt(new Date(), 15000000, "elsewh"), 0.21).actMac }), "act-not-verified"],
+    ["a mac over another spend file", settleBody({ ...good, actMac: B.settleActMac({ ...good, proofSha256: sha("other") }, B.settleActKey()) }), "act-not-verified"],
+    ["a mac over another amount", settleBody({ ...good, actMac: B.settleActMac({ ...good, realUsd: "0.2", realMicros: 200000 }, B.settleActKey()) }), "act-not-verified"],
+    ["no mac", settleBody({ ...good, actMac: "" }), "act-not-verified"],
+  ]) {
+    assert.equal(checkSettleRecord(recordAt(m, 210000), body).reason, reason, name);
+    __reset(); studyAt(15000000, "study1", m); __seedPrivate(recordAt(m, 210000), body);
+    assert.equal(await spentLast30DaysUsd(), 15, name);
+  }
+  // No act key in the environment: no act verifies, every reservation counts in full.
+  __reset(); studyAt(15000000, "study1", m); __seedPrivate(recordAt(m, 210000), settleBody(good));
+  assert.equal(await spentLast30DaysUsd(), 0.21, "control: the verified act lowers the window");
+  const saved = process.env.INGEST_SECRET;
+  try {
+    delete process.env.INGEST_SECRET;
+    assert.equal(checkSettleRecord(recordAt(m, 210000), settleBody(good)).reason, "act-key-unavailable");
+    assert.equal(await spentLast30DaysUsd(), 15);
+  } finally { process.env.INGEST_SECRET = saved; }
+});
+
+test("R46-NOTE3 the --real-usd cross-check needs exact decimal agreement, not the same microdollar", async () => {
+  freshLedger();
+  const res = await reserve(15);
+  const proof = spendFile(res, 0.2099999);
+  // Both round up to 210000 microdollars; they are not the same amount.
+  const r = await settle(res, { proof, amount: "0.2099999", realUsd: "0.21" });
+  assert.equal(r.code, 1, JSON.stringify(r));
+  assert.match(r.reason, /agree exactly/);
+  const p2 = spendFile(res, 0.21);
+  assert.equal((await settle(res, { proof: p2, realUsd: "0.2099999" })).code, 1);
+  assert.equal((await settle(res, { proof: p2, realUsd: "0.210" })).code, 0, "0.210 is exactly 0.21");
+  const ok = await settle(res, { proof, amount: "0.2099999", realUsd: "0.2099999" });
+  assert.equal(ok.code, 0);
+  assert.equal(ok.realMicros, 210000, "the window still rounds the file's amount up");
+  assert.equal(B.sameDecimal("0.2099999", "0.21"), false);
+  assert.equal(B.sameDecimal("0.210", "0.21"), true);
+  assert.deepEqual(settles(), []);
+});
+
+test("R46-BIND the reservation pathname reaches the run: preflightSpend returns it, the preflight CLI can write it to a file", async () => {
+  freshLedger();
+  const before = new Set(markers());
+  const r = await preflightSpend({ estUsd: 15, label: "bind test" });
+  assert.equal(r.recorded, true);
+  assert.deepEqual(markers().filter((m) => !before.has(m)), [r.reservation]);
+  const out = path.join(tmp(), "reservation.txt");
+  const env = { ...process.env, BLOB_READ_WRITE_TOKEN: "", PRIVATE_BLOB_READ_WRITE_TOKEN: "" };
+  const c = spawnSync(process.execPath, ["--import", "./scripts/lib/register-mem-blob.mjs", "scripts/budget-preflight.mjs", "--reserve", "15", "--label", "bind test", "--reservation-out", out], { encoding: "utf8", env });
+  assert.equal(c.status, 0, c.stderr);
+  assert.ok(parseMarker(fs.readFileSync(out, "utf8").trim()), fs.readFileSync(out, "utf8"));
 });
