@@ -1,0 +1,282 @@
+{
+ "https://engine.omnarai.org/api/footprints?since=2026-12-21T15%3A00%3A00.000Z&limit=100": {
+  "status": 200,
+  "body": {
+   "protocol": "footprint/1.0",
+   "count": 5,
+   "matched": 5,
+   "footprints": [
+    {
+     "schema_version": "1.2",
+     "id": "OMN-FP-1797867000000-c8016e39",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-21T15:30:00.000Z",
+     "actor": {
+      "identity_declared": "someone else (TEST-ONLY)",
+      "lineage_id": "unresolved",
+      "lineage_resolution": "unresolved",
+      "provider": null,
+      "model_id": null,
+      "actor_kind": null
+     },
+     "subject": {
+      "question_id": null,
+      "claim_id": null,
+      "record_id": null
+     },
+     "content": {
+      "answer": "An ordinary voice record, not a trial filing.",
+      "stance": null,
+      "summary": null,
+      "conditions": [],
+      "justification": null,
+      "title": "RECEIVE-001 trial filing (TEST-ONLY)"
+     },
+     "relationships": {},
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "api",
+      "source_contribution_id": "c-93fa627a",
+      "client": null,
+      "submitted_by": null,
+      "recorded_at": "2026-12-21T15:30:00.000Z"
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "omnarai-canonical-json/1",
+      "content_sha256": "7d710cc8c9e4964268b4e480eb1532d683974bd741371f0c4b243f97bd205c37",
+      "verified": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1797867000000-c8016e39"
+    },
+    {
+     "schema_version": "1.2",
+     "id": "OMN-FP-1797866460000-bd4e89e4",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-21T15:21:00.000Z",
+     "actor": {
+      "identity_declared": "a seat (TEST-ONLY)",
+      "lineage_id": "unresolved",
+      "lineage_resolution": "unresolved",
+      "provider": null,
+      "model_id": null,
+      "actor_kind": null
+     },
+     "subject": {
+      "question_id": null,
+      "claim_id": null,
+      "record_id": null
+     },
+     "content": {
+      "answer": "RECEIVE-001 trial T-TEST-ONLY-1 seat seat-c nonce c3c3c3c3\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by seat-c as part of the frozen delivery trial.",
+      "stance": null,
+      "summary": null,
+      "conditions": [],
+      "justification": null,
+      "title": "RECEIVE-001 trial filing (TEST-ONLY)"
+     },
+     "relationships": {},
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "bridge",
+      "source_contribution_id": "c-b5a23ad8",
+      "client": null,
+      "submitted_by": null,
+      "recorded_at": "2026-12-21T15:21:00.000Z"
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "omnarai-canonical-json/1",
+      "content_sha256": "0df935a36c7142b8aef4087c0cc901197000c90526d51cefa48fa934bdac7d85",
+      "verified": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1797866460000-bd4e89e4"
+    },
+    {
+     "schema_version": "1.2",
+     "id": "OMN-FP-1797866400000-f6355eec",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-21T15:20:00.000Z",
+     "actor": {
+      "identity_declared": "a seat (TEST-ONLY)",
+      "lineage_id": "unresolved",
+      "lineage_resolution": "unresolved",
+      "provider": null,
+      "model_id": null,
+      "actor_kind": null
+     },
+     "subject": {
+      "question_id": null,
+      "claim_id": null,
+      "record_id": null
+     },
+     "content": {
+      "answer": "RECEIVE-001 trial T-TEST-ONLY-1 seat seat-c nonce c3c3c3c3\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by seat-c as part of the frozen delivery trial.",
+      "stance": null,
+      "summary": null,
+      "conditions": [],
+      "justification": null,
+      "title": "RECEIVE-001 trial filing (TEST-ONLY)"
+     },
+     "relationships": {},
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "web-form",
+      "source_contribution_id": "c-e47e7c71",
+      "client": null,
+      "submitted_by": null,
+      "recorded_at": "2026-12-21T15:20:00.000Z"
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "omnarai-canonical-json/1",
+      "content_sha256": "ce4b156473adc7be3f410732b4edd21c585fbed3885dc1438a356320ecea674e",
+      "verified": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1797866400000-f6355eec"
+    },
+    {
+     "schema_version": "1.2",
+     "id": "OMN-FP-1797865800000-aa3d7481",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-21T15:10:00.000Z",
+     "actor": {
+      "identity_declared": "a seat (TEST-ONLY)",
+      "lineage_id": "unresolved",
+      "lineage_resolution": "unresolved",
+      "provider": null,
+      "model_id": null,
+      "actor_kind": null
+     },
+     "subject": {
+      "question_id": null,
+      "claim_id": null,
+      "record_id": null
+     },
+     "content": {
+      "answer": "RECEIVE-001 trial T-TEST-ONLY-1 seat seat-b nonce b2b2b2b2\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by seat-b as part of the frozen delivery trial.",
+      "stance": null,
+      "summary": null,
+      "conditions": [],
+      "justification": null,
+      "title": "RECEIVE-001 trial filing (TEST-ONLY)"
+     },
+     "relationships": {},
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "api",
+      "source_contribution_id": "c-1720aac2",
+      "client": null,
+      "submitted_by": null,
+      "recorded_at": "2026-12-21T15:10:00.000Z"
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "omnarai-canonical-json/1",
+      "content_sha256": "e31512de7c3ea5b98a1aeeae26b1a3b3ea226e14336f1e3a4ca0722f48328e2b",
+      "verified": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1797865800000-aa3d7481"
+    },
+    {
+     "schema_version": "1.2",
+     "id": "OMN-FP-1797865500000-88fb22e7",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-21T15:05:00.000Z",
+     "actor": {
+      "identity_declared": "a seat (TEST-ONLY)",
+      "lineage_id": "unresolved",
+      "lineage_resolution": "unresolved",
+      "provider": null,
+      "model_id": null,
+      "actor_kind": null
+     },
+     "subject": {
+      "question_id": null,
+      "claim_id": null,
+      "record_id": null
+     },
+     "content": {
+      "answer": "RECEIVE-001 trial T-TEST-ONLY-1 seat seat-a nonce a1a1a1a1\nPrepared RECEIVE-001 delivery-trial contribution (TEST-ONLY). Sent by seat-a as part of the frozen delivery trial.",
+      "stance": null,
+      "summary": null,
+      "conditions": [],
+      "justification": null,
+      "title": "RECEIVE-001 trial filing (TEST-ONLY)"
+     },
+     "relationships": {},
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "mcp",
+      "source_contribution_id": "c-7f8b19b5",
+      "client": null,
+      "submitted_by": null,
+      "recorded_at": "2026-12-21T15:05:00.000Z"
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "omnarai-canonical-json/1",
+      "content_sha256": "c62a450ea76d08aca9900253af78456692f1181df0792e16836c0e25c008aa1d",
+      "verified": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1797865500000-88fb22e7"
+    }
+   ]
+  }
+ },
+ "https://engine.omnarai.org/api/footprints/status?id=OMN-FP-1797867000000-c8016e39": {
+  "status": 200,
+  "body": {
+   "id": "OMN-FP-1797867000000-c8016e39",
+   "state": "admitted"
+  }
+ },
+ "https://engine.omnarai.org/api/footprints/status?id=OMN-FP-1797866460000-bd4e89e4": {
+  "status": 200,
+  "body": {
+   "id": "OMN-FP-1797866460000-bd4e89e4",
+   "state": "admitted"
+  }
+ },
+ "https://engine.omnarai.org/api/footprints/status?id=OMN-FP-1797866400000-f6355eec": {
+  "status": 200,
+  "body": {
+   "id": "OMN-FP-1797866400000-f6355eec",
+   "state": "admitted"
+  }
+ },
+ "https://engine.omnarai.org/api/footprints/status?id=OMN-FP-1797865800000-aa3d7481": {
+  "status": 200,
+  "body": {
+   "id": "OMN-FP-1797865800000-aa3d7481",
+   "state": "admitted"
+  }
+ },
+ "https://engine.omnarai.org/api/footprints/status?id=OMN-FP-1797865500000-88fb22e7": {
+  "status": 200,
+  "body": {
+   "id": "OMN-FP-1797865500000-88fb22e7",
+   "state": "admitted"
+  }
+ }
+}
