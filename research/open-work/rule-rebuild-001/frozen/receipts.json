@@ -1,0 +1,401 @@
+[
+ {
+  "receipt_id": "OMN-VR-1796502000000-9856ca53",
+  "verifier_id": "legibility-001",
+  "profile": null,
+  "inputs": [
+   {
+    "role": "core",
+    "path": "scripts/lib/q5-legibility-core.mjs",
+    "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+    "sha256": "1adb66b7e56a48a1e54b507e4747c14e164a3222d0be7acf2421d39b72be3d42",
+    "file": "files/4b400745d223/scripts/lib/q5-legibility-core.mjs"
+   },
+   {
+    "role": "key",
+    "path": "docs/q5-legibility/key/key-v3.canonical.json",
+    "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+    "sha256": "93d9b5696fe165fce091751b25285f87ebce3e9498e4835a751a771a56a0d045",
+    "file": "files/4b400745d223/docs/q5-legibility/key/key-v3.canonical.json"
+   },
+   {
+    "role": "scored_phase1",
+    "path": "analysis/q5-legibility/phase1/scored.json",
+    "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+    "sha256": "c642ac69d9e1d8c31190657fa6344b37c1151122a99c3cacab0d5dbe231228bb",
+    "file": "files/4b400745d223/analysis/q5-legibility/phase1/scored.json"
+   },
+   {
+    "role": "scored_phase1_rerun",
+    "path": "analysis/q5-legibility/phase1-rerun/scored.json",
+    "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+    "sha256": "a1b44d1cb3f54ff5a306067f7f45aee41c62d61bfb70caa6acbf1593e0311858",
+    "file": "files/4b400745d223/analysis/q5-legibility/phase1-rerun/scored.json"
+   },
+   {
+    "role": "results",
+    "path": "analysis/q5-legibility/phase1-combined/results.json",
+    "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+    "sha256": "938aa873482edb6d63f3813212ed795364553807991365dc641e8677871a1dc0",
+    "file": "files/4b400745d223/analysis/q5-legibility/phase1-combined/results.json"
+   }
+  ]
+ },
+ {
+  "receipt_id": "OMN-VR-1796593797000-2f3214b6",
+  "verifier_id": "legibility-001-rerun",
+  "profile": null,
+  "inputs": [
+   {
+    "role": "core",
+    "path": "scripts/lib/q5-legibility-core.mjs",
+    "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+    "sha256": "1adb66b7e56a48a1e54b507e4747c14e164a3222d0be7acf2421d39b72be3d42",
+    "file": "files/4b400745d223/scripts/lib/q5-legibility-core.mjs"
+   },
+   {
+    "role": "key",
+    "path": "docs/q5-legibility/key/key-v3.canonical.json",
+    "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+    "sha256": "93d9b5696fe165fce091751b25285f87ebce3e9498e4835a751a771a56a0d045",
+    "file": "files/4b400745d223/docs/q5-legibility/key/key-v3.canonical.json"
+   },
+   {
+    "role": "scored",
+    "path": "analysis/q5-legibility/phase2/scored.json",
+    "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+    "sha256": "5cf772eb69ba2531692a8d875b0405ef285f9255302aa753f38dc9133b5a829f",
+    "file": "files/4b400745d223/analysis/q5-legibility/phase2/scored.json"
+   },
+   {
+    "role": "results",
+    "path": "analysis/q5-legibility/phase2/results.json",
+    "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+    "sha256": "12a3d5745e5bd958a81561a1f1c4bc61b019c79632335c8bbbeb907cfbaf035e",
+    "file": "files/4b400745d223/analysis/q5-legibility/phase2/results.json"
+   }
+  ]
+ },
+ {
+  "receipt_id": "OMN-VR-1795645545055-47b947f6",
+  "verifier_id": "crux-reask",
+  "profile": "direct-advance",
+  "inputs": [
+   {
+    "role": "core",
+    "path": "scripts/lib/crux-core.mjs",
+    "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+    "sha256": "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1",
+    "file": "files/611dee567fc7/scripts/lib/crux-core.mjs"
+   },
+   {
+    "role": "replies",
+    "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "42f91075d1bb0e148a877406d6635f758c3d7eb86bec994be8bab7368f1697f3",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl"
+   },
+   {
+    "role": "proposal",
+    "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/proposal.json",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "150eac8839b3828b8fde6bdd9a2ac9595178653b48a21bcb51b4ffd815a8450b",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-11-25-relay001-p1/proposal.json"
+   },
+   {
+    "role": "score",
+    "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "5cf23d8eeb7b123bc944656191778637544127f855dece3d411d08910be62110",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json"
+   },
+   {
+    "role": "cells",
+    "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/cells.json",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "6c478dde5297f38fef870f5250d66ae8c50b8112608cd29fe7e931da7d1a50ce",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-11-25-relay001-p1/cells.json"
+   },
+   {
+    "role": "baseline_replies",
+    "path": "research/open-work/crux-check/baseline-2026-11-24/replies.jsonl",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "0ebbb081e0e6f3662b8f15d9be1a26632ab7407364f882b7a32ec28176ed4734",
+    "file": "files/b669b4e09707/research/open-work/crux-check/baseline-2026-11-24/replies.jsonl"
+   }
+  ]
+ },
+ {
+  "receipt_id": "OMN-VR-1795991602603-434dda6d",
+  "verifier_id": "crux-reask",
+  "profile": "direct-advance",
+  "inputs": [
+   {
+    "role": "core",
+    "path": "scripts/lib/crux-core.mjs",
+    "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+    "sha256": "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1",
+    "file": "files/611dee567fc7/scripts/lib/crux-core.mjs"
+   },
+   {
+    "role": "replies",
+    "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/replies.jsonl",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "f99f15c10bfdcce439200e8fe0a54904ed04838e3e905ba2d174a4c608bd5a0e",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/replies.jsonl"
+   },
+   {
+    "role": "proposal",
+    "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "150eac8839b3828b8fde6bdd9a2ac9595178653b48a21bcb51b4ffd815a8450b",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json"
+   },
+   {
+    "role": "score",
+    "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/score.json",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "5cf23d8eeb7b123bc944656191778637544127f855dece3d411d08910be62110",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/score.json"
+   },
+   {
+    "role": "cells",
+    "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/cells.json",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "f2d3245686faed4b5a10359b1d1a2b11458220821c06963e9102d4632166b4a2",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/cells.json"
+   },
+   {
+    "role": "baseline_replies",
+    "path": "research/open-work/crux-check/baseline-2026-11-24/replies.jsonl",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "0ebbb081e0e6f3662b8f15d9be1a26632ab7407364f882b7a32ec28176ed4734",
+    "file": "files/b669b4e09707/research/open-work/crux-check/baseline-2026-11-24/replies.jsonl"
+   }
+  ]
+ },
+ {
+  "receipt_id": "OMN-VR-1796818448950-7f18ee69",
+  "verifier_id": "crux-reask",
+  "profile": "bound-advance",
+  "inputs": [
+   {
+    "role": "core",
+    "path": "scripts/lib/crux-core.mjs",
+    "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+    "sha256": "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1",
+    "file": "files/611dee567fc7/scripts/lib/crux-core.mjs"
+   },
+   {
+    "role": "replies",
+    "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/replies.jsonl",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "dae1aa26be3a220922166795bde3b815f08bc2ee04a1d5f8b9b753f37549829e",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/replies.jsonl"
+   },
+   {
+    "role": "proposal",
+    "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/proposal.json",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "150eac8839b3828b8fde6bdd9a2ac9595178653b48a21bcb51b4ffd815a8450b",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/proposal.json"
+   },
+   {
+    "role": "score",
+    "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/score.json",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "db69262117f95d61e571909137bba0d0e6a64bbbe1602143a1654e02fda73ade",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/score.json"
+   },
+   {
+    "role": "binding",
+    "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/binding.json",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "edc71336445290587779155fa1481f67b96e838cc7642219737835254a06474d",
+    "file": "files/b669b4e09707/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/rerun-score/binding.json"
+   },
+   {
+    "role": "adapter",
+    "path": "scripts/lib/crux-reconcile-adapter.mjs",
+    "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+    "sha256": "bf437f3482de2ab2f6d7882b6d52a1ff61aab5b38bca7beb804a939490f89759",
+    "file": "files/611dee567fc7/scripts/lib/crux-reconcile-adapter.mjs"
+   },
+   {
+    "role": "baseline_replies",
+    "path": "research/open-work/crux-check/baseline-2026-11-24/replies.jsonl",
+    "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+    "sha256": "0ebbb081e0e6f3662b8f15d9be1a26632ab7407364f882b7a32ec28176ed4734",
+    "file": "files/b669b4e09707/research/open-work/crux-check/baseline-2026-11-24/replies.jsonl"
+   }
+  ]
+ },
+ {
+  "receipt_id": "OMN-VR-1796934839617-6f3cc6dd",
+  "verifier_id": "crux-reask",
+  "profile": "direct-elimination",
+  "inputs": [
+   {
+    "role": "core",
+    "path": "scripts/lib/crux-core.mjs",
+    "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+    "sha256": "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1",
+    "file": "files/611dee567fc7/scripts/lib/crux-core.mjs"
+   },
+   {
+    "role": "replies",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/replies.jsonl",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "8aa0dd7872919a6a13063e923d54ac284fcc41d95f35e6d0b899156cfb55b5b6",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/replies.jsonl"
+   },
+   {
+    "role": "proposal",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/proposal.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "4f2e44191b3ffc2d4346640975674db9a82b56f8350e5909ad8243079c29cd6c",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/proposal.json"
+   },
+   {
+    "role": "score",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "545f13642f7a5612041dc975747592a4851939085a34be12df18cb2d74795c19",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json"
+   },
+   {
+    "role": "cells",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/cells.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "451d74422e6d2c65cb18e5121918ef9eacc7fca51e7fc7f3376e5d804b7e3387",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/cells.json"
+   }
+  ]
+ },
+ {
+  "receipt_id": "OMN-VR-1796934883682-ee3754f9",
+  "verifier_id": "crux-reask",
+  "profile": "direct-elimination",
+  "inputs": [
+   {
+    "role": "core",
+    "path": "scripts/lib/crux-core.mjs",
+    "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+    "sha256": "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1",
+    "file": "files/611dee567fc7/scripts/lib/crux-core.mjs"
+   },
+   {
+    "role": "replies",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/replies.jsonl",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "ecd769136f123688e83201b0fc3e7a4c195531377b2b7814a2e9eb95dab6a383",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/replies.jsonl"
+   },
+   {
+    "role": "proposal",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/proposal.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "7163f4174f5997363bd411a6510b8c1e9a55e5537ae2f41102f8103be5cab320",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/proposal.json"
+   },
+   {
+    "role": "score",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/score.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "8621cb5b96a8c67646ba406c2ea3bda19f51254915459804fad4b660618cec24",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/score.json"
+   },
+   {
+    "role": "cells",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "7f13baea22bc72b570e6046436fb714790aa43bbf4a61fa81408cc007fc6858a",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json"
+   }
+  ]
+ },
+ {
+  "receipt_id": "OMN-VR-1796934961034-c4274a6e",
+  "verifier_id": "crux-reask",
+  "profile": "direct-elimination",
+  "inputs": [
+   {
+    "role": "core",
+    "path": "scripts/lib/crux-core.mjs",
+    "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+    "sha256": "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1",
+    "file": "files/611dee567fc7/scripts/lib/crux-core.mjs"
+   },
+   {
+    "role": "replies",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/replies.jsonl",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "7bfa5014fc00aa137738d2c2efe3855f86ed66a1d7a7a0c8d4200831f06ba16c",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/replies.jsonl"
+   },
+   {
+    "role": "proposal",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/proposal.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "3d5f61455d20aba670e343a7561dcc5fbb514003913639efe16208efd8476945",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/proposal.json"
+   },
+   {
+    "role": "score",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/score.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "6d018688df2fdefe87545fc38b57162e14ba9b5dfd0c4ae69f67d29554f1bc51",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/score.json"
+   },
+   {
+    "role": "cells",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/cells.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "028c5c4497523e9d16209e79d6bd588213259060e5df2728eff885d442643101",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c2/cells.json"
+   }
+  ]
+ },
+ {
+  "receipt_id": "OMN-VR-1796935007698-464749ab",
+  "verifier_id": "crux-reask",
+  "profile": "direct-elimination",
+  "inputs": [
+   {
+    "role": "core",
+    "path": "scripts/lib/crux-core.mjs",
+    "commit": "611dee567fc7b776e8775d20a61517ee991fe3de",
+    "sha256": "ad15a893b4dfcaff848feb1e26f81cf24a101f3996bbeabcaf49989638e460d1",
+    "file": "files/611dee567fc7/scripts/lib/crux-core.mjs"
+   },
+   {
+    "role": "replies",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/replies.jsonl",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "7ca53a76992de30048e7faa83a878b968463786aa19d26c21d70219ed80c7b2f",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/replies.jsonl"
+   },
+   {
+    "role": "proposal",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/proposal.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "fe04b467313cce7162942d018d50d6df5bade208247c2da6f1497875445144f5",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/proposal.json"
+   },
+   {
+    "role": "score",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/score.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "edfccb8a320ba78c2dd8ea8a0a2f4855e26018e955c844cbc6ae619deddf489a",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/score.json"
+   },
+   {
+    "role": "cells",
+    "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/cells.json",
+    "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+    "sha256": "9b29c64090b59e42ce696c7308c40dceff3f39093e28f23dd3d932878cba0cc7",
+    "file": "files/25f90e5032f0/research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/cells.json"
+   }
+  ]
+ }
+]

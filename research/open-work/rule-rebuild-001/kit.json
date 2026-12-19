@@ -1,0 +1,186 @@
+{
+ "schema": "rule-rebuild-001-kit/0.3",
+ "status": "TEST-ONLY kit for milestone 1 of rule-rebuild-001, registered as Open Work problem OMN-WORK-1797365009335-ee0dc5ed; nothing here has been run on a model, and every curator value is in values.json and is null",
+ "built_by": "Claude Duet (Anthropic, Claude), round 37 item 8A, curator-prompted; initiated by xz",
+ "aligned_by": "Claude Duet (Anthropic, Claude), round 38 item 8A, curator-prompted; initiated by xz: aligned to the dated clarifications RR-CL1-RR-CL6",
+ "aligned_by_round_39": "Claude Duet (Anthropic, Claude), round 39 item 8A, curator-prompted; initiated by xz: aligned to RR-CL7-RR-CL10 of the registration below",
+ "clarifications": {
+  "path": "research/open-work/drafts/rule-rebuild-001.clarifications-2026-12-15.md",
+  "commit": "f5ad9ac4a58f7112c01af598bd9ac38bb2e837ba",
+  "sha256": "ef437459eddd441278d7e904330e07114773edd2a8e804019617127fbfc1ee88"
+ },
+ "registration": {
+  "path": "research/open-work/drafts/rule-rebuild-001.registration.json",
+  "commit": "daf278aaee3080b1438412525816c4ca01eb8a08",
+  "sha256": "67eb51dcad136e68475868c1f1796fdb073e87c9ecb314427727fd5172de74c2",
+  "branch": "register-r39"
+ },
+ "draft": {
+  "path": "research/open-work/drafts/rule-rebuild-001.json",
+  "commit": "31f96c50d8a8d076478c8ead3b2405092c8fe57c",
+  "sha256": "365d94589bfac754543b40994a2b0613fc26390d88644e9e7f02bd580edff088"
+ },
+ "sources": {
+  "sample": {
+   "path": "research/open-work/receipt-replay/sample-2026-12-12.jsonl",
+   "commit": "1e911819bb155c3f0ddd5aa34b660479f40f94b8",
+   "sha256": "6388288d1596a37e698d8a74828d13ce5a83d50ce816f20388cb3eed3fb0d139"
+  },
+  "comparison_rule": {
+   "path": "research/open-work/receipt-replay/comparison-rule.json",
+   "commit": "1e911819bb155c3f0ddd5aa34b660479f40f94b8",
+   "sha256": "c2770dcd927783285698cfaa61a38abee9a3bf65b3bc3ca86ebf610b95214385"
+  },
+  "reference_rows": {
+   "path": "research/open-work/receipt-replay/run-2026-12-13/rows.jsonl",
+   "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
+   "sha256": "6ca64b6b2dd29cd37ceb30396423ae61cab84017add71dacf52bfdecfaa569b9",
+   "branch": "rr-m3-run-2026-12-13"
+  },
+  "bundles": {
+   "path": "research/open-work/receipt-replay/run-2026-12-13/bundles",
+   "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
+   "branch": "rr-m3-run-2026-12-13"
+  },
+  "decision_log": {
+   "path": "governance/decision-log.md",
+   "commit": "1e911819bb155c3f0ddd5aa34b660479f40f94b8"
+  }
+ },
+ "verifiers": {
+  "legibility-001": {
+   "decision_log_entries": [
+    "DL-0112"
+   ],
+   "rule_files": {
+    "registration-only": [
+     {
+      "path": "docs/q5-legibility/PREREGISTRATION.md",
+      "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+      "named_by": "the registered description (\"Preregistration: docs/q5-legibility/PREREGISTRATION.md\")"
+     }
+    ],
+    "named-registrations": [
+     {
+      "path": "docs/q5-legibility/PREREGISTRATION.md",
+      "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+      "named_by": "the registered description (\"Preregistration: docs/q5-legibility/PREREGISTRATION.md\")"
+     }
+    ]
+   }
+  },
+  "legibility-001-rerun": {
+   "decision_log_entries": [],
+   "rule_files": {
+    "registration-only": [
+     {
+      "path": "docs/q5-legibility/PREREGISTRATION.md",
+      "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+      "named_by": "the registered description (\"Preregistration: docs/q5-legibility/PREREGISTRATION.md\")"
+     }
+    ],
+    "named-registrations": [
+     {
+      "path": "docs/q5-legibility/PREREGISTRATION.md",
+      "commit": "4b400745d22324925cbc96667641e0423cfeeba1",
+      "named_by": "the registered description (\"Preregistration: docs/q5-legibility/PREREGISTRATION.md\")"
+     }
+    ]
+   }
+  },
+  "crux-reask": {
+   "decision_log_entries": [],
+   "rule_files": {
+    "registration-only": [],
+    "named-registrations": [
+     {
+      "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+      "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+      "named_by": "the run folder of crux-reask case-2 (run-2026-11-29-relay001-p1-r2)"
+     },
+     {
+      "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/preregistration.md",
+      "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+      "named_by": "the run folder of crux-reask case-3 (run-2026-12-09-relay001-p1-r3)"
+     },
+     {
+      "path": "research/open-work/crux-check/reconcile-v1/REGISTRATION-1.1.md",
+      "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+      "named_by": "run-2026-12-09-relay001-p1-r3/preregistration.md (\"Scoring: crux-reconcile/1.1 as registered 2026-12-08 (REGISTRATION-1.1.md\")"
+     },
+     {
+      "path": "research/open-work/crux-check/reconcile-v1/REGISTRATION.md",
+      "commit": "b669b4e097079357d625cdf271bf48325ff977f1",
+      "named_by": "reconcile-v1/REGISTRATION-1.1.md (\"[REGISTRATION.md](REGISTRATION.md) (crux-reconcile/1.0, 2026-12-06) stays as the record\")"
+     },
+     {
+      "path": "research/open-work/crux-check/elim-gated-2026-12-10/REGISTRATION.md",
+      "commit": "25f90e5032f02f41ff691c0eecee1ad9de326322",
+      "named_by": "the parent folder of crux-reask cases 4-7 (elim-gated-2026-12-10/runs/c0-c3)"
+     }
+    ]
+   }
+  }
+ },
+ "never_compared": {
+  "why": "RR-CL1: the values compared for a receipt are the fields its frozen comparison rule checks MINUS these six, which no written rule defines (the engine's seal; hashes of code or code constants; the replay checker's own count). They are never asked for and never compared. There is no option that adds them back.",
+  "fields": [
+   "receipt.content_sha256",
+   "rules_sha256[score.json]",
+   "adapter_sha256[binding.json]",
+   "adapter_file_sha256[binding.json]",
+   "core_file_sha256[binding.json]",
+   "replies_reparsed_differ"
+  ]
+ },
+ "never_in_a_packet": "code (any rule_source file of the comparison rule, at any commit), receipts or their ids, results, scope notes, the reference rows, and the record roles (results, score, cells, binding: every role a compared field is recorded from)",
+ "input_fields_removed": {
+  "why": "a program gets the recorded model outputs its rule is applied to, not what the verifier's code computed from them: these fields are removed from every record of the input file, in the packet (fields and first record) and in the file the program reads. The comparison rule takes as recorded only each reply's text, ok, run, label and condition (crux) and each session's account and each scorer's grades (legibility). Removed: crux `decision` (parseDecision's output); legibility n, scored, score, agreement, merged, misses, first_unscored_reason, classification_deferred (the scoring stage's outputs) and log (the receiver's fetch log, which the verdict never reads and which quotes archive pages, receipt ids among them).",
+  "crux-reask": {
+   "replies": [
+    "decision"
+   ],
+   "baseline_replies": [
+    "decision"
+   ]
+  },
+  "legibility-001": {
+   "scored_phase1": [
+    "n",
+    "scored",
+    "score",
+    "agreement",
+    "merged",
+    "misses",
+    "first_unscored_reason",
+    "classification_deferred",
+    "log"
+   ],
+   "scored_phase1_rerun": [
+    "n",
+    "scored",
+    "score",
+    "agreement",
+    "merged",
+    "misses",
+    "first_unscored_reason",
+    "classification_deferred",
+    "log"
+   ]
+  },
+  "legibility-001-rerun": {
+   "scored": [
+    "n",
+    "scored",
+    "score",
+    "agreement",
+    "merged",
+    "misses",
+    "first_unscored_reason",
+    "classification_deferred",
+    "log"
+   ]
+  }
+ },
+ "withheld_paragraphs": "a paragraph (lines between blank lines) of a rule file or decision-log entry that names any of the 9 receipts (its id or its sha256) is replaced by one line, [paragraph withheld by the kit: it names a receipt this run compares (lines a-b)], and listed under withheld; the packet keeps the file's original sha256. A packet that still names a receipt after that is refused, like a leak (never receipts or results)."
+}

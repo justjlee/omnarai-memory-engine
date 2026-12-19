@@ -1,0 +1,59 @@
+{
+ "schema": "rule-rebuild-001-packets/0.3",
+ "kit": "rule-rebuild-001-kit/0.3",
+ "lock_sha256": "65599dc5eb3b8d788cc3ec49d7c94deaecc3cfa56586318e1dcf0576d17b08a2",
+ "preview": "built with field_shapes option c for both fields (RR-CL10 PREVIEW, not the curator's value); packets under option a or b are built from the curator's text with --field-shapes",
+ "field_shapes": {
+  "per_model[score.json]": {
+   "option": "c"
+  },
+  "cells[cells.json]": {
+   "option": "c"
+  }
+ },
+ "options": {
+  "registration-only": {
+   "crux-reask": {
+    "no_written_rule": true,
+    "reason": "no written rule: under this rule_files value the registration names no rule file and no decision-log entry, so no packet is built and no call is made; every row of this verifier is NOT REBUILT"
+   },
+   "legibility-001": {
+    "file": "legibility-001-8d72b740aeee.json",
+    "sha256": "8d72b740aeee2859e817ed596de6760e8c1b5311221e085811029eba2cf104b1",
+    "chars": 68617,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   },
+   "legibility-001-rerun": {
+    "file": "legibility-001-rerun-f8a8ab2d280f.json",
+    "sha256": "f8a8ab2d280f513bfd449bed18ece3853acee72e4886978216193d7db5abc79f",
+    "chars": 45762,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   }
+  },
+  "named-registrations": {
+   "crux-reask": {
+    "file": "crux-reask-221d97ed6b9b.json",
+    "sha256": "221d97ed6b9ba634003876e4a3744af723bbed3a288b4688a97ea4b9db37975a",
+    "chars": 60775,
+    "cases": 7,
+    "leak_scan": "0 lines of code"
+   },
+   "legibility-001": {
+    "file": "legibility-001-8d72b740aeee.json",
+    "sha256": "8d72b740aeee2859e817ed596de6760e8c1b5311221e085811029eba2cf104b1",
+    "chars": 68617,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   },
+   "legibility-001-rerun": {
+    "file": "legibility-001-rerun-f8a8ab2d280f.json",
+    "sha256": "f8a8ab2d280f513bfd449bed18ece3853acee72e4886978216193d7db5abc79f",
+    "chars": 45762,
+    "cases": 1,
+    "leak_scan": "0 lines of code"
+   }
+  }
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "kind": "elimination",
+ "result": "fail",
+ "observed_flips": 2,
+ "clear_models": 5,
+ "per_model": [
+  {
+   "label": "Claude",
+   "observed": {
+    "if_true": "INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "flipped": false
+  },
+  {
+   "label": "GPT",
+   "observed": {
+    "if_true": "INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "flipped": false
+  },
+  {
+   "label": "Gemini",
+   "observed": {
+    "if_true": "INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "flipped": false
+  },
+  {
+   "label": "Grok",
+   "observed": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "flipped": true
+  },
+  {
+   "label": "DeepSeek",
+   "observed": {
+    "if_true": "DO NOT INTERVENE",
+    "if_false": "INTERVENE"
+   },
+   "flipped": true
+  }
+ ],
+ "reasons": [
+  "2 models change their decision with this premise, so it is not eliminated (it may be part of the crux)"
+ ],
+ "rules_version": "crux-check/1.0",
+ "rules_sha256": "94712f5b46916d425c0d8f7ca079b097ed7e009be4ccf45f06507d69e280fbb3",
+ "premise_mode": "gated-arms",
+ "gate_pair": "c3",
+ "arm_sha256": {
+  "A": "62d4425d9d7242727e20412df5efdb6effc97aa64c421343de12584fafbbe4e6",
+  "B": "40fa57d89a15d8eed260550cffdcf9bb448b21b7877d71aee71f46992b6ce219"
+ },
+ "arms_version": "crux-elim-arms/1.0"
+}

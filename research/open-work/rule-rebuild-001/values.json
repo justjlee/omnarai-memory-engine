@@ -1,0 +1,21 @@
+{
+ "schema": "rule-rebuild-001-values/0.3",
+ "note": "Every value is the curator's, has no default and is null until a decision-log entry sets it. The real path refuses while any is null (V7). Options: scope receipt-replay-9; route api-paid | team-seats; rule_files registration-only | named-registrations; numeric_tolerance \"none\" | {\"absolute\": d} with d above 0 (RR-CL4, RR-CL9: used for A_equals_B too when both values are numbers; scope_note fields keep the printed-decimal check); field_shapes, one entry for each of per_model[score.json] and cells[cells.json]: a {\"option\": \"a\", \"shape\": the curator's shape text} | b {\"option\": \"b\", \"mapping\": [{name, means, record_pointer}]} | c {\"option\": \"c\"} drops the field (RR-CL10); api_cost \"none\" on route team-seats | {reply_output_cap_tokens, input_usd_per_mtok, output_usd_per_mtok, first_run_spend billed | worst_case} on route api-paid (RR-CL8's re-run check); implementer_families two different families, neither Anthropic nor the kit builder's (RR-CL5); not_rebuilt_limit L, a share of the scope's rows with 0 <= L < 1 (RR-CL3); pins set by the freeze act (packets for the chosen rule_files option, kit_files). The compared fields are not a value: the comparison rule's fields minus RR-CL1's six, minus a field under field_shapes option c. See README.md.",
+ "decided_at": null,
+ "decision": null,
+ "scope": null,
+ "kit_builder": null,
+ "implementer_families": null,
+ "route": null,
+ "rule_files": null,
+ "numeric_tolerance": null,
+ "field_shapes": null,
+ "api_cost": null,
+ "packet_cap_chars": null,
+ "output_cap_bytes": null,
+ "time_limit_ms": null,
+ "not_rebuilt_limit": null,
+ "money_cap_usd": null,
+ "dates": null,
+ "pins": null
+}
