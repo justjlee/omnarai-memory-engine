@@ -914,8 +914,16 @@
       "raw.githubusercontent.com"
     ],
     "hosts": {
+      "archive.org": "ia",
+      "cas-bridge.xethub.hf.co": "hf",
+      "cas-server.xethub.hf.co": "hf",
+      "cdn-lfs-eu-1.hf.co": "hf",
+      "cdn-lfs-us-1.hf.co": "hf",
+      "cdn-lfs.hf.co": "hf",
+      "cdn-lfs.huggingface.co": "hf",
       "engine.omnarai.org": "vercel_github",
       "github.com": "vercel_github",
+      "hf.co": "hf",
       "huggingface.co": "hf",
       "omnarai.vercel.app": "vercel_github",
       "raw.githubusercontent.com": "vercel_github",

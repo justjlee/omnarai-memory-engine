@@ -393,3 +393,10 @@ node scripts/host-loss-001.mjs instrument                            # instrumen
 | `research/open-work/rule-rebuild-001/packets-m1/legibility-001.json` | data | ea05f98 | pre_published | github research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/A-legibility-001-OMN-X1797538570035.md at 44aa7e6 (origin/rule-rebuild-001-m2-run, 2026-12-17) (+6 more) |
 | `research/open-work/rule-rebuild-001/values-curator-2026-12-17.json` | data | ea05f98 | m1_original | none found: M1 original bytes (fallback) |
 
+
+## Curator decisions after this build (xz, relay #35, 19 Dec 2026)
+- O1 (closed-problem count): **all 10 closed problems** (rule-rebuild-001 included, solved 18 Dec); the sample stands.
+- Redirect hosts: **Hugging Face's own storage hosts count as Hugging Face** (`hf`): hf.co, cdn-lfs.hf.co,
+  cdn-lfs.huggingface.co, cdn-lfs-us-1.hf.co, cdn-lfs-eu-1.hf.co, cas-bridge.xethub.hf.co, cas-server.xethub.hf.co; and
+  archive.org counts as the Internet Archive (`ia`). Added to values.json by Claude Code; check-values exit 0.
+- Vercel + GitHub stay **one group** (A7), knowing a GitHub copy can then never witness and a FAIL is likely.
