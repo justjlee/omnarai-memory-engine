@@ -1,0 +1,10 @@
+{
+  "applies":["control-headroom"],
+  "checks":[
+    {
+      "key":"calibration",
+      "source":"4982c94f1f4aad7d78208fae26c9fbc428b51c855220e92062e98ca78990bdf0",
+      "test":"Disjoint pilot only. Require at least four percentage points of mean normalized loss for each comparator before freezing a two-point target. Record rejection and stop if it fails."
+    }
+  ]
+}
