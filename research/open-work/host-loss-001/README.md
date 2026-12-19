@@ -22,15 +22,15 @@ path reads frozen files only, and the only "network" is the TEST-ONLY fake in `s
 | `scripts/lib/host-loss-core.mjs` | (a) values check, (b) census and pins, (c) group map loader, (d) capture format check, (e) the offline replay scorer, strict JSON parser, freeze record. Part of the instrument manifest. |
 | `scripts/host-loss-001.mjs` | CLI: `instrument`, `check-values`, `rehearse`, `freeze`, `score` (the real path). Part of the instrument manifest. |
 | `scripts/lib/host-loss-fake-network.mjs` | (f) TEST-ONLY fake network and 53 scenarios HL-F01..F53, one expected verdict each; branch coverage. Not in the manifest. |
-| `scripts/test-host-loss-001.mjs` | 379 tests: every scenario, coverage, determinism, (f2) the malformed-input sweep, V1-V8 checks, the CLI, and the HLP capture-permission cases. |
+| `scripts/test-host-loss-001.mjs` | 414 tests: every scenario, coverage, determinism, (f2) the malformed-input sweep, V1-V8 checks, the CLI, the HLP capture-permission cases, and the relay #35 review-NOTE cases. |
 | `research/open-work/host-loss-001/values-template.json` | (a) every Field 9 value, present and `null`. The real path refuses it. |
 
 ## Commands (all $0, all offline)
 
 ```
-node --test scripts/test-host-loss-001.mjs                        # 379/379
+node --test scripts/test-host-loss-001.mjs                        # 414/414
 node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-host-loss-001.mjs   # same, network blocked
-node scripts/host-loss-001.mjs rehearse [--out <dir>]             # 51 scenarios, coverage, rehearsal_sha256
+node scripts/host-loss-001.mjs rehearse [--out <dir>]             # 53 scenarios, coverage, rehearsal_sha256
 node scripts/host-loss-001.mjs instrument                         # manifest + instrument_sha256
 node scripts/host-loss-001.mjs check-values research/open-work/host-loss-001/values-template.json   # exit 2, 18 NULL_VALUE
 node scripts/host-loss-001.mjs freeze --values V --files F --frozen-at T --out Z
@@ -135,7 +135,8 @@ Changing any reading is a one-place change in `host-loss-core.mjs` plus its test
 - **Q12 Floor p = 0** is refused (it would make PASS certain, rule 19). Options: (a) refuse (built); (b) allow.
 - **Q13 Truncated copies.** Built: a truncated lookup carries no body and is unresolved. Options: (a) as built; (b) keep
   the partial body for audit (never compared).
-- **Q14 Redirect chains** are capped at 10 hops (a longer one is MALFORMED_CAPTURE). Options: the cap.
+- **Q14 Redirect chains** are capped at 10 hops (a longer one is MALFORMED_CAPTURE), and every hop must be an http(s)
+  URL like `url` itself (a non-URL hop is MALFORMED_CAPTURE on any copy, relay #35). Options: the cap.
 - **Q15 Sample order** for a capped census: ascending sha256("host-loss-sample/1\n" + seed + "\n" + file_id). Options: (a)
   as built; (b) another deterministic rule named by the curator.
 - **Q16 The real capture tool** is not built: this build makes no request to any real host. Who builds the capture step
@@ -174,6 +175,30 @@ Changing any reading is a one-place change in `host-loss-core.mjs` plus its test
 - instrument_sha256 360623cd3df1ae737a030bc2520323a743801cd2533b3c3bdd59acfec6d02ebe; rehearsal_sha256
   ec132e6a81a98adf9ad4552fece4ff8cbcaef2a3fdff53bca939d7adba463e06 (both changed because the instrument changed).
 
+## Freeze candidate (relay #35)
+
+Claude Code (Anthropic), 19 Dec 2026, on branch `claude-code/host-loss-001-freeze-candidate`, stacked on #369
+(0e4709c). TEST-ONLY. $0. No values chosen: every value in the template stays `null`. Fixes the review NOTEs from round
+46 (Grok Bot OMN-X1797680744331, Kimi OMN-X1797681424991, Claude Duet OMN-X1797687862178). Each fix has tests named
+after the finding; each of those tests fails at 0e4709c and passes here (33 tests). Two guard tests pass at both
+commits: values.test_only = 1 is still refused, and test_only true on the real path is still FIXTURE_ON_REAL_PATH.
+
+| NOTE | Fix in `host-loss-core.mjs` | Tests |
+|---|---|---|
+| Grok Bot N2 | `isStr()` trims before the non-empty check, so a whitespace-only string is refused wherever a non-empty string is required (values: WRONG_TYPE; file row: INCOMPLETE_ROW; capture copy: MALFORMED_CAPTURE) | HL-G09 (10 tests) |
+| Grok Bot N3, Kimi N3 | `test_only` on files, freeze and capture is either absent or exactly `true` (values already was): otherwise files gives INCOMPLETE_ROW, freeze FREEZE_MISMATCH, capture MALFORMED_CAPTURE. `true` on the real path stays FIXTURE_ON_REAL_PATH | HL-G10, K-F2, K-C4, K-Z1 (7 tests) |
+| Grok Bot N4 | the stale "proven" in the hop-mapping comment is gone (any status, proven or not: Q1); `checkCopy()` requires every `redirect_chain` hop to be an http(s) URL, so a bad hop is caught on copies the scorer ignores (ineligible source, file not in the list) | Grok Bot N4 comment, HL-G07, K-C1, N4-num, N4-empty (7 tests) |
+| Kimi N2 | a repeated (file_id, source_id) copy pair is MALFORMED_CAPTURE, whatever its URL or source | K-C3 (3 tests) |
+| Claude Duet HLC-N1 | `parseStrictJson` refuses a leading UTF-8 byte-order mark given as bytes (EF BB BF) before TextDecoder drops it | HLC-N1 (6 tests) |
+
+No outcome order, value key or Field 6 rule changed. All 53 rehearsal receipts are byte-identical to 0e4709c's apart
+from the instrument hash and the freeze and capture hashes that carry it. No earlier test's expectation changed. One
+reason changes outside the repo's tests: a non-http(s) redirect hop on an eligible copy (Grok Bot's HL-G07 probe,
+Kimi's K-C1) was AMBIGUOUS_GROUP and is now MALFORMED_CAPTURE; the verdict stays INCONCLUSIVE.
+
+- instrument_sha256 8b10c7d485ead7bd4c20de261e684f8b59829aa1ad11ab164ede6588bb2f728c
+- rehearsal_sha256 035e7fa50819d6b16012f3c17b56d835a49016b16545dc1723e4816ba40b4a0a
+
 ## Scenario table (rehearsal)
 
 HL-F01 PASS all recovered · F02 FAIL 404s · F03 PASS floor 1/2 · F04 FAIL stale bytes · F05 FAIL 410 · F06 FAIL index
@@ -189,3 +214,13 @@ INCOMPLETE_ROW · F52 CAPTURER_MISMATCH (builder-family permission no) · F53 PA
 
 The rehearsal hash depends on the instrument's sha256 (each receipt carries it), so it changes with any code change; two
 runs of the same code give the same hash.
+
+## Q20 (b) (relay #35, curator decision DL-0135)
+
+The curator chose README Q20 option (b): values whose capture owner lacks a Field 10 permission it needs are refused at
+`check-values` (exit 2, one `CAPTURE_OWNER_LACKS_PERMISSION` line per missing permission) and at `freeze` (refused,
+nothing written), as well as at scoring (CAPTURER_MISMATCH, unchanged; HL-F52 keeps its verdict). New export
+`capturePermissionConflicts(values)` in `host-loss-core.mjs`. Tests Q20-01..Q20-03 (each at check-values and at freeze)
+fail on 3b2194e and pass here; Q20-04 and Q20-05 are guards that pass on both. 422/422 on Node 24.14 (also network
+blocked) and Node 22.24; rehearse 53/53, 45 branches. instrument_sha256 5d4bcc4ca18e6b916fcfd298cdf1c20d64c57dfd4e4642003484308a947d1d06;
+rehearsal_sha256 07a14a73ac51272885b77ed7d6d32a539175a8a212e2eedf06c8876c96428ed2 (both change with any code change).

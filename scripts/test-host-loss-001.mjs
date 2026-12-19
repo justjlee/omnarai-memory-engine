@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { scoreRun, checkValues, parseStrictJson, canonicalJson, instrumentSha256, Refused, VALUE_KEYS, SERIALIZERS, sha256, INSTRUMENT_FILES } from "./lib/host-loss-core.mjs";
+import { scoreRun, checkValues, parseStrictJson, canonicalJson, instrumentSha256, Refused, VALUE_KEYS, SERIALIZERS, sha256, INSTRUMENT_FILES, freezeRecord } from "./lib/host-loss-core.mjs";
 import { SCENARIOS, buildScenario, check, rehearse, REQUIRED_BRANCHES, TEST_SERIALIZERS } from "./lib/host-loss-fake-network.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -327,6 +327,52 @@ test("CLI score on the real path with fixture inputs gives INCONCLUSIVE FIXTURE_
   const rec = JSON.parse(r.stdout);
   assert.equal(rec.verdict, "INCONCLUSIVE"); assert.equal(rec.reasons[0].code, "FIXTURE_ON_REAL_PATH"); assert.equal(rec.test_only, false);
 });
+// README Q20 option (b) (curator, 19 Dec 2026, DL-0135): an inconsistent capture owner is refused at check-values and
+// at freeze too (scoring still reports CAPTURER_MISMATCH: HL-F52 is unchanged).
+const q20Values = (edit) => {
+  const { inputs } = buildScenario({ edit() {} }, INS);
+  const v = JSON.parse(Buffer.from(inputs.values).toString("utf8"));
+  edit(v);
+  return { v, inputs };
+};
+const q20Write = (v, inputs) => {
+  const dir = mkdtempSync(join(tmpdir(), "hl-q20-"));
+  writeFileSync(join(dir, "values.json"), canonicalJson(v)); writeFileSync(join(dir, "files.json"), inputs.files);
+  return dir;
+};
+for (const [id, title, edit, need] of [
+  ["Q20-01", "capture owner of the builder's family, builder permission no", (v) => { v.capture_owner = { name: "cap", family: v.owners.builder.family }; v.capture_permission_builder_family = false; v.capture_permission_runner_family = true; }, ["capture_permission_builder_family"]],
+  ["Q20-02", "capture owner of the runner's family, runner permission no", (v) => { v.capture_owner = { name: "cap", family: v.owners.operator.family }; v.capture_permission_runner_family = false; v.capture_permission_builder_family = true; }, ["capture_permission_runner_family"]],
+  ["Q20-03", "one family for builder, operator and capture owner, both no", (v) => { v.owners.operator.family = v.owners.builder.family; v.capture_owner = { name: "cap", family: v.owners.builder.family }; v.capture_permission_builder_family = false; v.capture_permission_runner_family = false; }, ["capture_permission_builder_family", "capture_permission_runner_family"]],
+]) {
+  test(`${id} check-values refuses ${title} (README Q20 (b))`, () => {
+    const { v, inputs } = q20Values(edit);
+    assert.deepEqual(checkValues(v), []);
+    const r = cli("check-values", join(q20Write(v, inputs), "values.json"));
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    const lines = r.stdout.trim().split("\n");
+    assert.equal(lines.length, need.length);
+    for (const [i, k] of need.entries()) { assert.match(lines[i], /^CAPTURE_OWNER_LACKS_PERMISSION\tcapture_owner\t/); assert.ok(lines[i].includes(k)); }
+  });
+  test(`${id} freeze refuses ${title} and writes nothing (README Q20 (b))`, () => {
+    const { v, inputs } = q20Values(edit);
+    const dir = q20Write(v, inputs);
+    const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--out", join(dir, "freeze.json"));
+    assert.equal(r.status, 2); assert.match(r.stderr, /REFUSED CAPTURE_OWNER_LACKS_PERMISSION/);
+    assert.throws(() => readFileSync(join(dir, "freeze.json")));
+  });
+}
+test("Q20-04 check-values and freeze accept a capture owner with every permission it needs (both yes)", () => {
+  const { v, inputs } = q20Values((x) => { x.owners.operator.family = x.owners.builder.family; x.capture_owner = { name: "cap", family: x.owners.builder.family }; x.capture_permission_builder_family = true; x.capture_permission_runner_family = true; });
+  const dir = q20Write(v, inputs);
+  assert.equal(cli("check-values", join(dir, "values.json")).status, 0);
+  const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--out", join(dir, "freeze.json"));
+  assert.equal(r.status, 0, r.stderr);
+});
+test("Q20-05 a capture owner matching neither family needs no permission (both no is accepted)", () => {
+  const { v, inputs } = q20Values((x) => { x.capture_owner = { name: "cap", family: "Neither-TEST" }; x.capture_permission_builder_family = false; x.capture_permission_runner_family = false; });
+  assert.equal(cli("check-values", join(q20Write(v, inputs), "values.json")).status, 0);
+});
 test("CLI rehearse exits 0 with every scenario as expected and no branch missing", () => {
   const r = cli("rehearse");
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -399,4 +445,125 @@ test("HLP-20 the permission check runs on the real path too (CLI score)", () => 
   assert.equal(r.status, 0, r.stderr);
   const codes = JSON.parse(r.stdout).reasons.map((x) => x.code);
   assert.ok(codes.includes("FIXTURE_ON_REAL_PATH") && codes.includes("CAPTURER_MISMATCH"), String(codes));
+});
+
+// ── relay #35 freeze candidate: review NOTEs, one test per finding (each fails at 0e4709c and passes here) ──
+// Grok Bot OMN-X1797680744331 N2-N4; Kimi OMN-X1797681424991 N2-N3; Claude Duet OMN-X1797687862178 HLC-N1.
+const WS = "   ";
+// Grok Bot N2 (HL-G09): isStr() trims, so a whitespace-only string is refused wherever a non-empty string is required.
+for (const [name, edit] of [
+  ["values.owners.builder.name", (c) => { c.values.owners.builder.name = WS; }],
+  ["values.owners.builder.family", (c) => { c.values.owners.builder.family = WS; }],
+  ["values.owners.operator.name", (c) => { c.values.owners.operator.name = WS; }],
+  ["values.capture_owner.name", (c) => { c.values.capture_owner.name = WS; }],
+  ["values.capture_owner.family", (c) => { c.values.capture_owner.family = WS; }],
+  ["values.slice.id", (c) => { c.values.slice.id = WS; c.files.slice_id = WS; }],
+  ["values.census.seed", (c) => { c.values.census = { mode: "capped_sample", cap: 1, seed: WS }; }],
+  ["values.groups.per_file.d1.canonical", (c) => { c.values.groups.per_file.d1.canonical = WS; }],
+]) test(`HL-G09 (Grok Bot N2) ${name} whitespace-only -> refused WRONG_TYPE`, () => assert.equal(refusedCode(() => run(edit)), "WRONG_TYPE"));
+test("HL-G09 (Grok Bot N2) file row path whitespace-only -> INCONCLUSIVE INCOMPLETE_ROW", () => {
+  const r = run((c) => { c.files.files[1].path = WS; });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "INCOMPLETE_ROW");
+});
+test("HL-G09 (Grok Bot N2) capture copy source_id whitespace-only -> INCONCLUSIVE MALFORMED_CAPTURE", () => {
+  const r = run((c) => { c.captureEdit = (cap) => { cap.copies[5].source_id = WS; }; });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "MALFORMED_CAPTURE");
+});
+
+// Grok Bot N3 (HL-G10) and Kimi N3 (K-F2, K-C4, K-Z1): test_only is absent or exactly true on every input.
+const rebindFreeze = (edit) => {
+  const { inputs, meta } = buildScenario({ edit() {} }, INS);
+  const fz = parseStrictJson(inputs.freeze, "freeze"); edit(fz);
+  const fzBytes = canonicalJson(fz);
+  const cap = parseStrictJson(inputs.capture, "capture"); cap.freeze_sha256 = sha256(fzBytes);
+  return scoreRun({ ...inputs, freeze: fzBytes, capture: canonicalJson(cap) }, meta, { instrument: INS, serializers: TEST_SERIALIZERS });
+};
+for (const [label, val] of [["false", false], ["1", 1]]) {
+  const id = val === false ? "HL-G10" : "K-F2";
+  test(`${id} (Grok Bot N3, Kimi N3) files.test_only = ${label} -> INCONCLUSIVE INCOMPLETE_ROW`, () => {
+    const r = run((c) => { c.files.test_only = val; });
+    assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "INCOMPLETE_ROW"); assert.match(r.reasons[0].detail, /test_only/);
+  });
+  test(`${val === false ? "HL-G10" : "K-C4"} (Grok Bot N3, Kimi N3) capture.test_only = ${label} -> INCONCLUSIVE MALFORMED_CAPTURE`, () => {
+    const r = run((c) => { c.captureEdit = (cap) => { cap.test_only = val; }; });
+    assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "MALFORMED_CAPTURE");
+  });
+  test(`${val === false ? "HL-G10" : "K-Z1"} (Grok Bot N3, Kimi N3) freeze.test_only = ${label}, capture rebound -> INCONCLUSIVE FREEZE_MISMATCH`, () => {
+    const r = rebindFreeze((fz) => { fz.test_only = val; });
+    assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "FREEZE_MISMATCH");
+  });
+}
+test("HL-G10 (Grok Bot N3) Grok's probe as filed: values unmarked, files.test_only = false, capture unmarked -> not scored", () => {
+  const r = run((c) => { delete c.values.test_only; c.files.test_only = false; c.captureEdit = (cap) => { delete cap.test_only; }; });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "INCOMPLETE_ROW");
+});
+test("Kimi N3: values.test_only = 1 -> refused WRONG_TYPE (the same rule as files, freeze and capture)", () =>
+  assert.equal(refusedCode(() => run((c) => { c.values.test_only = 1; })), "WRONG_TYPE"));
+test("Kimi N3: test_only true on the real path stays FIXTURE_ON_REAL_PATH for each marked input", () => {
+  const { inputs } = buildScenario({ edit() {} }, INS);
+  const r = scoreRun(inputs, { executed_at: "2027-01-10T00:00:00Z", attempt: 1, real_path: true }, { instrument: INS });
+  assert.equal(r.verdict, "INCONCLUSIVE");
+  assert.deepEqual(r.reasons.filter((x) => x.code === "FIXTURE_ON_REAL_PATH").map((x) => x.detail.split(" ")[0]).sort(), ["capture", "files", "freeze", "values"]);
+});
+
+// Grok Bot N4: the stale "proven" comment, and redirect_chain hops checked in checkCopy (so ignored copies too).
+test("Grok Bot N4: the hop-mapping comment no longer says only proven copies are mapped", () => {
+  const src = readFileSync(join(ROOT, "scripts/lib/host-loss-core.mjs"), "utf8");
+  assert.ok(!/every hop of every eligible, proven copy/.test(src));
+});
+for (const [id, hop] of [["HL-G07", "ftp://bad.example.test/x"], ["K-C1", null], ["N4-num", 5], ["N4-empty", ""]]) {
+  test(`${id} (Grok Bot N4) redirect hop ${JSON.stringify(hop)} on a copy from an ineligible source (ignored) -> INCONCLUSIVE MALFORMED_CAPTURE`, () => {
+    const r = run((c) => {
+      c.lookups.push({ file_id: "d1", source_id: "new-mirror", url: "https://mirror.example.test/d1.json", proof: null });
+      c.network["https://mirror.example.test/d1.json"] = { status: 404 };
+      c.captureEdit = (cap) => { cap.copies.find((x) => x.source_id === "new-mirror").redirect_chain = [hop]; };
+    });
+    assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "MALFORMED_CAPTURE");
+  });
+}
+test("HL-G07 (Grok Bot N4) redirect hop not http(s) on a copy of a file outside the list (ignored) -> INCONCLUSIVE MALFORMED_CAPTURE", () => {
+  const r = run((c) => {
+    c.lookups.push({ file_id: "z9", source_id: "gh", url: "https://raw.github.example.test/z9", proof: null });
+    c.network["https://raw.github.example.test/z9"] = { status: 404 };
+    c.captureEdit = (cap) => { cap.copies.find((x) => x.file_id === "z9").redirect_chain = ["ftp://bad.example.test/x"]; };
+  });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "MALFORMED_CAPTURE");
+});
+test("HL-G07 (Grok Bot N4) redirect hop not http(s) on an eligible copy -> INCONCLUSIVE MALFORMED_CAPTURE (was AMBIGUOUS_GROUP)", () => {
+  const r = run((c) => { c.captureEdit = (cap) => { cap.copies.find((x) => x.file_id === "d1" && x.source_id === "gh").redirect_chain = ["ftp://bad.example.test/x"]; }; });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.deepEqual(r.reasons.map((x) => x.code), ["MALFORMED_CAPTURE"]);
+});
+
+// Kimi N2 (K-C3): one copy per (file_id, source_id).
+test("K-C3 (Kimi N2) a duplicate (file_id, source_id) copy pair -> INCONCLUSIVE MALFORMED_CAPTURE", () => {
+  const r = run((c) => { c.captureEdit = (cap) => { cap.copies.push({ ...cap.copies[5] }); }; });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "MALFORMED_CAPTURE"); assert.match(r.reasons[0].detail, /appears twice/);
+});
+test("K-C3 (Kimi N2) the same pair at two URLs is still a duplicate -> INCONCLUSIVE MALFORMED_CAPTURE", () => {
+  const r = run((c) => { c.lookups.push({ file_id: "d1", source_id: "hf", url: "https://hf.example.test/data/d1.json?again", proof: { kind: "git_hf_commit", date: "2027-01-04T00:00:00Z" } });
+    c.network["https://hf.example.test/data/d1.json?again"] = { status: 404 }; });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "MALFORMED_CAPTURE");
+});
+test("K-C3 (Kimi N2) a duplicate pair from an ineligible source (ignored copies) -> INCONCLUSIVE MALFORMED_CAPTURE", () => {
+  const r = run((c) => { for (let n = 0; n < 2; n++) c.lookups.push({ file_id: "d1", source_id: "new-mirror", url: "https://mirror.example.test/d1.json", proof: null });
+    c.network["https://mirror.example.test/d1.json"] = { status: 404 }; });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "MALFORMED_CAPTURE");
+});
+
+// Claude Duet HLC-N1: a leading UTF-8 byte-order mark given as BYTES is refused (TextDecoder would drop it).
+const BOM = Buffer.from([0xef, 0xbb, 0xbf]);
+test("HLC-N1 (Claude Duet) parseStrictJson refuses EF BB BF given as bytes", () => {
+  assert.equal(refusedCode(() => parseStrictJson(Buffer.concat([BOM, Buffer.from("{}")]), "x")), "MALFORMED_JSON");
+  assert.equal(refusedCode(() => parseStrictJson(new Uint8Array([0xef, 0xbb, 0xbf, 0x7b, 0x7d]), "x")), "MALFORMED_JSON");
+});
+for (const k of ["values", "files", "freeze", "capture"]) test(`HLC-N1 (Claude Duet) ${k} bytes with a leading BOM -> refused MALFORMED_JSON`, () => {
+  const { inputs, meta } = buildScenario({ edit() {} }, INS);
+  assert.equal(refusedCode(() => scoreRun({ ...inputs, [k]: Buffer.concat([BOM, Buffer.from(inputs[k])]) }, meta, { instrument: INS, serializers: TEST_SERIALIZERS })), "MALFORMED_JSON");
+});
+test("HLC-N1 (Claude Duet) Duet's case: BOM values, a freeze over those bytes, a matching capture, real path -> refused (was PASS)", () => {
+  const { inputs } = buildScenario({ edit(c) { delete c.values.test_only; delete c.files.test_only; } }, INS);
+  const valuesBytes = Buffer.concat([BOM, Buffer.from(inputs.values)]);
+  const freezeBytes = Buffer.from(freezeRecord({ valuesBytes, filesBytes: inputs.files, frozenAt: "2027-01-04T00:00:00Z", instrument: INS, testOnly: false }));
+  const cap = parseStrictJson(inputs.capture, "capture"); delete cap.test_only; cap.freeze_sha256 = sha256(freezeBytes);
+  assert.equal(refusedCode(() => scoreRun({ values: valuesBytes, files: inputs.files, freeze: freezeBytes, capture: canonicalJson(cap) }, { executed_at: "2027-01-10T00:00:00Z", attempt: 1, real_path: true }, { instrument: INS })), "MALFORMED_JSON");
 });
