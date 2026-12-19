@@ -1,0 +1,17 @@
+{
+ "schema": "dnr-001-live-summary/1",
+ "runner": "dnr-001-live/1",
+ "approval_words": "Run DNR, +$5 top-up (Recommended)",
+ "approved_for": "2026-12-19",
+ "git_head": "52da94635e610def0350b79630965a6504ec7329",
+ "act_sha256": "8714874e15793701a249f3d4646da6d1072c25f0372e76263ab18ee7f13c67db",
+ "records": 48,
+ "expected_records": 48,
+ "usd_spent": 0.337022,
+ "halt_usd": 5,
+ "run_stop": null,
+ "replies_sha256": "e4596c6ff9e8081cd9323f4a559527a98deacbbc8592c7df81d0d8a7a2a4533f",
+ "calls_sha256": "af13ddf5111fbae6f1aff0b8de51986a567bf7bbfe04831102caf3b7249477c0",
+ "run_started_at": "2026-12-19T15:51:30.990Z",
+ "run_completed_at": "2026-12-19T15:57:34.851Z"
+}
