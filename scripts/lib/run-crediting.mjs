@@ -18,6 +18,8 @@ import { seal, isIntact, validateReceipt, RECEIPT_ID_RE } from "../../api/_work.
 // KB-2 (Kimi, round 26): every scored input is parsed with a parser that REFUSES duplicate keys at every depth
 // (JSON.parse keeps the last one silently). strictJSON is the registered Freshness supplement's parser, reused as is.
 import { strictJSON } from "./freshness-001-sensitivity.mjs";
+// Round 42 item 8A: the live-state rebuild's milestone-2 verifier lives in its own file (its sha256 is its code hash).
+import { LIVE_STATE_REBUILD_VERIFIER } from "./lsr-crediting.mjs";
 
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -502,5 +504,5 @@ export function receiptReplayReceipt({ files, freezeBytes, sampleBytes, rulesByt
   }, "RR_RECEIPT");
 }
 
-export const RUN_VERIFIERS = Object.freeze({ [CORRECTION_RELAY_VERIFIER.id]: CORRECTION_RELAY_VERIFIER, [IS1_DATA_ONLY_VERIFIER.id]: IS1_DATA_ONLY_VERIFIER, [RECEIPT_REPLAY_VERIFIER.id]: RECEIPT_REPLAY_VERIFIER });
+export const RUN_VERIFIERS = Object.freeze({ [CORRECTION_RELAY_VERIFIER.id]: CORRECTION_RELAY_VERIFIER, [IS1_DATA_ONLY_VERIFIER.id]: IS1_DATA_ONLY_VERIFIER, [RECEIPT_REPLAY_VERIFIER.id]: RECEIPT_REPLAY_VERIFIER, [LIVE_STATE_REBUILD_VERIFIER.id]: LIVE_STATE_REBUILD_VERIFIER });
 export { isTestOnlyReceipt };

@@ -1,0 +1,22 @@
+[lsr-rehearsal] verifier:live-state-rebuild-001 registered and admitted
+[lsr-rehearsal] problem OMN-WORK-1797538733049-6c8f5406 registered and admitted (TEST-ONLY copy of revision 1's completion block)
+[lsr-rehearsal] claim OMN-WE-1797538733062-08d6b322 bound on footprint OMN-FP-1797538733050-1a0f7845
+[lsr-rehearsal] review OMN-WE-1797538733067-32e9f72e (TEST-ONLY stand-in, criteria_met [1]) recorded before the receipt
+[lsr-rehearsal] pass receipt OMN-VR-1797538733101-9cc1faad from first-pass with its run ledger (3 records, run lsr-run-8f12820f-017d-4b3d-86fd-b87114726afe) (TEST-ONLY by record-receipt's own check: true)
+[lsr-rehearsal] recorded as advance_tested (event OMN-WE-1797538733104-a6edf733, admitted)
+[lsr-rehearsal] milestone 2 (pass): met=true met_at=2026-12-17T20:18:53.101Z; receipts ["OMN-VR-1797538733101-9cc1faad"]; reviews ["OMN-WE-1797538733067-32e9f72e"]
+[lsr-rehearsal] problem OMN-WORK-1797538733109-851de470 registered and admitted (TEST-ONLY copy of revision 1's completion block)
+[lsr-rehearsal] claim OMN-WE-1797538733115-e7686f6e bound on footprint OMN-FP-1797538733109-123eeabb
+[lsr-rehearsal] review OMN-WE-1797538733121-ad51fb7d (TEST-ONLY stand-in, criteria_met [1]) recorded before the receipt
+[lsr-rehearsal] fail receipt OMN-VR-1797538733130-ec4d8756 from D2-one-field-differs (a demo: run_id null, no ledger) (TEST-ONLY by record-receipt's own check: true)
+[lsr-rehearsal] recorded as advance_refuted (event OMN-WE-1797538733131-c77b35e4, admitted)
+[lsr-rehearsal] milestone 2 (fail): met=true met_at=2026-12-17T20:18:53.130Z; receipts ["OMN-VR-1797538733130-ec4d8756"]; reviews ["OMN-WE-1797538733121-ad51fb7d"]
+[lsr-rehearsal] refused INCONCLUSIVE (D3): INCONCLUSIVE
+[lsr-rehearsal] refused TEST-ONLY on the real path (D1 without --allow-test-only): TEST_ONLY
+[lsr-rehearsal] refused a values pin that is not the frozen one (D1 against D12's values_sha256): PIN_MISMATCH
+[lsr-rehearsal] refused an instrument pin that is not the frozen one: PIN_MISMATCH
+[lsr-rehearsal] refused a rule engine commit that is not the frozen one: PIN_MISMATCH
+[lsr-rehearsal] refused a ledger-chain result with no run ledger: LEDGER
+[lsr-rehearsal] refused a ledger-chain result with another run's ledger (rerun-pass): LEDGER_MISMATCH
+[lsr-rehearsal] refused a second attempt-1 record of the same run: LEDGER
+[lsr-rehearsal] refused a demo (run_id null) handed a run ledger: LEDGER

@@ -1,0 +1,29 @@
+# code hash: scripts/lib/lsr-crediting.mjs sha256 1e89e56db6c5394ad9cd6501e18d5e4ccee88b5d8beea31471a1a8ce28406dd3
+✔ [LSR-V] live-state-rebuild-001: data-only, US$0, in RUN_VERIFIERS, registrable by the engine, its code hash (2.372425ms)
+✔ [LSR-1] the instrument's 18 demos: PASS → pass, FAIL → fail, every INCONCLUSIVE refused (CL1); the files are the demos at 3bd0e8b (20.342493ms)
+✔ [LSR-V4] TEST-ONLY: refused without --allow-test-only by every mark; mixed marks refused even with it (6.550031ms)
+✔ [LSR-V1] pins: a result whose instrument, values or rule-engine pin is not the frozen one is refused, in every file (5.214187ms)
+✔ [LSR-V7] no defaults: every pin is required and checked for shape (0.734145ms)
+✔ [LSR-V8] duplicate keys refused in each file (never last-wins); not-JSON and unknown keys refused (6.414291ms)
+✔ [LSR-V3] the derived file must be the sealed one the result names (sha256) and match the result's problems (3.299538ms)
+✔ [LSR-V2] the outcome, each verdict and each derived value are recomputed; a result that disagrees is refused (8.962614ms)
+✔ [LSR-CL9/10] every sampled problem's snapshot and re-read checks must be the same state with the sealed event count (3.055095ms)
+✔ [LSR-CL3] engine change: D14's recorded disposition converts as fail; the flag is recomputed; refreeze makes FAIL INCONCLUSIVE (4.453495ms)
+✔ [LSR-Q1] open-at-minute: D12 converts; an open set that changed under "inconclusive" is refused (3.365686ms)
+✔ [LSR-V5] time order: values decided before the minute, started ≤ sealed ≤ read ≤ done inside the minute, receipt after (7.646049ms)
+✔ [LSR-CL12] attempts: only 1 or 2; the deadline is minute + days; a re-run inherits it, comes later and not past it (5.614203ms)
+✔ [LSR-S] subject: the bound claim only, never a hash of a run file or pin (2.168645ms)
+✔ [LSR-R] the receipt: sealed, valid, this verifier; full hashes; every DIFFERS row; never the instrument's label (1.196725ms)
+✔ [LSR-R2] a large open sample: limitations stay ≤ 12 items of ≤ 1000 characters and point to the result file for the rest (9.821419ms)
+✔ [LSR-RH1] live revision 1: M2 is answered_by_run live-state-rebuild-001; a FAIL answer with its review meets it only with the review first (13.899513ms)
+✔ [LSR-RH2] live revision 1: a PASS answer meets M2 with its review in either order; an unregistered verifier never does (6.852272ms)
+✔ [LSR-CLI] register-verifier live-state-rebuild-001 dry-runs; lsr-receipt refuses TEST-ONLY, INCONCLUSIVE, a wrong pin, a missing option, a wrong problem (730.064827ms)
+✔ [LSR-LE] scripts/local-engine.mjs --live-state-rehearsal: PASS and FAIL receipts each meet M2 on a local copy; the refusals hold (164.39471ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1097.254412

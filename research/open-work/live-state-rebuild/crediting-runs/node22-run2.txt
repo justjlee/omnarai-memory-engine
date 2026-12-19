@@ -1,0 +1,131 @@
+TAP version 13
+# \# code hash: scripts/lib/lsr-crediting.mjs sha256 1e89e56db6c5394ad9cd6501e18d5e4ccee88b5d8beea31471a1a8ce28406dd3
+# Subtest: [LSR-V] live-state-rebuild-001: data-only, US$0, in RUN_VERIFIERS, registrable by the engine, its code hash
+ok 1 - [LSR-V] live-state-rebuild-001: data-only, US$0, in RUN_VERIFIERS, registrable by the engine, its code hash
+  ---
+  duration_ms: 2.715591
+  type: 'test'
+  ...
+# Subtest: [LSR-1] the instrument's 18 demos: PASS → pass, FAIL → fail, every INCONCLUSIVE refused (CL1); the files are the demos at 3bd0e8b
+ok 2 - [LSR-1] the instrument's 18 demos: PASS → pass, FAIL → fail, every INCONCLUSIVE refused (CL1); the files are the demos at 3bd0e8b
+  ---
+  duration_ms: 20.215426
+  type: 'test'
+  ...
+# Subtest: [LSR-V4] TEST-ONLY: refused without --allow-test-only by every mark; mixed marks refused even with it
+ok 3 - [LSR-V4] TEST-ONLY: refused without --allow-test-only by every mark; mixed marks refused even with it
+  ---
+  duration_ms: 7.173851
+  type: 'test'
+  ...
+# Subtest: [LSR-V1] pins: a result whose instrument, values or rule-engine pin is not the frozen one is refused, in every file
+ok 4 - [LSR-V1] pins: a result whose instrument, values or rule-engine pin is not the frozen one is refused, in every file
+  ---
+  duration_ms: 5.738881
+  type: 'test'
+  ...
+# Subtest: [LSR-V7] no defaults: every pin is required and checked for shape
+ok 5 - [LSR-V7] no defaults: every pin is required and checked for shape
+  ---
+  duration_ms: 0.701576
+  type: 'test'
+  ...
+# Subtest: [LSR-V8] duplicate keys refused in each file (never last-wins); not-JSON and unknown keys refused
+ok 6 - [LSR-V8] duplicate keys refused in each file (never last-wins); not-JSON and unknown keys refused
+  ---
+  duration_ms: 6.756581
+  type: 'test'
+  ...
+# Subtest: [LSR-V3] the derived file must be the sealed one the result names (sha256) and match the result's problems
+ok 7 - [LSR-V3] the derived file must be the sealed one the result names (sha256) and match the result's problems
+  ---
+  duration_ms: 3.054774
+  type: 'test'
+  ...
+# Subtest: [LSR-V2] the outcome, each verdict and each derived value are recomputed; a result that disagrees is refused
+ok 8 - [LSR-V2] the outcome, each verdict and each derived value are recomputed; a result that disagrees is refused
+  ---
+  duration_ms: 9.460753
+  type: 'test'
+  ...
+# Subtest: [LSR-CL9/10] every sampled problem's snapshot and re-read checks must be the same state with the sealed event count
+ok 9 - [LSR-CL9/10] every sampled problem's snapshot and re-read checks must be the same state with the sealed event count
+  ---
+  duration_ms: 2.791735
+  type: 'test'
+  ...
+# Subtest: [LSR-CL3] engine change: D14's recorded disposition converts as fail; the flag is recomputed; refreeze makes FAIL INCONCLUSIVE
+ok 10 - [LSR-CL3] engine change: D14's recorded disposition converts as fail; the flag is recomputed; refreeze makes FAIL INCONCLUSIVE
+  ---
+  duration_ms: 4.397117
+  type: 'test'
+  ...
+# Subtest: [LSR-Q1] open-at-minute: D12 converts; an open set that changed under "inconclusive" is refused
+ok 11 - [LSR-Q1] open-at-minute: D12 converts; an open set that changed under "inconclusive" is refused
+  ---
+  duration_ms: 2.703051
+  type: 'test'
+  ...
+# Subtest: [LSR-V5] time order: values decided before the minute, started ≤ sealed ≤ read ≤ done inside the minute, receipt after
+ok 12 - [LSR-V5] time order: values decided before the minute, started ≤ sealed ≤ read ≤ done inside the minute, receipt after
+  ---
+  duration_ms: 7.379181
+  type: 'test'
+  ...
+# Subtest: [LSR-CL12] attempts: only 1 or 2; the deadline is minute + days; a re-run inherits it, comes later and not past it
+ok 13 - [LSR-CL12] attempts: only 1 or 2; the deadline is minute + days; a re-run inherits it, comes later and not past it
+  ---
+  duration_ms: 6.790314
+  type: 'test'
+  ...
+# Subtest: [LSR-S] subject: the bound claim only, never a hash of a run file or pin
+ok 14 - [LSR-S] subject: the bound claim only, never a hash of a run file or pin
+  ---
+  duration_ms: 2.788475
+  type: 'test'
+  ...
+# Subtest: [LSR-R] the receipt: sealed, valid, this verifier; full hashes; every DIFFERS row; never the instrument's label
+ok 15 - [LSR-R] the receipt: sealed, valid, this verifier; full hashes; every DIFFERS row; never the instrument's label
+  ---
+  duration_ms: 1.440517
+  type: 'test'
+  ...
+# Subtest: [LSR-R2] a large open sample: limitations stay ≤ 12 items of ≤ 1000 characters and point to the result file for the rest
+ok 16 - [LSR-R2] a large open sample: limitations stay ≤ 12 items of ≤ 1000 characters and point to the result file for the rest
+  ---
+  duration_ms: 10.758532
+  type: 'test'
+  ...
+# Subtest: [LSR-RH1] live revision 1: M2 is answered_by_run live-state-rebuild-001; a FAIL answer with its review meets it only with the review first
+ok 17 - [LSR-RH1] live revision 1: M2 is answered_by_run live-state-rebuild-001; a FAIL answer with its review meets it only with the review first
+  ---
+  duration_ms: 15.536596
+  type: 'test'
+  ...
+# Subtest: [LSR-RH2] live revision 1: a PASS answer meets M2 with its review in either order; an unregistered verifier never does
+ok 18 - [LSR-RH2] live revision 1: a PASS answer meets M2 with its review in either order; an unregistered verifier never does
+  ---
+  duration_ms: 8.371363
+  type: 'test'
+  ...
+# Subtest: [LSR-CLI] register-verifier live-state-rebuild-001 dry-runs; lsr-receipt refuses TEST-ONLY, INCONCLUSIVE, a wrong pin, a missing option, a wrong problem
+ok 19 - [LSR-CLI] register-verifier live-state-rebuild-001 dry-runs; lsr-receipt refuses TEST-ONLY, INCONCLUSIVE, a wrong pin, a missing option, a wrong problem
+  ---
+  duration_ms: 778.20108
+  type: 'test'
+  ...
+# Subtest: [LSR-LE] scripts/local-engine.mjs --live-state-rehearsal: PASS and FAIL receipts each meet M2 on a local copy; the refusals hold
+ok 20 - [LSR-LE] scripts/local-engine.mjs --live-state-rehearsal: PASS and FAIL receipts each meet M2 on a local copy; the refusals hold
+  ---
+  duration_ms: 188.492025
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1191.127479

@@ -1,0 +1,18 @@
+[lsr-rehearsal] verifier:live-state-rebuild-001 registered and admitted
+[lsr-rehearsal] problem OMN-WORK-1797455763993-27aa8674 registered and admitted (TEST-ONLY copy of revision 1's completion block)
+[lsr-rehearsal] claim OMN-WE-1797455764006-db52a6ef bound on footprint OMN-FP-1797455763995-6fd8765e
+[lsr-rehearsal] review OMN-WE-1797455764012-718863c1 (TEST-ONLY stand-in, criteria_met [1]) recorded before the receipt
+[lsr-rehearsal] pass receipt OMN-VR-1797455764031-7506a287 from D1-match (TEST-ONLY by record-receipt's own check: true)
+[lsr-rehearsal] recorded as advance_tested (event OMN-WE-1797455764033-1e102d33, admitted)
+[lsr-rehearsal] milestone 2 (pass): met=true met_at=2026-12-16T21:16:04.031Z; receipts ["OMN-VR-1797455764031-7506a287"]; reviews ["OMN-WE-1797455764012-718863c1"]
+[lsr-rehearsal] problem OMN-WORK-1797455764037-727a8019 registered and admitted (TEST-ONLY copy of revision 1's completion block)
+[lsr-rehearsal] claim OMN-WE-1797455764043-d1296ad8 bound on footprint OMN-FP-1797455764037-24d307c1
+[lsr-rehearsal] review OMN-WE-1797455764049-0ff99f99 (TEST-ONLY stand-in, criteria_met [1]) recorded before the receipt
+[lsr-rehearsal] fail receipt OMN-VR-1797455764058-8b2c5e73 from D2-one-field-differs (TEST-ONLY by record-receipt's own check: true)
+[lsr-rehearsal] recorded as advance_refuted (event OMN-WE-1797455764059-231f16c7, admitted)
+[lsr-rehearsal] milestone 2 (fail): met=true met_at=2026-12-16T21:16:04.058Z; receipts ["OMN-VR-1797455764058-8b2c5e73"]; reviews ["OMN-WE-1797455764049-0ff99f99"]
+[lsr-rehearsal] refused INCONCLUSIVE (D3): INCONCLUSIVE
+[lsr-rehearsal] refused TEST-ONLY on the real path (D1 without --allow-test-only): TEST_ONLY
+[lsr-rehearsal] refused a values pin that is not the frozen one (D1 against D12's values_sha256): PIN_MISMATCH
+[lsr-rehearsal] refused an instrument pin that is not the frozen one: PIN_MISMATCH
+[lsr-rehearsal] refused a rule engine commit that is not the frozen one: PIN_MISMATCH
