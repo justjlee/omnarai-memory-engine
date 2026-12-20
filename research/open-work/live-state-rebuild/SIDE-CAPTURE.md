@@ -40,7 +40,9 @@ Bodies are saved as `fetch()` returns them: HTTP content-encoding (gzip, br) is 
 spacing and order are the engine's. A failed read (a network error, a timeout after 30 s, or a status other than 200)
 is recorded in the manifest, and the capture goes on. A non-200 body is still saved. The script exits 0 and prints
 the number of failed reads. It refuses, and writes nothing, when the result file is missing, unparsable or not an
-`lsr-result`, when an id in it is malformed, or when the output directory already exists.
+`lsr-result`, when an id in it is malformed, or when the output directory already exists. It also refuses, before
+creating the output directory or making any read, a derived file whose sha256 is not the result's own
+`derived_sha256`, or a result whose `derived_sha256` is missing or not 64 lower-case hex (Kimi's NOTE KA-1, round 47).
 
 ## Run day: the exact command
 
@@ -87,7 +89,8 @@ forgotten, the run is unaffected: it is extra evidence only.
 
 ## Tests
 
-`node --test scripts/test-lsr-side-capture.mjs`: 8 tests with a fake fetch, no network. They cover the manifest's
-shape and read order, byte-exact bodies and sha256s, every refusal (nothing written, nothing read), the ledger
+`node --test scripts/test-lsr-side-capture.mjs`: 9 tests with a fake fetch, no network. They cover the manifest's
+shape and read order, byte-exact bodies and sha256s, every refusal (nothing written, nothing read), the derived-file
+pin (KA-1), the ledger
 guard, failure recording and the CLI's exit codes, and a fixed-clock determinism check (two runs, byte-identical
 manifests and bodies). Node 24 and Node 22.

@@ -18,12 +18,15 @@ const A = "OMN-WORK-1797192734790-4b2e9753", B = "OMN-WORK-1797452729705-7310c51
 const F1 = "OMN-FP-1797188900720-ac77fb26", F2 = "OMN-FP-1797191668886-9f01ecd8", F3 = "OMN-FP-1797196655445-981320d5";
 const E = S.ENGINE;
 
-// A result shaped like lsr-result/4 (only the fields the capture reads matter), and its derived file.
-function writeResult(dir, { derived = true, name = "result-attempt-1.json" } = {}) {
-  const result = { schema: "lsr-result/4", run_id: "lsr-run-00000000-0000-4000-8000-000000000000", attempt: 1, instrument_sha256: "a".repeat(64), outcome: "PASS", test_only: true, snapshot_done_at: "2026-12-23T15:00:31.000Z", sample: [A, B], problems: [{ id: A, footprints: [{ id: F1, sha256: "b".repeat(64) }] }, { id: B, footprints: [] }] };
+// A result shaped like lsr-result/4 (only the fields the capture reads matter), and its derived file. As the instrument
+// does, the result pins the derived file's bytes in derived_sha256; `pin` overrides it (undefined = leave it out).
+const DERIVED_TEXT = JSON.stringify({ schema: "lsr-derived/3", sample: [A, B], problems: [{ id: A, footprints: [{ id: F1, sha256: "b".repeat(64) }] }, { id: B, footprints: [{ id: F2, sha256: "c".repeat(64) }] }] }) + "\n";
+function writeResult(dir, { derived = true, name = "result-attempt-1.json", ...o } = {}) {
+  const pin = "pin" in o ? o.pin : (derived ? hex(DERIVED_TEXT) : undefined);
+  const result = { schema: "lsr-result/4", run_id: "lsr-run-00000000-0000-4000-8000-000000000000", attempt: 1, instrument_sha256: "a".repeat(64), outcome: "PASS", test_only: true, snapshot_done_at: "2026-12-23T15:00:31.000Z", sample: [A, B], ...(pin !== undefined ? { derived_sha256: pin } : {}), problems: [{ id: A, footprints: [{ id: F1, sha256: "b".repeat(64) }] }, { id: B, footprints: [] }] };
   const file = join(dir, name);
   writeFileSync(file, JSON.stringify(result) + "\n");
-  if (derived) writeFileSync(`${file}.derived.json`, JSON.stringify({ schema: "lsr-derived/3", sample: [A, B], problems: [{ id: A, footprints: [{ id: F1, sha256: "b".repeat(64) }] }, { id: B, footprints: [{ id: F2, sha256: "c".repeat(64) }] }] }) + "\n");
+  if (derived) writeFileSync(`${file}.derived.json`, DERIVED_TEXT);
   return file;
 }
 // Bodies with bytes a re-serialisation would change (spacing, key order, a unicode escape, no trailing newline).
@@ -125,6 +128,42 @@ test("[R] refusals: an existing output dir, a missing or unparsable result, a no
   await assert.rejects(S.capture({ resultPath: res, outDir: join(dir, "o7"), fetchImpl: f, base: "https://example.com" }), (e) => e instanceof S.Refusal && /reads only/.test(e.message));
   for (const o of ["o1", "o2", "o3", "o4", "o5", "o7"]) assert.equal(existsSync(join(dir, o)), false, `${o} not created`);
   assert.equal(calls.length, 0, "a refusal reads nothing");
+});
+
+test("[P] KA-1 (Kimi, round 47): a derived file that does not match the result's derived_sha256 is refused before anything is created or read", async () => {
+  // K3 as Kimi probed it: real derived bytes, the result's pin 64 zeroes. Then a missing pin, and pins that are not
+  // 64 lower-case hex. Each is refused (exit 2 from the CLI), with no output directory and zero reads.
+  const cases = [
+    ["k3-zero-pin", "0".repeat(64), new RegExp(`\\(sha256 ${hex(DERIVED_TEXT)}\\) does not match the result's derived_sha256 0{64}`)],
+    ["missing-pin", undefined, /derived_sha256 is missing or not 64 lower-case hex/],
+    ["upper-case-pin", hex(DERIVED_TEXT).toUpperCase(), /derived_sha256 is missing or not 64 lower-case hex/],
+    ["short-pin", hex(DERIVED_TEXT).slice(0, 63), /derived_sha256 is missing or not 64 lower-case hex/],
+    ["number-pin", 0, /derived_sha256 is missing or not 64 lower-case hex/],
+  ];
+  for (const [name, pin, msg] of cases) {
+    const dir = tmp(), res = writeResult(dir, { pin }), out = join(dir, "cap");
+    const calls = [];
+    await assert.rejects(S.capture({ resultPath: res, outDir: out, fetchImpl: fakeFetch({ calls }), now: clock() }), (e) => e instanceof S.Refusal && msg.test(e.message), name);
+    assert.equal(existsSync(out), false, `${name}: no output directory`);
+    assert.equal(calls.length, 0, `${name}: zero reads`);
+    assert.deepEqual(readdirSync(dir).sort(), ["result-attempt-1.json", "result-attempt-1.json.derived.json"], `${name}: nothing else written`);
+  }
+  // The CLI exits 2 on K3, with nothing created. No network: a preload replaces fetch with one that records the call
+  // in a marker file and fails, so the test can show that no read was even attempted.
+  const dir = tmp(), res = writeResult(dir, { pin: "0".repeat(64) });
+  const pre = join(dir, "no-fetch.mjs"), marker = join(dir, "fetch-called");
+  writeFileSync(pre, `import { appendFileSync } from "node:fs";\nglobalThis.fetch = async (url) => { appendFileSync(${JSON.stringify(marker)}, url + "\\n"); throw new TypeError("no network in tests"); };\n`);
+  const r = spawnSync(process.execPath, ["--import", pre, SCRIPT, "--result", res, "--out-dir", join(dir, "cli")], { encoding: "utf8" });
+  assert.equal(r.status, 2, r.stderr || r.stdout);
+  assert.match(r.stderr, /refused: .*derived_sha256/);
+  assert.equal(existsSync(join(dir, "cli")), false);
+  assert.equal(existsSync(marker), false, "the CLI attempted no read");
+  // A matching pin still completes, and the manifest's derived_sha256 is that pin.
+  const okDir = tmp(), okRes = writeResult(okDir), okOut = join(okDir, "cap");
+  const m = await S.capture({ resultPath: okRes, outDir: okOut, fetchImpl: fakeFetch(), now: clock() });
+  assert.equal(m.derived_sha256, hex(DERIVED_TEXT));
+  assert.equal(m.derived_sha256, JSON.parse(readFileSync(okRes, "utf8")).derived_sha256);
+  assert.deepEqual(m.counts, { reads: 9, ok: 9, failed: 0 });
 });
 
 test("[R2] the instrument's run ledger is never written into", async () => {

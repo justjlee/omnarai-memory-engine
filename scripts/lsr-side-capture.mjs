@@ -91,6 +91,14 @@ export async function capture({ resultPath, outDir, fetchImpl = globalThis.fetch
   const { bytes: resultBytes, doc: result } = readJSONFile(resultPath, "the result file");
   const derivedPath = `${resultPath}.derived.json`;
   const derived = existsSync(derivedPath) ? readJSONFile(derivedPath, "the derived file") : null;
+  // KA-1 (Kimi, round 47): the derived file must be the one the result pins. Its bytes are hashed here, before the
+  // output directory exists and before any read; a missing or malformed pin, or a different file, is refused.
+  if (derived) {
+    const pin = result.derived_sha256;
+    if (typeof pin !== "string" || !/^[0-9a-f]{64}$/.test(pin)) refuse(`the result's derived_sha256 is missing or not 64 lower-case hex (${JSON.stringify(pin ?? null)}), so the derived file ${derivedPath} cannot be checked against it`);
+    const actual = sha256(derived.bytes);
+    if (actual !== pin) refuse(`the derived file ${derivedPath} (sha256 ${actual}) does not match the result's derived_sha256 ${pin}: not the derived file this result sealed`);
+  }
   const plan = planFrom(result, derived?.doc);
   if (!plan.ids.length) refuse("the result names no sampled problem: nothing to capture");
 
