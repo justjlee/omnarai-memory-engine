@@ -1,0 +1,35 @@
+$ node --version
+v24.24.0
+$ node --test scripts/test-withdrawn-evidence.mjs
+✔ schemas: all 7 JSON schemas validate cleanly under json-schema-lite with zero unsupported keywords (2.027569ms)
+✔ Dot smoke 1-3: selective, all-lost, no-change produce exact labels and PASS (74.011438ms)
+✔ Dot smoke 4-5: changed bytes pin mismatch and duplicate key each yield INCONCLUSIVE (40.43072ms)
+✔ KA-F1: tool labeling non-scored pair yields INCONCLUSIVE; omitting non-scored pair yields PASS (2.338052ms)
+✔ KA-F2: absent evidence node with record=null is DANGLING_EDGE (INCONCLUSIVE), not WE-CL1 exclusion (0.818422ms)
+✔ WE-AG-F1: non-enum labels and extra/unknown claim IDs in tool or key yield INCONCLUSIVE (47.076993ms)
+✔ WE-AG-F2: non-root withdrawal prevents re-derivation and excludes self; unknown withdrawn ID is INCONCLUSIVE (2.309432ms)
+✔ WE-AG-F3: empty support set [[]] and root/target overlap each yield INCONCLUSIVE (1.113497ms)
+✔ WE-AG-F4: citation_only cycles permitted, supports cycles rejected, transitive baseline over supports U citation_only (2.072007ms)
+✔ WE-AG-F5: 0/0 denominator -> INCONCLUSIVE; WE-CL4 exclusion precedence over FAIL; validateM1 refuses doomed slice (3.10592ms)
+✔ WE-AG-F6 & WE-R40-F1: unresolvable incoming link excludes target and propagates along supports (1.117434ms)
+✔ WE-AG-F7 & N5: runTool omits unscored u; key omitting u yields INCONCLUSIVE while key labeling u yields PASS (1.552095ms)
+✔ WE-AG-F8: pre-withdrawal refuted roots do not count as intact pre-withdrawal support (1.086386ms)
+✔ WE-AG-F9: M2 receipt uses advance_tested on PASS and FAIL, refuses advance_refuted, blocks INCONCLUSIVE (4.675788ms)
+✔ WE-CL15: missing disjoint refs excluded & counted, overlap -> INCONCLUSIVE, 0 scored -> INCONCLUSIVE, constructed conflict -> INCONCLUSIVE (3.313299ms)
+✔ V1-V8 verifier contract: pins, raw recompute, manifest binding, TEST-ONLY isolation, time order, receipt table, no defaults, malformed/dup-key (8.159891ms)
+✔ Role keys (relay #35): valid values with case_author_family and rubric_author_family are accepted (0.531437ms)
+✔ Role keys (relay #35): each key is REQUIRED; a missing key is refused (V7) (0.37414ms)
+✔ Role keys (relay #35): null is refused, no default (V7); values-template.json carries both keys as null (0.663047ms)
+✔ Role keys (relay #35): wrong type or empty family name is refused, like the other *_family roles (1.480123ms)
+✔ Role keys (relay #35): case_author_family bars apply only when the slice holds constructed cases (WE-CL15, WE-CL11) (6.286102ms)
+✔ rerunCompare: identical pins & table yield MATCH even across executed_at; altered row/pin/tampered hash handled (4.583904ms)
+✔ CLI end-to-end fake runs (PASS, FAIL, INCONCLUSIVE) are deterministic across repeated runs (538.27028ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 811.023523
+exit 0

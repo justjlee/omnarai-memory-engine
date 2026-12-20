@@ -1,0 +1,152 @@
+$ node --version
+v22.24.0
+$ node --test scripts/test-withdrawn-evidence.mjs
+TAP version 13
+# Subtest: schemas: all 7 JSON schemas validate cleanly under json-schema-lite with zero unsupported keywords
+ok 1 - schemas: all 7 JSON schemas validate cleanly under json-schema-lite with zero unsupported keywords
+  ---
+  duration_ms: 2.587446
+  type: 'test'
+  ...
+# Subtest: Dot smoke 1-3: selective, all-lost, no-change produce exact labels and PASS
+ok 2 - Dot smoke 1-3: selective, all-lost, no-change produce exact labels and PASS
+  ---
+  duration_ms: 13.595588
+  type: 'test'
+  ...
+# Subtest: Dot smoke 4-5: changed bytes pin mismatch and duplicate key each yield INCONCLUSIVE
+ok 3 - Dot smoke 4-5: changed bytes pin mismatch and duplicate key each yield INCONCLUSIVE
+  ---
+  duration_ms: 1.902214
+  type: 'test'
+  ...
+# Subtest: KA-F1: tool labeling non-scored pair yields INCONCLUSIVE; omitting non-scored pair yields PASS
+ok 4 - KA-F1: tool labeling non-scored pair yields INCONCLUSIVE; omitting non-scored pair yields PASS
+  ---
+  duration_ms: 3.238005
+  type: 'test'
+  ...
+# Subtest: KA-F2: absent evidence node with record=null is DANGLING_EDGE (INCONCLUSIVE), not WE-CL1 exclusion
+ok 5 - KA-F2: absent evidence node with record=null is DANGLING_EDGE (INCONCLUSIVE), not WE-CL1 exclusion
+  ---
+  duration_ms: 1.280626
+  type: 'test'
+  ...
+# Subtest: WE-AG-F1: non-enum labels and extra/unknown claim IDs in tool or key yield INCONCLUSIVE
+ok 6 - WE-AG-F1: non-enum labels and extra/unknown claim IDs in tool or key yield INCONCLUSIVE
+  ---
+  duration_ms: 6.681463
+  type: 'test'
+  ...
+# Subtest: WE-AG-F2: non-root withdrawal prevents re-derivation and excludes self; unknown withdrawn ID is INCONCLUSIVE
+ok 7 - WE-AG-F2: non-root withdrawal prevents re-derivation and excludes self; unknown withdrawn ID is INCONCLUSIVE
+  ---
+  duration_ms: 2.179571
+  type: 'test'
+  ...
+# Subtest: WE-AG-F3: empty support set [[]] and root/target overlap each yield INCONCLUSIVE
+ok 8 - WE-AG-F3: empty support set [[]] and root/target overlap each yield INCONCLUSIVE
+  ---
+  duration_ms: 1.893642
+  type: 'test'
+  ...
+# Subtest: WE-AG-F4: citation_only cycles permitted, supports cycles rejected, transitive baseline over supports U citation_only
+ok 9 - WE-AG-F4: citation_only cycles permitted, supports cycles rejected, transitive baseline over supports U citation_only
+  ---
+  duration_ms: 2.494041
+  type: 'test'
+  ...
+# Subtest: WE-AG-F5: 0/0 denominator -> INCONCLUSIVE; WE-CL4 exclusion precedence over FAIL; validateM1 refuses doomed slice
+ok 10 - WE-AG-F5: 0/0 denominator -> INCONCLUSIVE; WE-CL4 exclusion precedence over FAIL; validateM1 refuses doomed slice
+  ---
+  duration_ms: 5.843913
+  type: 'test'
+  ...
+# Subtest: WE-AG-F6 & WE-R40-F1: unresolvable incoming link excludes target and propagates along supports
+ok 11 - WE-AG-F6 & WE-R40-F1: unresolvable incoming link excludes target and propagates along supports
+  ---
+  duration_ms: 1.664183
+  type: 'test'
+  ...
+# Subtest: WE-AG-F7 & N5: runTool omits unscored u; key omitting u yields INCONCLUSIVE while key labeling u yields PASS
+ok 12 - WE-AG-F7 & N5: runTool omits unscored u; key omitting u yields INCONCLUSIVE while key labeling u yields PASS
+  ---
+  duration_ms: 2.404702
+  type: 'test'
+  ...
+# Subtest: WE-AG-F8: pre-withdrawal refuted roots do not count as intact pre-withdrawal support
+ok 13 - WE-AG-F8: pre-withdrawal refuted roots do not count as intact pre-withdrawal support
+  ---
+  duration_ms: 1.718638
+  type: 'test'
+  ...
+# Subtest: WE-AG-F9: M2 receipt uses advance_tested on PASS and FAIL, refuses advance_refuted, blocks INCONCLUSIVE
+ok 14 - WE-AG-F9: M2 receipt uses advance_tested on PASS and FAIL, refuses advance_refuted, blocks INCONCLUSIVE
+  ---
+  duration_ms: 7.589349
+  type: 'test'
+  ...
+# Subtest: WE-CL15: missing disjoint refs excluded & counted, overlap -> INCONCLUSIVE, 0 scored -> INCONCLUSIVE, constructed conflict -> INCONCLUSIVE
+ok 15 - WE-CL15: missing disjoint refs excluded & counted, overlap -> INCONCLUSIVE, 0 scored -> INCONCLUSIVE, constructed conflict -> INCONCLUSIVE
+  ---
+  duration_ms: 4.115044
+  type: 'test'
+  ...
+# Subtest: V1-V8 verifier contract: pins, raw recompute, manifest binding, TEST-ONLY isolation, time order, receipt table, no defaults, malformed/dup-key
+ok 16 - V1-V8 verifier contract: pins, raw recompute, manifest binding, TEST-ONLY isolation, time order, receipt table, no defaults, malformed/dup-key
+  ---
+  duration_ms: 11.437838
+  type: 'test'
+  ...
+# Subtest: Role keys (relay \#35): valid values with case_author_family and rubric_author_family are accepted
+ok 17 - Role keys (relay \#35): valid values with case_author_family and rubric_author_family are accepted
+  ---
+  duration_ms: 0.768013
+  type: 'test'
+  ...
+# Subtest: Role keys (relay \#35): each key is REQUIRED; a missing key is refused (V7)
+ok 18 - Role keys (relay \#35): each key is REQUIRED; a missing key is refused (V7)
+  ---
+  duration_ms: 0.625876
+  type: 'test'
+  ...
+# Subtest: Role keys (relay \#35): null is refused, no default (V7); values-template.json carries both keys as null
+ok 19 - Role keys (relay \#35): null is refused, no default (V7); values-template.json carries both keys as null
+  ---
+  duration_ms: 0.678551
+  type: 'test'
+  ...
+# Subtest: Role keys (relay \#35): wrong type or empty family name is refused, like the other *_family roles
+ok 20 - Role keys (relay \#35): wrong type or empty family name is refused, like the other *_family roles
+  ---
+  duration_ms: 1.895077
+  type: 'test'
+  ...
+# Subtest: Role keys (relay \#35): case_author_family bars apply only when the slice holds constructed cases (WE-CL15, WE-CL11)
+ok 21 - Role keys (relay \#35): case_author_family bars apply only when the slice holds constructed cases (WE-CL15, WE-CL11)
+  ---
+  duration_ms: 7.679499
+  type: 'test'
+  ...
+# Subtest: rerunCompare: identical pins & table yield MATCH even across executed_at; altered row/pin/tampered hash handled
+ok 22 - rerunCompare: identical pins & table yield MATCH even across executed_at; altered row/pin/tampered hash handled
+  ---
+  duration_ms: 5.909559
+  type: 'test'
+  ...
+# Subtest: CLI end-to-end fake runs (PASS, FAIL, INCONCLUSIVE) are deterministic across repeated runs
+ok 23 - CLI end-to-end fake runs (PASS, FAIL, INCONCLUSIVE) are deterministic across repeated runs
+  ---
+  duration_ms: 692.500053
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 870.866618
+exit 0

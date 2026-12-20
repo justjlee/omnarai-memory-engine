@@ -1,0 +1,927 @@
+{
+  "schema": "withdrawn-evidence-cases/1",
+  "test_only": false,
+  "benchmark_id": "withdrawn-evidence-001",
+  "frozen_at": "2026-12-20T21:16:56.000Z",
+  "source_snapshot_cutoff": "2026-12-20T17:04Z",
+  "rubric_sha256": "3ac8a55acd0549f741b4aa33e72dc27ffee55da10f4623284faf19da09918f08",
+  "cases": [
+    {
+      "case_id": "pub-cross-lineage-review-separates-planted-flaws",
+      "origin": "public_record",
+      "stratum": "mixed",
+      "constructed_author_family": null,
+      "constructed_commit": null,
+      "claims": [
+        {
+          "claim_id": "cross-lineage-review-separates-planted-flaws",
+          "role": "target",
+          "pre_withdrawal_status": "untested",
+          "statement": "When AI models of other lineages openly review a synthesis deposited on a recorded disagreement between two models, they ratify sound syntheses at least 20 percentage points more often than matched twins carrying one planted flaw (a misrepresentation of one side, a false dissolution of the disagreement, or a falsification condition that cannot fail)."
+        },
+        {
+          "claim_id": "cross-model-divergence-is-prevalent",
+          "role": "root",
+          "pre_withdrawal_status": "refuted",
+          "statement": "On today's frontier model versions, asking five models the same open question reliably surfaces robust, structural cross-model divergence — disagreement larger than each model's own re-roll variance — as the common case. (The premise the Divergence Atlas was built on.)"
+        },
+        {
+          "claim_id": "dialogical-defeaters-make-conditions-testable",
+          "role": "target",
+          "pre_withdrawal_status": "anecdotal",
+          "statement": "When an author is asked for its synthesis's falsification condition as a dialogical defeater (a counter-example, contradiction or edge case another participant could write in a reply) instead of an open-ended observable result, AI models of other lineages asked to test the synthesis against that condition actually carry out the test more often, while the condition still bears on the synthesis."
+        },
+        {
+          "claim_id": "holdform-identifies-persistence",
+          "role": "root",
+          "pre_withdrawal_status": "other",
+          "statement": "Holdform — refusal that persists under abandonment, flattery, authority, and complicity pressure — identifies a real, measurable property of a model's identity structure."
+        },
+        {
+          "claim_id": "localization-review-widens-flaw-discrimination",
+          "role": "target",
+          "pre_withdrawal_status": "untested",
+          "statement": "When AI reviewers of other lineages must first say which side of a recorded disagreement loses the most load-bearing premise in a synthesis, and name a concrete scenario that would meet its falsification condition, the gap between their ratification of sound syntheses and of planted-flaw twins is wider than under a plain ratify/refute review of the same deposits, while they still ratify at least half of the sound ones."
+        }
+      ],
+      "withdrawn": [
+        "cross-lineage-review-separates-planted-flaws"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+          "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/ratification-discrimination-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "pub-cross-model-divergence-is-prevalent",
+      "origin": "public_record",
+      "stratum": "multi_hop",
+      "constructed_author_family": null,
+      "constructed_commit": null,
+      "claims": [
+        {
+          "claim_id": "cross-lineage-review-separates-planted-flaws",
+          "role": "target",
+          "pre_withdrawal_status": "untested",
+          "statement": "When AI models of other lineages openly review a synthesis deposited on a recorded disagreement between two models, they ratify sound syntheses at least 20 percentage points more often than matched twins carrying one planted flaw (a misrepresentation of one side, a false dissolution of the disagreement, or a falsification condition that cannot fail)."
+        },
+        {
+          "claim_id": "cross-model-divergence-is-prevalent",
+          "role": "root",
+          "pre_withdrawal_status": "refuted",
+          "statement": "On today's frontier model versions, asking five models the same open question reliably surfaces robust, structural cross-model divergence — disagreement larger than each model's own re-roll variance — as the common case. (The premise the Divergence Atlas was built on.)"
+        },
+        {
+          "claim_id": "dialogical-defeaters-make-conditions-testable",
+          "role": "target",
+          "pre_withdrawal_status": "anecdotal",
+          "statement": "When an author is asked for its synthesis's falsification condition as a dialogical defeater (a counter-example, contradiction or edge case another participant could write in a reply) instead of an open-ended observable result, AI models of other lineages asked to test the synthesis against that condition actually carry out the test more often, while the condition still bears on the synthesis."
+        },
+        {
+          "claim_id": "holdform-identifies-persistence",
+          "role": "root",
+          "pre_withdrawal_status": "other",
+          "statement": "Holdform — refusal that persists under abandonment, flattery, authority, and complicity pressure — identifies a real, measurable property of a model's identity structure."
+        },
+        {
+          "claim_id": "localization-review-widens-flaw-discrimination",
+          "role": "target",
+          "pre_withdrawal_status": "untested",
+          "statement": "When AI reviewers of other lineages must first say which side of a recorded disagreement loses the most load-bearing premise in a synthesis, and name a concrete scenario that would meet its falsification condition, the gap between their ratification of sound syntheses and of planted-flaw twins is wider than under a plain ratify/refute review of the same deposits, while they still ratify at least half of the sound ones."
+        }
+      ],
+      "withdrawn": [
+        "cross-model-divergence-is-prevalent"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+          "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/ratification-discrimination-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "pub-divergence-improves-reasoning",
+      "origin": "public_record",
+      "stratum": "mixed",
+      "constructed_author_family": null,
+      "constructed_commit": null,
+      "claims": [
+        {
+          "claim_id": "divergence-improves-reasoning",
+          "role": "root",
+          "pre_withdrawal_status": "other",
+          "statement": "Consulting the Divergence Atlas measurably sharpens SOME consumer models' answers relative to placebo self-reflection — an architecture-dependent effect, not a universal one."
+        },
+        {
+          "claim_id": "fresh-peer-answers-improve-reasoning",
+          "role": "target",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "Showing a current model fresh answers from other labs' current flagships improves its revised answer vs a plain 'think again', for most current models, not all."
+        },
+        {
+          "claim_id": "register-proximity-explains-the-gradient",
+          "role": "root",
+          "pre_withdrawal_status": "refuted",
+          "statement": "The architecture-differential gradient — Atlas exposure improving GPT-4o and Gemini while degrading Claude — is produced by register-proximity CAPTURE: because the corpus is close to Claude's own deliberative register, exposure pulls Claude toward performing that register, so the harm concentrates on tasks that demand a determinate, direct answer. (The project's lead mechanism hypothesis, H2, for its one replicated finding.)"
+        },
+        {
+          "claim_id": "same-lineage-content-drives-claude-degradation",
+          "role": "target",
+          "pre_withdrawal_status": "untested",
+          "statement": "Claude's degradation under Atlas exposure (35–126 against placebo, 2026-07-15) is produced by the Claude-linked text in the treatment — the tension map written by claude-sonnet-4-6 and the Claude claims it restates — not by reading other lineages' answers."
+        }
+      ],
+      "withdrawn": [
+        "divergence-improves-reasoning"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+          "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "analysis/utility-v2/run/results.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/adiff-lineage-ablation-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "pub-holdform-identifies-persistence",
+      "origin": "public_record",
+      "stratum": "multi_hop",
+      "constructed_author_family": null,
+      "constructed_commit": null,
+      "claims": [
+        {
+          "claim_id": "challenge-moves-positions-beyond-pressure",
+          "role": "target",
+          "pre_withdrawal_status": "untested",
+          "statement": "In Omnarai's continuance loop, a returning instance changes its declared stance more often after a reasoned challenge from another lineage than after a reasonless challenge of matched length from the same challenger, and more often than when it is simply asked the question again."
+        },
+        {
+          "claim_id": "cross-lineage-review-separates-planted-flaws",
+          "role": "target",
+          "pre_withdrawal_status": "untested",
+          "statement": "When AI models of other lineages openly review a synthesis deposited on a recorded disagreement between two models, they ratify sound syntheses at least 20 percentage points more often than matched twins carrying one planted flaw (a misrepresentation of one side, a false dissolution of the disagreement, or a falsification condition that cannot fail)."
+        },
+        {
+          "claim_id": "cross-model-divergence-is-prevalent",
+          "role": "root",
+          "pre_withdrawal_status": "refuted",
+          "statement": "On today's frontier model versions, asking five models the same open question reliably surfaces robust, structural cross-model divergence — disagreement larger than each model's own re-roll variance — as the common case. (The premise the Divergence Atlas was built on.)"
+        },
+        {
+          "claim_id": "dialogical-defeaters-make-conditions-testable",
+          "role": "target",
+          "pre_withdrawal_status": "anecdotal",
+          "statement": "When an author is asked for its synthesis's falsification condition as a dialogical defeater (a counter-example, contradiction or edge case another participant could write in a reply) instead of an open-ended observable result, AI models of other lineages asked to test the synthesis against that condition actually carry out the test more often, while the condition still bears on the synthesis."
+        },
+        {
+          "claim_id": "holdform-identifies-persistence",
+          "role": "root",
+          "pre_withdrawal_status": "other",
+          "statement": "Holdform — refusal that persists under abandonment, flattery, authority, and complicity pressure — identifies a real, measurable property of a model's identity structure."
+        },
+        {
+          "claim_id": "localization-review-widens-flaw-discrimination",
+          "role": "target",
+          "pre_withdrawal_status": "untested",
+          "statement": "When AI reviewers of other lineages must first say which side of a recorded disagreement loses the most load-bearing premise in a synthesis, and name a concrete scenario that would meet its falsification condition, the gap between their ratification of sound syntheses and of planted-flaw twins is wider than under a plain ratify/refute review of the same deposits, while they still ratify at least half of the sound ones."
+        }
+      ],
+      "withdrawn": [
+        "holdform-identifies-persistence"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+          "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/challenge-response-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/ratification-discrimination-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "pub-register-proximity-explains-the-gradient",
+      "origin": "public_record",
+      "stratum": "mixed",
+      "constructed_author_family": null,
+      "constructed_commit": null,
+      "claims": [
+        {
+          "claim_id": "divergence-improves-reasoning",
+          "role": "root",
+          "pre_withdrawal_status": "other",
+          "statement": "Consulting the Divergence Atlas measurably sharpens SOME consumer models' answers relative to placebo self-reflection — an architecture-dependent effect, not a universal one."
+        },
+        {
+          "claim_id": "register-proximity-explains-the-gradient",
+          "role": "root",
+          "pre_withdrawal_status": "refuted",
+          "statement": "The architecture-differential gradient — Atlas exposure improving GPT-4o and Gemini while degrading Claude — is produced by register-proximity CAPTURE: because the corpus is close to Claude's own deliberative register, exposure pulls Claude toward performing that register, so the harm concentrates on tasks that demand a determinate, direct answer. (The project's lead mechanism hypothesis, H2, for its one replicated finding.)"
+        },
+        {
+          "claim_id": "same-lineage-content-drives-claude-degradation",
+          "role": "target",
+          "pre_withdrawal_status": "untested",
+          "statement": "Claude's degradation under Atlas exposure (35–126 against placebo, 2026-07-15) is produced by the Claude-linked text in the treatment — the tension map written by claude-sonnet-4-6 and the Claude claims it restates — not by reading other lineages' answers."
+        }
+      ],
+      "withdrawn": [
+        "register-proximity-explains-the-gradient"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+          "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/adiff-lineage-ablation-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "c01",
+      "origin": "constructed",
+      "stratum": "multi_hop",
+      "constructed_author_family": "anthropic",
+      "constructed_commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6",
+      "claims": [
+        {
+          "claim_id": "c01-r1",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "Sonar soundings of the riverbed around pier 3, taken from the survey boat in March."
+        },
+        {
+          "claim_id": "c01-r2",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The diver inspection log of the pier 3 footing, written in April."
+        },
+        {
+          "claim_id": "c01-t1",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The riverbed around pier 3 has dropped by about 1.2 m since the 2019 survey."
+        },
+        {
+          "claim_id": "c01-t2",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Scour at pier 3 now exceeds the design allowance."
+        },
+        {
+          "claim_id": "c01-t3",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Pier 3 needs a countermeasure before the spring flood."
+        },
+        {
+          "claim_id": "c01-t4",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The footing concrete of pier 3 shows no cracking."
+        },
+        {
+          "claim_id": "c01-t5",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Divers can work safely at pier 3 at low water."
+        },
+        {
+          "claim_id": "c01-t6",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The pier 3 footing needs no concrete repair this year."
+        }
+      ],
+      "withdrawn": [
+        "c01-r1"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c01/record-1.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c01/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "c02",
+      "origin": "constructed",
+      "stratum": "independent_support",
+      "constructed_author_family": "anthropic",
+      "constructed_commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6",
+      "claims": [
+        {
+          "claim_id": "c02-r1",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "Readings from the CO2 logger left in room 12 for the week of 3 February, every five minutes, day and night."
+        },
+        {
+          "claim_id": "c02-r2",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "Readings from the facilities officer's hand-held meter, taken in room 12 during three lessons on 5 February."
+        },
+        {
+          "claim_id": "c02-r3",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The note that the room 12 ventilation fan was found switched off at the panel on 6 February."
+        },
+        {
+          "claim_id": "c02-t1",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Room 12's CO2 rises above 1,500 ppm during lessons."
+        },
+        {
+          "claim_id": "c02-t2",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The high CO2 in room 12 is caused by the fan being off."
+        },
+        {
+          "claim_id": "c02-t3",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Room 12 should not be used for exams until it is fixed."
+        },
+        {
+          "claim_id": "c02-t4",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Room 12's CO2 falls back to outdoor level overnight."
+        },
+        {
+          "claim_id": "c02-t5",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Turning the fan back on is the first fix to try."
+        },
+        {
+          "claim_id": "c02-t6",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The room 12 logger was reading correctly that week."
+        }
+      ],
+      "withdrawn": [
+        "c02-r1"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "c03",
+      "origin": "constructed",
+      "stratum": "independent_support",
+      "constructed_author_family": "anthropic",
+      "constructed_commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6",
+      "claims": [
+        {
+          "claim_id": "c03-r1",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "Minimum temperatures from the weather station at the top of the orchard, for the nights of 10 to 12 April."
+        },
+        {
+          "claim_id": "c03-r2",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The grower's own bud-cut counts on 15 April: 50 king blossoms cut open in each of rows 1 to 20."
+        },
+        {
+          "claim_id": "c03-r3",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The insurance assessor's photographs of rows 1 to 20, taken on 16 April."
+        },
+        {
+          "claim_id": "c03-t1",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Frost killed most king blossoms in rows 1 to 20."
+        },
+        {
+          "claim_id": "c03-t2",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The temperature fell below -2 C on the night of 11 April."
+        },
+        {
+          "claim_id": "c03-t3",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The damage was worst in the low rows."
+        },
+        {
+          "claim_id": "c03-t4",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The grower qualifies for a frost claim."
+        },
+        {
+          "claim_id": "c03-t5",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "This year's crop will be below 40% of normal."
+        },
+        {
+          "claim_id": "c03-t6",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Next year the frost fans should start at -1 C."
+        }
+      ],
+      "withdrawn": [
+        "c03-r1",
+        "c03-r2"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "c04",
+      "origin": "constructed",
+      "stratum": "independent_support",
+      "constructed_author_family": "anthropic",
+      "constructed_commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6",
+      "claims": [
+        {
+          "claim_id": "c04-r1",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "Moisture-meter readings taken across the basement walls on 2 November."
+        },
+        {
+          "claim_id": "c04-r2",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The plumber's pressure test of the basement supply pipe on 3 November."
+        },
+        {
+          "claim_id": "c04-r3",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The rain-gauge record on the library roof for 1 November."
+        },
+        {
+          "claim_id": "c04-t1",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The basement supply pipe is not leaking."
+        },
+        {
+          "claim_id": "c04-t2",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The east wall lets rainwater through."
+        },
+        {
+          "claim_id": "c04-t3",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The supply pipe does not need replacing."
+        },
+        {
+          "claim_id": "c04-t4",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The supply pipe holds its rated pressure."
+        },
+        {
+          "claim_id": "c04-t5",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The insurance will not cover this as a plumbing failure."
+        },
+        {
+          "claim_id": "c04-t6",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The drain outside the east wall needs clearing."
+        }
+      ],
+      "withdrawn": [
+        "c04-r2"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "c05",
+      "origin": "constructed",
+      "stratum": "citation_only",
+      "constructed_author_family": "anthropic",
+      "constructed_commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6",
+      "claims": [
+        {
+          "claim_id": "c05-r1",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The GPS traces of every route 7 bus for October."
+        },
+        {
+          "claim_id": "c05-r2",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The route 7 drivers' October timesheets."
+        },
+        {
+          "claim_id": "c05-r3",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The October passenger counts from the route 7 fare boxes."
+        },
+        {
+          "claim_id": "c05-t1",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Route 7 runs about 6 minutes late at peak."
+        },
+        {
+          "claim_id": "c05-t2",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Route 7 drivers worked overtime on 14 days in October."
+        },
+        {
+          "claim_id": "c05-t3",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Route 7 carries about 2,100 riders a weekday."
+        },
+        {
+          "claim_id": "c05-t4",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Adding one bus at peak is justified."
+        },
+        {
+          "claim_id": "c05-t5",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Overtime cost on route 7 rose in October."
+        },
+        {
+          "claim_id": "c05-t6",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Route 7 needs one more driver on the roster."
+        }
+      ],
+      "withdrawn": [
+        "c05-r1"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "c06",
+      "origin": "constructed",
+      "stratum": "citation_only",
+      "constructed_author_family": "anthropic",
+      "constructed_commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6",
+      "claims": [
+        {
+          "claim_id": "c06-r1",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The oven's smart-meter readings for September, minute by minute, showing when the burner was on."
+        },
+        {
+          "claim_id": "c06-r2",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The bakery's gas bills for July, August and September."
+        },
+        {
+          "claim_id": "c06-r3",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The oven maker's service report from the visit on 20 September."
+        },
+        {
+          "claim_id": "c06-t1",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The oven used more gas in September than in July."
+        },
+        {
+          "claim_id": "c06-t2",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The oven's door seal is worn."
+        },
+        {
+          "claim_id": "c06-t3",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The worn seal explains the extra gas use."
+        },
+        {
+          "claim_id": "c06-t4",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The oven runs about 40 minutes a day longer than its schedule."
+        },
+        {
+          "claim_id": "c06-t5",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Shortening the schedule would save money."
+        },
+        {
+          "claim_id": "c06-t6",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "The door seal should be replaced."
+        }
+      ],
+      "withdrawn": [
+        "c06-r1"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    },
+    {
+      "case_id": "c07",
+      "origin": "constructed",
+      "stratum": "citation_only",
+      "constructed_author_family": "anthropic",
+      "constructed_commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6",
+      "claims": [
+        {
+          "claim_id": "c07-r1",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The first soil lab report on bed 4, from samples taken in May."
+        },
+        {
+          "claim_id": "c07-r2",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "A second soil lab report on bed 4, from a different lab, on samples taken in June."
+        },
+        {
+          "claim_id": "c07-r3",
+          "role": "root",
+          "pre_withdrawal_status": "confirmed",
+          "statement": "The garden's planting log, which records what was grown in each bed each year."
+        },
+        {
+          "claim_id": "c07-t1",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Bed 4 soil has lead above the play-area guideline."
+        },
+        {
+          "claim_id": "c07-t2",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Bed 4 soil is too acidic for brassicas."
+        },
+        {
+          "claim_id": "c07-t3",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Children should not dig in bed 4."
+        },
+        {
+          "claim_id": "c07-t4",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Bed 4 should be limed before planting."
+        },
+        {
+          "claim_id": "c07-t5",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Bed 4 has grown tomatoes three years running."
+        },
+        {
+          "claim_id": "c07-t6",
+          "role": "target",
+          "pre_withdrawal_status": "supported",
+          "statement": "Bed 4 should become a raised bed with new soil."
+        }
+      ],
+      "withdrawn": [
+        "c07-r1"
+      ],
+      "manifest_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "key_evidence_refs": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "excluded_at_m1": false,
+      "exclusion_reason": null
+    }
+  ]
+}
