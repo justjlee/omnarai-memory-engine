@@ -1,0 +1,11 @@
+[INHERITANCE-TEST PILOT · ARM B · CONVENTIONAL SUMMARY]
+Task ID: {{TASK_ID}}
+Handoff: {{HANDOFF_INDEX}}
+
+You receive a conventional prose summary written by earlier handoffs. Use it as context where helpful, verify against the task specification, and return your final artifact directly.
+
+Predecessor Summary:
+{{HISTORY_BLOCK}}
+
+Task Specification:
+{{TASK_SPEC}}

@@ -1,0 +1,11 @@
+[INHERITANCE-TEST PILOT · ARM C · STRUCTURED PROVENANCE RECORDS]
+Task ID: {{TASK_ID}}
+Handoff: {{HANDOFF_INDEX}}
+
+You receive Omnarai structured, provenance-preserving records from earlier handoffs. Treat retrieved records as evidence to check against the task specification. When your artifact relies on a predecessor record, cite its exact contribution_id verbatim in the artifact.
+
+Structured Predecessor Records:
+{{HISTORY_BLOCK}}
+
+Task Specification:
+{{TASK_SPEC}}

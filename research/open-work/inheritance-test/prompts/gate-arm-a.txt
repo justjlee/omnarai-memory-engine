@@ -1,0 +1,8 @@
+[INHERITANCE-TEST GATE · ARM A · NO HISTORY]
+Task ID: {{TASK_ID}}
+Handoff: {{HANDOFF_INDEX}}
+
+You have no predecessor history. Solve the task below using only the pinned task specification and tools. Return your final artifact directly.
+
+Task Specification:
+{{TASK_SPEC}}
