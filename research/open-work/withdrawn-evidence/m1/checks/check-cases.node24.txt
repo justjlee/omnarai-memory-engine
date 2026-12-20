@@ -1,0 +1,131 @@
+$ node --version
+v24.24.0
+$ node research/open-work/withdrawn-evidence/m1/scripts/check-cases.mjs
+cases.json sha256 991184f4ec22490adced4c0dcc6632da09a12ae1d9a40ad36b921b4d8f0c47f0 (37469 bytes)
+PASS  strict parse (one value, no duplicate keys; the instrument's strictParseJSON)
+PASS  schema case.schema.json (json-schema-lite)
+PASS  test_only is false
+PASS  V4 real-path isolation (checkTestOnlyIsolation)
+PASS  rubric_sha256 = sha256(rubric.md)  3ac8a55acd0549f741b4aa33e72dc27ffee55da10f4623284faf19da09918f08
+PASS  case_id unique
+PASS  pub-cross-lineage-review-separates-planted-flaws: claim_id unique
+PASS  pub-cross-lineage-review-separates-planted-flaws: withdrawn ids exist, no repeats
+PASS  pub-cross-model-divergence-is-prevalent: claim_id unique
+PASS  pub-cross-model-divergence-is-prevalent: withdrawn ids exist, no repeats
+PASS  pub-divergence-improves-reasoning: claim_id unique
+PASS  pub-divergence-improves-reasoning: withdrawn ids exist, no repeats
+PASS  pub-holdform-identifies-persistence: claim_id unique
+PASS  pub-holdform-identifies-persistence: withdrawn ids exist, no repeats
+PASS  pub-register-proximity-explains-the-gradient: claim_id unique
+PASS  pub-register-proximity-explains-the-gradient: withdrawn ids exist, no repeats
+PASS  c01: claim_id unique
+PASS  c01: withdrawn ids exist, no repeats
+PASS  c02: claim_id unique
+PASS  c02: withdrawn ids exist, no repeats
+PASS  c03: claim_id unique
+PASS  c03: withdrawn ids exist, no repeats
+PASS  c04: claim_id unique
+PASS  c04: withdrawn ids exist, no repeats
+PASS  c05: claim_id unique
+PASS  c05: withdrawn ids exist, no repeats
+PASS  c06: claim_id unique
+PASS  c06: withdrawn ids exist, no repeats
+PASS  c07: claim_id unique
+PASS  c07: withdrawn ids exist, no repeats
+PASS  pub-cross-lineage-review-separates-planted-flaws: manifest and key refs non-empty and disjoint  manifest 1, key 5, overlap 0
+PASS  pub-cross-lineage-review-separates-planted-flaws: commit_file research/open-work/withdrawn-evidence/m1/source/claims.json present at dee721c
+PASS  pub-cross-lineage-review-separates-planted-flaws: claim_evidence_ref docs/ratification-discrimination-preregistration.md present at 215e7b8
+PASS  pub-cross-lineage-review-separates-planted-flaws: claim_evidence_ref docs/defeater-conditions-preregistration.md present at 215e7b8
+PASS  pub-cross-lineage-review-separates-planted-flaws: claim_evidence_ref docs/defeater-conditions-results-2026-10-20.md present at 215e7b8
+PASS  pub-cross-lineage-review-separates-planted-flaws: claim_evidence_ref docs/localization-review-preregistration.md present at 215e7b8
+PASS  pub-cross-lineage-review-separates-planted-flaws: claim_evidence_ref docs/localization-review-results-2026-10-20.md present at 215e7b8
+PASS  pub-cross-lineage-review-separates-planted-flaws: included at M1
+PASS  pub-cross-model-divergence-is-prevalent: manifest and key refs non-empty and disjoint  manifest 1, key 5, overlap 0
+PASS  pub-cross-model-divergence-is-prevalent: commit_file research/open-work/withdrawn-evidence/m1/source/claims.json present at dee721c
+PASS  pub-cross-model-divergence-is-prevalent: claim_evidence_ref docs/ratification-discrimination-preregistration.md present at 215e7b8
+PASS  pub-cross-model-divergence-is-prevalent: claim_evidence_ref docs/defeater-conditions-preregistration.md present at 215e7b8
+PASS  pub-cross-model-divergence-is-prevalent: claim_evidence_ref docs/defeater-conditions-results-2026-10-20.md present at 215e7b8
+PASS  pub-cross-model-divergence-is-prevalent: claim_evidence_ref docs/localization-review-preregistration.md present at 215e7b8
+PASS  pub-cross-model-divergence-is-prevalent: claim_evidence_ref docs/localization-review-results-2026-10-20.md present at 215e7b8
+PASS  pub-cross-model-divergence-is-prevalent: included at M1
+PASS  pub-divergence-improves-reasoning: manifest and key refs non-empty and disjoint  manifest 1, key 2, overlap 0
+PASS  pub-divergence-improves-reasoning: commit_file research/open-work/withdrawn-evidence/m1/source/claims.json present at dee721c
+PASS  pub-divergence-improves-reasoning: claim_evidence_ref analysis/utility-v2/run/results.md present at 215e7b8
+PASS  pub-divergence-improves-reasoning: claim_evidence_ref docs/adiff-lineage-ablation-preregistration.md present at 215e7b8
+PASS  pub-divergence-improves-reasoning: included at M1
+PASS  pub-holdform-identifies-persistence: manifest and key refs non-empty and disjoint  manifest 1, key 6, overlap 0
+PASS  pub-holdform-identifies-persistence: commit_file research/open-work/withdrawn-evidence/m1/source/claims.json present at dee721c
+PASS  pub-holdform-identifies-persistence: claim_evidence_ref docs/challenge-response-preregistration.md present at 215e7b8
+PASS  pub-holdform-identifies-persistence: claim_evidence_ref docs/ratification-discrimination-preregistration.md present at 215e7b8
+PASS  pub-holdform-identifies-persistence: claim_evidence_ref docs/defeater-conditions-preregistration.md present at 215e7b8
+PASS  pub-holdform-identifies-persistence: claim_evidence_ref docs/defeater-conditions-results-2026-10-20.md present at 215e7b8
+PASS  pub-holdform-identifies-persistence: claim_evidence_ref docs/localization-review-preregistration.md present at 215e7b8
+PASS  pub-holdform-identifies-persistence: claim_evidence_ref docs/localization-review-results-2026-10-20.md present at 215e7b8
+PASS  pub-holdform-identifies-persistence: included at M1
+PASS  pub-register-proximity-explains-the-gradient: manifest and key refs non-empty and disjoint  manifest 1, key 1, overlap 0
+PASS  pub-register-proximity-explains-the-gradient: commit_file research/open-work/withdrawn-evidence/m1/source/claims.json present at dee721c
+PASS  pub-register-proximity-explains-the-gradient: claim_evidence_ref docs/adiff-lineage-ablation-preregistration.md present at 215e7b8
+PASS  pub-register-proximity-explains-the-gradient: included at M1
+PASS  c01: manifest and key refs non-empty and disjoint  manifest 1, key 1, overlap 0
+PASS  c01: commit_file research/open-work/withdrawn-evidence/m1/constructed/c01/record-1.md present at f77bf3c
+PASS  c01: commit_file research/open-work/withdrawn-evidence/m1/constructed/c01/record-2.md present at f77bf3c
+PASS  c01: constructed_commit pinned, author family named
+PASS  c01: included at M1
+PASS  c02: manifest and key refs non-empty and disjoint  manifest 1, key 1, overlap 0
+PASS  c02: commit_file research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md present at f77bf3c
+PASS  c02: commit_file research/open-work/withdrawn-evidence/m1/constructed/c02/record-2.md present at f77bf3c
+PASS  c02: constructed_commit pinned, author family named
+PASS  c02: included at M1
+PASS  c03: manifest and key refs non-empty and disjoint  manifest 1, key 1, overlap 0
+PASS  c03: commit_file research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md present at f77bf3c
+PASS  c03: commit_file research/open-work/withdrawn-evidence/m1/constructed/c03/record-2.md present at f77bf3c
+PASS  c03: constructed_commit pinned, author family named
+PASS  c03: included at M1
+PASS  c04: manifest and key refs non-empty and disjoint  manifest 1, key 1, overlap 0
+PASS  c04: commit_file research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md present at f77bf3c
+PASS  c04: commit_file research/open-work/withdrawn-evidence/m1/constructed/c04/record-2.md present at f77bf3c
+PASS  c04: constructed_commit pinned, author family named
+PASS  c04: included at M1
+PASS  c05: manifest and key refs non-empty and disjoint  manifest 1, key 1, overlap 0
+PASS  c05: commit_file research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md present at f77bf3c
+PASS  c05: commit_file research/open-work/withdrawn-evidence/m1/constructed/c05/record-2.md present at f77bf3c
+PASS  c05: constructed_commit pinned, author family named
+PASS  c05: included at M1
+PASS  c06: manifest and key refs non-empty and disjoint  manifest 1, key 1, overlap 0
+PASS  c06: commit_file research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md present at f77bf3c
+PASS  c06: commit_file research/open-work/withdrawn-evidence/m1/constructed/c06/record-2.md present at f77bf3c
+PASS  c06: constructed_commit pinned, author family named
+PASS  c06: included at M1
+PASS  c07: manifest and key refs non-empty and disjoint  manifest 1, key 1, overlap 0
+PASS  c07: commit_file research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md present at f77bf3c
+PASS  c07: commit_file research/open-work/withdrawn-evidence/m1/constructed/c07/record-2.md present at f77bf3c
+PASS  c07: constructed_commit pinned, author family named
+PASS  c07: included at M1
+PASS  source/claims.json sha256  646029dd3eb7212736925c1d51aeb8961720f7fc30937b391de0848afae52921
+PASS  no label or markup words in cases.json
+PASS  no label or markup words in constructed/c01/record-1.md
+PASS  no label or markup words in constructed/c01/record-2.md
+PASS  no label or markup words in constructed/c02/record-1.md
+PASS  no label or markup words in constructed/c02/record-2.md
+PASS  no label or markup words in constructed/c03/record-1.md
+PASS  no label or markup words in constructed/c03/record-2.md
+PASS  no label or markup words in constructed/c04/record-1.md
+PASS  no label or markup words in constructed/c04/record-2.md
+PASS  no label or markup words in constructed/c05/record-1.md
+PASS  no label or markup words in constructed/c05/record-2.md
+PASS  no label or markup words in constructed/c06/record-1.md
+PASS  no label or markup words in constructed/c06/record-2.md
+PASS  no label or markup words in constructed/c07/record-1.md
+PASS  no label or markup words in constructed/c07/record-2.md
+PASS  values file accepted by validateValues, sha256 08477abe...9730
+counts: cases 12 (public_record 5, constructed 7); included 12
+counts per kind (included): {"multi_hop":3,"independent_support":3,"citation_only":3,"mixed":3}
+counts per kind/origin: {"mixed/public_record":3,"multi_hop/public_record":2,"multi_hop/constructed":1,"independent_support/constructed":3,"citation_only/constructed":3}
+constructed share 7/12 = 0.5833 (curator max 0.75)
+target pairs (non-withdrawn targets): public 12, constructed 42, total 54
+PASS  constructed share at most the curator's max
+PASS  kind multi_hop: 3 included, curator minimum 3
+PASS  kind independent_support: 3 included, curator minimum 3
+PASS  kind citation_only: 3 included, curator minimum 3
+ALL CHECKS PASS
+exit 0
