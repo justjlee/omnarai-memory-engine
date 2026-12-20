@@ -35,7 +35,7 @@ called). It also passes with the network blocked (`--import ./scripts/lib/regist
 | `research/open-work/host-loss-001/capture/capture-sources-template.json` | (round 47) The source sheet the plan writer reads, every location field null (refused as is). |
 | `research/open-work/host-loss-001/capture/proposals/N47-1.patch` | (round 47) The change N47-1 asks of #370, as a diff (applied as written at the relay #35 freeze, 990387e). |
 | `scripts/lib/host-loss-capture-rehearsal.mjs` | TEST-ONLY: per fixture, #363 freeze, this capture, #363's scorer on its real path. |
-| `scripts/test-host-loss-capture.mjs` | 616 tests: every fixture (in process and as four CLIs in the curator's plan place), both plan places, the plan writer, the malformed-input sweeps (inputs and every reader answer), the network guard, the transport, Antigravity's N-1, N-2 and N-4. |
+| `scripts/test-host-loss-capture.mjs` | 650 tests: every fixture (in process and as four CLIs in the curator's plan place), both plan places, the plan writer, the malformed-input sweeps (inputs and every reader answer), the network guard, the transport, Antigravity's N-1, N-2, N-4 and AG-N1, DL-0136. |
 | `research/open-work/host-loss-001/capture/capture-plan-template.json` | The capture plan with every field null (refused as is). |
 | `research/open-work/host-loss-001/capture/run-suites.sh` | Runs everything below on Node 22 and Node 24, twice each, also with the network blocked. Each Node from `HL_NODE22` / `HL_NODE24`, else PATH (`--which` shows the choice). |
 | `research/open-work/host-loss-001/capture/results/` | That script's output from this build. |
@@ -43,7 +43,7 @@ called). It also passes with the network blocked (`--import ./scripts/lib/regist
 ## Commands (all $0, all offline)
 
 ```
-node --test scripts/test-host-loss-capture.mjs                                                # 616/616
+node --test scripts/test-host-loss-capture.mjs                                                # 650/650
 node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-host-loss-capture.mjs   # same, network blocked
 node scripts/host-loss-capture.mjs rehearse        # 54 fixtures: #370 freeze -> capture -> #370 score; capture_rehearsal_sha256
 node scripts/host-loss-capture.mjs instrument      # the capture step's three files and capture_step_sha256
@@ -359,3 +359,39 @@ read is shared with the proof record, one request per capture; a GitHub tree 404
 reader sweep's "hf tree: 404" and "hf tree: 410" cases (which expected indeterminate) are replaced by these. 632/632.
 capture_step_sha256 09f22c65... -> ec426bb3c2066b38c5e6049a4dddcd3a1ecbdd1b3e9c674beef26425d93b2133;
 capture_rehearsal_sha256 unchanged (e012b1a6...): no rehearsal fixture has a Hugging Face folder 404.
+
+## AG-N1: a Link rel with several relation types (Claude Code, Anthropic, 20 Dec 2026, after the freeze)
+
+Antigravity AG-N1 (round 48 item 10A, OMN-FP-1797775500643-569e9cb2). `linkHasNext` (readers) matched only a rel
+value that starts with `next`, so `Link: <.../p1>; rel="prev", <.../p2>; rel="prev next"` read as no next page and an
+hf file not on that page became `index_absent` (LOST, FAIL). It also matched `rel="nextish"`. Now (RFC 8288 sections
+2.1.1 and 3.3) the header is split into link-values and parameters outside `<...>` and quoted strings, the first `rel`
+of each link-value is taken, and its space-separated relation types are compared case-insensitively with the whole
+token `next`. `rel="prev next"` is a next page: INDEX_PAGED, `http_5xx`, INCONCLUSIVE, the same as a plain `rel=next`.
+18 new tests ("AG-N1: ..."; nine Link cases, each as a reader unit test and as a capture): quoted "prev next" and
+"next prev", unquoted next, "last NEXT", next after a quoted parameter holding `,` and `;` (paged); "nextish", "prev"
+alone, "next" only inside another parameter, no Link header (not paged). 10 fail on 01f10b0 and all 18 pass at
+6170a4d. 650/650. capture_step_sha256 ec426bb3... -> b17ff6004d3ff7a1008226cf71889343c0b5da1f71a94045769ffa3f264be2ff;
+capture_rehearsal_sha256 unchanged (e012b1a6...). The instrument is unchanged (instrument_sha256 fe52cef3...).
+Suite runs at 6170a4d (`run-suites.sh`, `results/node{22,24}-run{1,2}.txt`, Node 22.24.0 and 24.14.0, twice each):
+capture suite 650/650 plain and 650/650 network blocked; instrument (#370) suite 435/435 plain and network blocked;
+capture rehearse 54/54, nothing unreached; instrument rehearse rehearsal_sha256 dd6d0f37... All four runs identical
+after the header line. The old-head and new-head AG-N1 test lines are in `results/ag-n1-before-after.txt`.
+
+## Run-day order (curator decision, xz, relay #37, 20 Dec 2026)
+
+The curator chose Claude chat's N48-9A-1 option (b), and Grok Bot's (xAI) 2A NOTEs 2 and 3
+(OMN-FP-1797774317533-b02db40b) are folded in. In order:
+
+1. **Capture** with the command under "Before a real capture".
+2. **The moment the capture ends, before any scoring** (NOTE 3): the sha256 of `capture.json` and of `capture-log.json`
+   are recorded publicly: both files committed and pushed, with a dated note naming the two hashes.
+3. **Score** with #370 (`node scripts/host-loss-001.mjs score`, attempt 1) and publish the receipt on the claim it is
+   for.
+4. **Review on a second live claim** (option (b)). The M2 reviewer, Grok Bot (xAI; R2 = 1), records the accepting
+   review on a SECOND live claim, the reviewer's or the operator's "the offline rerun reproduces the receipt row for
+   row", not on the claim that receives the receipt: a FAIL receipt refutes that claim, and `accepted_by_reviewers`
+   counts live claims only.
+5. **A replay, if any** (NOTE 2): an attempt-2 replay is published with the attempt-1 receipt's sha256.
+
+This section sets the order only; it chooses no value.

@@ -1,11 +1,11 @@
-node v22.24.0, run 1, head ecdc1e7b83d7720b2eef81fce97ca9617e051cb5
+node v22.24.0, run 1, head 6170a4d09eb9ecc7e3d8a35b6d7ad70b1cc82c41
 == capture suite (plain)
-# tests 632
-# pass 632
+# tests 650
+# pass 650
 # fail 0
 == capture suite (network blocked: --import register-mem-blob)
-# tests 632
-# pass 632
+# tests 650
+# pass 650
 # fail 0
 == instrument suite (plain)
 # tests 435
@@ -25,6 +25,6 @@ instrument_sha256 fe52cef39ae6ddf554b47f1d0c3bb49cc48b42384af7c6fc16116238a6b575
 rehearsal_sha256 dd6d0f37c75e56840095e5bfb1b1aca1a191d937c11450ae2ab89a7dfbc3640a
 == capture instrument
 a0326292ddb2a70edbaf86b50672ad09f40f9f467faba79f65f548edda862d45  scripts/lib/host-loss-capture-core.mjs
-3225c00fc4b46dc5822aca6305e9d3309757444700f2b0cdc701437af65b7614  scripts/lib/host-loss-capture-readers.mjs
+e1191821aaa6f59c5ff80be4b1380bb076946cb94ede5535af5e7cd596633c14  scripts/lib/host-loss-capture-readers.mjs
 eb3632f1ad45aa2d6a60a81037c297461a81ec709430630cb93f9899f825e6ef  scripts/host-loss-capture.mjs
-capture_step_sha256 ec426bb3c2066b38c5e6049a4dddcd3a1ecbdd1b3e9c674beef26425d93b2133
+capture_step_sha256 b17ff6004d3ff7a1008226cf71889343c0b5da1f71a94045769ffa3f264be2ff
