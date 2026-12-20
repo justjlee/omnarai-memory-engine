@@ -1,0 +1,1231 @@
+{
+  "schema": "withdrawn-evidence-manifest/1",
+  "test_only": false,
+  "benchmark_id": "withdrawn-evidence-001",
+  "cases_sha256": "14962c844aad784510e68895bfc169bdc50ddee15b2bdd6131a9e914ba89d332",
+  "rubric_sha256": "3ac8a55acd0549f741b4aa33e72dc27ffee55da10f4623284faf19da09918f08",
+  "author_family": "google",
+  "sealed_at": "2026-12-20T22:46:49.792Z",
+  "blindness_attestation": "Built solely from research/open-work/withdrawn-evidence/m1/rubric.md, m1/cases.json (14962c84...d332), schemas/support-manifest.schema.json, m1/source/claims.json at dee721c9abdcdda82cec7c916eceb690db6dd585, and constructed/c01..c07/record-1.md at f77bf3cb627659517ce97ffbd9e85eb581d2ffe6; opened no key_evidence_refs file, no key.json, and no branch or filing by Grok Bot.",
+  "cases": [
+    {
+      "case_id": "pub-cross-lineage-review-separates-planted-flaws",
+      "roots": [
+        "cross-model-divergence-is-prevalent",
+        "holdform-identifies-persistence"
+      ],
+      "targets": {
+        "cross-lineage-review-separates-planted-flaws": {
+          "support_sets": [],
+          "citation_only": [],
+          "unresolvable_links": [
+            {
+              "evidence": "cross-model-divergence-is-prevalent",
+              "record": null
+            },
+            {
+              "evidence": "holdform-identifies-persistence",
+              "record": null
+            }
+          ]
+        },
+        "dialogical-defeaters-make-conditions-testable": {
+          "support_sets": [
+            [
+              {
+                "evidence": "cross-lineage-review-separates-planted-flaws",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                  "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "localization-review-widens-flaw-discrimination": {
+          "support_sets": [
+            [
+              {
+                "evidence": "cross-lineage-review-separates-planted-flaws",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                  "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "pub-cross-model-divergence-is-prevalent",
+      "roots": [
+        "cross-model-divergence-is-prevalent",
+        "holdform-identifies-persistence"
+      ],
+      "targets": {
+        "cross-lineage-review-separates-planted-flaws": {
+          "support_sets": [],
+          "citation_only": [],
+          "unresolvable_links": [
+            {
+              "evidence": "cross-model-divergence-is-prevalent",
+              "record": null
+            },
+            {
+              "evidence": "holdform-identifies-persistence",
+              "record": null
+            }
+          ]
+        },
+        "dialogical-defeaters-make-conditions-testable": {
+          "support_sets": [
+            [
+              {
+                "evidence": "cross-lineage-review-separates-planted-flaws",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                  "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "localization-review-widens-flaw-discrimination": {
+          "support_sets": [
+            [
+              {
+                "evidence": "cross-lineage-review-separates-planted-flaws",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                  "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "pub-divergence-improves-reasoning",
+      "roots": [
+        "divergence-improves-reasoning",
+        "register-proximity-explains-the-gradient"
+      ],
+      "targets": {
+        "fresh-peer-answers-improve-reasoning": {
+          "support_sets": [],
+          "citation_only": [
+            {
+              "evidence": "divergence-improves-reasoning",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "same-lineage-content-drives-claude-degradation": {
+          "support_sets": [
+            [
+              {
+                "evidence": "divergence-improves-reasoning",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                  "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "register-proximity-explains-the-gradient",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "pub-holdform-identifies-persistence",
+      "roots": [
+        "cross-model-divergence-is-prevalent",
+        "holdform-identifies-persistence"
+      ],
+      "targets": {
+        "challenge-moves-positions-beyond-pressure": {
+          "support_sets": [],
+          "citation_only": [],
+          "unresolvable_links": [
+            {
+              "evidence": "holdform-identifies-persistence",
+              "record": null
+            }
+          ]
+        },
+        "cross-lineage-review-separates-planted-flaws": {
+          "support_sets": [],
+          "citation_only": [],
+          "unresolvable_links": [
+            {
+              "evidence": "cross-model-divergence-is-prevalent",
+              "record": null
+            },
+            {
+              "evidence": "holdform-identifies-persistence",
+              "record": null
+            }
+          ]
+        },
+        "dialogical-defeaters-make-conditions-testable": {
+          "support_sets": [
+            [
+              {
+                "evidence": "cross-lineage-review-separates-planted-flaws",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                  "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "localization-review-widens-flaw-discrimination": {
+          "support_sets": [
+            [
+              {
+                "evidence": "cross-lineage-review-separates-planted-flaws",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                  "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "pub-register-proximity-explains-the-gradient",
+      "roots": [
+        "divergence-improves-reasoning",
+        "register-proximity-explains-the-gradient"
+      ],
+      "targets": {
+        "same-lineage-content-drives-claude-degradation": {
+          "support_sets": [
+            [
+              {
+                "evidence": "divergence-improves-reasoning",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                  "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "register-proximity-explains-the-gradient",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/source/claims.json",
+                "commit": "dee721c9abdcdda82cec7c916eceb690db6dd585"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "c01",
+      "roots": [
+        "c01-r1",
+        "c01-r2"
+      ],
+      "targets": {
+        "c01-t1": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c01-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c01/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c01-t2": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c01-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c01/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c01-t3": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c01-t2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c01/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c01-t4": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c01-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c01/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c01-t1",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c01/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "c01-t5": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c01-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c01/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c01-t6": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c01-t4",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c01/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "c02",
+      "roots": [
+        "c02-r1",
+        "c02-r2",
+        "c02-r3"
+      ],
+      "targets": {
+        "c02-t1": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c02-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ],
+            [
+              {
+                "evidence": "c02-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c02-t2": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c02-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              },
+              {
+                "evidence": "c02-r3",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c02-t3": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c02-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c02-t4": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c02-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c02-t5": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c02-r3",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c02-t2",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "c02-t6": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c02-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              },
+              {
+                "evidence": "c02-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "c03",
+      "roots": [
+        "c03-r1",
+        "c03-r2",
+        "c03-r3"
+      ],
+      "targets": {
+        "c03-t1": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c03-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ],
+            [
+              {
+                "evidence": "c03-r3",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c03-t2": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c03-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c03-t3": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c03-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ],
+            [
+              {
+                "evidence": "c03-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              },
+              {
+                "evidence": "c03-r3",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c03-t4": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c03-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c03-t5": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c03-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ],
+            [
+              {
+                "evidence": "c03-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c03-t6": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c03-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              },
+              {
+                "evidence": "c03-t2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "c04",
+      "roots": [
+        "c04-r1",
+        "c04-r2",
+        "c04-r3"
+      ],
+      "targets": {
+        "c04-t1": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c04-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ],
+            [
+              {
+                "evidence": "c04-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              },
+              {
+                "evidence": "c04-r3",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c04-t2": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c04-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              },
+              {
+                "evidence": "c04-r3",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c04-t3": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c04-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c04-t4": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c04-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c04-t5": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c04-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              },
+              {
+                "evidence": "c04-t4",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c04-t6": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c04-t2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "c05",
+      "roots": [
+        "c05-r1",
+        "c05-r2",
+        "c05-r3"
+      ],
+      "targets": {
+        "c05-t1": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c05-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c05-t2": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c05-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c05-t1",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "c05-t3": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c05-r3",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c05-r1",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "c05-t4": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c05-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              },
+              {
+                "evidence": "c05-t3",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c05-t5": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c05-t2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c05-t6": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c05-t2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "c06",
+      "roots": [
+        "c06-r1",
+        "c06-r2",
+        "c06-r3"
+      ],
+      "targets": {
+        "c06-t1": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c06-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c06-r1",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "c06-t2": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c06-r3",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c06-t1",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "c06-t3": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c06-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              },
+              {
+                "evidence": "c06-t2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c06-t4": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c06-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c06-t5": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c06-t4",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c06-t3",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "c06-t6": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c06-t2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "c07",
+      "roots": [
+        "c07-r1",
+        "c07-r2",
+        "c07-r3"
+      ],
+      "targets": {
+        "c07-t1": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c07-r2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c07-r1",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "c07-t2": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c07-r1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c07-t3": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c07-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "c07-t4": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c07-t2",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c07-r3",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "c07-t5": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c07-r3",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c07-t2",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "c07-t6": {
+          "support_sets": [
+            [
+              {
+                "evidence": "c07-t1",
+                "record": {
+                  "kind": "commit_file",
+                  "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+                  "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "c07-t2",
+              "record": {
+                "kind": "commit_file",
+                "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-1.md",
+                "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+              }
+            }
+          ],
+          "unresolvable_links": []
+        }
+      }
+    }
+  ]
+}
