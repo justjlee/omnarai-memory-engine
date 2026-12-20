@@ -173,7 +173,38 @@ export function locate(entry, path) {
 // Fields a reader uses are required and typed; other fields in a third-party answer are ignored (README C15). ──
 const bad = (cause) => ({ ok: false, cause: `INDETERMINATE:${cause}` });
 const strict = (bytes, what) => { try { return { v: parseStrictJson(bytes, what) }; } catch { return null; } };
-const linkHasNext = (link) => typeof link === "string" && /<[^>]*>\s*;[^,]*\brel="?next"?/i.test(link);
+// Does a Link header (RFC 8288 section 3) name a next page? Link = #link-value, link-value = "<" URI ">" *(";"
+// link-param), link-param = token ["=" (token / quoted-string)]. The rel value is one or more relation types
+// separated by spaces (section 3.3: rel="prev next" names both), compared case-insensitively (section 2.1.1); only
+// the first rel parameter of a link-value counts (section 3.3). Commas and semicolons inside <...> or a quoted string
+// are not separators. Only the whole token "next" counts ("nextish" does not). Antigravity AG-N1, round 48 item 10A.
+export function linkHasNext(link) {
+  if (typeof link !== "string") return false;
+  // split on a separator character outside <...> and outside a quoted string (a backslash escapes inside quotes)
+  const splitOutside = (s, sep) => {
+    const out = []; let cur = "", inQ = false, inA = false;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (inQ) { cur += ch; if (ch === "\\" && i + 1 < s.length) cur += s[++i]; else if (ch === '"') inQ = false; continue; }
+      if (inA) { cur += ch; if (ch === ">") inA = false; continue; }
+      if (ch === '"') inQ = true; else if (ch === "<") inA = true;
+      if (ch === sep) { out.push(cur); cur = ""; } else cur += ch;
+    }
+    out.push(cur); return out;
+  };
+  const unquote = (v) => (v.length >= 2 && v[0] === '"' && v[v.length - 1] === '"') ? v.slice(1, -1).replace(/\\(.)/g, "$1") : v;
+  for (const value of splitOutside(link, ",")) {
+    const parts = splitOutside(value, ";");
+    if (!/^\s*<[^>]*>\s*$/.test(parts[0])) continue; // not a link-value
+    for (const p of parts.slice(1)) {
+      const eq = p.indexOf("=");
+      if (eq < 0 || p.slice(0, eq).trim().toLowerCase() !== "rel") continue;
+      if (unquote(p.slice(eq + 1).trim()).split(/[ \t]+/).some((t) => t.toLowerCase() === "next")) return true;
+      break; // only the first rel of a link-value
+    }
+  }
+  return false;
+}
 const dateAfter = (iso, nowMs) => Date.parse(iso) > nowMs;
 
 // GitHub "Get a tree" at a commit: is `path` a blob in it?

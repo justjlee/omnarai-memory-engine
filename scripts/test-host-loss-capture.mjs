@@ -1171,6 +1171,34 @@ test("DL-0136 (guard) applies to Hugging Face only: a GitHub tree 404 (the repos
   assert.equal(x.c.status, "http_5xx"); assert.equal(x.s.verdict, "INCONCLUSIVE");
 });
 
+// ══ Antigravity AG-N1 (round 48 item 10A, OMN-FP-1797775500643-569e9cb2): the Hugging Face listing's next page is a
+// Link header (RFC 8288). A rel value is one or more space-separated relation types, compared case-insensitively
+// (RFC 8288 sections 2.1.1 and 3.3), so rel="prev next" names a next page. Only a whole "next" token counts. ══
+const AG_N1_LINKS = [
+  ['quoted "prev next" in the second link-value', '<https://huggingface.test/p1>; rel="prev", <https://huggingface.test/p2>; rel="prev next"', true],
+  ['quoted "next prev"', '<https://huggingface.test/p2>; rel="next prev"', true],
+  ["unquoted next", "<https://huggingface.test/p2>; rel=next", true],
+  ['upper-case "NEXT" among other tokens', '<https://huggingface.test/p2>; rel="last NEXT"', true],
+  ["next after another parameter", '<https://huggingface.test/p2>; title="a, b; c"; rel="next"', true],
+  ['rel="nextish" (not the token next)', '<https://huggingface.test/p2>; rel="nextish"', false],
+  ['rel="prev" alone', '<https://huggingface.test/p1>; rel="prev"', false],
+  ['"next" only inside another parameter', '<https://huggingface.test/p2>; title="rel=next"; rel="prev"', false],
+  ["no Link header", null, false],
+];
+for (const [name, link, paged] of AG_N1_LINKS) {
+  test(`AG-N1: hf tree Link ${name} -> ${paged ? "a next page (INDEX_PAGED)" : "no next page"}`, async () => {
+    const { readHfTree } = await import("./lib/host-loss-capture-readers.mjs");
+    const r = readHfTree(B("[]"), link, "data/d1.json");
+    if (paged) assert.deepEqual(r, { ok: false, cause: "INDETERMINATE:INDEX_PAGED" });
+    else assert.equal(r.ok && r.present === false, true);
+  });
+  test(`AG-N1: capture with hf tree Link ${name}, the file not on this page -> ${paged ? "http_5xx, #370 scores INCONCLUSIVE" : "index_absent"}`, async () => {
+    const x = await readerCase("hf", (net) => { net[HTREE()] = { status: 200, body: "[]", headers: link === null ? {} : { link } }; });
+    if (paged) { assert.equal(x.c.status, "http_5xx"); assert.equal(x.s.verdict, "INCONCLUSIVE"); }
+    else assert.equal(x.c.status, "index_absent");
+  });
+}
+
 // Last: nothing in this process touched the global fetch.
 test("no request left this process: the global fetch was never called", () => {
   assert.deepEqual(GLOBAL_FETCH_CALLS, []);
