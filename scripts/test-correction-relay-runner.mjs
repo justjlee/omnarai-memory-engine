@@ -153,10 +153,39 @@ test("P6-RUN-13 the registered files are checked against the run sheet before an
   await assert.rejects(run({ sheetOverride: { registration_sha256: bad } }), /assignment.json has sha256/);
 });
 
+// P6-RUN-14 ran the CLI on the repository's own run sheet. That sheet was DRAFT when the test was written (9d79572) and
+// was re-pinned REGISTERED by the curator's act at a12df1a (13 Dec), so from then on run mode passed the DRAFT check and
+// stopped at the missing --approval (ENOENT) instead: the test no longer reached the rule it names. The fault case now
+// carries its own DRAFT sheet: a scratch root holding a copy of scripts/ and the registered sheet with only its status
+// set back to DRAFT, so the CLI's ROOT (scripts/..) is the scratch root and nothing in the repository is read or written.
+function draftRoot() {
+  const root = tmp();
+  fs.cpSync(path.join(process.cwd(), "scripts"), path.join(root, "scripts"), { recursive: true });
+  fs.symlinkSync(path.join(process.cwd(), "node_modules"), path.join(root, "node_modules"), "dir");
+  const sheetRel = "research/open-work/correction-relay/live/RUN-SHEET-001.json";
+  const sheet = JSON.parse(fs.readFileSync(sheetRel, "utf8"));
+  sheet.status = "DRAFT: P6-RUN-14 fault case (a copy of the registered sheet with only its status changed)";
+  fs.mkdirSync(path.dirname(path.join(root, sheetRel)), { recursive: true });
+  fs.writeFileSync(path.join(root, sheetRel), JSON.stringify(sheet, null, 1) + "\n");
+  return root;
+}
+const liveDirListing = () => fs.readdirSync("research/open-work/correction-relay/live").sort();
+
 test("P6-RUN-14 run mode refuses a DRAFT run sheet before any reservation or call", () => {
-  const p = spawnSync(process.execPath, ["scripts/correction-relay-live.mjs", "run", "--out", path.join(tmp(), "x")], { encoding: "utf8" });
+  const root = draftRoot();
+  const p = spawnSync(process.execPath, [path.join(root, "scripts/correction-relay-live.mjs"), "run", "--out", path.join(tmp(), "x")], { encoding: "utf8", cwd: root });
   assert.equal(p.status, 1);
   assert.match(p.stderr, /still a DRAFT/);
+  assert.deepEqual(fs.readdirSync(path.join(root, "research/open-work/correction-relay/live")), ["RUN-SHEET-001.json"], "no start marker or output beside the DRAFT sheet");
+});
+
+test("P6-RUN-14b run mode on the repository's REGISTERED sheet with no --approval exits 1 and writes nothing beside the sheet", () => {
+  const before = liveDirListing(), out = path.join(tmp(), "x");
+  const p = spawnSync(process.execPath, ["scripts/correction-relay-live.mjs", "run", "--out", out], { encoding: "utf8" });
+  assert.equal(p.status, 1);
+  assert.doesNotMatch(p.stderr, /still a DRAFT/, "the repository's sheet is registered (a12df1a)");
+  assert.deepEqual(liveDirListing(), before, "no start marker or output written");
+  assert.equal(fs.existsSync(out), false);
 });
 
 test("P6-RUN-15 outputs: records, RUNLOG and summary are written once, hashed, and hold no key", async () => {
