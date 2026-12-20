@@ -53,7 +53,7 @@ Every refusal below happens before any request is sent (tested: the transport is
    refuse a leading byte-order mark itself (see the note on #363 below).
 2. **values** (`host-loss-values/1`): #363's `checkValues`, so every Field 9 value is present, non-null and valid. The
    capture uses `eligible_sources`, `proof_per_source`, `origin_redirect_map`, `cutoffs` and `capture_owner {name, family}`,
-   and `slice`, `file_classes` and `census` through #363's census. The values template (16 nulls) is refused.
+   and `slice`, `file_classes` and `census` through #363's census. The values template (18 nulls since #369) is refused, and so is a capture owner who lacks a Field 10 permission its family needs (#370's Q20 (b): CAPTURE_OWNER_LACKS_PERMISSION).
 3. **freeze** (`host-loss-freeze/1`): binds these exact values and file-list bytes by sha256; `frozen_at` <= `cutoffs.freeze`.
 4. **file list** (`host-loss-files/1`): #363's own `census` (private, sealed, out-of-class and unsampled files are not
    captured); any census fault, zero eligible files, or a path with an empty, `.` or `..` segment is refused.

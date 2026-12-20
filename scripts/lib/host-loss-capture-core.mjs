@@ -22,7 +22,7 @@
 //   (redirects followed up to the hop cap), proof (only for an ok body); then captured_at = the clock at the end,
 //   refused if after capture_cutoff (nothing is written).
 import {
-  parseStrictJson, checkValues, census, canonicalJson, hostOf, sha256, Refused,
+  parseStrictJson, checkValues, capturePermissionConflicts, census, canonicalJson, hostOf, sha256, Refused,
 } from "./host-loss-core.mjs";
 
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -186,6 +186,9 @@ export async function runCapture(inputs, options, transport, env) {
   const values = parseStrictJson(raw.values, "values");
   const verr = checkValues(values);
   if (verr.length) refuse(verr[0].code, verr.map((e) => `${e.path || "(root)"} ${e.code}: ${e.why}`).join("; "));
+  // #370 README Q20 (b) (DL-0135): the capture owner must hold every Field 10 permission its family needs.
+  const lacks = capturePermissionConflicts(values);
+  if (lacks.length) refuse("CAPTURE_OWNER_LACKS_PERMISSION", `the capture owner's family needs ${lacks.join(" and ")} = true (Field 10)`);
   const files = parseStrictJson(raw.files, "files");
   const freeze = parseStrictJson(raw.freeze, "freeze");
   const plan = parseStrictJson(raw.plan, "plan");

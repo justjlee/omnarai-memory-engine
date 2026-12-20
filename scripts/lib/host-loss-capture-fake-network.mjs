@@ -43,13 +43,16 @@ export function baseValues() {
     byte_rule: { worksheets: { mode: "static_raw" }, data: { mode: "static_raw" } },
     proof_per_source: { gh: "git_hf_commit", hf: "git_hf_commit", ia: "archive_capture" },
     floor: { p: 1, q: 1 },
-    owners: { builder: "TEST-ONLY builder", operator: "TEST-ONLY operator" },
+    owners: { builder: { name: "TEST-ONLY builder", family: "TEST-ONLY builder family" }, operator: { name: "TEST-ONLY operator", family: "TEST-ONLY operator family" } },
     r1: 1, r2: 1,
     cutoffs: {
       freeze: "2027-01-05T00:00:00Z", alternate_capture: "2027-01-06T00:00:00Z", capture_cutoff: "2027-01-08T00:00:00Z",
       retry_cutoff: "2027-01-20T00:00:00Z", final_deadline: "2027-01-31T00:00:00Z",
     },
     capture_owner: { name: "TEST-ONLY capturer", family: "TEST-ONLY family" },
+    // #369/#370 values shape (round 47 item 8A): both permissions no; the capture owner's family is neither the
+    // builder's nor the runner's, so it needs neither (Field 10) and #370's check-values and freeze accept it.
+    capture_permission_builder_family: false, capture_permission_runner_family: false,
   };
 }
 const fileEntry = (file_id, path, cls, body) => ({ file_id, path, class: cls, published_pin_sha256: sha256(B(body)), m1_original_sha256: sha256(B(body)), private: false, sealed: false });

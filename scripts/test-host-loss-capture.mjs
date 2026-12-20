@@ -251,10 +251,29 @@ for (const k of VALUE_KEYS.filter((x) => !USED.includes(x))) {
     await refusedBeforeAnyRequest(build({ ev: (v) => { v[k] = null; } }), "NULL_VALUE");
   });
 }
-test("the values template (all null) -> refused, 16 NULL_VALUE", async () => {
+test(`the values template (all null) -> refused, ${VALUE_KEYS.length} NULL_VALUE (#370: 18 Field 9 values)`, async () => {
   const tpl = readFileSync(join(ROOT, "research/open-work/host-loss-001/values-template.json"));
   const x = await refusedBeforeAnyRequest(build(), "NULL_VALUE", { raw: { values: tpl } });
-  assert.equal((x.detail.match(/NULL_VALUE/g) || []).length, 16);
+  assert.equal(VALUE_KEYS.length, 18);
+  assert.equal((x.detail.match(/NULL_VALUE/g) || []).length, VALUE_KEYS.length);
+});
+// #370 (README Q20 (b), DL-0135): a capture owner who lacks a Field 10 permission is refused at check-values and freeze;
+// the capture step refuses the same values before any request (CAPTURE_OWNER_LACKS_PERMISSION).
+test("values: capture owner of the builder's family, builder-family permission no -> refused (CAPTURE_OWNER_LACKS_PERMISSION) before any request", async () => {
+  await refusedBeforeAnyRequest(build({ ev: (v) => { v.capture_owner.family = v.owners.builder.family; } }), "CAPTURE_OWNER_LACKS_PERMISSION");
+});
+test("values: capture owner of the runner's family, runner-family permission no -> refused (CAPTURE_OWNER_LACKS_PERMISSION) before any request", async () => {
+  await refusedBeforeAnyRequest(build({ ev: (v) => { v.capture_owner.family = v.owners.operator.family; } }), "CAPTURE_OWNER_LACKS_PERMISSION");
+});
+test("values: operator xz and capture owner xz, runner permission no -> refused (Field 10: xz personally if operating)", async () => {
+  await refusedBeforeAnyRequest(build({ ev: (v) => { v.owners.operator.name = "xz"; v.capture_owner.name = "xz"; } }), "CAPTURE_OWNER_LACKS_PERMISSION");
+});
+test("values: one family for builder, operator and capture owner, both permissions yes -> captured and scored PASS", async () => {
+  const x = await cap(build({ ev: (v) => { v.owners.operator.family = v.owners.builder.family; v.capture_owner = { name: v.owners.operator.name, family: v.owners.builder.family }; v.capture_permission_builder_family = true; v.capture_permission_runner_family = true; } }));
+  assert.ok(x.r, x.detail); assert.equal(scoreOf(x).verdict, "PASS");
+});
+test("values: owners as bare names (#363 b17d315's shape) -> refused (WRONG_TYPE)", async () => {
+  await refusedBeforeAnyRequest(build({ ev: (v) => { v.owners = { builder: "TEST-ONLY builder", operator: "TEST-ONLY operator" }; } }), "WRONG_TYPE");
 });
 test("values not JSON / with a BOM / with a duplicate key / unknown key -> refused", async () => {
   await refusedBeforeAnyRequest(build(), "MALFORMED_JSON", { raw: { values: B("{nope") } });
