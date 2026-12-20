@@ -94,6 +94,11 @@ are on Hugging Face; 0 of 40 are in the Archive under the repository's raw or gi
 
 ## Curator decisions of 20 Dec 2026 (xz, relay #36, ~03:55 UTC; DL-0136, to be written)
 
+> SUPERSEDED in part (relay #38 note, Buffy 12A-6): the C20 (a) lines in this section were replaced by the curator's
+> later decision of ~04:20 UTC 20 Dec (DL-0136, merged be6f963): a Hugging Face folder answering 404/410 inside a
+> repository and revision shown to exist is documented absence. See AFTER-FREEZE.md. The sentence below that "the M2
+> run cannot end PASS or FAIL" no longer holds.
+
 Relayed to the operator by the coordinator after the freeze record was written; neither changes a frozen input.
 - **Capture README C15-C22: all as built**, with C16 = (a) the committer date and (c) the content at the pinned commit
   (one request serves content and proof). So `content_ref` = `commit` and `content_revision` = `revision` in

@@ -34,7 +34,7 @@ request as the proof record. The rule applies to Hugging Face only: GitHub's ind
 ec426bb3c2066b38c5e6049a4dddcd3a1ecbdd1b3e9c674beef26425d93b2133 at ecdc1e7 (was 09f22c65..., named in this folder's
 README). See `../capture/README.md`, C20 and "DL-0136". After Antigravity AG-N1 (6170a4d, a Link rel="prev next" is a
 next page) it is b17ff6004d3ff7a1008226cf71889343c0b5da1f71a94045769ffa3f264be2ff; see `../capture/README.md`, "AG-N1".
-The run-day order (curator decision of relay #37) is in `../capture/README.md`, "Run-day order".
+The run-day order is the ONE order in the crediting README (`research/open-work/host-loss-001/crediting/README.md`, "The run-day order", PR #377 at 816be04; relay #38). `../capture/README.md` points there.
 
 **What it changes for this plan.** README.md's first point under "Read before the capture" (the run can only be
 INCONCLUSIVE) no longer holds if the Hub's commit record for realms-of-omnarai at 7a8e7a7d... answers as documented.

@@ -302,7 +302,9 @@ proposed change ..."). #370's own tests that call `freeze` would need the new fl
 ## Before a real capture (milestone 2)
 
 The real transport (`httpTransport(globalThis.fetch)`) is built and tested against a spy fetch on `.test` URLs only;
-the readers are built and tested on `.test` look-alikes. What a real capture still needs, in order:
+the readers are built and tested on `.test` look-alikes. (Status, relay #38: items 1-3 below are DONE: they were frozen
+on 20 Dec, freeze.json a452296a…; only item 4, the capture, remains. Buffy 12A.) What a real capture still needed, in
+order:
 
 1. N47-1 in #370, before the freeze is committed (freeze by Tue 22 Dec), so the freeze can name the plan.
 2. The source sheet's values (`capture-sources-template.json`: for GitHub the repository and the pinned commit, for
@@ -378,20 +380,12 @@ capture suite 650/650 plain and 650/650 network blocked; instrument (#370) suite
 capture rehearse 54/54, nothing unreached; instrument rehearse rehearsal_sha256 dd6d0f37... All four runs identical
 after the header line. The old-head and new-head AG-N1 test lines are in `results/ag-n1-before-after.txt`.
 
-## Run-day order (curator decision, xz, relay #37, 20 Dec 2026)
+## Run-day order: see the ONE order in the crediting README (relay #38, 20 Dec 2026)
 
-The curator chose Claude chat's N48-9A-1 option (b), and Grok Bot's (xAI) 2A NOTEs 2 and 3
-(OMN-FP-1797774317533-b02db40b) are folded in. In order:
-
-1. **Capture** with the command under "Before a real capture".
-2. **The moment the capture ends, before any scoring** (NOTE 3): the sha256 of `capture.json` and of `capture-log.json`
-   are recorded publicly: both files committed and pushed, with a dated note naming the two hashes.
-3. **Score** with #370 (`node scripts/host-loss-001.mjs score`, attempt 1) and publish the receipt on the claim it is
-   for.
-4. **Review on a second live claim** (option (b)). The M2 reviewer, Grok Bot (xAI; R2 = 1), records the accepting
-   review on a SECOND live claim, the reviewer's or the operator's "the offline rerun reproduces the receipt row for
-   row", not on the claim that receives the receipt: a FAIL receipt refutes that claim, and `accepted_by_reviewers`
-   counts live claims only.
-5. **A replay, if any** (NOTE 2): an attempt-2 replay is published with the attempt-1 receipt's sha256.
-
-This section sets the order only; it chooses no value.
+The run-day order is in ONE place: `research/open-work/host-loss-001/crediting/README.md`, "The run-day order", on
+`claude-chat/host-loss-001-crediting` (PR #377) at 816be04. It has every step from capture to seal with its owner:
+capture; commit + post both sha256 the moment the capture ends (curator D3, relay #38: before any scoring, no later than
+Sun 27 Dec 23:59 UTC); pins; score; check; two claims under option (b) (the second is the operator's, never the
+reviewer's); the R2 review on the second live claim; convert; record; seal; the replay. The relay #37 list that stood
+here (it allowed a reviewer-authored second claim and stopped before the seal: Buffy B-12A-1, B-12A-2, Grok Bot R49-N2)
+is replaced by that order. This section sets no value.
