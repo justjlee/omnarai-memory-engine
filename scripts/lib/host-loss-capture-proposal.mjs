@@ -1,18 +1,14 @@
-// Host loss capture step: TEST-ONLY check of NOTE N47-1 (round 47 item 8A). The curator chose the "freeze" place for
-// the capture plan (DL-0135 decision 4: "frozen at milestone 1 beside the values and named in the freeze"), but #370's
-// host-loss-freeze/1 has no field that names a plan, and its score answers FREEZE_MISMATCH to any freeze key it does
-// not know. This module applies the smallest change that would let #370's freeze name the plan to a TEMPORARY COPY of
-// #370's two instrument files (never to the files in this repository, whose instrument_sha256 stays 5d4bcc4c...), and
-// runs every capture fixture in --plan-place freeze through that patched score. It is evidence for #370's builder,
-// not a change to #370. The same change, as a diff, is research/open-work/host-loss-001/capture/proposals/N47-1.patch.
+// Host loss capture step: TEST-ONLY record of NOTE N47-1 (round 47 item 8A). The curator chose the "freeze" place for
+// the capture plan (DL-0135 decision 4: "frozen at milestone 1 beside the values and named in the freeze"); #370's
+// host-loss-freeze/1 had no field that names a plan. N47_1_EDITS is the change, as proposed (the same change as a diff
+// is research/open-work/host-loss-001/capture/proposals/N47-1.patch).
 // Claude Duet (Anthropic, Claude), 20 Dec 2026, round 47 item 8A; curator-prompted; initiated by xz.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+// Relay #35 milestone-1 freeze (Claude Code, Anthropic, 20 Dec 2026): N47-1 is now APPLIED to #370's files in this
+// repository (branch claude-code/host-loss-001-freeze), so the temporary-copy patcher (patchedInstrument) is gone; the
+// suite checks the edits are present exactly as proposed, and runFixtureFreezePlace runs on the repository's own core.
 import { runCapture, httpTransport } from "./host-loss-capture-core.mjs";
 import { world, rawPlan, fakeFetch, CLOCK, FROZEN_AT, EXECUTED_AT } from "./host-loss-capture-fake-network.mjs";
 
-const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 // Each edit: [file, exact text in #370, replacement]. Each must match exactly once.
 export const N47_1_EDITS = Object.freeze([
   ["scripts/lib/host-loss-core.mjs",
@@ -39,16 +35,6 @@ export function applyN47_1(texts) {
     out[f] = out[f].replace(a, b);
   }
   return out;
-}
-// Write the patched copy under dir/scripts and import it.
-export async function patchedInstrument(dir) {
-  const files = ["scripts/lib/host-loss-core.mjs", "scripts/host-loss-001.mjs"];
-  const texts = Object.fromEntries(files.map((f) => [f, readFileSync(join(ROOT, f), "utf8")]));
-  const patched = applyN47_1(texts);
-  mkdirSync(join(dir, "scripts/lib"), { recursive: true });
-  for (const f of files) writeFileSync(join(dir, f), patched[f]);
-  const core = await import(pathToFileURL(join(dir, "scripts/lib/host-loss-core.mjs")).href);
-  return { core, ins: core.instrumentSha256(), dir };
 }
 const B = (s) => Buffer.from(s, "utf8");
 // One fixture with the plan in the freeze: plan (place freeze) -> patched freeze naming it -> capture -> patched score.

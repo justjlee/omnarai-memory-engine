@@ -31,19 +31,19 @@ called). It also passes with the network blocked (`--import ./scripts/lib/regist
 | `scripts/lib/host-loss-capture-readers.mjs` | (round 47) The readers: `github/1`, `huggingface/1`, `wayback/1`, and #368's TEST-ONLY `test-contract/1`; one pure parser per documented answer. |
 | `scripts/host-loss-capture.mjs` | CLI: `capture`, `plan`, `rehearse`, `instrument`. With the core and the readers, the capture step's own manifest (`instrument`). |
 | `scripts/lib/host-loss-capture-fake-network.mjs` | TEST-ONLY fake fetch (a URL table, no socket), 34 fixtures HLC-01..34 (test contract) and 20 HLR-01..20 (the three real readers on .test look-alike hosts), one expected verdict and rows each. |
-| `scripts/lib/host-loss-capture-proposal.mjs` | (round 47) TEST-ONLY: NOTE N47-1's change applied to a temporary copy of #370, to show the freeze place end to end. Never touches #370's files. |
+| `scripts/lib/host-loss-capture-proposal.mjs` | (round 47) TEST-ONLY: NOTE N47-1's change as a list of edits, and the freeze-place fixture runner. Since the relay #35 freeze N47-1 is applied to #370's files; the suite checks the edits are there as proposed. |
 | `research/open-work/host-loss-001/capture/capture-sources-template.json` | (round 47) The source sheet the plan writer reads, every location field null (refused as is). |
-| `research/open-work/host-loss-001/capture/proposals/N47-1.patch` | (round 47) The change N47-1 asks of #370, as a diff (not applied here). |
+| `research/open-work/host-loss-001/capture/proposals/N47-1.patch` | (round 47) The change N47-1 asks of #370, as a diff (applied as written at the relay #35 freeze, 990387e). |
 | `scripts/lib/host-loss-capture-rehearsal.mjs` | TEST-ONLY: per fixture, #363 freeze, this capture, #363's scorer on its real path. |
-| `scripts/test-host-loss-capture.mjs` | 599 tests: every fixture (in process and as four CLIs), both plan places, the plan writer, the malformed-input sweeps (inputs and every reader answer), the network guard, the transport. |
+| `scripts/test-host-loss-capture.mjs` | 616 tests: every fixture (in process and as four CLIs in the curator's plan place), both plan places, the plan writer, the malformed-input sweeps (inputs and every reader answer), the network guard, the transport, Antigravity's N-1, N-2 and N-4. |
 | `research/open-work/host-loss-001/capture/capture-plan-template.json` | The capture plan with every field null (refused as is). |
-| `research/open-work/host-loss-001/capture/run-suites.sh` | Runs everything below on Node 22 and Node 24, twice each, also with the network blocked. |
+| `research/open-work/host-loss-001/capture/run-suites.sh` | Runs everything below on Node 22 and Node 24, twice each, also with the network blocked. Each Node from `HL_NODE22` / `HL_NODE24`, else PATH (`--which` shows the choice). |
 | `research/open-work/host-loss-001/capture/results/` | That script's output from this build. |
 
 ## Commands (all $0, all offline)
 
 ```
-node --test scripts/test-host-loss-capture.mjs                                                # 599/599
+node --test scripts/test-host-loss-capture.mjs                                                # 616/616
 node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-host-loss-capture.mjs   # same, network blocked
 node scripts/host-loss-capture.mjs rehearse        # 54 fixtures: #370 freeze -> capture -> #370 score; capture_rehearsal_sha256
 node scripts/host-loss-capture.mjs instrument      # the capture step's three files and capture_step_sha256
@@ -51,7 +51,7 @@ node scripts/host-loss-capture.mjs plan --values V --files F --sources S --place
 node scripts/host-loss-capture.mjs capture --values V --files F --freeze Z --plan P --plan-place file|freeze \
      --out C --log L --network fake:<fixture id>|real --clock fixed:<UTC>|system \
      --timeout-ms N --retries N --min-interval-ms N --max-hops N --max-bytes N [--confirm-real-network yes]
-sh research/open-work/host-loss-001/capture/run-suites.sh
+sh research/open-work/host-loss-001/capture/run-suites.sh            # HL_NODE22=/path/to/node22 HL_NODE24=... to choose
 ```
 
 Exit codes: 0 done; 1 rehearsal mismatch; 2 refused (nothing written).
@@ -309,3 +309,29 @@ node scripts/host-loss-capture.mjs capture --values values.json --files files.js
 ```
 
 No request in this build has reached a real host, so no real answer shape has been checked against these readers.
+
+## Relay #35 milestone-1 freeze (Claude Code, Anthropic, 20 Dec 2026)
+
+On branch `claude-code/host-loss-001-freeze`: #370 (bce07fd) + N47-1 (990387e), then this capture step (#375,
+a3475b9) and the freeze inputs (#373, 7bd8347) merged. $0, offline.
+
+- **N47-1 is applied** to #370's files, exactly as `proposals/N47-1.patch` (the suite checks every edit is there once).
+  `freeze` now requires `--capture-plan`, so a plan in place `file` can no longer come from #370's CLI (the library's
+  `freezeRecord` still makes one, and both places stay tested in process). The four-CLI chain now runs in the
+  curator's place: `plan --place freeze` -> #370 `freeze --capture-plan` -> `capture --plan-place freeze` -> #370
+  `score`, every fixture twice, byte-identical. The three tests that recorded #370's FREEZE_MISMATCH now record that
+  #370's own score accepts the freeze (every fixture as expected in place freeze through the repository's core).
+- **Antigravity N-2** (OMN-X1797729447037, AG-C6b): the Content-Encoding identity check is `ce.trim().toLowerCase()
+  === "identity"`. Tests: IDENTITY, Identity and a padded value with a short body are `truncated` (each was `ok` on
+  a3475b9); guards: IDENTITY with a matching length is ok, GZIP still skips the length check.
+- **Antigravity N-4** (AG-C4c): `TEMPLATE` rejects whitespace and `#` anywhere, and a plan location URL rejects `#`
+  as it already rejected whitespace. Tests: a `#fragment`, a `#` before `{path}` and a location with `#frag` are
+  BAD_TEMPLATE (each was accepted on a3475b9); the space, tab and AG-C4c test-contract cases were already refused at
+  a3475b9 by the plan's location check and are kept as guards; a query after `{path}` is still accepted.
+- **Antigravity N-1**: `run-suites.sh` names no Node path. Each Node comes from `HL_NODE22` / `HL_NODE24`, else
+  `node22` / `node24` on PATH, else `node` on PATH, and only if its major version matches (a wrong-version override
+  is refused). `--which` prints the choice. Tests: no `/opt/node` in the script; an override is taken; PATH is the
+  fallback; a wrong-major override is refused. The script now also runs the instrument suite plain.
+- capture_step_sha256 was 83c445002ca67c4fbd68cdf7b89a6540d5d9d8694117dfaea0902dce4bb447a0 (a3475b9) and is now
+  09f22c65c2db1f14cf5b28390b7afbf0e04d8e57a0f0bd132de244e900bf6b7c (core and readers changed); capture_rehearsal_sha256
+  e012b1a66287c39729bcb7c54e66b62cd2e34bda5150f20e767155db0200e0b8 (54/54; it carries the instrument's new hash).

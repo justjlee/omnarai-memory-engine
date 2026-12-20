@@ -213,7 +213,10 @@ export function httpTransport(fetchImpl, name) {
         }
         const body = Buffer.concat(chunks.map((c) => Buffer.from(c)));
         const cl = res.headers.get("content-length"), ce = res.headers.get("content-encoding");
-        if (!truncated && cl !== null && (ce === null || ce === "identity") && (!/^\d+$/.test(cl) || Number(cl) !== body.length)) truncated = true;
+        // Antigravity N-2 (relay #35): the identity coding is compared case-insensitively and trimmed (RFC 9110:
+        // content-coding names are case-insensitive), so "IDENTITY" or " identity " still gets the Content-Length check.
+        const identity = ce === null || ce.trim().toLowerCase() === "identity";
+        if (!truncated && cl !== null && identity && (!/^\d+$/.test(cl) || Number(cl) !== body.length)) truncated = true;
         return { kind: "response", status: 200, location, link, body: truncated ? null : body, truncated };
       } catch (e) {
         if (isTimeout(e)) return { kind: "timeout" };

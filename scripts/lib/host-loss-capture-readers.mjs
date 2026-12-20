@@ -84,12 +84,13 @@ const exactKeys = (o, keys, where) => {
   for (const k of Object.keys(o)) req(keys.includes(k), "UNKNOWN_KEY", `${where}.${k}`);
   for (const k of keys) { req(k in o, "MISSING_VALUE", `${where}.${k}`); req(o[k] !== null, "NULL_VALUE", `${where}.${k} is still null`); }
 };
-const TEMPLATE = /^https:\/\/([^/{}?#@:]+)\/[^{}]*\{path\}[^{}]*$/;
+// Antigravity N-4 (relay #35): a template (and a plan location URL, below) has no whitespace and no "#" anywhere.
+const TEMPLATE = /^https:\/\/([^/{}?#@:\s]+)\/[^{}\s#]*\{path\}[^{}\s#]*$/;
 const urlHost = (u, where, { template = false } = {}) => {
   if (typeof u !== "string") refuse(u === null ? "NULL_VALUE" : "WRONG_TYPE", `${where} is a URL`);
-  if (template) { const m = TEMPLATE.exec(u); req(m && u.split("{path}").length === 2 && HOSTNAME.test(m[1]), "BAD_TEMPLATE", `${where}: an https URL with exactly one {path} after the host, no port, no user`); return m[1]; }
+  if (template) { const m = TEMPLATE.exec(u); req(m && u.split("{path}").length === 2 && HOSTNAME.test(m[1]), "BAD_TEMPLATE", `${where}: an https URL with exactly one {path} after the host, no port, no user, no whitespace or "#"`); return m[1]; }
   const h = hostOf(u);
-  req(h !== null && u.startsWith("https://") && HOSTNAME.test(h) && !/[\s{}]/.test(u) && !new URL(u).port && !new URL(u).username, "BAD_TEMPLATE", `${where}: an https URL on a lower-case host, no port, no user`);
+  req(h !== null && u.startsWith("https://") && HOSTNAME.test(h) && !/[\s{}#]/.test(u) && !new URL(u).port && !new URL(u).username, "BAD_TEMPLATE", `${where}: an https URL on a lower-case host, no port, no user, no whitespace or "#"`);
   return h;
 };
 

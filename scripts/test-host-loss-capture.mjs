@@ -5,7 +5,7 @@
 //      node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-host-loss-capture.mjs   (network blocked)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdtempSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, existsSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
@@ -15,6 +15,8 @@ import { runCapture, httpTransport, checkOptions, encodePath, writePlan, STATUSE
 import { URLS as READER_URLS, GITHUB_HEADERS, SHEET_KEYS, LOCATION_KEYS, checkLocation, tsIso, gitBlobSha1, base32Sha1 } from "./lib/host-loss-capture-readers.mjs";
 import { FIXTURES, ROWS, world, fixtureById, rawPlan, sheetOf, fakeFetch, urlFor, proofBody, D1, CLOCK, FROZEN_AT, EXECUTED_AT, loc as readerLoc, MAIN_SOURCES, C_GH, C_HF, CDX_TS, ghTree, ghCommit, hfTree, hfCommits, cdxRow } from "./lib/host-loss-capture-fake-network.mjs";
 import { rehearse, runFixture, checkFixture, fixedEnv } from "./lib/host-loss-capture-rehearsal.mjs";
+import * as CORE from "./lib/host-loss-core.mjs";
+import { N47_1_EDITS, runFixtureFreezePlace } from "./lib/host-loss-capture-proposal.mjs";
 
 // Any use of the global fetch in this process is recorded and refused.
 const GLOBAL_FETCH_CALLS = [];
@@ -563,21 +565,23 @@ test("transport: an error before the headers is a transport error with its code"
 });
 test("transport: refuses a non-function fetch", () => { assert.throws(() => httpTransport(null, "t"), Refused); });
 
-// ── the CLIs end to end: #363 freeze -> capture (fake network) -> #363 score, every fixture, twice ──
+// ── the CLIs end to end, in the curator's plan place (DL-0135 decision 4; #370 freeze --capture-plan since N47-1):
+//    this plan (--place freeze) -> #370 freeze naming it -> capture (fake network) -> #370 score, every fixture, twice ──
 const node = (args) => spawnSync(process.execPath, [...process.execArgv.filter((a) => !a.startsWith("--test")), ...args], { cwd: ROOT, encoding: "utf8" });
 function cliChain(fx, dir) {
   const c = world(fx);
   writeFileSync(join(dir, "values.json"), canonicalJson(c.values));
   writeFileSync(join(dir, "files.json"), canonicalJson(c.files));
-  const fz = node(["scripts/host-loss-001.mjs", "freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", FROZEN_AT, "--out", join(dir, "freeze.json")]);
-  assert.equal(fz.status, 0, fz.stderr);
   writeFileSync(join(dir, "sources.json"), canonicalJson(sheetOf(c.sources)));
   const pw = node(["scripts/host-loss-capture.mjs", "plan", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--sources", join(dir, "sources.json"),
-    "--place", "file", "--freeze", join(dir, "freeze.json"), "--out", join(dir, "plan.json")]);
+    "--place", "freeze", "--out", join(dir, "plan.json")]);
   assert.equal(pw.status, 0, pw.stderr);
+  const fz = node(["scripts/host-loss-001.mjs", "freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", FROZEN_AT,
+    "--capture-plan", join(dir, "plan.json"), "--out", join(dir, "freeze.json")]);
+  assert.equal(fz.status, 0, fz.stderr);
   const o = c.options;
   const cp = node(["scripts/host-loss-capture.mjs", "capture", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--freeze", join(dir, "freeze.json"),
-    "--plan", join(dir, "plan.json"), "--plan-place", "file", "--out", join(dir, "capture.json"), "--log", join(dir, "capture-log.json"), "--network", `fake:${fx.id}`, "--clock", `fixed:${CLOCK}`,
+    "--plan", join(dir, "plan.json"), "--plan-place", "freeze", "--out", join(dir, "capture.json"), "--log", join(dir, "capture-log.json"), "--network", `fake:${fx.id}`, "--clock", `fixed:${CLOCK}`,
     "--timeout-ms", String(o.timeout_ms), "--retries", String(o.retries), "--min-interval-ms", String(o.min_interval_ms), "--max-hops", String(o.max_hops), "--max-bytes", String(o.max_bytes)]);
   assert.equal(cp.status, 0, cp.stderr);
   const sc = node(["scripts/host-loss-001.mjs", "score", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--freeze", join(dir, "freeze.json"),
@@ -586,15 +590,15 @@ function cliChain(fx, dir) {
   return { receipt: JSON.parse(sc.stdout), capture: readFileSync(join(dir, "capture.json")), log: readFileSync(join(dir, "capture-log.json")), plan: readFileSync(join(dir, "plan.json")), receiptText: sc.stdout };
 }
 for (const fx of FIXTURES) {
-  test(`CLI ${fx.id}: #363 freeze -> capture --network fake:${fx.id} -> #363 score gives ${fx.verdict}, twice byte-identical`, () => {
+  test(`CLI ${fx.id}: plan --place freeze -> #370 freeze --capture-plan -> capture --network fake:${fx.id} -> #370 score gives ${fx.verdict}, twice byte-identical`, () => {
     const a = cliChain(fx, mkdtempSync(join(tmpdir(), "hlc-a-"))), b = cliChain(fx, mkdtempSync(join(tmpdir(), "hlc-b-")));
     assert.equal(a.receipt.verdict, fx.verdict);
     assert.ok(a.capture.equals(b.capture)); assert.ok(a.log.equals(b.log)); assert.equal(a.receiptText, b.receiptText);
   });
 }
-test("CLI: the same capture in process and by the CLI is byte-identical", async () => {
+test("CLI: the same capture in process and by the CLI is byte-identical (plan place freeze)", async () => {
   const fx = fixtureById("HLC-22");
-  const r = await runFixture(fx, INS);
+  const r = await runFixtureFreezePlace(fx, { core: CORE, ins: INS });
   const a = cliChain(fx, mkdtempSync(join(tmpdir(), "hlc-c-")));
   assert.ok(a.capture.equals(r.cap.captureBytes));
   assert.ok(a.plan.equals(r.inputs.plan), "the plan writer's plan is byte-identical to the rehearsal's");
@@ -604,7 +608,7 @@ test("CLI: never overwrites an existing capture or log (CAPTURE_EXISTS), and the
   const first = cliChain(fixtureById("HLC-01"), dir);
   for (const target of ["capture.json", "capture-log.json"]) {
     const args = ["scripts/host-loss-capture.mjs", "capture", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--freeze", join(dir, "freeze.json"),
-      "--plan", join(dir, "plan.json"), "--plan-place", "file", "--out", join(dir, target === "capture.json" ? "capture.json" : "new.json"), "--log", join(dir, target === "capture-log.json" ? "capture-log.json" : "new-log.json"),
+      "--plan", join(dir, "plan.json"), "--plan-place", "freeze", "--out", join(dir, target === "capture.json" ? "capture.json" : "new.json"), "--log", join(dir, target === "capture-log.json" ? "capture-log.json" : "new-log.json"),
       "--network", "fake:HLC-02", "--clock", `fixed:${CLOCK}`, "--timeout-ms", "100", "--retries", "0", "--min-interval-ms", "0", "--max-hops", "3", "--max-bytes", "4096"];
     const r = node(args);
     assert.equal(r.status, 2); assert.match(r.stderr, /CAPTURE_EXISTS/);
@@ -709,19 +713,23 @@ test("plan place: missing or unknown -> refused before any request (one required
   await refusedBeforeAnyRequest(build(), "MISSING_VALUE", { over: { plan_place: null } });
   await refusedBeforeAnyRequest(build(), "WRONG_TYPE", { over: { plan_place: "memory" } });
 });
-test("plan place freeze: #370's own score refuses a freeze that names its plan (FREEZE_MISMATCH): host-loss-freeze/1 has no capture_plan_sha256 yet (README C4, NOTE N47-1)", async () => {
+test("plan place freeze: #370's own score accepts a freeze that names its plan (N47-1 applied, relay #35 freeze)", async () => {
   const z = await cap(build({ place: "freeze" }));
   const s = scoreOf(z);
-  assert.equal(s.verdict, "INCONCLUSIVE");
-  assert.ok(s.reasons.some((r) => r.code === "FREEZE_MISMATCH"));
+  assert.ok(!s.reasons.some((r) => r.code === "FREEZE_MISMATCH"), JSON.stringify(s.reasons));
+  assert.equal(s.verdict, fixtureById("HLC-01").verdict);
 });
-test("plan place freeze, with N47-1's proposed change applied to a temporary copy of #370: every fixture scores as expected", async () => {
-  const P = await import("./lib/host-loss-capture-proposal.mjs");
-  const patched = await P.patchedInstrument(mkdtempSync(join(tmpdir(), "hl-n471-")));
-  assert.notEqual(patched.ins.sha256, INS.sha256);
+test("plan place freeze, through #370's own score (N47-1 applied in this repository): every fixture scores as expected", async () => {
   for (const fx of FIXTURES) {
-    const r = await P.runFixtureFreezePlace(fx, patched);
+    const r = await runFixtureFreezePlace(fx, { core: CORE, ins: INS });
     assert.deepEqual(checkFixture(fx, r), [], fx.id);
+  }
+});
+test("N47-1 is in #370's files exactly as proposed: every replacement is present once and no original text is left", () => {
+  for (const [f, a, b] of N47_1_EDITS) {
+    const t = readFileSync(join(ROOT, f), "utf8");
+    assert.equal(t.split(b).length - 1, 1, `${f}: replacement present once`);
+    if (!b.includes(a)) assert.equal(t.split(a).length - 1, 0, `${f}: original text gone`);
   }
 });
 
@@ -832,7 +840,7 @@ test("CLI plan: writes the plan once (never overwrites), every flag required, --
     const r = node([...base, ...args]); assert.equal(r.status, 2, args.join(" ")); assert.match(r.stderr, new RegExp(code), r.stderr);
   }
 });
-test("CLI capture --plan-place freeze: the freeze names the plan; the capture runs; #370's score answers FREEZE_MISMATCH (N47-1)", () => {
+test("CLI capture --plan-place freeze: the freeze names the plan; the capture runs; #370's score scores it (N47-1 applied)", () => {
   const dir = mkdtempSync(join(tmpdir(), "hlz-"));
   const b = build({ fixture: "HLR-01", place: "freeze" });
   for (const k of ["values", "files", "freeze", "plan"]) writeFileSync(join(dir, `${k}.json`), b.inputs[k]);
@@ -846,7 +854,8 @@ test("CLI capture --plan-place freeze: the freeze names the plan; the capture ru
   assert.equal(w.status, 2); assert.match(w.stderr, /PLAN_PLACE_MISMATCH/);
   const sc = node(["scripts/host-loss-001.mjs", "score", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--freeze", join(dir, "freeze.json"),
     "--capture", join(dir, "c.json"), "--executed-at", EXECUTED_AT, "--attempt", "1"]);
-  assert.equal(JSON.parse(sc.stdout).verdict, "INCONCLUSIVE"); assert.match(sc.stdout, /FREEZE_MISMATCH/);
+  assert.equal(sc.status, 0, sc.stderr);
+  assert.equal(JSON.parse(sc.stdout).verdict, fixtureById("HLR-01").verdict); assert.doesNotMatch(sc.stdout, /FREEZE_MISMATCH/);
 });
 test("CLI capture: the curator's limits (decision 4) are accepted as flags: 30000 ms, 1 retry, 1000 ms, 10 hops, 100 MiB", () => {
   const dir = mkdtempSync(join(tmpdir(), "hll-"));
@@ -1037,6 +1046,69 @@ test("reader helpers: locations a plan may name are checked like sheet entries (
   for (const r of ["github/1", "huggingface/1", "wayback/1", "test-contract/1"]) assert.ok(LOCATION_KEYS[r].includes("reader"));
   assert.throws(() => checkLocation({ ...R("gh"), commit: "main" }, "x"), Refused);
   assert.throws(() => checkLocation({ ...R("ia"), original_url: "https://engine.example.test/{path}" }, "x"), Refused);
+});
+
+// ══ relay #35 milestone-1 freeze: Antigravity's capture NOTEs (OMN-X1797729447037), one test group per NOTE ══
+// N-2: the Content-Encoding identity check is case-insensitive and trimmed (AG-C6b: IDENTITY + a short body was ok).
+const fakeRes = (body, hdrs) => ({ status: 200, headers: { get: (k) => (Object.hasOwn(hdrs, k) ? hdrs[k] : null) }, body: new Response(body).body });
+for (const [label, ce] of [["IDENTITY", "IDENTITY"], ["Identity", "Identity"], [" identity\t (padded)", " identity\t"]]) {
+  test(`Antigravity N-2: Content-Encoding ${label} and a body short of its Content-Length -> truncated (no body)`, async () => {
+    const s = spy(() => fakeRes("abcde", { "content-length": "99", "content-encoding": ce }));
+    const r = await httpTransport(s.fn, "t").request("https://a.test/x", { timeoutMs: 100, maxBytes: 1000 });
+    assert.equal(r.truncated, true); assert.equal(r.body, null);
+  });
+}
+test("Antigravity N-2 (guard): Content-Encoding IDENTITY with a matching Content-Length -> ok, body kept", async () => {
+  const s = spy(() => fakeRes("abcde", { "content-length": "5", "content-encoding": "IDENTITY" }));
+  const r = await httpTransport(s.fn, "t").request("https://a.test/x", { timeoutMs: 100, maxBytes: 1000 });
+  assert.equal(r.truncated, false); assert.equal(r.body.toString(), "abcde");
+});
+test("Antigravity N-2 (guard): Content-Encoding GZIP still skips the Content-Length check", async () => {
+  const s = spy(() => fakeRes("abc", { "content-length": "99", "content-encoding": "GZIP" }));
+  const r = await httpTransport(s.fn, "t").request("https://a.test/x", { timeoutMs: 100, maxBytes: 1000 });
+  assert.equal(r.truncated, false); assert.equal(r.body.toString(), "abc");
+});
+// N-4: a URL template (sheet) and a plan location URL reject whitespace and "#" (AG-C4c: "a b/{path}#frag" was accepted).
+for (const [name, es] of [
+  ["wayback: original_url_template with a space", (s) => { s.sources.ia.original_url_template = "https://engine.example.test/a b/{path}"; }],
+  ["wayback: original_url_template with a #fragment", (s) => { s.sources.ia.original_url_template = "https://engine.example.test/a/{path}#frag"; }],
+  ["wayback: original_url_template with a # before {path}", (s) => { s.sources.ia.original_url_template = "https://engine.example.test/#/{path}"; }],
+  ["wayback: original_url_template with a tab", (s) => { s.sources.ia.original_url_template = "https://engine.example.test/a\t/{path}"; }],
+]) test(`Antigravity N-4: plan writer: sheet ${name} -> refused (BAD_TEMPLATE)`, () => { writerRefuses(writerInputs({ es }), "BAD_TEMPLATE"); });
+test("Antigravity N-4: AG-C4c's test-contract template (space and #frag) -> refused (BAD_TEMPLATE)", () => {
+  writerRefuses(writerInputs({ fixture: "HLC-01", es: (s) => { s.sources.gh.content_url_template = "https://raw.github.example.test/a b/{path}#frag"; } }), "BAD_TEMPLATE");
+});
+test("Antigravity N-4: a plan location URL with a #fragment -> refused (BAD_TEMPLATE) before any request", async () => {
+  await refusedBeforeAnyRequest(build({ ep: (p) => { p.files.d1.gh.content_url += "#frag"; } }), "BAD_TEMPLATE");
+  assert.throws(() => checkLocation({ ...R("ia"), original_url: R("ia").original_url + "#frag" }, "x"), Refused);
+});
+test("Antigravity N-4 (guard): a template with a query after {path} is still accepted", () => {
+  const w = writePlan(writerInputs({ es: (s) => { s.sources.ia.original_url_template = s.sources.ia.original_url_template + "?raw=1"; } }));
+  assert.ok(Object.keys(w.plan.files).length > 0);
+});
+// N-1: run-suites.sh finds each Node by an environment override, then PATH; never a hard-coded path.
+const SUITES = join(ROOT, "research/open-work/host-loss-001/capture/run-suites.sh");
+const MAJOR = process.versions.node.split(".")[0], OTHER = MAJOR === "22" ? "24" : "22";
+const which = (env) => spawnSync("/bin/sh", [SUITES, "--which"], { encoding: "utf8", env: { ...env } });
+test("Antigravity N-1: run-suites.sh names no /opt/node path", () => {
+  assert.doesNotMatch(readFileSync(SUITES, "utf8").split("\n").filter((l) => !l.startsWith("#")).join("\n"), /\/opt\/node/);
+});
+test("Antigravity N-1: run-suites.sh --which takes HL_NODE<major> from the environment", () => {
+  const empty = mkdtempSync(join(tmpdir(), "hl-path-"));
+  const r = which({ PATH: empty, [`HL_NODE${MAJOR}`]: process.execPath });
+  assert.match(r.stdout, new RegExp(`^node${MAJOR} ${process.execPath.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}$`, "m"));
+  assert.match(r.stdout, new RegExp(`^node${OTHER} NOT FOUND$`, "m")); assert.equal(r.status, 1);
+});
+test("Antigravity N-1: run-suites.sh --which falls back to node on PATH when its major matches", () => {
+  const bin = mkdtempSync(join(tmpdir(), "hl-bin-"));
+  symlinkSync(process.execPath, join(bin, "node"));
+  const r = which({ PATH: bin });
+  assert.match(r.stdout, new RegExp(`^node${MAJOR} ${join(bin, "node").replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}$`, "m"));
+  assert.match(r.stdout, new RegExp(`^node${OTHER} NOT FOUND$`, "m"));
+});
+test("Antigravity N-1: run-suites.sh refuses an override of the wrong major (never relabels a run)", () => {
+  const r = which({ PATH: mkdtempSync(join(tmpdir(), "hl-path-")), [`HL_NODE${OTHER}`]: process.execPath });
+  assert.match(r.stdout, new RegExp(`^node${OTHER} NOT FOUND$`, "m")); assert.match(r.stderr, new RegExp(`is Node ${MAJOR}, not Node ${OTHER}`)); assert.equal(r.status, 1);
 });
 
 // Last: nothing in this process touched the global fetch.
