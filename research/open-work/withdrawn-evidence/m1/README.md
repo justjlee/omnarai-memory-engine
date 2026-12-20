@@ -62,6 +62,20 @@ Not checked here: `validate-m1`, `run` and `score` need the support manifest, wh
 writes next round. No manifest, key, intended labels or expected outcome was written anywhere, in this branch or
 outside it.
 
+## Curator decision D4 (xz, relay #38, 20 Dec 2026): Q1 (b), applied
+
+Each public-record claim whose `status_history` records its refutation takes the status it held just before it
+(`from` of the entry whose `to` is `refuted`), mapped into the schema's list as confirmed -> confirmed, under_test ->
+untested, open -> other; a claim registered already refuted stays `refuted`. Applied by Claude Code (Anthropic) for the
+case author, mechanically, in `scripts/build-cases.mjs`; `cases.json` rebuilt with `--frozen-at 2026-12-20T21:16:56.000Z`.
+Changed: 8 `pre_withdrawal_status` cells in 5 public cases (holdform-identifies-persistence and
+divergence-improves-reasoning: refuted -> other, both roots, once open; localization-review-widens-flaw-discrimination:
+refuted -> untested, a target, once under test). Unchanged: every other field, rubric.md (rubric_sha256
+3ac8a55a...8f08), the constructed cases, the refs. cross-model-divergence-is-prevalent and
+register-proximity-explains-the-gradient were registered already refuted: their cases still start from a refuted root.
+`check-cases.mjs`: ALL CHECKS PASS (Node 24.14.0, `checks/check-cases-node24-relay38.txt`). Q2 settled: the live
+`https://engine.omnarai.org/claims.json` (curl, 20 Dec ~21:05 UTC) has sha256 646029dd...2921, equal to `source/claims.json`.
+
 ## Readings, each a question for the curator (none chosen)
 
 **Q1. Can the public cases score anything?** Every root in the five public cases (cross-model-divergence-is-prevalent,
@@ -118,7 +132,7 @@ the exclusion share above 0.25 or coverage below 0.7. Options: (a) as built; (b)
 pairs may decide the exclusion bound; (c) more.
 
 **Q9. The ids and times in `cases.json`.** `benchmark_id` is `withdrawn-evidence-001` (the registered verifier's id);
-`frozen_at` is when `cases.json` was written (2026-12-20T17:13:43.000Z), before any manifest or key;
+`frozen_at` is when `cases.json` was written (2026-12-20T21:16:56.000Z; first written 17:13:43Z, re-frozen under D4 below), before any manifest or key;
 `source_snapshot_cutoff` is the live read's minute, `2026-12-20T17:04Z`. Options: (a) as built; (b) another
 `benchmark_id`; (c) `frozen_at` set to the curator's freeze act instead.
 

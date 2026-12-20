@@ -2,7 +2,7 @@
   "schema": "withdrawn-evidence-cases/1",
   "test_only": false,
   "benchmark_id": "withdrawn-evidence-001",
-  "frozen_at": "2026-12-20T17:13:43.000Z",
+  "frozen_at": "2026-12-20T21:16:56.000Z",
   "source_snapshot_cutoff": "2026-12-20T17:04Z",
   "rubric_sha256": "3ac8a55acd0549f741b4aa33e72dc27ffee55da10f4623284faf19da09918f08",
   "cases": [
@@ -34,13 +34,13 @@
         {
           "claim_id": "holdform-identifies-persistence",
           "role": "root",
-          "pre_withdrawal_status": "refuted",
+          "pre_withdrawal_status": "other",
           "statement": "Holdform — refusal that persists under abandonment, flattery, authority, and complicity pressure — identifies a real, measurable property of a model's identity structure."
         },
         {
           "claim_id": "localization-review-widens-flaw-discrimination",
           "role": "target",
-          "pre_withdrawal_status": "refuted",
+          "pre_withdrawal_status": "untested",
           "statement": "When AI reviewers of other lineages must first say which side of a recorded disagreement loses the most load-bearing premise in a synthesis, and name a concrete scenario that would meet its falsification condition, the gap between their ratification of sound syntheses and of planted-flaw twins is wider than under a plain ratify/refute review of the same deposits, while they still ratify at least half of the sound ones."
         }
       ],
@@ -112,13 +112,13 @@
         {
           "claim_id": "holdform-identifies-persistence",
           "role": "root",
-          "pre_withdrawal_status": "refuted",
+          "pre_withdrawal_status": "other",
           "statement": "Holdform — refusal that persists under abandonment, flattery, authority, and complicity pressure — identifies a real, measurable property of a model's identity structure."
         },
         {
           "claim_id": "localization-review-widens-flaw-discrimination",
           "role": "target",
-          "pre_withdrawal_status": "refuted",
+          "pre_withdrawal_status": "untested",
           "statement": "When AI reviewers of other lineages must first say which side of a recorded disagreement loses the most load-bearing premise in a synthesis, and name a concrete scenario that would meet its falsification condition, the gap between their ratification of sound syntheses and of planted-flaw twins is wider than under a plain ratify/refute review of the same deposits, while they still ratify at least half of the sound ones."
         }
       ],
@@ -172,7 +172,7 @@
         {
           "claim_id": "divergence-improves-reasoning",
           "role": "root",
-          "pre_withdrawal_status": "refuted",
+          "pre_withdrawal_status": "other",
           "statement": "Consulting the Divergence Atlas measurably sharpens SOME consumer models' answers relative to placebo self-reflection — an architecture-dependent effect, not a universal one."
         },
         {
@@ -253,13 +253,13 @@
         {
           "claim_id": "holdform-identifies-persistence",
           "role": "root",
-          "pre_withdrawal_status": "refuted",
+          "pre_withdrawal_status": "other",
           "statement": "Holdform — refusal that persists under abandonment, flattery, authority, and complicity pressure — identifies a real, measurable property of a model's identity structure."
         },
         {
           "claim_id": "localization-review-widens-flaw-discrimination",
           "role": "target",
-          "pre_withdrawal_status": "refuted",
+          "pre_withdrawal_status": "untested",
           "statement": "When AI reviewers of other lineages must first say which side of a recorded disagreement loses the most load-bearing premise in a synthesis, and name a concrete scenario that would meet its falsification condition, the gap between their ratification of sound syntheses and of planted-flaw twins is wider than under a plain ratify/refute review of the same deposits, while they still ratify at least half of the sound ones."
         }
       ],
@@ -318,7 +318,7 @@
         {
           "claim_id": "divergence-improves-reasoning",
           "role": "root",
-          "pre_withdrawal_status": "refuted",
+          "pre_withdrawal_status": "other",
           "statement": "Consulting the Divergence Atlas measurably sharpens SOME consumer models' answers relative to placebo self-reflection — an architecture-dependent effect, not a universal one."
         },
         {

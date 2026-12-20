@@ -45,7 +45,23 @@ const src = (id) => byId.get(id).provenance?.source_claims || [];
 // pre_withdrawal_status: the claim's status at the snapshot where the case schema's enum has it (confirmed, refuted),
 // else its evidence_level where the enum has it (anecdotal, untested), else "other". README Q4.
 const ENUM = new Set(["confirmed", "supported", "untested", "refuted", "anecdotal", "other"]);
-const preStatus = (c) => (["confirmed", "refuted"].includes(c.status) ? c.status : ENUM.has(c.evidence_level) ? c.evidence_level : "other");
+const snapStatus = (c) => (["confirmed", "refuted"].includes(c.status) ? c.status : ENUM.has(c.evidence_level) ? c.evidence_level : "other");
+// Curator decision D4 (xz, relay #38, 20 Dec 2026; README Q1 (b), Q4 (c)): a claim whose status_history records its
+// refutation takes the status it held JUST BEFORE that refutation (the record before the withdrawal is what a withdrawal
+// test asks about). Registry statuses outside the schema's list map as: confirmed -> confirmed, under_test -> untested,
+// open -> other. A claim registered already refuted (no earlier status) stays refuted. Applied by Claude Code for the
+// case author (Anthropic, Claude Duet), mechanically, no other field changed.
+const PRIOR = { confirmed: "confirmed", under_test: "untested", open: "other" };
+const preStatus = (c) => {
+  const h = c.status_history || [];
+  const e = h.find((x) => x.to === "refuted"); // the recorded refutation: { from, to, changed_at, ... }
+  if (c.status === "refuted" && e && e.from) {
+    const before = e.from;
+    if (!(before in PRIOR)) { console.error(`D4: no mapping for prior status ${before} of ${c.claim_id}`); process.exit(2); }
+    return PRIOR[before];
+  }
+  return snapStatus(c);
+};
 
 const dependents = new Map();
 for (const c of snap.claims) for (const s of src(c.claim_id)) {
