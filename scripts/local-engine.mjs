@@ -25,6 +25,20 @@
 // sample.TEST-ONLY.jsonl, comparison-rule.TEST-ONLY.json) with the same library code as `open-work-curator.mjs
 // rr-receipt`, and records it. Read /api/open-work?id=<printed id>&format=brief: milestone 3 reads answered. The review
 // goes BEFORE the fail receipt on purpose: a fail receipt refutes the claim, and a refuted claim takes no review.
+// --live-state-rehearsal <fixtures dir> (round 42 item 8A, 16 Dec 2026, Claude Duet; TEST-ONLY): registers two TEST-ONLY
+// copies of the live-state rebuild problem with its LIVE completion block (revision 1), registers and admits
+// live-state-rebuild-001, binds a labelled TEST-ONLY footprint as the claim on each, records a TEST-ONLY stand-in
+// accepting review crediting milestone 2 (criteria_met [1]), then writes one receipt from the instrument's own PASS demo
+// (D1) and one from its FAIL demo (D2), in scripts/fixtures/lsr-crediting/, with the same library code as
+// `open-work-curator.mjs lsr-receipt`, and records them. Milestone 2 reads met on both copies. It then shows the
+// converter refusing INCONCLUSIVE (D3), TEST-ONLY without the rehearsal switch, and a pin that is not the frozen one;
+// nothing is recorded for those. --exit-after-rehearsal exits instead of serving (for the test).
+// Round 43 item 8A (17 Dec 2026): the fixtures are the demos at 47591e7; the pass copy now converts the instrument-written
+// run-ledger chain ledger-chains/first-pass (D1 with its run ledger, B1) instead of the bare D1 demo, and the refusals
+// add a chain result with no ledger, with another run's ledger, and with a second attempt-1 record of its run.
+// Round 43 (Dot's B1-B3; the curator's option (a)): the pins add the curator's freeze time; both copies convert
+// without capture (CL10 bound by the sealed view hashes), and the refusals add D2 with its capture (its served packet
+// does not re-hash), a CL10 row with no view_sha256, a re-run without its first run's files and a freeze after the start.
 // --home-draft <file.html> serves that file at /home-draft (assets from ../omnarai-home beside it when present).
 // --operator turns on a LOCAL operator sign-in (passphrase "local-curator") so the curator's dashboard can be previewed
 // signed in: open /home-draft?engine=http://localhost:<port>. This server stands in for omnarai.org: a request whose
@@ -32,7 +46,7 @@
 // unchanged), and the handlers' Set-Cookie is passed back to the browser. This script is never deployed.
 // Curator secret: "local-curator".
 import { createServer } from "node:http";
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as mem from "./lib/mem-blob.mjs";
@@ -48,7 +62,9 @@ const HOME_DRAFT = args.includes("--home-draft") ? args[args.indexOf("--home-dra
 const OPERATOR = args.includes("--operator");
 const COMPARISON_CASE = args.includes("--comparison-case");
 const RR_REHEARSAL = args.includes("--receipt-replay-rehearsal") ? args[args.indexOf("--receipt-replay-rehearsal") + 1] : null;
-if (OPEN_WORK || COMPARISON_CASE || RR_REHEARSAL) process.env.OMNARAI_OPEN_WORK = "1";
+const LSR_REHEARSAL = args.includes("--live-state-rehearsal") ? args[args.indexOf("--live-state-rehearsal") + 1] : null;
+const EXIT_AFTER_REHEARSAL = args.includes("--exit-after-rehearsal");
+if (OPEN_WORK || COMPARISON_CASE || RR_REHEARSAL || LSR_REHEARSAL) process.env.OMNARAI_OPEN_WORK = "1";
 if (OPERATOR) {
   const { hashPassphrase } = await import("../api/_operator.js");
   const { randomBytes } = await import("node:crypto");
@@ -259,6 +275,102 @@ if (RR_REHEARSAL) {
   say(`milestone 3: met=${m3?.met} met_at=${m3?.met_at ?? null}; receipts ${JSON.stringify(by.receipts ?? [])}; reviews ${JSON.stringify(by.reviews ?? [])}`);
   say(`checklist: ${(after?.packet ?? after)?.checklist?.find((l) => l.includes("Milestone 3")) ?? "(none)"}`);
   say(`read it: /api/open-work?id=${p.id}&format=brief`);
+}
+
+if (LSR_REHEARSAL) {
+  const { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord, loadPublicWork } = await import("../api/_work-store.js");
+  const { deriveWorkPacket, mintReceiptId } = await import("../api/_work.js");
+  const { LIVE_STATE_REBUILD_VERIFIER, checkLsrResult, lsrReceipt } = await import("./lib/lsr-crediting.mjs");
+  const { isTestOnlyReceipt } = await import("./lib/run-crediting.mjs");
+  const { appendReview, loadPublicFootprints, recordFootprint, footprintFromVoiceRecord, mintFootprintId } = await import("../api/_footprints.js");
+  const { randomBytes } = await import("node:crypto");
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const say = (...a) => console.log("[lsr-rehearsal]", ...a);
+  const live = JSON.parse(readFileSync(join(ROOT, "scripts/fixtures/lsr-crediting/live-state-rebuild-r1-completion.json"), "utf8"));
+  const inst = JSON.parse(readFileSync(join(LSR_REHEARSAL, "INSTRUMENT.TEST-ONLY.json"), "utf8"));
+  const chainDir = join(LSR_REHEARSAL, "ledger-chains", "first-pass");
+  const chainLedger = (dir) => Object.fromEntries(readdirSync(join(dir, "runs")).sort().map((f) => [f, readFileSync(join(dir, "runs", f))]));
+  const chainFiles = (dir = chainDir, n = 1) => ({ resultBytes: readFileSync(join(dir, `attempt-${n}.result.TEST-ONLY.json`)), derivedBytes: readFileSync(join(dir, `attempt-${n}.derived.TEST-ONLY.json`)), valuesBytes: readFileSync(join(dir, `values-${n}.TEST-ONLY.json`)), captureBytes: readFileSync(join(dir, `attempt-${n}.capture.TEST-ONLY.json`)), ledger: chainLedger(dir) });
+  const files = (name) => {
+    if (name === "first-pass") return chainFiles();
+    const dir = name.endsWith("-resealed") ? join(LSR_REHEARSAL, "resealed") : LSR_REHEARSAL, at = (k) => join(dir, `${name}.${k}.TEST-ONLY.json`);
+    return { resultBytes: readFileSync(at("result")), derivedBytes: readFileSync(at("derived")), valuesBytes: readFileSync(at("values")), ...(existsSync(at("capture")) ? { captureBytes: readFileSync(at("capture")) } : {}) };
+  };
+  // The pins a real run would get from the curator's milestone-1 act; here, the demo's own (TEST-ONLY), frozen when decided.
+  const pinsOf = (f) => ({ instrument_sha256: inst.instrument_sha256, values_sha256: JSON.parse(f.resultBytes).values_sha256, rule_engine_commit: inst.rule_engine_commit, frozen_at: JSON.parse(f.valuesBytes).decided_at });
+  await registerVerifier(LIVE_STATE_REBUILD_VERIFIER, { curator: "xz" });
+  await moderateWorkRecord({ record: `verifier:${LIVE_STATE_REBUILD_VERIFIER.id}`, action: "admit", curator: "xz" });
+  say(`verifier:${LIVE_STATE_REBUILD_VERIFIER.id} registered and admitted`);
+  // Option (a): both copies convert WITHOUT capture (the default path: CL10 by the sealed view hashes).
+  for (const [demo, want] of [["first-pass", "pass"], ["D2-one-field-differs", "fail"]]) {
+    const p = await registerProblem({ title: `[TEST-ONLY] Live-state rebuild crediting rehearsal, ${want} (round 42 item 8A)`, objective: "TEST-ONLY local rehearsal of crediting milestone 2 of OMN-WORK-1797365009042-d42872fd from the instrument's result file.", why_it_matters: "The crediting path is built, reviewed and rehearsed before the snapshot minute.", acceptance_criteria: live.acceptance_criteria, completion: live.completion, exclusions: [], open_questions: [], known_failures: [], evidence_refs: [] }, { curator: "xz" });
+    await moderateWorkRecord({ record: `${p.id}@r1`, action: "admit", curator: "xz" });
+    say(`problem ${p.id} registered and admitted (TEST-ONLY copy of revision 1's completion block)`);
+    // The claim's footprint: a labelled TEST-ONLY work contribution (footprint/1.2 voice record responding to the work),
+    // built, stored and admitted with the same library calls /api/contribute and /api/council contribute-approve make,
+    // called directly so the rehearsal runs without the council handler's model SDKs installed.
+    const nowMs = Date.now();
+    const fpId = mintFootprintId(nowMs, randomBytes(4));
+    const contribution = { id: `OMN-X${nowMs}`, kind: "voice_record", target_id: null, title: `[TEST-ONLY] live-state rebuild result (${demo})`, identity: "Claude Duet (Anthropic) TEST-ONLY", answer: `[TEST-ONLY — not a real contribution] Stand-in for the live-state rebuild run's footprint: the instrument's demonstration ${demo}.`, relationships: { responds_to: [p.id] }, submittedAt: new Date(nowMs).toISOString() };
+    await recordFootprint(footprintFromVoiceRecord(contribution, { id: fpId, channel: "api" }));
+    await appendReview({ footprint_id: fpId, action: "admit", reviewer: { kind: "curator", id: null }, source: { contribution_id: contribution.id, contribution_action: "contribute-approve" }, note: "TEST-ONLY rehearsal admission", origin_disclosure: "curator-prompted" });
+    await sleep(5);
+    const fp = (await loadPublicFootprints()).publicBodies.find((f) => f.id === fpId);
+    if (!fp) throw new Error("rehearsal footprint is not public after its admission");
+    const claim = await recordWorkEvent({ problem_id: p.id, problem_revision: 1, kind: "advance_claimed", source: { footprint_id: fp.id, content_sha256: fp.integrity.content_sha256 } }, { curator: "xz" });
+    await moderateWorkRecord({ record: claim.id, action: "admit", curator: "xz" });
+    say(`claim ${claim.id} bound on footprint ${fp.id}`);
+    // The accepting review milestone 2 asks for, BEFORE the receipt (a fail receipt refutes the claim; a refuted claim takes no review).
+    await sleep(5);
+    const rv = await recordWorkEvent({ problem_id: p.id, problem_revision: 1, kind: "advance_reviewed", claim_event_id: claim.id, review: { reviewer: { kind: "model", id: "TEST-ONLY reviewer (stand-in, not Anthropic)", lineage_id: "moonshot-kimi" }, decision: "accept", criteria_met: [1], limitations: ["TEST-ONLY stand-in: no review took place"], basis: "TEST-ONLY: stands for a re-run of the frozen instrument giving the same result file sha256" } }, { curator: "xz" });
+    await moderateWorkRecord({ record: rv.id, action: "admit", curator: "xz" });
+    say(`review ${rv.id} (TEST-ONLY stand-in, criteria_met [1]) recorded before the receipt`);
+    const input = { ...files(demo), captureBytes: null, allowTestOnly: true };
+    input.pins = pinsOf(input);
+    checkLsrResult(input);
+    const pub = await loadPublicWork();
+    const packet = deriveWorkPacket({ problem: pub.problems.find((x) => x.id === p.id), events: pub.events.filter((e) => e.problem_id === p.id), publicFootprints: pub.publicFootprints, verifiers: pub.verifiers, results: pub.results });
+    const cl = packet.claims.find((x) => x.claim_event_id === claim.id);
+    await sleep(5);
+    const now = Date.now();
+    const receipt = lsrReceipt({ ...input, subject: { claim_event_id: cl.claim_event_id, footprint_id: cl.footprint_id, content_sha256: cl.content_sha256 }, id: mintReceiptId(now, randomBytes(4)), executedAt: new Date(now).toISOString() });
+    if (receipt.result !== want) throw new Error(`${demo} gave ${receipt.result}, expected ${want}`);
+    say(`${receipt.result} receipt ${receipt.id} from ${demo}, no capture (option (a))${input.ledger ? ` with its run ledger (${Object.keys(input.ledger).length} records, run ${JSON.parse(input.resultBytes).run_id})` : " (a demo: run_id null, no ledger)"} (TEST-ONLY by record-receipt's own check: ${isTestOnlyReceipt(receipt)})`);
+    const te = await recordWorkEvent({ problem_id: p.id, problem_revision: 1, kind: receipt.result === "fail" ? "advance_refuted" : "advance_tested", claim_event_id: claim.id, receipt }, { curator: "xz" });
+    await moderateWorkRecord({ record: te.id, action: "admit", curator: "xz" });
+    say(`recorded as ${receipt.result === "fail" ? "advance_refuted" : "advance_tested"} (event ${te.id}, admitted)`);
+    // Read back as /api/open-work derives it (the packet the public door serves), from the admitted public record.
+    const pub2 = await loadPublicWork();
+    const after = deriveWorkPacket({ problem: pub2.problems.find((x) => x.id === p.id), events: pub2.events.filter((e) => e.problem_id === p.id), publicFootprints: pub2.publicFootprints, verifiers: pub2.verifiers, results: pub2.results });
+    const m2 = after?.milestones?.[1];
+    const by = m2?.requirements?.[0]?.by ?? {};
+    say(`milestone 2 (${want}): met=${m2?.met} met_at=${m2?.met_at ?? null}; receipts ${JSON.stringify(by.receipts ?? [])}; reviews ${JSON.stringify(by.reviews ?? [])}`);
+  }
+  // Refusals: nothing is written or recorded for any of these.
+  const refuse = (label, input) => { try { checkLsrResult(input); say(`NOT REFUSED: ${label}`); process.exitCode = 1; } catch (e) { say(`refused ${label}: ${e.code}`); } };
+  // Round 43 (B1-B3).
+  const d2 = files("D2-one-field-differs");
+  refuse("a FAIL demo whose served packet does not re-hash (D2)", { ...d2, pins: pinsOf(d2), allowTestOnly: true });
+  const d1c = files("D1-match");
+  const d1r = JSON.parse(d1c.resultBytes);
+  refuse("a CL10 row with no view_sha256 (R43-F4, no capture)", { ...d1c, captureBytes: null, resultBytes: Buffer.from(JSON.stringify({ ...d1r, events_reread_check: d1r.events_reread_check.map(({ view_sha256, ...c }) => c) }) + "\n"), pins: pinsOf(d1c), allowTestOnly: true });
+  const rerunDir = join(LSR_REHEARSAL, "ledger-chains", "rerun-pass"), a2 = chainFiles(rerunDir, 2);
+  refuse("a re-run without its first run's files", { ...a2, pins: pinsOf(a2), allowTestOnly: true });
+  refuse("a curator freeze (frozen_at) after the run started (B2)", { ...d1c, pins: { ...pinsOf(d1c), frozen_at: "2026-12-15T15:00:06.000Z" }, allowTestOnly: true });
+  const d3 = files("D3-fetch-fails-while-another-differs");
+  refuse("INCONCLUSIVE (D3)", { ...d3, pins: pinsOf(d3), allowTestOnly: true });
+  const d1 = files("D1-match");
+  refuse("TEST-ONLY on the real path (D1 without --allow-test-only)", { ...d1, pins: pinsOf(d1) });
+  refuse("a values pin that is not the frozen one (D1 against D12's values_sha256)", { ...d1, pins: { ...pinsOf(d1), values_sha256: JSON.parse(files("D12-open-at-minute").resultBytes).values_sha256 }, allowTestOnly: true });
+  refuse("an instrument pin that is not the frozen one", { ...d1, pins: { ...pinsOf(d1), instrument_sha256: "0".repeat(64) }, allowTestOnly: true });
+  refuse("a rule engine commit that is not the frozen one", { ...d1, pins: { ...pinsOf(d1), rule_engine_commit: "0".repeat(40) }, allowTestOnly: true });
+  // Round 43 (B1): the run ledger.
+  const ch = chainFiles(), rid = JSON.parse(ch.resultBytes).run_id;
+  refuse("a ledger-chain result with no run ledger", { ...ch, ledger: null, pins: pinsOf(ch), allowTestOnly: true });
+  refuse("a ledger-chain result with another run's ledger (rerun-pass)", { ...ch, ledger: chainLedger(join(LSR_REHEARSAL, "ledger-chains", "rerun-pass")), pins: pinsOf(ch), allowTestOnly: true });
+  refuse("a second attempt-1 record of the same run", { ...ch, ledger: { ...ch.ledger, [`${rid}.attempt-1.copy.json`]: ch.ledger[`${rid}.attempt-1.json`] }, pins: pinsOf(ch), allowTestOnly: true });
+  refuse("a demo (run_id null) handed a run ledger", { ...d1, ledger: ch.ledger, pins: pinsOf(d1), allowTestOnly: true });
+  if (EXIT_AFTER_REHEARSAL) process.exit(process.exitCode ?? 0);
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };

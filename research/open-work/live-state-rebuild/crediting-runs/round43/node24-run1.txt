@@ -1,0 +1,34 @@
+# code hash: scripts/lib/lsr-crediting.mjs sha256 71636f539a74c24dcd4055492ad388785855ebed2b7948a81f105e600bc15690
+✔ [LSR-V] live-state-rebuild-001: data-only, US$0, in RUN_VERIFIERS, registrable by the engine, its code hash (3.651146ms)
+✔ [LSR-1] the instrument's 18 demos: PASS → pass, FAIL → fail, every INCONCLUSIVE refused (CL1); the files are the demos at 47591e7 (23.548636ms)
+✔ [LSR-V4] TEST-ONLY: refused without --allow-test-only by every mark; mixed marks refused even with it (10.53609ms)
+✔ [LSR-V1] pins: a result whose instrument, values or rule-engine pin is not the frozen one is refused, in every file (6.826327ms)
+✔ [LSR-V7] no defaults: every pin is required and checked for shape (1.010909ms)
+✔ [LSR-V8] duplicate keys refused in each file (never last-wins); not-JSON and unknown keys refused (6.794239ms)
+✔ [LSR-V3] the derived file must be the sealed one the result names (sha256) and match the result's problems (3.074104ms)
+✔ [LSR-V2] the outcome, each verdict and each derived value are recomputed; a result that disagrees is refused (10.786862ms)
+✔ [LSR-CL9/10] every sampled problem's snapshot and re-read checks must be the same state with the sealed event count (3.58303ms)
+✔ [LSR-CL3] engine change: D14's recorded disposition converts as fail; the flag is recomputed; refreeze makes FAIL INCONCLUSIVE (5.276302ms)
+✔ [LSR-Q1] open-at-minute: D12 converts; an open set that changed under "inconclusive" is refused (3.729295ms)
+✔ [LSR-V5] time order: values decided before the minute, started ≤ sealed ≤ read ≤ done inside the minute, receipt after (9.413877ms)
+✔ [LSR-CL12] attempts: only 1 or 2; the deadline is minute + days; a re-run inherits it, comes later and not past it (7.186509ms)
+✔ [LSR-B1] ledgers the instrument wrote at 47591e7: attempt 1 and the one re-run convert with their ledger; the receipt names run_id and every record (8.862881ms)
+✔ [LSR-B1-demo] a demo result (run_id null) is never credited on the real path, with or without a ledger (5.869424ms)
+✔ [LSR-B1-match] refused: run_id or attempt not matching the ledger record, a result edited after the ledger recorded it (19.828738ms)
+✔ [LSR-B1-twice] refused: a second attempt-1 for the same run (a copy under another name, a second first run) (5.000346ms)
+✔ [LSR-N5] a real receipt whose engine_version contains "test-only" is not read as a test; the text reverses exactly (5.35532ms)
+✔ [LSR-S] subject: the bound claim only, never a hash of a run file or pin (4.611838ms)
+✔ [LSR-R] the receipt: sealed, valid, this verifier; full hashes; every DIFFERS row; never the instrument's label (1.53249ms)
+✔ [LSR-R2] a large open sample: limitations stay ≤ 12 items of ≤ 1000 characters and point to the result file for the rest (17.187126ms)
+✔ [LSR-RH1] live revision 1: M2 is answered_by_run live-state-rebuild-001; a FAIL answer with its review meets it only with the review first (23.31776ms)
+✔ [LSR-RH2] live revision 1: a PASS answer meets M2 with its review in either order; an unregistered verifier never does (8.984591ms)
+✔ [LSR-CLI] register-verifier live-state-rebuild-001 dry-runs; lsr-receipt refuses TEST-ONLY, INCONCLUSIVE, a wrong pin, a missing option, a wrong problem (1025.304229ms)
+✔ [LSR-LE] scripts/local-engine.mjs --live-state-rehearsal: PASS and FAIL receipts each meet M2 on a local copy; the refusals hold (209.396541ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1534.648147
