@@ -1,0 +1,12 @@
+A	research/open-work/host-loss-001/capture/README.md
+A	research/open-work/host-loss-001/capture/capture-plan-template.json
+A	research/open-work/host-loss-001/capture/capture-sources-template.json
+A	research/open-work/host-loss-001/capture/proposals/N47-1.patch
+A	research/open-work/host-loss-001/capture/run-suites.sh
+A	scripts/host-loss-capture.mjs
+A	scripts/lib/host-loss-capture-core.mjs
+A	scripts/lib/host-loss-capture-fake-network.mjs
+A	scripts/lib/host-loss-capture-proposal.mjs
+A	scripts/lib/host-loss-capture-readers.mjs
+A	scripts/lib/host-loss-capture-rehearsal.mjs
+A	scripts/test-host-loss-capture.mjs
