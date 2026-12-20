@@ -3,18 +3,36 @@
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-private-move.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, existsSync, statSync, writeFileSync } from "node:fs";
+import { mkdtempSync, existsSync, statSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import * as mem from "./lib/mem-blob.mjs";
 import { run, deletePublic, openSealed, ARCHIVE_FORMAT, MANIFEST_FORMAT } from "./migrate-private-blobs.mjs";
+import { validateBackupPath } from "./scrub-telemetry-urls.mjs";
 
 const KEY = randomBytes(32).toString("hex");
 const NOW = new Date("2026-11-18T12:00:00Z");
 const TOK = "a".repeat(64);
 const quiet = () => {};
-const dir = () => mkdtempSync(join(tmpdir(), "omn-move-"));
+// The archive and manifest must sit outside every git checkout and synced folder (validateBackupPath, the script's
+// own rule). os.tmpdir() can itself be inside a git checkout (a checkout under /tmp inside another checkout: Dot's
+// runs, rounds 45 and 46, 1 of 8 passing), so the scratch base is the first candidate that rule accepts.
+// OMN_TEST_SCRATCH names one explicitly. With none acceptable the suite stops and says why; it never skips.
+const SCRATCH_CANDIDATES = [process.env.OMN_TEST_SCRATCH, tmpdir(), "/dev/shm", "/var/tmp"].filter(Boolean);
+function scratchBase() {
+  for (const base of SCRATCH_CANDIDATES) {
+    try {
+      const probe = mkdtempSync(join(base, "omn-move-probe-"));
+      const ok = validateBackupPath(join(probe, "probe.json")).length === 0;
+      rmSync(probe, { recursive: true, force: true });
+      if (ok) return base;
+    } catch { /* not writable or missing: try the next */ }
+  }
+  throw new Error(`test-private-move: no scratch folder outside a git checkout or synced folder among ${SCRATCH_CANDIDATES.join(", ")}; set OMN_TEST_SCRATCH to one`);
+}
+const SCRATCH = scratchBase();
+const dir = () => mkdtempSync(join(SCRATCH, "omn-move-"));
 const files = () => { const d = dir(); return { archive: join(d, "archive.json"), manifest: join(d, "manifest.json") }; };
 
 function seedWorld() {

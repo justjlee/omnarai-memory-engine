@@ -166,7 +166,11 @@ test("[V5] review: an accept moves a tested claim to reviewed and meets only the
   assert.equal(c.state, "reviewed");
   assert.deepEqual(c.reviews[0].limitations, ["curator-prompted", "not fully independent"]);
   assert.deepEqual(after.milestones.map((m) => m.met), [false, true, false]);
-  assert.equal(after.next_actions[0].action, "try-to-refute");
+  // Until cecec1e (15 Dec, round 39 item 1A, J/K/N) the reviewed claim's try-to-refute was the first next step. Since
+  // then the review steps the engine would credit for the unmet milestones lead (pinned in test-open-work-next-step.mjs),
+  // so V5 checks its own point: the reviewed claim is offered try-to-refute, and nothing is offered for the met milestone.
+  assert.ok(after.next_actions.some((a) => a.action === "try-to-refute" && a.claim_event_id === claimId), "the reviewed claim is offered try-to-refute");
+  assert.ok(!after.next_actions.some((a) => a.milestone === 2), "no step for milestone 2, which the review met");
 });
 
 test("[V6] review refuses what the projection would refuse", async () => {
