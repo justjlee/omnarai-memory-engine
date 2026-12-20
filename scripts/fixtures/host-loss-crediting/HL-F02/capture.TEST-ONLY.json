@@ -1,0 +1,110 @@
+{
+  "captured_at": "2027-01-07T00:00:00Z",
+  "capturer": {
+    "family": "TEST-ONLY family",
+    "name": "TEST-ONLY capturer"
+  },
+  "copies": [
+    {
+      "body_b64": "VEVTVC1PTkxZIHdvcmtzaGVldCB3MTogdGhlIHNldHRsZWQgcm93Cg==",
+      "body_sha256": "a619be1c7598b6cc58d2feb837d39cc8dae9aea5d80a91ae1d8c542a87ae71ec",
+      "file_id": "w1",
+      "proof": null,
+      "redirect_chain": [],
+      "source_id": "origin",
+      "status": "ok",
+      "url": "https://engine.example.test/worksheets/w1.md"
+    },
+    {
+      "body_b64": "VEVTVC1PTkxZIHdvcmtzaGVldCB3MTogdGhlIHNldHRsZWQgcm93Cg==",
+      "body_sha256": "a619be1c7598b6cc58d2feb837d39cc8dae9aea5d80a91ae1d8c542a87ae71ec",
+      "file_id": "w1",
+      "proof": {
+        "date": "2027-01-04T00:00:00Z",
+        "kind": "git_hf_commit"
+      },
+      "redirect_chain": [],
+      "source_id": "gh",
+      "status": "ok",
+      "url": "https://raw.github.example.test/worksheets/w1.md"
+    },
+    {
+      "body_b64": "VEVTVC1PTkxZIHdvcmtzaGVldCB3MTogdGhlIHNldHRsZWQgcm93Cg==",
+      "body_sha256": "a619be1c7598b6cc58d2feb837d39cc8dae9aea5d80a91ae1d8c542a87ae71ec",
+      "file_id": "w1",
+      "proof": {
+        "date": "2027-01-04T00:00:00Z",
+        "kind": "git_hf_commit"
+      },
+      "redirect_chain": [],
+      "source_id": "hf",
+      "status": "ok",
+      "url": "https://hf.example.test/worksheets/w1.md"
+    },
+    {
+      "body_b64": "VEVTVC1PTkxZIHdvcmtzaGVldCB3MTogdGhlIHNldHRsZWQgcm93Cg==",
+      "body_sha256": "a619be1c7598b6cc58d2feb837d39cc8dae9aea5d80a91ae1d8c542a87ae71ec",
+      "file_id": "w1",
+      "proof": {
+        "date": "2027-01-07T00:00:00Z",
+        "kind": "archive_capture"
+      },
+      "redirect_chain": [],
+      "source_id": "ia",
+      "status": "ok",
+      "url": "https://archive.example.test/worksheets/w1.md"
+    },
+    {
+      "body_b64": "eyJhIjoxLCJiIjoyfQo=",
+      "body_sha256": "e8d38819d39f705646bfb643368eca78f7db476c16471dbc33b941b27326410d",
+      "file_id": "d1",
+      "proof": null,
+      "redirect_chain": [],
+      "source_id": "origin",
+      "status": "ok",
+      "url": "https://engine.example.test/data/d1.json"
+    },
+    {
+      "body_b64": null,
+      "body_sha256": null,
+      "file_id": "d1",
+      "proof": {
+        "date": "2027-01-04T00:00:00Z",
+        "kind": "git_hf_commit"
+      },
+      "redirect_chain": [],
+      "source_id": "gh",
+      "status": "http_404",
+      "url": "https://raw.github.example.test/data/d1.json"
+    },
+    {
+      "body_b64": null,
+      "body_sha256": null,
+      "file_id": "d1",
+      "proof": {
+        "date": "2027-01-04T00:00:00Z",
+        "kind": "git_hf_commit"
+      },
+      "redirect_chain": [],
+      "source_id": "hf",
+      "status": "http_404",
+      "url": "https://hf.example.test/data/d1.json"
+    },
+    {
+      "body_b64": null,
+      "body_sha256": null,
+      "file_id": "d1",
+      "proof": {
+        "date": "2027-01-07T00:00:00Z",
+        "kind": "archive_capture"
+      },
+      "redirect_chain": [],
+      "source_id": "ia",
+      "status": "http_404",
+      "url": "https://archive.example.test/data/d1.json"
+    }
+  ],
+  "format": "host-loss-capture/1",
+  "freeze_sha256": "ed63a9441e422f77ad28f65d24287808f27a88476d00820512f9231f6fbb162f",
+  "test_only": true
+}

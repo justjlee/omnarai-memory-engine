@@ -1,0 +1,62 @@
+[hl-rehearsal] instrument 5d4bcc4ca18e6b916fcfd298cdf1c20d64c57dfd4e4642003484308a947d1d06 (loaded from the checkout and hashed by the loader)
+[hl-rehearsal] verifier:host-loss-001 registered and admitted (method host-loss-receipt-to-receipt host-loss-credit/1)
+[hl-rehearsal] pass: problem OMN-WORK-1800489603000-360bfed9 registered and admitted (TEST-ONLY copy; milestone 2 requires answered_by_run (reviews 0) + accepted_by_reviewers (reviews 1) + curator_act)
+[hl-rehearsal] pass: claim OMN-WE-1800489607000-446b2119 bound on footprint OMN-FP-1800489605000-2f676430 (the host-loss run's receipt footprint, #370's rehearsal scenario HL-F01; content 3320e135409a)
+[hl-rehearsal] pass: review OMN-WE-1800489609000-1a11fbfc of OMN-WE-1800489607000-446b2119 (TEST-ONLY stand-in, criteria_met [1]) recorded
+[hl-rehearsal] pass: pass receipt OMN-VR-1800489611000-53c38e57 converted from HL-F01 (sealed 706fd02cd3be33901473dde1a0b2cb4bd72ac862959fc2b3c672a8bf26f76a8a; TEST-ONLY by record-receipt's own check: true)
+[hl-rehearsal] pass: recorded as advance_tested (event OMN-WE-1800489612000-f406e168, admitted)
+[hl-rehearsal] pass: curator act OMN-WE-1800489614000-ee9134f3 (TEST-ONLY stand-in for xz's seal, milestone index 1, evidence OMN-VR-1800489611000-53c38e57)
+[hl-rehearsal] pass: milestone 2 met=true met_at=2027-01-21T00:00:14.000Z; answered_by_run met, accepted_by_reviewers met, curator_act met
+[hl-rehearsal] fail, one claim, review first: problem OMN-WORK-1800489616000-251c4278 registered and admitted (TEST-ONLY copy; milestone 2 requires answered_by_run (reviews 0) + accepted_by_reviewers (reviews 1) + curator_act)
+[hl-rehearsal] fail, one claim, review first: claim OMN-WE-1800489620000-8a27c361 bound on footprint OMN-FP-1800489618000-f9b99a50 (the host-loss run's receipt footprint, #370's rehearsal scenario HL-F02; content dbd7daa1632c)
+[hl-rehearsal] fail, one claim, review first: review OMN-WE-1800489622000-e2e57c4d of OMN-WE-1800489620000-8a27c361 (TEST-ONLY stand-in, criteria_met [1]) recorded
+[hl-rehearsal] fail, one claim, review first: fail receipt OMN-VR-1800489624000-18cd052f converted from HL-F02 (sealed c43411fc77aab18cd17ab04272e92eef5280c41741ace355fd9e3f5b3b97ccbb; TEST-ONLY by record-receipt's own check: true)
+[hl-rehearsal] fail, one claim, review first: recorded as advance_refuted (event OMN-WE-1800489625000-cee25cfc, admitted)
+[hl-rehearsal] fail, one claim, review first: curator act OMN-WE-1800489627000-dae9dd63 (TEST-ONLY stand-in for xz's seal, milestone index 1, evidence OMN-VR-1800489624000-18cd052f)
+[hl-rehearsal] fail, one claim, review first: milestone 2 met=false met_at=null; answered_by_run met, accepted_by_reviewers unmet, curator_act met
+[hl-rehearsal] fail, one claim, receipt first: problem OMN-WORK-1800489629000-882f9466 registered and admitted (TEST-ONLY copy; milestone 2 requires answered_by_run (reviews 0) + accepted_by_reviewers (reviews 1) + curator_act)
+[hl-rehearsal] fail, one claim, receipt first: claim OMN-WE-1800489633000-f1f1457f bound on footprint OMN-FP-1800489631000-b7ea98f6 (the host-loss run's receipt footprint, #370's rehearsal scenario HL-F02; content 992991dcfac5)
+[hl-rehearsal] fail, one claim, receipt first: fail receipt OMN-VR-1800489635000-40ea3e6f converted from HL-F02 (sealed 50f6e7606f452f42e629693f12076728dbe0c0ae5ed6f29a2b5a3d0ef374f1da; TEST-ONLY by record-receipt's own check: true)
+[hl-rehearsal] fail, one claim, receipt first: recorded as advance_refuted (event OMN-WE-1800489636000-8c156e90, admitted)
+[hl-rehearsal] fail, one claim, receipt first: review OMN-WE-1800489638000-1d5129e1 of OMN-WE-1800489633000-f1f1457f (TEST-ONLY stand-in, criteria_met [1]) REFUSED by the engine: claim-is-refuted
+[hl-rehearsal] fail, one claim, receipt first: curator act OMN-WE-1800489640000-02e1b21d (TEST-ONLY stand-in for xz's seal, milestone index 1, evidence OMN-VR-1800489635000-40ea3e6f)
+[hl-rehearsal] fail, one claim, receipt first: milestone 2 met=false met_at=null; answered_by_run met, accepted_by_reviewers unmet, curator_act met
+[hl-rehearsal] fail, option (b): answer and review on two claims: problem OMN-WORK-1800489642000-5d3d5a46 registered and admitted (TEST-ONLY copy; milestone 2 requires answered_by_run (reviews 0) + accepted_by_reviewers (reviews 1) + curator_act)
+[hl-rehearsal] fail, option (b): answer and review on two claims: claim OMN-WE-1800489646000-da1a55fb bound on footprint OMN-FP-1800489644000-0049d74e (the host-loss run's receipt footprint, #370's rehearsal scenario HL-F02; content d4aa2099cf04)
+[hl-rehearsal] fail, option (b): answer and review on two claims: claim OMN-WE-1800489650000-a2a61145 bound on footprint OMN-FP-1800489648000-98c3bd9b (the operator's statement of the run's answer (HL-F02), for the R2 review; content a1c04c174726)
+[hl-rehearsal] fail, option (b): answer and review on two claims: review OMN-WE-1800489652000-10e79432 of OMN-WE-1800489650000-a2a61145 (TEST-ONLY stand-in, criteria_met [1]) recorded
+[hl-rehearsal] fail, option (b): answer and review on two claims: fail receipt OMN-VR-1800489654000-94982dc2 converted from HL-F02 (sealed 317e44c19acf5e697b3fd424f7f03762c8e1105aea3563e072a942185eae1bcc; TEST-ONLY by record-receipt's own check: true)
+[hl-rehearsal] fail, option (b): answer and review on two claims: recorded as advance_refuted (event OMN-WE-1800489655000-8a440561, admitted)
+[hl-rehearsal] fail, option (b): answer and review on two claims: curator act OMN-WE-1800489657000-1da7f928 (TEST-ONLY stand-in for xz's seal, milestone index 1, evidence OMN-VR-1800489654000-94982dc2)
+[hl-rehearsal] fail, option (b): answer and review on two claims: milestone 2 met=true met_at=2027-01-21T00:00:57.000Z; answered_by_run met, accepted_by_reviewers met, curator_act met
+[hl-rehearsal] pass, option (b): answer and review on two claims: problem OMN-WORK-1800489659000-4edce930 registered and admitted (TEST-ONLY copy; milestone 2 requires answered_by_run (reviews 0) + accepted_by_reviewers (reviews 1) + curator_act)
+[hl-rehearsal] pass, option (b): answer and review on two claims: claim OMN-WE-1800489663000-cad8e8ff bound on footprint OMN-FP-1800489661000-9b9bd279 (the host-loss run's receipt footprint, #370's rehearsal scenario HL-F01; content 4611d4c8cc9c)
+[hl-rehearsal] pass, option (b): answer and review on two claims: claim OMN-WE-1800489667000-c7fb630c bound on footprint OMN-FP-1800489665000-31562b96 (the operator's statement of the run's answer (HL-F01), for the R2 review; content 57aac8f44c4c)
+[hl-rehearsal] pass, option (b): answer and review on two claims: review OMN-WE-1800489669000-8b0801c1 of OMN-WE-1800489667000-c7fb630c (TEST-ONLY stand-in, criteria_met [1]) recorded
+[hl-rehearsal] pass, option (b): answer and review on two claims: pass receipt OMN-VR-1800489671000-55c1440c converted from HL-F01 (sealed 42625a347a80dc413d049d5bcb123a8d9fe50efa32e7bf4bb268d863c9f1b273; TEST-ONLY by record-receipt's own check: true)
+[hl-rehearsal] pass, option (b): answer and review on two claims: recorded as advance_tested (event OMN-WE-1800489672000-797d9bd0, admitted)
+[hl-rehearsal] pass, option (b): answer and review on two claims: curator act OMN-WE-1800489674000-cd86c1b5 (TEST-ONLY stand-in for xz's seal, milestone index 1, evidence OMN-VR-1800489671000-55c1440c)
+[hl-rehearsal] pass, option (b): answer and review on two claims: milestone 2 met=true met_at=2027-01-21T00:01:14.000Z; answered_by_run met, accepted_by_reviewers met, curator_act met
+[hl-rehearsal] fail, option (a): revised block, review first: problem OMN-WORK-1800489676000-4a133085 registered and admitted (TEST-ONLY copy; milestone 2 requires answered_by_run (reviews 1) + curator_act)
+[hl-rehearsal] fail, option (a): revised block, review first: claim OMN-WE-1800489680000-17dd51be bound on footprint OMN-FP-1800489678000-ec14aefe (the host-loss run's receipt footprint, #370's rehearsal scenario HL-F02; content 4723ecbf8d20)
+[hl-rehearsal] fail, option (a): revised block, review first: review OMN-WE-1800489682000-3e421276 of OMN-WE-1800489680000-17dd51be (TEST-ONLY stand-in, criteria_met [1]) recorded
+[hl-rehearsal] fail, option (a): revised block, review first: fail receipt OMN-VR-1800489684000-7326dc9f converted from HL-F02 (sealed dc23c2eb93f21e30fbf91d805c82d5f8bbbf9b5207c8809ee601be295b551dc7; TEST-ONLY by record-receipt's own check: true)
+[hl-rehearsal] fail, option (a): revised block, review first: recorded as advance_refuted (event OMN-WE-1800489685000-e1848784, admitted)
+[hl-rehearsal] fail, option (a): revised block, review first: curator act OMN-WE-1800489687000-cca398bf (TEST-ONLY stand-in for xz's seal, milestone index 1, evidence OMN-VR-1800489684000-7326dc9f)
+[hl-rehearsal] fail, option (a): revised block, review first: milestone 2 met=true met_at=2027-01-21T00:01:27.000Z; answered_by_run met, curator_act met
+[hl-rehearsal] fail, option (a): revised block, receipt first: problem OMN-WORK-1800489689000-3b7ea298 registered and admitted (TEST-ONLY copy; milestone 2 requires answered_by_run (reviews 1) + curator_act)
+[hl-rehearsal] fail, option (a): revised block, receipt first: claim OMN-WE-1800489693000-e6706e66 bound on footprint OMN-FP-1800489691000-647dbff5 (the host-loss run's receipt footprint, #370's rehearsal scenario HL-F02; content 645920af2fb4)
+[hl-rehearsal] fail, option (a): revised block, receipt first: fail receipt OMN-VR-1800489695000-2837c4b2 converted from HL-F02 (sealed ada149b583db146ae28f502a9069a8623d24f87a0b0937ecdb748566470660b6; TEST-ONLY by record-receipt's own check: true)
+[hl-rehearsal] fail, option (a): revised block, receipt first: recorded as advance_refuted (event OMN-WE-1800489696000-92c3fd0b, admitted)
+[hl-rehearsal] fail, option (a): revised block, receipt first: review OMN-WE-1800489698000-0cb44358 of OMN-WE-1800489693000-e6706e66 (TEST-ONLY stand-in, criteria_met [1]) REFUSED by the engine: claim-is-refuted
+[hl-rehearsal] fail, option (a): revised block, receipt first: curator act OMN-WE-1800489700000-e46d4e5c (TEST-ONLY stand-in for xz's seal, milestone index 1, evidence OMN-VR-1800489695000-2837c4b2)
+[hl-rehearsal] fail, option (a): revised block, receipt first: milestone 2 met=false met_at=null; answered_by_run unmet, curator_act met
+[hl-rehearsal] refused INCONCLUSIVE (HL-F07): INCONCLUSIVE
+[hl-rehearsal] refused TEST-ONLY on the real path (HL-F01 without --allow-test-only): TEST_ONLY
+[hl-rehearsal] refused a freeze that is not the pinned one: WRONG_FREEZE
+[hl-rehearsal] refused a capture that is not the pinned one: WRONG_CAPTURE
+[hl-rehearsal] refused an instrument that is not the pinned one: INSTRUMENT_MISMATCH
+[hl-rehearsal] refused HL-F02's receipt with HL-F01's inputs: INPUT_MISMATCH
+[hl-rehearsal] refused attempt 2 (HL-F40) without its attempt-1 receipt: PREDECESSOR
+[hl-rehearsal] attempt 2 (HL-F40) with HL-F01's attempt-1 receipt beside it: pass
+[hl-rehearsal] transcript sha256 67eb7c84a2c2d2abed7670e2eb2819d6eece2d111541a10dd02fb462e1c98614

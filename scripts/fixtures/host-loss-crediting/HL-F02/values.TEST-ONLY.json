@@ -1,0 +1,102 @@
+{
+  "byte_rule": {
+    "data": {
+      "mode": "static_raw"
+    },
+    "worksheets": {
+      "mode": "static_raw"
+    }
+  },
+  "capture_owner": {
+    "family": "TEST-ONLY family",
+    "name": "TEST-ONLY capturer"
+  },
+  "capture_permission_builder_family": false,
+  "capture_permission_runner_family": false,
+  "census": {
+    "mode": "all"
+  },
+  "cutoffs": {
+    "alternate_capture": "2027-01-06T00:00:00Z",
+    "capture_cutoff": "2027-01-08T00:00:00Z",
+    "final_deadline": "2027-01-31T00:00:00Z",
+    "freeze": "2027-01-05T00:00:00Z",
+    "retry_cutoff": "2027-01-20T00:00:00Z"
+  },
+  "eligible_sources": [
+    "gh",
+    "hf",
+    "ia"
+  ],
+  "file_classes": [
+    "worksheets",
+    "data"
+  ],
+  "floor": {
+    "p": 1,
+    "q": 1
+  },
+  "format": "host-loss-values/1",
+  "groups": {
+    "grouping_evidence": "documented_backend",
+    "per_file": {
+      "d1": {
+        "canonical": "engine",
+        "hosting": [
+          "engine"
+        ]
+      },
+      "w1": {
+        "canonical": "engine",
+        "hosting": [
+          "engine",
+          "github"
+        ]
+      }
+    }
+  },
+  "origin_redirect_map": {
+    "github_hosts": [
+      "github.example.test",
+      "raw.github.example.test"
+    ],
+    "hosts": {
+      "alias.example.test": "engine",
+      "archive.example.test": "archive",
+      "engine.example.test": "engine",
+      "github.example.test": "github",
+      "hf.example.test": "hf",
+      "mirror.example.test": "mirror",
+      "raw.github.example.test": "github"
+    },
+    "vercel_github": "two_groups",
+    "vercel_hosts": [
+      "engine.example.test",
+      "alias.example.test"
+    ]
+  },
+  "owners": {
+    "builder": {
+      "family": "TEST-ONLY builder family",
+      "name": "TEST-ONLY builder"
+    },
+    "operator": {
+      "family": "TEST-ONLY operator family",
+      "name": "TEST-ONLY operator"
+    }
+  },
+  "pin_policy": "pre_published_only",
+  "proof_per_source": {
+    "gh": "git_hf_commit",
+    "hf": "git_hf_commit",
+    "ia": "archive_capture"
+  },
+  "r1": 1,
+  "r2": 1,
+  "row_rule": "canonical_per_file",
+  "slice": {
+    "id": "TEST-ONLY-study",
+    "kind": "closed_study"
+  },
+  "test_only": true
+}

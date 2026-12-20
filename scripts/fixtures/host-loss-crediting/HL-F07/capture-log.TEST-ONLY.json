@@ -1,0 +1,26 @@
+{
+  "capture_sha256": "063b2b9a63ac619cccea84ae2514f95cd260d6f1b3bcb0af2f59334c21fe09b6",
+  "captured_at": "2027-01-07T00:00:00Z",
+  "clock": "fixed:2027-01-07T00:00:00Z",
+  "copies": [],
+  "format": "host-loss-capture-log/1",
+  "inputs": {
+    "file_list_sha256": "18e76b15fd1c8d95d5cf2a686fedac4e8d517c0c759b8d70dd366c688cafc1d2",
+    "freeze_sha256": "ed63a9441e422f77ad28f65d24287808f27a88476d00820512f9231f6fbb162f",
+    "plan_sha256": "f28e1c79b26c3403729fa2d5970e73fd77f0002ba61aa5fa42549a3ed756a479",
+    "values_sha256": "6e1652e61ff8d90c761fbc9daf4473e1d8b2f6be0ee3a9c2080bd571665c6070"
+  },
+  "network": "fake:HL-F07",
+  "note": "TEST-ONLY capture log written by the crediting fixture builder in the shape of #375's host-loss-capture-log/1 (a3475b9); #370's rehearsal builds its capture in memory and keeps no log.",
+  "options": {
+    "max_bytes": 104857600,
+    "max_hops": 10,
+    "min_interval_ms": 1000,
+    "retries": 1,
+    "timeout_ms": 30000
+  },
+  "plan_place": "file",
+  "requests": [],
+  "started_at": "2027-01-06T12:00:00Z",
+  "test_only": true
+}

@@ -1,0 +1,9 @@
+MUT-1 no byte-for-byte re-score -> 8 failing: [HLC-V2-10] a witness sha256 changed, everything else consis; [HLC-V2-12] a dropped row with counts lowered to match -> RE; [HLC-V2-13] the receipt's bytes with a trailing newline adde; [HLC-V2-14] the receipt re-serialized compactly (same JSON) 
+MUT-2 verdict not compared -> 2 failing: [HLC-V2-1] verdict PASS rewritten FAIL -> VERDICT_MISMATCH; [HLC-V2-2] verdict FAIL rewritten PASS -> VERDICT_MISMATCH
+MUT-3 no LATE check -> 2 failing: [HLC-V5-3] attempt 1 scored after the final deadline -> LATE; [HLC-V5-4] attempt 2 scored after the retry cutoff -> LATE
+MUT-4 fake network not a mark -> 2 failing: [HLC-V4-3] capture log network fake on the real path -> refu; [HLC-V4-7] each mark alone is named: log network fake -> TES
+MUT-5 attempt 2 without predecessor -> 1 failing: [HLC-A-5] attempt 2 (HL-F40) converts only with HL-F01's att
+MUT-6 INCONCLUSIVE not refused first (the second guard stays) -> 0 failing: 
+MUT-6b both INCONCLUSIVE guards removed -> 2 failing: [HLC-A-3] INCONCLUSIVE (HL-F07) is never a receipt, rehearsa; [HLC-REH-1] the rehearsal: verifier registered, PASS and FAI
+MUT-7 capture act-time order dropped -> 1 failing: [HLC-V5-2] the capture started before the curator's act -> B
+MUT-8 subject may be a run file -> 6 failing: [HLC-S-1] a subject whose content_sha256 is the values file'; [HLC-S-2] a subject whose content_sha256 is the files file's; [HLC-S-3] a subject whose content_sha256 is the freeze file'; [HLC-S-4] a subject whose content_sha256 is the capture file
