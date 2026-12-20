@@ -327,6 +327,8 @@ test("CLI score on the real path with fixture inputs gives INCONCLUSIVE FIXTURE_
   const rec = JSON.parse(r.stdout);
   assert.equal(rec.verdict, "INCONCLUSIVE"); assert.equal(rec.reasons[0].code, "FIXTURE_ON_REAL_PATH"); assert.equal(rec.test_only, false);
 });
+// a stand-in capture plan for the freeze CLI (its bytes are only hashed by the instrument; N47-1)
+const PLAN_BYTES = Buffer.from('{"format":"host-loss-capture-plan/1","test_only":true}', "utf8");
 // README Q20 option (b) (curator, 19 Dec 2026, DL-0135): an inconsistent capture owner is refused at check-values and
 // at freeze too (scoring still reports CAPTURER_MISMATCH: HL-F52 is unchanged).
 const q20Values = (edit) => {
@@ -338,6 +340,7 @@ const q20Values = (edit) => {
 const q20Write = (v, inputs) => {
   const dir = mkdtempSync(join(tmpdir(), "hl-q20-"));
   writeFileSync(join(dir, "values.json"), canonicalJson(v)); writeFileSync(join(dir, "files.json"), inputs.files);
+  writeFileSync(join(dir, "plan.json"), PLAN_BYTES); // freeze --capture-plan is required since N47-1
   return dir;
 };
 for (const [id, title, edit, need] of [
@@ -357,7 +360,7 @@ for (const [id, title, edit, need] of [
   test(`${id} freeze refuses ${title} and writes nothing (README Q20 (b))`, () => {
     const { v, inputs } = q20Values(edit);
     const dir = q20Write(v, inputs);
-    const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--out", join(dir, "freeze.json"));
+    const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--capture-plan", join(dir, "plan.json"), "--out", join(dir, "freeze.json"));
     assert.equal(r.status, 2); assert.match(r.stderr, /REFUSED CAPTURE_OWNER_LACKS_PERMISSION/);
     assert.throws(() => readFileSync(join(dir, "freeze.json")));
   });
@@ -366,7 +369,7 @@ test("Q20-04 check-values and freeze accept a capture owner with every permissio
   const { v, inputs } = q20Values((x) => { x.owners.operator.family = x.owners.builder.family; x.capture_owner = { name: "cap", family: x.owners.builder.family }; x.capture_permission_builder_family = true; x.capture_permission_runner_family = true; });
   const dir = q20Write(v, inputs);
   assert.equal(cli("check-values", join(dir, "values.json")).status, 0);
-  const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--out", join(dir, "freeze.json"));
+  const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--capture-plan", join(dir, "plan.json"), "--out", join(dir, "freeze.json"));
   assert.equal(r.status, 0, r.stderr);
 });
 test("Q20-05 a capture owner matching neither family needs no permission (both no is accepted)", () => {
@@ -566,4 +569,57 @@ test("HLC-N1 (Claude Duet) Duet's case: BOM values, a freeze over those bytes, a
   const freezeBytes = Buffer.from(freezeRecord({ valuesBytes, filesBytes: inputs.files, frozenAt: "2027-01-04T00:00:00Z", instrument: INS, testOnly: false }));
   const cap = parseStrictJson(inputs.capture, "capture"); delete cap.test_only; cap.freeze_sha256 = sha256(freezeBytes);
   assert.equal(refusedCode(() => scoreRun({ values: valuesBytes, files: inputs.files, freeze: freezeBytes, capture: canonicalJson(cap) }, { executed_at: "2027-01-10T00:00:00Z", attempt: 1, real_path: true }, { instrument: INS })), "MALFORMED_JSON");
+});
+
+// ── N47-1 (Claude Duet, round 47; applied relay #35 milestone-1 freeze): the freeze names its capture plan ──
+// host-loss-freeze/1 carries capture_plan_sha256 (the sha256 of the plan file, required by freeze --capture-plan), and
+// score accepts that key when it is 64 lower-case hex. N47-01..04 fail on bce07fd and pass here; N47-05..07 are guards
+// that pass on both. The Q20 freeze tests above now pass --capture-plan (their expectations are unchanged).
+const n47Dir = () => {
+  const { inputs } = buildScenario({ edit(c) { delete c.values.test_only; delete c.files.test_only; } }, INS);
+  const dir = mkdtempSync(join(tmpdir(), "hl-n47-"));
+  writeFileSync(join(dir, "values.json"), inputs.values); writeFileSync(join(dir, "files.json"), inputs.files); writeFileSync(join(dir, "plan.json"), PLAN_BYTES);
+  return dir;
+};
+test("N47-01 CLI freeze without --capture-plan is refused MISSING_VALUE and writes nothing", () => {
+  const dir = n47Dir();
+  const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--out", join(dir, "freeze.json"));
+  assert.equal(r.status, 2); assert.match(r.stderr, /REFUSED MISSING_VALUE: --capture-plan is required/);
+  assert.throws(() => readFileSync(join(dir, "freeze.json")));
+});
+test("N47-02 CLI freeze --capture-plan writes capture_plan_sha256 = sha256 of the plan file's bytes", () => {
+  const dir = n47Dir();
+  const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--capture-plan", join(dir, "plan.json"), "--out", join(dir, "freeze.json"));
+  assert.equal(r.status, 0, r.stderr);
+  const fz = parseStrictJson(readFileSync(join(dir, "freeze.json")), "freeze");
+  assert.equal(fz.capture_plan_sha256, sha256(PLAN_BYTES));
+  assert.deepEqual(Object.keys(fz).sort(), ["capture_plan_sha256", "file_list_sha256", "format", "frozen_at", "instrument_sha256", "values_sha256"]);
+  assert.equal(fz.values_sha256, sha256(readFileSync(join(dir, "values.json")))); assert.equal(fz.file_list_sha256, sha256(readFileSync(join(dir, "files.json"))));
+});
+test("N47-03 freezeRecord with capturePlanBytes carries capture_plan_sha256", () => {
+  const { inputs } = buildScenario({ edit() {} }, INS);
+  const fz = JSON.parse(freezeRecord({ valuesBytes: inputs.values, filesBytes: inputs.files, frozenAt: "2027-01-04T00:00:00Z", instrument: INS, testOnly: true, capturePlanBytes: PLAN_BYTES }));
+  assert.equal(fz.capture_plan_sha256, sha256(PLAN_BYTES));
+});
+test("N47-04 score accepts a freeze naming its plan (64 lower-case hex): same receipt verdict, reasons and rows as without", () => {
+  const base = rebindFreeze(() => {});
+  const named = rebindFreeze((fz) => { fz.capture_plan_sha256 = sha256(PLAN_BYTES); });
+  assert.equal(named.verdict, base.verdict); assert.notEqual(named.verdict, "INCONCLUSIVE");
+  assert.deepEqual(named.reasons, base.reasons); assert.deepEqual(named.rows, base.rows);
+});
+for (const [label, val] of [["upper-case hex", sha256(PLAN_BYTES).toUpperCase()], ["63 hex", sha256(PLAN_BYTES).slice(1)], ["65 hex", sha256(PLAN_BYTES) + "0"], ["null", null], ["a number", 1], ["empty", ""], ["an object", {}]]) {
+  test(`N47-05 (guard) score: freeze capture_plan_sha256 ${label} -> INCONCLUSIVE FREEZE_MISMATCH`, () => {
+    const r = rebindFreeze((fz) => { fz.capture_plan_sha256 = val; });
+    assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "FREEZE_MISMATCH");
+  });
+}
+test("N47-06 (guard) score: any other unknown freeze key is still FREEZE_MISMATCH", () => {
+  const r = rebindFreeze((fz) => { fz.capture_plan = sha256(PLAN_BYTES); });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "FREEZE_MISMATCH");
+});
+test("N47-07 CLI freeze --capture-plan on a missing file is refused and writes nothing", () => {
+  const dir = n47Dir();
+  const r = cli("freeze", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--frozen-at", "2027-01-01T00:00:00Z", "--capture-plan", join(dir, "no-such-plan.json"), "--out", join(dir, "freeze.json"));
+  assert.equal(r.status, 2);
+  assert.throws(() => readFileSync(join(dir, "freeze.json")));
 });

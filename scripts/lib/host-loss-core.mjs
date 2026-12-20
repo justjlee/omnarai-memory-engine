@@ -10,7 +10,8 @@
 // What it reads (all JSON, parsed by a parser that REFUSES duplicate keys at every depth):
 //   values   host-loss-values/1   every Field 9 value; any null refuses the run.
 //   files    host-loss-files/1    the frozen file list (census input, pins per file).
-//   freeze   host-loss-freeze/1   binds values, file list and instrument by sha256 (M1's freeze).
+//   freeze   host-loss-freeze/1   binds values, file list and instrument by sha256 (M1's freeze); since N47-1 it also
+//                                 names the capture plan (capture_plan_sha256, 64 lower-case hex) when one is given.
 //   capture  host-loss-capture/1  alternate-source lookups, bound by sha256 to the freeze.
 // What it writes: one host-loss-receipt/1 object (deterministic; no clock).
 //
@@ -480,7 +481,8 @@ function score(values, files, freeze, capture, meta, hashes, serializers) {
   // binding: freeze binds values, file list and instrument; capture binds the freeze
   const fz = isObj(freeze) && freeze.format === "host-loss-freeze/1" && isUtc(freeze.frozen_at)
     && ["values_sha256", "file_list_sha256", "instrument_sha256"].every((k) => typeof freeze[k] === "string" && HEX64.test(freeze[k]))
-    && Object.keys(freeze).every((k) => ["format", "test_only", "frozen_at", "values_sha256", "file_list_sha256", "instrument_sha256"].includes(k))
+    && Object.keys(freeze).every((k) => ["format", "test_only", "frozen_at", "values_sha256", "file_list_sha256", "instrument_sha256", "capture_plan_sha256"].includes(k))
+    && (!Object.hasOwn(freeze, "capture_plan_sha256") || (typeof freeze.capture_plan_sha256 === "string" && HEX64.test(freeze.capture_plan_sha256)))
     && testOnlyOk(freeze);
   if (!fz) reason("FREEZE_MISMATCH", "freeze is not a well-formed host-loss-freeze/1 record");
   else {
@@ -607,9 +609,10 @@ function score(values, files, freeze, capture, meta, hashes, serializers) {
   };
 }
 
-export function freezeRecord({ valuesBytes, filesBytes, frozenAt, instrument, testOnly }) {
+export function freezeRecord({ valuesBytes, filesBytes, frozenAt, instrument, testOnly, capturePlanBytes }) {
   if (!isUtc(frozenAt)) refuse("MISSING_VALUE", "frozen_at is a UTC time (required)");
   const r = { format: "host-loss-freeze/1", frozen_at: frozenAt, values_sha256: sha256(valuesBytes), file_list_sha256: sha256(filesBytes), instrument_sha256: instrument.sha256 };
+  if (capturePlanBytes != null) r.capture_plan_sha256 = sha256(capturePlanBytes);
   if (testOnly) r.test_only = true;
   return canonicalJson(r);
 }

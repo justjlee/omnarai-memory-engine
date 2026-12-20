@@ -7,7 +7,8 @@
 //   node scripts/host-loss-001.mjs check-values <values.json>       exit 0 if every Field 9 value is present and valid
 //   node scripts/host-loss-001.mjs rehearse [--out <dir>]           the fake-network rehearsal (f): every scenario,
 //                                                                   coverage of every branch, the rehearsal hash
-//   node scripts/host-loss-001.mjs freeze --values F --files F --frozen-at T --out F
+//   node scripts/host-loss-001.mjs freeze --values F --files F --frozen-at T --capture-plan P --out F
+//                                                                   (N47-1: the freeze names the capture plan)
 //   node scripts/host-loss-001.mjs score --values F --files F --freeze F --capture F --executed-at T --attempt N
 //                                                                   THE REAL PATH: offline replay of frozen inputs.
 // Every argument is required; none has a default. Exit 0 = done, 1 = rehearsal mismatch, 2 = refused.
@@ -64,8 +65,8 @@ async function main(argv) {
     return bad.length || r.missing.length ? 1 : 0;
   }
   if (cmd === "freeze") {
-    const o = args(rest, ["values", "files", "frozen-at", "out"]);
-    required(o, ["values", "files", "frozen-at", "out"]);
+    const o = args(rest, ["values", "files", "frozen-at", "capture-plan", "out"]);
+    required(o, ["values", "files", "frozen-at", "capture-plan", "out"]);
     const valuesBytes = readFileSync(o.values), filesBytes = readFileSync(o.files);
     const fv = parseStrictJson(valuesBytes, "values");
     const errs = checkValues(fv);
@@ -73,7 +74,7 @@ async function main(argv) {
     const lacks = capturePermissionConflicts(fv);
     if (lacks.length) throw new Refused("CAPTURE_OWNER_LACKS_PERMISSION", `the capture owner's family needs ${lacks.join(" and ")} = true (Field 10; README Q20 (b))`);
     parseStrictJson(filesBytes, "files");
-    writeFileSync(o.out, freezeRecord({ valuesBytes, filesBytes, frozenAt: o["frozen-at"], instrument: instrumentSha256(), testOnly: false }));
+    writeFileSync(o.out, freezeRecord({ valuesBytes, filesBytes, frozenAt: o["frozen-at"], instrument: instrumentSha256(), testOnly: false, capturePlanBytes: readFileSync(o["capture-plan"]) }));
     process.stdout.write(`freeze written to ${o.out}\n`);
     return 0;
   }

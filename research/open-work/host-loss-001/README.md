@@ -22,18 +22,18 @@ path reads frozen files only, and the only "network" is the TEST-ONLY fake in `s
 | `scripts/lib/host-loss-core.mjs` | (a) values check, (b) census and pins, (c) group map loader, (d) capture format check, (e) the offline replay scorer, strict JSON parser, freeze record. Part of the instrument manifest. |
 | `scripts/host-loss-001.mjs` | CLI: `instrument`, `check-values`, `rehearse`, `freeze`, `score` (the real path). Part of the instrument manifest. |
 | `scripts/lib/host-loss-fake-network.mjs` | (f) TEST-ONLY fake network and 53 scenarios HL-F01..F53, one expected verdict each; branch coverage. Not in the manifest. |
-| `scripts/test-host-loss-001.mjs` | 414 tests: every scenario, coverage, determinism, (f2) the malformed-input sweep, V1-V8 checks, the CLI, the HLP capture-permission cases, and the relay #35 review-NOTE cases. |
+| `scripts/test-host-loss-001.mjs` | 435 tests: every scenario, coverage, determinism, (f2) the malformed-input sweep, V1-V8 checks, the CLI, the HLP capture-permission cases, the relay #35 review-NOTE cases, Q20 (b) and N47-1. |
 | `research/open-work/host-loss-001/values-template.json` | (a) every Field 9 value, present and `null`. The real path refuses it. |
 
 ## Commands (all $0, all offline)
 
 ```
-node --test scripts/test-host-loss-001.mjs                        # 414/414
+node --test scripts/test-host-loss-001.mjs                        # 435/435
 node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-host-loss-001.mjs   # same, network blocked
 node scripts/host-loss-001.mjs rehearse [--out <dir>]             # 53 scenarios, coverage, rehearsal_sha256
 node scripts/host-loss-001.mjs instrument                         # manifest + instrument_sha256
 node scripts/host-loss-001.mjs check-values research/open-work/host-loss-001/values-template.json   # exit 2, 18 NULL_VALUE
-node scripts/host-loss-001.mjs freeze --values V --files F --frozen-at T --out Z
+node scripts/host-loss-001.mjs freeze --values V --files F --frozen-at T --capture-plan P --out Z
 node scripts/host-loss-001.mjs score --values V --files F --freeze Z --capture C --executed-at T --attempt 1|2
 ```
 
@@ -44,7 +44,8 @@ Exit codes: 0 done; 1 rehearsal mismatch or branch not reached; 2 refused (nothi
 - **values** `host-loss-values/1`: the 18 Field 9 values (below). Unknown keys refused. `test_only: true` marks a fixture.
 - **files** `host-loss-files/1`: `{slice_id, files: [{file_id, path, class, published_pin_sha256, m1_original_sha256, private, sealed}]}`.
   Pins are sha256 of the file's bytes under its class's byte rule (raw bytes, or the named serializer's output).
-- **freeze** `host-loss-freeze/1`: `{frozen_at, values_sha256, file_list_sha256, instrument_sha256}` (made by `freeze`).
+- **freeze** `host-loss-freeze/1`: `{frozen_at, values_sha256, file_list_sha256, instrument_sha256, capture_plan_sha256}`
+  (made by `freeze`; `capture_plan_sha256` since N47-1, see below; `score` accepts a freeze without it).
 - **capture** `host-loss-capture/1`: `{freeze_sha256, captured_at, capturer: {name, family}, copies: [{file_id, source_id, url,
   redirect_chain, status, proof, body_b64, body_sha256}]}`. `status` is one of ok, http_404, http_410, http_429, http_5xx,
   timeout, truncated, index_absent. Only an `ok` copy carries a body; `body_sha256` is recomputed, never trusted.
@@ -224,3 +225,20 @@ nothing written), as well as at scoring (CAPTURER_MISMATCH, unchanged; HL-F52 ke
 fail on 3b2194e and pass here; Q20-04 and Q20-05 are guards that pass on both. 422/422 on Node 24.14 (also network
 blocked) and Node 22.24; rehearse 53/53, 45 branches. instrument_sha256 5d4bcc4ca18e6b916fcfd298cdf1c20d64c57dfd4e4642003484308a947d1d06;
 rehearsal_sha256 07a14a73ac51272885b77ed7d6d32a539175a8a212e2eedf06c8876c96428ed2 (both change with any code change).
+
+## N47-1 and KB-1 (relay #35, milestone-1 freeze)
+
+Claude Code (Anthropic), 20 Dec 2026, on branch `claude-code/host-loss-001-freeze` from #370's bce07fd. $0.
+
+- **N47-1 (Claude Duet, round 47; `capture/proposals/N47-1.patch`, applied as written).** The curator put the capture plan
+  in the freeze (DL-0135: "frozen at milestone 1 beside the values and named in the freeze"). `freeze` now requires
+  `--capture-plan P` and writes `capture_plan_sha256` = sha256 of P's bytes; `score` accepts that key when it is 64
+  lower-case hex (any other value, or any other unknown key, stays FREEZE_MISMATCH). `freezeRecord` takes
+  `capturePlanBytes`. Two comment lines name the new flag and field. Tests N47-01..04 fail on bce07fd and pass here;
+  N47-05..07 are guards that pass on both. The four Q20 freeze tests now pass `--capture-plan` (expectations unchanged;
+  without the flag they would stop at MISSING_VALUE). No outcome order, value key or Field 6 rule changed.
+- **KB-1 (Kimi NOTE).** The test count in this README said 414; it is 435.
+- instrument_sha256 was 5d4bcc4ca18e6b916fcfd298cdf1c20d64c57dfd4e4642003484308a947d1d06 (bce07fd, the one Kimi
+  accepted) and is now fe52cef39ae6ddf554b47f1d0c3bb49cc48b42384af7c6fc16116238a6b57561; rehearsal_sha256 is now
+  dd6d0f37c75e56840095e5bfb1b1aca1a191d937c11450ae2ab89a7dfbc3640a (rehearse 53/53, 45 branches). Both change with any
+  code change.
