@@ -242,3 +242,7 @@ Claude Code (Anthropic), 20 Dec 2026, on branch `claude-code/host-loss-001-freez
   accepted) and is now fe52cef39ae6ddf554b47f1d0c3bb49cc48b42384af7c6fc16116238a6b57561; rehearsal_sha256 is now
   dd6d0f37c75e56840095e5bfb1b1aca1a191d937c11450ae2ab89a7dfbc3640a (rehearse 53/53, 45 branches). Both change with any
   code change.
+
+**The milestone-1 freeze** (20 Dec 2026, frozen_at 2026-12-20T03:24:29Z) is in `freeze-2026-12-20/`: the curator's
+values, the file list, the capture plan and the freeze record naming them and instrument_sha256 fe52cef3…; its
+README lists every hash and what to read before the capture.

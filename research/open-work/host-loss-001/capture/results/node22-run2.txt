@@ -1,26 +1,30 @@
-node v22.24.0, run 2, base bce07fd92eaff390dd6733e2fd6380db9c64eeaa (#370)
+node v22.24.0, run 2, head a0af97c9beeb5651ae920d1a7d917e76519b94ad
 == capture suite (plain)
-# tests 599
-# pass 599
+# tests 616
+# pass 616
 # fail 0
 == capture suite (network blocked: --import register-mem-blob)
-# tests 599
-# pass 599
+# tests 616
+# pass 616
 # fail 0
-== #370's own suite, unchanged (network blocked)
-# tests 422
-# pass 422
+== instrument suite (plain)
+# tests 435
+# pass 435
+# fail 0
+== instrument suite (network blocked)
+# tests 435
+# pass 435
 # fail 0
 == capture rehearse
 fixtures 54, as expected 54, mismatched 0
 statuses and verdicts not reached: none
-instrument_sha256 5d4bcc4ca18e6b916fcfd298cdf1c20d64c57dfd4e4642003484308a947d1d06
-capture_rehearsal_sha256 dd6abc00bee2fee55f0c59ce6ce4f182221fb41d344e3f2fd85fe0eb8203eb60
-== #370 rehearse
-instrument_sha256 5d4bcc4ca18e6b916fcfd298cdf1c20d64c57dfd4e4642003484308a947d1d06
-rehearsal_sha256 07a14a73ac51272885b77ed7d6d32a539175a8a212e2eedf06c8876c96428ed2
+instrument_sha256 fe52cef39ae6ddf554b47f1d0c3bb49cc48b42384af7c6fc16116238a6b57561
+capture_rehearsal_sha256 e012b1a66287c39729bcb7c54e66b62cd2e34bda5150f20e767155db0200e0b8
+== instrument rehearse
+instrument_sha256 fe52cef39ae6ddf554b47f1d0c3bb49cc48b42384af7c6fc16116238a6b57561
+rehearsal_sha256 dd6d0f37c75e56840095e5bfb1b1aca1a191d937c11450ae2ab89a7dfbc3640a
 == capture instrument
-29f662c2143cf6d676b5a307e617b8249f6d0cdd6d4d22d278f93854c480b7b1  scripts/lib/host-loss-capture-core.mjs
-0e4e5b5895ae5231b761f579ff067937c1a025bdf5d27f1e6e4cef33454fae2b  scripts/lib/host-loss-capture-readers.mjs
+a0326292ddb2a70edbaf86b50672ad09f40f9f467faba79f65f548edda862d45  scripts/lib/host-loss-capture-core.mjs
+9e1f9bc2f48e8ec1827557ab11ddc82229eb5a110075c4fc7308d4d114fc21f7  scripts/lib/host-loss-capture-readers.mjs
 eb3632f1ad45aa2d6a60a81037c297461a81ec709430630cb93f9899f825e6ef  scripts/host-loss-capture.mjs
-capture_step_sha256 83c445002ca67c4fbd68cdf7b89a6540d5d9d8694117dfaea0902dce4bb447a0
+capture_step_sha256 09f22c65c2db1f14cf5b28390b7afbf0e04d8e57a0f0bd132de244e900bf6b7c

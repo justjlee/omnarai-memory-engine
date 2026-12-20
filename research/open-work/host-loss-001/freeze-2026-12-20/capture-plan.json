@@ -1,0 +1,1088 @@
+{
+  "file_list_sha256": "0406aa70b482644ba06bb2b323b24e7bb509b69481cb7ae1cf5c17ed49fdda54",
+  "files": {
+    "analysis/freshness-001/run-2-credit/run-binding.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "analysis/freshness-001/run-2-credit/run-binding.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "analysis/freshness-001/run-2-credit/run-binding.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/analysis/freshness-001/run-2-credit/run-binding.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "analysis/freshness-001/run-2-credit/sensitivity.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "analysis/freshness-001/run-2-credit/sensitivity.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "analysis/freshness-001/run-2-credit/sensitivity.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/analysis/freshness-001/run-2-credit/sensitivity.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "analysis/q5-legibility/phase1/sessions.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "analysis/q5-legibility/phase1/sessions.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "analysis/q5-legibility/phase1/sessions.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/analysis/q5-legibility/phase1/sessions.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "analysis/q5-legibility/phase2/scored.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "analysis/q5-legibility/phase2/scored.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "analysis/q5-legibility/phase2/scored.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/analysis/q5-legibility/phase2/scored.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "analysis/q5-legibility/phase2/spend.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "analysis/q5-legibility/phase2/spend.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "analysis/q5-legibility/phase2/spend.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/analysis/q5-legibility/phase2/spend.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "docs/freshness-001-preregistration.md": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "docs/freshness-001-preregistration.md",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "docs/freshness-001-preregistration.md",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/docs/freshness-001-preregistration.md",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "docs/q5-legibility/CHANGES-MILESTONE-4.md": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/docs/q5-legibility/CHANGES-MILESTONE-4.md",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "docs/search-displacement-001/PREDICTION.txt": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "docs/search-displacement-001/PREDICTION.txt",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "docs/search-displacement-001/PREDICTION.txt",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/docs/search-displacement-001/PREDICTION.txt",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/correction-relay/live/RUN-SHEET-001.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/correction-relay/live/RUN-SHEET-001.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/correction-relay/practice/practice-key.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/correction-relay/practice/practice-key.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/correction-relay/practice/practice-key.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/correction-relay/practice/practice-key.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/correction-relay/registration-r21/c6c-out.txt": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/correction-relay/registration-r21/c6c-out.txt",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/correction-relay/released-run-001/heldout-cases.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/correction-relay/released-run-001/heldout-cases.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/correction-relay/released-run-001/heldout-key.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/correction-relay/released-run-001/heldout-key.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/correction-relay/released-run-001/heldout-key.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/correction-relay/released-run-001/heldout-key.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/baseline-2026-11-24/baseline.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/drafts/receipt-replay-TERMS.md": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/drafts/receipt-replay-TERMS.md",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/drafts/receipt-replay-TERMS.md",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/drafts/receipt-replay-TERMS.md",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/drafts/relay-audit-rule-systems-TERMS.md": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/receipt-replay/comparison-rule.json@16ff45a": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/receipt-replay/comparison-rule.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/receipt-replay/comparison-rule.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/receipt-replay/comparison-rule.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/receive-001/trial-T1/act.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/receive-001/trial-T1/act.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/receive-001/trial-T1/act.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/receive-001/trial-T1/act.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/receive-001/trial-T1/hold-1/count/table.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/receive-001/trial-T1/hold-1/count/table.md": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/receive-001/trial-T1/roster.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/receive-001/trial-T1/roster.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/receive-001/trial-T1/roster.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/receive-001/trial-T1/roster.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    },
+    "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json": {
+      "gh": {
+        "api_base": "https://api.github.com",
+        "commit": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "content_ref": "3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb",
+        "owner": "justjlee",
+        "path": "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+        "raw_base": "https://raw.githubusercontent.com",
+        "reader": "github/1",
+        "repo": "omnarai-memory-engine"
+      },
+      "hf": {
+        "base": "https://huggingface.co",
+        "content_revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7",
+        "path": "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+        "reader": "huggingface/1",
+        "repo_id": "TheRealmsOfOmnarai/realms-of-omnarai",
+        "repo_type": "dataset",
+        "revision": "7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+      },
+      "ia": {
+        "cdx_base": "https://web.archive.org/cdx/search/cdx",
+        "original_url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+        "reader": "wayback/1",
+        "web_base": "https://web.archive.org/web"
+      }
+    }
+  },
+  "format": "host-loss-capture-plan/1",
+  "place": "freeze",
+  "values_sha256": "cffccb3dd5df04e651b94407818c74d6d91cc13708f643adf0ef1bd786f755a4"
+}
