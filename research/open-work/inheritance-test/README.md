@@ -21,12 +21,12 @@ Base commit: `be6f963cc18061c07b533b77113f8cd533484a05` (`main`).
 | `scripts/lib/inheritance-test-harness.mjs` | Fake-provider-only harness for Arms A/B/C across handoffs | yes |
 | `scripts/lib/inheritance-test-fixtures.mjs` | 24 deterministic TEST-ONLY scenarios covering every gate and run ending | yes |
 | `scripts/inheritance-test.mjs` | Zero-default CLI (`instrument`, `check-values`, `rehearse`, `score-gate`, `score-run`) | yes |
-| `scripts/test-inheritance-test.mjs` | Hermetic `node:test` suite (97 tests, incl. malformed-input sweep and zero-fetch guard) | no (test suite) |
+| `scripts/test-inheritance-test.mjs` | Hermetic `node:test` suite (100 tests, incl. malformed-input sweep, zero-fetch guard, and R3 G1 follow-up) | no (test suite) |
 
 ## Pinned hashes (at this build)
 
-- `instrument_sha256`: `9948a09f3788b2bfc56da50e277ce7b7876f76daee9b4eee44909bd1b9e94507`
-- `rehearsal_sha256`: `e2c11fe1de8f8f133b85ee13bf2a37d3b177998f7510c70fc300ef300c10754c` (24/24 scenarios as expected)
+- `instrument_sha256`: `9816aa458956c16ee5fc18db7a2b90669b236d6e007a721f25bf7dc9dbd91d59`
+- `rehearsal_sha256`: `ff43054005e49f2e98d243fc0b00788248135249ecb20882226c8e08bdbcfb2e` (24/24 scenarios as expected)
 
 ## CLI commands
 
@@ -58,19 +58,19 @@ node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-inheritanc
 - **V7 (no defaults):** Every Field 5 key in `values.json` starts `null` and is refused while `null` or missing; every CLI flag is required.
 - **V8 (strict JSON):** `parseStrictJson` refuses UTF-8 BOM, invalid UTF-8 bytes, duplicate keys at every depth, trailing content, forbidden prototype keys (`__proto__`, `constructor`, `prototype`), and unknown schema keys.
 
-## Note on relay #37 curator choices (not hardcoded in `values.json`)
+## Note on relay #37/#38 curator choices (not hardcoded in `values.json`)
 
-In relay #37 (20 Dec 2026), the curator chose gate placement **G-A** (the gate is its own milestone) and gate set **S-B** (a disjoint sealed baseline set, corresponding to S4 option `i`). `values.json` leaves every Field 5 field `null` so all values are set and signed together at freeze with zero code change.
+In relay #37 (20 Dec 2026), the curator chose gate placement **G-A** (the gate is its own milestone) and gate set **S-B** (a disjoint sealed baseline set, corresponding to S4 option `i`). In relay #38 (20 Dec 2026, decision 7), the curator confirmed **S-B = R1** (`s4_arm_a_session: "i"`, scored set never filtered by arm A) and **R3** (G1 retry/closure bound, implemented in `g1Fail` on this stacked branch). `values.json` still leaves every Field 5 field `null` so all values are set and signed together at freeze with zero code change.
 
-## Open questions left by revision 3 + S1–S4 (options only; none chosen)
+## Open questions left by revision 3–5 + S1–S4 (options only; none chosen)
 
 1. **`still_contains_form` (M1 mechanical form of "still contains it"):** options — (a) `byte_pattern` (exact UTF-8 substring), (b) `line` (exact full-line match after newline split), (c) `diff` (target lines from `base_artifact` remain matched unchanged in line-level LCS diff). All three are implemented; selected via `values.still_contains_form`.
-2. **`s4_arm_a_session` (which arm-A session the PASS rule uses):** options — (i) `S-B` disjoint sealed baseline set (scored A/B/C unaffected by gate selection), (ii) `S-A` with a fresh arm-A session enforced by `session_id` inequality (PASS margin set knowing regression to the mean), (iii) `S-A` dropping the PASS comparison against A (C judged against B only). All three are implemented; selected via `(values.gate_set, values.s4_arm_a_session)`.
+2. **`s4_arm_a_session` (which arm-A session the PASS rule uses):** settled by curator decision 7 (relay #38) as **S-B = R1** (`s4_arm_a_session: "i"`, disjoint sealed baseline set; scored A/B/C unaffected by gate selection). Code still validates `(values.gate_set, values.s4_arm_a_session)` with `values.json` left `null` until freeze.
 3. **`pass_margin` boundary (`>` vs `>=`):** Field 4 step 4 says "exceeds both A and B on pass rate by at least the curator-set threshold". This build requires `pass_margin.num >= 1` (`num / den > 0`) and checks `(C_rate - ref_rate) >= num / den` in exact BigInt rational arithmetic. Options — (a) as built (`>=` with positive rational `num/den`), (b) allow `num = 0` with strict `>`.
 4. **`error_tolerance` vs step 4's `max(A, B)` wording:** Field 4 step 4 states "C's repeated-error count is not higher than the larger of A and B" (`error_tolerance = 0`), while Field 5 names "error tolerance". This build implements `C.repeated <= max(A, B) + error_tolerance` with `error_tolerance >= 0`. Options — (a) fix `error_tolerance = 0`, (b) allow a curator-set additive nonnegative integer tolerance.
 5. **Citation syntax for `demonstrable_use`:** this build checks verbatim substring match of an id in `packet.predecessor_ids`. Options — (a) verbatim substring as built, (b) structured citation field parsed by regex (e.g. `ref: <id>`).
 6. **Executable task runner vs declarative token checks:** this M1 TEST-ONLY instrument uses safe, deterministic declarative checks (`required_tokens`, `forbidden_tokens`, `regression_checks`, `enabling_check`) with zero shell execution or `eval`. Options — (a) declarative checks for M1 / held-out keys, (b) sandboxed subprocess test runner added before freeze if `task_type = software_engineering_tests`.
-7. **Gate cost exhaustion (`>=` vs `>`):** G2 stops when spend reaches or exceeds `gate_cost_cap_usd` (`spendSoFarUsd >= gate_cost_cap_usd`) or attempts reach `gate_attempt_bound` (`attempt >= gate_attempt_bound`). Options — (a) as built (`>=`), (b) strictly `>` for spend cap.
+7. **Gate cost exhaustion (`>=` vs `>`):** G1 and G2 stop (closing as not answered within bound, R3) when spend reaches or exceeds `gate_cost_cap_usd` (`spendSoFarUsd >= gate_cost_cap_usd`) or attempts reach `gate_attempt_bound` (`attempt >= gate_attempt_bound`). Options — (a) as built (`>=`), (b) strictly `>` for spend cap.
 8. **Per-handoff vs final-handoff scoring in Step 4:** this build computes PASS/FAIL on the final handoff (`handoff_index === values.handoffs`) while logging cumulative counts and handoff-to-handoff deltas in `progress`. Options — (a) final handoff as built, (b) aggregate across all handoffs `1..N`.
 9. **Selective-forgetting extension:** `values.selective_forgetting` validates `"omit"`, `"arm_d"`, or `"later_problem"`; a fourth arm D harness/scorer branch is deferred until chosen.
 10. **Panel conflict-of-interest at review:** `evaluateM1Review` bars OpenAI, Meta, undeclared, builder, runner, and gate runner families. Adding any `panel` model family under test to the barred set at M3 recompute is left to the curator's M3 check (options: (a) bar panel families from M3 review of runs containing them, (b) allow if different model).

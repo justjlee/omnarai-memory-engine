@@ -409,6 +409,70 @@ test("CLI: instrument, rehearse, score-gate, score-run (real-path refusal & --al
   assert.match(rOk.stdout, /"verdict":"PASS"/);
 });
 
+// ── 12. Gate G1 follow-up (R3, relay #38 item 10B) ──
+function makeG1RefusalRecords(b) {
+  const rec = structuredClone(b.gateRecords);
+  rec.sessions[0].stop_reason = "refusal";
+  return rec;
+}
+
+test("G1 follow-up (R3): attempt 1 below bound and spend cap allows retry", () => {
+  const b = validBaseRun();
+  const r = scoreGate({
+    values: b.values,
+    taskManifest: b.tasks,
+    gateRecords: makeG1RefusalRecords(b),
+    pins: b.gatePins,
+    executedAt: GATE_TIME,
+    attempt: 1,
+    spendSoFarUsd: 1.0,
+    instrument: INS,
+    allowTestOnly: true,
+  });
+  assert.equal(r.verdict, "GATE_INCONCLUSIVE");
+  assert.equal(r.step, "G1");
+  assert.equal(r.close_not_answered_within_bound, false);
+  assert.match(r.follow_up, /a new candidate baseline set may be tried only while attempts \(G1 and G2 alike\) remain below gate_attempt_bound and spend below gate_cost_cap_usd/);
+});
+
+test("G1 follow-up (R3): attempt at gate_attempt_bound closes as at G2", () => {
+  const b = validBaseRun();
+  const r = scoreGate({
+    values: b.values,
+    taskManifest: b.tasks,
+    gateRecords: makeG1RefusalRecords(b),
+    pins: b.gatePins,
+    executedAt: GATE_TIME,
+    attempt: b.values.gate_attempt_bound,
+    spendSoFarUsd: 1.0,
+    instrument: INS,
+    allowTestOnly: true,
+  });
+  assert.equal(r.verdict, "GATE_INCONCLUSIVE");
+  assert.equal(r.step, "G1");
+  assert.equal(r.close_not_answered_within_bound, true);
+  assert.match(r.follow_up, /not answered within the registered bound; M-GATE and the run it gates are unmet/);
+});
+
+test("G1 follow-up (R3): spend at gate_cost_cap_usd closes as at G2", () => {
+  const b = validBaseRun();
+  const r = scoreGate({
+    values: b.values,
+    taskManifest: b.tasks,
+    gateRecords: makeG1RefusalRecords(b),
+    pins: b.gatePins,
+    executedAt: GATE_TIME,
+    attempt: 1,
+    spendSoFarUsd: b.values.gate_cost_cap_usd,
+    instrument: INS,
+    allowTestOnly: true,
+  });
+  assert.equal(r.verdict, "GATE_INCONCLUSIVE");
+  assert.equal(r.step, "G1");
+  assert.equal(r.close_not_answered_within_bound, true);
+  assert.match(r.follow_up, /not answered within the registered bound; M-GATE and the run it gates are unmet/);
+});
+
 // Last: zero network calls left this process.
 test("no request left this process: global fetch was never called", () => {
   assert.deepEqual(GLOBAL_FETCH_CALLS, []);
