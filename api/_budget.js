@@ -432,6 +432,49 @@ export function parseSpendReport(text) {
   return { ok: true, reservation, spentText, spentMicros };
 }
 
+// ── The settle authorization (round 47, Dot R47-F1) ───────────────────────────
+// A decision-log entry authorizes a settle only through ONE structured line, at column 0 of its section:
+//   SETTLE-AUTHORIZE: {"reservation":"budget/spend/…json","spend_sha256":"<64 hex>","amount_usd":"0.21","decision":"authorize"}
+// The JSON after the prefix is read by the same strict scanner as a spend report (whole text, no BOM, no trailing
+// content, a duplicate key anywhere refuses), with exactly these four keys, each a JSON string.
+export const SETTLE_AUTHORIZE_PREFIX = "SETTLE-AUTHORIZE: ";
+export const SETTLE_AUTHORIZE_KEYS = ["reservation", "spend_sha256", "amount_usd", "decision"];
+export const SETTLE_AUTHORIZE_DECISION = "authorize";
+export const MAX_SETTLE_AUTHORIZE_CHARS = 4096;
+
+/**
+ * Parse the JSON of one SETTLE-AUTHORIZE line (the text after the prefix) strictly. Returns
+ * { ok: true, reservation, spendSha256, amountUsd } or { ok: false, reason }. Never throws.
+ * Refused: not text, too large, not JSON (a BOM or trailing content included), not an object, too deep, any
+ * duplicate key ("duplicate-key"), a key outside the four ("unknown-key"), a missing key ("missing-<key>"), a
+ * value that is not a JSON string ("malformed-<key>"), a reservation that is not a marker pathname, a
+ * spend_sha256 that is not 64 lowercase hex, an amount_usd that is not a plain non-negative decimal, and any
+ * decision other than exactly "authorize" ("not-authorize": a declined or other decision is never an act).
+ */
+export function parseSettleAuthorization(text) {
+  if (typeof text !== "string") return { ok: false, reason: "unreadable" };
+  if (text.length > MAX_SETTLE_AUTHORIZE_CHARS) return { ok: false, reason: "too-large" };
+  let top;
+  try { top = scanTopObject(text); } catch (e) {
+    if (e instanceof SpendReportRefused) return { ok: false, reason: e.message };
+    return { ok: false, reason: "not-json" };
+  }
+  for (const k of top.keys()) if (!SETTLE_AUTHORIZE_KEYS.includes(k)) return { ok: false, reason: "unknown-key" };
+  const v = {};
+  for (const k of SETTLE_AUTHORIZE_KEYS) {
+    if (!top.has(k)) return { ok: false, reason: `missing-${k}` };
+    let x;
+    try { x = JSON.parse(top.get(k)); } catch { x = null; }
+    if (typeof x !== "string") return { ok: false, reason: `malformed-${k}` };
+    v[k] = x;
+  }
+  if (!parseMarker(v.reservation)) return { ok: false, reason: "malformed-reservation" };
+  if (!/^[0-9a-f]{64}$/.test(v.spend_sha256)) return { ok: false, reason: "malformed-spend_sha256" };
+  if (usdToMicrosCeil(v.amount_usd) === null) return { ok: false, reason: "malformed-amount_usd" };
+  if (v.decision !== SETTLE_AUTHORIZE_DECISION) return { ok: false, reason: "not-authorize" };
+  return { ok: true, reservation: v.reservation, spendSha256: v.spend_sha256, amountUsd: v.amount_usd };
+}
+
 /** Q1 (kept for callers of round 45): a JSON number as plain decimal text, or null. */
 export function spentUsdToDecimal(n) {
   if (typeof n !== "number" || !Number.isFinite(n) || n < 0) return null;

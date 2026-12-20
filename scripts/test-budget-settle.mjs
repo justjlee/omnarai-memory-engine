@@ -3,6 +3,8 @@
 // Round 45 (relay #34): Dot's B1-B4 + NOTE as R45-* regressions, and the curator's policy (xz, 18 Dec 2026) as POL-*.
 // Round 46 (relay #35): Dot's R46-F1, R46-F2, R46-F3 and NOTE 3 as R46-* regressions (schema budget-settle/3: the
 // spend file is bound to its own reservation, parsed strictly, and the curator's act is a verified mac).
+// Round 47 (relay #35, round 47 item 5A): Dot's R47-F1 as R47-* regressions (an entry authorizes a settle only through
+// one structured, affirmative SETTLE-AUTHORIZE line bound to the reservation, digest and amount).
 // In-memory blob store only: nothing here can reach a real ledger.
 //
 //   node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-budget-settle.mjs
@@ -23,7 +25,7 @@ import {
   writeSettleRecord, parseMarker,
 } from "../api/_budget.js";
 import { preflightSpend } from "./budget-preflight.mjs";
-import { settleReservation } from "./budget-settle.mjs";
+import { settleReservation, decisionLogNames } from "./budget-settle.mjs";
 
 // The act key in this hermetic run only (the real one derives from the curator's INGEST_SECRET).
 process.env.INGEST_SECRET = "r46-hermetic-test-curator-secret";
@@ -61,13 +63,23 @@ const writeTmp = (name, text) => { const p = path.join(tmp(), name); fs.writeFil
 // A run's spend.json. Round 46: it names its own reservation (the pathname preflightSpend returned).
 const spendText = (res, spent = 0.21, extra = {}) => JSON.stringify({ ceiling_usd: 15, reservation: res, spent_usd: spent, calls: 3, no_usage: 0, halted: false, by_model: {}, ...extra }, null, 1);
 const spendFile = (res, spent = 0.21, extra) => writeTmp("spend.json", spendText(res, spent, extra));
-// A decision log whose entry `dl` is the curator's act for this reservation, this spend file and this amount.
-const actLog = (res, proofPath, amount, dl = "DL-0999") => writeTmp("decision-log.md", [
+// Round 47 (Dot R47-F1): the one structured, affirmative authorization line a decision-log entry carries.
+const authLine = (res, digest, amount, decision = "authorize") =>
+  `SETTLE-AUTHORIZE: ${JSON.stringify({ reservation: res, spend_sha256: digest, amount_usd: amount, decision })}`;
+// A decision-log text with one entry `dl` whose section is `body` (lines), followed by an unrelated entry.
+const logText = (body, dl = "DL-0999", title = "Settle the paid-run reservation") => [
   "# Decision log (test fixture)", "",
-  `## ${dl} · 2026-12-19 · Settle the paid-run reservation`,
-  `- Decider: xz. Reservation ${res}; spend file sha256 ${sha(fs.readFileSync(proofPath))}; settled at $${amount}.`, "",
+  `## ${dl} · 2026-12-19 · ${title}`, ...body, "",
   "## DL-1000 · 2026-12-19 · Another decision", "- Unrelated.", "",
-].join("\n"));
+].join("\n");
+// A decision log whose entry `dl` is the curator's act for this reservation, this spend file and this amount.
+const actLog = (res, proofPath, amount, dl = "DL-0999") => {
+  const digest = sha(fs.readFileSync(proofPath));
+  return writeTmp("decision-log.md", logText([
+    `- Decider: xz. Reservation ${res}; spend file sha256 ${digest}; settled at $${amount}.`,
+    authLine(res, digest, amount),
+  ], dl));
+};
 const quiet = { log: () => {} };
 // The settle CLI step with a bound spend file and a decision-log act, unless the caller gives its own.
 async function settle(res, { spent = 0.21, proof, dl = "DL-0999", decisionLogPath, amount, ...rest } = {}) {
@@ -651,7 +663,8 @@ test("R46-F3 a form-only DL is not a curator act: an unrelated DL-0001 is refuse
   assert.equal(await spentLast30DaysUsd(), 30);
   // The CLI: an entry that exists but names another reservation, another sha256 or another amount is not the act.
   const r = await settleReservation({ dl: "DL-0001", reservation: res, proofPath: proof, ...quiet });
-  assert.match(r.reason, /DL-0001 does not name the reservation pathname, the spend file's sha256, the amount 0\.21/);
+  // (round 47: the reason is now that DL-0001 carries no structured authorization; at round 46 it did not name the three.)
+  assert.match(r.reason, /DL-0001 (does not name the reservation pathname, the spend file's sha256, the amount 0\.21|carries no SETTLE-AUTHORIZE line)/);
   const otherProof = spendFile(res, 0.21, { calls: 4 });
   for (const [log, re] of [
     [actLog(markerAt(new Date(), 15000000, "elsewh"), proof, "0.21"), /does not name the reservation pathname/],
@@ -721,4 +734,148 @@ test("R46-BIND the reservation pathname reaches the run: preflightSpend returns 
   const c = spawnSync(process.execPath, ["--import", "./scripts/lib/register-mem-blob.mjs", "scripts/budget-preflight.mjs", "--reserve", "15", "--label", "bind test", "--reservation-out", out], { encoding: "utf8", env });
   assert.equal(c.status, 0, c.stderr);
   assert.ok(parseMarker(fs.readFileSync(out, "utf8").trim()), fs.readFileSync(out, "utf8"));
+});
+
+// ── Round 47 (Dot, OpenAI, item 5A: R47-F1 at 3ce8253) regressions ──────────────────────────────────────────────
+// The writer accepted a decision that declined the settle because it repeated the reservation, digest and amount.
+// From round 47 an entry authorizes a settle only through one structured, affirmative SETTLE-AUTHORIZE line.
+// Each R47 test fails at 3ce8253 (the prose check returns null, "matched", or the CLI accepts any --decision-log).
+
+// A fresh R46-F3-style fixture: a study reservation, its own spend file ($0.21), the file's sha256.
+async function r47Fixture() {
+  freshLedger();
+  const res = await reserve(15);
+  const proof = spendFile(res, 0.21);
+  const digest = sha(fs.readFileSync(proof));
+  const prose = `- Decider: xz. Reservation ${res}; spend file sha256 ${digest}; amount $0.21.`;
+  const check = (body) => decisionLogNames(logText(body), { dl: "DL-0999", reservation: res, proofSha256: digest, realUsd: "0.21" });
+  const cli = (body, yes = true) => settleReservation({ dl: "DL-0999", reservation: res, proofPath: proof, decisionLogPath: writeTmp("decision-log.md", logText(body)), yes, ...quiet });
+  return { res, proof, digest, prose, check, cli };
+}
+
+test("R47-F1 an approved/declined pair with identical details: the approval is an act, the declined decision is refused", async () => {
+  const { res, digest, prose, check, cli } = await r47Fixture();
+  const approved = [prose, "- Disposition: Settlement authorized.", authLine(res, digest, "0.21")];
+  assert.equal(check(approved), null, "control: the affirmative structured authorization is the act");
+  // Dot's negative case, verbatim disposition: the same reservation, digest and amount, declined.
+  const declinedProse = [prose, "- Disposition: Settlement declined; retain the original reservation."];
+  // The same pair with the structured line itself declining.
+  const declinedLine = [prose, "- Disposition: Settlement declined; retain the original reservation.", authLine(res, digest, "0.21", "decline")];
+  for (const [name, body, re] of [
+    ["declined in prose", declinedProse, /carries no SETTLE-AUTHORIZE line/],
+    ["declined in the structured line", declinedLine, /decision is not exactly "authorize"/],
+  ]) {
+    const why = check(body);
+    assert.notEqual(why, null, `${name}: a declined decision must be refused (observed null, matched)`);
+    assert.match(why, re, name);
+    for (const yes of [false, true]) {
+      const r = await cli(body, yes);
+      assert.equal(r.code, 1, `${name}: ${JSON.stringify(r)}`);
+    }
+  }
+  for (const d of ["Authorize", "authorized", "approve", "yes", " authorize", "authorize ", "decline", "declined", ""]) {
+    assert.match(check([prose, authLine(res, digest, "0.21", d)]) || "", /decision is not exactly "authorize"/, JSON.stringify(d));
+  }
+  assert.deepEqual(settles(), []);
+  assert.equal(await spentLast30DaysUsd(), 15, "nothing declined lowered the window");
+  const ok = await cli(approved, true);
+  assert.equal(ok.code, 0, JSON.stringify(ok));
+  assert.equal(await spentLast30DaysUsd(), 0.21, "control: the approved twin settles");
+});
+
+test("R47-F1 a prose-only mention is refused: describing the settle, even as approved, is not the structured act", async () => {
+  const { res, digest, prose, check, cli } = await r47Fixture();
+  const line = authLine(res, digest, "0.21");
+  for (const [name, body] of [
+    ["prose naming all three, approved in words", [prose, "- Disposition: Settlement approved; settle at $0.21."]],
+    ["the authorization quoted inside a list item", [prose, `- Approved: ${line}`]],
+    ["the authorization indented", [prose, `  ${line}`]],
+    ["the authorization as a blockquote", [prose, `> ${line}`]],
+    ["the authorization in inline code", [prose, `\`${line}\``]],
+    ["two authorization lines (even identical)", [prose, line, line]],
+    ["an authorization plus a prose mention of the token", [prose, line, "- Note: SETTLE-AUTHORIZE was reviewed."]],
+    ["no space after the colon", [prose, line.replace("SETTLE-AUTHORIZE: ", "SETTLE-AUTHORIZE:")]],
+    ["lower-case prefix", [prose, line.replace("SETTLE-AUTHORIZE", "settle-authorize")]],
+  ]) {
+    assert.notEqual(check(body), null, name);
+    const r = await cli(body, true);
+    assert.equal(r.code, 1, `${name}: ${JSON.stringify(r)}`);
+  }
+  assert.deepEqual(settles(), []);
+  assert.equal(await spentLast30DaysUsd(), 15);
+});
+
+test("R47-F1 a structured authorization for another reservation, digest or amount is refused (the prose names the right ones)", async () => {
+  const { res, digest, prose, check, cli } = await r47Fixture();
+  const other = markerAt(new Date(), 15000000, "elsewh");
+  for (const [name, line, re] of [
+    ["another reservation", authLine(other, digest, "0.21"), /does not name the reservation pathname/],
+    ["another digest", authLine(res, sha("another spend file"), "0.21"), /does not name the spend file's sha256/],
+    ["another amount", authLine(res, digest, "0.215"), /does not name the amount 0\.21/],
+    ["a lower amount", authLine(res, digest, "0.2"), /does not name the amount 0\.21/],
+    ["the microdollar but not the decimal", authLine(res, digest, "0.2099999"), /does not name the amount 0\.21/],
+    ["all three", authLine(other, sha("x"), "15"), /does not name the reservation pathname, the spend file's sha256, the amount 0\.21/],
+  ]) {
+    assert.match(check([prose, line]) || "", re, name);
+    const r = await cli([prose, line], true);
+    assert.equal(r.code, 1, `${name}: ${JSON.stringify(r)}`);
+  }
+  // "0.210" is the same exact decimal as the spend file's 0.21 (NOTE 3's rule).
+  assert.equal(check([prose, authLine(res, digest, "0.210")]), null);
+  assert.deepEqual(settles(), []);
+  assert.equal(await spentLast30DaysUsd(), 15);
+});
+
+test("R47-F1 a malformed authorization is refused by the one strict parser: duplicate key, BOM, trailing content, extra or missing keys", async () => {
+  const { res, digest, prose, check, cli } = await r47Fixture();
+  const r0 = JSON.stringify(res), d0 = JSON.stringify(digest);
+  const P = "SETTLE-AUTHORIZE: ";
+  const good = `{"reservation":${r0},"spend_sha256":${d0},"amount_usd":"0.21","decision":"authorize"}`;
+  assert.equal(check([prose, P + good]), null, "control");
+  for (const [name, json, reason] of [
+    ["duplicate decision (decline, then authorize)", `{"reservation":${r0},"spend_sha256":${d0},"amount_usd":"0.21","decision":"decline","decision":"authorize"}`, "duplicate-key"],
+    ["duplicate decision via an escape", `{"reservation":${r0},"spend_sha256":${d0},"amount_usd":"0.21","decision":"decline","decisio\\u006e":"authorize"}`, "duplicate-key"],
+    ["duplicate amount", `{"reservation":${r0},"spend_sha256":${d0},"amount_usd":"0.01","amount_usd":"0.21","decision":"authorize"}`, "duplicate-key"],
+    ["a BOM before the object", "\uFEFF" + good, "not-json"],
+    ["trailing content", good + " # declined", "not-json"],
+    ["a second object", good + good, "not-json"],
+    ["an extra key", `{"reservation":${r0},"spend_sha256":${d0},"amount_usd":"0.21","decision":"authorize","note":"declined"}`, "unknown-key"],
+    ["no decision", `{"reservation":${r0},"spend_sha256":${d0},"amount_usd":"0.21"}`, "missing-decision"],
+    ["no amount", `{"reservation":${r0},"spend_sha256":${d0},"decision":"authorize"}`, "missing-amount_usd"],
+    ["the amount as a number", `{"reservation":${r0},"spend_sha256":${d0},"amount_usd":0.21,"decision":"authorize"}`, "malformed-amount_usd"],
+    ["the amount with a sign", `{"reservation":${r0},"spend_sha256":${d0},"amount_usd":"+0.21","decision":"authorize"}`, "malformed-amount_usd"],
+    ["the decision as true", `{"reservation":${r0},"spend_sha256":${d0},"amount_usd":"0.21","decision":true}`, "malformed-decision"],
+    ["an upper-case digest", `{"reservation":${r0},"spend_sha256":${JSON.stringify(digest.toUpperCase())},"amount_usd":"0.21","decision":"authorize"}`, "malformed-spend_sha256"],
+    ["a reservation that is not a marker", `{"reservation":"budget/spend/x.json","spend_sha256":${d0},"amount_usd":"0.21","decision":"authorize"}`, "malformed-reservation"],
+    ["an array", `[${good}]`, "not-an-object"],
+    ["not JSON", `reservation=${res} decision=authorize`, "not-json"],
+  ]) {
+    const why = check([prose, P + json]);
+    assert.notEqual(why, null, `${name}: a malformed authorization must be refused (observed null, matched)`);
+    const r = await cli([prose, P + json], true);
+    assert.equal(r.code, 1, `${name}: ${JSON.stringify(r)}`);
+    assert.ok(why.includes(reason), `${name}: ${why}`);
+    assert.equal(typeof B.parseSettleAuthorization, "function", "the one strict authorization parser exists");
+    assert.deepEqual(B.parseSettleAuthorization(json), { ok: false, reason }, name);
+  }
+  assert.deepEqual(B.parseSettleAuthorization(good), { ok: true, reservation: res, spendSha256: digest, amountUsd: "0.21" });
+  assert.equal(B.parseSettleAuthorization("{" + " ".repeat(5000) + "}").reason, "too-large");
+  assert.deepEqual(settles(), []);
+  assert.equal(await spentLast30DaysUsd(), 15);
+});
+
+test("R47-F1 an untrusted record: the CLI's --yes takes the act only from the canonical governance/decision-log.md", () => {
+  const node = process.execPath;
+  const env = { ...process.env, BLOB_READ_WRITE_TOKEN: "", PRIVATE_BLOB_READ_WRITE_TOKEN: "" };
+  const m = markerAt(new Date(), 15000000);
+  const proof = spendFile(m);
+  const log = actLog(m, proof, "0.21");
+  const args = ["--import", "./scripts/lib/register-mem-blob.mjs", "scripts/budget-settle.mjs", "--reservation", m, "--proof", proof, "--dl", "DL-0999", "--decision-log", log];
+  const w = spawnSync(node, [...args, "--yes"], { encoding: "utf8", env });
+  assert.equal(w.status, 1, w.stdout + w.stderr);
+  assert.match(w.stdout, /--yes takes the curator's act only from the canonical decision log/);
+  // A dry run may still read another log (rehearsal); here it then refuses on the empty in-memory ledger.
+  const d = spawnSync(node, args, { encoding: "utf8", env });
+  assert.equal(d.status, 1, d.stdout + d.stderr);
+  assert.match(d.stdout, /no reservation .* inside the rolling window/);
 });

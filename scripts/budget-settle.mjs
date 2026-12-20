@@ -18,8 +18,11 @@
 //      a cross-check and must agree with the file as an exact decimal (NOTE 3: "0.21" and
 //      "0.210" agree; "0.2099999" and "0.21" do not).
 //   Q2 a curator act: the decision-log entry --dl (in --decision-log, default
-//      governance/decision-log.md of this checkout) must exist once and name this
-//      reservation's pathname, the spend file's sha256 and the amount; the record carries an
+//      governance/decision-log.md of this checkout; with --yes only that canonical file) must
+//      exist once and carry exactly one structured, affirmative line (round 47, Dot R47-F1)
+//        SETTLE-AUTHORIZE: {"reservation":"…","spend_sha256":"…","amount_usd":"0.21","decision":"authorize"}
+//      bound to this reservation's pathname, the spend file's sha256 and the amount (prose,
+//      a declined decision or a malformed line is refused); the record carries an
 //      act whose mac (HMAC-SHA256 under a key derived from INGEST_SECRET, the curator's
 //      credential) covers the reservation, its amount, the sha256, the real amount and the DL.
 //      Without INGEST_SECRET in the environment, refused.
@@ -46,15 +49,23 @@ import { fileURLToPath } from "node:url";
 import {
   windowLedger, settleLedger, parseMarker, parseSettlePathname, usdToMicrosCeil, readMarkerKind, parseSpendReport,
   sameDecimal, sha256Hex, settleActKey, settleActMac, buildSettleRecord, writeSettleRecord, SETTLE_KIND, DL_RE,
+  parseSettleAuthorization, SETTLE_AUTHORIZE_PREFIX, SETTLE_AUTHORIZE_DECISION,
 } from "../api/_budget.js";
 
 const usd = (micros) => `$${(micros / 1e6).toFixed(6)}`;
 export const DEFAULT_DECISION_LOG = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "governance", "decision-log.md");
 
 /**
- * R46-F3 (writer side): the decision-log entry `dl` must appear exactly once as a heading
- * ("## DL-#### ...") and its section must name the reservation pathname, the spend file's
- * sha256 and the amount (as a whole decimal token). Returns null when it does, else the reason.
+ * R46-F3 + R47-F1 (writer side): the decision-log entry `dl` must appear exactly once as a heading
+ * ("## DL-#### ...") and its section must carry exactly ONE structured, affirmative authorization line,
+ * at column 0:
+ *   SETTLE-AUTHORIZE: {"reservation":"…","spend_sha256":"…","amount_usd":"0.21","decision":"authorize"}
+ * parsed strictly (parseSettleAuthorization: duplicate keys, BOM, trailing content, unknown or missing keys
+ * refused; decision exactly "authorize"), and bound to this reservation pathname, this spend file's sha256
+ * and this amount (exact decimal). Prose is never read as an authorization: a section that only describes
+ * the settle, or declines it, is refused, whatever details it repeats. Any other line of the section that
+ * contains "SETTLE-AUTHORIZE" (indented, quoted, in a list item, a second line) refuses too.
+ * Returns null when the entry authorizes this settle, else the reason.
  */
 export function decisionLogNames(text, { dl, reservation, proofSha256, realUsd }) {
   if (typeof text !== "string") return "the decision log cannot be read";
@@ -64,13 +75,29 @@ export function decisionLogNames(text, { dl, reservation, proofSha256, realUsd }
   if (heads.length !== 1) return `${dl} ${heads.length ? "appears more than once" : "is not an entry"} in the decision log`;
   let end = heads[0] + 1;
   while (end < lines.length && !/^## /.test(lines[end])) end++;
-  const section = lines.slice(heads[0], end).join("\n");
+  const section = lines.slice(heads[0], end);
+  const mentions = section.filter((l) => l.includes("SETTLE-AUTHORIZE"));
+  if (mentions.length === 0) return `${dl} carries no SETTLE-AUTHORIZE line: a description of a settle (or a declined one) is not the curator's authorization`;
+  if (mentions.length > 1) return `${dl} carries ${mentions.length} SETTLE-AUTHORIZE lines: an entry authorizes one settle with exactly one line`;
+  const line = mentions[0];
+  if (!line.startsWith(SETTLE_AUTHORIZE_PREFIX)) return `${dl}'s SETTLE-AUTHORIZE line is not at the start of its line in the form "${SETTLE_AUTHORIZE_PREFIX}{…}"`;
+  const auth = parseSettleAuthorization(line.slice(SETTLE_AUTHORIZE_PREFIX.length));
+  if (!auth.ok) {
+    const why = auth.reason === "not-authorize"
+      ? `its decision is not exactly "${SETTLE_AUTHORIZE_DECISION}" (a declined or other decision is never an act)`
+      : `it is not a valid authorization (${auth.reason})`;
+    return `${dl}'s SETTLE-AUTHORIZE line refuses: ${why}`;
+  }
   const missing = [];
-  if (!section.includes(reservation)) missing.push("the reservation pathname");
-  if (!section.includes(proofSha256)) missing.push("the spend file's sha256");
-  const amt = realUsd.replace(/\./g, "\\.");
-  if (!new RegExp(`(^|[^0-9.])${amt}([^0-9]|$)`).test(section)) missing.push(`the amount ${realUsd}`);
-  return missing.length ? `${dl} does not name ${missing.join(", ")}: it is not the curator's act for this settle` : null;
+  if (auth.reservation !== reservation) missing.push("the reservation pathname");
+  if (auth.spendSha256 !== proofSha256) missing.push("the spend file's sha256");
+  if (!sameDecimal(auth.amountUsd, realUsd)) missing.push(`the amount ${realUsd}`);
+  return missing.length ? `${dl}'s SETTLE-AUTHORIZE does not name ${missing.join(", ")}: it is not the curator's act for this settle` : null;
+}
+
+/** R47-F1 (untrusted records): the decision log --yes may use, the checkout's own governance/decision-log.md. */
+export function isCanonicalDecisionLog(p) {
+  try { return fs.realpathSync(p) === fs.realpathSync(DEFAULT_DECISION_LOG); } catch { return false; }
 }
 
 /**
@@ -197,6 +224,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error("usage: budget-settle.mjs --reservation <budget/spend/…json> --proof <path/to/spend.json> --dl DL-#### [--decision-log <path>] [--real-usd <decimal>] [--yes]");
     process.exit(2);
   }
-  const r = await settleReservation({ reservation, realUsd, proofPath, dl, decisionLogPath, yes: process.argv.includes("--yes") });
+  const yes = process.argv.includes("--yes");
+  // R47-F1 (untrusted records): --decision-log is for dry runs and rehearsals; a write takes only the checkout's own log.
+  if (yes && !isCanonicalDecisionLog(decisionLogPath)) {
+    console.log(`[settle] REFUSED: --yes takes the curator's act only from the canonical decision log (${DEFAULT_DECISION_LOG}), not from ${decisionLogPath}. Nothing was written.`);
+    process.exit(1);
+  }
+  const r = await settleReservation({ reservation, realUsd, proofPath, dl, decisionLogPath, yes });
   process.exit(r.code);
 }

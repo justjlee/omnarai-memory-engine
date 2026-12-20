@@ -5,7 +5,58 @@ Revised for round 45 (relay #34): Dot's review (OpenAI, item 5A, REJECT at 5e817
 fixed, and the curator's answers to Q1-Q4 are enforced in the CLI and in the window reader.
 Revised for round 46 (relay #35): Dot's review (OpenAI, item 5A, REJECT at ce2f92e: R46-F1, R46-F2, R46-F3 and
 NOTE 3) is fixed; see "Round 46: what changed" below. The record is now schema `budget-settle/3`.
+Revised for round 47 (relay #35): Dot's review (OpenAI, item 5A, at 3ce8253: R47-F1, BLOCKING, and NOTE 3a) is
+fixed; see "Round 47: what changed" below. The record schema is unchanged (`budget-settle/3`).
+**Settlement stays disabled** until the curator confirms who holds the signing key (see "Signer custody" below).
 Not deployed. Nothing here has been run against the live ledger.
+
+## Round 47: what changed
+
+- **R47-F1, a declined decision was accepted.** The round-46 writer only checked that the entry's text contained
+  the reservation pathname, the spend file's sha256 and the amount, so an entry that *declined* the settle with the
+  same three details matched. From round 47 a decision-log entry authorizes a settle only through **one structured,
+  affirmative line**, at column 0 of the entry's section:
+
+  ```
+  SETTLE-AUTHORIZE: {"reservation":"budget/spend/<day>/<stem>.json","spend_sha256":"<64 lowercase hex>","amount_usd":"0.21","decision":"authorize"}
+  ```
+
+  - The JSON after the prefix (`SETTLE-AUTHORIZE: `, one space) is read by `parseSettleAuthorization` in
+    `api/_budget.js`, which uses **the same strict scanner as the spend report**: the whole text must be one JSON
+    object (a BOM, trailing content or a second object refuses; JSON whitespace around it is allowed); a duplicate
+    key refuses (compared after unescaping, so `"decisio\u006e"` duplicates `"decision"`); exactly the four keys,
+    no other and none missing; every value a JSON **string** (the amount too: no float); `reservation` a marker
+    pathname; `spend_sha256` 64 lowercase hex; `amount_usd` a plain non-negative decimal.
+  - `decision` must be exactly `"authorize"`. `"decline"`, `"Authorize"`, `"approved"` or anything else refuses: a
+    declined or other decision is never an act.
+  - The line must name **this** reservation pathname, **this** spend file's sha256 and **this** amount (exact
+    decimal, NOTE 3's rule: `"0.210"` agrees with the file's `0.21`; `"0.2099999"` does not).
+  - **Prose is never read as an authorization.** An entry that only describes the settle (approved in words, or
+    declined, with every detail repeated) refuses. So does any other line in the section that contains
+    `SETTLE-AUTHORIZE` (indented, quoted, inside a list item or inline code, a second line, a prose mention).
+  - **Untrusted records.** `--decision-log <path>` remains for dry runs and rehearsals; with `--yes` the CLI takes
+    the act only from the canonical log, this checkout's `governance/decision-log.md` (compared by real path), and
+    refuses any other file before anything is read or written.
+  - All of this happens before an act's mac is computed, so no act is minted for a refused entry.
+- **Unchanged:** the act's mac, its key (derived from `INGEST_SECRET`), the record schema and the window reader.
+
+### Signer custody (NOTE 3a): settlement stays disabled until the curator decides
+
+The act is only as trustworthy as the custody of the key that signs it. As built, the key is derived from
+`INGEST_SECRET`, and this round does not change key handling. **No settle is to be run, dry or `--yes`, against the
+live ledger until the curator confirms who holds the signing key.** The options:
+
+- **(a) Keep `INGEST_SECRET`**, if and only if the curator is its only holder (no operator, CI job, deployment
+  environment or agent seat can read it). Then a valid mac means the curator acted. If the engine's deployment
+  environment also holds it (it does today: the ingest, operator and other curator-gated endpoints read it), anyone who can read that environment can mint
+  an act, and (a) is not enough.
+- **(b) A separate curator-only key**, used for nothing but settle acts and held only by the curator (for example a
+  new secret `SETTLE_ACT_SECRET`, never placed in the deployment environment, or an Ed25519 key pair whose private
+  half only the curator holds while the reader carries the public half). This needs a small follow-up change; it is
+  not built here.
+
+Until the curator chooses, the settle step stays as it is: built, tested on the in-memory store, not deployed and
+never run against the live ledger.
 
 ## Round 46: what changed
 
@@ -50,11 +101,16 @@ The mac covers exactly this text (one line, keys in this order):
  "acted_at":"<ISO instant>"}
 ```
 
-and the decision-log entry it names must read, in substance:
+and the decision-log entry it names must carry (round 47) exactly one structured authorization line; the prose
+around it is for people and is never read as the act:
 
 ```
 ## DL-#### · <date> · Settle reservation <…>
-- Decider: xz. Reservation budget/spend/<day>/<stem>.json; spend file sha256 <64 hex>; settled at $0.21.
+- Decider: xz
+- Reason: <one public line>
+SETTLE-AUTHORIZE: {"reservation":"budget/spend/<day>/<stem>.json","spend_sha256":"<64 hex>","amount_usd":"0.21","decision":"authorize"}
+- Source: this entry
+- Logged: <date> by <who>
 ```
 
 The settle record (schema `budget-settle/3`, one canonical line):
@@ -106,8 +162,9 @@ until the reservation leaves the window, about 30 days later.
   reader would carry only the public key, so no operator holding the engine's secrets could mint an act).
 - **Binding field.** Built: the spend file's `"reservation"` equals the marker pathname. Other option: a run id in
   both the marker body and the spend file (needs a uniqueness rule across reservations).
-- **Decision-log match.** Built: the entry must name the reservation pathname, the sha256 and the amount. Other
-  options: the reservation and sha256 only; or a fixed line format.
+- **Decision-log match.** Built (round 47, Dot R47-F1): a fixed line format, `SETTLE-AUTHORIZE: {…}` with
+  `"decision":"authorize"`, bound to the reservation pathname, the sha256 and the amount. Round 46 matched the three
+  in the entry's text, which accepted a declined entry; that option is withdrawn.
 - **Exact decimal.** Built: `0.210` agrees with `0.21`. Other option: identical text only.
 - **Older reservations** (no `"reservation"` in their spend file, Problem 6's $15 among them) stay counted in full.
   Other option, not built: a curator-attested exception for a named reservation.
@@ -132,11 +189,14 @@ attempted and not confirmed (read the ledger before any retry).
 node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-budget-settle.mjs
 ```
 
-32 tests on the in-memory blob store: BS-01 to BS-17 (round 44), R45-B1, R45-B2, R45-B3, R45-Q3 and R45-NOTE
+37 tests on the in-memory blob store: BS-01 to BS-17 (round 44), R45-B1, R45-B2, R45-B3, R45-Q3 and R45-NOTE
 (Dot's round-45 findings; each failed at 5e81778), POL-Q1a, POL-Q1b, POL-Q2a, POL-Q2b, POL-Q3 (one per policy
 point), and R46-F1, R46-F2, R46-F3, R46-NOTE3 and R46-BIND (Dot's round-46 findings; each fails at ce2f92e on its
 finding and passes from the round-46 fix on; the file imports round-46 names through a namespace so it still loads
-at ce2f92e). From round 46 every test uses the schema-3 record and a test-only `INGEST_SECRET`. The round-44 runs
+at ce2f92e), and five R47-F1 tests (Dot's round-47 finding: an approved/declined pair with identical details, prose
+only, a mismatched reservation, digest or amount, a malformed authorization incl. duplicate keys, a BOM and trailing
+content, and an untrusted `--decision-log` with `--yes`; each fails at 3ce8253 and passes from the round-47 fix on).
+The round-47 runs are in `round47/` with their sha256 in `round47/SHA256SUMS`. From round 46 every test uses the schema-3 record and a test-only `INGEST_SECRET`. The round-44 runs
 (Node 22 and Node 24, twice each, with every other budget suite) are in `round44/`, listed with their sha256 in
 `round44/SHA256SUMS`; they are of 5e81778.
 
