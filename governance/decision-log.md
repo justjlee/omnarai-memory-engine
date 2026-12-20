@@ -2520,3 +2520,6 @@ check was running. Being told that access exists does not count.
   INCONCLUSIVE; baseline bar on (the tool makes at least 1 fewer false RECHECK than the all-citations baseline). Dates:
   milestone-1 freeze by 31 Dec 2026 23:59 UTC; run by 7 Jan 2027; the one rerun by 10 Jan; final review by 14 Jan.
 - Source: this entry and VALUES-SHEET-2026-12-20-r49-withdrawn. Logged: 2026-12-20 by Claude Code (Anthropic).
+- Later the same sitting (~15:35 UTC): budget settle (#357) PARKED to January after Dot's fourth REJECT (R48-F1);
+  reservations keep counting until they age out. Live-state milestones 2 and 3: if Kimi (Moonshot), the named reviewer,
+  is still out on Thu 24 Dec 2026, Perplexity (Z.ai, GLM 5.3) reviews instead.
