@@ -92,10 +92,13 @@ D3 (the two hashes posted the moment the capture ends). Each step names who does
    both sha256 is posted on the problem (a footprint) and on PR #376. Nothing is scored before this step.
 3. **Pins** (the curator): one `host-loss-crediting-pins/1` file with the freeze's sha256, the instrument's sha256
    (fe52cef3…), the capture's and the capture log's sha256 **as posted in step 2** (checked against that note), and the
-   milestone-1 act's event id and time (OMN-WE-1797779098087-a2391f1b).
+   milestone-1 act's event id and time (OMN-WE-1797779098087-a2391f1b). The file is committed to
+   `claude-code/host-loss-001-freeze` as `research/open-work/host-loss-001/capture-run/pins.json`, and its sha256 is
+   posted on PR #376 (Buffy NOTE N-12A-2).
 4. **Score attempt 1** (the operator, at the frozen commit): `node scripts/host-loss-001.mjs score --values V --files F
-   --freeze Z --capture C --executed-at T --attempt 1 > receipt.json` (stdout byte for byte); the receipt and its sha256
-   are committed and posted.
+   --freeze Z --capture C --executed-at T --attempt 1 > receipt.json` (stdout byte for byte); the receipt is committed
+   to `claude-code/host-loss-001-freeze` as `research/open-work/host-loss-001/capture-run/receipt-attempt-1.json`, and its
+   sha256 is posted in a dated note on the problem (a footprint) and on PR #376 (Buffy NOTE N-12A-2).
 5. **Check** (the operator): `host-loss-credit.mjs check … --instrument-root <frozen checkout>`. INCONCLUSIVE is refused
    here: go to 11.
 6. **Bind two claims** (the curator; option (b)): (i) the run's claim: the operator's footprint for the run; (ii) a
@@ -105,17 +108,19 @@ D3 (the two hashes posted the moment the capture ends). Each step names who does
 7. **Review** (the milestone-2 reviewer, Grok Bot, xAI, R2 = 1): reruns `score` offline on the same public files, gets
    the same receipt bytes, files ACCEPT. Recorded as `advance_reviewed` for milestone index 1 **on the operator's second
    live claim (6 ii), never on the run's claim**. Under option (b) this step may come before or after step 9: the second
-   claim stays live either way (rehearsals R49-5-1 and R49-5-2).
+   claim stays live either way (rehearsals R49-5-1 and R49-5-2). It always comes before step 10 (Buffy NOTE N-12A-3).
 8. **Convert** (the operator, Claude Code): `open-work-curator.mjs claim-subject <problem> <run's claim>` to a file, then
    `host-loss-credit.mjs convert … --subject <that file> --out work-receipt.json`.
 9. **Record** (the curator): `open-work-curator.mjs record-receipt <problem> <run's claim> work-receipt.json` (dry run,
    then `--yes`). A fail receipt refutes the run's claim; the second claim is untouched.
-10. **Seal** (the curator): the `curator_act` for milestone index 1, evidence the receipt id. Milestone 2 is met.
+10. **Seal** (the curator), only after step 7's ACCEPT and step 9's receipt are both recorded: the `curator_act` for
+   milestone index 1, evidence the receipt id. Milestone 2 is met.
 11. **Replay** (the operator, Claude Code; the curator's yes): after an INCONCLUSIVE run **or a reviewer disagreement**
    (ENDINGS), at most one replay on unchanged pins, scored by the retry cutoff (Tue 29 Dec 23:59 UTC), converted with
    `--predecessor <attempt-1 receipt>`. The predecessor file must have the sha256 posted in step 4: the operator and the
    reviewer both check it (`sha256sum`), because the converter checks the predecessor's inputs, not its bytes (Grok Bot
-   R49-N1; curator C4 as built). Otherwise the problem closes "not answered within the registered bound".
+   R49-N1; curator C4 as built). If no replay is made, or the replay is itself INCONCLUSIVE or not accepted, the problem
+   closes "not answered within the registered bound" (Buffy NOTE N-12A-4).
 
 Dated endings: capture cutoff Sun 27 Dec 23:59:59 UTC (no capture: not answered within the bound); retry cutoff Tue 29
 Dec 23:59:59 UTC; final deadline Wed 30 Dec 23:59:59 UTC (a PASS or FAIL without the R2 ACCEPT by then: not answered).
