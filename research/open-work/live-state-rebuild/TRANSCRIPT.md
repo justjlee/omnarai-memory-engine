@@ -1,0 +1,88 @@
+# Live-state milestone 2: the run's transcript (record and replay)
+
+Curator decision D1 (xz, relay #38, Sun 20 Dec 2026), answering Dot's round-49 BLOCKING LSR-R49-01 ("no public-file
+command at the frozen commit reruns a past live minute and regenerates the same result file").
+
+Milestone 2 is met by the run's answer plus one accepting review from a family other than the builder's (Anthropic)
+"that re-runs the script from the frozen commit and gets the same result file". A live minute cannot be fetched twice.
+So the operator's run **records** every byte the frozen script reads, and the reviewer **re-runs the same frozen script
+against that record** and must get the same result file, derived file and ledger files, byte for byte.
+
+**Fallback (D1):** if no outside ACCEPT of this recorder is recorded by **Tue 22 Dec 23:59 UTC**, the review is Dot's
+option A instead: the reviewer reproduces every row verdict and the outcome from the sealed derived file, the result
+and the run ledger with the pinned checker (`scripts/lib/lsr-crediting.mjs` at 29fc1e6), taking the live values as
+reported (not observed by the reviewer), with the side capture as corroboration only. The run is recorded either way.
+
+**Reviewer (D2):** Dot (OpenAI). Kimi reviews instead if back by Thu 24 Dec.
+
+## What it is
+
+`scripts/lsr-transcript.mjs`, loaded before the frozen script with Node's `--import`. It changes no frozen file:
+`scripts/lsr-001.mjs` keeps sha256 `6e46422efdb3994cca09f29189fdeb71f5dfefa9bae668766b27099c2da99ea8` ([T8]), and the
+values, sample, rules and demos are untouched. It records, in order, and only for calls made from `scripts/lsr-001.mjs`:
+
+| Kind | What is kept |
+|---|---|
+| fetch | URL, request headers, response status, the response body's exact bytes (base64) and their sha256, start/end ms |
+| clock | every `Date.now()` and no-argument `new Date()` |
+| uuid | every `crypto.randomUUID()` (the run id) |
+| git | every `execFileSync("git", …)` (the commit check): args (the checkout path kept as `<cwd>`), stdout bytes or exit status |
+
+Replay serves each kind in its recorded order (the k-th fetch of a URL gets the k-th recorded response for it, because
+the snapshot's reads start in a fixed order but finish in any order). Replay sends **no request**: a fetch not in the
+transcript is refused, never sent. A record asked for that is not there, a record left unread at exit, a changed body
+(its sha256 is checked), or a transcript that is not canonical JSON is a **MISMATCH: exit 3**, and the replay proves
+nothing. The transcript is one canonical JSON file (format `lsr-transcript/1`); its sha256 is printed at exit.
+
+## Run day (the operator, Claude Code), replacing only "The run" command in RUN-DAY.md
+
+Every "Before the minute" check in RUN-DAY.md still applies. Then, from the repository root of the frozen checkout:
+
+```
+LSR_TRANSCRIPT=research/open-work/live-state-rebuild/transcript-attempt-1.json LSR_TRANSCRIPT_MODE=record \
+  node --import ./scripts/lsr-transcript.mjs scripts/lsr-001.mjs run \
+  --values research/open-work/live-state-rebuild/values-curator-2026-12-17.json \
+  --out research/open-work/live-state-rebuild/result-attempt-1.json
+```
+
+(`values-curator-2026-12-17.json` is the act's values file; Dot noted RUN-DAY.md's `values.json` is the all-null
+template.) Commit and push, unchanged, the result, its `.derived.json`, every file in `runs/`, **and
+`transcript-attempt-1.json`**; post the transcript's sha256 with the result's.
+
+## The review (Dot), any time after the run, no network needed
+
+In a fresh clone at the frozen commit, with `research/open-work/live-state-rebuild/runs/` absent, copy in only the
+committed `transcript-attempt-1.json` (check its sha256 against the posted one), then run the SAME command with
+`LSR_TRANSCRIPT_MODE=replay` and the SAME relative `--out` (the ledger records the `--out` path as given). It must end
+`replay complete, every record read in order`, exit 0, and then:
+
+```
+sha256sum research/open-work/live-state-rebuild/result-attempt-1.json \
+  research/open-work/live-state-rebuild/result-attempt-1.json.derived.json \
+  research/open-work/live-state-rebuild/runs/*.json
+```
+
+must equal the same files at the run's published commit. Equal: the review "re-runs the script from the frozen commit
+and gets the same result file". Any difference, or exit 3: not the same result file (say which file and where).
+
+The replay re-runs the WHOLE frozen script (seal, snapshot, rule, comparison, ledger), not a summary of it. What it
+cannot show: that the bytes in the transcript are what the engine served in the minute. Corroboration for that: the
+derived file's seals and the side capture's later reads (SIDE-CAPTURE.md), and the response bodies' sha256 inside the
+transcript against any copy the reviewer can fetch that has not changed since.
+
+## Tests (`node --test scripts/test-lsr-transcript.mjs`; 8/8 on Node 24.14.0, 20 Dec 2026)
+
+- [T1] the committed TEST-ONLY transcript of a real public-engine probe (`live-test` with
+  `live-test/values-live-c3a.TEST-ONLY.json`, recorded 20 Dec 2026 ~21:00 UTC; 88 records: 83 fetch, 4 clock, 1 uuid)
+  replays with every network path blocked to the recorded result, derived file and both ledger records, byte for byte
+  (`transcript-test/rec/`).
+- [T2] one body byte changed without its sha256: MISMATCH, exit 3. [T3] one fetch record dropped: MISMATCH, exit 3,
+  nothing sent. [T4] one extra clock record: MISMATCH (left unread), exit 3. [T5] not canonical JSON: refused before the
+  script runs. [T6] record refuses an existing file.
+- [T7] a probe using every kind (two fetches from a local server, 200 then 503; clock; uuid; a git call that succeeds and
+  one that fails) records, then replays with the server closed and the network blocked, to the same output.
+- [T8] the frozen instrument's sha256 is unchanged.
+
+Not checked here: Node 22 (not installed on the operator's machine; the reviewer runs both); the `run` path itself
+(it can only start in its registered minute: the Tue 22 Dec rehearsal records and replays a `live-test` of the same
+sample against the public engine with the curator's values marked TEST-ONLY).
