@@ -117,7 +117,7 @@ How each reader answer becomes a status (the shared rules in `captureWith`; ever
 | Answer | Status written |
 |---|---|
 | index, record or bytes lookup 5xx / 429 / timeout / truncated / transport error | that unresolved status (5xx for a transport error); the body is dropped (C6 as built) |
-| the index itself 404/410 (a missing repo, commit or directory) | `http_5xx` (indeterminate; C20) |
+| the index itself 404/410 (a missing repo, commit or directory) | `http_5xx` (indeterminate; C20), except a Hugging Face folder listing 404/410 when the revision's commit record shows the repository and pinned revision exist: `index_absent` (DL-0136) |
 | a listing or record that is not JSON, has a duplicate key, lacks a field the reader uses, or has a field of the wrong type | `http_5xx` (indeterminate) |
 | a paged or cut-off listing (GitHub `truncated: true`, Hub `Link: rel="next"`, CDX resume key) that does not show the file | `http_5xx` (indeterminate; C17). If the file is on the page read, it is present. |
 | a record for another version (GitHub `sha` or Hub `id` other than the pinned commit; a Hub listing entry from another directory) | `http_5xx` (indeterminate) |
@@ -261,8 +261,19 @@ The build had to read each one way to run; each says which reading it uses.
 - **C19 Shared listings read once.** Built: a GitHub tree, a commit record and a Hub directory listing are read once
   per capture and reused for every file (2 GitHub API requests for 40 files: GitHub allows 60 an hour without a key).
   Options: (a) as built; (b) one request per file.
-- **C20 A missing listing** (the repository, commit or directory answers 404/410). Built: indeterminate, as Field 6
-  says of missing lookup evidence. Options: (a) as built; (b) documented absence for every file it would list.
+- **C20 A missing listing** (the repository, commit or directory answers 404/410). **Decided by the curator, 20 Dec
+  2026 (DL-0136), replacing (a) as built:** a Hugging Face listing of a folder inside the repository that answers
+  404/410 is documented absence (`index_absent`) for every planned file under that folder, when a separate read in the
+  same capture shows the repository and the pinned revision exist. That read is the revision's commit record ("list repo
+  commits" at the revision: entry 0's `id` is the revision and its date is not after the clock), the same request as
+  the proof record, read once per capture. A missing repository, revision or commit (the record answers 404/410), a
+  record for another commit, one dated after the clock, a malformed record, or the read itself unresolved (429, 5xx,
+  timeout, cut off, connection failure) stays indeterminate: `http_5xx`, or the read's own unresolved status. A
+  top-level file's root listing is the repository itself, not a folder inside it: a 404 there stays indeterminate.
+  The log's copy entry carries `exists` (what the read showed). **Other sources:** the rule does not apply the same
+  way. GitHub's index is one recursive tree of the whole pinned commit, so it has no folder listing: a 404 there is the
+  repository or commit itself missing and stays indeterminate. The Wayback CDX is a URL query, not a folder listing,
+  and already answers absence with an empty list. The TEST-ONLY test-contract reader is unchanged.
 - **C21 An Internet Archive copy with no capture chosen** records the CDX URL (the request actually made) as its
   `url`. Options: (a) as built; (b) `{web_base}/{original}` (never requested).
 - **C22 GitHub's 403 with a spent rate limit** is indeterminate (`http_5xx`), like any 403. Options: (a) as built; (b)
@@ -335,3 +346,16 @@ a3475b9) and the freeze inputs (#373, 7bd8347) merged. $0, offline.
 - capture_step_sha256 was 83c445002ca67c4fbd68cdf7b89a6540d5d9d8694117dfaea0902dce4bb447a0 (a3475b9) and is now
   09f22c65c2db1f14cf5b28390b7afbf0e04d8e57a0f0bd132de244e900bf6b7c (core and readers changed); capture_rehearsal_sha256
   e012b1a66287c39729bcb7c54e66b62cd2e34bda5150f20e767155db0200e0b8 (54/54; it carries the instrument's new hash).
+
+## DL-0136: C20 for Hugging Face (Claude Code, Anthropic, 20 Dec 2026, after the freeze)
+
+The curator's decision above is in `captureWith` (`scripts/lib/host-loss-capture-readers.mjs`, Hugging Face branch),
+on branch `claude-code/host-loss-001-freeze` as a commit after the freeze. No frozen file changed. 18 new tests
+("DL-0136: ..."): folder listing 404 and 410 in an existing repository and revision -> index_absent (FAIL); the
+repository missing, the revision missing, the commit record 410 -> http_5xx; the existence read itself 429, 500, 503,
+timed out, cut off, connection failure -> unresolved; a record for another commit, dated after the clock, not JSON,
+empty -> http_5xx; a top-level file's root listing 404 -> http_5xx. 16 fail on 7348b39 and pass here; two guards (the
+read is shared with the proof record, one request per capture; a GitHub tree 404 stays indeterminate) pass on both. The
+reader sweep's "hf tree: 404" and "hf tree: 410" cases (which expected indeterminate) are replaced by these. 632/632.
+capture_step_sha256 09f22c65... -> ec426bb3c2066b38c5e6049a4dddcd3a1ecbdd1b3e9c674beef26425d93b2133;
+capture_rehearsal_sha256 unchanged (e012b1a6...): no rehearsal fixture has a Hugging Face folder 404.

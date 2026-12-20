@@ -937,7 +937,8 @@ for (const [n, r, want] of [["404 (proof null, unproven)", { status: 404 }, { st
   SWEEP.push(["gh", `github bytes at the commit: ${n}`, (net) => { net[GRAWC()] = r; }, want, "main"]);
 // Hugging Face tree (index)
 const htree = () => JSON.parse(hfTree("data", ["data/d1.json"]));
-for (const [n, r] of HTTP_CASES) SWEEP.push(["hf", `hf tree: ${n}`, (net) => { net[HTREE()] = r; }, UNRES()]);
+// (404 and 410 of the folder listing are DL-0136's rule: see the DL-0136 tests below)
+for (const [n, r] of HTTP_CASES.filter(([n]) => !/^4(04|10)/.test(n))) SWEEP.push(["hf", `hf tree: ${n}`, (net) => { net[HTREE()] = r; }, UNRES()]);
 for (const [n, f] of [
   ["not JSON", () => "]"], ["an object", () => ({ files: htree() })], ["an entry without type", () => { const t = htree(); delete t[0].type; return t; }], ["an entry of an unknown type", () => { const t = htree(); t[0].type = "blob"; return t; }],
   ["an entry without path", () => { const t = htree(); delete t[0].path; return t; }], ["an entry without oid", () => { const t = htree(); delete t[0].oid; return t; }], ["an entry size a string", () => { const t = htree(); t[0].size = "14"; return t; }],
@@ -1109,6 +1110,65 @@ test("Antigravity N-1: run-suites.sh --which falls back to node on PATH when its
 test("Antigravity N-1: run-suites.sh refuses an override of the wrong major (never relabels a run)", () => {
   const r = which({ PATH: mkdtempSync(join(tmpdir(), "hl-path-")), [`HL_NODE${OTHER}`]: process.execPath });
   assert.match(r.stdout, new RegExp(`^node${OTHER} NOT FOUND$`, "m")); assert.match(r.stderr, new RegExp(`is Node ${MAJOR}, not Node ${OTHER}`)); assert.equal(r.status, 1);
+});
+
+// ══ curator decision of 20 Dec 2026 (DL-0136), replacing README C20 (a) for Hugging Face: a folder listing 404/410 in a
+// repository whose repository and pinned revision are shown to exist (the revision's commit record, read in the same
+// capture) is documented absence; a missing repository, revision or commit, or a failed existence read, stays
+// indeterminate. Each test below fails on 7348b39 and passes here, apart from the two marked (guard). ══
+const hfD1Note = (x) => x.x.r.log.copies.find((y) => y.file_id === "d1" && y.source_id === "hf");
+for (const [code, r] of [["404", { status: 404, headers: { "x-error-code": "EntryNotFound" } }], ["410", { status: 410 }]]) {
+  test(`DL-0136: hf folder listing ${code} in an existing repository and revision -> index_absent (documented absence), #370 scores FAIL`, async () => {
+    const x = await readerCase("hf", (net) => { net[HTREE()] = r; });
+    assert.equal(x.c.status, "index_absent"); assert.equal(x.c.proof, null);
+    assert.equal(x.s.verdict, "FAIL"); assert.equal(x.s.rows.find((y) => y.file_id === "d1").outcome, "LOST");
+    assert.match(hfD1Note({ x: x.x }).exists, /^REVISION_EXISTS: /);
+  });
+}
+for (const [name, tree, rec] of [
+  ["the repository missing (listing and commit record 404 RepoNotFound)", { status: 404, headers: { "x-error-code": "RepoNotFound" } }, { status: 404, headers: { "x-error-code": "RepoNotFound" } }],
+  ["the revision missing (listing and commit record 404 RevisionNotFound)", { status: 404, headers: { "x-error-code": "RevisionNotFound" } }, { status: 404, headers: { "x-error-code": "RevisionNotFound" } }],
+  ["the commit record 410", { status: 404 }, { status: 410 }],
+]) test(`DL-0136: hf folder listing 404 and ${name} -> indeterminate (http_5xx), #370 scores INCONCLUSIVE`, async () => {
+  const x = await readerCase("hf", (net) => { net[HTREE()] = tree; net[HCOMMITS()] = rec; });
+  assert.equal(x.c.status, "http_5xx"); assert.equal(x.s.verdict, "INCONCLUSIVE");
+  assert.match(hfD1Note(x).exists, /^INDETERMINATE:RECORD_HTTP_4(04|10) /);
+});
+for (const [name, rec, want] of [
+  ["429", { status: 429 }, "http_429"], ["500", { status: 500 }, "http_5xx"], ["503", { status: 503 }, "http_5xx"],
+  ["a timeout", { status: 200, body: "[]", delay_ms: 5000 }, "timeout"], ["cut mid-body", { status: 200, body: "[1,2,3,4,5,6]", cut_after: 3 }, "truncated"],
+  ["a connection failure", { error: "ECONNRESET" }, "http_5xx"],
+]) test(`DL-0136: hf folder listing 404 and the existence read itself ${name} -> unresolved ${want}, #370 scores INCONCLUSIVE`, async () => {
+  const x = await readerCase("hf", (net) => { net[HTREE()] = { status: 404 }; net[HCOMMITS()] = rec; });
+  assert.equal(x.c.status, want); assert.equal(x.s.verdict, "INCONCLUSIVE");
+  assert.match(hfD1Note(x).exists, /^UNRESOLVED:/);
+});
+for (const [name, f] of [
+  ["a record for another commit", () => { const c = JSON.parse(hfCommits()); c[0].id = "a".repeat(40); return c; }],
+  ["a record dated after the capture's clock", () => { const c = JSON.parse(hfCommits()); c[0].date = "2027-01-07T00:00:00.001Z"; return c; }],
+  ["a record that is not JSON", () => "x"], ["an empty record list", () => []],
+]) test(`DL-0136: hf folder listing 404 and the existence read gives ${name} -> indeterminate (http_5xx)`, async () => {
+  const x = await readerCase("hf", (net) => { net[HTREE()] = { status: 404 }; net[HCOMMITS()] = J(f()); });
+  assert.equal(x.c.status, "http_5xx"); assert.equal(x.s.verdict, "INCONCLUSIVE");
+  assert.match(hfD1Note(x).exists, /^INDETERMINATE:/);
+});
+test("DL-0136: a top-level file whose root listing answers 404 -> indeterminate (the root is the repository, not a folder inside it)", async () => {
+  const { captureWith } = await import("./lib/host-loss-capture-readers.mjs");
+  const l = { ...R("hf"), path: "d1.json" };
+  const calls = [];
+  const h = { lookup: async (u) => { calls.push(u); return u === READER_URLS.hfTree(l) ? { status: "http_404", chain: [], body: null, cause: "HTTP_404" } : { status: "ok", chain: [], body: B(hfCommits()), cause: null }; },
+    cached: (k, fn) => fn(), now: () => Date.parse(CLOCK), proofKind: "git_hf_commit" };
+  const c = await captureWith(l, h);
+  assert.equal(c.status, "http_5xx"); assert.match(c.note.exists, /^NOT_READ/); assert.deepEqual(calls, [READER_URLS.hfTree(l)]);
+});
+test("DL-0136 (guard): the existence read is the proof's commit record, read once per capture (no extra request when another file needs its proof)", async () => {
+  const x = await readerCase("hf", (net) => { net[HTREE()] = { status: 404 }; });
+  const n = x.x.r.log.requests.filter((q) => q.url === HCOMMITS()).length;
+  assert.equal(n, 1);
+});
+test("DL-0136 (guard) applies to Hugging Face only: a GitHub tree 404 (the repository or commit itself) stays indeterminate", async () => {
+  const x = await readerCase("gh", (net) => { net[TREE()] = { status: 404 }; });
+  assert.equal(x.c.status, "http_5xx"); assert.equal(x.s.verdict, "INCONCLUSIVE");
 });
 
 // Last: nothing in this process touched the global fetch.

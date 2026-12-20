@@ -320,7 +320,7 @@ export async function captureWith(loc, h) {
       note.index = p.present ? "PRESENT" : `ABSENT: ${p.why}`;
       return p.present ? { go: true, p } : { status: "index_absent" };
     }
-    if (IS_GONE(r.status)) { note.index = `INDETERMINATE:INDEX_${r.status.toUpperCase()}`; return { status: INDET }; } // the index itself missing is not documented absence
+    if (IS_GONE(r.status)) { note.index = `INDETERMINATE:INDEX_${r.status.toUpperCase()}`; return { status: INDET, gone: r.status }; } // the index itself missing is not documented absence (but see DL-0136 below)
     note.index = r.cause; return { status: r.status };
   };
   // proof: a dated record answer, then (for git) the bytes at that commit, hashed
@@ -364,6 +364,32 @@ export async function captureWith(loc, h) {
   if (loc.reader === "huggingface/1") {
     const url = URLS.hfResolve(loc, loc.content_revision);
     const ix = await indexStep(URLS.hfTree(loc), {}, (b, link) => readHfTree(b, link, loc.path));
+    if (ix.gone) {
+      // Curator decision of 20 Dec 2026 (DL-0136), replacing README C20 (a) for Hugging Face: a listing of a FOLDER
+      // inside the repository that answers 404/410 is documented absence (index_absent) for every planned file under
+      // that folder, once a separate read in the same capture shows the repository AND the pinned revision exist.
+      // That read is the revision's commit record (the same request as the proof record, read once per capture).
+      // A missing repository, revision or commit (the record 404/410), a record for another commit, a record dated
+      // after the clock, a malformed record, or the read itself unresolved stays indeterminate. The root listing
+      // (a file at the top level) is the repository itself, not a folder inside it: indeterminate as before.
+      const dir = loc.path.includes("/") ? loc.path.slice(0, loc.path.lastIndexOf("/")) : "";
+      if (dir === "") { note.exists = "NOT_READ: the listing is the repository root"; return out(url, [], ix.status, null, null); }
+      const cu = URLS.hfCommits(loc);
+      const ex = await h.cached(`proof ${cu}`, () => h.lookup(cu, "proof", false, {}));
+      if (ex.status === "ok") {
+        const p = readHfCommits(ex.body, loc.revision, h.now());
+        if (p.ok) {
+          note.exists = `REVISION_EXISTS: ${loc.revision} dated ${p.date}`;
+          note.index = `ABSENT: the folder listing answered ${ix.gone}; the repository and the pinned revision exist (DL-0136)`;
+          return out(url, [], "index_absent", null, null);
+        }
+        note.exists = `INDETERMINATE:${p.cause.replace(/^INDETERMINATE:/, "")}`;
+        return out(url, [], INDET, null, null);
+      }
+      if (IS_GONE(ex.status)) { note.exists = `INDETERMINATE:RECORD_${ex.status.toUpperCase()} (the repository, revision or commit is missing)`; return out(url, [], INDET, null, null); }
+      note.exists = `UNRESOLVED:${ex.cause}`;
+      return out(url, [], ex.status, null, null);
+    }
     if (!ix.go) return out(url, [], ix.status, null, null);
     const cr = await h.lookup(url, "content", true, {}); note.content = cr.cause;
     if (cr.status !== "ok") return out(url, cr.chain, cr.status, null, null);
