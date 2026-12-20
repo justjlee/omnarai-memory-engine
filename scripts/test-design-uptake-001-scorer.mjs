@@ -5,7 +5,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs"; import os from "node:os"; import path from "node:path";
-import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url"; import { createHash } from "node:crypto";
 import * as S from "./lib/design-uptake-001-scorer.mjs";
 import { runAll, caseDir } from "./fixtures/design-uptake-001/two-run.mjs";
 import { BUNDLE_PATH } from "./fixtures/design-uptake-001/build.mjs";
@@ -22,6 +22,8 @@ const cli = (dir, extra = ["--test-only"]) => spawnSync(process.execPath, [CLI, 
 // load a case as parsed objects, optionally edited, and score it through the library
 function load(c) { const t = Object.fromEntries(FILES.map((f) => [f, read(c, f)])); return { values: JSON.parse(t["values.json"]), lessons: JSON.parse(t["lessons.json"]), drafts: JSON.parse(t["drafts.json"]), checkers: [JSON.parse(t["labels-A.json"]), JSON.parse(t["labels-B.json"])], shas: { values: S.sha256(t["values.json"]), lessons: S.sha256(t["lessons.json"]), drafts: S.sha256(t["drafts.json"]), checkers: [S.sha256(t["labels-A.json"]), S.sha256(t["labels-B.json"])] } }; }
 const scoreOf = (x, testOnly = true) => S.score({ ...x, testOnly });
+// round 47 (b): the TEST-ONLY placeholder hash build.mjs pins for a draft
+const draftHash = (d) => createHash("sha256").update(`TEST-ONLY placeholder bytes of draft ${d}`).digest("hex");
 
 test("F0 the committed TEST-ONLY bundle rebuilds byte-identical from build.mjs, and --out writes the same case folders", () => {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "du001-"));
@@ -72,7 +74,7 @@ for (const c of CASES) {
 test("DU-CL21 order: the next N eligible drafts by registration time, id tiebreak; first filed strictly after the freeze act and before the bound", () => {
   const x = load("pass");
   assert.deepEqual(scoreOf(x).scored_drafts, ["D1", "D2"]); // D0 before the freeze, D4 after the bound, D2/D3 tie -> D2
-  const y = load("pass"); y.values.N = 3; for (const c of y.checkers) { c.drafts.D3 = "whole"; for (const l of Object.keys(c.labels)) c.labels[l].D3 = "NOT APPLICABLE"; }
+  const y = load("pass"); y.values.N = 3; for (const c of y.checkers) { c.drafts.D3 = "whole"; c.content_sha256.D3 = draftHash("D3"); for (const l of Object.keys(c.labels)) c.labels[l].D3 = "NOT APPLICABLE"; }
   assert.deepEqual(scoreOf(y).scored_drafts, ["D1", "D2", "D3"]);
   const z = load("pass"); z.drafts.drafts.find((d) => d.id === "D1").first_filed_at = z.values.m1_freeze_act_at;
   const r = scoreOf(z); // D1 first filed AT the freeze act is not after it: the set becomes D2, D3
@@ -124,7 +126,7 @@ test("V7: every curator value is required with no default; each one null is refu
   assert.throws(() => scoreOf(x), /pinned_list\.revision/);
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, "research/open-work/design-uptake-001/scorer/values.json"), "utf8"));
   assert.ok(S.VALUE_KEYS.every((k) => v[k] === null), "the committed values.json sets nothing");
-  assert.throws(() => S.checkValues(v), /curator values not set \(no default; V7\): decided_at, N, embodied_threshold, cited_threshold, agreement_floor, agreement_below_floor_rule, designer_family, list_maker_family, m1_freeze_act_at, m2_bound_at, lessons_sha256, pinned_list$/);
+  assert.throws(() => S.checkValues(v), /curator values not set \(no default; V7\): decided_at, N, embodied_threshold, cited_threshold, agreement_floor, agreement_below_floor_rule, designer_family, list_maker_family, m1_freeze_act_at, m2_bound_at, lessons_sha256, pinned_list, barred_families$/);
 });
 
 test("V4: TEST-ONLY inputs are refused on the real path, and --test-only refuses an unmarked input", () => {
@@ -181,6 +183,7 @@ test("F-DU1 (B1): drafts.fetch=\"failed\" with empty checker drafts ({}) and emp
   x.drafts.drafts = [];
   for (const c of x.checkers) {
     c.drafts = {};
+    c.content_sha256 = {};
     c.labels = Object.fromEntries(Object.keys(c.labels).map((l) => [l, {}]));
   }
   const r = scoreOf(x);
@@ -192,6 +195,7 @@ test("F-DU1 (B1): drafts.fetch=\"failed\" with empty checker drafts ({}) and emp
 test("F-DU2 (B1): empty checker A drafts ({}) with empty lesson labels returns INCONCLUSIVE (completeness miss)", () => {
   const x = load("pass");
   x.checkers[0].drafts = {};
+  x.checkers[0].content_sha256 = {};
   x.checkers[0].labels = Object.fromEntries(Object.keys(x.checkers[0].labels).map((l) => [l, {}]));
   const r = scoreOf(x);
   assert.equal(r.answer, "INCONCLUSIVE");
@@ -253,6 +257,7 @@ test("N1: agreement below floor (V1=\"b\") + zero credited applicable pairs dedu
 test("N2: extra draft outside expected marked \"failed\" triggers completeness miss only, not DU-CL4 fetch failure", () => {
   const x = load("pass");
   x.checkers[0].drafts.D3 = "failed";
+  x.checkers[0].content_sha256.D3 = null;
   for (const l of Object.keys(x.checkers[0].labels)) x.checkers[0].labels[l].D3 = null;
   const r = scoreOf(x);
   assert.equal(r.answer, "INCONCLUSIVE");
@@ -271,7 +276,7 @@ test("N4: iso() refuses impossible UTC calendar date (2026-02-30T00:00:00Z) and 
   assert.throws(() => scoreOf(afterBound), /decided_at must be before m2_bound_at/);
 });
 
-test("N7: whitespace-only revision is refused in values and drafts, and NO ANSWER precedes label checks when eligible < N", () => {
+test("N7: whitespace-only revision is refused in values and drafts; NO ANSWER with well-formed checker files (R47 (d): a malformed checker file is refused)", () => {
   const wsVal = load("pass");
   wsVal.values.pinned_list.revision = "   ";
   wsVal.drafts.revision = "   ";
@@ -280,7 +285,6 @@ test("N7: whitespace-only revision is refused in values and drafts, and NO ANSWE
   wsDraft.drafts.revision = "   ";
   assert.throws(() => S.checkDraftList(wsDraft.drafts), /drafts.revision: must be a non-empty string/);
   const noAns = load("no-answer-under-n");
-  for (const c of noAns.checkers) { c.drafts = {}; c.labels = {}; }
   const r = scoreOf(noAns);
   assert.equal(r.answer, "NO ANSWER");
   assert.deepEqual(r.eligible_drafts, ["D1", "D2", "D3"]);
@@ -426,6 +430,7 @@ test("malformed: checker labels empty map ({}) when lessons non-empty is refused
 test("malformed: checker drafts empty map ({}) on fetch=\"whole\" yields INCONCLUSIVE (completeness miss)", () => {
   const x = load("pass");
   x.checkers[1].drafts = {};
+  x.checkers[1].content_sha256 = {};
   x.checkers[1].labels = Object.fromEntries(Object.keys(x.checkers[1].labels).map((l) => [l, {}]));
   const r = scoreOf(x);
   assert.equal(r.answer, "INCONCLUSIVE");
@@ -465,4 +470,153 @@ test("malformed: checker notes wrong type (string instead of array) is refused",
 test("malformed: checker same seat id for A and B is refused", () => {
   const x = load("pass"); x.checkers[1].checker = x.checkers[0].checker;
   assert.throws(() => scoreOf(x), /the two checkers must be two seats/);
+});
+
+// --- Round 47 item 2A: one test per change (a)-(d); each FAILS at 31d116ae and PASSES at this commit ---
+
+test("R47-a (Q1 (c)): inconclusive-two-causes gives both DU-CL19 follow-ups, in DU-CL19's order, for V1 a, b and c", () => {
+  const ZERO = "extend once to the next eligible draft within the re-check bound (DU-CL19)";
+  for (const r of ["a", "b", "c"]) {
+    const x = load("inconclusive-two-causes"); x.values.agreement_below_floor_rule = r;
+    const o = scoreOf(x);
+    assert.equal(o.answer, "INCONCLUSIVE");
+    assert.deepEqual(o.inconclusive_causes.map((c) => c.cause), ["agreement below floor", "zero credited applicable pairs"]);
+    assert.equal(o.follow_up, `(1) ${ZERO}; (2) curator value V1 (${r}): ${S.BELOW_FLOOR_RULES[r]} (DU-CL19)`);
+  }
+  // a single cause keeps its own follow-up unchanged
+  assert.equal(scoreOf(load("inconclusive-fetch-draft")).follow_up, "re-run once on the same N eligible drafts (DU-CL19)");
+  assert.equal(scoreOf(load("inconclusive-zero-credited-applicable")).follow_up, ZERO);
+});
+
+test("R47-b (Q9 (b)): a checker whose fetched hash for a scored draft differs from the pinned entry -> INCONCLUSIVE (fetch failure)", () => {
+  const x = load("pass");
+  x.checkers[1].content_sha256.D2 = "f".repeat(64);
+  const r = scoreOf(x);
+  assert.equal(r.answer, "INCONCLUSIVE");
+  assert.deepEqual(r.inconclusive_causes.map((c) => c.cause), ["fetch failure"]);
+  assert.match(r.inconclusive_causes[0].detail, /checker CHECKER-B's fetched hash for scored draft D2 differs from the pinned entry/);
+  // the pinned entry's own hash changed instead: the same outcome
+  const y = load("pass"); y.drafts.drafts.find((d) => d.id === "D1").content_sha256 = "e".repeat(64);
+  assert.deepEqual(scoreOf(y).inconclusive_causes.map((c) => c.cause), ["fetch failure"]);
+  // a draft outside the scored set (D3) with a different hash changes nothing (as N2 for fetch status)
+  const z = load("pass");
+  z.checkers[0].drafts.D3 = "whole"; z.checkers[0].content_sha256.D3 = "d".repeat(64);
+  for (const l of Object.keys(z.checkers[0].labels)) z.checkers[0].labels[l].D3 = "ABSENT";
+  const rz = scoreOf(z);
+  assert.equal(rz.answer, "INCONCLUSIVE");
+  assert.deepEqual(rz.inconclusive_causes.map((c) => c.cause), ["completeness miss"]);
+  // matching hashes: PASS as before
+  assert.equal(scoreOf(load("pass")).answer, "PASS");
+});
+
+test("R47-c (Q11 (b)): designer_family equal to list_maker_family is refused, and a checker of a barred family is refused", () => {
+  const x = load("pass"); x.values.list_maker_family = "test-designer-family";
+  assert.throws(() => scoreOf(x), /designer_family and list_maker_family must differ \(DU-CL9/);
+  const y = load("pass"); y.values.barred_families = ["TEST-FAMILY-B"];
+  assert.throws(() => scoreOf(y), /checker CHECKER-B is of a barred family/);
+  const z = load("pass"); z.values.barred_families = ["  test-family-a  "];
+  assert.throws(() => scoreOf(z), /checker CHECKER-A is of a barred family/);
+  const w = load("pass"); w.values.barred_families = ["TEST-OTHER-FAMILY"];
+  assert.equal(scoreOf(w).answer, "PASS");
+});
+
+test("R47-d (N-R46-1): with fewer than N eligible drafts, a malformed checker file is refused, not NO ANSWER", () => {
+  const ok = load("no-answer-under-n");
+  assert.equal(scoreOf(ok).answer, "NO ANSWER");
+  const a = load("no-answer-under-n"); a.checkers[0].schema = "wrong";
+  assert.throws(() => scoreOf(a), /checker A: schema must be design-uptake-001-labels\/0\.1/);
+  const b = load("no-answer-under-n"); b.checkers[1].labels = {};
+  assert.throws(() => scoreOf(b), /checker B\.labels: missing pair/);
+  const c = load("no-answer-under-n"); c.checkers[1].labelled_at = "2026-12-31T00:00:00Z";
+  assert.throws(() => scoreOf(c), /labelled before the values were decided/);
+  const d = load("no-answer-under-n"); d.checkers[0].bogus = 1;
+  assert.throws(() => scoreOf(d), /checker A: unknown key "bogus"/);
+  const e = load("no-answer-under-n"); e.checkers = [{}, {}];
+  assert.throws(() => scoreOf(e), /--test-only takes only inputs marked test_only \(V4\)/); // {} carries no test_only mark
+  const g = load("no-answer-under-n"); g.checkers = [{}, {}]; for (const o of [g.values, g.lessons, g.drafts]) delete o.test_only;
+  assert.throws(() => scoreOf(g, false), /checker A: missing schema/); // real path, nothing marked TEST-ONLY
+  const f = load("no-answer-under-n"); f.checkers[0].family = f.checkers[1].family;
+  assert.throws(() => scoreOf(f), /distinct families/);
+});
+
+// --- Round 47 item 2A (e): malformed-input sweep on every new input (one test name per case) ---
+const d1 = (x) => x.drafts.drafts.find((d) => d.id === "D1");
+const refused = (edit, re) => { const x = load("pass"); edit(x); assert.throws(() => scoreOf(x), re); };
+const RAW_DUP = (file, from, to) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "du001-dup-"));
+  for (const f of FILES) fs.copyFileSync(path.join(FX, "pass", f), path.join(dir, f));
+  const t = fs.readFileSync(path.join(dir, file), "utf8");
+  assert.ok(t.includes(from), `${file} contains ${from}`);
+  fs.writeFileSync(path.join(dir, file), t.replace(from, to));
+  const r = cli(dir); fs.rmSync(dir, { recursive: true, force: true });
+  return r;
+};
+
+// drafts.drafts[].revision
+test("sweep-r47: drafts.drafts[D1].revision missing is refused", () => refused((x) => { delete d1(x).revision; }, /drafts\.drafts\[\d\]: missing revision/));
+test("sweep-r47: drafts.drafts[D1].revision null is refused", () => refused((x) => { d1(x).revision = null; }, /drafts\.drafts\[\d\]\.revision: must be a non-empty string/));
+test("sweep-r47: drafts.drafts[D1].revision empty string is refused", () => refused((x) => { d1(x).revision = ""; }, /drafts\.drafts\[\d\]\.revision: must be a non-empty string/));
+test("sweep-r47: drafts.drafts[D1].revision whitespace-only is refused", () => refused((x) => { d1(x).revision = "   "; }, /drafts\.drafts\[\d\]\.revision: must be a non-empty string/));
+test("sweep-r47: drafts.drafts[D1].revision wrong type (number) is refused", () => refused((x) => { d1(x).revision = 7; }, /drafts\.drafts\[\d\]\.revision: must be a non-empty string/));
+test("sweep-r47: drafts.drafts[D1].revision duplicate key is refused", () => {
+  const r = RAW_DUP("drafts.json", '"revision": "TEST-D1-REV-1"', '"revision": "TEST-D1-REV-1",\n   "revision": "TEST-D1-REV-2"');
+  assert.equal(r.status, 2); assert.match(r.stderr, /duplicate key "revision"/);
+});
+
+// drafts.drafts[].content_sha256
+test("sweep-r47: drafts.drafts[D1].content_sha256 missing is refused", () => refused((x) => { delete d1(x).content_sha256; }, /drafts\.drafts\[\d\]: missing content_sha256/));
+test("sweep-r47: drafts.drafts[D1].content_sha256 null is refused", () => refused((x) => { d1(x).content_sha256 = null; }, /drafts\.drafts\[\d\]\.content_sha256: must be a 64-hex sha256/));
+test("sweep-r47: drafts.drafts[D1].content_sha256 empty string is refused", () => refused((x) => { d1(x).content_sha256 = ""; }, /drafts\.drafts\[\d\]\.content_sha256: must be a 64-hex sha256/));
+test("sweep-r47: drafts.drafts[D1].content_sha256 wrong type (number) is refused", () => refused((x) => { d1(x).content_sha256 = 12345; }, /drafts\.drafts\[\d\]\.content_sha256: must be a 64-hex sha256/));
+test("sweep-r47: drafts.drafts[D1].content_sha256 upper-case hex is refused", () => refused((x) => { d1(x).content_sha256 = d1(x).content_sha256.toUpperCase(); }, /drafts\.drafts\[\d\]\.content_sha256: must be a 64-hex sha256/));
+test("sweep-r47: drafts.drafts[D1].content_sha256 wrong length is refused", () => refused((x) => { d1(x).content_sha256 = d1(x).content_sha256.slice(0, 63); }, /drafts\.drafts\[\d\]\.content_sha256: must be a 64-hex sha256/));
+test("sweep-r47: drafts.drafts[D1].content_sha256 duplicate key is refused", () => {
+  const h = draftHash("D1");
+  const r = RAW_DUP("drafts.json", `"content_sha256": "${h}"`, `"content_sha256": "${h}",\n   "content_sha256": "${h}"`);
+  assert.equal(r.status, 2); assert.match(r.stderr, /duplicate key "content_sha256"/);
+});
+
+// checker content_sha256
+test("sweep-r47: checker content_sha256 missing is refused", () => refused((x) => { delete x.checkers[0].content_sha256; }, /checker A: missing content_sha256/));
+test("sweep-r47: checker content_sha256 null is refused", () => refused((x) => { x.checkers[0].content_sha256 = null; }, /checker A\.content_sha256: must map/));
+test("sweep-r47: checker content_sha256 empty map ({}) is refused", () => refused((x) => { x.checkers[0].content_sha256 = {}; }, /checker A\.content_sha256: missing hash for draft D1/));
+test("sweep-r47: checker content_sha256 wrong type (list) is refused", () => refused((x) => { x.checkers[0].content_sha256 = []; }, /checker A\.content_sha256: must map/));
+test("sweep-r47: checker content_sha256.D1 missing (only D2 given) is refused", () => refused((x) => { delete x.checkers[1].content_sha256.D1; }, /checker B\.content_sha256: missing hash for draft D1/));
+test("sweep-r47: checker content_sha256.D1 null on a draft marked whole is refused", () => refused((x) => { x.checkers[0].content_sha256.D1 = null; }, /checker A\.content_sha256\.D1: must be a 64-hex sha256/));
+test("sweep-r47: checker content_sha256.D1 empty string is refused", () => refused((x) => { x.checkers[0].content_sha256.D1 = ""; }, /checker A\.content_sha256\.D1: must be a 64-hex sha256/));
+test("sweep-r47: checker content_sha256.D1 wrong type (number) is refused", () => refused((x) => { x.checkers[0].content_sha256.D1 = 1; }, /checker A\.content_sha256\.D1: must be a 64-hex sha256/));
+test("sweep-r47: checker content_sha256.D1 malformed hex is refused", () => refused((x) => { x.checkers[0].content_sha256.D1 = "zz".repeat(32); }, /checker A\.content_sha256\.D1: must be a 64-hex sha256/));
+test("sweep-r47: checker content_sha256 extra draft not in its drafts is refused", () => refused((x) => { x.checkers[0].content_sha256.D3 = draftHash("D3"); }, /checker A\.content_sha256: extra draft D3/));
+test("sweep-r47: checker content_sha256.D2 non-null on a draft marked failed is refused", () => {
+  const x = load("inconclusive-fetch-draft"); x.checkers[0].content_sha256.D2 = draftHash("D2");
+  assert.throws(() => scoreOf(x), /checker A\.content_sha256\.D2: a draft not fetched whole carries null/);
+});
+test("sweep-r47: checker content_sha256.D2 missing on a draft marked failed is refused", () => {
+  const x = load("inconclusive-fetch-draft"); delete x.checkers[0].content_sha256.D2;
+  assert.throws(() => scoreOf(x), /checker A\.content_sha256: missing hash for draft D2/);
+});
+test("sweep-r47: checker content_sha256.D1 duplicate key is refused", () => {
+  const h = draftHash("D1");
+  const r = RAW_DUP("labels-A.json", `"D1": "${h}"`, `"D1": "${h}",\n  "D1": "${h}"`);
+  assert.equal(r.status, 2); assert.match(r.stderr, /duplicate key "D1"/);
+});
+
+// values.barred_families
+test("sweep-r47: values.barred_families missing is refused", () => refused((x) => { delete x.values.barred_families; }, /curator values not set \(no default; V7\): barred_families$/));
+test("sweep-r47: values.barred_families null is refused", () => refused((x) => { x.values.barred_families = null; }, /curator values not set \(no default; V7\): barred_families$/));
+test("sweep-r47: values.barred_families empty list ([]) is refused", () => refused((x) => { x.values.barred_families = []; }, /values\.barred_families: must be a non-empty list/));
+test("sweep-r47: values.barred_families wrong type (string) is refused", () => refused((x) => { x.values.barred_families = "TEST-BARRED-FAMILY"; }, /values\.barred_families: must be a non-empty list/));
+test("sweep-r47: values.barred_families wrong type (object) is refused", () => refused((x) => { x.values.barred_families = {}; }, /values\.barred_families: must be a non-empty list/));
+test("sweep-r47: values.barred_families entry empty string is refused", () => refused((x) => { x.values.barred_families = ["TEST-BARRED-FAMILY", ""]; }, /values\.barred_families\[1\]: must be a family name/));
+test("sweep-r47: values.barred_families entry wrong type (number) is refused", () => refused((x) => { x.values.barred_families = [3]; }, /values\.barred_families\[0\]: must be a family name/));
+test("sweep-r47: values.barred_families entry null is refused", () => refused((x) => { x.values.barred_families = [null]; }, /values\.barred_families\[0\]: must be a family name/));
+test("sweep-r47: values.barred_families duplicate key is refused", () => {
+  const r = RAW_DUP("values.json", '"barred_families": [', '"barred_families": ["TEST-X"],\n "barred_families": [');
+  assert.equal(r.status, 2); assert.match(r.stderr, /duplicate key "barred_families"/);
+});
+test("sweep-r47: the committed values.json has barred_families null and is refused", () => {
+  const v = JSON.parse(fs.readFileSync(path.join(ROOT, "research/open-work/design-uptake-001/scorer/values.json"), "utf8"));
+  assert.ok(Object.hasOwn(v, "barred_families")); assert.equal(v.barred_families, null);
+  assert.ok(Object.values(v).every((x, i) => Object.keys(v)[i] === "schema" || x === null));
+  assert.throws(() => S.checkValues(v), /barred_families/);
 });

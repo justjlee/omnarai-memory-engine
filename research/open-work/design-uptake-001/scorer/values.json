@@ -11,5 +11,6 @@
  "m1_freeze_act_at": null,
  "m2_bound_at": null,
  "lessons_sha256": null,
- "pinned_list": null
+ "pinned_list": null,
+ "barred_families": null
 }

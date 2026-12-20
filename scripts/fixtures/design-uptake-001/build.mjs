@@ -14,15 +14,18 @@ const sha = (s) => createHash("sha256").update(s).digest("hex");
 const NA = "NOT APPLICABLE", AB = "ABSENT", ENC = "EMBODIED NOT CITED", EAC = "EMBODIED AND CITED";
 
 const lessonsDoc = (K) => ({ schema: "design-uptake-001-lessons/0.1", test_only: true, lessons: Array.from({ length: K }, (_, i) => ({ id: `L${i + 1}`, source: `SRC-${i + 1} (TEST-ONLY placeholder source)`, precondition: `TEST-ONLY placeholder precondition ${i + 1}`, signature: `TEST-ONLY placeholder signature ${i + 1}` })) });
+// Round 47 item 2A (decision 3, README Q9 (b)): each entry pins the draft's revision and content_sha256 (TEST-ONLY
+// placeholder hashes of placeholder bytes), and each checker's labels file gives the hash of each draft it fetched.
+const draftHash = (d) => sha(`TEST-ONLY placeholder bytes of draft ${d}`);
 // D0 first filed before the freeze act and D4 after the bound: ineligible. D2 and D3 share a registration time (id tiebreak).
 const DRAFTS = {
   schema: "design-uptake-001-drafts/0.1", test_only: true, revision: "TEST-REV-1", cutoff: "2027-02-01T00:00:00Z", fetch: "whole",
   drafts: [
-    { id: "D3", registered_at: "2027-01-12T00:00:00Z", first_filed_at: "2027-01-11T00:00:00Z" },
-    { id: "D0", registered_at: "2027-01-02T00:00:00Z", first_filed_at: "2026-12-30T00:00:00Z" },
-    { id: "D2", registered_at: "2027-01-12T00:00:00Z", first_filed_at: "2027-01-10T00:00:00Z" },
-    { id: "D1", registered_at: "2027-01-05T00:00:00Z", first_filed_at: "2027-01-04T00:00:00Z" },
-    { id: "D4", registered_at: "2027-01-25T00:00:00Z", first_filed_at: "2027-01-21T00:00:00Z" },
+    { id: "D3", registered_at: "2027-01-12T00:00:00Z", first_filed_at: "2027-01-11T00:00:00Z", revision: "TEST-D3-REV-1", content_sha256: draftHash("D3") },
+    { id: "D0", registered_at: "2027-01-02T00:00:00Z", first_filed_at: "2026-12-30T00:00:00Z", revision: "TEST-D0-REV-1", content_sha256: draftHash("D0") },
+    { id: "D2", registered_at: "2027-01-12T00:00:00Z", first_filed_at: "2027-01-10T00:00:00Z", revision: "TEST-D2-REV-1", content_sha256: draftHash("D2") },
+    { id: "D1", registered_at: "2027-01-05T00:00:00Z", first_filed_at: "2027-01-04T00:00:00Z", revision: "TEST-D1-REV-1", content_sha256: draftHash("D1") },
+    { id: "D4", registered_at: "2027-01-25T00:00:00Z", first_filed_at: "2027-01-21T00:00:00Z", revision: "TEST-D4-REV-1", content_sha256: draftHash("D4") },
   ],
 };
 const valuesDoc = (lessonsText, over = {}) => ({
@@ -30,12 +33,12 @@ const valuesDoc = (lessonsText, over = {}) => ({
   embodied_threshold: 0.5, cited_threshold: 0.5, agreement_floor: 0.8, agreement_below_floor_rule: "a",
   designer_family: "TEST-DESIGNER-FAMILY", list_maker_family: "TEST-LIST-MAKER-FAMILY",
   m1_freeze_act_at: "2027-01-01T12:00:00Z", m2_bound_at: "2027-01-20T00:00:00Z", lessons_sha256: sha(lessonsText),
-  pinned_list: { revision: "TEST-REV-1", cutoff: "2027-02-01T00:00:00Z" }, ...over,
+  pinned_list: { revision: "TEST-REV-1", cutoff: "2027-02-01T00:00:00Z" }, barred_families: ["TEST-BARRED-FAMILY"], ...over,
 });
 // grid: {L1: [label for each draft in order]}; drafts: {D1: "whole"|"failed"}
 const labelsDoc = (who, lessonsText, drafts, grid, over = {}) => {
   const ids = Object.keys(drafts);
-  return { schema: "design-uptake-001-labels/0.1", test_only: true, checker: `CHECKER-${who}`, family: `TEST-FAMILY-${who}`, labelled_at: "2027-01-25T00:00:00Z", lessons_sha256: sha(lessonsText), lessons_list_fetch: "whole", drafts, labels: Object.fromEntries(Object.entries(grid).map(([l, row]) => [l, Object.fromEntries(ids.map((d, i) => [d, row[i]]))])), ...over };
+  return { schema: "design-uptake-001-labels/0.1", test_only: true, checker: `CHECKER-${who}`, family: `TEST-FAMILY-${who}`, labelled_at: "2027-01-25T00:00:00Z", lessons_sha256: sha(lessonsText), lessons_list_fetch: "whole", drafts, content_sha256: Object.fromEntries(ids.map((d) => [d, drafts[d] === "whole" ? draftHash(d) : null])), labels: Object.fromEntries(Object.entries(grid).map(([l, row]) => [l, Object.fromEntries(ids.map((d, i) => [d, row[i]]))])), ...over };
 };
 const W2 = { D1: "whole", D2: "whole" };
 const cases = [];
@@ -77,7 +80,7 @@ c("inconclusive-checker-sets-differ", "DU-CL21: the two checkers' fetched sets d
 c("inconclusive-agreement-below-floor", "DU-CL13: 4/6 below the floor 0.8; DU-CL19: the follow-up is the curator value V1", { exit: 0, answer: "INCONCLUSIVE", causes: ["agreement below floor"] }, { a: g(W2, PASS_GRID), b: g(W2, { L1: [EAC, ENC], L2: [ENC, ENC], L3: [NA, NA] }) });
 c("inconclusive-zero-applicable", "DU-CL4: no (lesson, draft) pair is applicable", { exit: 0, answer: "INCONCLUSIVE", causes: ["zero credited applicable pairs"] }, { a: g(W2, { L1: [NA, NA], L2: [NA, NA], L3: [NA, NA] }) });
 c("inconclusive-zero-credited-applicable", "DU-CL17, DU-CL19: the only applicable pair is disputed, so zero credited applicable pairs (5/6 >= floor)", { exit: 0, answer: "INCONCLUSIVE", causes: ["zero credited applicable pairs"] }, { a: g(W2, { L1: [EAC, NA], L2: [NA, NA], L3: [NA, NA] }), b: g(W2, { L1: [AB, NA], L2: [NA, NA], L3: [NA, NA] }) });
-c("inconclusive-two-causes", "DU-CL19 names different follow-ups for agreement below floor and zero credited applicable pairs: README Q1", { exit: 0, answer: "INCONCLUSIVE", causes: ["agreement below floor", "zero credited applicable pairs"], follow_up_question: true }, { a: g(W2, { L1: [EAC, EAC], L2: [NA, NA], L3: [NA, NA] }), b: g(W2, { L1: [AB, AB], L2: [NA, NA], L3: [NA, NA] }) });
+c("inconclusive-two-causes", "DU-CL19 names different follow-ups for agreement below floor and zero credited applicable pairs; README Q1 (c), decision 3: both follow-ups, in DU-CL19's order", { exit: 0, answer: "INCONCLUSIVE", causes: ["agreement below floor", "zero credited applicable pairs"], follow_up_both: true }, { a: g(W2, { L1: [EAC, EAC], L2: [NA, NA], L3: [NA, NA] }), b: g(W2, { L1: [AB, AB], L2: [NA, NA], L3: [NA, NA] }) });
 c("inconclusive-precedes-fail", "DU-CL8, DU-CL17: zero embodied would be FAIL, but a fetch failure holds: INCONCLUSIVE", { exit: 0, answer: "INCONCLUSIVE", causes: ["fetch failure"] }, { a: g({ D1: "whole", D2: "failed" }, { L1: [AB, null], L2: [AB, null], L3: [NA, null] }), b: g(W2, { L1: [AB, AB], L2: [AB, AB], L3: [NA, NA] }) });
 // ── not enough eligible drafts ──
 c("no-answer-under-n", "milestone 2 text and sentence (1): 3 eligible drafts, N = 4: nothing scored", { exit: 3, answer: "NO ANSWER" }, { values: { N: 4 }, a: g(W2, PASS_GRID) });
