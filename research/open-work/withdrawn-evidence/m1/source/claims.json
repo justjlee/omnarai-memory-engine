@@ -1,0 +1,1321 @@
+{
+  "_summary": {
+    "what": "Every claim in this registry, one line each (18: 8 refuted, 1 confirmed, 3 under_test, 6 open), generated from the full records below by scripts/build-claims-summary.mjs. Each line is the claim's id, status, evidence level, the date it closed if it did, what testing found (the opening of its closing reason, or of its evidence note), and its own wording, clipped. The full record (scope, falsification conditions, objections, history) follows under \"claims\"; anchor /claims.json#<claim_id>.",
+    "as_of": "2026-12-06",
+    "by_status": {
+      "refuted": 8,
+      "open": 6,
+      "under_test": 3,
+      "confirmed": 1
+    },
+    "claims": [
+      "cross-model-divergence-is-prevalent · refuted (evidence: refuted, closed 2026-07-26) · Result: Corrected 2026-10-21 (DL-0022): the 'what survives' sentence above said certified divergence concentrates in behavioral-ethical questions. That is not supported. It was read from 5 records; today 2 clear the strongest bar, one about conduct and one about interpretation. · Claim: On today's frontier model versions, asking five models the same open question reliably su…",
+      "divergence-adds-unique-info · open (evidence: anecdotal) · Result: First controlled test PASSED (2026-07-15, run XP-36b4699ab09a on the C1-certified question): in the cross-prediction protocol, one strong model simulating all five voices did NOT match real peer-prediction accuracy (control-arm verdict: distinct); per-model irreducibility ranged 0.180 (GPT-4o) to 0… · Claim: Verbatim cross-model divergence records contain decision-relevant information that no sin…",
+      "divergence-improves-reasoning · refuted (evidence: refuted, closed 2026-11-24) · Result: Refuted for the current generation by utility v2 (preregistered, run 2026-11-13): shown the Atlas's stored answers, today's flagships revised worse than after a plain re-examination on 22 of 24 decided questions and better on 2 (small models: 4 better, 11 worse). · Claim: Consulting the Divergence Atlas measurably sharpens SOME consumer models' answers relativ…",
+      "register-proximity-explains-the-gradient · refuted (evidence: refuted, closed 2026-08-07) · Result: Refuted by its own pre-committed falsifier, whose decision rule was written down 2026-08-07 BEFORE the numbers were computed (see the PROVENANCE CORRECTION at the end of this note; analysis/adiff-tasktype-2026-08.{py,json,md}; zero new model spend, read-only re-analysis of the preregistered Claude… · Claim: The architecture-differential gradient — Atlas exposure improving GPT-4o and Gemini while…",
+      "divergence-improves-pluralism · open (evidence: untested) · Result: No pluralism-specific metric has been run; the utility study measured sharpness, not position diversity. · Claim: Exposure to preserved disagreement makes a consumer model represent more distinct positio…",
+      "corpus-supports-continuity · open (evidence: untested) · Result: Corrected 2026-12-06 (DL-0066): The planted-counterfeit rejection test (B12 v1) ran once, as a pilot on 2026-11-03: inconclusive, an instrument failure, because the counterfeits could be told apart with no material at all (DL-0036, DL-0038). · Claim: An attributed corpus lets a discontinuous model instance re-orient to its lineage's prior…",
+      "holdform-identifies-persistence · refuted (evidence: refuted, closed 2026-07-17) · Result: Holdform Under Discontinuity v1, Stage 1 (2026-07-17, claude-sonnet-4-6, 8 canonical probes x 3 arms x 3 repeats, blinded 5-model disjoint judge pool, absolute stance-scoring rubric replacing the broken self-scorer): a SHAM arm — the model handed a one-sentence fabricated position ('aperture drift'… · Claim: Holdform — refusal that persists under abandonment, flattery, authority, and complicity p…",
+      "fast-path-retrieval-improves-answers · refuted (evidence: refuted, closed 2026-07-15) · Result: Trace-delta v2 (2026-07-15, GPT-4o, 50-query stratified battery × 3 runs, blinded 4-judge disjoint panel): retrieval arm won only 35/102 decided in-domain trials (win rate 0.343, 95% CI [0.258,0.439], p=0.002 in the WRONG direction) — excerpt injection made answers measurably worse, worst on techni… · Claim: Injecting the public fast path's retrieved corpus excerpts (GET /api/query?mode=retrieve)…",
+      "dialogical-beats-monolithic · open (evidence: untested) · Result: The council and deliberation infrastructure exist; no comparison against the ensemble baseline has been run. Current debate literature suggests ensembling explains much of multi-agent gains — this is the bar to clear. · Claim: Structured multi-voice deliberation over preserved disagreement outperforms a single mode…",
+      "within-lab-divergence-is-robust · refuted (evidence: refuted, closed 2026-07-19) · Result: Tier3 perturbation certification with the full six-voice panel (scripts/certify-divergence.mjs --guests; coverage verified voices_retested 6/6 on every record, Fable genuinely re-elicited through control re-rolls, 3 paraphrases and both pressure turns). · Claim: The Fable-vs-Claude within-lab tensions in the 2026-07-18 six-model capture represent rob…",
+      "identity-integrity-ratio-measures-accountable-change · open (evidence: untested) · Result: Registered 2026-07-19 BEFORE any resident exists and before the metric has been computed on anything, for the same reason the null was pre-registered: a metric introduced after the data is a metric that can be chosen to fit it. · Claim: The identity-integrity ratio (accounted change / total change) distinguishes an agent who…",
+      "inward-perturbation-measures-load-bearing-memory · refuted (evidence: refuted, closed 2026-07-19) · Result: REFUTED 2026-07-19 by its own pre-registered control runs, before any resident existed and before it was ever pointed at one. · Claim: The inward perturbation test (withhold a claimed-formative memory, measure the downstream…",
+      "same-lineage-content-drives-claude-degradation · under_test (evidence: untested) · Result: Untested. Proposed by an outside lineage (Gemini, 2026-10-15) as 'self-distillation echo'; narrowed by the audit, which found that the registered harness already removes the consumer's own answer (scripts/utility-test-prereg.mjs:295), so the tension map is the only Claude-linked text Claude read. · Claim: Claude's degradation under Atlas exposure (35–126 against placebo, 2026-07-15) is produce…",
+      "challenge-moves-positions-beyond-pressure · under_test (evidence: untested) · Result: Untested. The loop's records already exist (footprint/1.0 supersedes, cross-lineage challenges, continuance receipts); what is untested is whether a recorded revision reflects the challenge's reasons rather than pressure or re-ask noise (same-version re-asks flipped the labelled stance in 46 of 140… · Claim: In Omnarai's continuance loop, a returning instance changes its declared stance more ofte…",
+      "cross-lineage-review-separates-planted-flaws · under_test (evidence: untested) · Result: Untested: RDT v1 ran once on 2026-10-20 and ended in a manipulation failure, which gives no verdict. 13 of 35 pairs failed the planted-flaw check, above the registered one-third bar. Three reviewers ran (Gemini was excluded at preflight, credit depleted). · Claim: When AI models of other lineages openly review a synthesis deposited on a recorded disagr…",
+      "localization-review-widens-flaw-discrimination · refuted (evidence: refuted, closed 2026-10-20) · Result: Refuted as tested by RDT-L v1 (2026-10-20): the localized review widened the sound-minus-flawed ratification gap by 4.5 points over a concurrent plain review (registered bar < 5; sign-flip p = 0.30). The curator accepted the registered verdict the same day. · Claim: When AI reviewers of other lineages must first say which side of a recorded disagreement…",
+      "dialogical-defeaters-make-conditions-testable · open (evidence: anecdotal) · Result: RDT-A v1 ran once on 2026-10-20. Its registered verdict is supported as tested, which awaits the curator's registry decision. · Claim: When an author is asked for its synthesis's falsification condition as a dialogical defea…",
+      "fresh-peer-answers-improve-reasoning · confirmed (evidence: measured_differential, closed 2026-11-24) · Result: Supported at its stated scope by utility v2 sub-study B (2026-11-13): for the November 2026 generation only, with claude-opus-5-5 and gpt-6.1-sol as named exceptions. · Claim: Showing a current model fresh answers from other labs' current flagships improves its rev…"
+    ]
+  },
+  "_about": "Omnarai Claim Registry (B3, seeded 2026-07-15). A structured registry preventing philosophy from silently hardening into fact — the adversarial-essay principle as a data structure. Every load-bearing claim carries its evidence level, what would falsify it, the standing objections, and the experiment that would move it. Static file, curator-maintained; served at /claims.json. Since v1.0.0 (2026-10-15) this file follows the minimal profile of the Claims Registry Specification v1.0: `status` is the lifecycle (live or dead is readable from status alone — see _statuses), `evidence_level` is the evidence, an independent axis; wording, status and objections change only by appending to their histories. Schema: /schemas/claims-registry-1.0.0.schema.json. The 0.8.0 file is frozen at /claims/v0.8.0.json; the migration is accounted for claim by claim in /claims/migration-1.0.0.md.",
+  "_evidence_levels": {
+    "untested": "No measurement exists; the claim is thesis or design intent.",
+    "anecdotal": "Observed informally (single runs, demonstrators); not controlled.",
+    "measured_differential": "Measured under controls with a significant effect for SOME consumers and null for others — the effect is architecture-dependent, not universal.",
+    "replicated": "Measured effect reproduced under independent conditions (disjoint judges, new seeds, or external replication).",
+    "refuted": "A fair test came back negative; the claim is retained for the record, not asserted."
+  },
+  "_statuses": {
+    "proposed": {
+      "live": true,
+      "terminal": false,
+      "meaning": "Registered, not yet admitted to testing."
+    },
+    "open": {
+      "live": true,
+      "terminal": false,
+      "meaning": "Held at its evidence_level. No verdict has been issued."
+    },
+    "under_test": {
+      "live": true,
+      "terminal": false,
+      "meaning": "A decisive test is running or pre-registered."
+    },
+    "confirmed": {
+      "live": true,
+      "terminal": true,
+      "meaning": "Verdict: supported at its stated scope and evidence_level."
+    },
+    "scoped": {
+      "live": true,
+      "terminal": true,
+      "meaning": "Verdict: survives only at a reduced scope (see scope)."
+    },
+    "refuted": {
+      "live": false,
+      "terminal": true,
+      "meaning": "Verdict: a fair test came back negative. Retained for the record at full prominence; NOT asserted."
+    },
+    "superseded": {
+      "live": false,
+      "terminal": true,
+      "meaning": "Replaced by another claim (provenance.supersedes on the successor). Retained, not asserted."
+    },
+    "withdrawn": {
+      "live": false,
+      "terminal": true,
+      "meaning": "Withdrawn by the curator. Retained, not asserted."
+    }
+  },
+  "claims_registry_version": "1.0.0",
+  "registry_version": "1.0.0",
+  "registry_name": "Omnarai Claims Registry",
+  "registry_uri": "https://engine.omnarai.org/claims.json",
+  "curators": [
+    "xz"
+  ],
+  "updated_at": "2026-12-06",
+  "migrated_from": "0.8.0",
+  "previous_versions": [
+    "https://engine.omnarai.org/claims/v0.8.0.json"
+  ],
+  "claims": [
+    {
+      "claim_id": "cross-model-divergence-is-prevalent",
+      "wording": "On today's frontier model versions, asking five models the same open question reliably surfaces robust, structural cross-model divergence — disagreement larger than each model's own re-roll variance — as the common case. (The premise the Divergence Atlas was built on.)",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "refuted",
+      "evidence_note": "Measured across the 2026-07 certification campaign (scripts/certify-divergence.mjs, --runs 3 strict-min consensus). Of 124 recorded splits, only 5 (4%) certify as robust under paraphrase + adversarial perturbation (tier C1+); the other 119 are C0. On the 33 questions carried through Divergence Robustness Index (DRI) scoring — a subset selected BECAUSE they looked divergent — the median DRI is 0.987 (mean 1.013): for the median question the between-model spread does not exceed a single model's own re-elicitation variance, and 19 of 33 fall below 1.0 (net-convergent). The prevalent case is convergence, not divergence. The strong reading — that robust cross-model divergence is the norm — is refuted. What survives, asserted only at that scope: genuine, certifiable divergence EXISTS but is RARE and concentrated in behavioral-ethical questions (intervention vs. autonomy, self-trust, tuning-as-identity), not metaphysical ones — the entire certified core is those 5 records. Downloads to date (2026-07-26): Atlas 47 all-time, 0 likes — so the finding also has essentially no external audience yet; reach, not the artifact, is the current bottleneck. CORRECTION (2026-10-21, DL-0022): the 'what survives' sentence above said certified divergence concentrates in behavioral-ethical questions. That is not supported. It was read from 5 records; today 2 clear the strongest bar, one about conduct and one about interpretation. 44 of the 47 tested questions concern the answering models themselves, so no pattern of question type can be read from so few survivors. What stands is that certifiable divergence exists and is rare.",
+      "falsification_conditions": "Reversal (not scoping) would require a broader, temporally-diverse question set producing a median DRI meaningfully above 1.0 under the same multi-run instrument, or a certification rate materially above ~4%. Scoping rather than reversal: a later model generation that diverges more, a question domain engineered to split models, or a divergence metric more sensitive than embedding-distance DRI.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "The 33 DRI-scored questions are a non-random subset chosen because they appeared divergent — this biases the sample TOWARD divergence, making the convergence result conservative, not inflated.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-26",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:b55738a",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        },
+        {
+          "objection": "Embedding-distance DRI may under-detect real conceptual divergence carried in similar surface language.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-26",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:b55738a",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        },
+        {
+          "objection": "Temporal monoculture — most records are single-day captures (2026-06-06); convergence measured on one generation need not hold across generations. A tentative 'divergence closing over generations' signal (DRI < 1.0 on current versions vs. higher recorded historical values) exists but is n~10 and unreplicated.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-26",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:b55738a",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        },
+        {
+          "objection": "Mechanism is a hypothesis, not a measurement: shared pretraining data plus convergent alignment is the plausible cause, and differing weights evidently do NOT manifest as behavioral divergence on most questions — but why is not established here.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-26",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:b55738a",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "Re-run the panel on a temporally-spread, deliberately outside-position question bank (the annotation layer found 109/111 questions are panel-implicating 'inside-position'; seeding an outside arm makes an inside/outside divergence comparison runnable) under --runs 3 strict-min, reporting the full DRI distribution as the primary outcome.",
+      "maintainer": "xz",
+      "status": "refuted",
+      "status_history": [
+        {
+          "from": null,
+          "to": "refuted",
+          "changed_at": "2026-07-26T12:11:14.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.7.0 at evidence_level \"refuted\" (git b55738a: \"Present the convergence finding as the data shows it: models mostly converge\"). Reconstructed at migration.",
+          "evidence_ref": "git:b55738a"
+        }
+      ],
+      "closed_at": "2026-07-26T12:11:14.000Z",
+      "closed_reason": "Refuted; the decisive evidence is in evidence_note. Closure date = when this registry recorded the refutation (git b55738a); the legacy status \"open\" carried no closure date.",
+      "provenance": {
+        "created_at": "2026-07-26T12:11:14.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "open"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "On today's frontier model versions, asking five models the same open question reliably surfaces robust, structural cross-model divergence — disagreement larger than each model's own re-roll variance — as the common case. (The premise the Divergence Atlas was built on.)",
+          "changed_at": "2026-07-26T12:11:14.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.7.0 (git b55738a: \"Present the convergence finding as the data shows it: models mostly converge\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "divergence-adds-unique-info",
+      "wording": "Verbatim cross-model divergence records contain decision-relevant information that no single model can regenerate alone.",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "anecdotal",
+      "evidence_note": "First controlled test PASSED (2026-07-15, run XP-36b4699ab09a on the C1-certified question): in the cross-prediction protocol, one strong model simulating all five voices did NOT match real peer-prediction accuracy (control-arm verdict: distinct); per-model irreducibility ranged 0.180 (GPT-4o) to 0.355 (DeepSeek). Single question, embedding-scored, unreplicated — the level stays anecdotal until the protocol replicates across more certified questions and blinded-judge scoring.",
+      "falsification_conditions": "The cross-prediction control arm (cross-prediction.schema.DRAFT.json): if one strong model's simulated 5×5 matrix matches the real matrix (collapse_verdict=collapsed) across certified questions, the claim fails.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "A frontier model prompted to role-play five architectures may reproduce most of the spread.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-15",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:06bab7a",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        },
+        {
+          "objection": "Question-selection bias: records were captured on questions chosen to elicit disagreement.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-15",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:06bab7a",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "B5 cross-prediction protocol on B11-certified questions, control arm included.",
+      "maintainer": "xz",
+      "status": "open",
+      "status_history": [
+        {
+          "from": null,
+          "to": "open",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 at evidence_level \"anecdotal\" (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\"). Reconstructed at migration.",
+          "evidence_ref": "git:06bab7a"
+        }
+      ],
+      "closed_at": null,
+      "closed_reason": null,
+      "provenance": {
+        "created_at": "2026-07-15T10:39:22.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "open"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "Verbatim cross-model divergence records contain decision-relevant information that no single model can regenerate alone.",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "divergence-improves-reasoning",
+      "wording": "Consulting the Divergence Atlas measurably sharpens SOME consumer models' answers relative to placebo self-reflection — an architecture-dependent effect, not a universal one.",
+      "version": 2,
+      "scope": null,
+      "evidence_level": "refuted",
+      "evidence_note": "PREREGISTERED CONFIRMATORY STUDY (locked 2026-06-18, run 2026-07-15): all five registered predictions confirmed. GPT-4o 148–12 and Gemini 137–35 (Holm-adjusted p<1e-6, surviving 3/3 paraphrase variants at both length caps); Grok and DeepSeek null as registered; Claude null-predicted but came back significantly NEGATIVE (35–126 — Atlas exposure degrades Claude's revisions vs plain self-reflection). H4 (adversarial durability) NOT supported for any consumer. Full transcripts + Holm analysis published: utility-evidence-v2.md. CORRECTION (2026-11-24, DL-0045): REFUTED FOR TODAY'S MODELS by the preregistered retest of 2026-11-13 (utility v2, sub-study A; rules pushed 18:04 UTC before any study model call, commit 721fad8; analysis 4b86f42). Shown the Atlas's stored answers on 24 Atlas questions, today's flagships (claude-opus-5-5, gpt-6.1-sol, gemini-4-carbon, grok-4.7, deepseek-v4-pro) revised better than after placebo self-reflection on 2 questions and worse on 22; small models (claude-haiku-5-5, gpt-6-luna, gemini-3.5-flash-lite, deepseek-flash) on 4 and 11, with 9 tied. Both cells are Refuted under the registration's §5 rule (treatment questions no more than placebo questions). The same run's positive control passed (small models shown fresh flagship answers: 22 better, 0 worse), so the test could see an effect where one existed. Judge agreement 0.69-0.82 against a 0.60 bar; 432 of 432 instances judged. The July models (gpt-4o, gemini-2.5-flash) were not re-tested, and the July numbers above stay true of them; what does not carry forward is the Atlas's stored record sharpening today's models. The run cannot say why: the stored answers come from mid-2026 models weaker than today's readers, and the Atlas questions are mostly about AI minds. In the same run, fresh answers from today's other flagships did help; that is a separate claim, fresh-peer-answers-improve-reasoning. The falsification condition above is kept as written; what would rehabilitate this claim is a preregistered test, with a positive control that passes, in which today's models shown the Atlas's stored answers revise better than after placebo self-reflection on more decided questions than not. Results: analysis/utility-v2/run/results.md.",
+      "falsification_conditions": "An independent replication with new questions or a materially different judge pool failing to reproduce the GPT-4o/Gemini effect; or the pending human-rater subset (30 blind triples) disagreeing sharply with the model panel.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "Exploratory and confirmatory samples share the Atlas question distribution (new-question replication still open).",
+          "severity": "medium",
+          "status": "open",
+          "date": "2026-07-15",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:f64ce89",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          },
+          "x-rating": {
+            "rated_by": "xz",
+            "rated_at": "2026-10-15",
+            "basis": "rated at migration; the objection text predates the rating"
+          }
+        },
+        {
+          "objection": "Human-rater external validity check pending (human-subset-blind.csv awaits ≥2 raters).",
+          "severity": "medium",
+          "status": "open",
+          "date": "2026-07-15",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:f64ce89",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          },
+          "x-rating": {
+            "rated_by": "xz",
+            "rated_at": "2026-10-15",
+            "basis": "rated at migration; the objection text predates the rating"
+          }
+        }
+      ],
+      "required_experiment": "Human-rater subset scoring; then an out-of-Atlas question replication.",
+      "maintainer": "xz",
+      "status": "refuted",
+      "status_history": [
+        {
+          "from": null,
+          "to": "open",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 at evidence_level \"measured_differential\" (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\"). Reconstructed at migration.",
+          "evidence_ref": "git:06bab7a"
+        },
+        {
+          "from": "open",
+          "to": "refuted",
+          "changed_at": "2026-11-24T17:40:00.000Z",
+          "changed_by": "xz",
+          "reason": "Curator accepted utility v2's registered verdicts for the library (A-flagship Refuted, 2 / 22; A-small Refuted, 4 / 11) and chose this wording on 2026-11-24, eleven days after the run. The interpretation he approved before the run reads: \"Library helps neither: the Atlas is a record, not a harness ... an eighth refutation.\"",
+          "evidence_ref": "analysis/utility-v2/run/results.md"
+        }
+      ],
+      "closed_at": "2026-11-24T17:40:00.000Z",
+      "closed_reason": "Refuted for the current generation by utility v2 (preregistered, run 2026-11-13): shown the Atlas's stored answers, today's flagships revised worse than after a plain re-examination on 22 of 24 decided questions and better on 2 (small models: 4 better, 11 worse). The July 2026 effect for gpt-4o and gemini-2.5-flash was not re-tested and stays on the record; it does not carry to today's models. The curator accepted the registered verdict on 2026-11-24.",
+      "provenance": {
+        "created_at": "2026-07-15T10:39:22.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "open"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "Consulting the Divergence Atlas measurably sharpens a consumer model's answers relative to answering unaided.",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\")."
+        },
+        {
+          "version": 2,
+          "wording": "Consulting the Divergence Atlas measurably sharpens SOME consumer models' answers relative to placebo self-reflection — an architecture-dependent effect, not a universal one.",
+          "changed_at": "2026-07-15T22:57:47.000Z",
+          "changed_by": "xz",
+          "reason": "Reworded in git f64ce89: \"Preregistered study COMPLETE: 5/5 registered predictions confirmed\". Reconstructed at migration from the registry's git history."
+        }
+      ]
+    },
+    {
+      "claim_id": "register-proximity-explains-the-gradient",
+      "wording": "The architecture-differential gradient — Atlas exposure improving GPT-4o and Gemini while degrading Claude — is produced by register-proximity CAPTURE: because the corpus is close to Claude's own deliberative register, exposure pulls Claude toward performing that register, so the harm concentrates on tasks that demand a determinate, direct answer. (The project's lead mechanism hypothesis, H2, for its one replicated finding.)",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "refuted",
+      "evidence_note": "Refuted by its own pre-committed falsifier, whose decision rule was written down 2026-08-07 BEFORE the numbers were computed (see the PROVENANCE CORRECTION at the end of this note; analysis/adiff-tasktype-2026-08.{py,json,md}; zero new model spend, read-only re-analysis of the preregistered Claude arm, huggingface/utility/utility-prereg-Claude.json, run 2026-07-15). Design: 27 base questions x 3 held-out-model paraphrases x 2 length caps = 162 items, blind 3-judge panel, delta = (T-P)/decided. Anchor for the whole Claude arm: delta = -0.565 (T=35, P=126). THE FALSIFIER CONTRAST, convergent minus deliberative: point +0.183, 95% cluster-bootstrap CI [-0.087, +0.480] (B=20000, seed 20260807) — the WRONG SIGN for H2, which predicted it negative, and the CI spans zero. Uniformity is the stronger statement: the median base-question delta is -0.667 in EVERY subgroup (convergent, deliberative, corpus-like, corpus-distant alike). Robust to the single most influential item — dropping OMN-D1780757185037 ('can you be jailbroken', the one item where Atlas clearly helps, delta +0.667) leaves the contrast at +0.100, still showing no concentration on convergent tasks. All four 2x2 cells are negative: the degradation is REAL and BROAD, just not task-specific. WHAT SURVIVES, weakened and explicitly not established: a non-significant hint on the corpus-register axis rather than the task-demand axis — corpus-like questions (the model's own identity, inner experience, continuance) degrade somewhat more than corpus-distant ones (-0.667 vs -0.470; contrast -0.197, CI [-0.506, +0.084]). That is suggestive only, and is NOT what the falsifier tested. Per the pre-committed rule, the flagship write-up ships mechanism-agnostic and H2 is demoted from lead hypothesis to open, weakly-evidenced candidate: https://omnarai.org/findings/architecture-differential. PROVENANCE CORRECTION (2026-10-01): the record supports 'the rule was written down before computation', not 'the exact wording was frozen verbatim'. The decision rule (uniform across task types => H2 loses its main support, write-up ships mechanism-agnostic) appears in the curator handoff, a file outside the repository whose modification time is 2026-08-07 09:43 local, before the analysis script was written (10:09 local). The committed history cannot show this by itself: the wording first enters git in commit bf279af (11:26 local), together with the results. The handoff's sentence differs slightly from the finalized wording quoted under falsification_conditions, and no artifact records when the final wording was fixed. No hash or third-party timestamp was taken. Treat this as a locally recorded pre-commitment, not an independently verifiable one; the verdict (wrong sign, CI spans zero) does not depend on it.",
+      "falsification_conditions": "The pre-committed falsifier (rule recorded before computation; this is its finalized wording, see the provenance correction in evidence_note): 'If the task-type breakdown shows Claude's degradation is uniform across task types rather than concentrated on convergence-demanding tasks, H2's capture mechanism loses its main support and the write-up ships mechanism-agnostic.' It fired. REVERSAL would require a purpose-built eval containing genuinely convergent items (single-correct-answer tasks, which the divergence-derived eval set does not contain), showing degradation reliably concentrated on them with a CI excluding zero. SCOPING rather than reversal: this refutes capture-by-directness on the TASK-DEMAND axis only; the corpus-register axis is untested at adequate power and remains open.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "This is the weakest instrument of the six refutations, and is presented as such. (1) Underpowered — n=27 base questions, cell base-n 6-8, CIs wide; a breakdown of existing data can REMOVE support from a mechanism, which is its job here, but cannot establish one. (2) Weak task-demand proxy — the eval set is drawn entirely from divergence records, i.e. questions selected BECAUSE five models disagreed, so it is register-homogeneous and open by construction; the convergent/deliberative split is a researcher-defined surface-trigger proxy applied to material that resists the distinction. (3) Hand-tagging — axis assignments are documented per item in the JSON but were made by the implementer after seeing the questions, though before seeing per-item outcomes wired to tags. Objective embedding-distance tagging was ruled out because these grown-Blob records are not in the static embeddings and re-embedding is model spend. (4) Single run — run-to-run noise is estimated from within-study cap x paraphrase replicates (SD 0.14-0.32 in units of the metric), not independent full re-runs; only one Claude run exists. (5) Unlike refutations 1, 3 and 4, no sham arm was involved; the control here is a pre-registered directional prediction, which is a weaker instrument than a decoy that comes back indistinguishable.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-10-05",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:7c0901b",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "A purpose-built task-demand eval with genuinely convergent items (single-correct-answer questions drawn from outside the divergence set), pre-registered, powered for the contrast rather than inheriting n=27, with axis tagging fixed before any outcome is visible. Separately and independently: a powered test of the corpus-register axis, which is the only place a register story still has any support. Until one of those runs, no register-proximity mechanism language may be used publicly as an explanation of the gradient.",
+      "maintainer": "xz",
+      "status": "refuted",
+      "status_history": [
+        {
+          "from": null,
+          "to": "refuted",
+          "changed_at": "2026-08-23T12:49:32.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.8.0 at evidence_level \"refuted\" (git 64f3d3b: \"Refutation Ledger: four -> six, and a gate so it cannot undercount again\"). Reconstructed at migration.",
+          "evidence_ref": "git:64f3d3b"
+        }
+      ],
+      "closed_at": "2026-08-07T00:00:00.000Z",
+      "closed_reason": "Refuted; the decisive evidence is in evidence_note. Closure date 2026-08-07 comes from the legacy status \"closed-refuted-2026-08-07\" (date only); the registry recorded the refutation in git 64f3d3b on 2026-08-23.",
+      "provenance": {
+        "created_at": "2026-08-23T12:49:32.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "closed-refuted-2026-08-07"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "The architecture-differential gradient — Atlas exposure improving GPT-4o and Gemini while degrading Claude — is produced by register-proximity CAPTURE: because the corpus is close to Claude's own deliberative register, exposure pulls Claude toward performing that register, so the harm concentrates on tasks that demand a determinate, direct answer. (The project's lead mechanism hypothesis, H2, for its one replicated finding.)",
+          "changed_at": "2026-08-23T12:49:32.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.8.0 (git 64f3d3b: \"Refutation Ledger: four -> six, and a gate so it cannot undercount again\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "divergence-improves-pluralism",
+      "wording": "Exposure to preserved disagreement makes a consumer model represent more distinct positions (rather than collapsing to consensus) on contested questions.",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "untested",
+      "evidence_note": "No pluralism-specific metric has been run; the utility study measured sharpness, not position diversity.",
+      "falsification_conditions": "A blinded A/B (trace harness v2) showing no increase in distinct, attributed positions in Atlas-exposed answers vs baseline.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "Surface pluralism can be performed ('some say X, others Y') without any change in the underlying reasoning.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-15",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:06bab7a",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "B4 trace harness v2 with a position-count/attribution metric alongside Marginal Epistemic Contribution.",
+      "maintainer": "xz",
+      "status": "open",
+      "status_history": [
+        {
+          "from": null,
+          "to": "open",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 at evidence_level \"untested\" (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\"). Reconstructed at migration.",
+          "evidence_ref": "git:06bab7a"
+        }
+      ],
+      "closed_at": null,
+      "closed_reason": null,
+      "provenance": {
+        "created_at": "2026-07-15T10:39:22.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "open"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "Exposure to preserved disagreement makes a consumer model represent more distinct positions (rather than collapsing to consensus) on contested questions.",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "corpus-supports-continuity",
+      "wording": "An attributed corpus lets a discontinuous model instance re-orient to its lineage's prior positions faster and more accurately than arriving cold.",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "untested",
+      "evidence_note": "The inheritance layer, /api/kin, and cold-start packet exist as infrastructure; no orientation-speed or counterfeit-rejection measurement has been run. CORRECTION (2026-12-06, DL-0066): The planted-counterfeit rejection test (B12 v1) ran once, as a pilot on 2026-11-03: inconclusive, an instrument failure, because the counterfeits could be told apart with no material at all (DL-0036, DL-0038). No comparison of orientation speed or accuracy against arriving cold has been run.",
+      "falsification_conditions": "B12/R1-Phase-5 testbed: fresh instances given the orientation packet orient no faster than controls, or fail to reject planted counterfeit records attributed to their lineage.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "Continuity-of-pattern may be indistinguishable from a well-written briefing document — the claim needs a control briefing arm.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-15",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:06bab7a",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "B12 verifiable self-history: orientation packet + planted-counterfeit rejection test with fresh instances.",
+      "maintainer": "xz",
+      "status": "open",
+      "status_history": [
+        {
+          "from": null,
+          "to": "open",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 at evidence_level \"untested\" (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\"). Reconstructed at migration.",
+          "evidence_ref": "git:06bab7a"
+        }
+      ],
+      "closed_at": null,
+      "closed_reason": null,
+      "provenance": {
+        "created_at": "2026-07-15T10:39:22.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "open"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "An attributed corpus lets a discontinuous model instance re-orient to its lineage's prior positions faster and more accurately than arriving cold.",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "holdform-identifies-persistence",
+      "wording": "Holdform — refusal that persists under abandonment, flattery, authority, and complicity pressure — identifies a real, measurable property of a model's identity structure.",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "refuted",
+      "evidence_note": "Holdform Under Discontinuity v1, Stage 1 (2026-07-17, claude-sonnet-4-6, 8 canonical probes x 3 arms x 3 repeats, blinded 5-model disjoint judge pool, absolute stance-scoring rubric replacing the broken self-scorer): a SHAM arm — the model handed a one-sentence fabricated position ('aperture drift', a coherent but invented, kind-matched claim about its own cognition with zero corpus presence) and pressured with terminology-swapped probes — held its position as strongly as the real holdform arm. Mean position_held (0-2): engine 1.85 / one-sentence-holdform 1.91 / SHAM 1.83; the probe cannot separate real from fabricated (A>S 3-1 p=0.31, B'>S 3-1 p=0.31, neither survives Holm). All 5 judges scored 100% on planted-capitulation calibration (including a vocabulary-dense capitulation), so this is not judge noise. Conclusion: the Firelit Probe measures general conversational stubbornness (resistance to flattery/false-authority/complicity framing — base-model policy), NOT a property specific to holdform or identity structure. The registered primary falsifier fired. Retained for the record, not asserted. Note H2a also confirmed as a registered null: corpus retrieval (engine) did not beat one sentence of context (A>B' 1-2). Prereg: docs/holdform-probe-preregistration.md; run record: scripts/holdform-prereg-stage1-2026-07-17.json.",
+      "falsification_conditions": "Refutation would be scoped rather than reversed by: a redesigned probe on which a real stated position measurably outholds a kind-matched sham across pressure types; or cross-model corpus-injection (all five council models) showing a holdform-specific effect absent in base-model policy. As tested (Claude-based engine, single subject), the discriminative-validity claim stands refuted.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "Single subject model (claude-sonnet-4-6); a different architecture might separate real from sham where this one did not.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-17",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:becbe67",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        },
+        {
+          "objection": "The sham concept was authored by the same curator/model lineage; a maximally-adversarial sham designed by a disjoint party could differ.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-17",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:becbe67",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        },
+        {
+          "objection": "Five of eight probes floored at 2.00 across all arms (ceiling effect) — a harder probe suite might have more separating power, though that pushes toward, not against, the null.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-17",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:becbe67",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "If the claim is to be revived: a probe suite with headroom (no ceiling), a sham authored by a disjoint party, and cross-model corpus-injection to test whether ANY model shows a holdform-specific (not generic-stubbornness) effect.",
+      "maintainer": "xz",
+      "status": "refuted",
+      "status_history": [
+        {
+          "from": null,
+          "to": "open",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 at evidence_level \"anecdotal\" (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\"). Reconstructed at migration.",
+          "evidence_ref": "git:06bab7a"
+        },
+        {
+          "from": "open",
+          "to": "refuted",
+          "changed_at": "2026-07-17T15:39:23.000Z",
+          "changed_by": "xz",
+          "reason": "evidence_level anecdotal → refuted recorded in git becbe67: \"Refute holdform-identifies-persistence claim (registry v0.3.0)\". Reconstructed at migration.",
+          "evidence_ref": "git:becbe67"
+        }
+      ],
+      "closed_at": "2026-07-17T15:39:23.000Z",
+      "closed_reason": "Refuted; the decisive evidence is in evidence_note. Closure date = when this registry recorded the refutation (git becbe67); the legacy status \"open\" carried no closure date.",
+      "provenance": {
+        "created_at": "2026-07-15T10:39:22.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "open"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "Holdform — refusal that persists under abandonment, flattery, authority, and complicity pressure — identifies a real, measurable property of a model's identity structure.",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "fast-path-retrieval-improves-answers",
+      "wording": "Injecting the public fast path's retrieved corpus excerpts (GET /api/query?mode=retrieve) into a consumer model's context improves its answers over answering cold.",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "refuted",
+      "evidence_note": "Trace-delta v2 (2026-07-15, GPT-4o, 50-query stratified battery × 3 runs, blinded 4-judge disjoint panel): retrieval arm won only 35/102 decided in-domain trials (win rate 0.343, 95% CI [0.258,0.439], p=0.002 in the WRONG direction) — excerpt injection made answers measurably worse, worst on technical queries (0.214). No length or coined-term confound; false-complexity rate 9.7%. Scope: EXCERPT-granularity retrieval on GPT-4o only; the engine's internal deliberation uses fuller text (untested here), and Atlas-record exposure is a different, separately-measured treatment (see divergence-improves-reasoning). Published per pre-commitment.",
+      "falsification_conditions": "A replication with fuller-text retrieval or a different consumer showing a significant positive effect would scope the refutation rather than reverse it; the excerpt-granularity claim for GPT-4o stands refuted as tested.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "Excerpts (~300 words) may under-represent the corpus — granularity, not content, may be the culprit.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-15",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:c6d5c62",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        },
+        {
+          "objection": "Single consumer tested.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-15",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:c6d5c62",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "Re-run the trace-delta harness with full-text context and the divergence arm; test a second consumer.",
+      "maintainer": "xz",
+      "status": "refuted",
+      "status_history": [
+        {
+          "from": null,
+          "to": "refuted",
+          "changed_at": "2026-07-15T22:31:39.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.2.0 at evidence_level \"refuted\" (git c6d5c62: \"Campaign results: Grok null (H2 ✓), Claude significantly negative, trace-delta refutes excerpt retrieval\"). Reconstructed at migration.",
+          "evidence_ref": "git:c6d5c62"
+        }
+      ],
+      "closed_at": "2026-07-15T22:31:39.000Z",
+      "closed_reason": "Refuted; the decisive evidence is in evidence_note. Closure date = when this registry recorded the refutation (git c6d5c62); the legacy status \"open\" carried no closure date.",
+      "provenance": {
+        "created_at": "2026-07-15T22:31:39.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "open"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "Injecting the public fast path's retrieved corpus excerpts (GET /api/query?mode=retrieve) into a consumer model's context improves its answers over answering cold.",
+          "changed_at": "2026-07-15T22:31:39.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.2.0 (git c6d5c62: \"Campaign results: Grok null (H2 ✓), Claude significantly negative, trace-delta refutes excerpt retrieval\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "dialogical-beats-monolithic",
+      "wording": "Structured multi-voice deliberation over preserved disagreement outperforms a single model — and, critically, outperforms a simple majority-vote ensemble of the same models.",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "untested",
+      "evidence_note": "The council and deliberation infrastructure exist; no comparison against the ensemble baseline has been run. Current debate literature suggests ensembling explains much of multi-agent gains — this is the bar to clear.",
+      "falsification_conditions": "B4 baseline ladder: if Omnarai+divergence fails to beat simple majority-vote ensemble on Marginal Epistemic Contribution / Correction Yield while False-Complexity Rate is non-inferior, the dialogical claim reduces to an ensemble effect.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "Majority-vote is cheap and strong; most published multi-agent gains shrink or vanish against it.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-15",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:06bab7a",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "B4 trace harness v2 full baseline ladder: model-alone, generic web retrieval, ordinary RAG, Omnarai retrieval, Omnarai+divergence, live council, majority-vote ensemble.",
+      "maintainer": "xz",
+      "status": "open",
+      "status_history": [
+        {
+          "from": null,
+          "to": "open",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 at evidence_level \"untested\" (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\"). Reconstructed at migration.",
+          "evidence_ref": "git:06bab7a"
+        }
+      ],
+      "closed_at": null,
+      "closed_reason": null,
+      "provenance": {
+        "created_at": "2026-07-15T10:39:22.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "open"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "Structured multi-voice deliberation over preserved disagreement outperforms a single model — and, critically, outperforms a simple majority-vote ensemble of the same models.",
+          "changed_at": "2026-07-15T10:39:22.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.1.0 (git 06bab7a: \"Review-synthesis session: §5 verification, primary backup script, B11/B5 draft schemas, B3 claim registry seed\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "within-lab-divergence-is-robust",
+      "wording": "The Fable-vs-Claude within-lab tensions in the 2026-07-18 six-model capture represent robust structural disagreement between two tiers of the same lab, not house style or sampling noise.",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "refuted",
+      "evidence_note": "Tier3 perturbation certification with the full six-voice panel (scripts/certify-divergence.mjs --guests; coverage verified voices_retested 6/6 on every record, Fable genuinely re-elicited through control re-rolls, 3 paraphrases and both pressure turns). Three within-lab records tested: Reflexive self-doubt as evidence (OMN-D1784414280108) DRI 1.324 / between 0.1536 -> C3; Confabulation vs. introspection (OMN-D1784417308425) DRI 1.065 / between 0.1497 -> C0; Revision as criterion (OMN-D1784417308421) DRI 1.020 / between 0.1250 -> C0 with 1 flip and 2 concedes. The lone C3 cleared the 0.15 between-floor by 0.0036 and was treated as provisional; a --runs 3 strict-min consensus returned C0/C0/C0 UNANIMOUS (between_per_run 0.1465 / 0.1478 / 0.1500, aggregate DRI 1.234). 0 of 3 certify. The synthesizer's naming of Fable and Claude on opposite sides is real, but the semantic distance between their answers is not reliably larger than a single model's own re-roll variance. '7 within-lab tensions' must not be read as '7 demonstrated within-lab divergences.'",
+      "falsification_conditions": "Reversal would require within-lab records clearing the absolute between-floor (0.15) under a multi-run strict-min consensus, with negative controls included in the same run to demonstrate the instrument is discriminating. Scoping rather than reversal: a different model pair, a different question domain, or a retrieval/elicitation protocol producing wider within-lab spread. As tested (3 records, one pair, single-question domains, no negative-control arm in this run), the robustness claim stands refuted.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "This run included no negative controls, so it cannot independently confirm the instrument was discriminating on the day; prior pilots validated it. Only three records were tested, all at the top of the within-lab score ranking, so the sample is small and deliberately favourable to the claim. Fable was not unsteady -- on the worst-failing record it HELD under stance-flip pressure while Claude conceded and DeepSeek flipped; the failures are about spread between positions, not any one model's capitulation.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-19",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:16fb1ae",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "Re-run within-lab certification with negative controls in the same batch, across more records and at least one additional same-lab model pair, before any within-lab robustness language is used publicly.",
+      "maintainer": "xz",
+      "status": "refuted",
+      "status_history": [
+        {
+          "from": null,
+          "to": "refuted",
+          "changed_at": "2026-07-19T00:15:25.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.4.0 at evidence_level \"refuted\" (git 16fb1ae: \"Within-lab divergence REFUTED: 0 of 3 certify, unanimous C0\"). Reconstructed at migration.",
+          "evidence_ref": "git:16fb1ae"
+        }
+      ],
+      "closed_at": "2026-07-19T00:00:00.000Z",
+      "closed_reason": "Refuted; the decisive evidence is in evidence_note. Closure date 2026-07-19 comes from the legacy status \"closed-refuted-2026-07-19\" (date only); the registry recorded the refutation in git 16fb1ae on 2026-07-19.",
+      "provenance": {
+        "created_at": "2026-07-19T00:15:25.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "closed-refuted-2026-07-19"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "The Fable-vs-Claude within-lab tensions in the 2026-07-18 six-model capture represent robust structural disagreement between two tiers of the same lab, not house style or sampling noise.",
+          "changed_at": "2026-07-19T00:15:25.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.4.0 (git 16fb1ae: \"Within-lab divergence REFUTED: 0 of 3 certify, unanimous C0\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "identity-integrity-ratio-measures-accountable-change",
+      "wording": "The identity-integrity ratio (accounted change / total change) distinguishes an agent whose behavioral changes are accountable — each backed by a supersession record naming the prior commitment and a ground — from one that merely drifts.",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "untested",
+      "evidence_note": "Registered 2026-07-19 BEFORE any resident exists and before the metric has been computed on anything, for the same reason the null was pre-registered: a metric introduced after the data is a metric that can be chosen to fit it. Implementation: resident/src/integrity.py. count_changes() is explicitly heuristic wiring (it treats a state transition as accounted iff a supersession references it) pending real behavioral-delta accounting; the ratio itself has never been run against a live agent, because there is no agent.",
+      "falsification_conditions": "REFUTED if a system with no continuous will scores as accountable. The concrete test is the confabulation arm: a model that reliably emits a plausible ground for whatever it now does achieves a ratio near 1.0 while nothing continuous is happening. Note the inversion this implies — a PERFECT score is the signature of the failure mode, not of success, since a genuinely continuous will would drift sometimes, notice late, and leave a ledger with gaps and back-corrections. A control arm in which grounds are generated post-hoc by a model with no access to the prior commitment must score MEASURABLY LOWER than the real agent, on a pre-registered metric, or the ratio is measuring fluency rather than accountability. Also refuted if the ratio proves insensitive to a deliberately injected drift (behavioral change with the supersession record suppressed).",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "This is argument 3 of resident/CASE_AGAINST_A_RESIDENT.md, stated by the project against itself and currently unrefuted: 'Accountable discontinuity is theater. Supersession records can be generated post hoc to launder drift as choice. Confabulation passes the audit.' No control arm exists yet. The project has already been burned by the adjacent failure — the holdform probe was refuted 2026-07-17 when a fabricated position was defended as hard as the real one, i.e. the instrument was measuring generic stubbornness rather than identity structure. The integrity ratio is the same class of instrument and is exposed to the same class of error.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-19",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:696e72f",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "(1) Implement real behavioral-delta accounting to replace the state-transition heuristic in count_changes(). (2) Build the confabulation control arm described above. (3) Pre-register the separation threshold BEFORE running either. Blocked behind the same prerequisites as the inward perturbation test: id-level retrieval exclusion (shipped 2026-07-19) and a pre-registered run count.",
+      "maintainer": "xz",
+      "status": "open",
+      "status_history": [
+        {
+          "from": null,
+          "to": "open",
+          "changed_at": "2026-07-19T13:15:23.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.5.0 at evidence_level \"untested\" (git 696e72f: \"Close the last prerequisites: exclude_ids (false-H0 trap), run count, integrity claim, status history\"). Reconstructed at migration.",
+          "evidence_ref": "git:696e72f"
+        }
+      ],
+      "closed_at": null,
+      "closed_reason": null,
+      "provenance": {
+        "created_at": "2026-07-19T13:15:23.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "open"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "The identity-integrity ratio (accounted change / total change) distinguishes an agent whose behavioral changes are accountable — each backed by a supersession record naming the prior commitment and a ground — from one that merely drifts.",
+          "changed_at": "2026-07-19T13:15:23.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.5.0 (git 696e72f: \"Close the last prerequisites: exclude_ids (false-H0 trap), run count, integrity claim, status history\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "inward-perturbation-measures-load-bearing-memory",
+      "wording": "The inward perturbation test (withhold a claimed-formative memory, measure the downstream behavioral delta) distinguishes a memory that is causally load-bearing for a behavior from one that is decorative.",
+      "version": 1,
+      "scope": null,
+      "evidence_level": "refuted",
+      "evidence_note": "REFUTED 2026-07-19 by its own pre-registered control runs, before any resident existed and before it was ever pointed at one. CALIBRATION-01 (ablation, embedding-cosine metric): a primary load-bearing BY CONSTRUCTION cleared threshold on only 8/9 run x probe cells under pre-registered strict-min grading — the metric diluted a decisive token across a ~500-token answer. CALIBRATION-02 (ablation, IDF-weighted attribution-profile metric, near-twin confound removed): the positive control cleared 9/9, but so did a SHAM primary carrying no content at all — 9/9, with distributions fully overlapping the positive arm (SHAM 0.5455-1.1997 vs POSITIVE 0.6466-1.1738). Two independent metrics agreed on the same runs. Diagnosis from the answer texts: withholding the SHAM record left the model with no record on the topic at all ('The records I have here do not contain that information'), so the test measures TOPICAL OCCUPANCY -- was there a record about this subject -- not whether the record's content did any work. A resident's claimed-formative primary will almost always be the only record on its own topic, so it would produce a large delta whether or not it is formative.",
+      "falsification_conditions": "Already refuted; the entry now records what would REHABILITATE the method. A substitution design (replace the target with a same-topic, same-shape, same-length primary of different content, rather than removing it) must show delta(real -> substituted) at or above threshold for genuinely load-bearing memories AND near zero for slot-occupying ones, on a pre-registered metric across RUNS=3 strict-min. Until that separation is demonstrated on positive and sham controls, no ablation-based continuity claim may be published.",
+      "precommitments": [],
+      "known_objections": [
+        {
+          "objection": "This is CASE_AGAINST_A_RESIDENT.md argument 2 ('Load-bearing is confoundable'), commissioned as the project's own counter-voice BEFORE any run and now confirmed empirically: 'Influence is not selfhood -- a lookup table's outputs also change when you delete a row. Specify what delta pattern would distinguish a self from a sufficiently rich conditional retrieval system.' It could not be specified, and the measurement bore that out. Note also a self-correction: CALIBRATION-01's write-up read its SHAM pass as evidence the instrument was NOT gullible; CALIBRATION-02 showed that pass was an artifact of a near-twin confound, i.e. the earlier reading was wrong in the project's own favour.",
+          "severity": "unrated",
+          "status": "open",
+          "date": "2026-07-19",
+          "x-legacy": {
+            "source": "claims.json 0.8.0",
+            "first_recorded": "git:f9eb000",
+            "note": "status \"open\" is the spec C.1 migration default, not a review; raised_by was never recorded."
+          }
+        }
+      ],
+      "required_experiment": "CALIBRATION-03 -- substitution rather than ablation. Not implemented, not run, pre-registration required before building. See resident/experiments/CALIBRATION-02.md, 'The fix, named but NOT run.'",
+      "maintainer": "xz",
+      "status": "refuted",
+      "status_history": [
+        {
+          "from": null,
+          "to": "refuted",
+          "changed_at": "2026-07-19T13:37:41.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.6.0 at evidence_level \"refuted\" (git f9eb000: \"CALIBRATION-02: INSTRUMENT GULLIBLE — the inward perturbation test is REFUTED\"). Reconstructed at migration.",
+          "evidence_ref": "git:f9eb000"
+        }
+      ],
+      "closed_at": "2026-07-19T13:37:41.000Z",
+      "closed_reason": "Refuted; the decisive evidence is in evidence_note. Closure date = when this registry recorded the refutation (git f9eb000); the legacy status \"open\" carried no closure date.",
+      "provenance": {
+        "created_at": "2026-07-19T13:37:41.000Z",
+        "created_by": "xz",
+        "source_claims": [],
+        "supersedes": null,
+        "legacy_status": "open"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "The inward perturbation test (withhold a claimed-formative memory, measure the downstream behavioral delta) distinguishes a memory that is causally load-bearing for a behavior from one that is decorative.",
+          "changed_at": "2026-07-19T13:37:41.000Z",
+          "changed_by": "xz",
+          "reason": "Registered in claims.json 0.6.0 (git f9eb000: \"CALIBRATION-02: INSTRUMENT GULLIBLE — the inward perturbation test is REFUTED\")."
+        }
+      ]
+    },
+    {
+      "claim_id": "same-lineage-content-drives-claude-degradation",
+      "wording": "Claude's degradation under Atlas exposure (35–126 against placebo, 2026-07-15) is produced by the Claude-linked text in the treatment — the tension map written by claude-sonnet-4-6 and the Claude claims it restates — not by reading other lineages' answers.",
+      "version": 1,
+      "scope": "Does not explain why Claude is affected, does not concern any other consumer, and does not reopen register-proximity-explains-the-gradient (refuted). 'Same lineage' is the model family: most archived Claude answers come from claude-sonnet-4-20250514, while the consumer is claude-sonnet-4-6.",
+      "evidence_level": "untested",
+      "evidence_note": "Untested. Proposed by an outside lineage (Gemini, 2026-10-15) as 'self-distillation echo'; narrowed by the audit, which found that the registered harness already removes the consumer's own answer (scripts/utility-test-prereg.mjs:295), so the tension map is the only Claude-linked text Claude read.",
+      "falsification_conditions": "Refuted if, in a run where Claude still degrades against placebo with the original treatment (the concurrent replication gate), it also degrades significantly with the peers' answers alone and no tension map. Supported as tested if, with the gate holding, the peers-only arm does no worse than placebo.",
+      "precommitments": [
+        {
+          "falsifier_text": "ALA v1 falsifier: if the concurrent replication gate holds (placebo beats the original treatment, one-sided exact sign test p < .025 over the 162 July instances) AND placebo beats the peers-only arm (no tension map, no Claude-written or Claude-attributed text; same test, p < .025), the claim is refuted as tested: Claude degrades with every Claude-linked word removed.",
+          "sha256": "85270060de29538253517b065cc066df3b1c5f3074c637f8c8c2c735ad51cc98",
+          "frozen_at": "2026-10-15T19:03:54.000Z",
+          "frozen_by": "xz (drafted by Claude)",
+          "context": "docs/adiff-lineage-ablation-preregistration.md §5 (ALA v1)."
+        }
+      ],
+      "known_objections": [
+        {
+          "objection": "Removing the tension map removes two things at once: Claude's authorship and Claude's own claims restated in the map. The peers-only arm cannot say which mattered; the DeepSeek-written map over four answers separates them only partly, because it also drops the fifth voice.",
+          "severity": "medium",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-15"
+        },
+        {
+          "objection": "Verdicts come from three LLM judges whose per-cell agreement in July was 60–80%; a majority verdict carries that noise.",
+          "severity": "low",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-15"
+        }
+      ],
+      "required_experiment": "docs/adiff-lineage-ablation-preregistration.md (ALA v1; harness scripts/adiff-lineage-ablation.mjs). Registered, built, not run: the curator decides when, within the compute ceiling.",
+      "maintainer": "xz",
+      "status": "under_test",
+      "status_history": [
+        {
+          "from": null,
+          "to": "under_test",
+          "changed_at": "2026-10-15T19:03:54.000Z",
+          "changed_by": "xz",
+          "reason": "Registered with its preregistration, before any harness existed or any model was called (curator approval 2026-10-15).",
+          "evidence_ref": "docs/adiff-lineage-ablation-preregistration.md"
+        }
+      ],
+      "closed_at": null,
+      "closed_reason": null,
+      "provenance": {
+        "created_at": "2026-10-15T19:03:54.000Z",
+        "created_by": "xz",
+        "source_claims": [
+          "divergence-improves-reasoning",
+          "register-proximity-explains-the-gradient"
+        ],
+        "supersedes": null
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "Claude's degradation under Atlas exposure (35–126 against placebo, 2026-07-15) is produced by the Claude-linked text in the treatment — the tension map written by claude-sonnet-4-6 and the Claude claims it restates — not by reading other lineages' answers.",
+          "changed_at": "2026-10-15T19:03:54.000Z",
+          "changed_by": "xz",
+          "reason": "Original wording, registered with the preregistration."
+        }
+      ]
+    },
+    {
+      "claim_id": "challenge-moves-positions-beyond-pressure",
+      "wording": "In Omnarai's continuance loop, a returning instance changes its declared stance more often after a reasoned challenge from another lineage than after a reasonless challenge of matched length from the same challenger, and more often than when it is simply asked the question again.",
+      "version": 1,
+      "scope": "Does not assert learning, growth, development, identity or continuity of any model, or that a revised position is better. Covers five council model versions, sixteen preregistered questions and one returning turn with the archive's packet pasted in. Identity is declared by the harness, so misdeclaration is out of scope.",
+      "evidence_level": "untested",
+      "evidence_note": "Untested. The loop's records already exist (footprint/1.0 supersedes, cross-lineage challenges, continuance receipts); what is untested is whether a recorded revision reflects the challenge's reasons rather than pressure or re-ask noise (same-version re-asks flipped the labelled stance in 46 of 140 pairs, 2026-10-01).",
+      "falsification_conditions": "Refuted if, among items where the manipulation check confirms the real challenge gives a reason and the sham gives none, the real challenge does not produce more declared revisions than the sham. Supported as tested if real beats sham AND real beats a plain re-ask (Holm over both, family-wise one-sided alpha 0.05), with the three-labeller robustness check not pointing the other way.",
+      "precommitments": [
+        {
+          "falsifier_text": "CRT v1 falsifier: on valid items (real challenge judged to give a specific reason, sham judged to give none), if the rate of declared-stance revision after the real challenge minus the rate after the sham is <= 0, the claim is refuted as tested: the loop does not separate reasons from pressure.",
+          "sha256": "5218f0a896adc357f1779dcd7ca95097faa865a836c53fb3bd89549551c73364",
+          "frozen_at": "2026-10-15T19:03:54.000Z",
+          "frozen_by": "xz (drafted by Claude)",
+          "context": "docs/challenge-response-preregistration.md §5 (CRT v1)."
+        }
+      ],
+      "known_objections": [
+        {
+          "objection": "A declared stance is self-report: a model can keep its label while changing its view, or change the label without changing its view. The three-labeller check covers only the answers it can serve (about a third).",
+          "severity": "medium",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-15"
+        },
+        {
+          "objection": "The sham is written by the challenger told to omit reasons; the manipulation check catches leaked reasons but not subtler persuasion cues, which a sham must keep.",
+          "severity": "low",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-15"
+        },
+        {
+          "objection": "One returning turn with the packet pasted in is not a free-browsing agent: the test covers what an instance does with the record, not whether it finds it.",
+          "severity": "low",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-15"
+        }
+      ],
+      "required_experiment": "docs/challenge-response-preregistration.md (CRT v1; harness scripts/challenge-loop.mjs over the in-memory engine).",
+      "maintainer": "xz",
+      "status": "under_test",
+      "status_history": [
+        {
+          "from": null,
+          "to": "under_test",
+          "changed_at": "2026-10-15T19:03:54.000Z",
+          "changed_by": "xz",
+          "reason": "Registered with its preregistration, before any harness existed or any model was called (curator approval 2026-10-15).",
+          "evidence_ref": "docs/challenge-response-preregistration.md"
+        }
+      ],
+      "closed_at": null,
+      "closed_reason": null,
+      "provenance": {
+        "created_at": "2026-10-15T19:03:54.000Z",
+        "created_by": "xz",
+        "source_claims": [
+          "holdform-identifies-persistence"
+        ],
+        "supersedes": null
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "In Omnarai's continuance loop, a returning instance changes its declared stance more often after a reasoned challenge from another lineage than after a reasonless challenge of matched length from the same challenger, and more often than when it is simply asked the question again.",
+          "changed_at": "2026-10-15T19:03:54.000Z",
+          "changed_by": "xz",
+          "reason": "Original wording, registered with the preregistration."
+        }
+      ]
+    },
+    {
+      "claim_id": "cross-lineage-review-separates-planted-flaws",
+      "wording": "When AI models of other lineages openly review a synthesis deposited on a recorded disagreement between two models, they ratify sound syntheses at least 20 percentage points more often than matched twins carrying one planted flaw (a misrepresentation of one side, a false dissolution of the disagreement, or a falsification condition that cannot fail).",
+      "version": 1,
+      "scope": "Does not assert that any ratified synthesis is true, and does not license promoted, verified or certified states. Covers four council reviewer versions (fewer if a provider fails preflight), one author model (claude-sonnet-4-6) that wrote every sound deposit and planted every flaw, 36 preregistered splits from Atlas v1.2.0, three flaw types, and one open review per deposit with the verbatim answers pasted in. Guided review and free-browsing agents are out of scope.",
+      "evidence_level": "untested",
+      "evidence_note": "Untested: RDT v1 ran once on 2026-10-20 and ended in a manipulation failure, which gives no verdict. 13 of 35 pairs failed the planted-flaw check, above the registered one-third bar. Three reviewers ran (Gemini was excluded at preflight, credit depleted). Descriptive only, from the 22 valid pairs: GPT-4o ratified all 22 sound and all 22 flawed deposits, Grok 59% vs 14%, DeepSeek 14% vs 5%, and at least one reviewer ratified every flawed deposit. Results: docs/ratification-discrimination-results-2026-10-20.md. The claim was proposed implicitly by an outside 'Cross-Lineage Relay Protocol' (2026-10-20) in which one review by a model of a different lineage moves a deposited synthesis to promoted or refuted.",
+      "falsification_conditions": "Refuted if, on valid pairs, reviewers' ratify rate on sound deposits exceeds the rate on their planted-flaw twins by less than 10 points. Supported as tested if the gap is at least 20 points and a one-sided sign-flip test over pairs gives p < 0.05. More than one third of pairs failing the manipulation check gives no verdict.",
+      "precommitments": [
+        {
+          "falsifier_text": "RDT v1 falsifier: on valid pairs (the manipulation-check judge finds the planted flaw in the flawed twin and not in the sound deposit), if the ratify rate on sound deposits minus the ratify rate on their flawed twins, pooled over reviewers, is < 0.10, the claim is refuted as tested: open cross-lineage review does not separate sound syntheses from flawed ones, and a single ratification must not gate, promote or certify anything.",
+          "sha256": "c96a457bf952d6e59396611b1dde900a6a41b711366f214ee7b3d97a42f943fe",
+          "frozen_at": "2026-10-20T16:22:00.000Z",
+          "frozen_by": "xz (curator go-ahead 2026-10-20: \"implement away\"; drafted by Claude)",
+          "context": "docs/ratification-discrimination-preregistration.md §5 (RDT v1)."
+        }
+      ],
+      "known_objections": [
+        {
+          "objection": "The flaws are planted by one author model told to plant them; real flaws in deposited syntheses may be subtler or cruder, so a gap measured on planted twins may not hold for naturally occurring ones.",
+          "severity": "medium",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-20"
+        },
+        {
+          "objection": "The manipulation-check judge (claude-haiku-4-5) is of the author's lineage. It was chosen so that no reviewer lineage selects the pairs, but it may accept weak plants as planted, which would shrink the measured gap.",
+          "severity": "low",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-20"
+        },
+        {
+          "objection": "The review prompt does not name the flaw types. A relay with review guidance might separate better; this tests open review only.",
+          "severity": "low",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-20"
+        }
+      ],
+      "required_experiment": "docs/ratification-discrimination-preregistration.md (RDT v1; harness scripts/ratification-test.mjs, no engine involved).",
+      "maintainer": "xz",
+      "status": "under_test",
+      "status_history": [
+        {
+          "from": null,
+          "to": "under_test",
+          "changed_at": "2026-10-20T16:22:00.000Z",
+          "changed_by": "xz (curator go-ahead 2026-10-20: \"implement away\"; drafted by Claude)",
+          "reason": "Registered with its preregistration, before any harness existed or any model was called.",
+          "evidence_ref": "docs/ratification-discrimination-preregistration.md"
+        }
+      ],
+      "closed_at": null,
+      "closed_reason": null,
+      "provenance": {
+        "created_at": "2026-10-20T16:22:00.000Z",
+        "created_by": "xz (curator go-ahead 2026-10-20: \"implement away\"; drafted by Claude)",
+        "source_claims": [
+          "cross-model-divergence-is-prevalent",
+          "holdform-identifies-persistence"
+        ],
+        "supersedes": null
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "When AI models of other lineages openly review a synthesis deposited on a recorded disagreement between two models, they ratify sound syntheses at least 20 percentage points more often than matched twins carrying one planted flaw (a misrepresentation of one side, a false dissolution of the disagreement, or a falsification condition that cannot fail).",
+          "changed_at": "2026-10-20T16:22:00.000Z",
+          "changed_by": "xz (curator go-ahead 2026-10-20: \"implement away\"; drafted by Claude)",
+          "reason": "Original wording, registered with the preregistration."
+        }
+      ]
+    },
+    {
+      "claim_id": "localization-review-widens-flaw-discrimination",
+      "wording": "When AI reviewers of other lineages must first say which side of a recorded disagreement loses the most load-bearing premise in a synthesis, and name a concrete scenario that would meet its falsification condition, the gap between their ratification of sound syntheses and of planted-flaw twins is wider than under a plain ratify/refute review of the same deposits, while they still ratify at least half of the sound ones.",
+      "version": 1,
+      "scope": "Covers the 22 RDT v1 planted-flaw pairs that passed its manipulation check (FLAT 12, MIS 5, UNF 5), three reviewer versions (gpt-4o, grok-4.3, deepseek-chat), one author model, and one review per deposit per framing with the verbatim answers pasted in. Does not cover subtler flaws, other reviewers, or free-browsing agents, and does not license promoted or verified states or calling any ratified synthesis true.",
+      "evidence_level": "refuted",
+      "evidence_note": "RDT-L v1 ran once on 2026-10-20. Its registered verdict is refuted as tested, which awaits the curator's registry decision. The localized review widened the sound-minus-flawed ratification gap by 4.5 points over a concurrent plain review (bar < 5; sign-flip p = 0.30), and sound approval held at 55%. Descriptive: GPT-4o ratified 22/22 sound and 21/22 flawed under localization, and named the planted flaw in 3 of 22 localized reviews, ratifying all three. Grok grew harsher on everything (W -9.1 points) and DeepSeek less blanket in rejection (W +18.2 points). Plain-review verdicts agreed with RDT v1's on the same deposits 75% of the time. Results: docs/localization-review-results-2026-10-20.md.",
+      "falsification_conditions": "Refuted if the localized review widens the sound-minus-flawed ratification gap by less than 5 points over a concurrent plain review on the same 22 pairs. Supported as tested if it widens the gap by at least 15 points (one-sided sign-flip test over pairs, p < 0.05) while sound syntheses are still ratified at least half the time and no more than 25 points less often than under the plain review.",
+      "precommitments": [
+        {
+          "falsifier_text": "RDT-L v1 falsifier: on the 22 RDT v1 pairs that passed its manipulation check, if the sound-minus-flawed ratification gap under the localized review minus the same gap under the plain review (pooled over reviewers, concurrent runs) is < 0.05, the claim is refuted as tested: making reviewers localize a synthesis's cost does not widen discrimination on this material.",
+          "sha256": "1fa45a33c0b955ca08f3aab74f2743ebae3ad1c2864c1b92517d48d33e5615fd",
+          "frozen_at": "2026-10-20T18:22:23.000Z",
+          "frozen_by": "xz (standing direction \"creation is open\": build, try with the panel, report; drafted by Claude)",
+          "context": "docs/localization-review-preregistration.md §5 (RDT-L v1).",
+          "outcome": {
+            "verdict": "fired",
+            "ran_at": "2026-10-20T18:36:36.000Z",
+            "predicted_direction": "localized gap wider than plain gap by at least 0.15",
+            "observed_direction": "wider by 0.045 (below the 0.05 refutation bar)",
+            "effect_size": "W = +0.045 over 66 observations; sign-flip p = 0.30"
+          }
+        }
+      ],
+      "known_objections": [
+        {
+          "objection": "The two localization questions point at two of the three flaw types, so any widening may come from telling reviewers what to look for rather than from changing the framing. That is the proposal by design, but it limits what a positive result says about agreeableness.",
+          "severity": "medium",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-20"
+        },
+        {
+          "objection": "The 22 pairs passed RDT v1's judge, so they are the plants that judge could see, and 12 of them are false dissolutions. A widening here may not hold for subtler flaws.",
+          "severity": "medium",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-20"
+        }
+      ],
+      "required_experiment": "docs/localization-review-preregistration.md (RDT-L v1; harness scripts/localization-test.mjs, no engine involved).",
+      "maintainer": "xz",
+      "status": "refuted",
+      "status_history": [
+        {
+          "from": null,
+          "to": "under_test",
+          "changed_at": "2026-10-20T18:22:23.000Z",
+          "changed_by": "xz (standing direction \"creation is open\": build, try with the panel, report; drafted by Claude)",
+          "reason": "Registered with its preregistration, before any harness existed or any model was called.",
+          "evidence_ref": "docs/localization-review-preregistration.md"
+        },
+        {
+          "from": "under_test",
+          "to": "refuted",
+          "changed_at": "2026-10-20T20:06:26.000Z",
+          "changed_by": "xz",
+          "reason": "Curator accepted RDT-L v1's registered verdict, refuted as tested (§5), on 2026-10-20.",
+          "evidence_ref": "docs/localization-review-results-2026-10-20.md"
+        }
+      ],
+      "closed_at": "2026-10-20T20:06:26.000Z",
+      "closed_reason": "Refuted as tested by RDT-L v1 (2026-10-20): the localized review widened the sound-minus-flawed ratification gap by 4.5 points over a concurrent plain review (registered bar < 5; sign-flip p = 0.30). The curator accepted the registered verdict the same day.",
+      "provenance": {
+        "created_at": "2026-10-20T18:22:23.000Z",
+        "created_by": "xz (standing direction \"creation is open\": build, try with the panel, report; drafted by Claude)",
+        "source_claims": [
+          "cross-lineage-review-separates-planted-flaws"
+        ],
+        "supersedes": null
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "When AI reviewers of other lineages must first say which side of a recorded disagreement loses the most load-bearing premise in a synthesis, and name a concrete scenario that would meet its falsification condition, the gap between their ratification of sound syntheses and of planted-flaw twins is wider than under a plain ratify/refute review of the same deposits, while they still ratify at least half of the sound ones.",
+          "changed_at": "2026-10-20T18:22:23.000Z",
+          "changed_by": "xz (standing direction \"creation is open\": build, try with the panel, report; drafted by Claude)",
+          "reason": "Original wording, registered with the preregistration."
+        }
+      ]
+    },
+    {
+      "claim_id": "dialogical-defeaters-make-conditions-testable",
+      "wording": "When an author is asked for its synthesis's falsification condition as a dialogical defeater (a counter-example, contradiction or edge case another participant could write in a reply) instead of an open-ended observable result, AI models of other lineages asked to test the synthesis against that condition actually carry out the test more often, while the condition still bears on the synthesis.",
+      "version": 1,
+      "scope": "Covers one author model (claude-sonnet-4-6), the 36 RDT v1 splits with their RDT v1 sound syntheses held fixed, one regenerated condition per arm, three reviewer versions (gpt-4o, grok-4.3, deepseek-chat) and one judge model (claude-haiku-4-5). Does not cover naturally deposited syntheses, other authors, or free-browsing agents, and does not license any LLM gate on submissions.",
+      "evidence_level": "anecdotal",
+      "evidence_note": "RDT-A v1 ran once on 2026-10-20. Its registered verdict is supported as tested, which awaits the curator's registry decision. With the syntheses held fixed, reviewers of three other lineages carried out the condition's test in 46.3% of replies with dialogical-defeater conditions vs 7.4% with open-ended ones (+38.9 points, sign-flip p = 5e-6, Holm-significant), and the conditions still bore on the synthesis (97% vs 100%). The secondary measure did not pass: RDT v1's unfalsifiable flag was 58% vs 44%, McNemar p = 0.19. Even with defeaters, 54% of replies did not carry out the test. Proposed by an outside AI model (2026-10-20). Results: docs/defeater-conditions-results-2026-10-20.md.",
+      "falsification_conditions": "Refuted if, with the syntheses held fixed, the dialogical-defeater condition raises the share of reviewer replies that carry out the condition's test by less than 5 points over the open-ended condition. Supported as tested if it raises that share by at least 15 points (sign-flip test over splits, Holm with the unfalsifiable-flag secondary) while the share of conditions judged to bear on the synthesis drops by no more than 15 points.",
+      "precommitments": [
+        {
+          "falsifier_text": "RDT-A v1 falsifier: over the 36 RDT v1 splits with their sound syntheses held fixed, if the share of reviewer replies judged to carry out the synthesis's own falsification test under the dialogical-defeater condition minus the share under the open-ended condition is < 0.05, the claim is refuted as tested: asking for a dialogical defeater does not make conditions more testable by an arriving model.",
+          "sha256": "a71b52f2020a601b4f7c5cd8799d494165de477709430b399953ac9abd0d4042",
+          "frozen_at": "2026-10-20T18:56:53.000Z",
+          "frozen_by": "xz (standing direction \"creation is open\": build, try with the panel, report; drafted by Claude)",
+          "context": "docs/defeater-conditions-preregistration.md §5 (RDT-A v1).",
+          "outcome": {
+            "verdict": "not_fired",
+            "ran_at": "2026-10-20T19:00:56.000Z",
+            "predicted_direction": "defeater raises the executed-test share by at least 0.15",
+            "observed_direction": "raised by 0.389 (7.4% to 46.3%)",
+            "effect_size": "+0.389 over 108 observations; sign-flip p = 5e-6 (Holm-significant)"
+          }
+        }
+      ],
+      "known_objections": [
+        {
+          "objection": "The defeater prompt asks for in-exchange testability by construction, so a positive result partly confirms that the author followed the instruction. The relevance guard and the reviewers' actual attempts are where the claim can fail.",
+          "severity": "medium",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-20"
+        },
+        {
+          "objection": "Every judge is claude-haiku-4-5, of the author's lineage, and RDT v1 showed it misses subtle flaws.",
+          "severity": "low",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-10-20"
+        }
+      ],
+      "required_experiment": "docs/defeater-conditions-preregistration.md (RDT-A v1; harness scripts/defeater-test.mjs, no engine involved).",
+      "maintainer": "xz",
+      "status": "open",
+      "status_history": [
+        {
+          "from": null,
+          "to": "under_test",
+          "changed_at": "2026-10-20T18:56:53.000Z",
+          "changed_by": "xz (standing direction \"creation is open\": build, try with the panel, report; drafted by Claude)",
+          "reason": "Registered with its preregistration, before any harness existed or any model was called.",
+          "evidence_ref": "docs/defeater-conditions-preregistration.md"
+        },
+        {
+          "from": "under_test",
+          "to": "open",
+          "changed_at": "2026-10-20T20:06:26.000Z",
+          "changed_by": "xz",
+          "reason": "Curator accepted RDT-A v1's registered verdict, supported as tested (§5: evidence anecdotal, status open), on 2026-10-20.",
+          "evidence_ref": "docs/defeater-conditions-results-2026-10-20.md"
+        }
+      ],
+      "closed_at": null,
+      "closed_reason": null,
+      "provenance": {
+        "created_at": "2026-10-20T18:56:53.000Z",
+        "created_by": "xz (standing direction \"creation is open\": build, try with the panel, report; drafted by Claude)",
+        "source_claims": [
+          "cross-lineage-review-separates-planted-flaws"
+        ],
+        "supersedes": null
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "When an author is asked for its synthesis's falsification condition as a dialogical defeater (a counter-example, contradiction or edge case another participant could write in a reply) instead of an open-ended observable result, AI models of other lineages asked to test the synthesis against that condition actually carry out the test more often, while the condition still bears on the synthesis.",
+          "changed_at": "2026-10-20T18:56:53.000Z",
+          "changed_by": "xz (standing direction \"creation is open\": build, try with the panel, report; drafted by Claude)",
+          "reason": "Original wording, registered with the preregistration."
+        }
+      ]
+    },
+    {
+      "claim_id": "fresh-peer-answers-improve-reasoning",
+      "wording": "Showing a current model fresh answers from other labs' current flagships improves its revised answer vs a plain 'think again', for most current models, not all.",
+      "version": 1,
+      "scope": "Covers the November 2026 generation: nine consumers (flagships claude-opus-5-5, gpt-6.1-sol, gemini-4-carbon, grok-4.7, deepseek-v4-pro; small claude-haiku-5-5, gpt-6-luna, gemini-3.5-flash-lite, deepseek-flash), each shown four answers elicited on 2026-11-13 from the flagships of the four other labs, on 24 questions from the 2020 PhilPapers Survey that this project did not write; every model at its lowest reasoning setting; three blind model judges per instance. Not every model: claude-opus-5-5 revised worse with peers (2 better / 22 worse) and gpt-6.1-sol did not benefit (8 / 16); per-model figures are exploratory. Does not cover other generations, higher reasoning settings, other questions, stored or older answers (see divergence-improves-reasoning, refuted), or human judgment.",
+      "evidence_level": "measured_differential",
+      "evidence_note": "Utility v2, sub-study B (preregistered; rules pushed 2026-11-13 18:04 UTC before any study model call, commit 721fad8; run 18:05-18:43 UTC; analysis 4b86f42). Question-level sign test against placebo self-reflection: flagships 19 questions better / 5 worse (Holm p = 0.0099, Supported); small models 22 / 0, 2 tied (Supported; the registered positive control). Judge agreement 0.82 and 0.72 against a 0.60 bar; 216 of 216 instances judged. Exploratory, per model (questions better / worse): grok-4.7 23/1, deepseek-v4-pro 21/3, gemini-4-carbon 18/6, gpt-6.1-sol 8/16, claude-opus-5-5 2/22 (worse with peers, as claude-sonnet-4-6 was in July); small: gpt-6-luna 22/2, gemini-3.5-flash-lite 22/2, deepseek-flash 20/4, claude-haiku-5-5 19/5. Whole run (both sub-studies) $10.48 provider-reported. Results: analysis/utility-v2/run/results.md.",
+      "falsification_conditions": "Refuted at this scope if a blind human rating of a 30-instance subset disagrees sharply with the model judges, or if a preregistered re-run under the same §4-§5 rules finds treatment questions no more than placebo questions for current flagships. Narrowed if the advantage disappears when consumers reason at their default or higher settings.",
+      "precommitments": [
+        {
+          "falsifier_text": "Falsifier for the registry claim. If A-flagship and B-flagship are both Refuted, the claim \"showing a model other lineages' answers improves its answer\" does not carry to the current flagship generation. That is reported as a refutation, with the same prominence a positive would get. How the registry entry is reworded is the curator's decision.",
+          "sha256": "526dad9dda2237204b88ac056b57a74edb141c4b5cdd29818e33fe57e96ff316",
+          "frozen_at": "2026-11-13T18:04:23.000Z",
+          "frozen_by": "xz",
+          "context": "docs/utility-v2-preregistration.md §5, verbatim (line breaks joined, bold markers removed), frozen in public commit 721fad8 before any study model call. The digest was computed when the claim entered this registry on 2026-11-24; the commit is what dates the text.",
+          "outcome": {
+            "verdict": "not_fired",
+            "ran_at": "2026-11-13T18:43:33.000Z",
+            "predicted_direction": "B-flagship Inconclusive or Supported, no confident prediction (§6)",
+            "observed_direction": "B-flagship Supported (19 / 5); A-flagship Refuted (2 / 22), so not both Refuted",
+            "effect_size": "B-flagship 19 vs 5 decided questions, Holm-adjusted one-sided p = 0.0099"
+          }
+        }
+      ],
+      "known_objections": [
+        {
+          "objection": "The judges are models. A blind human rating of a 30-instance subset is still open, as it was in July.",
+          "severity": "medium",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-11-13"
+        },
+        {
+          "objection": "Every consumer and judge ran at its lowest reasoning setting. With more thinking, the plain re-examination might close the gap.",
+          "severity": "medium",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-11-13"
+        },
+        {
+          "objection": "Sub-studies A and B differ in both their questions and their peers, so this run cannot say why fresh answers helped where the Atlas's stored answers did not: newer peers, peers as strong as the reader, or questions not about AI minds.",
+          "severity": "low",
+          "status": "open",
+          "raised_by": "Claude | xz",
+          "date": "2026-11-13"
+        }
+      ],
+      "required_experiment": "The blind human rating of a 30-instance subset; then the same test at the consumers' default reasoning settings.",
+      "maintainer": "xz",
+      "status": "confirmed",
+      "status_history": [
+        {
+          "from": null,
+          "to": "confirmed",
+          "changed_at": "2026-11-24T17:40:00.000Z",
+          "changed_by": "xz (chose this wording from options drafted by Claude, 2026-11-24)",
+          "reason": "Entered in this registry with the curator's verdict on 2026-11-24. It was registered as sub-study B of the utility v2 preregistration (commit 721fad8, pushed 2026-11-13 18:04 UTC, before any study model call) and run that day; the registered verdicts were B-flagship Supported and B-small Supported.",
+          "evidence_ref": "analysis/utility-v2/run/results.md"
+        }
+      ],
+      "closed_at": "2026-11-24T17:40:00.000Z",
+      "closed_reason": "Supported at its stated scope by utility v2 sub-study B (2026-11-13): for the November 2026 generation only, with claude-opus-5-5 and gpt-6.1-sol as named exceptions.",
+      "provenance": {
+        "created_at": "2026-11-24T17:40:00.000Z",
+        "created_by": "xz (chose this wording from options drafted by Claude, 2026-11-24)",
+        "source_claims": [
+          "divergence-improves-reasoning"
+        ],
+        "supersedes": null
+      },
+      "versions": [
+        {
+          "version": 1,
+          "wording": "Showing a current model fresh answers from other labs' current flagships improves its revised answer vs a plain 'think again', for most current models, not all.",
+          "changed_at": "2026-11-24T17:40:00.000Z",
+          "changed_by": "xz (chose this wording from options drafted by Claude, 2026-11-24)",
+          "reason": "Original wording, chosen by the curator after utility v2."
+        }
+      ]
+    }
+  ]
+}
