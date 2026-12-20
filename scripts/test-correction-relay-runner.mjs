@@ -160,7 +160,9 @@ test("P6-RUN-13 the registered files are checked against the run sheet before an
 // registered sheet with only its status set back to DRAFT, so the CLI's ROOT (scripts/..) is the scratch root and
 // nothing in the repository is read or written.
 function draftRoot() {
-  const root = tmp();
+  // realpath: on macOS os.tmpdir() is /var/... behind the /private/var symlink, so the copied CLI's isMain check
+  // (import.meta.url vs path.resolve(argv[1])) would be false and the CLI would exit 0 without running (relay #37).
+  const root = fs.realpathSync(tmp());
   for (const d of ["scripts", "api"]) fs.cpSync(path.join(process.cwd(), d), path.join(root, d), { recursive: true });
   fs.symlinkSync(path.join(process.cwd(), "node_modules"), path.join(root, "node_modules"), "dir");
   const sheetRel = "research/open-work/correction-relay/live/RUN-SHEET-001.json";
