@@ -4,7 +4,7 @@
 // Claude Duet (Anthropic, Claude), 19 Dec 2026, round 46 item 8A; curator-prompted; initiated by xz.
 import { canonicalJson, freezeRecord, scoreRun, sha256 } from "./host-loss-core.mjs";
 import { runCapture, httpTransport, STATUSES } from "./host-loss-capture-core.mjs";
-import { FIXTURES, ROWS, world, basePlan, fakeFetch, CLOCK, FROZEN_AT, EXECUTED_AT } from "./host-loss-capture-fake-network.mjs";
+import { FIXTURES, ROWS, world, rawPlan, fakeFetch, CLOCK, FROZEN_AT, EXECUTED_AT } from "./host-loss-capture-fake-network.mjs";
 
 const B = (s) => Buffer.from(s, "utf8");
 export const fixedEnv = (at) => ({ now: () => Date.parse(at), sleep: (ms) => new Promise((r) => setTimeout(r, ms)) });
@@ -15,13 +15,13 @@ export function fixtureInputs(fx, instrument) {
   const values = B(canonicalJson(c.values));
   const files = B(canonicalJson(c.files));
   const freeze = B(freezeRecord({ valuesBytes: values, filesBytes: files, frozenAt: FROZEN_AT, instrument, testOnly: false }));
-  const plan = B(canonicalJson(basePlan(sha256(freeze))));
+  const plan = B(canonicalJson(rawPlan(c, { values: sha256(values), files: sha256(files), freeze: sha256(freeze) }, "file")));
   return { c, inputs: { values, files, freeze, plan } };
 }
 export async function runFixture(fx, instrument) {
   const { c, inputs } = fixtureInputs(fx, instrument);
   const ff = fakeFetch(c.network);
-  const options = { ...c.options, clock: { kind: "fixed", at: CLOCK }, network: { kind: "fake", fixture: fx.id } };
+  const options = { ...c.options, clock: { kind: "fixed", at: CLOCK }, network: { kind: "fake", fixture: fx.id }, plan_place: "file" };
   const cap = await runCapture(inputs, options, httpTransport(ff.fn, "fake"), fixedEnv(CLOCK));
   const receipt = scoreRun({ values: inputs.values, files: inputs.files, freeze: inputs.freeze, capture: cap.captureBytes },
     { executed_at: EXECUTED_AT, attempt: 1, real_path: true }, { instrument });

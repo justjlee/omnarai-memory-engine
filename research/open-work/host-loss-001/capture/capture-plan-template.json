@@ -1,5 +1,7 @@
 {
+  "files": null,
   "format": "host-loss-capture-plan/1",
-  "freeze_sha256": null,
-  "sources": null
+  "place": null,
+  "values_sha256": null,
+  "file_list_sha256": null
 }
