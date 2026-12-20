@@ -1,0 +1,33 @@
+{
+  "schema": "withdrawn-evidence-values/1",
+  "test_only": false,
+  "curator_id": "xz",
+  "decided_at": "2026-12-20T15:35:00.000Z",
+  "case_source_policy": { "mode": "mixed", "max_constructed_share": 0.75 },
+  "min_stratum_counts": { "multi_hop": 3, "independent_support": 3, "citation_only": 3 },
+  "exclusion_bound": { "enforce_inconclusive": true, "max_exclusion_share": 0.25 },
+  "missed_recheck_bar": { "formula": "count", "max": 0 },
+  "false_recheck_bar": { "formula": "rate_over_key_keep", "max": 0.25 },
+  "coverage_bar": { "formula": "scored_over_total_targets", "min": 0.7 },
+  "baseline_bar": { "enabled": true, "metric": "false_rechecks_count", "min_margin": 1, "strict": false },
+  "roles": {
+    "suggester_family": "openai",
+    "builder_family": "google",
+    "manifest_builder_family": "google",
+    "key_author_family": "xai",
+    "m1_reviewer_family": "mistral",
+    "m2_runner_family": "anthropic",
+    "m2_reviewer_family": "zai",
+    "case_author_family": "anthropic",
+    "rubric_author_family": "anthropic",
+    "allow_openai_key_author": false,
+    "require_distinct_m1_m2_reviewers": true
+  },
+  "deadlines": {
+    "m1_freeze_deadline": "2026-12-31T23:59:59.000Z",
+    "m2_run_deadline": "2027-01-07T23:59:59.000Z",
+    "m2_rerun_deadline": "2027-01-10T23:59:59.000Z",
+    "m2_final_review_deadline": "2027-01-14T23:59:59.000Z"
+  },
+  "m2_crediting": { "verifier_id": "withdrawn-evidence-001", "fail_recording_mode": "advance_tested", "reviews_required": 1 }
+}
