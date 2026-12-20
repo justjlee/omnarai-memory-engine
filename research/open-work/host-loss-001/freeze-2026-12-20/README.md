@@ -73,7 +73,8 @@ one-field change in `sources.json` (then `plan` and `freeze` again, before the c
 1. **GitHub commit: the hash read at the freeze.** No published repository-wide pin exists for this slice: the three
    tags (G3) are pins of other, older work and there are no releases (G4).
 2. **content_ref and content_revision = the pinned commit** (capture README C16 option (c)), the pin rule applied to the
-   content location too; one request then serves content and proof. Effect on the rows as of the freeze: none. Every gh
+   content location too; one request then serves content and proof. The curator has since decided exactly this (see
+   "Curator decisions of 20 Dec" below), so this field is now a decision, not a reading. Effect on the rows as of the freeze: none. Every gh
    copy touches the removed group (Vercel and GitHub are one group) and is excluded, and the Hub index is read at the
    pinned revision whatever content_revision says.
 3. **Hugging Face repository: realms-of-omnarai**, the organisation's general mirror (it mirrors the repository's
@@ -91,14 +92,24 @@ one-field change in `sources.json` (then `plan` and `freeze` again, before the c
 Per sampled file (`source-facts.json`): 19 of 40 are in the tree at the gh pin with bytes equal to their pin; 0 of 40
 are on Hugging Face; 0 of 40 are in the Archive under the repository's raw or github URLs.
 
+## Curator decisions of 20 Dec 2026 (xz, relay #36, ~03:55 UTC; DL-0136, to be written)
+
+Relayed to the operator by the coordinator after the freeze record was written; neither changes a frozen input.
+- **Capture README C15-C22: all as built**, with C16 = (a) the committer date and (c) the content at the pinned commit
+  (one request serves content and proof). So `content_ref` = `commit` and `content_revision` = `revision` in
+  `sources.json` and `capture-plan.json`, as frozen. This includes **C20 (a): a missing listing is indeterminate**;
+  see the first point of the next section.
+- **The host-loss milestone-2 reviewer is Grok Bot (xAI).**
+
 ## Read before the capture (Wed 23 Dec)
 
 - **As built, this plan makes the run INCONCLUSIVE.** The Hub answers a tree listing of a directory the dataset does
   not have with 404 EntryNotFound (H5). The capture step reads a missing listing as indeterminate (capture README C20
   (a), as built) and writes `http_5xx`. No sampled file's directory exists on the dataset, so every hf copy is
   unresolved and every one of the 40 rows is INCONCLUSIVE. This holds for either Hugging Face dataset and any
-  path_prefix. C20 is an open option (b: documented absence for every file the missing listing would hold); choosing
-  it changes the capture step, not this freeze (the freeze does not bind capture_step_sha256).
+  path_prefix. The curator's 20 Dec decision keeps C20 (a) as built, so as decided the M2 run cannot end PASS or FAIL.
+  The other option, C20 (b) (documented absence for every file the missing listing would hold), would change the
+  capture step only, not this freeze (the freeze does not bind capture_step_sha256). Raised for the curator.
 - With C20 (b), the facts above predict no witness for any sampled file (gh excluded, hf and ia absent): FAIL, 0 of
   40 recovered. That is a prediction from listings, not a result.
 - The Internet Archive lookup is by exact URL and takes captures up to the capture's clock: anyone archiving the
