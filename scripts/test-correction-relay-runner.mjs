@@ -156,11 +156,12 @@ test("P6-RUN-13 the registered files are checked against the run sheet before an
 // P6-RUN-14 ran the CLI on the repository's own run sheet. That sheet was DRAFT when the test was written (9d79572) and
 // was re-pinned REGISTERED by the curator's act at a12df1a (13 Dec), so from then on run mode passed the DRAFT check and
 // stopped at the missing --approval (ENOENT) instead: the test no longer reached the rule it names. The fault case now
-// carries its own DRAFT sheet: a scratch root holding a copy of scripts/ and the registered sheet with only its status
-// set back to DRAFT, so the CLI's ROOT (scripts/..) is the scratch root and nothing in the repository is read or written.
+// carries its own DRAFT sheet: a scratch root holding a copy of scripts/ and api/ (the CLI's imports reach api/) and the
+// registered sheet with only its status set back to DRAFT, so the CLI's ROOT (scripts/..) is the scratch root and
+// nothing in the repository is read or written.
 function draftRoot() {
   const root = tmp();
-  fs.cpSync(path.join(process.cwd(), "scripts"), path.join(root, "scripts"), { recursive: true });
+  for (const d of ["scripts", "api"]) fs.cpSync(path.join(process.cwd(), d), path.join(root, d), { recursive: true });
   fs.symlinkSync(path.join(process.cwd(), "node_modules"), path.join(root, "node_modules"), "dir");
   const sheetRel = "research/open-work/correction-relay/live/RUN-SHEET-001.json";
   const sheet = JSON.parse(fs.readFileSync(sheetRel, "utf8"));
