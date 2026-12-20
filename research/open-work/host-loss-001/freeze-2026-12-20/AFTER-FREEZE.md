@@ -8,7 +8,10 @@ after the freeze. That was wrong. What changed in this folder after the freeze c
   added) and **`SHA256SUMS`**, regenerated for it: `README.md` went from 66d21fb2ec8f... (e95dcb3) to
   21c8cba1d8868a13ce2a38956ba88f64a664bc7d18d9c76064d66026c54964d4, the hash `SHA256SUMS` lists now. So README.md is
   listed in `SHA256SUMS` and did change; the check passes because the list was regenerated, not because nothing moved.
-- **ecdc1e7** added this file (`AFTER-FREEZE.md`, not listed). Later commits changed only this file.
+- **ecdc1e7** added this file (`AFTER-FREEZE.md`, not listed). Later commits changed only this file, until:
+- **e9c38fa** (relay #38, 20 Dec 2026) changed **`README.md`** again (the C20 (a) lines marked superseded by DL-0136,
+  Buffy 12A-6) and regenerated its `SHA256SUMS` line: `README.md` is now
+  300ed848723d1629e6900069328b1733ff48ace827f9e72b4adca30f9cccfe9d. No data or instrument file changed.
 - **Unchanged since e95dcb3** (byte-identical, and still the values `freeze.json` names): `freeze.json` (a452296a...),
   `values.json` (cffccb3d...), `files.json` (0406aa70...), `capture-plan.json` (14868739...), and every other listed
   file (`capture-step.txt`, `check-values.txt`, `instrument.txt`, `network-log.json`, `network-2026-12-20/*`,
