@@ -108,7 +108,9 @@ Relayed to the operator by the coordinator after the freeze record was written; 
 
 ## Read before the capture (Wed 23 Dec)
 
-- **As built, this plan makes the run INCONCLUSIVE.** The Hub answers a tree listing of a directory the dataset does
+- **[SUPERSEDED by DL-0136 (relay #37, 20 Dec 2026): see AFTER-FREEZE.md, "What it changes for this plan". With the
+  changed C20 the listings predict FAIL, 0 of 40; this bullet is kept as found, read it as history (Buffy NOTE
+  N-12A-1).]** **As built, this plan makes the run INCONCLUSIVE.** The Hub answers a tree listing of a directory the dataset does
   not have with 404 EntryNotFound (H5). The capture step reads a missing listing as indeterminate (capture README C20
   (a), as built) and writes `http_5xx`. No sampled file's directory exists on the dataset, so every hf copy is
   unresolved and every one of the 40 rows is INCONCLUSIVE. This holds for either Hugging Face dataset and any

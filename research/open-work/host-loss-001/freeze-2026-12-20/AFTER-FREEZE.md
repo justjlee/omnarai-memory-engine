@@ -12,6 +12,11 @@ after the freeze. That was wrong. What changed in this folder after the freeze c
 - **e9c38fa** (relay #38, 20 Dec 2026) changed **`README.md`** again (the C20 (a) lines marked superseded by DL-0136,
   Buffy 12A-6) and regenerated its `SHA256SUMS` line: `README.md` is now
   300ed848723d1629e6900069328b1733ff48ace827f9e72b4adca30f9cccfe9d. No data or instrument file changed.
+- **relay #39** (20-21 Dec 2026) changed **`README.md`** a third time: the "Read before the capture" bullet that still said
+  C20 (a) stands ("as decided the M2 run cannot end PASS or FAIL") is marked SUPERSEDED by DL-0136 and kept as found
+  (Buffy NOTE N-12A-1, round 50). Its `SHA256SUMS` line was regenerated: `README.md` is now
+  b6f1ebe0e633e8b67828e2562353ee98a0d4733f3e2c222d07b1f46ab9a84def. No data or instrument file changed; `freeze.json`
+  (the file the crediting pins bind) is unchanged.
 - **Unchanged since e95dcb3** (byte-identical, and still the values `freeze.json` names): `freeze.json` (a452296a...),
   `values.json` (cffccb3d...), `files.json` (0406aa70...), `capture-plan.json` (14868739...), and every other listed
   file (`capture-step.txt`, `check-values.txt`, `instrument.txt`, `network-log.json`, `network-2026-12-20/*`,
