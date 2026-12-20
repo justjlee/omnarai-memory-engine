@@ -1,0 +1,48 @@
+diff -ru a/scripts/host-loss-001.mjs b/scripts/host-loss-001.mjs
+--- a/scripts/host-loss-001.mjs
++++ b/scripts/host-loss-001.mjs
+@@ -64,8 +64,8 @@
+     return bad.length || r.missing.length ? 1 : 0;
+   }
+   if (cmd === "freeze") {
+-    const o = args(rest, ["values", "files", "frozen-at", "out"]);
+-    required(o, ["values", "files", "frozen-at", "out"]);
++    const o = args(rest, ["values", "files", "frozen-at", "capture-plan", "out"]);
++    required(o, ["values", "files", "frozen-at", "capture-plan", "out"]);
+     const valuesBytes = readFileSync(o.values), filesBytes = readFileSync(o.files);
+     const fv = parseStrictJson(valuesBytes, "values");
+     const errs = checkValues(fv);
+@@ -73,7 +73,7 @@
+     const lacks = capturePermissionConflicts(fv);
+     if (lacks.length) throw new Refused("CAPTURE_OWNER_LACKS_PERMISSION", `the capture owner's family needs ${lacks.join(" and ")} = true (Field 10; README Q20 (b))`);
+     parseStrictJson(filesBytes, "files");
+-    writeFileSync(o.out, freezeRecord({ valuesBytes, filesBytes, frozenAt: o["frozen-at"], instrument: instrumentSha256(), testOnly: false }));
++    writeFileSync(o.out, freezeRecord({ valuesBytes, filesBytes, frozenAt: o["frozen-at"], instrument: instrumentSha256(), testOnly: false, capturePlanBytes: readFileSync(o["capture-plan"]) }));
+     process.stdout.write(`freeze written to ${o.out}\n`);
+     return 0;
+   }
+diff -ru a/scripts/lib/host-loss-core.mjs b/scripts/lib/host-loss-core.mjs
+--- a/scripts/lib/host-loss-core.mjs
++++ b/scripts/lib/host-loss-core.mjs
+@@ -480,7 +480,8 @@
+   // binding: freeze binds values, file list and instrument; capture binds the freeze
+   const fz = isObj(freeze) && freeze.format === "host-loss-freeze/1" && isUtc(freeze.frozen_at)
+     && ["values_sha256", "file_list_sha256", "instrument_sha256"].every((k) => typeof freeze[k] === "string" && HEX64.test(freeze[k]))
+-    && Object.keys(freeze).every((k) => ["format", "test_only", "frozen_at", "values_sha256", "file_list_sha256", "instrument_sha256"].includes(k))
++    && Object.keys(freeze).every((k) => ["format", "test_only", "frozen_at", "values_sha256", "file_list_sha256", "instrument_sha256", "capture_plan_sha256"].includes(k))
++    && (!Object.hasOwn(freeze, "capture_plan_sha256") || (typeof freeze.capture_plan_sha256 === "string" && HEX64.test(freeze.capture_plan_sha256)))
+     && testOnlyOk(freeze);
+   if (!fz) reason("FREEZE_MISMATCH", "freeze is not a well-formed host-loss-freeze/1 record");
+   else {
+@@ -607,9 +608,10 @@
+   };
+ }
+ 
+-export function freezeRecord({ valuesBytes, filesBytes, frozenAt, instrument, testOnly }) {
++export function freezeRecord({ valuesBytes, filesBytes, frozenAt, instrument, testOnly, capturePlanBytes }) {
+   if (!isUtc(frozenAt)) refuse("MISSING_VALUE", "frozen_at is a UTC time (required)");
+   const r = { format: "host-loss-freeze/1", frozen_at: frozenAt, values_sha256: sha256(valuesBytes), file_list_sha256: sha256(filesBytes), instrument_sha256: instrument.sha256 };
++  if (capturePlanBytes != null) r.capture_plan_sha256 = sha256(capturePlanBytes);
+   if (testOnly) r.test_only = true;
+   return canonicalJson(r);
+ }
