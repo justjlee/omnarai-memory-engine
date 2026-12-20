@@ -14,3 +14,5 @@ node --test --test-reporter=tap --test-name-pattern="S1" scripts/test-inheritanc
 cp /tmp/core-backup.mjs scripts/lib/inheritance-test-core.mjs
 node --test --test-reporter=tap --test-name-pattern="S1" scripts/test-inheritance-test.mjs > /tmp/rest.txt 2>&1; echo "restored exit=$?"; grep -E "^# (tests|pass|fail)" /tmp/rest.txt
 echo "JOB DONE"
+
+# retrigger
