@@ -627,18 +627,33 @@ export function scoreGate({
     gate_placement: values?.gate_placement ?? null,
     gate_set: values?.gate_set ?? null,
   };
-  const g1Fail = (reasons, cells = []) => finalizeReceipt({
-    ...baseMeta,
-    verdict: "GATE_INCONCLUSIVE",
-    step: "G1",
-    reasons,
-    g_min: isPosInt(values?.gate_g_min) ? values.gate_g_min : null,
-    gated_count: 0,
-    gated_task_ids: [],
-    follow_up: "No task from this attempt is gated (G1).",
-    close_not_answered_within_bound: false,
-    cells,
-  });
+  const g1Fail = (reasons, cells = []) => {
+    const attemptsExhausted =
+      isPosInt(attempt) && isPosInt(values?.gate_attempt_bound) && attempt >= values.gate_attempt_bound;
+    const budgetExhausted =
+      typeof spendSoFarUsd === "number" &&
+      Number.isFinite(spendSoFarUsd) &&
+      spendSoFarUsd >= 0 &&
+      typeof values?.gate_cost_cap_usd === "number" &&
+      Number.isFinite(values.gate_cost_cap_usd) &&
+      values.gate_cost_cap_usd > 0 &&
+      spendSoFarUsd >= values.gate_cost_cap_usd;
+    const close = attemptsExhausted || budgetExhausted;
+    return finalizeReceipt({
+      ...baseMeta,
+      verdict: "GATE_INCONCLUSIVE",
+      step: "G1",
+      reasons,
+      g_min: isPosInt(values?.gate_g_min) ? values.gate_g_min : null,
+      gated_count: 0,
+      gated_task_ids: [],
+      follow_up: close
+        ? "No task from this attempt is gated (G1); not answered within the registered bound; M-GATE and the run it gates are unmet"
+        : "No task from this attempt is gated (G1); a new candidate baseline set may be tried only while attempts (G1 and G2 alike) remain below gate_attempt_bound and spend below gate_cost_cap_usd",
+      close_not_answered_within_bound: close,
+      cells,
+    });
+  };
 
   const g1Reasons = [];
   if (!allowTestOnly && (taskManifest?.test_only === true || gateRecords?.test_only === true)) {
