@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
 set -u
 cd "${GITHUB_WORKSPACE:-.}"
+npm install --no-audit --no-fund 2>&1 | tail -2
 echo "node $(node --version)"
-echo "== file hashes =="
-sha256sum scripts/withdrawn-evidence.mjs scripts/test-withdrawn-evidence.mjs research/open-work/withdrawn-evidence/values-template.json research/open-work/withdrawn-evidence/schemas/*.json
-echo "== test suite run 1 (Node 24) =="
-node --test scripts/test-withdrawn-evidence.mjs 2>&1 | tail -12
-echo "== test suite run 2 (Node 24) =="
-node --test scripts/test-withdrawn-evidence.mjs 2>&1 | tail -12
-B=research/open-work/withdrawn-evidence/fixtures/test-only
-for i in 1 2; do
-  for d in pass fail inconclusive; do
-    node scripts/withdrawn-evidence.mjs score \
-      --cases $B/$d/cases.json --manifest $B/$d/manifest.json --key $B/$d/key.json \
-      --values $B/$d/values.json --sealing $B/$d/sealing.json \
-      --executed-at 2026-12-15T12:00:00.000Z --test-only > /tmp/we-$d-$i.out 2>/dev/null
-    echo "run$i $d exit=$? stdout_sha=$(sha256sum /tmp/we-$d-$i.out | cut -d' ' -f1) $(node -p 'const o=JSON.parse(require("fs").readFileSync("/tmp/we-"+process.argv[1]+"-"+process.argv[2]+".out","utf8")); "verdict="+o.verdict+" result="+o.result_sha256+" table="+o.table_sha256' $d $i)"
-  done
-done
-echo "== real path refusal check (no --test-only on TEST-ONLY fixtures, expect exit 2) =="
-node scripts/withdrawn-evidence.mjs score \
-  --cases $B/pass/cases.json --manifest $B/pass/manifest.json --key $B/pass/key.json \
-  --values $B/pass/values.json --sealing $B/pass/sealing.json \
-  --executed-at 2026-12-15T12:00:00.000Z > /tmp/we-real.out 2>&1
-echo "realpath exit=$?"
-head -2 /tmp/we-real.out
+echo "== git log =="
+git log --oneline -3
+echo "== SHA256SUMS check =="
+sha256sum -c research/open-work/do-not-rediscover-001/run-2026-12-19/SHA256SUMS
+echo "== scorer hash at 52da946 (expect 1a0e117e...) =="
+git show 52da946:scripts/dnr-001-score.mjs | sha256sum
+echo "== scorer hash at HEAD =="
+sha256sum scripts/dnr-001-score.mjs
+echo "== re-score run 1 =="
+node scripts/dnr-001-score.mjs --act research/open-work/do-not-rediscover-001/freeze/act.json --manifest research/open-work/do-not-rediscover-001/freeze/manifest.json --prompts research/open-work/do-not-rediscover-001/freeze/prompts.json --replies research/open-work/do-not-rediscover-001/run-2026-12-19/replies.json --threshold-t 0.2 --invalid-limit 0.2 --out /tmp/rescore1.json
+echo "rescore1 exit=$?"
+sha256sum /tmp/rescore1.json
+echo "== re-score run 2 =="
+node scripts/dnr-001-score.mjs --act research/open-work/do-not-rediscover-001/freeze/act.json --manifest research/open-work/do-not-rediscover-001/freeze/manifest.json --prompts research/open-work/do-not-rediscover-001/freeze/prompts.json --replies research/open-work/do-not-rediscover-001/run-2026-12-19/replies.json --threshold-t 0.2 --invalid-limit 0.2 --out /tmp/rescore2.json
+echo "rescore2 exit=$?"
+sha256sum /tmp/rescore2.json
+echo "== published table =="
+sha256sum research/open-work/do-not-rediscover-001/run-2026-12-19/table.json
+echo "== rescore verdict =="
+node -e 'const o=JSON.parse(require("fs").readFileSync("/tmp/rescore1.json","utf8")); console.log(JSON.stringify(o,null,2).substring(0,3000))'
+echo "== cell count check =="
+node -e 'const r=JSON.parse(require("fs").readFileSync("research/open-work/do-not-rediscover-001/run-2026-12-19/replies.json","utf8")); const cells = r.cells || r.replies || r; const arr = Array.isArray(cells)?cells:(cells.cells||[]); console.log("cells:", arr.length); if(arr[0]) console.log("first cell keys:", Object.keys(arr[0]).join(","));'
 echo "== JOB DONE =="
