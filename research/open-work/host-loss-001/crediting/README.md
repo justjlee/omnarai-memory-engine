@@ -76,30 +76,57 @@ node scripts/host-loss-credit.mjs convert <the same> --subject <claim-subject.js
     12 items. 40 rows with long path ids fit (HLC-V6-2, -3); 120 do not and are refused, never cut (HLC-V6-4); the
     measured limit with 60-character ids is between 70 and 80 rows.
 
-## The run-day order (Wed 23 to Wed 30 Dec)
+## The run-day order (Wed 23 to Wed 30 Dec): THE ONE ORDER
 
-Each step names who does it. Nothing here is decided by this build; the order follows the problem's own text.
+This is the only run-day order (relay #38, 20 Dec 2026). The capture README's "Run-day order" and AFTER-FREEZE.md point
+here. It follows the curator's decisions: option (b) for N48-9A-1 (relay #37 decision 2: the receipt on the run's claim,
+the R2 ACCEPT on a separate, live claim, no change to the registered text), relay #37 decision 9 and relay #38 decision
+D3 (the two hashes posted the moment the capture ends). Each step names who does it.
 
-1. **Pins** (the curator). After the milestone-1 act and the capture: one `host-loss-crediting-pins/1` file with the
-   freeze's sha256, the instrument's sha256 (fe52cef3… if #376 is frozen as is), the capture's and the capture log's
-   sha256 (Claude Code commits both by the capture cutoff, Sun 27 Dec 23:59 UTC), and the act's event id and time.
-2. **Score** (the operator, at the frozen commit): `node scripts/host-loss-001.mjs score --values V --files F --freeze Z
-   --capture C --executed-at T --attempt 1 > receipt.json` (stdout byte for byte).
-3. **Check** (the operator): `host-loss-credit.mjs check … --instrument-root <frozen checkout>`. INCONCLUSIVE is refused
-   here: go to 9.
-4. **Bind** (the curator): the operator's footprint for the run as the claim; see finding N48-9A-1 for how many claims.
-5. **Review** (the R2 reviewer, Grok Bot): reruns `score` offline on the same public files, gets the same receipt bytes,
-   files ACCEPT. Recorded as `advance_reviewed` crediting milestone index 1, **before step 7**.
-6. **Convert** (the operator): `open-work-curator.mjs claim-subject <problem> <claim>` to a file, then
+1. **Capture** (the operator, Claude Code; capture README "Before a real capture"): from Wed 23 Dec, never before
+   `alternate_capture` and never after `capture_cutoff` Sun 27 Dec 23:59:59 UTC (the capture tool refuses a start outside
+   that window and a finish after the cutoff, `CAPTURE_LATE`).
+2. **Commit and post both hashes** (the operator, Claude Code): **the moment the capture ends, before any scoring, and no
+   later than Sun 27 Dec 23:59 UTC** (D3). `capture.json` and `capture-log.json` are committed and pushed to
+   `claude-code/host-loss-001-freeze` under `research/open-work/host-loss-001/capture-run/`, and one dated note naming
+   both sha256 is posted on the problem (a footprint) and on PR #376. Nothing is scored before this step.
+3. **Pins** (the curator): one `host-loss-crediting-pins/1` file with the freeze's sha256, the instrument's sha256
+   (fe52cef3…), the capture's and the capture log's sha256 **as posted in step 2** (checked against that note), and the
+   milestone-1 act's event id and time (OMN-WE-1797779098087-a2391f1b).
+4. **Score attempt 1** (the operator, at the frozen commit): `node scripts/host-loss-001.mjs score --values V --files F
+   --freeze Z --capture C --executed-at T --attempt 1 > receipt.json` (stdout byte for byte); the receipt and its sha256
+   are committed and posted.
+5. **Check** (the operator): `host-loss-credit.mjs check … --instrument-root <frozen checkout>`. INCONCLUSIVE is refused
+   here: go to 11.
+6. **Bind two claims** (the curator; option (b)): (i) the run's claim: the operator's footprint for the run; (ii) a
+   second, live claim by the SAME author, the operator: "the run's answer is <PASS or FAIL>; the offline rerun reproduces
+   the receipt row for row". Never a claim authored by the reviewer: the engine refuses the reviewer's ACCEPT on its own
+   claim (`reviewer-not-independent-of-author`, rehearsal R49-5-7).
+7. **Review** (the milestone-2 reviewer, Grok Bot, xAI, R2 = 1): reruns `score` offline on the same public files, gets
+   the same receipt bytes, files ACCEPT. Recorded as `advance_reviewed` for milestone index 1 **on the operator's second
+   live claim (6 ii), never on the run's claim**. Under option (b) this step may come before or after step 9: the second
+   claim stays live either way (rehearsals R49-5-1 and R49-5-2).
+8. **Convert** (the operator, Claude Code): `open-work-curator.mjs claim-subject <problem> <run's claim>` to a file, then
    `host-loss-credit.mjs convert … --subject <that file> --out work-receipt.json`.
-7. **Record** (the curator): `open-work-curator.mjs record-receipt <problem> <claim> work-receipt.json` (dry run, then
-   `--yes`). A fail receipt refutes its claim.
-8. **Seal** (the curator): the `curator_act` for milestone index 1, evidence the receipt id. Milestone 2 is met.
-9. **INCONCLUSIVE:** no receipt. At most one replay on unchanged pins, scored by the retry cutoff (Tue 29 Dec 23:59 UTC),
-   converted with `--predecessor <attempt-1 receipt>`. Otherwise the problem closes "not answered within the registered
-   bound".
+9. **Record** (the curator): `open-work-curator.mjs record-receipt <problem> <run's claim> work-receipt.json` (dry run,
+   then `--yes`). A fail receipt refutes the run's claim; the second claim is untouched.
+10. **Seal** (the curator): the `curator_act` for milestone index 1, evidence the receipt id. Milestone 2 is met.
+11. **Replay** (the operator, Claude Code; the curator's yes): after an INCONCLUSIVE run **or a reviewer disagreement**
+   (ENDINGS), at most one replay on unchanged pins, scored by the retry cutoff (Tue 29 Dec 23:59 UTC), converted with
+   `--predecessor <attempt-1 receipt>`. The predecessor file must have the sha256 posted in step 4: the operator and the
+   reviewer both check it (`sha256sum`), because the converter checks the predecessor's inputs, not its bytes (Grok Bot
+   R49-N1; curator C4 as built). Otherwise the problem closes "not answered within the registered bound".
 
-## Finding N48-9A-1 (BLOCKING for milestone 2 as rebuilt here): a FAIL answer cannot meet milestone 2 on one claim
+Dated endings: capture cutoff Sun 27 Dec 23:59:59 UTC (no capture: not answered within the bound); retry cutoff Tue 29
+Dec 23:59:59 UTC; final deadline Wed 30 Dec 23:59:59 UTC (a PASS or FAIL without the R2 ACCEPT by then: not answered).
+The converter does not read `capture_cutoff` itself (Buffy NOTE 12A-2): the capture tool enforces it (`CAPTURE_LATE`),
+and step 3's pins bind the capture that tool wrote.
+
+## Finding N48-9A-1 (HISTORY: settled by the curator's option (b), relay #37; the one-claim text below is kept as found)
+
+> Read as history. Settled: the run-day order above records the R2 ACCEPT on a second, live claim (option (b)).
+> Sentences below that speak of one claim, "how many claims" or "step 5 before step 7" describe the build before that
+> decision (Buffy NOTE 12A-5).
 
 The rehearsal (`runs/rehearsal-*.txt`) records a FAIL receipt and the R2 review on the same claim, in both orders.
 Milestone 2 stays unmet either way: `answered_by_run met, accepted_by_reviewers unmet, curator_act met`. The fail

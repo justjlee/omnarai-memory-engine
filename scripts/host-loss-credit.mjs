@@ -71,7 +71,7 @@ async function main(argv) {
     const receipt = hostLossReceipt({ ...input, subject, id, executedAt });
     writeFileSync(o.out, JSON.stringify(receipt, null, 2) + "\n", { flag: "wx" });
     process.stdout.write(`${receipt.result} receipt ${receipt.id} on ${subject.claim_event_id} written to ${o.out} (nothing recorded: record-receipt next)\n`);
-    if (receipt.result === "fail") process.stdout.write("NOTE: a fail receipt refutes the claim it sits on; record milestone 2's accepting review BEFORE this receipt (crediting README, run-day order).\n");
+    if (receipt.result === "fail") process.stdout.write("NOTE: a fail receipt refutes the claim it sits on. Under the curator's option (b) milestone 2's accepting review goes on the operator's SECOND live claim, never on this one; before or after this receipt (crediting README, the run-day order, step 7).\n");
     return 0;
   }
   refuse("BAD_ARGUMENT", "commands: code | check | convert");
