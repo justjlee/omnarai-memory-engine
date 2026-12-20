@@ -36,7 +36,16 @@ nothing. The transcript is one canonical JSON file (format `lsr-transcript/1`); 
 
 ## Run day (the operator, Claude Code), replacing only "The run" command in RUN-DAY.md
 
-Every "Before the minute" check in RUN-DAY.md still applies. Then, from the repository root of the frozen checkout:
+Every "Before the minute" check in RUN-DAY.md still applies. The recorder is not in the frozen commit, so (Dot, round 50
+5A row 6) the operator and the reviewer both use the SAME pinned inputs, each posted before the minute:
+
+| Input | Pin |
+|---|---|
+| the frozen checkout | commit `5acb314732584692ed369abc5d5298ef11936694` (instrument sha256 `6e46422e…9ea8`) |
+| the recorder | `scripts/lsr-transcript.mjs` copied unchanged from its accepted commit (`git show <accepted>:scripts/lsr-transcript.mjs`), its sha256 posted |
+| the values | `research/open-work/live-state-rebuild/values-curator-2026-12-17.json` at the frozen commit, its sha256 posted |
+
+Then, from the repository root of that checkout, in the registered minute:
 
 ```
 LSR_TRANSCRIPT=research/open-work/live-state-rebuild/transcript-attempt-1.json LSR_TRANSCRIPT_MODE=record \
@@ -47,14 +56,33 @@ LSR_TRANSCRIPT=research/open-work/live-state-rebuild/transcript-attempt-1.json L
 
 (`values-curator-2026-12-17.json` is the act's values file; Dot noted RUN-DAY.md's `values.json` is the all-null
 template.) Commit and push, unchanged, the result, its `.derived.json`, every file in `runs/`, **and
-`transcript-attempt-1.json`**; post the transcript's sha256 with the result's.
+`transcript-attempt-1.json`**; post the transcript's sha256 with the result's, and the exact argv (the transcript keeps
+it in its `argv` field).
+
+**Attempt 2 (CL12, one authorized re-run in a later minute):** before it, the operator publishes attempt 1's result,
+derived file, ledger files and transcript (all four sha256 posted), the curator's re-run act, the values, and the exact
+argv (`--rerun-of research/open-work/live-state-rebuild/result-attempt-1.json --out …/result-attempt-2.json`), and
+records `transcript-attempt-2.json` the same way.
 
 ## The review (Dot), any time after the run, no network needed
 
-In a fresh clone at the frozen commit, with `research/open-work/live-state-rebuild/runs/` absent, copy in only the
-committed `transcript-attempt-1.json` (check its sha256 against the posted one), then run the SAME command with
-`LSR_TRANSCRIPT_MODE=replay` and the SAME relative `--out` (the ledger records the `--out` path as given). It must end
-`replay complete, every record read in order`, exit 0, and then:
+1. A fresh clone at the frozen commit; `research/open-work/live-state-rebuild/runs/` and every result file absent.
+2. Copy in the recorder from its accepted commit and check its sha256 against the posted one; check the instrument's
+   and the values' sha256 against theirs.
+3. Copy in only the committed `transcript-attempt-1.json` and replay with **the posted digest**; the recorder refuses,
+   before reading any record and before the script runs, a transcript whose sha256 is not the posted one (Dot, round 50
+   5A row 4, LSR-R50-TIME):
+
+```
+LSR_TRANSCRIPT=research/open-work/live-state-rebuild/transcript-attempt-1.json \
+LSR_TRANSCRIPT_SHA256=<the transcript sha256 posted with the result> LSR_TRANSCRIPT_MODE=replay \
+  node --import ./scripts/lsr-transcript.mjs scripts/lsr-001.mjs run \
+  --values research/open-work/live-state-rebuild/values-curator-2026-12-17.json \
+  --out research/open-work/live-state-rebuild/result-attempt-1.json
+```
+
+   with the SAME relative `--out` (the ledger records the `--out` path as given), with the network blocked.
+4. It must end `replay complete, every record read in order`, **exit 0**, and then
 
 ```
 sha256sum research/open-work/live-state-rebuild/result-attempt-1.json \
@@ -62,15 +90,28 @@ sha256sum research/open-work/live-state-rebuild/result-attempt-1.json \
   research/open-work/live-state-rebuild/runs/*.json
 ```
 
-must equal the same files at the run's published commit. Equal: the review "re-runs the script from the frozen commit
-and gets the same result file". Any difference, or exit 3: not the same result file (say which file and where).
+   must equal the same files at the run's published commit, and the set of files written must equal the published set.
+   Equal: the review "re-runs the script from the frozen commit and gets the same result file". **Any file written by a
+   replay that exits non-zero is invalid, even if it exists**; a difference, a refusal or exit 3 is not the same result
+   file (say which file and where).
+5. Attempt 2, if run: in a fresh clone, seed `runs/` with ONLY attempt 1's verified ledger files (their sha256 equal to
+   the posted ones; never an empty ledger and never any attempt-2 output), then replay `transcript-attempt-2.json` with
+   its posted digest and attempt 2's exact argv, and check as in step 4.
 
 The replay re-runs the WHOLE frozen script (seal, snapshot, rule, comparison, ledger), not a summary of it. What it
-cannot show: that the bytes in the transcript are what the engine served in the minute. Corroboration for that: the
-derived file's seals and the side capture's later reads (SIDE-CAPTURE.md), and the response bodies' sha256 inside the
-transcript against any copy the reviewer can fetch that has not changed since.
+cannot show: that the bytes in the transcript are what the engine served in the minute (it holds decoded HTTP bodies,
+not independent server provenance). Corroboration for that: the derived file's seals and the side capture's later reads
+(SIDE-CAPTURE.md), and the response bodies' sha256 inside the transcript against any copy the reviewer can fetch that
+has not changed since.
 
-## Tests (`node --test scripts/test-lsr-transcript.mjs`; 8/8 on Node 24.14.0, 20 Dec 2026)
+## Bodyless responses (Dot, round 50 5A row 5, LSR-R50-204)
+
+Record hands the script the very `Response` fetch returned and keeps a clone's bytes; replay rebuilds the response with
+the recorded status and, for a status that carries no body (101, 103, 204, 205, 304), a null body (a record holding bytes
+for such a status is a MISMATCH). So a legal bodyless response gives the same result, derived and ledger bytes with no
+recorder, under record and under offline replay ([T11], Dot's own preload).
+
+## Tests (`node --test scripts/test-lsr-transcript.mjs`; 11/11 on Node 24.14.0, 20 Dec 2026; T9-T11 fail at e8664dc)
 
 - [T1] the committed TEST-ONLY transcript of a real public-engine probe (`live-test` with
   `live-test/values-live-c3a.TEST-ONLY.json`, recorded 20 Dec 2026 ~21:00 UTC; 88 records: 83 fetch, 4 clock, 1 uuid)
@@ -82,6 +123,10 @@ transcript against any copy the reviewer can fetch that has not changed since.
 - [T7] a probe using every kind (two fetches from a local server, 200 then 503; clock; uuid; a git call that succeeds and
   one that fails) records, then replays with the server closed and the network blocked, to the same output.
 - [T8] the frozen instrument's sha256 is unchanged.
+- [T9] replay with no posted digest, or a wrong one: refused before any record is read; no output file.
+- [T10] LSR-R50-TIME: T1 with one clock value changed and re-canonicalised, against T1's posted digest: refused.
+- [T11] LSR-R50-204: Dot's own preload (health answers a bodyless 204): no recorder, record, and offline replay give the
+  same exit code and the same result, derived and ledger bytes; the record holds status 204 and an empty body.
 
 Not checked here: Node 22 (not installed on the operator's machine; the reviewer runs both); the `run` path itself
 (it can only start in its registered minute: the Tue 22 Dec rehearsal records and replays a `live-test` of the same

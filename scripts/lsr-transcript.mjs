@@ -11,7 +11,7 @@
 //     LSR_TRANSCRIPT=<file> LSR_TRANSCRIPT_MODE=record \
 //       node --import ./scripts/lsr-transcript.mjs scripts/lsr-001.mjs run --values <values.json> --out <result.json>
 //   replay (the reviewer, in a fresh clone at the frozen commit, any time later, no network needed):
-//     LSR_TRANSCRIPT=<file> LSR_TRANSCRIPT_MODE=replay \
+//     LSR_TRANSCRIPT=<file> LSR_TRANSCRIPT_SHA256=<the sha256 posted with the result> LSR_TRANSCRIPT_MODE=replay \
 //       node --import ./scripts/lsr-transcript.mjs scripts/lsr-001.mjs run --values <values.json> --out <result.json>
 //
 // What it records, in order, and only for calls made FROM scripts/lsr-001.mjs (a call from Node's own internals or from
@@ -25,6 +25,11 @@
 // (the snapshot's reads are concurrent, so their start order is fixed but their completion order is not); anything else
 // out of order, a URL never recorded, or a record left unread at exit is a MISMATCH: exit 3, and the replay proves nothing.
 // Replay makes no network request: an unrecorded fetch is refused, never sent.
+// Replay first requires LSR_TRANSCRIPT_SHA256, the digest posted with the result, and refuses (before reading any record
+// and before the script runs) a transcript whose sha256 is not that digest (Dot, round 50 5A row 4, LSR-R50-TIME).
+// Record hands the script the very Response fetch gave it, and keeps a clone's bytes; replay rebuilds a response with
+// the recorded status and, for a status that carries no body (101, 103, 204, 205, 304), a null body, so a legal bodyless
+// response reads the same with and without the recorder (Dot, round 50 5A row 5, BLOCKING LSR-R50-204).
 //
 // The transcript is one canonical JSON file (sorted keys, LF). Its sha256 is printed on stderr at exit and is posted with
 // the result. Format "lsr-transcript/1".
@@ -47,6 +52,8 @@ const realFetch = globalThis.fetch;
 const realUUID = crypto.randomUUID.bind(crypto);
 const realExecFileSync = child.execFileSync;
 
+// Statuses whose responses have a null body in the Fetch standard; new Response(<any body>, {status}) throws for them.
+export const NULL_BODY_STATUSES = new Set([101, 103, 204, 205, 304]);
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const canon = (v) => {
   if (Array.isArray(v)) return `[${v.map(canon).join(",")}]`;
@@ -84,7 +91,10 @@ export function install({ file = FILE, mode = MODE } = {}) {
     started_at = new RealDate(realNow()).toISOString();
   } else {
     if (!existsSync(file)) throw new Error(`lsr-transcript: replay needs the transcript ${file}`);
+    const want = process.env.LSR_TRANSCRIPT_SHA256;
+    if (!/^[0-9a-f]{64}$/.test(want || "")) throw new Error("lsr-transcript: replay needs LSR_TRANSCRIPT_SHA256=<the transcript sha256 posted with the result>");
     const bytes = readFileSync(file);
+    if (sha256(bytes) !== want) throw new Error(`lsr-transcript: the transcript's sha256 ${sha256(bytes)} is not the posted ${want}; refused before any record is read`);
     const t = JSON.parse(bytes.toString("utf8"));
     if (t.format !== FORMAT) throw new Error(`lsr-transcript: not a ${FORMAT} file`);
     if (bytes.toString("utf8") !== canon(t) + "\n") throw new Error("lsr-transcript: the file is not canonical JSON (edited?)");
@@ -165,13 +175,13 @@ export function install({ file = FILE, mode = MODE } = {}) {
       let r, body;
       try {
         r = await realFetch(input, init);
-        body = Buffer.from(await r.arrayBuffer());
+        body = Buffer.from(await r.clone().arrayBuffer()); // the script reads the original; the record keeps a clone's bytes
       } catch (e) {
         events.push({ seq: my, kind: "fetch", url, request_headers: headers, error: String(e && e.message || e), t_start_ms: t0, t_end_ms: realNow() });
         throw e;
       }
       events.push({ seq: my, kind: "fetch", url, request_headers: headers, status: r.status, body_b64: body.toString("base64"), body_sha256: sha256(body), t_start_ms: t0, t_end_ms: realNow() });
-      return new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
+      return r;
     }
     const q = fetchByUrl.get(url);
     if (!q || !q.length) die(`fetch ${url} is not in the transcript (or asked once more than recorded); refused, not sent`);
@@ -180,7 +190,8 @@ export function install({ file = FILE, mode = MODE } = {}) {
     if (e.error !== undefined) throw new TypeError(e.error);
     const body = Buffer.from(e.body_b64, "base64");
     if (sha256(body) !== e.body_sha256) die(`fetch ${url}: body bytes do not match their recorded sha256`);
-    return new Response(body, { status: e.status });
+    if (NULL_BODY_STATUSES.has(e.status) && body.length) die(`fetch ${url}: status ${e.status} carries no body, but the record holds ${body.length} bytes`);
+    return new Response(NULL_BODY_STATUSES.has(e.status) ? null : body, { status: e.status });
   };
 
   process.on("exit", (code) => {

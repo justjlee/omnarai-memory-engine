@@ -4,7 +4,9 @@
 // values-live-c3a.TEST-ONLY.json) with every network path blocked, and gets the recorded result, derived file and both
 // ledger records byte for byte. [T2]-[T6] break the transcript and expect MISMATCH (exit 3) or a refusal. [T7] records and
 // replays a probe that uses every recorded kind (fetch from a local server, clock, uuid, git) and replays it with the
-// server closed. [T8] the frozen instrument is unchanged.
+// server closed. [T8] the frozen instrument is unchanged. [T9]-[T11] (round 50, Dot 5A): replay requires the posted
+// digest before reading any record (LSR-R50-TIME); a legal bodyless 204 gives the same result, derived and ledger bytes
+// with no recorder, under record, and under offline replay (LSR-R50-204).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, existsSync, readdirSync } from "node:fs";
@@ -32,11 +34,12 @@ function blocker(dir) {
   return f;
 }
 
-function replay(transcript, cwd) {
+// The reviewer passes the digest posted with the result; by default the file's own (the tests that break the digest say so).
+function replay(transcript, cwd, digest = sha(readFileSync(transcript))) {
   mkdirSync(join(cwd, D, "rec"), { recursive: true });
-  return spawnSync(process.execPath, ["--import", blocker(cwd), "--import", REC, LSR, "live-test", "--values", VALUES, "--out", OUT], {
-    cwd, encoding: "utf8", env: { ...process.env, LSR_TRANSCRIPT: transcript, LSR_TRANSCRIPT_MODE: "replay" },
-  });
+  const env = { ...process.env, LSR_TRANSCRIPT: transcript, LSR_TRANSCRIPT_MODE: "replay" };
+  if (digest === null) delete env.LSR_TRANSCRIPT_SHA256; else env.LSR_TRANSCRIPT_SHA256 = digest;
+  return spawnSync(process.execPath, ["--import", blocker(cwd), "--import", REC, LSR, "live-test", "--values", VALUES, "--out", OUT], { cwd, encoding: "utf8", env });
 }
 const files = (dir) => Object.fromEntries(readdirSync(dir).sort().map((f) => [f, sha(readFileSync(join(dir, f)))]));
 const edited = (edit) => { const t = JSON.parse(readFileSync(T1, "utf8")); edit(t); const dir = mkdtempSync(join(tmpdir(), "lsrt-")); const f = join(dir, "t.json"); writeFileSync(f, canon(t) + "\n"); return [f, dir]; };
@@ -113,7 +116,7 @@ console.log(JSON.stringify({ a: [a.status, await a.text()], b: [b.status, await 
   const kinds = rec.events.map((e) => e.kind).sort().join(",");
   assert.equal(kinds, "clock,clock,fetch,fetch,git,git,uuid");
   assert.ok(rec.events.filter((e) => e.kind === "git").every((e) => e.args[1] === "<cwd>"), "the checkout path is kept as <cwd>");
-  const r2 = spawnSync(process.execPath, ["--import", blocker(dir), "--import", REC, probe], { cwd: ROOT, encoding: "utf8", env: { ...process.env, LSR_TRANSCRIPT: t, LSR_TRANSCRIPT_MODE: "replay" } });
+  const r2 = spawnSync(process.execPath, ["--import", blocker(dir), "--import", REC, probe], { cwd: ROOT, encoding: "utf8", env: { ...process.env, LSR_TRANSCRIPT: t, LSR_TRANSCRIPT_MODE: "replay", LSR_TRANSCRIPT_SHA256: sha(readFileSync(t)) } });
   assert.equal(r2.status, 0, r2.stderr);
   assert.equal(r2.stdout, r1.stdout);
   assert.match(r1.stdout, /"b":\[503,/);
@@ -121,4 +124,69 @@ console.log(JSON.stringify({ a: [a.status, await a.text()], b: [b.status, await 
 
 test("[T8] the frozen instrument is unchanged (sha256 of scripts/lsr-001.mjs)", () => {
   assert.equal(sha(readFileSync(LSR)), "6e46422efdb3994cca09f29189fdeb71f5dfefa9bae668766b27099c2da99ea8");
+});
+
+test("[T9] replay refuses a missing or wrong posted digest before any record is read (no output written)", () => {
+  for (const digest of [null, "0".repeat(64)]) {
+    const cwd = mkdtempSync(join(tmpdir(), "lsrt-"));
+    const r = replay(T1, cwd, digest);
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, digest === null ? /replay needs LSR_TRANSCRIPT_SHA256/ : /is not the posted 0{64}; refused before any record is read/);
+    assert.doesNotMatch(r.stderr, /replaying \d+ records/);
+    assert.deepEqual(readdirSync(join(cwd, D, "rec")), []);
+  }
+});
+
+test("[T10] LSR-R50-TIME: a canonical transcript with one clock value changed is refused against the posted digest", () => {
+  const posted = sha(readFileSync(T1));
+  const [f, cwd] = edited((t) => { const c = t.events.find((x) => x.kind === "clock"); c.ms += 1; });
+  const r = replay(f, cwd, posted);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /refused before any record is read/);
+  assert.deepEqual(readdirSync(join(cwd, D, "rec")), []);
+});
+
+// Dot's round-50 R50-204 preload, adapted only to read its inputs from env: a fake network serving T1's recorded bodies
+// (health answers a legal bodyless 204), a fixed clock, a fixed uuid and a fake git. Loaded alone (no recorder), before
+// the recorder in record mode; replay then runs with the network blocked and no preload.
+const FAKE_204 = `import {readFileSync} from 'node:fs';
+import {createRequire,syncBuiltinESMExports} from 'node:module';
+const {events}=JSON.parse(readFileSync(process.env.T1,'utf8'));
+const by=new Map();
+for(const e of events.filter(e=>e.kind==='fetch')) by.set(e.url,[...(by.get(e.url)??[]),e]);
+globalThis.fetch=async u=>{
+ const e=by.get(u)?.shift(); if(!e) throw Error('Unknown fake URL: '+u);
+ if(u.endsWith('/api/health')) return new Response(null,{status:204});
+ return new Response(Buffer.from(e.body_b64,'base64'),{status:e.status});
+};
+const R=Date; let i=0; const tick=()=>R.parse('2026-12-23T15:00:00Z')+(i++<4?-1:0);
+globalThis.Date=class extends R { constructor(...a){if(a.length) super(...a); else if(new Error().stack.split('\\n')[2].includes('lsr-001.mjs')) super(tick()); else super();} static now(){return new Error().stack.split('\\n')[2].includes('at tick (')?tick():R.now();} };
+const req=createRequire(import.meta.url);
+req('node:crypto').randomUUID=()=> 'e57d814b-2bcf-48ad-8113-5ad80ff0e281';
+req('node:child_process').execFileSync=(cmd,a)=>{ if(cmd==='git'&&a[2]==='cat-file')return Buffer.from('commit\\n'); throw Error('Unexpected subprocess'); };
+syncBuiltinESMExports();
+`;
+
+test("[T11] LSR-R50-204: a bodyless 204 gives the same result, derived and ledger bytes bare, recorded and replayed", () => {
+  const work = mkdtempSync(join(tmpdir(), "lsrt-"));
+  const pre = join(work, "fake-204.mjs"); writeFileSync(pre, FAKE_204);
+  const t = join(work, "t-204.json");
+  const run = (name, imports, env) => {
+    const cwd = join(work, name); mkdirSync(join(cwd, D, "rec"), { recursive: true });
+    const r = spawnSync(process.execPath, [...imports.flatMap((m) => ["--import", m]), LSR, "live-test", "--values", VALUES, "--out", OUT], { cwd, encoding: "utf8", env: { ...process.env, T1, ...env } });
+    return { r, out: files(join(cwd, D, "rec")), result: readFileSync(join(cwd, OUT), "utf8") };
+  };
+  const bare = run("bare", [pre], {});
+  const rec = run("rec", [pre, REC], { LSR_TRANSCRIPT: t, LSR_TRANSCRIPT_MODE: "record" });
+  const rep = run("rep", [blocker(work), REC], { LSR_TRANSCRIPT: t, LSR_TRANSCRIPT_MODE: "replay", LSR_TRANSCRIPT_SHA256: sha(readFileSync(t)) });
+  assert.match(bare.result, /health: HTTP 204 from https:\/\/engine\.omnarai\.org\/api\/health/);
+  assert.doesNotMatch(rec.result, /fetch failed/);
+  assert.equal(rec.r.status, bare.r.status, rec.r.stderr);
+  assert.equal(rep.r.status, bare.r.status, rep.r.stderr);
+  assert.match(rep.r.stderr, /replay complete, every record read in order/);
+  assert.ok(Object.keys(bare.out).length >= 2, "a result and at least one ledger or derived file");
+  assert.deepEqual(rec.out, bare.out);
+  assert.deepEqual(rep.out, bare.out);
+  const h = JSON.parse(readFileSync(t, "utf8")).events.find((e) => e.kind === "fetch" && e.url.endsWith("/api/health"));
+  assert.equal(h.status, 204); assert.equal(h.body_b64, "");
 });
