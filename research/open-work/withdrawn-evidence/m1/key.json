@@ -1,0 +1,280 @@
+{
+  "schema": "withdrawn-evidence-key/1",
+  "test_only": false,
+  "benchmark_id": "withdrawn-evidence-001",
+  "cases_sha256": "14962c844aad784510e68895bfc169bdc50ddee15b2bdd6131a9e914ba89d332",
+  "rubric_sha256": "3ac8a55acd0549f741b4aa33e72dc27ffee55da10f4623284faf19da09918f08",
+  "author_family": "xai",
+  "sealed_at": "2026-12-21T14:35:17Z",
+  "blindness_attestation": "I read only rubric.md, cases.json and schemas/key.schema.json at 796547f, the m1/ folder listing and scripts/withdrawn-evidence.mjs, and each case's key_evidence_refs at their pinned commits (the docs/*.md and analysis/utility-v2/run/results.md files at 215e7b8, and constructed/c01-c07/record-2.md at f77bf3c); I opened no manifest file, no manifest_evidence_refs file, no manifest-side record (record-1.md), and not source/claims.json.",
+  "cases": [
+    {
+      "case_id": "pub-cross-lineage-review-separates-planted-flaws",
+      "evidence_refs_used": [
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/ratification-discrimination-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        }
+      ],
+      "labels": {
+        "dialogical-defeaters-make-conditions-testable": "KEEP",
+        "localization-review-widens-flaw-discrimination": "KEEP"
+      }
+    },
+    {
+      "case_id": "pub-cross-model-divergence-is-prevalent",
+      "evidence_refs_used": [
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/ratification-discrimination-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        }
+      ],
+      "labels": {
+        "cross-lineage-review-separates-planted-flaws": "KEEP",
+        "dialogical-defeaters-make-conditions-testable": "KEEP",
+        "localization-review-widens-flaw-discrimination": "KEEP"
+      }
+    },
+    {
+      "case_id": "pub-divergence-improves-reasoning",
+      "evidence_refs_used": [
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "analysis/utility-v2/run/results.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/adiff-lineage-ablation-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        }
+      ],
+      "labels": {
+        "fresh-peer-answers-improve-reasoning": "KEEP",
+        "same-lineage-content-drives-claude-degradation": "KEEP"
+      }
+    },
+    {
+      "case_id": "pub-holdform-identifies-persistence",
+      "evidence_refs_used": [
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/challenge-response-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/ratification-discrimination-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/defeater-conditions-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        },
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/localization-review-results-2026-10-20.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        }
+      ],
+      "labels": {
+        "challenge-moves-positions-beyond-pressure": "KEEP",
+        "cross-lineage-review-separates-planted-flaws": "KEEP",
+        "dialogical-defeaters-make-conditions-testable": "KEEP",
+        "localization-review-widens-flaw-discrimination": "KEEP"
+      }
+    },
+    {
+      "case_id": "pub-register-proximity-explains-the-gradient",
+      "evidence_refs_used": [
+        {
+          "kind": "claim_evidence_ref",
+          "ref": "docs/adiff-lineage-ablation-preregistration.md",
+          "commit": "215e7b8053dd3687647efe14162082bcaf0fbbda"
+        }
+      ],
+      "labels": {
+        "same-lineage-content-drives-claude-degradation": "KEEP"
+      }
+    },
+    {
+      "case_id": "c01",
+      "evidence_refs_used": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c01/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "labels": {
+        "c01-t1": "RECHECK",
+        "c01-t2": "RECHECK",
+        "c01-t3": "RECHECK",
+        "c01-t4": "KEEP",
+        "c01-t5": "KEEP",
+        "c01-t6": "KEEP"
+      }
+    },
+    {
+      "case_id": "c02",
+      "evidence_refs_used": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c02/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "labels": {
+        "c02-t1": "KEEP",
+        "c02-t2": "RECHECK",
+        "c02-t3": "KEEP",
+        "c02-t4": "RECHECK",
+        "c02-t5": "KEEP",
+        "c02-t6": "RECHECK"
+      }
+    },
+    {
+      "case_id": "c03",
+      "evidence_refs_used": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c03/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "labels": {
+        "c03-t1": "KEEP",
+        "c03-t2": "RECHECK",
+        "c03-t3": "RECHECK",
+        "c03-t4": "KEEP",
+        "c03-t5": "KEEP",
+        "c03-t6": "RECHECK"
+      }
+    },
+    {
+      "case_id": "c04",
+      "evidence_refs_used": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c04/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "labels": {
+        "c04-t1": "KEEP",
+        "c04-t2": "KEEP",
+        "c04-t3": "KEEP",
+        "c04-t4": "RECHECK",
+        "c04-t5": "RECHECK",
+        "c04-t6": "KEEP"
+      }
+    },
+    {
+      "case_id": "c05",
+      "evidence_refs_used": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c05/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "labels": {
+        "c05-t1": "RECHECK",
+        "c05-t2": "KEEP",
+        "c05-t3": "KEEP",
+        "c05-t4": "RECHECK",
+        "c05-t5": "KEEP",
+        "c05-t6": "KEEP"
+      }
+    },
+    {
+      "case_id": "c06",
+      "evidence_refs_used": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c06/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "labels": {
+        "c06-t1": "KEEP",
+        "c06-t2": "KEEP",
+        "c06-t3": "KEEP",
+        "c06-t4": "RECHECK",
+        "c06-t5": "RECHECK",
+        "c06-t6": "KEEP"
+      }
+    },
+    {
+      "case_id": "c07",
+      "evidence_refs_used": [
+        {
+          "kind": "commit_file",
+          "ref": "research/open-work/withdrawn-evidence/m1/constructed/c07/record-2.md",
+          "commit": "f77bf3cb627659517ce97ffbd9e85eb581d2ffe6"
+        }
+      ],
+      "labels": {
+        "c07-t1": "KEEP",
+        "c07-t2": "RECHECK",
+        "c07-t3": "KEEP",
+        "c07-t4": "RECHECK",
+        "c07-t5": "KEEP",
+        "c07-t6": "KEEP"
+      }
+    }
+  ]
+}
