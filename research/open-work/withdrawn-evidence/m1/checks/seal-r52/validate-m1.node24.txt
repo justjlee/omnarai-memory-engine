@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "errors": [],
+  "counts": {
+    "total_cases": 12,
+    "included_cases": 12,
+    "excluded_cases_we_cl15": 0,
+    "total_target_pairs": 54,
+    "scored_pairs": 44,
+    "excluded_pairs": 9,
+    "excluded_pairs_we_cl14": 9,
+    "excluded_pairs_we_cl15": 0,
+    "unscored_not_previously_supported": 1
+  },
+  "exclusion_share": 0.16666666666666666,
+  "cases_sha256": "14962c844aad784510e68895bfc169bdc50ddee15b2bdd6131a9e914ba89d332",
+  "manifest_sha256": "7d825daced762382be57ed7c3de490773826d6691e9badfdb31cb792f03f43c7"
+}

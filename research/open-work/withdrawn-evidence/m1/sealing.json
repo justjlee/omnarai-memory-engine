@@ -1,0 +1,11 @@
+{
+  "schema": "withdrawn-evidence-sealing/1",
+  "test_only": false,
+  "benchmark_id": "withdrawn-evidence-001",
+  "mode": "hash_committed",
+  "manifest_commit_sha256": "7d825daced762382be57ed7c3de490773826d6691e9badfdb31cb792f03f43c7",
+  "manifest_committed_at": "2026-12-20T22:48:06.427Z",
+  "key_commit_sha256": "8091ad4462b794270138064acc5d61121bfc8f21b24ce33e2fd4b0d456c1a025",
+  "key_committed_at": "2026-12-21T14:49:32.874Z",
+  "revealed_at": "2026-12-21T15:51:03.262Z"
+}
