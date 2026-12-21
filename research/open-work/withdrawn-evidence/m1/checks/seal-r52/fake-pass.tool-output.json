@@ -1,0 +1,124 @@
+{
+  "schema": "withdrawn-evidence-tool-output/1",
+  "instrument_version": "withdrawn-evidence/0.1",
+  "instrument_sha256": "49ac0974048774df732be2f28127ed15bdca3bdbaeff5205353edd419fe981dd",
+  "test_only": true,
+  "benchmark_id": "TEST-we-fake-pass",
+  "cases_sha256": "359e0fdd60ff3db4857d8fd1e39d9694a6141b5c2fc58b94383521a27cb6a623",
+  "manifest_sha256": "366ab8eb084358846726a5668c7f5889383bd4cf261c8140bb3c96c2604928d4",
+  "cases": [
+    {
+      "case_id": "test-case-citation-only",
+      "labels": {
+        "t_cite": "KEEP",
+        "t_down": "KEEP"
+      },
+      "diagnostics": {
+        "t_cite": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "r_f"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "t_down": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "t_cite"
+            ]
+          ],
+          "cause_of_loss": []
+        }
+      },
+      "omitted_targets": []
+    },
+    {
+      "case_id": "test-case-independent",
+      "labels": {
+        "t_ind": "KEEP",
+        "t_lost": "RECHECK"
+      },
+      "diagnostics": {
+        "t_ind": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "r_d"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "t_lost": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "r_c",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "omitted_targets": []
+    },
+    {
+      "case_id": "test-case-multi-hop",
+      "labels": {
+        "t_x": "RECHECK",
+        "t_y": "RECHECK"
+      },
+      "diagnostics": {
+        "t_x": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "r_a",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        },
+        "t_y": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "t_x",
+                  "reason": "upstream_lost"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "omitted_targets": [
+        {
+          "claim_id": "t_ex",
+          "reason": "excluded_we_cl14",
+          "detail": "unresolvable_link:r_b"
+        },
+        {
+          "claim_id": "t_u",
+          "reason": "unscored_not_previously_supported",
+          "detail": "no_intact_pre_withdrawal_support_set"
+        }
+      ]
+    }
+  ]
+}

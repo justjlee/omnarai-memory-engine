@@ -1,0 +1,36 @@
+{
+  "schema": "withdrawn-evidence-result/1",
+  "instrument_version": "withdrawn-evidence/0.1",
+  "test_only": true,
+  "benchmark_id": null,
+  "verdict": "INCONCLUSIVE",
+  "inconclusive_reasons": [
+    {
+      "code": "MALFORMED_JSON",
+      "detail": "tool_output: invalid JSON (Unexpected end of JSON input)"
+    }
+  ],
+  "pins": {
+    "instrument_sha256": "49ac0974048774df732be2f28127ed15bdca3bdbaeff5205353edd419fe981dd",
+    "cases_sha256": "e76b0e434dfe156f570ad02a72ad36b83e80e11a8cd786282663050ed70bc04f",
+    "manifest_sha256": "d84b23e35253695aa8f6b6f47578055adb60654150ce28339ae569857d2d6607",
+    "key_sha256": "e014fab13d377b4a14e6e264b8ba4b91849be78b301918d79916261c908121e6",
+    "values_sha256": "5d0e5380e33550277dde57427d6873f797d0b4f2df426036bbcb0517001c60c0",
+    "sealing_sha256": "73d48b3f5c708eb2ff88d6f480cf8da28982b1162ac2667f5d97aea561d17b4e",
+    "tool_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rubric_sha256": null
+  },
+  "timing": {
+    "decided_at": "2026-12-15T10:15:00.000Z",
+    "cases_frozen_at": null,
+    "manifest_committed_at": null,
+    "key_committed_at": null,
+    "revealed_at": null,
+    "executed_at": "2026-12-15T11:00:00.000Z"
+  },
+  "counts": null,
+  "metrics": null,
+  "per_pair_table": [],
+  "table_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "result_sha256": "e3f545a7d6a751c06b0c5b45cb6d56728fb8453b2384e4a9d788831e191a45f5"
+}

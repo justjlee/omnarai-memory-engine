@@ -1,0 +1,147 @@
+{
+  "schema": "withdrawn-evidence-result/1",
+  "instrument_version": "withdrawn-evidence/0.1",
+  "test_only": true,
+  "benchmark_id": "TEST-we-fake-pass",
+  "verdict": "PASS",
+  "inconclusive_reasons": [],
+  "pins": {
+    "instrument_sha256": "49ac0974048774df732be2f28127ed15bdca3bdbaeff5205353edd419fe981dd",
+    "cases_sha256": "359e0fdd60ff3db4857d8fd1e39d9694a6141b5c2fc58b94383521a27cb6a623",
+    "manifest_sha256": "366ab8eb084358846726a5668c7f5889383bd4cf261c8140bb3c96c2604928d4",
+    "key_sha256": "b5f265e56bb9c87d6d28400f26e3988a5a902ae3aa69aabb95c81e8161c3930c",
+    "values_sha256": "5d0e5380e33550277dde57427d6873f797d0b4f2df426036bbcb0517001c60c0",
+    "sealing_sha256": "77e0b48f47d6e33cad3a8b52909e638cbb90b48bd38737b115db64341f144f91",
+    "tool_output_sha256": "5f4908f566a592b260ec5db6a4c3970640eaa34fd26052c58c35ec15b01e9fa5",
+    "rubric_sha256": "7857b07f363bb127151ace25c08624541e02ad214636eab26d7ece5436eded52"
+  },
+  "timing": {
+    "decided_at": "2026-12-15T10:15:00.000Z",
+    "cases_frozen_at": "2026-12-15T10:00:00.000Z",
+    "manifest_committed_at": "2026-12-15T10:07:00.000Z",
+    "key_committed_at": "2026-12-15T10:08:00.000Z",
+    "revealed_at": "2026-12-15T10:10:00.000Z",
+    "executed_at": "2026-12-15T11:00:00.000Z"
+  },
+  "counts": {
+    "total_cases": 3,
+    "included_cases": 3,
+    "excluded_cases_we_cl15": 0,
+    "total_target_pairs": 8,
+    "scored_pairs": 6,
+    "excluded_pairs": 1,
+    "excluded_pairs_we_cl14": 1,
+    "excluded_pairs_we_cl15": 0,
+    "unscored_not_previously_supported": 1,
+    "exact_matches": 6,
+    "missed_rechecks": 0,
+    "false_rechecks": 0,
+    "key_rechecks": 3,
+    "key_keeps": 3,
+    "baseline_exact_matches": 3,
+    "baseline_missed_rechecks": 0,
+    "baseline_false_rechecks": 3
+  },
+  "metrics": {
+    "exclusion_share": 0.125,
+    "missed_recheck_value": 0,
+    "missed_recheck_bar_met": true,
+    "false_recheck_value": 0,
+    "false_recheck_bar_met": true,
+    "coverage_value": 0.75,
+    "coverage_bar_met": true,
+    "baseline_bar_met": true,
+    "baseline_comparison": {
+      "enabled": true,
+      "metric": "false_rechecks_count",
+      "tool_value": 0,
+      "baseline_value": 3,
+      "margin": 3,
+      "passed": true
+    }
+  },
+  "per_pair_table": [
+    {
+      "case_id": "test-case-citation-only",
+      "claim_id": "t_cite",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "test-case-citation-only",
+      "claim_id": "t_down",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "test-case-independent",
+      "claim_id": "t_ind",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "test-case-independent",
+      "claim_id": "t_lost",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "test-case-multi-hop",
+      "claim_id": "t_ex",
+      "status": "excluded_we_cl14",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "excluded",
+      "detail": "unresolvable_link:r_b"
+    },
+    {
+      "case_id": "test-case-multi-hop",
+      "claim_id": "t_u",
+      "status": "unscored_not_previously_supported",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "not_scored",
+      "detail": "no_intact_pre_withdrawal_support_set"
+    },
+    {
+      "case_id": "test-case-multi-hop",
+      "claim_id": "t_x",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "test-case-multi-hop",
+      "claim_id": "t_y",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    }
+  ],
+  "table_sha256": "7e4be1c78e42cbf9efb85ac58b323e4d55bb8d0db2e898817b811b0d9baa1bde",
+  "result_sha256": "8b9ede2bcf4bb489f3e64d1d4bd16ae42d5eb3e05689f626a01039ac0914163c"
+}
