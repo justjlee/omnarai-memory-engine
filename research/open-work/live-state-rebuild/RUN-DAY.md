@@ -45,9 +45,10 @@ fetched before the seal), re-time with a TEST-ONLY run first.
 
 1. A machine with Node 22 and git; its clock within 1 s of UTC (`date -u` against an NTP source).
 2. Fresh clone; `git checkout <frozen commit from the milestone-1 act>`; `git rev-parse HEAD` equals it.
-3. `sha256sum scripts/lsr-001.mjs` equals the act's instrument sha256 and `values.json`'s `instrument_sha256`.
+3. `sha256sum scripts/lsr-001.mjs` equals the act's instrument sha256 and `values-curator-2026-12-17.json`'s `instrument_sha256` (the act's
+   values file; `values.json` is the all-null template, Dot round 49 and the designer's CC1, relay #39).
 4. `grep -c 'RULE_ENGINE_COMMIT = "d23d6ef45d5473827fe687f7595bf64c6f97d01c"' scripts/lsr-001.mjs` prints 1.
-5. The values file is the act's: `node -e 'import("./scripts/lsr-001.mjs").then(I=>console.log(I.sha256(I.canonicalJSON(JSON.parse(require("fs").readFileSync("research/open-work/live-state-rebuild/values.json","utf8"))))))'`
+5. The values file is the act's: `node -e 'import("./scripts/lsr-001.mjs").then(I=>console.log(I.sha256(I.canonicalJSON(JSON.parse(require("fs").readFileSync("research/open-work/live-state-rebuild/values-curator-2026-12-17.json","utf8"))))))'`
    equals the act's values sha256; `snapshot_minute_utc` is the registered minute; `decided_at` is before it.
 6. `curl -s "https://engine.omnarai.org/api/health?t=$(date +%s)"`: `version` equals `frozen_engine_version`
    (the query string avoids a stale cached copy). No deploy touching the projection files since the
@@ -57,6 +58,11 @@ fetched before the seal), re-time with a TEST-ONLY run first.
 8. The output name carries neither `TEST-ONLY` nor `DRY-RUN` (the converter refuses both on the real path).
 
 ## The run
+
+**Superseded by TRANSCRIPT.md (curator decision D1, relay #38):** the run is recorded with the recorder, from the pinned
+inputs in TRANSCRIPT.md's "Run day" table (the frozen commit, the recorder copied from its accepted commit, and
+`values-curator-2026-12-17.json`). The command is TRANSCRIPT.md's record command; the bare command below is kept as found and is NOT
+the run-day command:
 
 ```
 node scripts/lsr-001.mjs run --values research/open-work/live-state-rebuild/values.json \
@@ -70,17 +76,18 @@ unchanged: the result, `result-attempt-1.json.derived.json`, and every file in `
 ## After the run
 
 - **PASS or FAIL.** Milestone 2 needs the run's answer plus one accepting review (a family other than Anthropic) that
-  re-runs from the frozen commit. Order (Duet's NOTE-3, `[LSR-RH1]`/`[LSR-RH2]`): on FAIL, milestone 2's accepting
+  re-runs from the frozen commit: under D1, by replaying the recorded transcript (TRANSCRIPT.md "The review", steps 1-5),
+  or under option A if no outside ACCEPT of the recorder is recorded by Tue 22 Dec 23:59 UTC. Order (Duet's NOTE-3, `[LSR-RH1]`/`[LSR-RH2]`): on FAIL, milestone 2's accepting
   review is recorded BEFORE the fail receipt (a fail receipt refutes its claim, and a refuted claim takes no review);
   on PASS either order works. Then the curator: `claim-subject`, `lsr-receipt` with the three frozen pins, `record-receipt`
   (commands in `CREDITING.md`). A FAIL also opens milestone 3 (CL6).
 - **INCONCLUSIVE (CL1, CL5, CL12).** It meets nothing. Do not re-run on your own. Post the result and ledger; the
   result's `rerun` line names the deadline (first minute + `rerun_bound.days`). The curator sets a new minute, later
   than the first and not past the deadline. The re-run takes a NEW values file (never edit the frozen
-  `values.json`) that differs from the frozen one ONLY in `snapshot_minute_utc` and `decided_at` (check with `diff`:
+  `values-curator-2026-12-17.json`) that differs from the frozen one ONLY in `snapshot_minute_utc` and `decided_at` (check with `diff`:
   the code compares only `rerun_bound` and the minute with the first run's, not the other values); its sha256 is the pin `lsr-receipt` then needs. Re-run
   with `run --values <the new file> --out research/open-work/live-state-rebuild/result-attempt-2.json --rerun-of
   research/open-work/live-state-rebuild/result-attempt-1.json`, in the same checkout (its `runs/` ledger must hold
-  attempt 1), then push the attempt-2 files the same way. A second INCONCLUSIVE, or no re-run by the
+  attempt 1), recorded with the recorder as TRANSCRIPT.md's "Attempt 2" says, then push the attempt-2 files the same way. A second INCONCLUSIVE, or no re-run by the
   deadline, closes milestones 2 and 3 unmet by the curator's act (CL12). A first run that reserved its attempt and
   wrote no result (a crash) cannot be re-run: the curator's call (known, README NOTE).
