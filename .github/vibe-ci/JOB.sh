@@ -68,4 +68,4 @@ for i in 1 2; do
   node scripts/inheritance-test.mjs rehearse > /tmp/reh22-$i.txt 2>&1; echo "rehearse exit=$?"; grep -E 'rehearsal_sha256' /tmp/reh22-$i.txt | head -2
   node scripts/inheritance-test.mjs instrument > /tmp/ins22-$i.txt 2>&1; echo "instrument exit=$?"; grep -E 'instrument_sha256' /tmp/ins22-$i.txt
 done
-echo "JOB DONE"
+echo "JOB DONE (rerun 2)"
