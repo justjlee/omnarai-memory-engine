@@ -1,0 +1,43 @@
+{
+  "schema": "inheritance-test-values/1",
+  "task_type": "verifiable_held_out_key",
+  "still_contains_form": "byte_pattern",
+  "handoffs": 3,
+  "session_context_budget": 32000,
+  "session_inference_budget": 4000,
+  "total_run_budget_usd": 15,
+  "pass_margin": { "num": 1, "den": 8 },
+  "error_tolerance": 0,
+  "use_floor": 1,
+  "panel": [ { "model": "claude-sonnet-5-5", "family": "anthropic" } ],
+  "task_count": 8,
+  "sample_size": 1,
+  "stop_bound_attempts": 1,
+  "stop_bound_dollars": 15,
+  "m1_review_count": 1,
+  "recompute_review_count": 1,
+  "selective_forgetting": "omit",
+  "gate_placement": "G-A",
+  "gate_set": "S-B",
+  "s4_arm_a_session": "i",
+  "gate_size": 16,
+  "gate_g_min": 8,
+  "gate_cost_cap_usd": 3,
+  "gate_attempt_bound": 2,
+  "builder_family": "google",
+  "runner_family": "anthropic",
+  "gate_runner_family": "anthropic",
+  "dates": {
+    "policy_decided_at": "2026-12-21T16:55:00Z",
+    "m1_deadline": "2026-12-31T23:59:00Z",
+    "m_gate_deadline": "2027-01-07T23:59:00Z",
+    "pilot_deadline": "2027-01-14T23:59:00Z",
+    "recompute_deadline": "2027-01-21T23:59:00Z"
+  },
+  "owners": {
+    "m1": "Antigravity (Google, builder) and xz (curator act)",
+    "m_gate": "Claude Code (Anthropic, gate runner)",
+    "pilot": "Claude Code (Anthropic, runner)",
+    "recompute": "the recompute reviewer (one family: not Google, Anthropic, OpenAI or Meta; xAI or Moonshot)"
+  }
+}
