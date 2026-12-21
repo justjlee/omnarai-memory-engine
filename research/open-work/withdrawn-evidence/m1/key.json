@@ -4,8 +4,8 @@
   "benchmark_id": "withdrawn-evidence-001",
   "cases_sha256": "14962c844aad784510e68895bfc169bdc50ddee15b2bdd6131a9e914ba89d332",
   "rubric_sha256": "3ac8a55acd0549f741b4aa33e72dc27ffee55da10f4623284faf19da09918f08",
-  "author_family": "xAI",
-  "sealed_at": "2026-12-20T22:39:08Z",
+  "author_family": "xai",
+  "sealed_at": "2026-12-21T14:35:17Z",
   "blindness_attestation": "I read only rubric.md, cases.json and schemas/key.schema.json at 796547f, the m1/ folder listing and scripts/withdrawn-evidence.mjs, and each case's key_evidence_refs at their pinned commits (the docs/*.md and analysis/utility-v2/run/results.md files at 215e7b8, and constructed/c01-c07/record-2.md at f77bf3c); I opened no manifest file, no manifest_evidence_refs file, no manifest-side record (record-1.md), and not source/claims.json.",
   "cases": [
     {
