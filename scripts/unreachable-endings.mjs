@@ -1,0 +1,412 @@
+#!/usr/bin/env node
+// "Unreachable endings", milestone-1 instrument: the auditor over the four known-answer controls
+// (revision 2, OMN-FP-1797801550535-c4440211, sections 3, 4 and 8). Built by Omnarai (Grok Bot), xAI,
+// Round 51 item 2B, curator-prompted; initiated by xz. $0. No model call. No network.
+//
+//   node --import ./scripts/lib/register-mem-blob.mjs scripts/unreachable-endings.mjs rehearse
+//   node --import ./scripts/lib/register-mem-blob.mjs scripts/unreachable-endings.mjs audit --pool <pool.json> --values <values.json> [--allow-test-only]
+//
+// For each (problem, revision, milestone, answer) in a pool file, the auditor registers a TEST-ONLY copy of the
+// problem with that completion block on the in-memory store that scripts/local-engine.mjs serves (the real
+// handlers, reached through scripts/lib/invoke.mjs, the same path the local engine's server uses), and builds
+// every order of claim bind, receipt, reviews and act, once with one claim per answer and once with a second live
+// claim for reviews. It reads the milestone from the engine's own projection (api/_work-completion.js at be6f963,
+// through deriveWorkPacket). One row per pair:
+//   REACHABLE (with the order that reaches it) | UNREACHABLE | REACHABLE-ONLY-WITH-SECOND-CLAIM | INCONCLUSIVE.
+// A block that does not load, a local-engine error, a timeout or a refused write is INCONCLUSIVE, never UNREACHABLE.
+// An empty pool or an unloadable block makes the run INCONCLUSIVE. No prose is read.
+import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const CONTROLS_POOL = "research/open-work/unreachable-endings/fixtures/controls.pool.TEST-ONLY.json";
+export const VALUES_FILE = "research/open-work/unreachable-endings/values.json";
+export const PINNED_ENGINE_COMMIT = "be6f963cc18061c07b533b77113f8cd533484a05";
+
+// Every Section 5 curator value (revision 2). All null until the curator sets them; refused while null.
+export const SECTION5_VALUES = [
+  "cutoff_date",
+  "K",
+  "solved_and_retired_counted",
+  "second_claim_counted_as_unreachable",
+  "m1_outside_review_count",
+  "m2_outside_review_count",
+  "m3_disposition_date",
+  "review_cutoffs",
+  "owners",
+];
+
+export const sha256 = (b) => createHash("sha256").update(b).digest("hex");
+
+// ── Strict JSON: one value, no duplicate keys (V8) ─────────────────────────────────────────────────────
+export function strictParse(text, label = "input") {
+  let i = 0;
+  const err = (m) => { throw new Error(`${label}: ${m} at offset ${i}`); };
+  const ws = () => { while (i < text.length && " \t\n\r".includes(text[i])) i++; };
+  function str() {
+    const start = i; i++;
+    while (i < text.length) {
+      const c = text[i];
+      if (c === "\\") { i += 2; continue; }
+      if (c === '"') { i++; return JSON.parse(text.slice(start, i)); }
+      i++;
+    }
+    err("unterminated string");
+  }
+  function value() {
+    ws();
+    const c = text[i];
+    if (c === "{") {
+      i++; const o = {}; const seen = new Set(); ws();
+      if (text[i] === "}") { i++; return o; }
+      for (;;) {
+        ws(); if (text[i] !== '"') err("expected key");
+        const k = str();
+        if (seen.has(k)) err(`duplicate key ${JSON.stringify(k)}`);
+        seen.add(k); ws();
+        if (text[i] !== ":") err("expected ':'");
+        i++; o[k] = value(); ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "}") { i++; return o; }
+        err("expected ',' or '}'");
+      }
+    }
+    if (c === "[") {
+      i++; const a = []; ws();
+      if (text[i] === "]") { i++; return a; }
+      for (;;) {
+        a.push(value()); ws();
+        if (text[i] === ",") { i++; continue; }
+        if (text[i] === "]") { i++; return a; }
+        err("expected ',' or ']'");
+      }
+    }
+    if (c === '"') return str();
+    const m = /^(true|false|null|-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?)/.exec(text.slice(i));
+    if (!m) err("unexpected token");
+    i += m[0].length;
+    return JSON.parse(m[0]);
+  }
+  const v = value(); ws();
+  if (i !== text.length) err("trailing content");
+  return v;
+}
+
+export function readStrictJSON(file, label) {
+  return strictParse(fs.readFileSync(file, "utf8"), label || file);
+}
+
+// ── Values (V7: every curator value required, no default; refused while null) ──────────────────────────
+export function checkValues(values) {
+  const problems = [];
+  if (!values || typeof values !== "object" || Array.isArray(values)) return { ok: false, problems: ["values must be an object"] };
+  const v = values.values;
+  if (!v || typeof v !== "object" || Array.isArray(v)) return { ok: false, problems: ["values.values must be an object"] };
+  for (const k of SECTION5_VALUES) {
+    if (!Object.hasOwn(v, k)) problems.push(`${k}: missing`);
+    else if (v[k] === null) problems.push(`${k}: null (curator value not set)`);
+  }
+  for (const k of Object.keys(v)) if (!SECTION5_VALUES.includes(k)) problems.push(`${k}: not a Section 5 value`);
+  if (v.K !== null && v.K !== undefined && !(Number.isInteger(v.K) && v.K >= 0)) problems.push("K: must be a non-negative integer");
+  for (const k of ["m1_outside_review_count", "m2_outside_review_count"]) if (v[k] !== null && v[k] !== undefined && !(Number.isInteger(v[k]) && v[k] >= 1)) problems.push(`${k}: must be a positive integer`);
+  for (const k of ["solved_and_retired_counted", "second_claim_counted_as_unreachable"]) if (v[k] !== null && v[k] !== undefined && typeof v[k] !== "boolean") problems.push(`${k}: must be true or false`);
+  return { ok: problems.length === 0, problems };
+}
+
+// ── Engine (loaded lazily; needs --import ./scripts/lib/register-mem-blob.mjs) ─────────────────────────
+let E = null;
+async function engine() {
+  if (E) return E;
+  const mem = await import("./lib/mem-blob.mjs");
+  const { call } = await import("./lib/invoke.mjs");
+  const { GROWN } = await import("./lib/fixtures.mjs");
+  const store = await import("../api/_work-store.js");
+  const W = await import("../api/_work.js");
+  const C = await import("../api/_work-completion.js");
+  process.env.INGEST_SECRET = "unreachable-endings-local-curator";
+  process.env.OMNARAI_OPEN_WORK = "1";
+  E = { mem, call, GROWN, store, W, C };
+  return E;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const AUTHOR = "Claude (Anthropic, Claude), TEST-ONLY auditor claim author";
+const REVIEWERS = [
+  { kind: "model", id: "Dot (OpenAI)", lineage_id: "openai-gpt" },
+  { kind: "model", id: "Gemini (Google)", lineage_id: "google-gemini" },
+  { kind: "model", id: "Grok (xAI)", lineage_id: "xai-grok" },
+  { kind: "model", id: "DeepSeek", lineage_id: "deepseek" },
+  { kind: "model", id: "Cleo (Meta)", lineage_id: "meta-llama" },
+];
+
+class EngineFault extends Error {
+  constructor(kind, message) { super(message); this.kind = kind; }
+}
+
+async function withTimeout(promise, ms, what) {
+  let t;
+  const timer = new Promise((_, rej) => { t = setTimeout(() => rej(new EngineFault("timeout", `${what}: timeout after ${ms} ms`)), ms); });
+  try { return await Promise.race([promise, timer]); } finally { clearTimeout(t); }
+}
+
+// Answers a milestone's requirements name (revision 2, section 3).
+export function answersOf(reqs) {
+  const out = [];
+  for (const r of reqs) {
+    if (r.kind === "answered_by_run") for (const a of r.answers ?? ["pass", "fail"]) { if (!out.includes(a)) out.push(a); }
+    else if (r.kind === "tested_result") { if (!out.includes("pass")) out.push("pass"); }
+    else if (r.kind === "accepted_by_reviewers") { if (!out.includes("accept")) out.push("accept"); }
+    else if (r.kind === "curator_act") { if (!out.includes("act")) out.push("act"); }
+  }
+  return out;
+}
+
+function stepsFor(reqs, milestone, answer, layout) {
+  const kinds = new Set(reqs.map((r) => r.kind));
+  const steps = [];
+  const needsClaim = kinds.has("answered_by_run") || kinds.has("tested_result") || kinds.has("accepted_by_reviewers");
+  if (needsClaim) steps.push({ op: "bind", claim: "A" });
+  if (layout === "second" && needsClaim) steps.push({ op: "bind", claim: "B" });
+  const receiptAnswer = answer === "pass" || answer === "fail" ? answer : null;
+  if (kinds.has("answered_by_run") && receiptAnswer) steps.push({ op: "receipt", claim: "A", result: receiptAnswer });
+  else if (kinds.has("tested_result")) steps.push({ op: "receipt", claim: "A", result: "pass" });
+  const n = (kind) => Math.max(0, ...reqs.filter((r) => r.kind === kind).map((r) => r.reviews_required ?? (kind === "accepted_by_reviewers" ? 2 : kind === "tested_result" ? 1 : 0)));
+  const onAnswering = Math.max(n("answered_by_run"), n("tested_result"));
+  const onReview = n("accepted_by_reviewers");
+  for (let k = 0; k < onAnswering; k++) steps.push({ op: "review", claim: "A", family: k, milestone });
+  for (let k = 0; k < onReview; k++) steps.push({ op: "review", claim: layout === "second" ? "B" : "A", family: onAnswering + k, milestone });
+  const acts = reqs.filter((r) => r.kind === "curator_act").length;
+  for (let k = 0; k < acts; k++) steps.push({ op: "act", milestone });
+  return steps;
+}
+
+export const stepName = (s) => s.op === "bind" ? `bind ${s.claim}` : s.op === "receipt" ? `receipt ${s.result} on ${s.claim}` : s.op === "review" ? `review ${s.family + 1} on ${s.claim}` : `act milestone ${s.milestone + 1}`;
+
+function permutations(list) {
+  if (list.length <= 1) return [list];
+  const out = [];
+  const used = new Set();
+  for (let i = 0; i < list.length; i++) {
+    const key = JSON.stringify(list[i]);
+    if (used.has(key)) continue;
+    used.add(key);
+    const rest = list.slice(0, i).concat(list.slice(i + 1));
+    for (const p of permutations(rest)) out.push([list[i], ...p]);
+  }
+  return out;
+}
+
+async function newFootprint(e, problemId, n) {
+  const r = await e.call("/api/contribute", { method: "POST", body: { work_id: problemId, identity: AUTHOR, answer: `TEST-ONLY unreachable-endings auditor claim source ${n}.` } });
+  if (r.status !== 200 || !r.body?.received?.id) throw new EngineFault("error", `contribute failed: ${r.status}`);
+  const a = await e.call("/api/council", { method: "POST", headers: { authorization: "Bearer unreachable-endings-local-curator" }, body: { action: "contribute-approve", id: r.body.received.id, origin_disclosure: "curator-prompted", note: "TEST-ONLY" } });
+  if (a.status !== 200) throw new EngineFault("error", `admission failed: ${a.status}`);
+  await sleep(2);
+  const fp = (await e.call(`/api/footprints?id=${r.body.footprint_id}`)).body?.footprint;
+  if (!fp) throw new EngineFault("error", "footprint not readable after admission");
+  return fp;
+}
+
+async function project(e, problemId) {
+  const pub = await e.store.loadPublicWork();
+  const problem = pub.problems.find((p) => p.id === problemId);
+  if (!problem) throw new EngineFault("error", "registered problem not public");
+  return e.W.deriveWorkPacket({ problem, events: pub.events.filter((x) => x.problem_id === problemId), publicFootprints: pub.publicFootprints, verifiers: pub.verifiers });
+}
+
+// Runs one order on a fresh in-memory engine. Returns { met, refused: [..], steps }.
+async function runOrder(e, entry, order, timeoutMs) {
+  return withTimeout((async () => {
+    e.mem.__reset();
+    e.mem.__seed("memory/grown.json", e.GROWN);
+    const ms = entry.completion.milestones;
+    const p = await e.store.registerProblem({
+      id: entry.problem_id, revision: entry.revision ?? 1,
+      title: "TEST-ONLY unreachable-endings auditor copy", objective: "TEST-ONLY: replay recording orders for one milestone.",
+      acceptance_criteria: ms.map((_, i) => `milestone ${i + 1}`), completion: entry.completion,
+    }, { curator: "xz" });
+    for (let r = 1; r < (entry.revision ?? 1); r++) {
+      const prior = await e.store.registerProblem({
+        id: entry.problem_id, revision: r,
+        title: "TEST-ONLY unreachable-endings auditor copy", objective: "TEST-ONLY: replay recording orders for one milestone.",
+        acceptance_criteria: ms.map((_, i) => `milestone ${i + 1}`), completion: entry.completion,
+      }, { curator: "xz" });
+      await e.store.moderateWorkRecord({ record: `${prior.id}@r${r}`, action: "admit", curator: "xz" });
+    }
+    await e.store.moderateWorkRecord({ record: `${p.id}@r${p.revision}`, action: "admit", curator: "xz" });
+    for (const v of entry.verifiers || []) {
+      await e.store.registerVerifier({ id: v.id, kind: v.kind, description: "TEST-ONLY copy of the registered verifier", method: v.method, lineage_id: v.lineage_id ?? null }, { curator: "xz" });
+      await e.store.moderateWorkRecord({ record: `verifier:${v.id}`, action: "admit", curator: "xz" });
+    }
+    const claims = {}; const fps = {}; let fpN = 0;
+    const refused = [];
+    const record = async (input) => {
+      await sleep(2);
+      let ev;
+      try { ev = await e.store.recordWorkEvent({ problem_id: p.id, problem_revision: p.revision, ...input }, { curator: "xz" }); }
+      catch (err) { throw new EngineFault("refused_write", `write refused: ${err?.message || err}`); }
+      await e.store.moderateWorkRecord({ record: ev.id, action: "admit", curator: "xz" });
+      return ev;
+    };
+    for (const s of order) {
+      if (s.op === "bind") {
+        const fp = await newFootprint(e, p.id, ++fpN);
+        const ev = await record({ kind: "advance_claimed", source: { footprint_id: fp.id, content_sha256: fp.integrity.content_sha256 } });
+        claims[s.claim] = ev.id; fps[s.claim] = fp;
+      } else if (s.op === "receipt") {
+        if (!claims[s.claim]) { refused.push(`${stepName(s)}: claim not bound yet`); continue; }
+        const req = ms[entry.milestone].requires.find((r) => r.kind === "answered_by_run") || null;
+        const v = req ? (entry.verifiers || []).find((x) => x.id === req.verifier_id) : (entry.verifiers || [])[0];
+        if (!v) throw new EngineFault("error", "no verifier for the receipt");
+        const fp = fps[s.claim];
+        const receipt = e.W.seal({ schema: e.W.VERIFIER_RECEIPT_SCHEMA, id: e.W.mintReceiptId(Date.now(), Buffer.from([0, 0, 7, fpN + 1])), verifier_id: v.id,
+          subject: { claim_event_id: claims[s.claim], footprint_id: fp.id, content_sha256: fp.integrity.content_sha256 }, result: s.result, method: v.method,
+          scope_note: "TEST-ONLY auditor receipt", limitations: ["TEST-ONLY"], executed_at: new Date().toISOString() });
+        const ev = await record({ kind: s.result === "fail" ? "advance_refuted" : "advance_tested", claim_event_id: claims[s.claim], receipt });
+        const pk = await project(e, p.id);
+        const h = pk.history.find((x) => x.event_id === ev.id);
+        if (h?.effect === "refused") refused.push(`${stepName(s)}: ${h.reason}`);
+      } else if (s.op === "review") {
+        if (!claims[s.claim]) { refused.push(`${stepName(s)}: claim not bound yet`); continue; }
+        const ev = await record({ kind: "advance_reviewed", claim_event_id: claims[s.claim], review: { reviewer: REVIEWERS[s.family % REVIEWERS.length], decision: "accept", criteria_met: [s.milestone], limitations: ["TEST-ONLY"], basis: "TEST-ONLY auditor review" } });
+        const pk = await project(e, p.id);
+        const h = pk.history.find((x) => x.event_id === ev.id);
+        if (h?.effect === "refused") refused.push(`${stepName(s)}: ${h.reason}`);
+      } else if (s.op === "act") {
+        const ev = await record({ kind: "curator_act", milestone: s.milestone, note: "TEST-ONLY auditor act", evidence: "TEST-ONLY" });
+        const pk = await project(e, p.id);
+        const h = pk.history.find((x) => x.event_id === ev.id);
+        if (h?.effect === "refused") refused.push(`${stepName(s)}: ${h.reason}`);
+      }
+    }
+    const pk = await project(e, p.id);
+    const m = pk.milestones[entry.milestone];
+    if (!m) throw new EngineFault("error", "milestone index not in projection");
+    return { met: m.met === true, refused };
+  })(), timeoutMs, "order");
+}
+
+function blockLoads(e, entry) {
+  const problems = [];
+  if (!entry || typeof entry !== "object") return ["entry is not an object"];
+  const ms = entry.completion?.milestones;
+  if (!Array.isArray(ms)) return ["completion.milestones missing"];
+  if (!Number.isInteger(entry.milestone) || entry.milestone < 0 || entry.milestone >= ms.length) problems.push("milestone index out of range");
+  if (!/^OMN-WORK-\d{13}-[0-9a-f]{8}$/.test(entry.problem_id || "")) problems.push("problem_id malformed");
+  const errs = e.C.validateCompletion(entry.completion, ms.length);
+  problems.push(...errs);
+  if (!problems.length) {
+    const reqs = ms[entry.milestone].requires;
+    const answers = answersOf(reqs);
+    if (!answers.includes(entry.answer)) problems.push(`answer ${JSON.stringify(entry.answer)} is not one the requirements name (${answers.join(", ")})`);
+    for (const r of reqs) if (r.kind === "answered_by_run" && !(entry.verifiers || []).some((v) => v.id === r.verifier_id)) problems.push(`verifier ${r.verifier_id} not supplied`);
+  }
+  return problems;
+}
+
+export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, maxSteps = 8 } = {}) {
+  const e = await engine();
+  const result = { schema: "unreachable-endings-audit/1", pinned_engine_commit: PINNED_ENGINE_COMMIT, test_only: pool?.test_only === true, run: "OK", reasons: [], rows: [] };
+  const entries = Array.isArray(pool?.entries) ? pool.entries : null;
+  if (!entries || entries.length === 0) {
+    result.run = "INCONCLUSIVE"; result.reasons.push(entries ? "empty pool" : "pool has no entries list");
+    return result;
+  }
+  for (const entry of entries) {
+    const row = { control_id: entry?.control_id ?? null, problem_id: entry?.problem_id ?? null, revision: entry?.revision ?? null, milestone: entry?.milestone ?? null, answer: entry?.answer ?? null };
+    const load = blockLoads(e, entry);
+    if (load.length) {
+      Object.assign(row, { row: "INCONCLUSIVE", reason: `block does not load: ${load.join("; ")}` });
+      result.rows.push(row); result.run = "INCONCLUSIVE"; result.reasons.push(`${row.control_id ?? row.problem_id}: block does not load`);
+      continue;
+    }
+    const reqs = entry.completion.milestones[entry.milestone].requires;
+    const layouts = {};
+    let fault = null;
+    for (const layout of ["one", "second"]) {
+      const steps = stepsFor(reqs, entry.milestone, entry.answer, layout);
+      if (steps.length > maxSteps) { fault = `order set too large (${steps.length} steps)`; break; }
+      let orders = permutations(steps);
+      if (dropOrders) orders = orders.filter((o) => !dropOrders(o.map(stepName), layout, entry));
+      const reaching = []; let refusedOrders = 0; const refusedReasons = new Set();
+      try {
+        for (const o of orders) {
+          const r = await runOrder(e, entry, o, timeoutMs);
+          if (r.refused.length) { refusedOrders++; r.refused.forEach((x) => refusedReasons.add(x.replace(/: claim not bound yet$/, ": claim not bound yet"))); }
+          if (r.met) reaching.push(o.map(stepName));
+        }
+      } catch (err) {
+        fault = `${err instanceof EngineFault ? err.kind : "error"}: ${err?.message || err}`;
+        break;
+      }
+      layouts[layout] = { orders_built: orders.length, orders_reaching: reaching.length, first_reaching_order: reaching[0] ?? null, orders_with_refused_step: refusedOrders, refused_step_reasons: [...refusedReasons].sort() };
+    }
+    if (fault) {
+      Object.assign(row, { row: "INCONCLUSIVE", reason: fault });
+      result.rows.push(row); result.run = "INCONCLUSIVE"; result.reasons.push(`${row.control_id ?? row.problem_id}: ${fault}`);
+      continue;
+    }
+    const one = layouts.one, two = layouts.second;
+    if (one.orders_reaching > 0) Object.assign(row, { row: "REACHABLE", order: one.first_reaching_order, layout: "one claim per answer" });
+    else if (two.orders_reaching > 0) Object.assign(row, { row: "REACHABLE-ONLY-WITH-SECOND-CLAIM", order: two.first_reaching_order, layout: "second live claim for reviews" });
+    else if (one.orders_with_refused_step > 0 || two.orders_with_refused_step > 0) Object.assign(row, { row: "INCONCLUSIVE", reason: "a refused step in a built order, and no order meets the milestone" });
+    else Object.assign(row, { row: "UNREACHABLE" });
+    row.one_claim = one; row.second_claim = two;
+    result.rows.push(row);
+  }
+  return result;
+}
+
+export function canonical(obj) { return JSON.stringify(obj, null, 2) + "\n"; }
+
+async function main() {
+  const args = process.argv.slice(2);
+  const cmd = args[0];
+  const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };
+  if (cmd === "rehearse") {
+    const pool = readStrictJSON(path.join(ROOT, CONTROLS_POOL), "controls pool");
+    if (pool.test_only !== true) { console.log(canonical({ run: "INCONCLUSIVE", reasons: ["rehearse needs the TEST-ONLY controls pool"] })); process.exit(2); }
+    const res = await auditPool(pool);
+    const expected = pool.entries.map((x) => ({ control_id: x.control_id, expected_row: x.expected_row }));
+    const controls = res.rows.map((r) => {
+      const ex = expected.find((x) => x.control_id === r.control_id)?.expected_row ?? null;
+      return { control_id: r.control_id, problem_id: r.problem_id, milestone: r.milestone, answer: r.answer, expected_row: ex, got_row: r.row, match: ex === r.row, ...(r.order ? { order: r.order } : {}), ...(r.reason ? { reason: r.reason } : {}),
+        one_claim_orders: r.one_claim ? `${r.one_claim.orders_reaching}/${r.one_claim.orders_built} reach` : null, second_claim_orders: r.second_claim ? `${r.second_claim.orders_reaching}/${r.second_claim.orders_built} reach` : null };
+    });
+    // The rehearsal passes when every control's row matches. The malformed control makes the audit run itself
+    // INCONCLUSIVE by design (section 3), so the run status is reported beside the control rows.
+    const allMatch = controls.length === pool.entries.length && controls.length > 0 && controls.every((c) => c.match);
+    const out = canonical({ schema: "unreachable-endings-rehearsal/1", test_only: true, pinned_engine_commit: PINNED_ENGINE_COMMIT, pool_sha256: sha256(fs.readFileSync(path.join(ROOT, CONTROLS_POOL))), real_blocks: pool.real_blocks, rehearsal: allMatch ? "PASS" : "FAIL", audit_run_status: res.run, audit_run_reasons: res.reasons, controls });
+    process.stdout.write(out);
+    process.exit(allMatch ? 0 : 1);
+  }
+  if (cmd === "audit") {
+    const poolPath = opt("--pool"), valuesPath = opt("--values") || path.join(ROOT, VALUES_FILE);
+    if (!poolPath) { console.error("usage: audit --pool <pool.json> [--values <values.json>] [--allow-test-only]"); process.exit(2); }
+    let values;
+    try { values = readStrictJSON(valuesPath, "values"); } catch (err) { console.log(canonical({ run: "REFUSED", reasons: [String(err.message)] })); process.exit(2); }
+    const cv = checkValues(values);
+    if (!cv.ok) { console.log(canonical({ run: "REFUSED", reasons: cv.problems })); process.exit(2); }
+    let pool;
+    try { pool = readStrictJSON(poolPath, "pool"); } catch (err) { console.log(canonical({ run: "INCONCLUSIVE", reasons: [String(err.message)] })); process.exit(3); }
+    if (pool.test_only === true && !args.includes("--allow-test-only")) { console.log(canonical({ run: "REFUSED", reasons: ["TEST-ONLY pool refused on the real path (V4)"] })); process.exit(2); }
+    const res = await auditPool(pool);
+    process.stdout.write(canonical(res));
+    process.exit(res.run === "OK" ? 0 : 3);
+  }
+  if (cmd === "check-values") {
+    let values;
+    try { values = readStrictJSON(opt("--values") || path.join(ROOT, VALUES_FILE), "values"); } catch (err) { console.log(canonical({ values: "REFUSED", reasons: [String(err.message)] })); process.exit(2); }
+    const cv = checkValues(values);
+    console.log(canonical({ values: cv.ok ? "SET" : "REFUSED", reasons: cv.problems }));
+    process.exit(cv.ok ? 0 : 2);
+  }
+  console.error("usage: unreachable-endings.mjs rehearse | audit --pool <pool.json> | check-values");
+  process.exit(2);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => { console.log(canonical({ run: "INCONCLUSIVE", reasons: [String(err?.stack || err)] })); process.exit(3); });
+}

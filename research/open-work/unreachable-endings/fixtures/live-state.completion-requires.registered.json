@@ -1,0 +1,42 @@
+[
+  {
+    "index": 0,
+    "requires": [
+      {
+        "kind": "curator_act",
+        "act": "the curator records the sha256s of the sample, rules, script and demonstrations"
+      },
+      {
+        "kind": "accepted_by_reviewers",
+        "reviews_required": 1
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "requires": [
+      {
+        "kind": "answered_by_run",
+        "verifier_id": "live-state-rebuild-001",
+        "answers": [
+          "pass",
+          "fail"
+        ],
+        "reviews_required": 1
+      }
+    ]
+  },
+  {
+    "index": 2,
+    "requires": [
+      {
+        "kind": "curator_act",
+        "act": "the curator records the gap answers, or the \"no gaps\" note"
+      },
+      {
+        "kind": "accepted_by_reviewers",
+        "reviews_required": 1
+      }
+    ]
+  }
+]

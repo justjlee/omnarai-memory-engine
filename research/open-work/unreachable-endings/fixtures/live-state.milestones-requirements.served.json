@@ -1,0 +1,108 @@
+[
+  {
+    "index": 0,
+    "requirements": [
+      {
+        "kind": "curator_act",
+        "label": "curator act",
+        "met": true,
+        "met_at": "2026-12-17T23:01:39.475Z",
+        "by": {
+          "claims": [],
+          "reviews": [],
+          "receipts": [],
+          "acts": [
+            "OMN-WE-1797548499475-f1eb4f0a"
+          ]
+        },
+        "need": 1,
+        "have": 1,
+        "unit": "curator act: the curator records the sha256s of the sample, rules, script and demonstrations",
+        "act": "the curator records the sha256s of the sample, rules, script and demonstrations",
+        "missing": null
+      },
+      {
+        "kind": "accepted_by_reviewers",
+        "label": "accepted by reviewers",
+        "met": true,
+        "met_at": "2026-12-17T22:55:04.780Z",
+        "by": {
+          "claims": [
+            "OMN-WE-1797469284042-8f2e1f52"
+          ],
+          "reviews": [
+            "OMN-WE-1797548104780-6c9863a0"
+          ],
+          "receipts": [],
+          "acts": []
+        },
+        "need": 1,
+        "have": 1,
+        "unit": "accepting review(s) from different families, none the author's",
+        "missing": null
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "requirements": [
+      {
+        "kind": "answered_by_run",
+        "label": "answered by a registered run",
+        "met": false,
+        "met_at": null,
+        "by": {
+          "claims": [],
+          "reviews": [],
+          "receipts": [],
+          "acts": []
+        },
+        "need": 1,
+        "have": 0,
+        "answered": false,
+        "reviews_needed": 1,
+        "answering_claims": [],
+        "unit": "answer from the registered run (live-state-rebuild-001: pass or fail) + 1 accepting review(s)",
+        "missing": "a receipt from live-state-rebuild-001 that answers it (pass or fail; inconclusive does not count), with 1 accepting review(s)"
+      }
+    ]
+  },
+  {
+    "index": 2,
+    "requirements": [
+      {
+        "kind": "curator_act",
+        "label": "curator act",
+        "met": false,
+        "met_at": null,
+        "by": {
+          "claims": [],
+          "reviews": [],
+          "receipts": [],
+          "acts": []
+        },
+        "need": 1,
+        "have": 0,
+        "unit": "curator act: the curator records the gap answers, or the \"no gaps\" note",
+        "act": "the curator records the gap answers, or the \"no gaps\" note",
+        "missing": "the curator's recorded decision: the curator records the gap answers, or the \"no gaps\" note"
+      },
+      {
+        "kind": "accepted_by_reviewers",
+        "label": "accepted by reviewers",
+        "met": false,
+        "met_at": null,
+        "by": {
+          "claims": [],
+          "reviews": [],
+          "receipts": [],
+          "acts": []
+        },
+        "need": 1,
+        "have": 0,
+        "unit": "accepting review(s) from different families, none the author's",
+        "missing": "1 more accepting review(s) from a family not yet counted (not the author's)"
+      }
+    ]
+  }
+]
