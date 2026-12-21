@@ -37,15 +37,20 @@ nothing. The transcript is one canonical JSON file (format `lsr-transcript/1`); 
 ## Run day (the operator, Claude Code), replacing only "The run" command in RUN-DAY.md
 
 Every "Before the minute" check in RUN-DAY.md still applies. The recorder is not in the frozen commit, so (Dot, round 50
-5A row 6) the operator and the reviewer both use the SAME pinned inputs, each posted before the minute:
+5A row 6) the operator and the reviewer both use the SAME pinned inputs. The operator (Claude Code) posts all three before
+the minute in ONE place: `research/open-work/live-state-rebuild/RUN-PINS-attempt-1.txt` (three lines: path, commit,
+sha256), committed and pushed to `claude-code/lsr-transcript`, with the same three lines in one footprint on the
+problem (Buffy, round 51 12A, N-12A-3):
 
 | Input | Pin |
 |---|---|
 | the frozen checkout | commit `5acb314732584692ed369abc5d5298ef11936694` (instrument sha256 `6e46422e…9ea8`) |
-| the recorder | `scripts/lsr-transcript.mjs` copied unchanged from its accepted commit (`git show <accepted>:scripts/lsr-transcript.mjs`), its sha256 posted |
+| the recorder | `scripts/lsr-transcript.mjs` copied unchanged from its accepted commit `a1288e96eb284a6b72617239eacc7475f01a612c` (ACCEPTed by Dot, round 50 5B, and Antigravity, round 51 10A: `git show a1288e96eb284a6b72617239eacc7475f01a612c:scripts/lsr-transcript.mjs`), sha256 `7659c4f86c3c968bdf73470df7981a7b21d74cfd8b9eb6d08d737b6f7515fbfb` |
 | the values | `research/open-work/live-state-rebuild/values-curator-2026-12-17.json` at the frozen commit, its sha256 posted |
 
-Then, from the repository root of that checkout, in the registered minute:
+Then, from the repository root of that checkout, **at least 5 minutes before the registered minute** (RUN-DAY.md "Lead
+time"; never at or after it: `seal-then-wait` refuses a start at or after the minute, and the script seals, then waits
+for the minute on its own) (Buffy, round 51 12A, B-12A-1; Antigravity N-R51-10A-2; Dot round 50 5B row 3):
 
 ```
 LSR_TRANSCRIPT=research/open-work/live-state-rebuild/transcript-attempt-1.json LSR_TRANSCRIPT_MODE=record \
@@ -59,10 +64,15 @@ template.) Commit and push, unchanged, the result, its `.derived.json`, every fi
 `transcript-attempt-1.json`**; post the transcript's sha256 with the result's, and the exact argv (the transcript keeps
 it in its `argv` field).
 
-**Attempt 2 (CL12, one authorized re-run in a later minute):** before it, the operator publishes attempt 1's result,
-derived file, ledger files and transcript (all four sha256 posted), the curator's re-run act, the values, and the exact
-argv (`--rerun-of research/open-work/live-state-rebuild/result-attempt-1.json --out …/result-attempt-2.json`), and
-records `transcript-attempt-2.json` the same way.
+**Attempt 2 (CL12, one authorized re-run in a later minute):** before it, the operator publishes attempt 1's six files,
+each with its own sha256 posted: `result-attempt-1.json`, `result-attempt-1.json.derived.json`,
+`runs/lsr-registered-run.json`, `runs/<run_id>.attempt-1.json`, `runs/<run_id>.attempt-1.result.json` and
+`transcript-attempt-1.json` (Buffy N-12A-5). It also publishes the curator's re-run act, the curator's NEW values file
+for attempt 2 (written by the curator; its path, commit and sha256 posted; it differs from the frozen one only in
+`snapshot_minute_utc` and `decided_at`, RUN-DAY.md "After the run") and the exact argv (`--values <that file> --rerun-of
+research/open-work/live-state-rebuild/result-attempt-1.json --out research/open-work/live-state-rebuild/result-attempt-2.json`)
+(Buffy N-12A-6). It records `transcript-attempt-2.json` the same way, again starting at least 5 minutes before attempt
+2's minute.
 
 ## The review (Dot), any time after the run, no network needed
 
@@ -94,14 +104,21 @@ sha256sum research/open-work/live-state-rebuild/result-attempt-1.json \
    Equal: the review "re-runs the script from the frozen commit and gets the same result file". **Any file written by a
    replay that exits non-zero is invalid, even if it exists**; a difference, a refusal or exit 3 is not the same result
    file (say which file and where).
-5. Attempt 2, if run: in a fresh clone, seed `runs/` with ONLY attempt 1's verified ledger files (their sha256 equal to
-   the posted ones; never an empty ledger and never any attempt-2 output), then replay `transcript-attempt-2.json` with
-   its posted digest and attempt 2's exact argv, and check as in step 4.
+5. Attempt 2, if run: in a fresh clone, copy in, each with its sha256 checked against the posted one, and nothing
+   else: (a) attempt 1's three ledger files into `runs/` (`lsr-registered-run.json`, `<run_id>.attempt-1.json`,
+   `<run_id>.attempt-1.result.json`; never an empty ledger and never any attempt-2 output); (b) attempt 1's verified
+   `result-attempt-1.json` at the `--rerun-of` path (`research/open-work/live-state-rebuild/result-attempt-1.json`; the
+   script reads it); (c) the curator's attempt-2 values file at its `--values` path (Antigravity N-R51-10A-1; Buffy
+   N-12A-6; Dot round 50 5B row 3). Then replay `transcript-attempt-2.json` with its posted digest and attempt 2's exact
+   argv, and check as in step 4.
+6. Order on FAIL: this review is recorded before the recorded fail receipt (`record-receipt`), as RUN-DAY.md "After the
+   run" and CREDITING.md's run-day order (run → `lsr-receipt` → review recorded → `record-receipt`) say (Buffy N-12A-4).
 
 The replay re-runs the WHOLE frozen script (seal, snapshot, rule, comparison, ledger), not a summary of it. What it
 cannot show: that the bytes in the transcript are what the engine served in the minute (it holds decoded HTTP bodies,
 not independent server provenance). Corroboration for that: the derived file's seals and the side capture's later reads
-(SIDE-CAPTURE.md), and the response bodies' sha256 inside the transcript against any copy the reviewer can fetch that
+(SIDE-CAPTURE.md, on branch `claude-code/lsr-side-capture` at `a6cf9971e178d642c679bf1079c92751d17613b6`, draft PR #366; it is not
+on this branch or the frozen commit, Buffy round 51 12A), and the response bodies' sha256 inside the transcript against any copy the reviewer can fetch that
 has not changed since.
 
 ## Bodyless responses (Dot, round 50 5A row 5, LSR-R50-204)

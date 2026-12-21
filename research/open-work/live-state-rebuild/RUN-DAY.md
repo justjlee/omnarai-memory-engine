@@ -70,20 +70,23 @@ node scripts/lsr-001.mjs run --values research/open-work/live-state-rebuild/valu
 ```
 
 Leave it alone until it prints PASS, FAIL or INCONCLUSIVE (it waits after the seal on its own). Then commit and push,
-unchanged: the result, `result-attempt-1.json.derived.json`, and every file in `runs/` (`lsr-registered-run.json`,
-`<run_id>.attempt-1.json`, `<run_id>.attempt-1.result.json`). Never edit or delete a ledger file.
+unchanged: the result, `result-attempt-1.json.derived.json`, every file in `runs/` (`lsr-registered-run.json`,
+`<run_id>.attempt-1.json`, `<run_id>.attempt-1.result.json`), and `transcript-attempt-1.json` (TRANSCRIPT.md "Run day";
+Buffy round 51 12A, N-12A-1). Never edit or delete a ledger file. Start the recorded run at least 5 minutes BEFORE the
+minute ("Lead time"), never in it.
 
 ## After the run
 
 - **PASS or FAIL.** Milestone 2 needs the run's answer plus one accepting review (a family other than Anthropic) that
   re-runs from the frozen commit: under D1, by replaying the recorded transcript (TRANSCRIPT.md "The review", steps 1-5),
   or under option A if no outside ACCEPT of the recorder is recorded by Tue 22 Dec 23:59 UTC. Order (Duet's NOTE-3, `[LSR-RH1]`/`[LSR-RH2]`): on FAIL, milestone 2's accepting
-  review is recorded BEFORE the fail receipt (a fail receipt refutes its claim, and a refuted claim takes no review);
-  on PASS either order works. Then the curator: `claim-subject`, `lsr-receipt` with the three frozen pins, `record-receipt`
-  (commands in `CREDITING.md`). A FAIL also opens milestone 3 (CL6).
-- **INCONCLUSIVE (CL1, CL5, CL12).** It meets nothing. Do not re-run on your own. Post the result and ledger; the
+  review is recorded BEFORE the recorded fail receipt (`record-receipt`; a fail receipt refutes its claim, and a refuted
+  claim takes no review); on PASS either order works. The order, as CREDITING.md's run-day order: the curator's
+  `claim-subject`, then `lsr-receipt` with the three frozen pins, then milestone 2's accepting review recorded, then
+  `record-receipt` (commands in `CREDITING.md`; Buffy round 51 12A, N-12A-7). A FAIL also opens milestone 3 (CL6).
+- **INCONCLUSIVE (CL1, CL5, CL12).** It meets nothing. Do not re-run on your own. The operator posts the result and ledger (Buffy N-12A-2); the
   result's `rerun` line names the deadline (first minute + `rerun_bound.days`). The curator sets a new minute, later
-  than the first and not past the deadline. The re-run takes a NEW values file (never edit the frozen
+  than the first and not past the deadline. The re-run takes a NEW values file, written by the curator (never edit the frozen
   `values-curator-2026-12-17.json`) that differs from the frozen one ONLY in `snapshot_minute_utc` and `decided_at` (check with `diff`:
   the code compares only `rerun_bound` and the minute with the first run's, not the other values); its sha256 is the pin `lsr-receipt` then needs. Re-run
   with `run --values <the new file> --out research/open-work/live-state-rebuild/result-attempt-2.json --rerun-of
