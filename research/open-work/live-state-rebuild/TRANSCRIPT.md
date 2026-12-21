@@ -146,5 +146,5 @@ recorder, under record and under offline replay ([T11], Dot's own preload).
   same exit code and the same result, derived and ledger bytes; the record holds status 204 and an empty body.
 
 Not checked here: Node 22 (not installed on the operator's machine; the reviewer runs both); the `run` path itself
-(it can only start in its registered minute: the Tue 22 Dec rehearsal records and replays a `live-test` of the same
+(it can only start before its registered minute, with seal-then-wait, and snapshots in it: the Tue 22 Dec rehearsal records and replays a `live-test` of the same
 sample against the public engine with the curator's values marked TEST-ONLY).
