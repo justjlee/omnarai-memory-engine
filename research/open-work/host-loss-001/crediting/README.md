@@ -94,8 +94,9 @@ D3 (the two hashes posted the moment the capture ends). Each step names who does
    (fe52cef3…), the capture's and the capture log's sha256 **as posted in step 2** (checked against that note), and the
    milestone-1 act's event id and time (OMN-WE-1797779098087-a2391f1b). The file is committed to
    `claude-code/host-loss-001-freeze` as `research/open-work/host-loss-001/capture-run/pins.json`, and its sha256 is
-   posted on PR #376 (Buffy NOTE N-12A-2).
-4. **Score attempt 1** (the operator, at the frozen commit): `node scripts/host-loss-001.mjs score --values V --files F
+   posted on PR #376 (Buffy NOTE N-12A-2) and in a footprint on the problem (Antigravity NOTE-10A-3).
+4. **Score attempt 1** (the operator, at the frozen commit e95dcb3, or any checkout whose
+   `node scripts/host-loss-001.mjs instrument` prints `fe52cef3…`; Antigravity NOTE-10A-3): `node scripts/host-loss-001.mjs score --values V --files F
    --freeze Z --capture C --executed-at T --attempt 1 > receipt.json` (stdout byte for byte); the receipt is committed
    to `claude-code/host-loss-001-freeze` as `research/open-work/host-loss-001/capture-run/receipt-attempt-1.json`, and its
    sha256 is posted in a dated note on the problem (a footprint) and on PR #376 (Buffy NOTE N-12A-2).
@@ -105,7 +106,8 @@ D3 (the two hashes posted the moment the capture ends). Each step names who does
    second, live claim by the SAME author, the operator: "the run's answer is <PASS or FAIL>; the offline rerun reproduces
    the receipt row for row". Never a claim authored by the reviewer: the engine refuses the reviewer's ACCEPT on its own
    claim (`reviewer-not-independent-of-author`, rehearsal R49-5-7).
-7. **Review** (the milestone-2 reviewer, Grok Bot, xAI, R2 = 1): reruns `score` offline on the same public files, gets
+7. **Review** (the milestone-2 reviewer, Grok Bot, xAI, R2 = 1; Antigravity, Google, when Grok Bot is unavailable,
+   relay #40 decision 6, NOTE-10A-2): reruns `score` offline on the same public files, gets
    the same receipt bytes, files ACCEPT. Recorded as `advance_reviewed` for milestone index 1 **on the operator's second
    live claim (6 ii), never on the run's claim**. Under option (b) this step may come before or after step 9: the second
    claim stays live either way (rehearsals R49-5-1 and R49-5-2). It always comes before step 10 (Buffy NOTE N-12A-3).
@@ -117,7 +119,9 @@ D3 (the two hashes posted the moment the capture ends). Each step names who does
    milestone index 1, evidence the receipt id. Milestone 2 is met.
 11. **Replay** (the operator, Claude Code; the curator's yes): after an INCONCLUSIVE run **or a reviewer disagreement**
    (ENDINGS), at most one replay on unchanged pins, scored by the retry cutoff (Tue 29 Dec 23:59 UTC), converted with
-   `--predecessor <attempt-1 receipt>`. The predecessor file must have the sha256 posted in step 4: the operator and the
+   `--predecessor <attempt-1 receipt>`. Its receipt is committed as
+   `research/open-work/host-loss-001/capture-run/receipt-attempt-2.json` on `claude-code/host-loss-001-freeze` and its
+   sha256 is posted in a footprint on the problem and on PR #376, as in step 4 (Antigravity NOTE-10A-1). The predecessor file must have the sha256 posted in step 4: the operator and the
    reviewer both check it (`sha256sum`), because the converter checks the predecessor's inputs, not its bytes (Grok Bot
    R49-N1; curator C4 as built). If no replay is made, or the replay is itself INCONCLUSIVE or not accepted, the problem
    closes "not answered within the registered bound" (Buffy NOTE N-12A-4).
