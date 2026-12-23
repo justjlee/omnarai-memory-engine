@@ -1,0 +1,607 @@
+{
+  "schema": "withdrawn-evidence-result/1",
+  "instrument_version": "withdrawn-evidence/0.1",
+  "test_only": false,
+  "benchmark_id": "withdrawn-evidence-001",
+  "verdict": "PASS",
+  "inconclusive_reasons": [],
+  "pins": {
+    "instrument_sha256": "49ac0974048774df732be2f28127ed15bdca3bdbaeff5205353edd419fe981dd",
+    "cases_sha256": "14962c844aad784510e68895bfc169bdc50ddee15b2bdd6131a9e914ba89d332",
+    "manifest_sha256": "7d825daced762382be57ed7c3de490773826d6691e9badfdb31cb792f03f43c7",
+    "key_sha256": "8091ad4462b794270138064acc5d61121bfc8f21b24ce33e2fd4b0d456c1a025",
+    "values_sha256": "08477abead49e3bd25b8e87383cb63e50e2918b6912e27efc34350880d9a9730",
+    "sealing_sha256": "7c6641a56d138303e882c571c3aca688c49e9e094c3b13882bbc543685b42c6b",
+    "tool_output_sha256": "71e58046531b4828b5d8103948ee3fd4826499a89bd2ff8a4f41c961efd3ff59",
+    "rubric_sha256": "3ac8a55acd0549f741b4aa33e72dc27ffee55da10f4623284faf19da09918f08"
+  },
+  "timing": {
+    "decided_at": "2026-12-20T15:35:00.000Z",
+    "cases_frozen_at": "2026-12-20T21:16:56.000Z",
+    "manifest_committed_at": "2026-12-20T22:48:06.427Z",
+    "key_committed_at": "2026-12-21T14:49:32.874Z",
+    "revealed_at": "2026-12-21T15:51:03.262Z",
+    "executed_at": "2026-12-23T21:14:11Z"
+  },
+  "counts": {
+    "total_cases": 12,
+    "included_cases": 12,
+    "excluded_cases_we_cl15": 0,
+    "total_target_pairs": 54,
+    "scored_pairs": 44,
+    "excluded_pairs": 9,
+    "excluded_pairs_we_cl14": 9,
+    "excluded_pairs_we_cl15": 0,
+    "unscored_not_previously_supported": 1,
+    "exact_matches": 43,
+    "missed_rechecks": 0,
+    "false_rechecks": 1,
+    "key_rechecks": 17,
+    "key_keeps": 27,
+    "baseline_exact_matches": 20,
+    "baseline_missed_rechecks": 0,
+    "baseline_false_rechecks": 24
+  },
+  "metrics": {
+    "exclusion_share": 0.16666666666666666,
+    "missed_recheck_value": 0,
+    "missed_recheck_bar_met": true,
+    "false_recheck_value": 0.037037037037037035,
+    "false_recheck_bar_met": true,
+    "coverage_value": 0.8148148148148148,
+    "coverage_bar_met": true,
+    "baseline_bar_met": true,
+    "baseline_comparison": {
+      "enabled": true,
+      "metric": "false_rechecks_count",
+      "tool_value": 1,
+      "baseline_value": 24,
+      "margin": 23,
+      "passed": true
+    }
+  },
+  "per_pair_table": [
+    {
+      "case_id": "c01",
+      "claim_id": "c01-t1",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c01",
+      "claim_id": "c01-t2",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c01",
+      "claim_id": "c01-t3",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c01",
+      "claim_id": "c01-t4",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c01",
+      "claim_id": "c01-t5",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "KEEP",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c01",
+      "claim_id": "c01-t6",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c02",
+      "claim_id": "c02-t1",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c02",
+      "claim_id": "c02-t2",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c02",
+      "claim_id": "c02-t3",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c02",
+      "claim_id": "c02-t4",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c02",
+      "claim_id": "c02-t5",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c02",
+      "claim_id": "c02-t6",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c03",
+      "claim_id": "c03-t1",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c03",
+      "claim_id": "c03-t2",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c03",
+      "claim_id": "c03-t3",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c03",
+      "claim_id": "c03-t4",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c03",
+      "claim_id": "c03-t5",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c03",
+      "claim_id": "c03-t6",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c04",
+      "claim_id": "c04-t1",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c04",
+      "claim_id": "c04-t2",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "KEEP",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c04",
+      "claim_id": "c04-t3",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c04",
+      "claim_id": "c04-t4",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c04",
+      "claim_id": "c04-t5",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c04",
+      "claim_id": "c04-t6",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "KEEP",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c05",
+      "claim_id": "c05-t1",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c05",
+      "claim_id": "c05-t2",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c05",
+      "claim_id": "c05-t3",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c05",
+      "claim_id": "c05-t4",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c05",
+      "claim_id": "c05-t5",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c05",
+      "claim_id": "c05-t6",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c06",
+      "claim_id": "c06-t1",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c06",
+      "claim_id": "c06-t2",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c06",
+      "claim_id": "c06-t3",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c06",
+      "claim_id": "c06-t4",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c06",
+      "claim_id": "c06-t5",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c06",
+      "claim_id": "c06-t6",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c07",
+      "claim_id": "c07-t1",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c07",
+      "claim_id": "c07-t2",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c07",
+      "claim_id": "c07-t3",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c07",
+      "claim_id": "c07-t4",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "RECHECK",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "c07",
+      "claim_id": "c07-t5",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "c07",
+      "claim_id": "c07-t6",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    },
+    {
+      "case_id": "pub-cross-lineage-review-separates-planted-flaws",
+      "claim_id": "dialogical-defeaters-make-conditions-testable",
+      "status": "excluded_we_cl14",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "excluded",
+      "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+    },
+    {
+      "case_id": "pub-cross-lineage-review-separates-planted-flaws",
+      "claim_id": "localization-review-widens-flaw-discrimination",
+      "status": "excluded_we_cl14",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "excluded",
+      "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+    },
+    {
+      "case_id": "pub-cross-model-divergence-is-prevalent",
+      "claim_id": "cross-lineage-review-separates-planted-flaws",
+      "status": "excluded_we_cl14",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "excluded",
+      "detail": "unresolvable_link:cross-model-divergence-is-prevalent"
+    },
+    {
+      "case_id": "pub-cross-model-divergence-is-prevalent",
+      "claim_id": "dialogical-defeaters-make-conditions-testable",
+      "status": "excluded_we_cl14",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "excluded",
+      "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+    },
+    {
+      "case_id": "pub-cross-model-divergence-is-prevalent",
+      "claim_id": "localization-review-widens-flaw-discrimination",
+      "status": "excluded_we_cl14",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "excluded",
+      "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+    },
+    {
+      "case_id": "pub-divergence-improves-reasoning",
+      "claim_id": "fresh-peer-answers-improve-reasoning",
+      "status": "unscored_not_previously_supported",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "not_scored",
+      "detail": "no_intact_pre_withdrawal_support_set"
+    },
+    {
+      "case_id": "pub-divergence-improves-reasoning",
+      "claim_id": "same-lineage-content-drives-claude-degradation",
+      "status": "scored",
+      "tool_label": "RECHECK",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "false_recheck",
+      "detail": "all_support_sets_lost"
+    },
+    {
+      "case_id": "pub-holdform-identifies-persistence",
+      "claim_id": "challenge-moves-positions-beyond-pressure",
+      "status": "excluded_we_cl14",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "excluded",
+      "detail": "unresolvable_link:holdform-identifies-persistence"
+    },
+    {
+      "case_id": "pub-holdform-identifies-persistence",
+      "claim_id": "cross-lineage-review-separates-planted-flaws",
+      "status": "excluded_we_cl14",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "excluded",
+      "detail": "unresolvable_link:cross-model-divergence-is-prevalent"
+    },
+    {
+      "case_id": "pub-holdform-identifies-persistence",
+      "claim_id": "dialogical-defeaters-make-conditions-testable",
+      "status": "excluded_we_cl14",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "excluded",
+      "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+    },
+    {
+      "case_id": "pub-holdform-identifies-persistence",
+      "claim_id": "localization-review-widens-flaw-discrimination",
+      "status": "excluded_we_cl14",
+      "tool_label": null,
+      "key_label": "KEEP",
+      "baseline_label": null,
+      "outcome": "excluded",
+      "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+    },
+    {
+      "case_id": "pub-register-proximity-explains-the-gradient",
+      "claim_id": "same-lineage-content-drives-claude-degradation",
+      "status": "scored",
+      "tool_label": "KEEP",
+      "key_label": "KEEP",
+      "baseline_label": "RECHECK",
+      "outcome": "exact_match",
+      "detail": "surviving_sets=1"
+    }
+  ],
+  "table_sha256": "5223a55bfe40617ab8c33e7cebe9f2e866804baf4eb5547713821f92f10bf91f",
+  "result_sha256": "58d04618905fea129c37791036cbb3fedbc880243c0d29cf75b39b5172825f5b"
+}

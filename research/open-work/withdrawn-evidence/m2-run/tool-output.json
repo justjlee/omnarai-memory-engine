@@ -1,0 +1,720 @@
+{
+  "schema": "withdrawn-evidence-tool-output/1",
+  "instrument_version": "withdrawn-evidence/0.1",
+  "instrument_sha256": "49ac0974048774df732be2f28127ed15bdca3bdbaeff5205353edd419fe981dd",
+  "test_only": false,
+  "benchmark_id": "withdrawn-evidence-001",
+  "cases_sha256": "14962c844aad784510e68895bfc169bdc50ddee15b2bdd6131a9e914ba89d332",
+  "manifest_sha256": "7d825daced762382be57ed7c3de490773826d6691e9badfdb31cb792f03f43c7",
+  "cases": [
+    {
+      "case_id": "c01",
+      "labels": {
+        "c01-t1": "RECHECK",
+        "c01-t2": "RECHECK",
+        "c01-t3": "RECHECK",
+        "c01-t4": "KEEP",
+        "c01-t5": "KEEP",
+        "c01-t6": "KEEP"
+      },
+      "diagnostics": {
+        "c01-t1": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c01-r1",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        },
+        "c01-t2": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c01-t1",
+                  "reason": "upstream_lost"
+                }
+              ]
+            }
+          ]
+        },
+        "c01-t3": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c01-t2",
+                  "reason": "upstream_lost"
+                }
+              ]
+            }
+          ]
+        },
+        "c01-t4": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c01-r2"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c01-t5": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c01-r2"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c01-t6": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c01-t4"
+            ]
+          ],
+          "cause_of_loss": []
+        }
+      },
+      "omitted_targets": []
+    },
+    {
+      "case_id": "c02",
+      "labels": {
+        "c02-t1": "KEEP",
+        "c02-t2": "RECHECK",
+        "c02-t3": "KEEP",
+        "c02-t4": "RECHECK",
+        "c02-t5": "KEEP",
+        "c02-t6": "RECHECK"
+      },
+      "diagnostics": {
+        "c02-t1": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c02-r2"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c02-t2": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c02-r1",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        },
+        "c02-t3": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c02-t1"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c02-t4": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c02-r1",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        },
+        "c02-t5": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c02-r3"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c02-t6": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c02-r1",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "omitted_targets": []
+    },
+    {
+      "case_id": "c03",
+      "labels": {
+        "c03-t1": "KEEP",
+        "c03-t2": "RECHECK",
+        "c03-t3": "RECHECK",
+        "c03-t4": "KEEP",
+        "c03-t5": "KEEP",
+        "c03-t6": "RECHECK"
+      },
+      "diagnostics": {
+        "c03-t1": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c03-r3"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c03-t2": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c03-r1",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        },
+        "c03-t3": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c03-r2",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            },
+            {
+              "set_index": 1,
+              "lost_members": [
+                {
+                  "claim_id": "c03-r1",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        },
+        "c03-t4": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c03-t1"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c03-t5": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c03-t1"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c03-t6": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c03-t2",
+                  "reason": "upstream_lost"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "omitted_targets": []
+    },
+    {
+      "case_id": "c04",
+      "labels": {
+        "c04-t1": "KEEP",
+        "c04-t2": "KEEP",
+        "c04-t3": "KEEP",
+        "c04-t4": "RECHECK",
+        "c04-t5": "RECHECK",
+        "c04-t6": "KEEP"
+      },
+      "diagnostics": {
+        "c04-t1": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c04-r1",
+              "c04-r3"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c04-t2": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c04-r1",
+              "c04-r3"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c04-t3": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c04-t1"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c04-t4": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c04-r2",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        },
+        "c04-t5": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c04-t4",
+                  "reason": "upstream_lost"
+                }
+              ]
+            }
+          ]
+        },
+        "c04-t6": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c04-t2"
+            ]
+          ],
+          "cause_of_loss": []
+        }
+      },
+      "omitted_targets": []
+    },
+    {
+      "case_id": "c05",
+      "labels": {
+        "c05-t1": "RECHECK",
+        "c05-t2": "KEEP",
+        "c05-t3": "KEEP",
+        "c05-t4": "RECHECK",
+        "c05-t5": "KEEP",
+        "c05-t6": "KEEP"
+      },
+      "diagnostics": {
+        "c05-t1": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c05-r1",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        },
+        "c05-t2": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c05-r2"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c05-t3": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c05-r3"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c05-t4": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c05-t1",
+                  "reason": "upstream_lost"
+                }
+              ]
+            }
+          ]
+        },
+        "c05-t5": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c05-t2"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c05-t6": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c05-t2"
+            ]
+          ],
+          "cause_of_loss": []
+        }
+      },
+      "omitted_targets": []
+    },
+    {
+      "case_id": "c06",
+      "labels": {
+        "c06-t1": "KEEP",
+        "c06-t2": "KEEP",
+        "c06-t3": "KEEP",
+        "c06-t4": "RECHECK",
+        "c06-t5": "RECHECK",
+        "c06-t6": "KEEP"
+      },
+      "diagnostics": {
+        "c06-t1": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c06-r2"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c06-t2": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c06-r3"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c06-t3": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c06-t1",
+              "c06-t2"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c06-t4": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c06-r1",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        },
+        "c06-t5": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c06-t4",
+                  "reason": "upstream_lost"
+                }
+              ]
+            }
+          ]
+        },
+        "c06-t6": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c06-t2"
+            ]
+          ],
+          "cause_of_loss": []
+        }
+      },
+      "omitted_targets": []
+    },
+    {
+      "case_id": "c07",
+      "labels": {
+        "c07-t1": "KEEP",
+        "c07-t2": "RECHECK",
+        "c07-t3": "KEEP",
+        "c07-t4": "RECHECK",
+        "c07-t5": "KEEP",
+        "c07-t6": "KEEP"
+      },
+      "diagnostics": {
+        "c07-t1": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c07-r2"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c07-t2": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c07-r1",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        },
+        "c07-t3": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c07-t1"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c07-t4": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "c07-t2",
+                  "reason": "upstream_lost"
+                }
+              ]
+            }
+          ]
+        },
+        "c07-t5": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c07-r3"
+            ]
+          ],
+          "cause_of_loss": []
+        },
+        "c07-t6": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "c07-t1"
+            ]
+          ],
+          "cause_of_loss": []
+        }
+      },
+      "omitted_targets": []
+    },
+    {
+      "case_id": "pub-cross-lineage-review-separates-planted-flaws",
+      "labels": {},
+      "diagnostics": {},
+      "omitted_targets": [
+        {
+          "claim_id": "cross-lineage-review-separates-planted-flaws",
+          "reason": "withdrawn_target",
+          "detail": "excluded from scored targets by WE-CL8(ii)"
+        },
+        {
+          "claim_id": "dialogical-defeaters-make-conditions-testable",
+          "reason": "excluded_we_cl14",
+          "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+        },
+        {
+          "claim_id": "localization-review-widens-flaw-discrimination",
+          "reason": "excluded_we_cl14",
+          "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+        }
+      ]
+    },
+    {
+      "case_id": "pub-cross-model-divergence-is-prevalent",
+      "labels": {},
+      "diagnostics": {},
+      "omitted_targets": [
+        {
+          "claim_id": "cross-lineage-review-separates-planted-flaws",
+          "reason": "excluded_we_cl14",
+          "detail": "unresolvable_link:cross-model-divergence-is-prevalent"
+        },
+        {
+          "claim_id": "dialogical-defeaters-make-conditions-testable",
+          "reason": "excluded_we_cl14",
+          "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+        },
+        {
+          "claim_id": "localization-review-widens-flaw-discrimination",
+          "reason": "excluded_we_cl14",
+          "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+        }
+      ]
+    },
+    {
+      "case_id": "pub-divergence-improves-reasoning",
+      "labels": {
+        "same-lineage-content-drives-claude-degradation": "RECHECK"
+      },
+      "diagnostics": {
+        "same-lineage-content-drives-claude-degradation": {
+          "status": "RECHECK",
+          "surviving_support_sets": [],
+          "cause_of_loss": [
+            {
+              "set_index": 0,
+              "lost_members": [
+                {
+                  "claim_id": "divergence-improves-reasoning",
+                  "reason": "directly_withdrawn"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "omitted_targets": [
+        {
+          "claim_id": "fresh-peer-answers-improve-reasoning",
+          "reason": "unscored_not_previously_supported",
+          "detail": "no_intact_pre_withdrawal_support_set"
+        }
+      ]
+    },
+    {
+      "case_id": "pub-holdform-identifies-persistence",
+      "labels": {},
+      "diagnostics": {},
+      "omitted_targets": [
+        {
+          "claim_id": "challenge-moves-positions-beyond-pressure",
+          "reason": "excluded_we_cl14",
+          "detail": "unresolvable_link:holdform-identifies-persistence"
+        },
+        {
+          "claim_id": "cross-lineage-review-separates-planted-flaws",
+          "reason": "excluded_we_cl14",
+          "detail": "unresolvable_link:cross-model-divergence-is-prevalent"
+        },
+        {
+          "claim_id": "dialogical-defeaters-make-conditions-testable",
+          "reason": "excluded_we_cl14",
+          "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+        },
+        {
+          "claim_id": "localization-review-widens-flaw-discrimination",
+          "reason": "excluded_we_cl14",
+          "detail": "upstream_excluded:cross-lineage-review-separates-planted-flaws"
+        }
+      ]
+    },
+    {
+      "case_id": "pub-register-proximity-explains-the-gradient",
+      "labels": {
+        "same-lineage-content-drives-claude-degradation": "KEEP"
+      },
+      "diagnostics": {
+        "same-lineage-content-drives-claude-degradation": {
+          "status": "KEEP",
+          "surviving_support_sets": [
+            [
+              "divergence-improves-reasoning"
+            ]
+          ],
+          "cause_of_loss": []
+        }
+      },
+      "omitted_targets": []
+    }
+  ]
+}
