@@ -14,7 +14,7 @@ for reviews. Each order is replayed through the real handlers and read back from
 
 - `REACHABLE`, with the first order (in lexicographic step order) that meets the milestone with one claim per answer;
 - `REACHABLE-ONLY-WITH-SECOND-CLAIM`, when only the second-claim layout meets it, with that order;
-- `UNREACHABLE`, when no built order in either layout meets it and no step was refused;
+- `UNREACHABLE`, when no built order in either layout meets it;
 - `INCONCLUSIVE`, for a block that does not load, a local-engine error, a timeout, or a refused write. Never `UNREACHABLE`.
 
 An empty pool, or any block that does not load, makes the run `INCONCLUSIVE`. No prose is read.
@@ -27,10 +27,10 @@ An empty pool, or any block that does not load, makes the run `INCONCLUSIVE`. No
     node --test scripts/test-unreachable-endings.mjs
     node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-unreachable-endings.mjs
 
-`rehearse` runs the four controls and prints deterministic JSON: no ids, no timestamps. `audit` is the real path: it
+`rehearse` runs the six controls and prints deterministic JSON: no ids, no timestamps. `audit` is the real path: it
 refuses while any Section 5 value is null, and refuses a `test_only: true` pool unless `--allow-test-only` is given.
 
-## The four controls (revision 2, section 4)
+## The six controls (revision 2, section 4; the last two added at relay #41)
 
 | Control | Expected row |
 |---|---|
@@ -38,6 +38,8 @@ refuses while any Section 5 value is null, and refuses a `test_only: true` pool 
 | live-state M2, FAIL (reviews inside answered_by_run) | `REACHABLE` |
 | synthetic block with only curator_act | `REACHABLE` |
 | malformed block | `INCONCLUSIVE` |
+| synthetic block asking a FAIL answer and a passed test of one milestone | `REACHABLE-ONLY-WITH-SECOND-CLAIM` |
+| synthetic block asking two different runs that both answer FAIL | `UNREACHABLE` (no built order; one claim per fail receipt is a layout the text does not name) |
 
 The two real blocks were copied on 21 Dec 2026 from the public briefs,
 `GET https://engine.omnarai.org/api/open-work?id=<id>&format=brief`, field `milestones[].requirements`:
@@ -63,17 +65,22 @@ The tests check that the served and registered copies agree on kinds, order, rev
 ## How orders are built
 
 - Steps come from the milestone's own requirements. A claim bind for the answer's claim when any requirement needs a
-  claim; in the second-claim layout, a second bind. A receipt on the answer's claim when the milestone has
-  `answered_by_run` and the answer is pass or fail (recorded as `advance_refuted` for fail, as the curator CLI does), or
-  a pass receipt when it has `tested_result`. Reviews: as many as the largest `reviews_required` of `answered_by_run`
-  and `tested_result`, on the answer's claim, plus as many as `accepted_by_reviewers` needs, on the answer's claim in the
-  one-claim layout and on the second claim in the second-claim layout; each review from a different family, none the
-  author's. One curator act per `curator_act` requirement.
+  claim; in the second-claim layout, a second bind. One receipt per `answered_by_run` requirement, with the pair's answer
+  (recorded as `advance_refuted` for fail, as the curator CLI does), and a pass receipt for `tested_result` unless a run
+  receipt is already a pass. In the second-claim layout a pass receipt beside a fail sits on the second claim. The reviews
+  those requirements ask for go on the claim that carries the receipt; `accepted_by_reviewers` reviews go on the answer's
+  claim in the one-claim layout and on the second claim in the second-claim layout; each review from a different family,
+  none the author's. One curator act per `curator_act` requirement.
+- Answers (T4): a milestone that names a run or a tested result is answered by that result; reviews and acts beside it are
+  steps. A milestone with neither has one answer: accept, or act.
+- A problem with no completion block (T1): the entry has `completion: null` and `criteria_count`; it is audited with the
+  engine's default block (`requirementsFor`) and its rows carry `default_block: true`.
+- A step refused for any reason other than its place in the order makes the row `INCONCLUSIVE` with that reason (T3).
 - Every order is every permutation of those steps.
 - A step the projection refuses because of its place in the order (a review or receipt before its claim is bound, a
   review of a claim a fail receipt already refuted) is an order that does not meet the milestone. It is counted in the
-  row. If no order meets the milestone and some built order had such a refused step, the row is `INCONCLUSIVE`, not
-  `UNREACHABLE`. A write the store itself refuses, an exception, or a timeout is `INCONCLUSIVE`.
+  row, and if no order meets the milestone the row is `UNREACHABLE` (revision 3, section 3; until relay #41 the code
+  called such a row `INCONCLUSIVE`, so `UNREACHABLE` could not appear for any pair that needs a claim). A write the store itself refuses, an exception, or a timeout is `INCONCLUSIVE`.
 
 ## Section 5 values
 
