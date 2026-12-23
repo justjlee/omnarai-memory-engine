@@ -60,6 +60,9 @@ export class WorkValidationError extends Error {
 export class WorkConflictError extends Error {
   constructor(path) { super(`WORK_RECORD_CONFLICT ${path}: a different body already exists; records are write-once`); this.code = "WORK_RECORD_CONFLICT"; this.status = 409; }
 }
+export class WorkReadError extends Error {
+  constructor(path, cause) { super("WORK_READ_INCOMPLETE: a stored Open Work record could not be read just now; an incomplete record is not served", cause ? { cause } : undefined); this.code = "WORK_READ_INCOMPLETE"; this.status = 503; this.path = path; }
+}
 
 // record keys used under work/reviews/: "<problem-id>@r<rev>", "<event-id>", "verifier:<slug>"
 const problemKey = (id, rev) => `${id}@r${rev}`;
@@ -78,10 +81,19 @@ export function createWorkStore({ list = blobList, put = blobPut, fetchImpl = (.
     }
     return out;
   }
+  // A failed read is retried twice with a short backoff (2026-12-23), as the footprint store has done since 2026-12-10.
+  // Every status is retried: blobFetch reports any private read that is not a 200 as a 404, so a 404 may be a blip.
   async function readJson(url) {
-    const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return null;
-    return res.json();
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) return await res.json();
+        if (attempt >= 2) return null;
+      } catch (err) {
+        if (attempt >= 2) throw err;
+      }
+      await new Promise((r) => setTimeout(r, 150 * (attempt + 1)));
+    }
   }
   // Write-once. No `access`: the _blob.js router classes work/ as private and sets it.
   async function putOnce(path, rec) {
@@ -322,19 +334,20 @@ async function moderationIndex(store) {
   return { fold, raw: byKey };
 }
 
+// A record the store lists but could not hand over is NOT a missing record (2026-12-23: two admitted events fell out of
+// a served packet this way, and the packet looked complete). The read throws, and callers answer 503 or say so.
+// A body that arrives but fails its integrity check is still treated as non-public, as before.
 async function readIntact(store, blob) {
-  try {
-    const body = await store.readJson(blob.url);
-    return body && isIntact(body) ? body : null;
-  } catch {
-    return null;
-  }
+  let body;
+  try { body = await store.readJson(blob.url); } catch (err) { throw new WorkReadError(blob.pathname, err); }
+  if (body == null) throw new WorkReadError(blob.pathname);
+  return isIntact(body) ? body : null;
 }
 
 /**
  * Everything public about Open Work, in one read. Non-public records never leave this function: they are
  * filtered on the folded moderation state before any body is returned. A record whose body fails its
- * integrity check is treated as non-public (fail closed).
+ * integrity check is treated as non-public (fail closed). A record that could not be READ throws WorkReadError.
  */
 export async function loadPublicWork({ store = getDefaultWorkStore(), footprintStore = getFootprintStore(), includeFootprints = true } = {}) {
   const mod = await moderationIndex(store);
@@ -383,7 +396,14 @@ export async function loadPublicWork({ store = getDefaultWorkStore(), footprintS
     const moderation = mod.fold(body.id);
     if (moderation.public && !validateComparison(body).length) comparisons.push({ ...body, moderation });
   });
-  const publicFootprints = includeFootprints ? (await loadPublicFootprints(footprintStore)).publicBodies : [];
+  let publicFootprints = [];
+  if (includeFootprints) {
+    const fps = await loadPublicFootprints(footprintStore);
+    // Same rule for the footprints the packets are built from: an unread one is an incomplete read, not an absent one.
+    const unread = fps.hydrated.find((h) => h.entry.state === "admitted" && (!h.body || h.decision?.unreadable));
+    if (unread) throw new WorkReadError(unread.entry.id);
+    publicFootprints = fps.publicBodies;
+  }
   return { problems: [...problems.values()], events, verifiers, results, comparisons, publicFootprints, moderation: mod };
 }
 
