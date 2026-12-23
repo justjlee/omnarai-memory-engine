@@ -151,32 +151,49 @@ async function withTimeout(promise, ms, what) {
   try { return await Promise.race([promise, timer]); } finally { clearTimeout(t); }
 }
 
-// Answers a milestone's requirements name (revision 2, section 3).
+// The answers of a milestone (revision 4, T4). A milestone that names a run or a tested result is answered by that
+// result; an accepting review or a curator act beside it is a step of every order, not another answer. A milestone with
+// neither has the one answer it names: accept, or act.
 export function answersOf(reqs) {
   const out = [];
   for (const r of reqs) {
     if (r.kind === "answered_by_run") for (const a of r.answers ?? ["pass", "fail"]) { if (!out.includes(a)) out.push(a); }
     else if (r.kind === "tested_result") { if (!out.includes("pass")) out.push("pass"); }
-    else if (r.kind === "accepted_by_reviewers") { if (!out.includes("accept")) out.push("accept"); }
-    else if (r.kind === "curator_act") { if (!out.includes("act")) out.push("act"); }
   }
-  return out;
+  if (out.length) return out;
+  return [reqs.some((r) => r.kind === "accepted_by_reviewers") ? "accept" : "act"];
 }
 
-function stepsFor(reqs, milestone, answer, layout) {
-  const kinds = new Set(reqs.map((r) => r.kind));
+// The steps a pair's requirements name (UE-N4), every receipt included. One run requirement: a receipt with the pair's
+// answer (or, if that requirement does not list it, its own first answer). A tested_result: a pass receipt, unless a run
+// receipt is already a pass. A fail receipt refutes the claim it sits on, so in the second-claim layout a pass receipt
+// beside a fail goes on claim B, with its reviews.
+function stepsFor(reqs, milestone, answer, layout, verifiers = []) {
   const steps = [];
-  const needsClaim = kinds.has("answered_by_run") || kinds.has("tested_result") || kinds.has("accepted_by_reviewers");
+  const needsClaim = reqs.some((r) => r.kind !== "curator_act");
   if (needsClaim) steps.push({ op: "bind", claim: "A" });
   if (layout === "second" && needsClaim) steps.push({ op: "bind", claim: "B" });
-  const receiptAnswer = answer === "pass" || answer === "fail" ? answer : null;
-  if (kinds.has("answered_by_run") && receiptAnswer) steps.push({ op: "receipt", claim: "A", result: receiptAnswer });
-  else if (kinds.has("tested_result")) steps.push({ op: "receipt", claim: "A", result: "pass" });
-  const n = (kind) => Math.max(0, ...reqs.filter((r) => r.kind === kind).map((r) => r.reviews_required ?? (kind === "accepted_by_reviewers" ? 2 : kind === "tested_result" ? 1 : 0)));
-  const onAnswering = Math.max(n("answered_by_run"), n("tested_result"));
-  const onReview = n("accepted_by_reviewers");
-  for (let k = 0; k < onAnswering; k++) steps.push({ op: "review", claim: "A", family: k, milestone });
-  for (let k = 0; k < onReview; k++) steps.push({ op: "review", claim: layout === "second" ? "B" : "A", family: onAnswering + k, milestone });
+  const receipts = new Map(); // verifier + result -> {verifier_id, result, reviews}
+  const add = (verifier_id, result, reviews) => {
+    const k = `${verifier_id} ${result}`;
+    receipts.set(k, { verifier_id, result, reviews: Math.max(reviews, receipts.get(k)?.reviews ?? 0) });
+  };
+  for (const r of reqs) if (r.kind === "answered_by_run") { const a = r.answers ?? ["pass", "fail"]; add(r.verifier_id, a.includes(answer) ? answer : a[0], r.reviews_required ?? 0); }
+  for (const r of reqs) if (r.kind === "tested_result") {
+    const pass = [...receipts.values()].find((x) => x.result === "pass");
+    add(pass?.verifier_id ?? verifiers[0]?.id ?? null, "pass", r.reviews_required ?? 1);
+  }
+  const list = [...receipts.values()];
+  const anyFail = list.some((x) => x.result === "fail");
+  const claimOf = (x) => (layout === "second" && anyFail && x.result === "pass" ? "B" : "A");
+  for (const x of list) steps.push({ op: "receipt", claim: claimOf(x), result: x.result, verifier_id: x.verifier_id });
+  let family = 0;
+  for (const c of ["A", "B"]) {
+    const n = Math.max(0, ...list.filter((x) => claimOf(x) === c).map((x) => x.reviews));
+    for (let k = 0; k < n; k++) steps.push({ op: "review", claim: c, family: family++, milestone });
+  }
+  const onReview = Math.max(0, ...reqs.filter((r) => r.kind === "accepted_by_reviewers").map((r) => r.reviews_required ?? 2));
+  for (let k = 0; k < onReview; k++) steps.push({ op: "review", claim: layout === "second" ? "B" : "A", family: family++, milestone });
   const acts = reqs.filter((r) => r.kind === "curator_act").length;
   for (let k = 0; k < acts; k++) steps.push({ op: "act", milestone });
   return steps;
@@ -257,8 +274,7 @@ async function runOrder(e, entry, order, timeoutMs) {
         claims[s.claim] = ev.id; fps[s.claim] = fp;
       } else if (s.op === "receipt") {
         if (!claims[s.claim]) { refused.push(`${stepName(s)}: claim not bound yet`); continue; }
-        const req = ms[entry.milestone].requires.find((r) => r.kind === "answered_by_run") || null;
-        const v = req ? (entry.verifiers || []).find((x) => x.id === req.verifier_id) : (entry.verifiers || [])[0];
+        const v = (entry.verifiers || []).find((x) => x.id === s.verifier_id);
         if (!v) throw new EngineFault("error", "no verifier for the receipt");
         const fp = fps[s.claim];
         const receipt = e.W.seal({ schema: e.W.VERIFIER_RECEIPT_SCHEMA, id: e.W.mintReceiptId(Date.now(), Buffer.from([0, 0, 7, fpN + 1])), verifier_id: v.id,
@@ -302,9 +318,13 @@ function blockLoads(e, entry) {
     const answers = answersOf(reqs);
     if (!answers.includes(entry.answer)) problems.push(`answer ${JSON.stringify(entry.answer)} is not one the requirements name (${answers.join(", ")})`);
     for (const r of reqs) if (r.kind === "answered_by_run" && !(entry.verifiers || []).some((v) => v.id === r.verifier_id)) problems.push(`verifier ${r.verifier_id} not supplied`);
+    if (reqs.some((r) => r.kind === "tested_result") && !(entry.verifiers || []).length) problems.push("no verifier supplied for tested_result");
   }
   return problems;
 }
+
+// Refusals that come from a step's place in the order: its claim is not bound yet, or an earlier step already refuted it.
+const ORDER_REFUSAL = /: (claim not bound yet|claim-is-(refuted|superseded))$/;
 
 export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, maxSteps = 8 } = {}) {
   const e = await engine();
@@ -314,8 +334,12 @@ export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, ma
     result.run = "INCONCLUSIVE"; result.reasons.push(entries ? "empty pool" : "pool has no entries list");
     return result;
   }
-  for (const entry of entries) {
-    const row = { control_id: entry?.control_id ?? null, problem_id: entry?.problem_id ?? null, revision: entry?.revision ?? null, milestone: entry?.milestone ?? null, answer: entry?.answer ?? null };
+  for (const given of entries) {
+    // T1 (revision 4): a problem registered without a completion block is audited with the block the engine applies to it
+    // (requirementsFor in api/_work-completion.js: one tested_result with 1 review per milestone).
+    const isDefault = given && given.completion === null && Number.isInteger(given.criteria_count) && given.criteria_count > 0;
+    const entry = isDefault ? { ...given, completion: { milestones: e.C.requirementsFor({ acceptance_criteria: Array(given.criteria_count).fill("x") }).map((requires) => ({ requires })) } } : given;
+    const row = { control_id: entry?.control_id ?? null, problem_id: entry?.problem_id ?? null, revision: entry?.revision ?? null, milestone: entry?.milestone ?? null, answer: entry?.answer ?? null, ...(isDefault ? { default_block: true } : {}) };
     const load = blockLoads(e, entry);
     if (load.length) {
       Object.assign(row, { row: "INCONCLUSIVE", reason: `block does not load: ${load.join("; ")}` });
@@ -326,7 +350,7 @@ export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, ma
     const layouts = {};
     let fault = null;
     for (const layout of ["one", "second"]) {
-      const steps = stepsFor(reqs, entry.milestone, entry.answer, layout);
+      const steps = stepsFor(reqs, entry.milestone, entry.answer, layout, entry.verifiers || []);
       if (steps.length > maxSteps) { fault = `order set too large (${steps.length} steps)`; break; }
       let orders = permutations(steps);
       if (dropOrders) orders = orders.filter((o) => !dropOrders(o.map(stepName), layout, entry));
@@ -335,7 +359,12 @@ export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, ma
         for (const o of orders) {
           const r = await runOrder(e, entry, o, timeoutMs);
           if (r.refused.length) { refusedOrders++; r.refused.forEach((x) => refusedReasons.add(x.replace(/: claim not bound yet$/, ": claim not bound yet"))); }
-          if (r.met) reaching.push(o.map(stepName));
+          // T3 (revision 4): only a refusal caused by the step's place in the order may fail that order.
+          const other = r.refused.find((x) => !ORDER_REFUSAL.test(x));
+          if (other) throw new EngineFault("refused_step", other);
+          // An order with a refused step does not meet the milestone (section 3), even if the milestone reads met without
+          // that step: a fail receipt refused before its bind would otherwise let a pass alone answer the pair "fail".
+          if (r.met && !r.refused.length) reaching.push(o.map(stepName));
         }
       } catch (err) {
         fault = `${err instanceof EngineFault ? err.kind : "error"}: ${err?.message || err}`;

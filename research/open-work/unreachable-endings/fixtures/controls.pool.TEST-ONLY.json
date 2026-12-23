@@ -403,7 +403,7 @@
       "note": "Revision 2 section 4: a malformed block = INCONCLUSIVE."
     },
     {
-      "control_id": "C5-synthetic-unreachable",
+      "control_id": "C5-synthetic-fail-beside-a-pass",
       "problem_id": "OMN-WORK-0000000000004-0b57ac1e",
       "revision": 1,
       "milestone": 0,
@@ -440,8 +440,61 @@
           "lineage_id": null
         }
       ],
+      "expected_row": "REACHABLE-ONLY-WITH-SECOND-CLAIM",
+      "note": "Added relay #41: one milestone asking a FAIL answer and a passed test. Unreachable on one claim (the fail receipt refutes it), reachable when the pass sits on a second claim. The auditor must build both receipts (UE-N4)."
+    },
+    {
+      "control_id": "C6-synthetic-two-fails",
+      "problem_id": "OMN-WORK-0000000000005-2fa112fa",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "ue-run-one",
+                "answers": [
+                  "fail"
+                ],
+                "reviews_required": 0
+              },
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "ue-run-two",
+                "answers": [
+                  "fail"
+                ],
+                "reviews_required": 0
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "ue-run-one",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "ue-run-one",
+            "version": "1"
+          },
+          "lineage_id": null
+        },
+        {
+          "id": "ue-run-two",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "ue-run-two",
+            "version": "1"
+          },
+          "lineage_id": null
+        }
+      ],
       "expected_row": "UNREACHABLE",
-      "note": "Added relay #41 (round-52 evaluator): a FAIL answer and a passed test asked of the same milestone. No order can meet it, and every order that puts a step before its claim is bound has a refused step."
+      "note": "Added relay #41: two runs that must both answer FAIL. The first fail receipt refutes its claim and the second is refused there; the second claim of the text's layouts is for reviews, so no built order meets it. (One claim per fail receipt would, a layout the text does not name.)"
     }
   ]
 }

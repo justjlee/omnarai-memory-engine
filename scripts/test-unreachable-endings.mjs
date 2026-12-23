@@ -27,10 +27,10 @@ let audit = null;
 const audited = async () => (audit ||= await UE.auditPool(pool()));
 const rowOf = (res, id) => res.rows.find((r) => r.control_id === id);
 
-test("the controls pool is TEST-ONLY and holds the five controls", () => {
+test("the controls pool is TEST-ONLY and holds the six controls", () => {
   const p = pool();
   assert.equal(p.test_only, true);
-  assert.deepEqual(p.entries.map((e) => e.control_id), ["C1-host-loss-m2-fail", "C2-live-state-m2-fail", "C3-synthetic-curator-act-only", "C4-malformed-block", "C5-synthetic-unreachable"]);
+  assert.deepEqual(p.entries.map((e) => e.control_id), ["C1-host-loss-m2-fail", "C2-live-state-m2-fail", "C3-synthetic-curator-act-only", "C4-malformed-block", "C5-synthetic-fail-beside-a-pass", "C6-synthetic-two-fails"]);
 });
 
 test("the copied real blocks hash to the sha256 recorded in the pool", () => {
@@ -87,11 +87,43 @@ test("control 4: malformed block = INCONCLUSIVE, and the run is INCONCLUSIVE", a
   assert.equal(res.run, "INCONCLUSIVE");
 });
 
-test("control 5: a milestone no order can meet = UNREACHABLE, even though some built orders had a refused step", async () => {
-  const r = rowOf(await audited(), "C5-synthetic-unreachable");
+test("control 5: a FAIL beside a passed test needs a second claim, and both receipts are built (UE-N4)", async () => {
+  const r = rowOf(await audited(), "C5-synthetic-fail-beside-a-pass");
+  assert.equal(r.row, "REACHABLE-ONLY-WITH-SECOND-CLAIM");
+  assert.equal(r.one_claim.orders_reaching, 0);
+  assert.ok(r.order.includes("receipt fail on A") && r.order.includes("receipt pass on B"));
+});
+
+test("control 6: two runs that both answer FAIL = UNREACHABLE, although some built orders had a refused step", async () => {
+  const r = rowOf(await audited(), "C6-synthetic-two-fails");
   assert.equal(r.row, "UNREACHABLE");
   assert.equal(r.one_claim.orders_reaching + r.second_claim.orders_reaching, 0);
   assert.ok(r.one_claim.orders_with_refused_step > 0 && r.second_claim.orders_with_refused_step > 0);
+});
+
+test("T1: a problem with no completion block is audited with the engine's own default block, and marked", async () => {
+  const verifiers = pool().entries[0].verifiers;
+  const res = await UE.auditPool({ test_only: true, entries: [{ control_id: "default", problem_id: "OMN-WORK-0000000000006-defa0170", revision: 1, milestone: 1, answer: "pass", completion: null, criteria_count: 2, verifiers }] });
+  assert.equal(res.run, "OK");
+  assert.equal(res.rows[0].row, "REACHABLE");
+  assert.equal(res.rows[0].default_block, true);
+  const none = await UE.auditPool({ test_only: true, entries: [{ control_id: "no-count", problem_id: "OMN-WORK-0000000000006-defa0170", revision: 1, milestone: 0, answer: "pass", completion: null, verifiers }] });
+  assert.equal(none.rows[0].row, "INCONCLUSIVE");
+});
+
+test("T3: a step refused for a reason other than its place in the order is INCONCLUSIVE, with the reason", async () => {
+  const e = structuredClone(pool().entries[0]);
+  Object.assign(e.verifiers[0], { kind: "model-judge", lineage_id: "anthropic-claude" }); // the auditor's author family
+  const res = await UE.auditPool({ test_only: true, entries: [e] });
+  assert.equal(res.rows[0].row, "INCONCLUSIVE");
+  assert.match(res.rows[0].reason, /^refused_step: .*verifier-not-independent-of-author$/);
+});
+
+test("T4: reviews and curator acts beside a run are steps, not separate answers", () => {
+  const p = pool();
+  assert.deepEqual(UE.answersOf(p.entries[0].completion.milestones[1].requires), ["pass", "fail"]);
+  assert.deepEqual(UE.answersOf(p.entries[0].completion.milestones[0].requires), ["accept"]);
+  assert.deepEqual(UE.answersOf(p.entries[2].completion.milestones[0].requires), ["act"]);
 });
 
 test("the controls print every row value the instrument can answer", async () => {
