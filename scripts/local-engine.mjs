@@ -25,6 +25,11 @@
 // sample.TEST-ONLY.jsonl, comparison-rule.TEST-ONLY.json) with the same library code as `open-work-curator.mjs
 // rr-receipt`, and records it. Read /api/open-work?id=<printed id>&format=brief: milestone 3 reads answered. The review
 // goes BEFORE the fail receipt on purpose: a fail receipt refutes the claim, and a refuted claim takes no review.
+// --host-loss-rehearsal <fixtures dir> (round 48 item 9A, 20 Dec 2026, Claude chat; TEST-ONLY): the host-loss milestone-2
+// crediting path (scripts/lib/host-loss-crediting-rehearsal.mjs): registers host-loss-001, records a PASS and a FAIL
+// receipt converted from #370's rehearsal scenarios HL-F01 and HL-F02 on TEST-ONLY problem copies, shows the receipt-
+// before-review trap, and refuses INCONCLUSIVE (HL-F07) and the other faults. Deterministic (a counter clock): two runs
+// print the same bytes. --exit-after-rehearsal exits instead of serving.
 // --home-draft <file.html> serves that file at /home-draft (assets from ../omnarai-home beside it when present).
 // --operator turns on a LOCAL operator sign-in (passphrase "local-curator") so the curator's dashboard can be previewed
 // signed in: open /home-draft?engine=http://localhost:<port>. This server stands in for omnarai.org: a request whose
@@ -48,7 +53,9 @@ const HOME_DRAFT = args.includes("--home-draft") ? args[args.indexOf("--home-dra
 const OPERATOR = args.includes("--operator");
 const COMPARISON_CASE = args.includes("--comparison-case");
 const RR_REHEARSAL = args.includes("--receipt-replay-rehearsal") ? args[args.indexOf("--receipt-replay-rehearsal") + 1] : null;
-if (OPEN_WORK || COMPARISON_CASE || RR_REHEARSAL) process.env.OMNARAI_OPEN_WORK = "1";
+const HL_REHEARSAL = args.includes("--host-loss-rehearsal") ? args[args.indexOf("--host-loss-rehearsal") + 1] : null;
+const EXIT_AFTER_REHEARSAL = args.includes("--exit-after-rehearsal");
+if (OPEN_WORK || COMPARISON_CASE || RR_REHEARSAL || HL_REHEARSAL) process.env.OMNARAI_OPEN_WORK = "1";
 if (OPERATOR) {
   const { hashPassphrase } = await import("../api/_operator.js");
   const { randomBytes } = await import("node:crypto");
@@ -259,6 +266,13 @@ if (RR_REHEARSAL) {
   say(`milestone 3: met=${m3?.met} met_at=${m3?.met_at ?? null}; receipts ${JSON.stringify(by.receipts ?? [])}; reviews ${JSON.stringify(by.reviews ?? [])}`);
   say(`checklist: ${(after?.packet ?? after)?.checklist?.find((l) => l.includes("Milestone 3")) ?? "(none)"}`);
   say(`read it: /api/open-work?id=${p.id}&format=brief`);
+}
+
+if (HL_REHEARSAL) {
+  const { hostLossRehearsal } = await import("./lib/host-loss-crediting-rehearsal.mjs");
+  const r = await hostLossRehearsal({ dir: HL_REHEARSAL, root: ROOT });
+  if (r.notRefused) process.exitCode = 1;
+  if (EXIT_AFTER_REHEARSAL) process.exit(process.exitCode ?? 0);
 }
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2", ".mp3": "audio/mpeg" };

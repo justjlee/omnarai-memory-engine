@@ -1,0 +1,25 @@
+{
+  "files": [
+    {
+      "class": "worksheets",
+      "file_id": "w1",
+      "m1_original_sha256": "a619be1c7598b6cc58d2feb837d39cc8dae9aea5d80a91ae1d8c542a87ae71ec",
+      "path": "worksheets/w1.md",
+      "private": false,
+      "published_pin_sha256": "a619be1c7598b6cc58d2feb837d39cc8dae9aea5d80a91ae1d8c542a87ae71ec",
+      "sealed": false
+    },
+    {
+      "class": "data",
+      "file_id": "d1",
+      "m1_original_sha256": "e8d38819d39f705646bfb643368eca78f7db476c16471dbc33b941b27326410d",
+      "path": "data/d1.json",
+      "private": false,
+      "published_pin_sha256": "e8d38819d39f705646bfb643368eca78f7db476c16471dbc33b941b27326410d",
+      "sealed": false
+    }
+  ],
+  "format": "host-loss-files/1",
+  "slice_id": "TEST-ONLY-study",
+  "test_only": true
+}

@@ -1,0 +1,44 @@
+{
+ "source": "OMN-WORK-1797627048880-b1c4537d revision 1 (live), RECONSTRUCTED for the round 48 item 9A rehearsal from the public packet https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797627048880-b1c4537d as of 2026-12-20T02:52:16.846Z (problem content_sha256 4a22d15d972c708a3169b2484b00ad7916ac92454558d4c4d1572af1815cd5f5): acceptance_criteria copied verbatim; the completion block rebuilt from each milestone's requirements as the packet derives them (kind, need, act text; answered_by_run with verifier host-loss-001, answers pass and fail, reviews_needed 0). The private registration draft is not in the repository, so the requirement order and counts here are what the packet shows, not the stored block.",
+ "acceptance_criteria": [
+  "M1 owners are the builder, the capture owner, exactly R1 independent reviewers and xz, $0, by freeze deadline. The one event is xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture. The curator names the M1 capture owner and freezes the family permissions in Field 9 before any alternate capture. After the freeze the capture owner collects alternate captures by capture_cutoff and binds them by hash to that freeze before M2 execution ($0), subject to Field 10. R1 and R2 are exact Field 9 counts outside both drafting and building families.",
+  "M2 owners are the primary operator, exactly R2 independent reviewers and xz, $0, by final deadline. The one event is xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept. R1 and R2 are exact Field 9 counts outside both drafting and building families."
+ ],
+ "completion": {
+  "milestones": [
+   {
+    "requires": [
+     {
+      "kind": "accepted_by_reviewers",
+      "reviews_required": 1
+     },
+     {
+      "kind": "curator_act",
+      "act": "xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture"
+     }
+    ]
+   },
+   {
+    "requires": [
+     {
+      "kind": "answered_by_run",
+      "verifier_id": "host-loss-001",
+      "answers": [
+       "pass",
+       "fail"
+      ],
+      "reviews_required": 0
+     },
+     {
+      "kind": "accepted_by_reviewers",
+      "reviews_required": 1
+     },
+     {
+      "kind": "curator_act",
+      "act": "xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept"
+     }
+    ]
+   }
+  ]
+ }
+}

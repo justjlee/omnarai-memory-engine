@@ -1,0 +1,1504 @@
+TAP version 13
+# Subtest: [HLC-V-1] host-loss-001: deterministic-test, data-only, US$0, method host-loss-credit/1, in RUN_VERIFIERS
+ok 1 - [HLC-V-1] host-loss-001: deterministic-test, data-only, US$0, method host-loss-credit/1, in RUN_VERIFIERS
+  ---
+  duration_ms: 3.404277
+  type: 'test'
+  ...
+# Subtest: [HLC-V-2] the live problem's milestone 2 names verifier host-loss-001 (the rebuilt completion fixture)
+ok 2 - [HLC-V-2] the live problem's milestone 2 names verifier host-loss-001 (the rebuilt completion fixture)
+  ---
+  duration_ms: 0.192971
+  type: 'test'
+  ...
+# Subtest: [HLC-V-3] the loader hashes the instrument itself: the same sha256 as \#370's instrumentSha256 (5d4bcc4c… at bce07fd)
+ok 3 - [HLC-V-3] the loader hashes the instrument itself: the same sha256 as \#370's instrumentSha256 (5d4bcc4c… at bce07fd)
+  ---
+  duration_ms: 0.314807
+  type: 'test'
+  ...
+# Subtest: [HLC-V-4] the loader requires a root (no default)
+ok 4 - [HLC-V-4] the loader requires a root (no default)
+  ---
+  duration_ms: 0.401033
+  type: 'test'
+  ...
+# Subtest: [HLC-FX-1] committed fixtures equal the builder's, and each receipt is \#370's rehearse receipt (build --check)
+ok 5 - [HLC-FX-1] committed fixtures equal the builder's, and each receipt is \#370's rehearse receipt (build --check)
+  ---
+  duration_ms: 80.550172
+  type: 'test'
+  ...
+# Subtest: [HLC-FX-2] fixture verdicts: HL-F01 PASS, HL-F02 FAIL, HL-F07 INCONCLUSIVE, HL-F40 PASS (attempt 2), all test_only
+ok 6 - [HLC-FX-2] fixture verdicts: HL-F01 PASS, HL-F02 FAIL, HL-F07 INCONCLUSIVE, HL-F40 PASS (attempt 2), all test_only
+  ---
+  duration_ms: 0.324307
+  type: 'test'
+  ...
+# Subtest: [HLC-A-1] TEST-ONLY PASS (HL-F01) -> a sealed pass receipt, TEST-ONLY by record-receipt's own check
+ok 7 - [HLC-A-1] TEST-ONLY PASS (HL-F01) -> a sealed pass receipt, TEST-ONLY by record-receipt's own check
+  ---
+  duration_ms: 3.400923
+  type: 'test'
+  ...
+# Subtest: [HLC-A-2] TEST-ONLY FAIL (HL-F02) -> a sealed fail receipt
+ok 8 - [HLC-A-2] TEST-ONLY FAIL (HL-F02) -> a sealed fail receipt
+  ---
+  duration_ms: 2.601507
+  type: 'test'
+  ...
+# Subtest: [HLC-A-3] INCONCLUSIVE (HL-F07) is never a receipt, rehearsal or real path
+ok 9 - [HLC-A-3] INCONCLUSIVE (HL-F07) is never a receipt, rehearsal or real path
+  ---
+  duration_ms: 5.02466
+  type: 'test'
+  ...
+# Subtest: [HLC-A-3b] a receipt whose rows are INCONCLUSIVE but whose verdict says FAIL -> VERDICT_MISMATCH (never a fail answer)
+ok 10 - [HLC-A-3b] a receipt whose rows are INCONCLUSIVE but whose verdict says FAIL -> VERDICT_MISMATCH (never a fail answer)
+  ---
+  duration_ms: 0.862281
+  type: 'test'
+  ...
+# Subtest: [HLC-A-4] real-shaped PASS and FAIL convert on the real path; the receipt is not TEST-ONLY
+ok 11 - [HLC-A-4] real-shaped PASS and FAIL convert on the real path; the receipt is not TEST-ONLY
+  ---
+  duration_ms: 1.952389
+  type: 'test'
+  ...
+# Subtest: [HLC-A-5] attempt 2 (HL-F40) converts only with HL-F01's attempt-1 receipt beside it
+ok 12 - [HLC-A-5] attempt 2 (HL-F40) converts only with HL-F01's attempt-1 receipt beside it
+  ---
+  duration_ms: 1.456971
+  type: 'test'
+  ...
+# Subtest: [HLC-A-6] the receipt is deterministic: same inputs, id and time -> the same sealed bytes
+ok 13 - [HLC-A-6] the receipt is deterministic: same inputs, id and time -> the same sealed bytes
+  ---
+  duration_ms: 1.372861
+  type: 'test'
+  ...
+# Subtest: [HLC-V1-1] a freeze_sha256 that is not the pinned one -> WRONG_FREEZE
+ok 14 - [HLC-V1-1] a freeze_sha256 that is not the pinned one -> WRONG_FREEZE
+  ---
+  duration_ms: 0.256496
+  type: 'test'
+  ...
+# Subtest: [HLC-V1-2] a capture_sha256 that is not the pinned one -> WRONG_CAPTURE
+ok 15 - [HLC-V1-2] a capture_sha256 that is not the pinned one -> WRONG_CAPTURE
+  ---
+  duration_ms: 0.137113
+  type: 'test'
+  ...
+# Subtest: [HLC-V1-3] a capture_log_sha256 that is not the pinned one -> WRONG_CAPTURE_LOG
+ok 16 - [HLC-V1-3] a capture_log_sha256 that is not the pinned one -> WRONG_CAPTURE_LOG
+  ---
+  duration_ms: 0.128614
+  type: 'test'
+  ...
+# Subtest: [HLC-V1-4] a instrument_sha256 that is not the pinned one -> INSTRUMENT_MISMATCH
+ok 17 - [HLC-V1-4] a instrument_sha256 that is not the pinned one -> INSTRUMENT_MISMATCH
+  ---
+  duration_ms: 0.057628
+  type: 'test'
+  ...
+# Subtest: [HLC-V1-5] another scenario's receipt with these inputs -> INPUT_MISMATCH
+ok 18 - [HLC-V1-5] another scenario's receipt with these inputs -> INPUT_MISMATCH
+  ---
+  duration_ms: 0.239876
+  type: 'test'
+  ...
+# Subtest: [HLC-V1-6] another scenario's capture under its own pin -> INPUT_MISMATCH (the receipt names the capture it scored)
+ok 19 - [HLC-V1-6] another scenario's capture under its own pin -> INPUT_MISMATCH (the receipt names the capture it scored)
+  ---
+  duration_ms: 0.216609
+  type: 'test'
+  ...
+# Subtest: [HLC-V1-7] an instrument object whose sha256 is not the pin -> INSTRUMENT_MISMATCH
+ok 20 - [HLC-V1-7] an instrument object whose sha256 is not the pin -> INSTRUMENT_MISMATCH
+  ---
+  duration_ms: 0.072613
+  type: 'test'
+  ...
+# Subtest: [HLC-V1-8] no instrument -> INSTRUMENT_MISMATCH
+ok 21 - [HLC-V1-8] no instrument -> INSTRUMENT_MISMATCH
+  ---
+  duration_ms: 0.049729
+  type: 'test'
+  ...
+# Subtest: [HLC-V1-9] the freeze binds other values (re-pinned freeze) -> INPUT_MISMATCH before the freeze check
+ok 22 - [HLC-V1-9] the freeze binds other values (re-pinned freeze) -> INPUT_MISMATCH before the freeze check
+  ---
+  duration_ms: 0.332163
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-1] verdict PASS rewritten FAIL -> VERDICT_MISMATCH
+ok 23 - [HLC-V2-1] verdict PASS rewritten FAIL -> VERDICT_MISMATCH
+  ---
+  duration_ms: 0.470398
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-2] verdict FAIL rewritten PASS -> VERDICT_MISMATCH
+ok 24 - [HLC-V2-2] verdict FAIL rewritten PASS -> VERDICT_MISMATCH
+  ---
+  duration_ms: 0.435012
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-3] a LOST row rewritten RECOVERED (no witness) -> ROW_MISMATCH
+ok 25 - [HLC-V2-3] a LOST row rewritten RECOVERED (no witness) -> ROW_MISMATCH
+  ---
+  duration_ms: 0.448463
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-4] counts.recovered raised -> COUNTS_MISMATCH
+ok 26 - [HLC-V2-4] counts.recovered raised -> COUNTS_MISMATCH
+  ---
+  duration_ms: 0.363817
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-5] floor rewritten -> FLOOR_MISMATCH
+ok 27 - [HLC-V2-5] floor rewritten -> FLOOR_MISMATCH
+  ---
+  duration_ms: 0.867649
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-6] row_rule rewritten -> ROW_RULE_MISMATCH
+ok 28 - [HLC-V2-6] row_rule rewritten -> ROW_RULE_MISMATCH
+  ---
+  duration_ms: 0.500045
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-7] the FLOOR reason's arithmetic rewritten -> VERDICT_MISMATCH
+ok 29 - [HLC-V2-7] the FLOOR reason's arithmetic rewritten -> VERDICT_MISMATCH
+  ---
+  duration_ms: 5.340971
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-8] a second reason added -> VERDICT_MISMATCH
+ok 30 - [HLC-V2-8] a second reason added -> VERDICT_MISMATCH
+  ---
+  duration_ms: 0.452034
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-9] a witness url not in the capture -> WITNESS_NOT_CAPTURED
+ok 31 - [HLC-V2-9] a witness url not in the capture -> WITNESS_NOT_CAPTURED
+  ---
+  duration_ms: 0.488473
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-10] a witness sha256 changed, everything else consistent -> RESCORE_MISMATCH
+ok 32 - [HLC-V2-10] a witness sha256 changed, everything else consistent -> RESCORE_MISMATCH
+  ---
+  duration_ms: 0.788628
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-11] a duplicated row -> DUPLICATE_ROW
+ok 33 - [HLC-V2-11] a duplicated row -> DUPLICATE_ROW
+  ---
+  duration_ms: 1.187768
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-12] a dropped row with counts lowered to match -> RESCORE_MISMATCH
+ok 34 - [HLC-V2-12] a dropped row with counts lowered to match -> RESCORE_MISMATCH
+  ---
+  duration_ms: 0.863284
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-13] the receipt's bytes with a trailing newline added (same JSON) -> RESCORE_MISMATCH (byte for byte)
+ok 35 - [HLC-V2-13] the receipt's bytes with a trailing newline added (same JSON) -> RESCORE_MISMATCH (byte for byte)
+  ---
+  duration_ms: 0.674008
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-14] the receipt re-serialized compactly (same JSON) -> RESCORE_MISMATCH
+ok 36 - [HLC-V2-14] the receipt re-serialized compactly (same JSON) -> RESCORE_MISMATCH
+  ---
+  duration_ms: 0.598515
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-15] a negative's why rewritten to another negative -> RESCORE_MISMATCH
+ok 37 - [HLC-V2-15] a negative's why rewritten to another negative -> RESCORE_MISMATCH
+  ---
+  duration_ms: 0.735024
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-16] a row with no lookups at all claims LOST -> RESCORE_MISMATCH (re-score has its negatives)
+ok 38 - [HLC-V2-16] a row with no lookups at all claims LOST -> RESCORE_MISMATCH (re-score has its negatives)
+  ---
+  duration_ms: 0.664002
+  type: 'test'
+  ...
+# Subtest: [HLC-V2-17] test_only flipped false on a TEST-ONLY receipt (rehearsal allowed) -> RESCORE_MISMATCH
+ok 39 - [HLC-V2-17] test_only flipped false on a TEST-ONLY receipt (rehearsal allowed) -> RESCORE_MISMATCH
+  ---
+  duration_ms: 0.718524
+  type: 'test'
+  ...
+# Subtest: [HLC-V4-1] values test_only on the real path -> refused
+ok 40 - [HLC-V4-1] values test_only on the real path -> refused
+  ---
+  duration_ms: 0.38146
+  type: 'test'
+  ...
+# Subtest: [HLC-V4-2] capture log test_only on the real path -> refused
+ok 41 - [HLC-V4-2] capture log test_only on the real path -> refused
+  ---
+  duration_ms: 0.3826
+  type: 'test'
+  ...
+# Subtest: [HLC-V4-3] capture log network fake on the real path -> refused
+ok 42 - [HLC-V4-3] capture log network fake on the real path -> refused
+  ---
+  duration_ms: 0.353977
+  type: 'test'
+  ...
+# Subtest: [HLC-V4-4] capture log clock fixed on the real path -> refused
+ok 43 - [HLC-V4-4] capture log clock fixed on the real path -> refused
+  ---
+  duration_ms: 0.428953
+  type: 'test'
+  ...
+# Subtest: [HLC-V4-5] pins test_only on the real path -> refused
+ok 44 - [HLC-V4-5] pins test_only on the real path -> refused
+  ---
+  duration_ms: 0.384064
+  type: 'test'
+  ...
+# Subtest: [HLC-V4-6] the TEST-ONLY fixture itself on the real path -> refused
+ok 45 - [HLC-V4-6] the TEST-ONLY fixture itself on the real path -> refused
+  ---
+  duration_ms: 0.346016
+  type: 'test'
+  ...
+# Subtest: [HLC-V4-7] each mark alone is named: log network fake -> TEST_ONLY (inputs untouched)
+ok 46 - [HLC-V4-7] each mark alone is named: log network fake -> TEST_ONLY (inputs untouched)
+  ---
+  duration_ms: 0.363757
+  type: 'test'
+  ...
+# Subtest: [HLC-V4-8] a .test host in the capture -> TEST_ONLY (built by renaming one host back)
+ok 47 - [HLC-V4-8] a .test host in the capture -> TEST_ONLY (built by renaming one host back)
+  ---
+  duration_ms: 1.753211
+  type: 'test'
+  ...
+# Subtest: [HLC-V4-9] a rehearsal's TEST-ONLY receipt names its marks
+ok 48 - [HLC-V4-9] a rehearsal's TEST-ONLY receipt names its marks
+  ---
+  duration_ms: 0.94129
+  type: 'test'
+  ...
+# Subtest: [HLC-V5-1] the curator's act before the freeze was written -> BAD_TIME
+ok 49 - [HLC-V5-1] the curator's act before the freeze was written -> BAD_TIME
+  ---
+  duration_ms: 0.364965
+  type: 'test'
+  ...
+# Subtest: [HLC-V5-2] the capture started before the curator's act -> BAD_TIME
+ok 50 - [HLC-V5-2] the capture started before the curator's act -> BAD_TIME
+  ---
+  duration_ms: 0.409617
+  type: 'test'
+  ...
+# Subtest: [HLC-V5-3] attempt 1 scored after the final deadline -> LATE
+ok 51 - [HLC-V5-3] attempt 1 scored after the final deadline -> LATE
+  ---
+  duration_ms: 0.496613
+  type: 'test'
+  ...
+# Subtest: [HLC-V5-4] attempt 2 scored after the retry cutoff -> LATE
+ok 52 - [HLC-V5-4] attempt 2 scored after the retry cutoff -> LATE
+  ---
+  duration_ms: 0.506735
+  type: 'test'
+  ...
+# Subtest: [HLC-V5-5] scored before the capture ended -> BAD_TIME
+ok 53 - [HLC-V5-5] scored before the capture ended -> BAD_TIME
+  ---
+  duration_ms: 1.113872
+  type: 'test'
+  ...
+# Subtest: [HLC-V5-6] the capture log ends before it starts -> BAD_TIME
+ok 54 - [HLC-V5-6] the capture log ends before it starts -> BAD_TIME
+  ---
+  duration_ms: 0.42625
+  type: 'test'
+  ...
+# Subtest: [HLC-V5-7] the crediting receipt written before the run was scored -> BAD_TIME
+ok 55 - [HLC-V5-7] the crediting receipt written before the run was scored -> BAD_TIME
+  ---
+  duration_ms: 0.685577
+  type: 'test'
+  ...
+# Subtest: [HLC-R-1] attempt 1 with a predecessor -> PREDECESSOR
+ok 56 - [HLC-R-1] attempt 1 with a predecessor -> PREDECESSOR
+  ---
+  duration_ms: 0.281314
+  type: 'test'
+  ...
+# Subtest: [HLC-R-2] a predecessor that is attempt 2 -> PREDECESSOR
+ok 57 - [HLC-R-2] a predecessor that is attempt 2 -> PREDECESSOR
+  ---
+  duration_ms: 0.371606
+  type: 'test'
+  ...
+# Subtest: [HLC-R-3] a predecessor on other inputs (HL-F02's capture) -> PREDECESSOR
+ok 58 - [HLC-R-3] a predecessor on other inputs (HL-F02's capture) -> PREDECESSOR
+  ---
+  duration_ms: 0.286461
+  type: 'test'
+  ...
+# Subtest: [HLC-R-4] a predecessor scored after the replay -> PREDECESSOR
+ok 59 - [HLC-R-4] a predecessor scored after the replay -> PREDECESSOR
+  ---
+  duration_ms: 0.33312
+  type: 'test'
+  ...
+# Subtest: [HLC-R-5] a malformed predecessor -> BAD_RECEIPT
+ok 60 - [HLC-R-5] a malformed predecessor -> BAD_RECEIPT
+  ---
+  duration_ms: 0.41127
+  type: 'test'
+  ...
+# Subtest: [HLC-R-6] a predecessor with a duplicate key -> DUPLICATE_KEY
+ok 61 - [HLC-R-6] a predecessor with a duplicate key -> DUPLICATE_KEY
+  ---
+  duration_ms: 0.382988
+  type: 'test'
+  ...
+# Subtest: [HLC-S-1] a subject whose content_sha256 is the values file's hash -> BAD_SUBJECT
+ok 62 - [HLC-S-1] a subject whose content_sha256 is the values file's hash -> BAD_SUBJECT
+  ---
+  duration_ms: 0.747869
+  type: 'test'
+  ...
+# Subtest: [HLC-S-2] a subject whose content_sha256 is the files file's hash -> BAD_SUBJECT
+ok 63 - [HLC-S-2] a subject whose content_sha256 is the files file's hash -> BAD_SUBJECT
+  ---
+  duration_ms: 0.604551
+  type: 'test'
+  ...
+# Subtest: [HLC-S-3] a subject whose content_sha256 is the freeze file's hash -> BAD_SUBJECT
+ok 64 - [HLC-S-3] a subject whose content_sha256 is the freeze file's hash -> BAD_SUBJECT
+  ---
+  duration_ms: 0.521821
+  type: 'test'
+  ...
+# Subtest: [HLC-S-4] a subject whose content_sha256 is the capture file's hash -> BAD_SUBJECT
+ok 65 - [HLC-S-4] a subject whose content_sha256 is the capture file's hash -> BAD_SUBJECT
+  ---
+  duration_ms: 0.525633
+  type: 'test'
+  ...
+# Subtest: [HLC-S-5] a subject whose content_sha256 is the log file's hash -> BAD_SUBJECT
+ok 66 - [HLC-S-5] a subject whose content_sha256 is the log file's hash -> BAD_SUBJECT
+  ---
+  duration_ms: 0.484621
+  type: 'test'
+  ...
+# Subtest: [HLC-S-6] a subject whose content_sha256 is the receipt file's hash -> BAD_SUBJECT
+ok 67 - [HLC-S-6] a subject whose content_sha256 is the receipt file's hash -> BAD_SUBJECT
+  ---
+  duration_ms: 0.522496
+  type: 'test'
+  ...
+# Subtest: [HLC-S-7] subject with missing footprint_id -> BAD_SUBJECT
+ok 68 - [HLC-S-7] subject with missing footprint_id -> BAD_SUBJECT
+  ---
+  duration_ms: 0.101956
+  type: 'test'
+  ...
+# Subtest: [HLC-S-8] subject with an extra key -> BAD_SUBJECT
+ok 69 - [HLC-S-8] subject with an extra key -> BAD_SUBJECT
+  ---
+  duration_ms: 0.051053
+  type: 'test'
+  ...
+# Subtest: [HLC-S-9] subject with a bad claim id -> BAD_SUBJECT
+ok 70 - [HLC-S-9] subject with a bad claim id -> BAD_SUBJECT
+  ---
+  duration_ms: 0.036379
+  type: 'test'
+  ...
+# Subtest: [HLC-S-10] subject with null -> BAD_SUBJECT
+ok 71 - [HLC-S-10] subject with null -> BAD_SUBJECT
+  ---
+  duration_ms: 0.035697
+  type: 'test'
+  ...
+# Subtest: [HLC-S-11] subject with upper-case hash -> BAD_SUBJECT
+ok 72 - [HLC-S-11] subject with upper-case hash -> BAD_SUBJECT
+  ---
+  duration_ms: 0.028622
+  type: 'test'
+  ...
+# Subtest: [HLC-S-12] a malformed receipt id -> BAD_ID
+ok 73 - [HLC-S-12] a malformed receipt id -> BAD_ID
+  ---
+  duration_ms: 0.056846
+  type: 'test'
+  ...
+# Subtest: [HLC-V6-1] every row's outcome and what it maps to is in the receipt; the floor arithmetic is in the scope note
+ok 74 - [HLC-V6-1] every row's outcome and what it maps to is in the receipt; the floor arithmetic is in the scope note
+  ---
+  duration_ms: 0.890924
+  type: 'test'
+  ...
+# Subtest: [HLC-V6-2] 40 rows with long path ids, a third LOST, fit in one receipt
+ok 75 - [HLC-V6-2] 40 rows with long path ids, a third LOST, fit in one receipt
+  ---
+  duration_ms: 10.252412
+  type: 'test'
+  ...
+# Subtest: [HLC-V6-3] 40 rows, every one LOST, fit in one receipt
+ok 76 - [HLC-V6-3] 40 rows, every one LOST, fit in one receipt
+  ---
+  duration_ms: 8.664724
+  type: 'test'
+  ...
+# Subtest: [HLC-V6-4] 120 rows do not fit -> TOO_MANY_ROWS (never a receipt that leaves rows out)
+ok 77 - [HLC-V6-4] 120 rows do not fit -> TOO_MANY_ROWS (never a receipt that leaves rows out)
+  ---
+  duration_ms: 21.154852
+  type: 'test'
+  ...
+# Subtest: [HLC-V6-5] on the real path, a copied file id spelling TEST-ONLY is escaped, so record-receipt reads only this converter's mark
+ok 78 - [HLC-V6-5] on the real path, a copied file id spelling TEST-ONLY is escaped, so record-receipt reads only this converter's mark
+  ---
+  duration_ms: 2.17563
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.format] missing -> BAD_RECEIPT
+ok 79 - [HLC-C-receipt.format] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.316523
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.format] null -> BAD_FORMAT
+ok 80 - [HLC-C-receipt.format] null -> BAD_FORMAT
+  ---
+  duration_ms: 0.138094
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.format] number -> BAD_FORMAT
+ok 81 - [HLC-C-receipt.format] number -> BAD_FORMAT
+  ---
+  duration_ms: 0.103725
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.format] another version -> BAD_FORMAT
+ok 82 - [HLC-C-receipt.format] another version -> BAD_FORMAT
+  ---
+  duration_ms: 0.110379
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.test_only] missing -> BAD_RECEIPT
+ok 83 - [HLC-C-receipt.test_only] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.12666
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.test_only] null -> BAD_RECEIPT
+ok 84 - [HLC-C-receipt.test_only] null -> BAD_RECEIPT
+  ---
+  duration_ms: 0.141407
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.test_only] string -> BAD_RECEIPT
+ok 85 - [HLC-C-receipt.test_only] string -> BAD_RECEIPT
+  ---
+  duration_ms: 0.101644
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.executed_at] missing -> BAD_RECEIPT
+ok 86 - [HLC-C-receipt.executed_at] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.171207
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.executed_at] null -> BAD_TIME
+ok 87 - [HLC-C-receipt.executed_at] null -> BAD_TIME
+  ---
+  duration_ms: 0.097947
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.executed_at] not UTC -> BAD_TIME
+ok 88 - [HLC-C-receipt.executed_at] not UTC -> BAD_TIME
+  ---
+  duration_ms: 0.083018
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.executed_at] an offset -> BAD_TIME
+ok 89 - [HLC-C-receipt.executed_at] an offset -> BAD_TIME
+  ---
+  duration_ms: 0.076349
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.executed_at] day 32 -> BAD_TIME
+ok 90 - [HLC-C-receipt.executed_at] day 32 -> BAD_TIME
+  ---
+  duration_ms: 0.075438
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.attempt] missing -> BAD_RECEIPT
+ok 91 - [HLC-C-receipt.attempt] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.105689
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.attempt] null -> BAD_ATTEMPT
+ok 92 - [HLC-C-receipt.attempt] null -> BAD_ATTEMPT
+  ---
+  duration_ms: 0.206698
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.attempt] 0 -> BAD_ATTEMPT
+ok 93 - [HLC-C-receipt.attempt] 0 -> BAD_ATTEMPT
+  ---
+  duration_ms: 0.110055
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.attempt] 3 -> BAD_ATTEMPT
+ok 94 - [HLC-C-receipt.attempt] 3 -> BAD_ATTEMPT
+  ---
+  duration_ms: 0.122783
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.attempt] string 1 -> BAD_ATTEMPT
+ok 95 - [HLC-C-receipt.attempt] string 1 -> BAD_ATTEMPT
+  ---
+  duration_ms: 0.083624
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.attempt] 1.5 -> BAD_ATTEMPT
+ok 96 - [HLC-C-receipt.attempt] 1.5 -> BAD_ATTEMPT
+  ---
+  duration_ms: 0.079688
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs] missing -> BAD_RECEIPT
+ok 97 - [HLC-C-receipt.inputs] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.09098
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs] null -> BAD_RECEIPT
+ok 98 - [HLC-C-receipt.inputs] null -> BAD_RECEIPT
+  ---
+  duration_ms: 0.076547
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs] list -> BAD_RECEIPT
+ok 99 - [HLC-C-receipt.inputs] list -> BAD_RECEIPT
+  ---
+  duration_ms: 0.071164
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.floor] missing -> BAD_RECEIPT
+ok 100 - [HLC-C-receipt.floor] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.079286
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.floor] null -> BAD_RECEIPT
+ok 101 - [HLC-C-receipt.floor] null -> BAD_RECEIPT
+  ---
+  duration_ms: 0.079517
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.floor] p zero -> BAD_RECEIPT
+ok 102 - [HLC-C-receipt.floor] p zero -> BAD_RECEIPT
+  ---
+  duration_ms: 0.073842
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.floor] q string -> BAD_RECEIPT
+ok 103 - [HLC-C-receipt.floor] q string -> BAD_RECEIPT
+  ---
+  duration_ms: 0.073725
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.floor] extra key -> BAD_RECEIPT
+ok 104 - [HLC-C-receipt.floor] extra key -> BAD_RECEIPT
+  ---
+  duration_ms: 0.09148
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.row_rule] missing -> BAD_RECEIPT
+ok 105 - [HLC-C-receipt.row_rule] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.152046
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.row_rule] null -> BAD_RECEIPT
+ok 106 - [HLC-C-receipt.row_rule] null -> BAD_RECEIPT
+  ---
+  duration_ms: 0.109919
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.row_rule] unknown -> BAD_RECEIPT
+ok 107 - [HLC-C-receipt.row_rule] unknown -> BAD_RECEIPT
+  ---
+  duration_ms: 0.083889
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.verdict] missing -> BAD_RECEIPT
+ok 108 - [HLC-C-receipt.verdict] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.076397
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.verdict] null -> BAD_VERDICT
+ok 109 - [HLC-C-receipt.verdict] null -> BAD_VERDICT
+  ---
+  duration_ms: 0.07928
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.verdict] lower-case -> BAD_VERDICT
+ok 110 - [HLC-C-receipt.verdict] lower-case -> BAD_VERDICT
+  ---
+  duration_ms: 0.076534
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.verdict] ERROR -> BAD_VERDICT
+ok 111 - [HLC-C-receipt.verdict] ERROR -> BAD_VERDICT
+  ---
+  duration_ms: 0.072563
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.verdict] outside the three -> BAD_VERDICT
+ok 112 - [HLC-C-receipt.verdict] outside the three -> BAD_VERDICT
+  ---
+  duration_ms: 0.077909
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.reasons] missing -> BAD_RECEIPT
+ok 113 - [HLC-C-receipt.reasons] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.078716
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.reasons] null -> BAD_RECEIPT
+ok 114 - [HLC-C-receipt.reasons] null -> BAD_RECEIPT
+  ---
+  duration_ms: 0.0766
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.reasons] empty -> BAD_RECEIPT
+ok 115 - [HLC-C-receipt.reasons] empty -> BAD_RECEIPT
+  ---
+  duration_ms: 0.12931
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.reasons] a string -> BAD_RECEIPT
+ok 116 - [HLC-C-receipt.reasons] a string -> BAD_RECEIPT
+  ---
+  duration_ms: 0.090654
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.counts] missing -> BAD_RECEIPT
+ok 117 - [HLC-C-receipt.counts] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.087366
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.counts] list -> BAD_RECEIPT
+ok 118 - [HLC-C-receipt.counts] list -> BAD_RECEIPT
+  ---
+  duration_ms: 0.081133
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.counts] negative -> BAD_RECEIPT
+ok 119 - [HLC-C-receipt.counts] negative -> BAD_RECEIPT
+  ---
+  duration_ms: 0.169464
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] missing -> BAD_RECEIPT
+ok 120 - [HLC-C-receipt.rows] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.101012
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] null -> BAD_RECEIPT
+ok 121 - [HLC-C-receipt.rows] null -> BAD_RECEIPT
+  ---
+  duration_ms: 0.082471
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] an object -> BAD_RECEIPT
+ok 122 - [HLC-C-receipt.rows] an object -> BAD_RECEIPT
+  ---
+  duration_ms: 0.158363
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.exclusions] missing -> BAD_RECEIPT
+ok 123 - [HLC-C-receipt.exclusions] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.170328
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.exclusions] list -> BAD_RECEIPT
+ok 124 - [HLC-C-receipt.exclusions] list -> BAD_RECEIPT
+  ---
+  duration_ms: 0.124775
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.extra] an unknown top-level key -> BAD_RECEIPT
+ok 125 - [HLC-C-receipt.extra] an unknown top-level key -> BAD_RECEIPT
+  ---
+  duration_ms: 0.146657
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs.values_sha256] missing -> BAD_RECEIPT
+ok 126 - [HLC-C-receipt.inputs.values_sha256] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.110537
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs.values_sha256] upper-case hex -> BAD_RECEIPT
+ok 127 - [HLC-C-receipt.inputs.values_sha256] upper-case hex -> BAD_RECEIPT
+  ---
+  duration_ms: 0.139475
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs.file_list_sha256] missing -> BAD_RECEIPT
+ok 128 - [HLC-C-receipt.inputs.file_list_sha256] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.26924
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs.file_list_sha256] upper-case hex -> BAD_RECEIPT
+ok 129 - [HLC-C-receipt.inputs.file_list_sha256] upper-case hex -> BAD_RECEIPT
+  ---
+  duration_ms: 0.125009
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs.freeze_sha256] missing -> BAD_RECEIPT
+ok 130 - [HLC-C-receipt.inputs.freeze_sha256] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.103529
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs.freeze_sha256] upper-case hex -> BAD_RECEIPT
+ok 131 - [HLC-C-receipt.inputs.freeze_sha256] upper-case hex -> BAD_RECEIPT
+  ---
+  duration_ms: 0.089117
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs.capture_sha256] missing -> BAD_RECEIPT
+ok 132 - [HLC-C-receipt.inputs.capture_sha256] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.100379
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs.capture_sha256] upper-case hex -> BAD_RECEIPT
+ok 133 - [HLC-C-receipt.inputs.capture_sha256] upper-case hex -> BAD_RECEIPT
+  ---
+  duration_ms: 0.084085
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs.instrument_sha256] missing -> BAD_RECEIPT
+ok 134 - [HLC-C-receipt.inputs.instrument_sha256] missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.142691
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.inputs.instrument_sha256] upper-case hex -> BAD_RECEIPT
+ok 135 - [HLC-C-receipt.inputs.instrument_sha256] upper-case hex -> BAD_RECEIPT
+  ---
+  duration_ms: 0.095003
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] file_id missing -> BAD_RECEIPT
+ok 136 - [HLC-C-receipt.rows] file_id missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.165721
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] file_id empty -> BAD_RECEIPT
+ok 137 - [HLC-C-receipt.rows] file_id empty -> BAD_RECEIPT
+  ---
+  duration_ms: 0.105605
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] removed_group null -> BAD_RECEIPT
+ok 138 - [HLC-C-receipt.rows] removed_group null -> BAD_RECEIPT
+  ---
+  duration_ms: 0.096864
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] pin_source unknown -> BAD_RECEIPT
+ok 139 - [HLC-C-receipt.rows] pin_source unknown -> BAD_RECEIPT
+  ---
+  duration_ms: 0.094788
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] outcome outside the three -> BAD_RECEIPT
+ok 140 - [HLC-C-receipt.rows] outcome outside the three -> BAD_RECEIPT
+  ---
+  duration_ms: 0.127728
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] outcome null -> BAD_RECEIPT
+ok 141 - [HLC-C-receipt.rows] outcome null -> BAD_RECEIPT
+  ---
+  duration_ms: 0.092247
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] witness a string -> BAD_RECEIPT
+ok 142 - [HLC-C-receipt.rows] witness a string -> BAD_RECEIPT
+  ---
+  duration_ms: 0.149077
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] witness sha256 short -> BAD_RECEIPT
+ok 143 - [HLC-C-receipt.rows] witness sha256 short -> BAD_RECEIPT
+  ---
+  duration_ms: 0.110672
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] witness extra key -> BAD_RECEIPT
+ok 144 - [HLC-C-receipt.rows] witness extra key -> BAD_RECEIPT
+  ---
+  duration_ms: 0.114195
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] negatives null -> BAD_RECEIPT
+ok 145 - [HLC-C-receipt.rows] negatives null -> BAD_RECEIPT
+  ---
+  duration_ms: 0.104293
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] unresolved an object -> BAD_RECEIPT
+ok 146 - [HLC-C-receipt.rows] unresolved an object -> BAD_RECEIPT
+  ---
+  duration_ms: 0.136054
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] excluded missing -> BAD_RECEIPT
+ok 147 - [HLC-C-receipt.rows] excluded missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.155477
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] excluded negative -> BAD_RECEIPT
+ok 148 - [HLC-C-receipt.rows] excluded negative -> BAD_RECEIPT
+  ---
+  duration_ms: 0.253804
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows] an unknown row key -> BAD_RECEIPT
+ok 149 - [HLC-C-receipt.rows] an unknown row key -> BAD_RECEIPT
+  ---
+  duration_ms: 0.168646
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows.negatives] why unknown -> BAD_RECEIPT
+ok 150 - [HLC-C-receipt.rows.negatives] why unknown -> BAD_RECEIPT
+  ---
+  duration_ms: 0.162717
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows.negatives] why an unresolved kind -> BAD_RECEIPT
+ok 151 - [HLC-C-receipt.rows.negatives] why an unresolved kind -> BAD_RECEIPT
+  ---
+  duration_ms: 0.115096
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows.negatives] url null on a negative -> BAD_RECEIPT
+ok 152 - [HLC-C-receipt.rows.negatives] url null on a negative -> BAD_RECEIPT
+  ---
+  duration_ms: 0.101603
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows.negatives] source_id missing -> BAD_RECEIPT
+ok 153 - [HLC-C-receipt.rows.negatives] source_id missing -> BAD_RECEIPT
+  ---
+  duration_ms: 0.113871
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.rows.negatives] extra key -> BAD_RECEIPT
+ok 154 - [HLC-C-receipt.rows.negatives] extra key -> BAD_RECEIPT
+  ---
+  duration_ms: 0.108217
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.dup] a duplicate key at the top -> DUPLICATE_KEY
+ok 155 - [HLC-C-receipt.dup] a duplicate key at the top -> DUPLICATE_KEY
+  ---
+  duration_ms: 0.110376
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.dup-deep] a duplicate key inside a row -> DUPLICATE_KEY
+ok 156 - [HLC-C-receipt.dup-deep] a duplicate key inside a row -> DUPLICATE_KEY
+  ---
+  duration_ms: 0.15877
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.proto] a __proto__ key -> BAD_JSON
+ok 157 - [HLC-C-receipt.proto] a __proto__ key -> BAD_JSON
+  ---
+  duration_ms: 0.11397
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.bom] a byte-order mark -> BAD_JSON
+ok 158 - [HLC-C-receipt.bom] a byte-order mark -> BAD_JSON
+  ---
+  duration_ms: 0.089364
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.trailing] content after the JSON value -> BAD_JSON
+ok 159 - [HLC-C-receipt.trailing] content after the JSON value -> BAD_JSON
+  ---
+  duration_ms: 0.087087
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.utf8] invalid UTF-8 -> BAD_JSON
+ok 160 - [HLC-C-receipt.utf8] invalid UTF-8 -> BAD_JSON
+  ---
+  duration_ms: 0.130888
+  type: 'test'
+  ...
+# Subtest: [HLC-C-receipt.empty] an empty file -> BAD_JSON
+ok 161 - [HLC-C-receipt.empty] an empty file -> BAD_JSON
+  ---
+  duration_ms: 0.058659
+  type: 'test'
+  ...
+# Subtest: [HLC-C-missing.receiptBytes] missing -> MISSING_INPUT
+ok 162 - [HLC-C-missing.receiptBytes] missing -> MISSING_INPUT
+  ---
+  duration_ms: 0.05031
+  type: 'test'
+  ...
+# Subtest: [HLC-C-missing.valuesBytes] missing -> MISSING_INPUT
+ok 163 - [HLC-C-missing.valuesBytes] missing -> MISSING_INPUT
+  ---
+  duration_ms: 0.040433
+  type: 'test'
+  ...
+# Subtest: [HLC-C-missing.filesBytes] missing -> MISSING_INPUT
+ok 164 - [HLC-C-missing.filesBytes] missing -> MISSING_INPUT
+  ---
+  duration_ms: 0.035586
+  type: 'test'
+  ...
+# Subtest: [HLC-C-missing.freezeBytes] missing -> MISSING_INPUT
+ok 165 - [HLC-C-missing.freezeBytes] missing -> MISSING_INPUT
+  ---
+  duration_ms: 0.036089
+  type: 'test'
+  ...
+# Subtest: [HLC-C-missing.captureBytes] missing -> MISSING_INPUT
+ok 166 - [HLC-C-missing.captureBytes] missing -> MISSING_INPUT
+  ---
+  duration_ms: 0.035963
+  type: 'test'
+  ...
+# Subtest: [HLC-C-missing.logBytes] missing -> MISSING_INPUT
+ok 167 - [HLC-C-missing.logBytes] missing -> MISSING_INPUT
+  ---
+  duration_ms: 0.037519
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.format] missing -> BAD_PINS
+ok 168 - [HLC-C-pins.format] missing -> BAD_PINS
+  ---
+  duration_ms: 0.145773
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.format] null -> BAD_PINS
+ok 169 - [HLC-C-pins.format] null -> BAD_PINS
+  ---
+  duration_ms: 0.044844
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.format] another version -> BAD_PINS
+ok 170 - [HLC-C-pins.format] another version -> BAD_PINS
+  ---
+  duration_ms: 0.03499
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.freeze_sha256] missing -> BAD_PINS
+ok 171 - [HLC-C-pins.freeze_sha256] missing -> BAD_PINS
+  ---
+  duration_ms: 0.035281
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.freeze_sha256] null -> BAD_PINS
+ok 172 - [HLC-C-pins.freeze_sha256] null -> BAD_PINS
+  ---
+  duration_ms: 0.040282
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.freeze_sha256] 63 hex -> BAD_PINS
+ok 173 - [HLC-C-pins.freeze_sha256] 63 hex -> BAD_PINS
+  ---
+  duration_ms: 0.033579
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.freeze_sha256] upper-case -> BAD_PINS
+ok 174 - [HLC-C-pins.freeze_sha256] upper-case -> BAD_PINS
+  ---
+  duration_ms: 0.035748
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.instrument_sha256] missing -> BAD_PINS
+ok 175 - [HLC-C-pins.instrument_sha256] missing -> BAD_PINS
+  ---
+  duration_ms: 0.052327
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.instrument_sha256] null -> BAD_PINS
+ok 176 - [HLC-C-pins.instrument_sha256] null -> BAD_PINS
+  ---
+  duration_ms: 0.046098
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.instrument_sha256] a number -> BAD_PINS
+ok 177 - [HLC-C-pins.instrument_sha256] a number -> BAD_PINS
+  ---
+  duration_ms: 0.04373
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.capture_sha256] missing -> BAD_PINS
+ok 178 - [HLC-C-pins.capture_sha256] missing -> BAD_PINS
+  ---
+  duration_ms: 0.036996
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.capture_sha256] null -> BAD_PINS
+ok 179 - [HLC-C-pins.capture_sha256] null -> BAD_PINS
+  ---
+  duration_ms: 0.034955
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.capture_sha256] 65 hex -> BAD_PINS
+ok 180 - [HLC-C-pins.capture_sha256] 65 hex -> BAD_PINS
+  ---
+  duration_ms: 0.032479
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.capture_log_sha256] missing -> BAD_PINS
+ok 181 - [HLC-C-pins.capture_log_sha256] missing -> BAD_PINS
+  ---
+  duration_ms: 0.037702
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.capture_log_sha256] null -> BAD_PINS
+ok 182 - [HLC-C-pins.capture_log_sha256] null -> BAD_PINS
+  ---
+  duration_ms: 0.032932
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.capture_log_sha256] empty -> BAD_PINS
+ok 183 - [HLC-C-pins.capture_log_sha256] empty -> BAD_PINS
+  ---
+  duration_ms: 0.033208
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.m1_act_event_id] missing -> BAD_PINS
+ok 184 - [HLC-C-pins.m1_act_event_id] missing -> BAD_PINS
+  ---
+  duration_ms: 0.031181
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.m1_act_event_id] null -> BAD_PINS
+ok 185 - [HLC-C-pins.m1_act_event_id] null -> BAD_PINS
+  ---
+  duration_ms: 0.03579
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.m1_act_event_id] a footprint id -> BAD_PINS
+ok 186 - [HLC-C-pins.m1_act_event_id] a footprint id -> BAD_PINS
+  ---
+  duration_ms: 0.033769
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.m1_act_event_id] short -> BAD_PINS
+ok 187 - [HLC-C-pins.m1_act_event_id] short -> BAD_PINS
+  ---
+  duration_ms: 0.070275
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.m1_act_at] missing -> BAD_PINS
+ok 188 - [HLC-C-pins.m1_act_at] missing -> BAD_PINS
+  ---
+  duration_ms: 0.051468
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.m1_act_at] null -> BAD_PINS
+ok 189 - [HLC-C-pins.m1_act_at] null -> BAD_PINS
+  ---
+  duration_ms: 0.040949
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.m1_act_at] a date only -> BAD_PINS
+ok 190 - [HLC-C-pins.m1_act_at] a date only -> BAD_PINS
+  ---
+  duration_ms: 0.034177
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.m1_act_at] an offset -> BAD_PINS
+ok 191 - [HLC-C-pins.m1_act_at] an offset -> BAD_PINS
+  ---
+  duration_ms: 0.034094
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.test_only] false -> BAD_PINS
+ok 192 - [HLC-C-pins.test_only] false -> BAD_PINS
+  ---
+  duration_ms: 0.046024
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.test_only] a string -> BAD_PINS
+ok 193 - [HLC-C-pins.test_only] a string -> BAD_PINS
+  ---
+  duration_ms: 0.037064
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.extra] an unknown key -> BAD_PINS
+ok 194 - [HLC-C-pins.extra] an unknown key -> BAD_PINS
+  ---
+  duration_ms: 0.096316
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.dup] a duplicate key -> DUPLICATE_KEY
+ok 195 - [HLC-C-pins.dup] a duplicate key -> DUPLICATE_KEY
+  ---
+  duration_ms: 0.066257
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.missing] no pins file -> MISSING_INPUT
+ok 196 - [HLC-C-pins.missing] no pins file -> MISSING_INPUT
+  ---
+  duration_ms: 0.031446
+  type: 'test'
+  ...
+# Subtest: [HLC-C-pins.template] the committed template (every pin null) is refused
+ok 197 - [HLC-C-pins.template] the committed template (every pin null) is refused
+  ---
+  duration_ms: 0.223566
+  type: 'test'
+  ...
+# Subtest: [HLC-C-freeze.format] another format -> BAD_FREEZE
+ok 198 - [HLC-C-freeze.format] another format -> BAD_FREEZE
+  ---
+  duration_ms: 0.498711
+  type: 'test'
+  ...
+# Subtest: [HLC-C-freeze.extra] an unknown key -> BAD_FREEZE
+ok 199 - [HLC-C-freeze.extra] an unknown key -> BAD_FREEZE
+  ---
+  duration_ms: 0.320445
+  type: 'test'
+  ...
+# Subtest: [HLC-C-freeze.frozen_at] missing -> BAD_FREEZE
+ok 200 - [HLC-C-freeze.frozen_at] missing -> BAD_FREEZE
+  ---
+  duration_ms: 0.253005
+  type: 'test'
+  ...
+# Subtest: [HLC-C-freeze.instrument] another instrument -> BAD_FREEZE
+ok 201 - [HLC-C-freeze.instrument] another instrument -> BAD_FREEZE
+  ---
+  duration_ms: 0.398297
+  type: 'test'
+  ...
+# Subtest: [HLC-C-freeze.unbound] the capture names the old freeze -> CAPTURE_NOT_BOUND
+ok 202 - [HLC-C-freeze.unbound] the capture names the old freeze -> CAPTURE_NOT_BOUND
+  ---
+  duration_ms: 0.299554
+  type: 'test'
+  ...
+# Subtest: [HLC-C-freeze.plan] a freeze that names a plan, the log ran plan place file -> LOG_NOT_BOUND
+ok 203 - [HLC-C-freeze.plan] a freeze that names a plan, the log ran plan place file -> LOG_NOT_BOUND
+  ---
+  duration_ms: 1.984348
+  type: 'test'
+  ...
+# Subtest: [HLC-C-capture.format] another format -> BAD_INPUT
+ok 204 - [HLC-C-capture.format] another format -> BAD_INPUT
+  ---
+  duration_ms: 0.592956
+  type: 'test'
+  ...
+# Subtest: [HLC-C-capture.copies] copies not a list -> BAD_INPUT
+ok 205 - [HLC-C-capture.copies] copies not a list -> BAD_INPUT
+  ---
+  duration_ms: 0.30798
+  type: 'test'
+  ...
+# Subtest: [HLC-C-capture.freeze] names another freeze -> CAPTURE_NOT_BOUND
+ok 206 - [HLC-C-capture.freeze] names another freeze -> CAPTURE_NOT_BOUND
+  ---
+  duration_ms: 0.302175
+  type: 'test'
+  ...
+# Subtest: [HLC-C-capture.captured_at] not UTC -> BAD_INPUT
+ok 207 - [HLC-C-capture.captured_at] not UTC -> BAD_INPUT
+  ---
+  duration_ms: 0.339683
+  type: 'test'
+  ...
+# Subtest: [HLC-C-capture.dup] a duplicate key in the capture -> DUPLICATE_KEY
+ok 208 - [HLC-C-capture.dup] a duplicate key in the capture -> DUPLICATE_KEY
+  ---
+  duration_ms: 0.282537
+  type: 'test'
+  ...
+# Subtest: [HLC-C-values.format] another format -> BAD_INPUT
+ok 209 - [HLC-C-values.format] another format -> BAD_INPUT
+  ---
+  duration_ms: 0.321932
+  type: 'test'
+  ...
+# Subtest: [HLC-C-values.floor] floor missing -> BAD_INPUT
+ok 210 - [HLC-C-values.floor] floor missing -> BAD_INPUT
+  ---
+  duration_ms: 0.347231
+  type: 'test'
+  ...
+# Subtest: [HLC-C-values.cutoffs] cutoffs null -> BAD_INPUT
+ok 211 - [HLC-C-values.cutoffs] cutoffs null -> BAD_INPUT
+  ---
+  duration_ms: 0.281152
+  type: 'test'
+  ...
+# Subtest: [HLC-C-values.bound] values changed after the freeze -> BAD_FREEZE
+ok 212 - [HLC-C-values.bound] values changed after the freeze -> BAD_FREEZE
+  ---
+  duration_ms: 0.317494
+  type: 'test'
+  ...
+# Subtest: [HLC-C-files.format] another format -> BAD_INPUT
+ok 213 - [HLC-C-files.format] another format -> BAD_INPUT
+  ---
+  duration_ms: 0.362307
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.format] missing -> BAD_LOG
+ok 214 - [HLC-C-log.format] missing -> BAD_LOG
+  ---
+  duration_ms: 0.272492
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.note] missing -> BAD_LOG
+ok 215 - [HLC-C-log.note] missing -> BAD_LOG
+  ---
+  duration_ms: 0.236396
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.capture_sha256] missing -> BAD_LOG
+ok 216 - [HLC-C-log.capture_sha256] missing -> BAD_LOG
+  ---
+  duration_ms: 0.356841
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.inputs] missing -> BAD_LOG
+ok 217 - [HLC-C-log.inputs] missing -> BAD_LOG
+  ---
+  duration_ms: 0.274176
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.plan_place] missing -> BAD_LOG
+ok 218 - [HLC-C-log.plan_place] missing -> BAD_LOG
+  ---
+  duration_ms: 0.211881
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.network] missing -> BAD_LOG
+ok 219 - [HLC-C-log.network] missing -> BAD_LOG
+  ---
+  duration_ms: 0.206789
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.clock] missing -> BAD_LOG
+ok 220 - [HLC-C-log.clock] missing -> BAD_LOG
+  ---
+  duration_ms: 0.239381
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.options] missing -> BAD_LOG
+ok 221 - [HLC-C-log.options] missing -> BAD_LOG
+  ---
+  duration_ms: 0.218227
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.started_at] missing -> BAD_LOG
+ok 222 - [HLC-C-log.started_at] missing -> BAD_LOG
+  ---
+  duration_ms: 0.199635
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.captured_at] missing -> BAD_LOG
+ok 223 - [HLC-C-log.captured_at] missing -> BAD_LOG
+  ---
+  duration_ms: 0.2079
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.copies] missing -> BAD_LOG
+ok 224 - [HLC-C-log.copies] missing -> BAD_LOG
+  ---
+  duration_ms: 0.198451
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.requests] missing -> BAD_LOG
+ok 225 - [HLC-C-log.requests] missing -> BAD_LOG
+  ---
+  duration_ms: 0.241495
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.format] another format -> BAD_LOG
+ok 226 - [HLC-C-log.format] another format -> BAD_LOG
+  ---
+  duration_ms: 0.235606
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.extra] an unknown key -> BAD_LOG
+ok 227 - [HLC-C-log.extra] an unknown key -> BAD_LOG
+  ---
+  duration_ms: 0.221028
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.test_only] false -> BAD_LOG
+ok 228 - [HLC-C-log.test_only] false -> BAD_LOG
+  ---
+  duration_ms: 0.201902
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.capture_sha256] another capture -> LOG_NOT_BOUND
+ok 229 - [HLC-C-log.capture_sha256] another capture -> LOG_NOT_BOUND
+  ---
+  duration_ms: 0.257796
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.inputs.values_sha256] another -> LOG_NOT_BOUND
+ok 230 - [HLC-C-log.inputs.values_sha256] another -> LOG_NOT_BOUND
+  ---
+  duration_ms: 0.309009
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.inputs.file_list_sha256] another -> LOG_NOT_BOUND
+ok 231 - [HLC-C-log.inputs.file_list_sha256] another -> LOG_NOT_BOUND
+  ---
+  duration_ms: 1.522274
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.inputs.freeze_sha256] another -> LOG_NOT_BOUND
+ok 232 - [HLC-C-log.inputs.freeze_sha256] another -> LOG_NOT_BOUND
+  ---
+  duration_ms: 0.299145
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.inputs.plan_sha256] not hex -> BAD_LOG
+ok 233 - [HLC-C-log.inputs.plan_sha256] not hex -> BAD_LOG
+  ---
+  duration_ms: 0.238581
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.inputs.extra] an unknown key -> BAD_LOG
+ok 234 - [HLC-C-log.inputs.extra] an unknown key -> BAD_LOG
+  ---
+  duration_ms: 0.229332
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.plan_place] freeze, for a freeze that names no plan -> LOG_NOT_BOUND
+ok 235 - [HLC-C-log.plan_place] freeze, for a freeze that names no plan -> LOG_NOT_BOUND
+  ---
+  duration_ms: 0.248913
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.network] unknown -> BAD_LOG
+ok 236 - [HLC-C-log.network] unknown -> BAD_LOG
+  ---
+  duration_ms: 0.226231
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.clock] unknown -> BAD_LOG
+ok 237 - [HLC-C-log.clock] unknown -> BAD_LOG
+  ---
+  duration_ms: 0.200099
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.started_at] not UTC -> BAD_TIME
+ok 238 - [HLC-C-log.started_at] not UTC -> BAD_TIME
+  ---
+  duration_ms: 0.29163
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.captured_at] not the capture's -> LOG_NOT_BOUND
+ok 239 - [HLC-C-log.captured_at] not the capture's -> LOG_NOT_BOUND
+  ---
+  duration_ms: 0.296524
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.requests] not a list -> BAD_LOG
+ok 240 - [HLC-C-log.requests] not a list -> BAD_LOG
+  ---
+  duration_ms: 0.226505
+  type: 'test'
+  ...
+# Subtest: [HLC-C-log.options] a list -> BAD_LOG
+ok 241 - [HLC-C-log.options] a list -> BAD_LOG
+  ---
+  duration_ms: 0.252255
+  type: 'test'
+  ...
+# Subtest: [HLC-CLI-1] code: the sha256 of scripts/lib/host-loss-crediting.mjs
+ok 242 - [HLC-CLI-1] code: the sha256 of scripts/lib/host-loss-crediting.mjs
+  ---
+  duration_ms: 121.166051
+  type: 'test'
+  ...
+# Subtest: [HLC-CLI-2] check: real-shaped PASS answers pass; TEST-ONLY without --allow-test-only is refused (exit 2)
+ok 243 - [HLC-CLI-2] check: real-shaped PASS answers pass; TEST-ONLY without --allow-test-only is refused (exit 2)
+  ---
+  duration_ms: 256.979935
+  type: 'test'
+  ...
+# Subtest: [HLC-CLI-3] convert writes a sealed receipt once; never overwrites
+ok 244 - [HLC-CLI-3] convert writes a sealed receipt once; never overwrites
+  ---
+  duration_ms: 265.593869
+  type: 'test'
+  ...
+# Subtest: [HLC-CLI-4] every input flag is required (no default)
+ok 245 - [HLC-CLI-4] every input flag is required (no default)
+  ---
+  duration_ms: 1007.685218
+  type: 'test'
+  ...
+# Subtest: [HLC-CLI-5] --receipt-id without --executed-at is refused; unknown and repeated flags are refused
+ok 246 - [HLC-CLI-5] --receipt-id without --executed-at is refused; unknown and repeated flags are refused
+  ---
+  duration_ms: 356.303497
+  type: 'test'
+  ...
+# Subtest: [HLC-CLI-6] an instrument root that is not the pinned instrument is refused
+ok 247 - [HLC-CLI-6] an instrument root that is not the pinned instrument is refused
+  ---
+  duration_ms: 132.004628
+  type: 'test'
+  ...
+# Subtest: [HLC-REH-1] the rehearsal: verifier registered, PASS and FAIL recorded, INCONCLUSIVE refused; two runs byte-identical
+ok 248 - [HLC-REH-1] the rehearsal: verifier registered, PASS and FAIL recorded, INCONCLUSIVE refused; two runs byte-identical
+  ---
+  duration_ms: 394.345896
+  type: 'test'
+  ...
+# Subtest: [HLC-NET] no test called fetch
+ok 249 - [HLC-NET] no test called fetch
+  ---
+  duration_ms: 0.085657
+  type: 'test'
+  ...
+1..249
+# tests 249
+# suites 0
+# pass 249
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2898.195192

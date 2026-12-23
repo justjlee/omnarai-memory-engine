@@ -1,0 +1,10 @@
+{
+  "capture_log_sha256": "2d94131017079312ffb6772fe797227fc86844a5b8284ee35f14922ba9e4a900",
+  "capture_sha256": "5aa1c87ff19614377290ecbdd7a86c15d09116dae1b649bb2a92042669999eb9",
+  "format": "host-loss-crediting-pins/1",
+  "freeze_sha256": "ed63a9441e422f77ad28f65d24287808f27a88476d00820512f9231f6fbb162f",
+  "instrument_sha256": "5d4bcc4ca18e6b916fcfd298cdf1c20d64c57dfd4e4642003484308a947d1d06",
+  "m1_act_at": "2027-01-04T12:00:00Z",
+  "m1_act_event_id": "OMN-WE-1799020800000-0000a001",
+  "test_only": true
+}

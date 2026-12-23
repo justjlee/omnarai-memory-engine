@@ -1,0 +1,7 @@
+frozen instrument (e95dcb3) fe52cef39ae6ddf554b47f1d0c3bb49cc48b42384af7c6fc16116238a6b57561
+HL-F01 freeze names plan 6aaa530967db -> pass
+  same files, bce07fd's instrument: INSTRUMENT_MISMATCH
+HL-F02 freeze names plan 6aaa530967db -> fail
+  same files, bce07fd's instrument: INSTRUMENT_MISMATCH
+HL-F07 -> INCONCLUSIVE
+  same files, bce07fd's instrument: INSTRUMENT_MISMATCH

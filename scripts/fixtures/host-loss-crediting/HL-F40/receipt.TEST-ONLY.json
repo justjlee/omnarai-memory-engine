@@ -1,0 +1,79 @@
+{
+  "attempt": 2,
+  "counts": {
+    "eligible_rows": 2,
+    "inconclusive": 0,
+    "lost": 0,
+    "recovered": 2
+  },
+  "exclusions": {
+    "copies": {
+      "ineligible_source": 2,
+      "other_file": 0
+    },
+    "files": {
+      "not_sampled": 0,
+      "out_of_class": 0,
+      "private": 0,
+      "sealed": 0
+    }
+  },
+  "executed_at": "2027-01-19T00:00:00Z",
+  "floor": {
+    "p": 1,
+    "q": 1
+  },
+  "format": "host-loss-receipt/1",
+  "inputs": {
+    "capture_sha256": "2df8118223c9dcfa38602d69be298e44aac54d7faabb571425d8ad183e087724",
+    "file_list_sha256": "18e76b15fd1c8d95d5cf2a686fedac4e8d517c0c759b8d70dd366c688cafc1d2",
+    "freeze_sha256": "ed63a9441e422f77ad28f65d24287808f27a88476d00820512f9231f6fbb162f",
+    "instrument_sha256": "5d4bcc4ca18e6b916fcfd298cdf1c20d64c57dfd4e4642003484308a947d1d06",
+    "values_sha256": "6e1652e61ff8d90c761fbc9daf4473e1d8b2f6be0ee3a9c2080bd571665c6070"
+  },
+  "reasons": [
+    {
+      "code": "FLOOR",
+      "detail": "q*RECOVERED = 1*2 = 2 >= p*eligible = 1*2 = 2"
+    }
+  ],
+  "row_rule": "canonical_per_file",
+  "rows": [
+    {
+      "excluded": {
+        "touches_removed_group": 0,
+        "unproven": 0
+      },
+      "file_id": "d1",
+      "negatives": [],
+      "outcome": "RECOVERED",
+      "pin_source": "pre_published",
+      "removed_group": "engine",
+      "unresolved": [],
+      "witness": {
+        "sha256": "e8d38819d39f705646bfb643368eca78f7db476c16471dbc33b941b27326410d",
+        "source_id": "gh",
+        "url": "https://raw.github.example.test/data/d1.json"
+      }
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 0,
+        "unproven": 0
+      },
+      "file_id": "w1",
+      "negatives": [],
+      "outcome": "RECOVERED",
+      "pin_source": "pre_published",
+      "removed_group": "engine",
+      "unresolved": [],
+      "witness": {
+        "sha256": "a619be1c7598b6cc58d2feb837d39cc8dae9aea5d80a91ae1d8c542a87ae71ec",
+        "source_id": "gh",
+        "url": "https://raw.github.example.test/worksheets/w1.md"
+      }
+    }
+  ],
+  "test_only": true,
+  "verdict": "PASS"
+}
