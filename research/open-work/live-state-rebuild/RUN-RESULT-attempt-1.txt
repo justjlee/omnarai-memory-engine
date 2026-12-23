@@ -1,0 +1,15 @@
+Live-state rebuild (OMN-WORK-1797365009042-d42872fd), milestone 2, attempt 1
+Minute: 2026-12-23T23:00Z (curator's new minute; the 15:00 UTC minute was missed by the operator)
+Outcome: INCONCLUSIVE (exit 0). It meets nothing.
+Reason (CL9): the snapshot packet of OMN-WORK-1797365009042-d42872fd listed 28 history events; the events view served 30.
+Not in the snapshot: OMN-WE-1797617899726-3034fb5e, OMN-WE-1797623419694-79944d2f (both admitted 18 Dec 2026).
+All 12 compared fields read EQUAL. That is NOT an answer: CL9 fails before any verdict counts.
+Nothing was admitted or bound on any sampled problem between the start and the end of the side capture.
+Observed after the run, by hand, outside the instrument: at 23:04 UTC the plain packet address still served 28 events;
+other forms of the address, and the plain address from 23:06 UTC, served 30. So the live page was incomplete for a time.
+Re-run: one remains, by 2026-12-26T23:00:00Z, at a minute the curator sets.
+
+sha256
+result-attempt-1.json               e108f73852474958676ca681a0b3180ca45743f3f22e7ec4688f88c716733429
+result-attempt-1.json.derived.json  5b7743982d9559c65375d70ef9e2fd5228f68d12e31ad3d647de83838b6ec97e
+transcript-attempt-1.json           ac10d737b77724f896af981100424e5aa9fafd2ca6d4f9aef30a49453fa17639
