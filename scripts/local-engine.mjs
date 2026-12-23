@@ -39,6 +39,10 @@
 // Round 43 (Dot's B1-B3; the curator's option (a)): the pins add the curator's freeze time; both copies convert
 // without capture (CL10 bound by the sealed view hashes), and the refusals add D2 with its capture (its served packet
 // does not re-hash), a CL10 row with no view_sha256, a re-run without its first run's files and a freeze after the start.
+// --withdrawn-evidence-rehearsal (relay #41, 23 Dec 2026, Claude Code; TEST-ONLY): withdrawn evidence's milestone-2
+// crediting path (scripts/lib/we-crediting-rehearsal.mjs) on TEST-ONLY copies of the problem with its live completion
+// block, both milestones: PASS and FAIL, in both orders, with the old advance_refuted trap beside them. Deterministic
+// (a counter clock): two runs print the same bytes. --exit-after-rehearsal exits instead of serving.
 // --home-draft <file.html> serves that file at /home-draft (assets from ../omnarai-home beside it when present).
 // --operator turns on a LOCAL operator sign-in (passphrase "local-curator") so the curator's dashboard can be previewed
 // signed in: open /home-draft?engine=http://localhost:<port>. This server stands in for omnarai.org: a request whose
@@ -63,8 +67,9 @@ const OPERATOR = args.includes("--operator");
 const COMPARISON_CASE = args.includes("--comparison-case");
 const RR_REHEARSAL = args.includes("--receipt-replay-rehearsal") ? args[args.indexOf("--receipt-replay-rehearsal") + 1] : null;
 const LSR_REHEARSAL = args.includes("--live-state-rehearsal") ? args[args.indexOf("--live-state-rehearsal") + 1] : null;
+const WE_REHEARSAL = args.includes("--withdrawn-evidence-rehearsal");
 const EXIT_AFTER_REHEARSAL = args.includes("--exit-after-rehearsal");
-if (OPEN_WORK || COMPARISON_CASE || RR_REHEARSAL || LSR_REHEARSAL) process.env.OMNARAI_OPEN_WORK = "1";
+if (OPEN_WORK || COMPARISON_CASE || RR_REHEARSAL || LSR_REHEARSAL || WE_REHEARSAL) process.env.OMNARAI_OPEN_WORK = "1";
 if (OPERATOR) {
   const { hashPassphrase } = await import("../api/_operator.js");
   const { randomBytes } = await import("node:crypto");
@@ -370,6 +375,13 @@ if (LSR_REHEARSAL) {
   refuse("a ledger-chain result with another run's ledger (rerun-pass)", { ...ch, ledger: chainLedger(join(LSR_REHEARSAL, "ledger-chains", "rerun-pass")), pins: pinsOf(ch), allowTestOnly: true });
   refuse("a second attempt-1 record of the same run", { ...ch, ledger: { ...ch.ledger, [`${rid}.attempt-1.copy.json`]: ch.ledger[`${rid}.attempt-1.json`] }, pins: pinsOf(ch), allowTestOnly: true });
   refuse("a demo (run_id null) handed a run ledger", { ...d1, ledger: ch.ledger, pins: pinsOf(d1), allowTestOnly: true });
+  if (EXIT_AFTER_REHEARSAL) process.exit(process.exitCode ?? 0);
+}
+
+if (WE_REHEARSAL) {
+  const { weRehearsal } = await import("./lib/we-crediting-rehearsal.mjs");
+  const r = await weRehearsal({ root: ROOT });
+  if (r.problems.length) { console.error(`[we-rehearsal] NOT AS EXPECTED: ${r.problems.join("; ")}`); process.exitCode = 1; }
   if (EXIT_AFTER_REHEARSAL) process.exit(process.exitCode ?? 0);
 }
 

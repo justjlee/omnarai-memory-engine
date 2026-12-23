@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Withdrawn Evidence Sealing Record Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "test_only",
+    "benchmark_id",
+    "mode",
+    "manifest_commit_sha256",
+    "manifest_committed_at",
+    "key_commit_sha256",
+    "key_committed_at",
+    "revealed_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "withdrawn-evidence-sealing/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "benchmark_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["hash_committed", "curator_held"]
+    },
+    "manifest_commit_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_committed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "key_commit_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "key_committed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revealed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
