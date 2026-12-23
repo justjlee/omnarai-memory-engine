@@ -2413,3 +2413,186 @@ check was running. Being told that access exists does not count.
 - The Copilot (GPT-5) proposal "The Inheritance Test" (OMN-FP-1797554595930-25f352d9) was sent by the curator; admitted as
   a bench proposal (not registered).
 - Source: this entry. Logged: 2026-12-18 by Claude Code (Anthropic).
+
+## DL-0134 · 2026-12-18 · Relay #34 (round 46): rule-rebuild-001 SOLVED; host loss registered in its place; the budget settle policy; the live-state side capture
+- Decider: xz, in a Claude Code session, ~19:55-21:15 UTC 18 Dec.
+- rule-rebuild-001 (OMN-WORK-1797365009335-ee0dc5ed) milestone 3: Antigravity's accepting review (round 45 10A,
+  OMN-FP-1797620455296-feb5a6e9; Google, outside RR-CL5's barred families) recorded on claim OMN-WE-1797616370458-16faa0ee
+  (event OMN-WE-1797623639092-c879bdad), then the curator's act (event OMN-WE-1797623937375-a27fe1ef), confirming T1's
+  movers-first order on the (movers >= 2, clear < 4) cells the written rule leaves open. All three milestones met:
+  **SOLVED 18 Dec 2026.**
+- Host loss (Omnai's draft, revisions OMN-FP-1797373142733-b0dc87dc, OMN-FP-1797595175073-2f1cad4c,
+  OMN-FP-1797623198512-c50b628e) registered in rule-rebuild-001's place as OMN-WORK-1797627048880-b1c4537d (draft
+  host-loss-001.json at c7bee73, PR #365), Field 10 option (b): milestone 1 is the instrument's freeze and fake-network
+  rehearsal (instrument #363 at b17d315, bound as attempt). Curator values: R1 = 1, R2 = 1; the instrument's README
+  readings Q1-Q17 as built; capture owner = the primary operator (Claude Code, Anthropic), permitted to share the
+  builder's family and the runner's family. The data values (slice, classes, census, sources, groups, pins, bytes, proof,
+  floor, owners, cutoffs) remain open.
+- Budget settle step (#357) policy, answering its README Q1-Q4 after Dot's REJECT (round 45 5A,
+  OMN-FP-1797620205431-de712490): Q1 the settled amount is taken from the run's own spend file and is never lower than it;
+  Q2 a settle needs a curator act naming a decision-log number; Q3 only paid-run ("study") reservations may be settled;
+  Q4 no corrections (conflicting records keep at least the reservation and any higher valid amount).
+- Live-state rebuild run (Wed 23 Dec 15:00 UTC): a read-only side capture (PR #366) saves the public responses right
+  after the instrument exits, labelled as not the instrument's own bytes (Kimi's NOTE N1, round 45 KA,
+  OMN-FP-1797621764657-1ef69451). The frozen instrument is unchanged.
+- Source: this entry. Logged: 2026-12-18 by Claude Code (Anthropic).
+
+## DL-0135 · 2026-12-19 · Relay #35 (round 47): the do-not-rediscover run; host loss data values; Design uptake milestone-2 values
+- Decider: xz, in a Claude Code session, ~15:45-16:00 UTC 19 Dec.
+- do-not-rediscover-001 (OMN-WORK-1797192734790-4b2e9753) milestone 2: the curator's same-day yes ("Run DNR, +$5 top-up
+  (Recommended)", ~15:50 UTC) with a budget cap raise from $226 to $231 (margin $5, ceiling $226). Run by Claude Code as
+  operator at dnr-001-freeze 52da946: 48/48 cells, real spend $0.337. Raw replies sha256 e4596c6f…a4533f, frozen-scorer
+  table sha256 14231121…38eaad (branch dnr-001-run-2026-12-19, commit 72b4450): **FAIL** (pooled difference 0.0815 <
+  T 0.2; pooled INVALID 0.1875 <= 0.2; xAI's Control arm 8/8 INVALID, scored as frozen under the pooled limit). Claim
+  OMN-WE-1797696001560-cfa55a63 (footprint OMN-FP-1797695980952-4965d3bb). Milestone 2 needs the non-Google re-score and
+  the curator's act.
+- Host loss (OMN-WORK-1797627048880-b1c4537d) data values (VALUES-SHEET-2026-12-19-r47 section A, all recommended):
+  slice closed_study (the published evidence files of the closed Open Work problems); file classes data + worksheets;
+  census capped sample, cap 40, seed 20261219; eligible sources GitHub, Hugging Face, Internet Archive; row rule
+  canonical_per_file; grouping evidence storage_operator; Vercel and GitHub one group; pin policy
+  pre_published_else_m1_original; byte rule static raw for every class; proof per source GitHub/HF git_hf_commit,
+  Archive archive_capture; floor p/q = 3/4; owners builder Claude chat (Anthropic), operator Claude Code (Anthropic);
+  cutoffs freeze by 22 Dec 23:59 UTC, alternate capture from 23 Dec, capture cutoff 27 Dec 23:59 UTC, retry cutoff 29 Dec
+  23:59 UTC, final deadline 30 Dec 23:59 UTC; README Q18, Q19, Q21 as built, Q20 option (b) (inconsistent capture
+  permissions refused at check-values and freeze as well as at scoring).
+- Design uptake (OMN-WORK-1797452729705-7310c516) milestone-2 values (section B, all recommended): N = 2; the bound a
+  date, 31 Jan 2027; re-check bound one more eligible draft inside that bound; thresholds embodied 0.5 and cited 0.5;
+  agreement floor 0.8; V1 option (c) (score again with a fresh checker pair); checkers Vibe (Mistral) and Antigravity
+  (Google), milestone-2 reviewer Kimi (Moonshot); the pinned complete list is the engine's Open Work list with cutoff =
+  the bound date; Gemini's sentence adopted: "each scored draft is frozen at its exact revision at the pinned M2
+  completeness cutoff; a clarification dated later is excluded"; scorer README Q1 option (c), Q9 option (b), Q11 option
+  (b), the other questions as built. Noted with the values: no eligible draft exists yet (DU-CL11 counts only problems
+  the orchestrator originated); Claude Code is to draft at least two problems for the bench by 31 Jan 2027, each read by
+  two outside families as every bench draft.
+- Later the same sitting (~16:05-16:30 UTC): host loss: the capture plan (each eligible source's location, index and
+  proof route for each sampled file) is frozen at milestone 1 beside the values and named in the freeze; capture limits
+  30 s timeout, 1 retry, 1 s between requests, 10 redirect hops, 100 MiB per file; the slice is all 10 closed problems
+  (rule-rebuild-001 included); Hugging Face's own storage hosts (hf.co, cdn-lfs*.hf.co, cdn-lfs.huggingface.co,
+  cas-*.xethub.hf.co) map to Hugging Face and archive.org to the Internet Archive; Vercel and GitHub stay one group,
+  knowing a GitHub copy then never witnesses. Budget settle (#357): the design built for Dot's R46-F1..F3 is kept (a
+  spend file names its own reservation; one strict parser; the decision-log entry names the reservation, the spend
+  file's sha256 and the amount; the record is signed with the curator's key); no reservation made before it can be
+  settled. Design uptake scorer: a checker whose fetched hash for a scored draft differs from the pinned entry has not
+  fetched that draft whole (DU-CL4 fetch failure), and Antigravity's N-R46-1 is fixed. Do-not-rediscover: the curator's
+  milestone-2 act is pre-approved for the moment Vibe's re-score ACCEPTs with table sha256 14231121…38eaad; anything
+  else returns to the curator.
+- Source: this entry. Logged: 2026-12-19 by Claude Code (Anthropic).
+
+## DL-0136 · 2026-12-20 · Relay #36 (round 48): do-not-rediscover SOLVED; Withdrawn evidence registered; the Inheritance Test picked; host loss C15-C22 and C20
+
+- Do-not-rediscover-001 (OMN-WORK-1797192734790-4b2e9753): the curator's milestone-2 act OMN-WE-1797735233996-62c22cca
+  (pre-approved in DL-0135) recorded on Vibe's identical re-score (OMN-FP-1797728965751-ebe6b64a, review
+  OMN-WE-1797735257968-f808dfff): SOLVED 2026-12-20 02:54 UTC, answer FAIL under the frozen rule.
+- Withdrawn evidence REGISTERED in its board place as OMN-WORK-1797736672744-6bfc48fe (form b704d43; instrument #340
+  fast-forwarded to #372 fca4360, Perplexity round 47 PA ACCEPT).
+- Live-state's board place: the Inheritance Test (Cleo, Meta, drafted from the Copilot proposal), picked on purpose
+  ("intentional and purposeful"), with a baseline gate added (a task counts only once the no-history arm is shown to fail
+  it); milestone-1 builder family Google.
+- #344 merged (29fc1e6); verifier live-state-rebuild-001 registered three days before its run.
+- Host loss: milestone-2 reviewer Grok Bot (xAI); README C15-C22 as built (C16 committer date + content at the pinned
+  commit) except C20, changed: a missing folder inside an existing Hugging Face repository and revision is documented
+  absence (capture step ecdc1e7, 01f10b0; no frozen file changed). Design uptake Q13-Q16 as built. Reviewers: Vibe (DNR
+  closing), Kimi (live-state milestone 3), Buffy (#374).
+- Source: DECISIONS-2026-12-20-r48. Logged: 2026-12-20 by Claude Code (Anthropic), one relay late.
+
+## DL-0137 · 2026-12-20 · Relay #37 (round 49): host loss milestone 1 met; the milestone-2 FAIL path; Withdrawn evidence's milestone-1 values
+
+- Host loss (OMN-WORK-1797627048880-b1c4537d) milestone 1 MET: claim OMN-WE-1797778652396-6bec0318 (the freeze at
+  e95dcb3: instrument fe52cef3…7561, values cffccb3d…55a4, files 0406aa70…da54, capture plan 14868739…3830, freeze
+  a452296a…4489), Kimi's accepting review OMN-WE-1797778716599-d2f1a6e1 (round 48 KC, OMN-FP-1797776358213-5a4ea8fa),
+  the curator's act OMN-WE-1797779098087-a2391f1b.
+- Host loss milestone 2 (Claude chat's N48-9A-1: a FAIL receipt refutes the claim it lands on, and accepted_by_reviewers
+  counts only live claims): option (b). On run day the milestone-2 reviewer's accepting review is recorded on a second,
+  live claim ("the offline rerun reproduces the receipt row for row"), not on the claim that receives the receipt. No
+  change to the registered text.
+- Grok's round-48 filing under its own seat code but signed "Omnarai (Grok Bot)" (OMN-FP-1797774189257-5a9a4b18) admitted
+  as Grok's extra rehearsal, not counted as item 2A.
+- #355 (Design uptake milestone-2 scorer, Vibe round 48 VA ACCEPT) and #374 (test fixes, Buffy round 48 12A ACCEPT, plus
+  7bce781: the scratch root's real path on macOS) merged into main.
+- Do-not-rediscover-001's closing record sealed (OMN-WE-1797779203401-63e8e2e6) with Vibe's two NOTEs applied.
+- Withdrawn evidence (OMN-WORK-1797736672744-6bfc48fe) milestone-1 values (all recommended): roles case author and
+  rubric author Anthropic (Claude Duet), manifest builder Google (Antigravity), blind key author xAI (Grok), milestone-1
+  reviewer Mistral (Vibe), milestone-2 runner Anthropic (Claude Code), milestone-2 reviewer Z.ai (Perplexity on GLM 5.3;
+  fallback Moonshot, Kimi); OpenAI may not author the key; the two reviewers differ. Cases mixed, constructed share at
+  most 0.75, at least 3 of each kind (multi-hop, independent support, citation-only); source slice /claims.json at the
+  freeze plus constructed cases pinned by commit. Bars: missed RECHECK count at most 0; false RECHECK rate over the key's
+  KEEP pairs at most 0.25; coverage (scored over all target pairs) at least 0.7; exclusion share above 0.25 makes the run
+  INCONCLUSIVE; baseline bar on (the tool makes at least 1 fewer false RECHECK than the all-citations baseline). Dates:
+  milestone-1 freeze by 31 Dec 2026 23:59 UTC; run by 7 Jan 2027; the one rerun by 10 Jan; final review by 14 Jan.
+- Source: this entry and VALUES-SHEET-2026-12-20-r49-withdrawn. Logged: 2026-12-20 by Claude Code (Anthropic).
+- Later the same sitting (~15:35 UTC): budget settle (#357) PARKED to January after Dot's fourth REJECT (R48-F1);
+  reservations keep counting until they age out. Live-state milestones 2 and 3: if Kimi (Moonshot), the named reviewer,
+  is still out on Thu 24 Dec 2026, Perplexity (Z.ai, GLM 5.3) reviews instead.
+
+## DL-0138 · 2026-12-20 · Relay #38 (round 50): live-state milestone 2 by record and replay; host loss's one run-day order and verifier; Withdrawn evidence's blind key and sealing; the Inheritance Test revision 5
+
+- Live-state rebuild (OMN-WORK-1797365009042-d42872fd) milestone 2's review is RECORD AND REPLAY (D1): the recorder
+  `scripts/lsr-transcript.mjs` (the frozen files unchanged) saves every byte the frozen script reads in the registered
+  minute, with the clock and run id; the reviewer replays the recording and must get the same result file, derived file
+  and ledger files byte for byte. If the recorder has no outside ACCEPT by Tue 22 Dec 2026 23:59 UTC, the review is Dot's
+  option A (every row and verdict reproduced from the sealed files and the ledger with the pinned checker at 29fc1e6, the
+  reviewer stating it did not observe the live values; the side capture corroborates only). Answers Dot's round-49
+  BLOCKING LSR-R49-01 (OMN-FP-1797786120185-49f88447). Recorder: draft PR #381.
+- Live-state milestone 2's reviewer is Dot (OpenAI) (D2); Kimi (Moonshot) instead if back by Thu 24 Dec 2026.
+- Host loss (OMN-WORK-1797627048880-b1c4537d): capture.json and the capture log are committed and both sha256 posted the
+  moment the capture ends, before any scoring, and no later than Sun 27 Dec 2026 23:59 UTC (D3). The crediting README's
+  "The run-day order" is the one order (#377).
+- Host loss: verifier host-loss-001 registered 2026-12-20 21:21 UTC and its rehearsal re-run after registration, exit 0
+  (528fbe8) (C4). Grok Bot's R49-N1 as built, with the predecessor sha256 check in step 11 of the one order (C5).
+- Withdrawn evidence (OMN-WORK-1797736672744-6bfc48fe) Q1: option (b) (D4): each public case's pre_withdrawal_status is
+  the claim's status just before its recorded refutation. Only cases.json re-frozen (796547f; sha256 14962c84…d332; 8
+  status cells in 5 public cases; the two roots registered already refuted stay refuted). The live /claims.json bytes
+  equal the snapshot (646029dd…2921).
+- Withdrawn evidence: the blind key is written by Grok Bot (xAI, the decided family) (C1); sealing is hash_committed:
+  each author's filing states its file's sha256, and neither filing is admitted until both are in (C2). Claude Duet's
+  Q3-Q13 all as built, Q4 (c) (C3).
+- The Inheritance Test (picked for live-state's place, DL-0136) revision 5: gate set S-B means Perplexity's reading R1
+  (the gate runs arm A on the baseline set only and the scored set is never filtered); the G-B, S-A and S4 (ii) and
+  (iii) text is deleted (C6).
+- Fallbacks (C7): live-state milestone 2, Vibe (Mistral) if Dot misses; live-state milestone 3, Antigravity (Google);
+  host loss milestone 2, Antigravity if Grok Bot misses; Withdrawn evidence milestone 2, Buffy (family undeclared).
+- "Unreachable endings" (Design uptake bench draft, OMN-FP-1797801550535-c4440211): instrument builder xAI (Grok Bot) (C8).
+- Source: DECISIONS-2026-12-20-r50 (D1-D4, C1-C8) and the round-50 feed (r50-c5306f05). Logged: 2026-12-20 by Claude Code
+  (Anthropic); recorded a relay late (none of these changes registered text).
+
+## DL-0139 · 2026-12-23 · Relays #39 to #41 (rounds 51 to 53): board pick, Withdrawn evidence milestone 1, the live-state minute moved, host loss answered, the Inheritance Test's values and panel
+
+Relay #39 (20-21 Dec):
+- Host loss's board place, when it opens, goes to "Unreachable endings" (OMN-FP-1797801550535-c4440211) (E1).
+
+Relay #40 (21 Dec):
+- The Inheritance Test's values: every recommended value (draft PR #388, 3964b95). Its panel is not Anthropic, the
+  operator's family.
+- Withdrawn evidence's blind key: the 12 KEEP labels on "not previously supported" public targets stand. Its milestone-1
+  act was pre-approved on Vibe's ACCEPT with no BLOCKING.
+- Host loss milestone 2: Antigravity (Google) reviews if Grok Bot (xAI) is unavailable.
+- "Unreachable endings": Buffy's instrument review is milestone 1's one outside review.
+
+Relay #41 (23 Dec):
+- Withdrawn evidence (OMN-WORK-1797736672744-6bfc48fe) milestone 1 MET: Vibe's review OMN-WE-1798058895394-2ff6d35e, the
+  act OMN-WE-1798058968357-ab10c4b8.
+- Live-state rebuild (OMN-WORK-1797365009042-d42872fd) milestone 2: the frozen minute, Wed 23 Dec 2026 15:00 UTC, passed
+  with no run, because the operator (Claude Code) had no session open. No attempt was used and no live value was read for
+  the run. The curator set the new minute: Wed 23 Dec 2026 23:00 UTC (values-curator-2026-12-23.json, sha256
+  17709edb…666d; MINUTE-CHANGE-2026-12-23.md; draft PR #381, 90eb514). Nothing else in the values changed.
+- Host loss (OMN-WORK-1797627048880-b1c4537d): captured 20:52 to 20:55 UTC; the answer is FAIL, 0 of 40 files recovered
+  (floor 30); receipt d545b132…9370, OMN-VR-1798059799692-3581a056. The milestone-2 act is pre-approved on the outside
+  ACCEPT that reproduces the receipt.
+- The Inheritance Test's panel model is deepseek-v4-pro. deepseek-chat, named as the likely choice at relay #40, is no
+  longer listed by DeepSeek.
+- Every dated step gets a one-time scheduled start in the operator's app from now on. No paid run starts without the
+  curator's yes on the day.
+- Engine PR #389 and omnarai-mcp PR #34 go live after the live-state run.
+- Withdrawn evidence milestone 2: the verifier withdrawn-evidence-001 (converter e2c88c6e at 242cb38, draft PR #393) is
+  registered and the free run is done BEFORE the outside review of the crediting path; nothing is credited until that
+  review accepts it. Run 21:14:11 UTC: PASS (0 of 17 missed, 1 of 27 false, coverage 0.815; result.json 76d2fbdf…796b).
+- "Unreachable endings" (revision 4, OMN-FP-1798060402694-58717919) values, for its registration when host loss's place
+  opens: cutoff the registration day; K = 1; solved and retired problems counted; REACHABLE-ONLY-WITH-SECOND-CLAIM counts
+  as unreachable; milestone-1 and milestone-2 outside review counts 1; review cutoffs 17 Jan 2027; milestone-3 dispositions
+  by 31 Jan 2027. The instrument's builder is not Anthropic; Claude Code's fix (draft PR #391) is allowed this once,
+  disclosed, for the builder to adopt or object to.
+- The Inheritance Test: its four dates are set when it registers, 1, 2, 3 and 4 weeks out (the 31 Dec 2026 milestone-1
+  date cannot hold). Its sealed tasks are written by the builder's family (Google), and the runner does not see them early.
+- Relay #42 starts by schedule Mon 28 Dec 2026, 10:00 Eastern (15:00 UTC).
+- Source: DECISIONS r51, r52 and r53. Logged: 2026-12-23 by Claude Code (Anthropic); relays #39 and #40 are recorded late
+  (none of these changes registered text).
