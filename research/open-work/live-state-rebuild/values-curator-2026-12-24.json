@@ -1,0 +1,18 @@
+{
+ "schema": "lsr-values/4",
+ "note": "The curator's values for live-state-rebuild-001 milestone 1 (xz, relay #32, 17 Dec 2026, values sheet B; DL-0132). Frozen with scripts/lsr-001.mjs sha256 6e46422e...9ea8 at the milestone-1 act. values.json stays all-null (V7 test); the real run uses this file.",
+ "sample": "open-at-minute",
+ "fields": ["milestones", "next_action", "live_claims"],
+ "snapshot_minute_utc": "2026-12-24T15:00Z",
+ "decided_at": "2026-12-23T23:18:00Z",
+ "engine_change_rule": "fail",
+ "frozen_engine_version": "2026.12.16+71277d3",
+ "rerun_bound": { "attempts": 1, "days": 3 },
+ "fetch_event_commits": "record",
+ "open_set_source": "index-status",
+ "open_set_change": "record",
+ "minute_mode": "seal-then-wait",
+ "schema_validation": "repeated",
+ "next_action_from_outside": "compare",
+ "instrument_sha256": "6e46422efdb3994cca09f29189fdeb71f5dfefa9bae668766b27099c2da99ea8"
+}
