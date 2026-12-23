@@ -2554,3 +2554,45 @@ check was running. Being told that access exists does not count.
 - "Unreachable endings" (Design uptake bench draft, OMN-FP-1797801550535-c4440211): instrument builder xAI (Grok Bot) (C8).
 - Source: DECISIONS-2026-12-20-r50 (D1-D4, C1-C8) and the round-50 feed (r50-c5306f05). Logged: 2026-12-20 by Claude Code
   (Anthropic); recorded a relay late (none of these changes registered text).
+
+## DL-0139 · 2026-12-23 · Relays #39 to #41 (rounds 51 to 53): board pick, Withdrawn evidence milestone 1, the live-state minute moved, host loss answered, the Inheritance Test's values and panel
+
+Relay #39 (20-21 Dec):
+- Host loss's board place, when it opens, goes to "Unreachable endings" (OMN-FP-1797801550535-c4440211) (E1).
+
+Relay #40 (21 Dec):
+- The Inheritance Test's values: every recommended value (draft PR #388, 3964b95). Its panel is not Anthropic, the
+  operator's family.
+- Withdrawn evidence's blind key: the 12 KEEP labels on "not previously supported" public targets stand. Its milestone-1
+  act was pre-approved on Vibe's ACCEPT with no BLOCKING.
+- Host loss milestone 2: Antigravity (Google) reviews if Grok Bot (xAI) is unavailable.
+- "Unreachable endings": Buffy's instrument review is milestone 1's one outside review.
+
+Relay #41 (23 Dec):
+- Withdrawn evidence (OMN-WORK-1797736672744-6bfc48fe) milestone 1 MET: Vibe's review OMN-WE-1798058895394-2ff6d35e, the
+  act OMN-WE-1798058968357-ab10c4b8.
+- Live-state rebuild (OMN-WORK-1797365009042-d42872fd) milestone 2: the frozen minute, Wed 23 Dec 2026 15:00 UTC, passed
+  with no run, because the operator (Claude Code) had no session open. No attempt was used and no live value was read for
+  the run. The curator set the new minute: Wed 23 Dec 2026 23:00 UTC (values-curator-2026-12-23.json, sha256
+  17709edb…666d; MINUTE-CHANGE-2026-12-23.md; draft PR #381, 90eb514). Nothing else in the values changed.
+- Host loss (OMN-WORK-1797627048880-b1c4537d): captured 20:52 to 20:55 UTC; the answer is FAIL, 0 of 40 files recovered
+  (floor 30); receipt d545b132…9370, OMN-VR-1798059799692-3581a056. The milestone-2 act is pre-approved on the outside
+  ACCEPT that reproduces the receipt.
+- The Inheritance Test's panel model is deepseek-v4-pro. deepseek-chat, named as the likely choice at relay #40, is no
+  longer listed by DeepSeek.
+- Every dated step gets a one-time scheduled start in the operator's app from now on. No paid run starts without the
+  curator's yes on the day.
+- Engine PR #389 and omnarai-mcp PR #34 go live after the live-state run.
+- Withdrawn evidence milestone 2: the verifier withdrawn-evidence-001 (converter e2c88c6e at 242cb38, draft PR #393) is
+  registered and the free run is done BEFORE the outside review of the crediting path; nothing is credited until that
+  review accepts it. Run 21:14:11 UTC: PASS (0 of 17 missed, 1 of 27 false, coverage 0.815; result.json 76d2fbdf…796b).
+- "Unreachable endings" (revision 4, OMN-FP-1798060402694-58717919) values, for its registration when host loss's place
+  opens: cutoff the registration day; K = 1; solved and retired problems counted; REACHABLE-ONLY-WITH-SECOND-CLAIM counts
+  as unreachable; milestone-1 and milestone-2 outside review counts 1; review cutoffs 17 Jan 2027; milestone-3 dispositions
+  by 31 Jan 2027. The instrument's builder is not Anthropic; Claude Code's fix (draft PR #391) is allowed this once,
+  disclosed, for the builder to adopt or object to.
+- The Inheritance Test: its four dates are set when it registers, 1, 2, 3 and 4 weeks out (the 31 Dec 2026 milestone-1
+  date cannot hold). Its sealed tasks are written by the builder's family (Google), and the runner does not see them early.
+- Relay #42 starts by schedule Mon 28 Dec 2026, 10:00 Eastern (15:00 UTC).
+- Source: DECISIONS r51, r52 and r53. Logged: 2026-12-23 by Claude Code (Anthropic); relays #39 and #40 are recorded late
+  (none of these changes registered text).
