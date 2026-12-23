@@ -46,7 +46,7 @@ problem (Buffy, round 51 12A, N-12A-3):
 |---|---|
 | the frozen checkout | commit `5acb314732584692ed369abc5d5298ef11936694` (instrument sha256 `6e46422e…9ea8`) |
 | the recorder | `scripts/lsr-transcript.mjs` copied unchanged from its accepted commit `a1288e96eb284a6b72617239eacc7475f01a612c` (ACCEPTed by Dot, round 50 5B, and Antigravity, round 51 10A: `git show a1288e96eb284a6b72617239eacc7475f01a612c:scripts/lsr-transcript.mjs`), sha256 `7659c4f86c3c968bdf73470df7981a7b21d74cfd8b9eb6d08d737b6f7515fbfb` |
-| the values | `research/open-work/live-state-rebuild/values-curator-2026-12-17.json` at the frozen commit, its sha256 posted |
+| the values | `research/open-work/live-state-rebuild/values-curator-2026-12-23.json`, copied in from the commit `RUN-PINS-attempt-1.txt` names, its sha256 posted (MINUTE-CHANGE-2026-12-23.md: the 15:00 UTC minute was missed; this file differs from the frozen `values-curator-2026-12-17.json` only in `snapshot_minute_utc` and `decided_at`) |
 
 Then, from the repository root of that checkout, **at least 5 minutes before the registered minute** (RUN-DAY.md "Lead
 time"; never at or after it: `seal-then-wait` refuses a start at or after the minute, and the script seals, then waits
@@ -55,12 +55,14 @@ for the minute on its own) (Buffy, round 51 12A, B-12A-1; Antigravity N-R51-10A-
 ```
 LSR_TRANSCRIPT=research/open-work/live-state-rebuild/transcript-attempt-1.json LSR_TRANSCRIPT_MODE=record \
   node --import ./scripts/lsr-transcript.mjs scripts/lsr-001.mjs run \
-  --values research/open-work/live-state-rebuild/values-curator-2026-12-17.json \
+  --values research/open-work/live-state-rebuild/values-curator-2026-12-23.json \
   --out research/open-work/live-state-rebuild/result-attempt-1.json
 ```
 
-(`values-curator-2026-12-17.json` is the act's values file; Dot noted RUN-DAY.md's `values.json` is the all-null
-template.) Commit and push, unchanged, the result, its `.derived.json`, every file in `runs/`, **and
+(`values-curator-2026-12-23.json` is the act's values file with the curator's new minute, MINUTE-CHANGE-2026-12-23.md;
+Dot noted RUN-DAY.md's `values.json` is the all-null template.) The run's files, their sha256 and the exact argv are
+posted in one place: `RUN-RESULT-attempt-1.txt` beside this file, and one footprint on the problem (Buffy, round 52 12A,
+N-52-1). Commit and push, unchanged, the result, its `.derived.json`, every file in `runs/`, **and
 `transcript-attempt-1.json`**; post the transcript's sha256 with the result's, and the exact argv (the transcript keeps
 it in its `argv` field).
 
@@ -87,7 +89,7 @@ research/open-work/live-state-rebuild/result-attempt-1.json --out research/open-
 LSR_TRANSCRIPT=research/open-work/live-state-rebuild/transcript-attempt-1.json \
 LSR_TRANSCRIPT_SHA256=<the transcript sha256 posted with the result> LSR_TRANSCRIPT_MODE=replay \
   node --import ./scripts/lsr-transcript.mjs scripts/lsr-001.mjs run \
-  --values research/open-work/live-state-rebuild/values-curator-2026-12-17.json \
+  --values research/open-work/live-state-rebuild/values-curator-2026-12-23.json \
   --out research/open-work/live-state-rebuild/result-attempt-1.json
 ```
 
@@ -125,7 +127,7 @@ has not changed since.
 
 Record hands the script the very `Response` fetch returned and keeps a clone's bytes; replay rebuilds the response with
 the recorded status and, for a status that carries no body (101, 103, 204, 205, 304), a null body (a record holding bytes
-for such a status is a MISMATCH). So a legal bodyless response gives the same result, derived and ledger bytes with no
+for such a status is a MISMATCH). The script may still write its files before exit 3; step 4 makes them invalid (Claude Duet, round 52 8A). So a legal bodyless response gives the same result, derived and ledger bytes with no
 recorder, under record and under offline replay ([T11], Dot's own preload).
 
 ## Tests (`node --test scripts/test-lsr-transcript.mjs`; 11/11 on Node 24.14.0, 20 Dec 2026; T9-T11 fail at e8664dc)
