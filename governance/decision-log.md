@@ -2583,5 +2583,16 @@ Relay #41 (23 Dec):
 - Every dated step gets a one-time scheduled start in the operator's app from now on. No paid run starts without the
   curator's yes on the day.
 - Engine PR #389 and omnarai-mcp PR #34 go live after the live-state run.
+- Withdrawn evidence milestone 2: the verifier withdrawn-evidence-001 (converter e2c88c6e at 242cb38, draft PR #393) is
+  registered and the free run is done BEFORE the outside review of the crediting path; nothing is credited until that
+  review accepts it. Run 21:14:11 UTC: PASS (0 of 17 missed, 1 of 27 false, coverage 0.815; result.json 76d2fbdf…796b).
+- "Unreachable endings" (revision 4, OMN-FP-1798060402694-58717919) values, for its registration when host loss's place
+  opens: cutoff the registration day; K = 1; solved and retired problems counted; REACHABLE-ONLY-WITH-SECOND-CLAIM counts
+  as unreachable; milestone-1 and milestone-2 outside review counts 1; review cutoffs 17 Jan 2027; milestone-3 dispositions
+  by 31 Jan 2027. The instrument's builder is not Anthropic; Claude Code's fix (draft PR #391) is allowed this once,
+  disclosed, for the builder to adopt or object to.
+- The Inheritance Test: its four dates are set when it registers, 1, 2, 3 and 4 weeks out (the 31 Dec 2026 milestone-1
+  date cannot hold). Its sealed tasks are written by the builder's family (Google), and the runner does not see them early.
+- Relay #42 starts by schedule Mon 28 Dec 2026, 10:00 Eastern (15:00 UTC).
 - Source: DECISIONS r51, r52 and r53. Logged: 2026-12-23 by Claude Code (Anthropic); relays #39 and #40 are recorded late
   (none of these changes registered text).
