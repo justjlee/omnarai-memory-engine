@@ -14,7 +14,7 @@ for reviews. Each order is replayed through the real handlers and read back from
 
 - `REACHABLE`, with the first order (in lexicographic step order) that meets the milestone with one claim per answer;
 - `REACHABLE-ONLY-WITH-SECOND-CLAIM`, when only the second-claim layout meets it, with that order;
-- `UNREACHABLE`, when no built order in either layout meets it and no step was refused;
+- `UNREACHABLE`, when no built order in either layout meets it;
 - `INCONCLUSIVE`, for a block that does not load, a local-engine error, a timeout, or a refused write. Never `UNREACHABLE`.
 
 An empty pool, or any block that does not load, makes the run `INCONCLUSIVE`. No prose is read.
@@ -27,10 +27,10 @@ An empty pool, or any block that does not load, makes the run `INCONCLUSIVE`. No
     node --test scripts/test-unreachable-endings.mjs
     node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-unreachable-endings.mjs
 
-`rehearse` runs the four controls and prints deterministic JSON: no ids, no timestamps. `audit` is the real path: it
+`rehearse` runs the five controls and prints deterministic JSON: no ids, no timestamps. `audit` is the real path: it
 refuses while any Section 5 value is null, and refuses a `test_only: true` pool unless `--allow-test-only` is given.
 
-## The four controls (revision 2, section 4)
+## The five controls (revision 2, section 4; the fifth added at relay #41)
 
 | Control | Expected row |
 |---|---|
@@ -38,6 +38,7 @@ refuses while any Section 5 value is null, and refuses a `test_only: true` pool 
 | live-state M2, FAIL (reviews inside answered_by_run) | `REACHABLE` |
 | synthetic block with only curator_act | `REACHABLE` |
 | malformed block | `INCONCLUSIVE` |
+| synthetic block asking a FAIL answer and a passed test of one milestone | `UNREACHABLE` |
 
 The two real blocks were copied on 21 Dec 2026 from the public briefs,
 `GET https://engine.omnarai.org/api/open-work?id=<id>&format=brief`, field `milestones[].requirements`:
@@ -72,8 +73,8 @@ The tests check that the served and registered copies agree on kinds, order, rev
 - Every order is every permutation of those steps.
 - A step the projection refuses because of its place in the order (a review or receipt before its claim is bound, a
   review of a claim a fail receipt already refuted) is an order that does not meet the milestone. It is counted in the
-  row. If no order meets the milestone and some built order had such a refused step, the row is `INCONCLUSIVE`, not
-  `UNREACHABLE`. A write the store itself refuses, an exception, or a timeout is `INCONCLUSIVE`.
+  row, and if no order meets the milestone the row is `UNREACHABLE` (revision 3, section 3; until relay #41 the code
+  called such a row `INCONCLUSIVE`, so `UNREACHABLE` could not appear for any pair that needs a claim). A write the store itself refuses, an exception, or a timeout is `INCONCLUSIVE`.
 
 ## Section 5 values
 

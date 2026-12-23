@@ -351,7 +351,9 @@ export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, ma
     const one = layouts.one, two = layouts.second;
     if (one.orders_reaching > 0) Object.assign(row, { row: "REACHABLE", order: one.first_reaching_order, layout: "one claim per answer" });
     else if (two.orders_reaching > 0) Object.assign(row, { row: "REACHABLE-ONLY-WITH-SECOND-CLAIM", order: two.first_reaching_order, layout: "second live claim for reviews" });
-    else if (one.orders_with_refused_step > 0 || two.orders_with_refused_step > 0) Object.assign(row, { row: "INCONCLUSIVE", reason: "a refused step in a built order, and no order meets the milestone" });
+    // Revision 3, section 3: a step refused because of its place in the order only means THAT order fails; it is counted
+    // below. INCONCLUSIVE is for a store-refused write, an exception or a timeout (the fault path above). Until relay #41
+    // any refused step made the row INCONCLUSIVE, so no pair that needs a claim could ever be UNREACHABLE.
     else Object.assign(row, { row: "UNREACHABLE" });
     row.one_claim = one; row.second_claim = two;
     result.rows.push(row);

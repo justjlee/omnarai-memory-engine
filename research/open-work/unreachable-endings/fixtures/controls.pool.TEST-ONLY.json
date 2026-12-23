@@ -401,6 +401,47 @@
       "verifiers": [],
       "expected_row": "INCONCLUSIVE",
       "note": "Revision 2 section 4: a malformed block = INCONCLUSIVE."
+    },
+    {
+      "control_id": "C5-synthetic-unreachable",
+      "problem_id": "OMN-WORK-0000000000004-0b57ac1e",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "host-loss-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 0
+              },
+              {
+                "kind": "tested_result",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "host-loss-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "host-loss-receipt-to-receipt",
+            "version": "host-loss-credit/1"
+          },
+          "lineage_id": null
+        }
+      ],
+      "expected_row": "UNREACHABLE",
+      "note": "Added relay #41 (round-52 evaluator): a FAIL answer and a passed test asked of the same milestone. No order can meet it, and every order that puts a step before its claim is bound has a refused step."
     }
   ]
 }
