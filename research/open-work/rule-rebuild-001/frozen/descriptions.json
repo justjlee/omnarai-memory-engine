@@ -1,0 +1,53 @@
+{
+ "legibility-001": {
+  "entry": {
+   "id": "legibility-001",
+   "kind": "deterministic-test",
+   "method": {
+    "name": "q5-legibility harness (scripts/q5-legibility.mjs; rules in scripts/lib/q5-legibility-core.mjs)",
+    "version": "1 (registration ea37a38)"
+   },
+   "description": "Question 5 (cold reconstruction), phase 1: five families, two sessions each, fetch on omnarai.org and engine.omnarai.org only; two non-Claude scorers grade each account against the sealed key (lower grade counts); pass when every family scores at least 0.80, fail otherwise, inconclusive when fewer than four families complete. Preregistration: docs/q5-legibility/PREREGISTRATION.md."
+  },
+  "source": {
+   "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/01-OMN-VR-1796502000000-9856ca53/packet.json",
+   "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
+   "sha256": "f159f3c727fc6adc7fd568a1441940df1f08cd567ffea043f3be1a15c8e7d0cd",
+   "pointer": "/reproduce/verifiers_used"
+  }
+ },
+ "legibility-001-rerun": {
+  "entry": {
+   "id": "legibility-001-rerun",
+   "kind": "deterministic-test",
+   "method": {
+    "name": "q5-legibility harness (scripts/q5-legibility.mjs; rules in scripts/lib/q5-legibility-core.mjs)",
+    "version": "1 (registration ea37a38)"
+   },
+   "description": "Question 5 (cold reconstruction), phase 2, after fixes: five families, two sessions each, fetch on omnarai.org and engine.omnarai.org only; two non-Claude scorers grade each account against the sealed key (lower grade counts); pass when every family scores at least 0.80, fail otherwise, inconclusive when fewer than four families complete. Preregistration: docs/q5-legibility/PREREGISTRATION.md."
+  },
+  "source": {
+   "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/02-OMN-VR-1796593797000-2f3214b6/packet.json",
+   "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
+   "sha256": "f159f3c727fc6adc7fd568a1441940df1f08cd567ffea043f3be1a15c8e7d0cd",
+   "pointer": "/reproduce/verifiers_used"
+  }
+ },
+ "crux-reask": {
+  "entry": {
+   "id": "crux-reask",
+   "kind": "deterministic-test",
+   "method": {
+    "name": "crux-reask-and-score",
+    "version": "crux-check/1.0"
+   },
+   "description": "Re-asks the question OMN-D1780752434684 to today's five flagships (claude-opus-5-5, gpt-6.1-sol, gemini-4-carbon, grok-4.7, deepseek-v4-pro, lowest reasoning) with a proposed premise stipulated true and false, 3 times per model and condition, and scores the stated predictions by fixed rules (scripts/lib/crux-core.mjs). The panel models are measured, not asked to judge."
+  },
+  "source": {
+   "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/03-OMN-VR-1795645545055-47b947f6/packet.json",
+   "commit": "38acc95469ed9a6bf4524ce54f26ecb23e2d1941",
+   "sha256": "92289f279a61a763fc2f9e99cddb9bfaf13a0abaa5b81b6cebddaa65fea0e21b",
+   "pointer": "/reproduce/verifiers_used"
+  }
+ }
+}
