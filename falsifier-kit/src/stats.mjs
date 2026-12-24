@@ -5,7 +5,7 @@
  * Matches the statistical definitions across Omnarai's empirical studies:
  *   - Exact sign-flip randomization (n <= 16) / seeded Monte Carlo (n > 16)
  *   - Exact one-sided and two-sided binomial tests (Utility v2 / trace-delta)
- *   - Exact McNemar test on discordant binary pairs (RDT-A v1 H2)
+ *   - Exact one-sided and two-sided McNemar test on discordant binary pairs (RDT-A v1 H2)
  *   - Monotonic Holm-Bonferroni step-down correction
  *   - Wilson 95% score interval
  */
@@ -19,6 +19,17 @@ export function mulberry32(seed = 1) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+export function assertFiniteNumberArray(values, label = "values") {
+  if (!Array.isArray(values) || values.length === 0) {
+    throw new TypeError(`${label} must be a non-empty array of finite numbers`);
+  }
+  for (let i = 0; i < values.length; i++) {
+    if (typeof values[i] !== "number" || !Number.isFinite(values[i])) {
+      throw new TypeError(`${label}[${i}] must be a finite number (got ${String(values[i])})`);
+    }
+  }
 }
 
 export function mean(xs) {
@@ -41,6 +52,20 @@ export function round(x, digits = 6) {
 }
 
 /**
+ * Compute the lowest p-value a sign-flip randomization test could ever achieve
+ * given `nNonZero` non-zero paired differences (under exact 2^k sign flips, or
+ * Monte Carlo floor 1/(B+1) when n > 16).
+ */
+export function minSignFlipP(nNonZero, { alternative = "two-sided", nTotal = nNonZero, monteCarlo = 50000 } = {}) {
+  if (nNonZero <= 0) return 1;
+  const exactFloor = alternative === "two-sided"
+    ? Math.min(1, Math.pow(2, 1 - nNonZero))
+    : Math.pow(2, -nNonZero);
+  if (nTotal <= 16) return round(exactFloor, 6);
+  return round(Math.max(exactFloor, 1 / (monteCarlo + 1)), 6);
+}
+
+/**
  * Paired sign-flip randomization test for H0: mean(diffs) = 0.
  * Uses exact 2^n enumeration for n <= 16, seeded Monte Carlo beyond.
  *
@@ -51,10 +76,23 @@ export function round(x, digits = 6) {
  * @param {number} [opts.monteCarlo=50000]
  */
 export function signFlipTest(diffs, { alternative = "two-sided", seed = 1, monteCarlo = 50000 } = {}) {
+  for (let i = 0; i < diffs.length; i++) {
+    if (diffs[i] !== null && (typeof diffs[i] !== "number" || !Number.isFinite(diffs[i]))) {
+      throw new TypeError(`signFlipTest: diffs[${i}] must be a finite number (got ${String(diffs[i])})`);
+    }
+  }
   const xs = diffs.filter((x) => typeof x === "number" && Number.isFinite(x));
   const n = xs.length;
+  const nNonZero = xs.filter((x) => Math.abs(x) > 1e-12).length;
   if (n < 2) {
-    return { p: null, mean: mean(xs), n, method: "none" };
+    return {
+      p: null,
+      mean: mean(xs),
+      n,
+      n_nonzero: nNonZero,
+      min_achievable_p: minSignFlipP(nNonZero, { alternative, nTotal: n, monteCarlo }),
+      method: "none",
+    };
   }
   const obsMean = mean(xs);
   const eps = 1e-12;
@@ -63,6 +101,7 @@ export function signFlipTest(diffs, { alternative = "two-sided", seed = 1, monte
     if (alternative === "less") return candidateMean <= obsMean + eps;
     return Math.abs(candidateMean) >= Math.abs(obsMean) - eps;
   };
+  const minP = minSignFlipP(nNonZero, { alternative, nTotal: n, monteCarlo });
 
   if (n <= 16) {
     let extreme = 0;
@@ -76,6 +115,8 @@ export function signFlipTest(diffs, { alternative = "two-sided", seed = 1, monte
       p: round(extreme / total, 6),
       mean: round(obsMean, 6),
       n,
+      n_nonzero: nNonZero,
+      min_achievable_p: minP,
       method: `exact sign-flip (2^${n})`,
     };
   }
@@ -91,6 +132,8 @@ export function signFlipTest(diffs, { alternative = "two-sided", seed = 1, monte
     p: round((extreme + 1) / (monteCarlo + 1), 6),
     mean: round(obsMean, 6),
     n,
+    n_nonzero: nNonZero,
+    min_achievable_p: minP,
     method: `Monte Carlo sign-flip (${monteCarlo})`,
   };
 }
@@ -149,12 +192,26 @@ export function exactBinomialTwoSided(wins, total) {
 }
 
 /**
- * Exact two-sided McNemar test on discordant pair counts (b = 1->0, c = 0->1).
+ * Exact McNemar test on discordant pair counts (b = 1->0, c = 0->1).
+ *
+ * @param {number} b - Count of discordant pairs in the predicted direction (e.g., O=1, D=0)
+ * @param {number} c - Count of discordant pairs in the opposite direction (e.g., O=0, D=1)
+ * @param {object} [opts]
+ * @param {"two-sided"|"greater"|"less"} [opts.alternative="two-sided"]
+ *   - "two-sided": H1: b != c
+ *   - "greater"  : H1: b > c (exact one-sided P(B >= b | n = b + c))
+ *   - "less"     : H1: c > b (exact one-sided P(C >= c | n = b + c))
  */
-export function mcnemarExact(b, c) {
+export function mcnemarExact(b, c, { alternative = "two-sided" } = {}) {
+  if (!Number.isInteger(b) || !Number.isInteger(c) || b < 0 || c < 0) {
+    throw new RangeError(`invalid McNemar counts: b=${b}, c=${c}`);
+  }
   const n = b + c;
   if (n === 0) return 1;
-  return exactBinomialTwoSided(Math.min(b, c), n);
+  if (alternative === "greater") return exactBinomialOneSided(b, n, 0.5);
+  if (alternative === "less") return exactBinomialOneSided(c, n, 0.5);
+  if (alternative === "two-sided") return exactBinomialTwoSided(Math.min(b, c), n);
+  throw new RangeError(`unknown alternative "${alternative}"`);
 }
 
 /**

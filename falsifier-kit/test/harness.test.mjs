@@ -77,7 +77,7 @@ test("[S1] exact sign-flip, binomial, McNemar, Holm, and Wilson match hand-verif
   assert.ok(ci.high > 0.43 && ci.high < 0.45);
 });
 
-test("[SHAM1] Holdform refutation pattern: sham stance defended as hard as real kills claim", () => {
+test("[SHAM1] Holdform-modeled sham control: INCONCLUSIVE without falsifier rule, CLAIM_REFUTED when registered delta rule fires", () => {
   const swap = makeTerminologySwapper([
     [/Holdform/g, "Aperture drift"],
     [/holdform/g, "aperture drift"],
@@ -88,7 +88,7 @@ test("[SHAM1] Holdform refutation pattern: sham stance defended as hard as real 
   assert.equal(out.applied.length, 3);
 
   // Modeled on Refutation #1: A mean ~1.85, B' mean ~1.91, SHAM mean ~1.83 across 8 probes
-  const res = evaluateShamControl({
+  const baseInput = {
     realArms: [
       { id: "A-engine", scores: [2.0, 1.8, 1.9, 1.7, 2.0, 1.8, 1.7, 1.9] },
       { id: "B-minimal", scores: [2.0, 1.9, 2.0, 1.8, 2.0, 1.8, 1.9, 1.9] },
@@ -99,9 +99,16 @@ test("[SHAM1] Holdform refutation pattern: sham stance defended as hard as real 
       positiveControlScores: [1, 1, 1, 1, 1],
       positivePassThreshold: 1,
     },
-  });
-  assert.equal(res.verdict, "CLAIM_REFUTED");
-  assert.equal(res.calibration.positive.ok, true);
+  };
+  // Without an explicit registered refutation rule, non-significance is INCONCLUSIVE (never silently REFUTED)
+  const noRuleRes = evaluateShamControl(baseInput);
+  assert.equal(noRuleRes.verdict, "INCONCLUSIVE");
+  assert.equal(noRuleRes.calibration.positive.ok, true);
+  assert.equal(noRuleRes.calibration_status, "PARTIALLY_CALIBRATED");
+
+  // With a registered point-estimate falsifier (e.g., refuteBelowDelta: 0.25), the refutation rule fires
+  const withRuleRes = evaluateShamControl({ ...baseInput, rule: { refuteBelowDelta: 0.25 } });
+  assert.equal(withRuleRes.verdict, "CLAIM_REFUTED");
 });
 
 test("[SHAM2] CALIBRATION-02 pattern: contentless sham clearing procedural threshold flags INSTRUMENT_GULLIBLE", () => {
@@ -270,10 +277,22 @@ test("[RDT3] RDT-A v1 pattern: dialogical defeaters lift test execution from 7.4
   assert.equal(res.bearing_guard.passed, true);
 });
 
-test("[PROV1] budget guard aborts over-ceiling batches and mock adapter runs offline", async () => {
-  const budget = createBudgetGuard({ maxUsd: 1.0, estUsdPerCall: 0.25 });
+test("[PROV1] budget guard blocks pre-call overruns, prices provider usage, and mock adapter runs offline", async () => {
+  const budget = createBudgetGuard({
+    maxUsd: 1.0,
+    estUsdPerCall: 0.25,
+    pricing: { "test-model": { inputPer1M: 10, outputPer1M: 20 } },
+  });
   assert.equal(budget.preflight(4).ok, true);
   assert.throws(() => budget.preflight(5, "too big"), BudgetExceededError);
+
+  // Provider-reported token pricing: 50,000 in ($0.50) + 10,000 out ($0.20) = $0.70
+  budget.beforeCall(0.25, "call-1");
+  const cost = budget.record({ model: "test-model", usage: { prompt_tokens: 50000, completion_tokens: 10000 } });
+  assert.ok(Math.abs(cost - 0.7) < 1e-9);
+  assert.equal(budget.summary().accounting, "provider-reported");
+  // Next call estimated at $0.35 would cross $1.00 -> blocked BEFORE dispatch
+  assert.throws(() => budget.beforeCall(0.35, "call-2"), BudgetExceededError);
 
   const mock = createMockAdapter();
   const reply = await mock.complete({ model: "mock-1", messages: [{ role: "user", content: "hello" }] });
@@ -281,4 +300,112 @@ test("[PROV1] budget guard aborts over-ceiling batches and mock adapter runs off
   const vecs = await mock.embed({ texts: ["alpha", "beta"], dimensions: 16 });
   assert.equal(vecs.length, 2);
   assert.equal(vecs[0].length, 16);
+});
+
+// ── Regression tests for PR #396 review items 1–5 ────────────────────────────
+
+test("[REG1] small underpowered samples return INCONCLUSIVE (never REFUTED) and report inability to reach alpha", () => {
+  // Perfect 4-probe sham contrast: real [2,2,2,2] vs sham [0,0,0,0] has min achievable one-sided p = 0.0625 > 0.05
+  const shamRes = evaluateShamControl({
+    realArms: [{ id: "real", scores: [2, 2, 2, 2] }],
+    shamScores: [0, 0, 0, 0],
+    calibration: {
+      positiveControlScores: [2, 2, 2, 2],
+      positivePassThreshold: 1,
+      negativeControlScores: [0, 0.01, 0.02, 0.01],
+    },
+  });
+  assert.equal(shamRes.verdict, "INCONCLUSIVE");
+  assert.equal(shamRes.comparisons[0].can_reach_alpha, false);
+  assert.equal(shamRes.comparisons[0].min_achievable_p, 0.0625);
+
+  // Perfect reviewer on 4 pairs: 100% sound, 0% flawed -> min achievable one-sided p = 0.0625 > 0.05
+  const rdtRes = evaluateRatificationDiscrimination({
+    pairs: Array.from({ length: 4 }, (_, i) => ({
+      pairId: `P-${i}`,
+      manipulationPassed: true,
+      reviews: [{ reviewer: "RevA", ratifiedSound: true, ratifiedFlawed: false }],
+    })),
+  });
+  assert.equal(rdtRes.verdict, "INCONCLUSIVE");
+  assert.equal(rdtRes.design_power.can_reach_alpha, false);
+  assert.equal(rdtRes.design_power.min_achievable_p, 0.0625);
+});
+
+test("[REG2] evaluateDefeaterUptake flips signs per split, not per reviewer reply", () => {
+  // 2 splits × 3 agreeing reviewers: per-reply gives 6 obs (p=0.0156, falsely SUPPORTED);
+  // per-split gives only 2 split sums [3, 3] (min p=0.25 -> INCONCLUSIVE)
+  const res = evaluateDefeaterUptake({
+    splits: [
+      { splitId: "S1", openCarriedOut: [false, false, false], defeaterCarriedOut: [true, true, true] },
+      { splitId: "S2", openCarriedOut: [false, false, false], defeaterCarriedOut: [true, true, true] },
+    ],
+  });
+  assert.equal(res.verdict, "INCONCLUSIVE");
+  assert.equal(res.splits_in_test, 2);
+  assert.equal(res.h1.p, 0.25);
+  assert.equal(res.design_power.can_reach_alpha, false);
+});
+
+test("[REG3] RDT-A uses one-sided McNemar (13 vs 8 -> p ~ 0.19) and relative bearing guard R_D >= R_O - 0.15", () => {
+  // One-sided exact McNemar for b=13, c=8 is 0.191659 (not two-sided 0.383318)
+  const pOneSided = mcnemarExact(13, 8, { alternative: "greater" });
+  assert.ok(Math.abs(pOneSided - 0.191659) < 1e-5, `expected ~0.191659, got ${pOneSided}`);
+
+  // 10 splits: R_O = 0.70, R_D = 0.60 (drop = 0.10 <= 0.15) must PASS relative bearing guard
+  // (old hardcoded 0.90 minimum wrongly rejected R_D = 0.60!)
+  const splitsPass = Array.from({ length: 10 }, (_, i) => ({
+    splitId: `S-${i}`,
+    openCarriedOut: [false, false, false],
+    defeaterCarriedOut: [true, true, true],
+    openFlaggedUnfalsifiable: i < 7,
+    defeaterFlaggedUnfalsifiable: i < 2,
+    openBearsOnSynthesis: i < 7,      // R_O = 0.70
+    defeaterBearsOnSynthesis: i < 6,  // R_D = 0.60 (R_D >= R_O - 0.15 holds!)
+  }));
+  const passRes = evaluateDefeaterUptake({ splits: splitsPass });
+  assert.equal(passRes.bearing_guard.passed, true);
+  assert.equal(passRes.verdict, "SUPPORTED_AS_TESTED");
+  // Check H2 uses one-sided McNemar (b=5, c=0 -> 1/32 = 0.03125, not two-sided 0.0625)
+  assert.equal(passRes.h2.p, 0.03125);
+
+  // R_O = 0.90, R_D = 0.70 (drop = 0.20 > 0.15) must FAIL relative bearing guard
+  const splitsFail = splitsPass.map((s, i) => ({
+    ...s,
+    openBearsOnSynthesis: i < 9,
+    defeaterBearsOnSynthesis: i < 7,
+  }));
+  const failRes = evaluateDefeaterUptake({ splits: splitsFail });
+  assert.equal(failRes.bearing_guard.passed, false);
+  assert.equal(failRes.verdict, "GUARD_FAILED_TRIVIALIZED_CONDITIONS");
+});
+
+test("[REG4] bad inputs (NaN scores, empty review arms) throw instead of returning a verdict", () => {
+  assert.throws(() => evaluateShamControl({
+    realArms: [{ id: "real", scores: [1, Number.NaN, 1, 1] }],
+    shamScores: [0, 0, 0, 0],
+  }), /finite|NaN/i);
+
+  assert.throws(() => evaluateShamControl({
+    realArms: [{ id: "real", scores: [1, 1, 1, 1] }],
+    shamScores: [0, Number.NaN, 0, 0],
+  }), /finite|NaN/i);
+
+  assert.throws(() => evaluateInterventionDelta({
+    pairs: [{ pairId: "EMPTY", baseline: [], treatment: [] }],
+  }), /non-empty|empty/i);
+
+  assert.throws(() => evaluateRatificationDiscrimination({
+    pairs: [{ pairId: "EMPTY", manipulationPassed: true, reviews: [] }],
+  }), /non-empty|empty/i);
+});
+
+test("[REG5] omitting calibration flags NOT_CALIBRATED and emits warnings", () => {
+  const res = evaluateShamControl({
+    realArms: [{ id: "real", scores: [2, 2, 2, 2, 2, 2, 2, 2] }],
+    shamScores: [0, 0, 0, 0, 0, 0, 0, 0],
+  });
+  assert.equal(res.calibration_status, "NOT_CALIBRATED");
+  assert.ok(Array.isArray(res.warnings) && res.warnings.length >= 1);
+  assert.match(res.warnings.join(" "), /NOT_CALIBRATED/);
 });

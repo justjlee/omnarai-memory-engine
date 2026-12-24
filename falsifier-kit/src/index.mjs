@@ -8,9 +8,11 @@ export {
 
 export {
   mulberry32,
+  assertFiniteNumberArray,
   mean,
   sd,
   round,
+  minSignFlipP,
   signFlipTest,
   exactBinomialOneSided,
   exactBinomialTwoSided,

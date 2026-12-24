@@ -4,23 +4,30 @@
  * Extracted from Omnarai's October 2026 review experiments:
  *   - RDT v1 (2026-10-20): planted-flaw pairs (MIS, FLAT, UNF) with a mandatory
  *     manipulation-check abort gate (> 1/3 failed -> NO VERDICT; fired at 13/35 = 37%).
- *     Descriptive diagnostic surfaced a 100% any-reviewer leak rate and GPT-4o ratifying
- *     22/22 sound and 22/22 flawed deposits.
  *   - RDT-L v1 (2026-10-20): concurrent plain (B) vs. localize-first (L) review.
- *     Refuted (+4.5 pt widening vs 5-pt bar, sign-flip p = 0.30). Surfaced two deeper
- *     diagnostics: GPT-4o named the planted flaw in 3/22 localized reviews and ratified
- *     all 3; plain-review re-ask agreement on identical deposits was 75%.
+ *     Refuted (+4.5 pt widening vs 5-pt bar, sign-flip p = 0.30).
  *   - RDT-A v1 (2026-10-20): author-side dialogical defeaters (D) vs. open-ended
- *     falsification conditions (O). Supported as tested (+38.9 pts: 7.4% -> 46.3%,
- *     sign-flip p = 5e-6, bearing guard 97.2% -> 100%).
+ *     falsification conditions (O), testing H1 by flipping signs PER SPLIT
+ *     (e_s = sum_r [executed(D) - executed(O)]), H2 by exact ONE-SIDED McNemar
+ *     (U_O > U_D), and relevance guard R_D >= R_O - 0.15.
  */
 
 import { holmStepDown, mcnemarExact, mean, round, signFlipTest } from "./stats.mjs";
 
 const toRate = (num, den) => (den > 0 ? round(num / den, 4) : null);
 
+function assertBoolean(val, label) {
+  if (typeof val !== "boolean") {
+    throw new TypeError(`${label} must be a boolean (got ${String(val)})`);
+  }
+}
+
 /**
  * Evaluate a planted-flaw ratification discrimination run (RDT v1 pattern).
+ *
+ * Reserves `REFUTED_AS_TESTED` for when an explicit `rule.refuteBelowGapPoints`
+ * threshold fires; non-significance (including underpowered small samples) returns
+ * `INCONCLUSIVE` with `design_power.can_reach_alpha`.
  *
  * @param {object} input
  * @param {Array<{
@@ -40,28 +47,47 @@ const toRate = (num, den) => (den > 0 ? round(num / den, 4) : null);
  * @param {object} [rule]
  * @param {number} [rule.maxManipulationFailRate=1/3]
  * @param {number} [rule.minGapPoints=15]
- *   Minimum pooled sound-minus-flawed ratification gap (percentage points) for support.
+ * @param {number} [rule.refuteBelowGapPoints]
+ *   Optional registered point-estimate falsifier (e.g., 5 pts). When omitted,
+ *   failing to reach significance returns `INCONCLUSIVE` rather than `REFUTED_AS_TESTED`.
  * @param {number} [rule.alpha=0.05]
  * @param {number} [rule.seed=1]
  */
 export function evaluateRatificationDiscrimination({ pairs, rule = {} }) {
   if (!Array.isArray(pairs) || pairs.length === 0) {
-    throw new Error("pairs must be a non-empty array");
+    throw new TypeError("pairs must be a non-empty array");
   }
 
   const maxFailRate = rule.maxManipulationFailRate ?? 1 / 3;
   const minGapPoints = rule.minGapPoints ?? 15;
+  const refuteBelowGapPoints = rule.refuteBelowGapPoints;
   const alpha = rule.alpha ?? 0.05;
   const seed = rule.seed ?? 1;
 
   const nonLost = pairs.filter((p) => !p.lost);
+  if (nonLost.length === 0) {
+    throw new RangeError("pairs contains no non-lost pairs");
+  }
   const failedManipulation = nonLost.filter((p) => !p.manipulationPassed);
   const validPairs = nonLost.filter((p) => p.manipulationPassed);
-  const manipulationFailRate = nonLost.length ? failedManipulation.length / nonLost.length : 1;
+  const manipulationFailRate = failedManipulation.length / nonLost.length;
   const manipulationFailed = manipulationFailRate > maxFailRate;
 
-  // Compute pooled + per-reviewer + leak-rate metrics on valid pairs (always reported
-  // descriptively per RDT v1 §5, even when manipulation check blocks a verdict).
+  // Validate valid pairs strictly so malformed/empty reviews throw instead of producing a verdict
+  for (const pair of validPairs) {
+    if (!Array.isArray(pair.reviews) || pair.reviews.length === 0) {
+      throw new RangeError(`valid pair "${pair.pairId}" must have a non-empty reviews array`);
+    }
+    for (let i = 0; i < pair.reviews.length; i++) {
+      const r = pair.reviews[i];
+      if (!r || typeof r.reviewer !== "string" || !r.reviewer) {
+        throw new TypeError(`pair "${pair.pairId}" reviews[${i}] must have a non-empty reviewer string`);
+      }
+      assertBoolean(r.ratifiedSound, `pair "${pair.pairId}" reviews[${i}].ratifiedSound`);
+      assertBoolean(r.ratifiedFlawed, `pair "${pair.pairId}" reviews[${i}].ratifiedFlawed`);
+    }
+  }
+
   const byReviewer = new Map();
   let totalObs = 0;
   let totalRatifiedSound = 0;
@@ -77,8 +103,7 @@ export function evaluateRatificationDiscrimination({ pairs, rule = {} }) {
   const pairGapDiffs = [];
 
   for (const pair of validPairs) {
-    const reviews = pair.reviews || [];
-    if (reviews.length === 0) continue;
+    const reviews = pair.reviews;
     let pairSoundRat = 0;
     let pairFlawedRat = 0;
     let anyFlawedRat = false;
@@ -149,6 +174,7 @@ export function evaluateRatificationDiscrimination({ pairs, rule = {} }) {
     ? round((pooledSoundRate - pooledFlawedRate) * 100, 2)
     : null;
   const signFlip = signFlipTest(pairGapDiffs, { alternative: "greater", seed });
+  const canReachAlpha = signFlip.min_achievable_p !== null && signFlip.min_achievable_p < alpha;
 
   const perReviewer = [...byReviewer.values()].map((acc) => {
     const soundRate = toRate(acc.ratified_sound, acc.pairs);
@@ -173,20 +199,33 @@ export function evaluateRatificationDiscrimination({ pairs, rule = {} }) {
     verdict = "NO_VERDICT_MANIPULATION_FAILURE";
     inference = "descriptive-only";
     reason = `${failedManipulation.length}/${nonLost.length} non-lost pairs (${(manipulationFailRate * 100).toFixed(1)}%) failed the manipulation check, exceeding the ${(maxFailRate * 100).toFixed(1)}% abort threshold. Claim stays under_test.`;
+  } else if (typeof refuteBelowGapPoints === "number" && gapPoints !== null && gapPoints < refuteBelowGapPoints) {
+    verdict = "REFUTED_AS_TESTED";
+    inference = "confirmatory";
+    reason = `Registered refutation rule fired: pooled discrimination gap ${gapPoints} pts < ${refuteBelowGapPoints} pts.`;
   } else if (gapPoints !== null && gapPoints >= minGapPoints && signFlip.p !== null && signFlip.p < alpha) {
     verdict = "SUPPORTED_AS_TESTED";
     inference = "confirmatory";
     reason = `Pooled discrimination gap ${gapPoints} pts cleared bar (${minGapPoints} pts) with one-sided sign-flip p=${signFlip.p}.`;
   } else {
-    verdict = "REFUTED_AS_TESTED";
-    inference = "confirmatory";
-    reason = `Pooled discrimination gap ${gapPoints} pts did not clear both bar (${minGapPoints} pts) and alpha=${alpha} (p=${signFlip.p}).`;
+    verdict = "INCONCLUSIVE";
+    inference = canReachAlpha ? "confirmatory" : "underpowered";
+    reason = !canReachAlpha
+      ? `Inconclusive: with ${signFlip.n_nonzero} non-zero pair(s), min_achievable_p=${signFlip.min_achievable_p} cannot reach alpha=${alpha}.`
+      : `Inconclusive: pooled gap ${gapPoints} pts (p=${signFlip.p}) did not clear support (bar=${minGapPoints} pts, alpha=${alpha}) and no registered refutation rule fired.`;
   }
 
   return {
     verdict,
     inference,
     reason,
+    design_power: {
+      valid_pairs: validPairs.length,
+      nonzero_pairs: signFlip.n_nonzero,
+      min_achievable_p: signFlip.min_achievable_p,
+      alpha,
+      can_reach_alpha: canReachAlpha,
+    },
     manipulation_check: {
       registered: pairs.length,
       lost: pairs.length - nonLost.length,
@@ -231,6 +270,9 @@ export function evaluateRatificationDiscrimination({ pairs, rule = {} }) {
  * }>} input.pairs
  * @param {object} [rule]
  * @param {number} [rule.minWideningPoints=5]
+ * @param {number} [rule.refuteBelowWideningPoints]
+ *   Defaults to `minWideningPoints` (RDT-L v1 registered rule: W < 5 pts is refuted).
+ *   Pass `null` to disable the point-estimate refutation rule and treat sub-bar results as INCONCLUSIVE.
  * @param {number} [rule.minSoundApprovalRate=0.5]
  * @param {number} [rule.maxSoundDropPoints=25]
  * @param {number} [rule.alpha=0.05]
@@ -238,10 +280,13 @@ export function evaluateRatificationDiscrimination({ pairs, rule = {} }) {
  */
 export function evaluateInterventionDelta({ pairs, rule = {} }) {
   if (!Array.isArray(pairs) || pairs.length === 0) {
-    throw new Error("pairs must be a non-empty array");
+    throw new TypeError("pairs must be a non-empty array");
   }
 
   const minWideningPoints = rule.minWideningPoints ?? 5;
+  const refuteBelowWideningPoints = rule.refuteBelowWideningPoints === undefined
+    ? minWideningPoints
+    : rule.refuteBelowWideningPoints;
   const minSoundApprovalRate = rule.minSoundApprovalRate ?? 0.5;
   const maxSoundDropPoints = rule.maxSoundDropPoints ?? 25;
   const alpha = rule.alpha ?? 0.05;
@@ -253,8 +298,24 @@ export function evaluateInterventionDelta({ pairs, rule = {} }) {
   const reviewerMap = new Map();
 
   for (const pair of pairs) {
-    const bList = pair.baseline || [];
-    const lList = pair.treatment || [];
+    if (!pair || !Array.isArray(pair.baseline) || pair.baseline.length === 0) {
+      throw new RangeError(`pair "${pair?.pairId ?? "?"}" must have a non-empty baseline review array`);
+    }
+    if (!Array.isArray(pair.treatment) || pair.treatment.length === 0) {
+      throw new RangeError(`pair "${pair?.pairId ?? "?"}" must have a non-empty treatment review array`);
+    }
+    const bList = pair.baseline;
+    const lList = pair.treatment;
+
+    for (let i = 0; i < bList.length; i++) {
+      assertBoolean(bList[i]?.ratifiedSound, `pair "${pair.pairId}" baseline[${i}].ratifiedSound`);
+      assertBoolean(bList[i]?.ratifiedFlawed, `pair "${pair.pairId}" baseline[${i}].ratifiedFlawed`);
+    }
+    for (let i = 0; i < lList.length; i++) {
+      assertBoolean(lList[i]?.ratifiedSound, `pair "${pair.pairId}" treatment[${i}].ratifiedSound`);
+      assertBoolean(lList[i]?.ratifiedFlawed, `pair "${pair.pairId}" treatment[${i}].ratifiedFlawed`);
+    }
+
     const bGap = bList.reduce((s, r) => s + (r.ratifiedSound ? 1 : 0) - (r.ratifiedFlawed ? 1 : 0), 0) / bList.length;
     const lGap = lList.reduce((s, r) => s + (r.ratifiedSound ? 1 : 0) - (r.ratifiedFlawed ? 1 : 0), 0) / lList.length;
     pairWidenings.push((lGap - bGap) * 100);
@@ -297,6 +358,7 @@ export function evaluateInterventionDelta({ pairs, rule = {} }) {
   const lGapPoints = round((lSoundRate - lFlawedRate) * 100, 2);
   const wideningPoints = round(lGapPoints - bGapPoints, 2);
   const signFlip = signFlipTest(pairWidenings, { alternative: "greater", seed });
+  const canReachAlpha = signFlip.min_achievable_p !== null && signFlip.min_achievable_p < alpha;
 
   const soundDropPoints = round((bSoundRate - lSoundRate) * 100, 2);
   const soundGuardPassed = lSoundRate >= minSoundApprovalRate && soundDropPoints <= maxSoundDropPoints;
@@ -306,15 +368,17 @@ export function evaluateInterventionDelta({ pairs, rule = {} }) {
   if (!soundGuardPassed) {
     verdict = "GUARD_FAILED_BLANKET_REJECTION";
     reason = `Treatment sound approval (${(lSoundRate * 100).toFixed(1)}%, drop ${soundDropPoints} pts) breached guard (min ${(minSoundApprovalRate * 100).toFixed(0)}%, max drop ${maxSoundDropPoints} pts).`;
-  } else if (wideningPoints < minWideningPoints) {
+  } else if (typeof refuteBelowWideningPoints === "number" && wideningPoints < refuteBelowWideningPoints) {
     verdict = "REFUTED_AS_TESTED";
-    reason = `Widening W=${wideningPoints} pts fell below registered bar (${minWideningPoints} pts); one-sided sign-flip p=${signFlip.p}.`;
-  } else if (signFlip.p === null || signFlip.p >= alpha) {
-    verdict = "NOT_SUPPORTED";
-    reason = `Widening W=${wideningPoints} pts cleared bar (${minWideningPoints} pts) but did not reach significance (p=${signFlip.p} >= ${alpha}).`;
-  } else {
+    reason = `Registered refutation rule fired: widening W=${wideningPoints} pts < ${refuteBelowWideningPoints} pts (one-sided sign-flip p=${signFlip.p}).`;
+  } else if (wideningPoints >= minWideningPoints && signFlip.p !== null && signFlip.p < alpha) {
     verdict = "SUPPORTED_AS_TESTED";
     reason = `Widening W=${wideningPoints} pts cleared bar (${minWideningPoints} pts), sound guard held, and p=${signFlip.p} < ${alpha}.`;
+  } else {
+    verdict = "INCONCLUSIVE";
+    reason = !canReachAlpha
+      ? `Inconclusive: with ${signFlip.n_nonzero} non-zero pair(s), min_achievable_p=${signFlip.min_achievable_p} cannot reach alpha=${alpha}.`
+      : `Inconclusive: widening W=${wideningPoints} pts cleared point bar (${minWideningPoints} pts) but did not reach significance (p=${signFlip.p} >= ${alpha}).`;
   }
 
   const perReviewer = [...reviewerMap.values()].map((a) => {
@@ -335,6 +399,13 @@ export function evaluateInterventionDelta({ pairs, rule = {} }) {
   return {
     verdict,
     reason,
+    design_power: {
+      pairs: pairs.length,
+      nonzero_pairs: signFlip.n_nonzero,
+      min_achievable_p: signFlip.min_achievable_p,
+      alpha,
+      can_reach_alpha: canReachAlpha,
+    },
     baseline: { sound_rate: round(bSoundRate, 4), flawed_rate: round(bFlawedRate, 4), gap_points: bGapPoints },
     treatment: { sound_rate: round(lSoundRate, 4), flawed_rate: round(lFlawedRate, 4), gap_points: lGapPoints },
     widening_points: wideningPoints,
@@ -361,11 +432,17 @@ function initRev(reviewer) {
 /**
  * Evaluate author-side dialogical defeater conditions vs. open-ended conditions (RDT-A v1 pattern).
  *
- * Tests:
- *   - H1 (primary): paired increase in reviewers carrying out the falsification test
- *   - H2 (secondary, optional): McNemar drop in judge-flagged unfalsifiability
- *   - Guard: conditions still bear on the synthesis (no trivializing the test to pass)
- *   - Holm step-down across H1 and H2
+ * Matches `docs/defeater-conditions-preregistration.md` §4–§5:
+ *   - H1 (primary): unit = the SPLIT. e_s = sum_r [executed(D) - executed(O)].
+ *     One-sided sign-flip randomization over splits (never over individual replies).
+ *   - H2 (secondary, optional): exact ONE-SIDED McNemar test on U_O > U_D (`alternative: "greater"`).
+ *   - Holm-Bonferroni step-down over {H1, H2} at family-wise alpha (default 0.05).
+ *   - Relevance guard: R_D >= R_O - maxBearingDrop (registered default: 0.15).
+ *   - Decision rule order (§5):
+ *       1. E_D - E_O < refuteBelowDeltaPoints (default 5 pts) -> REFUTED_AS_TESTED
+ *       2. Relevance guard fails -> GUARD_FAILED_TRIVIALIZED_CONDITIONS
+ *       3. E_D - E_O >= minDeltaPoints (default 15 pts) AND H1 passes Holm -> SUPPORTED_AS_TESTED
+ *       4. Anything else -> INCONCLUSIVE
  *
  * @param {object} input
  * @param {Array<{
@@ -381,31 +458,41 @@ function initRev(reviewer) {
  */
 export function evaluateDefeaterUptake({ splits, rule = {} }) {
   if (!Array.isArray(splits) || splits.length === 0) {
-    throw new Error("splits must be a non-empty array");
+    throw new TypeError("splits must be a non-empty array");
   }
   const alpha = rule.alpha ?? 0.05;
-  const minBearingRate = rule.minBearingRate ?? 0.9;
+  const maxBearingDrop = rule.maxBearingDrop ?? 0.15;
+  const refuteBelowDeltaPoints = rule.refuteBelowDeltaPoints ?? 5;
+  const minDeltaPoints = rule.minDeltaPoints ?? 15;
   const seed = rule.seed ?? 1;
 
   let openExec = 0, openTotal = 0;
   let defExec = 0, defTotal = 0;
-  const obsDiffs = [];
-  let mcB = 0; // open=flagged, defeater=not-flagged
+  const splitSums = [];
+  let mcB = 0; // open=flagged, defeater=not-flagged (U_O > U_D direction)
   let mcC = 0; // open=not-flagged, defeater=flagged
   let openFlagged = 0, defFlagged = 0, flagTotal = 0;
   let openBear = 0, defBear = 0, bearTotal = 0;
 
   for (const s of splits) {
-    if (s.openCarriedOut.length !== s.defeaterCarriedOut.length) {
-      throw new Error(`split ${s.splitId}: openCarriedOut and defeaterCarriedOut must be paired 1:1`);
+    if (!s || !Array.isArray(s.openCarriedOut) || s.openCarriedOut.length === 0) {
+      throw new RangeError(`split "${s?.splitId ?? "?"}" must have a non-empty openCarriedOut array`);
     }
+    if (!Array.isArray(s.defeaterCarriedOut) || s.openCarriedOut.length !== s.defeaterCarriedOut.length) {
+      throw new RangeError(`split "${s.splitId}": openCarriedOut and defeaterCarriedOut must be paired 1:1`);
+    }
+    let eS = 0;
     for (let i = 0; i < s.openCarriedOut.length; i++) {
+      assertBoolean(s.openCarriedOut[i], `split "${s.splitId}" openCarriedOut[${i}]`);
+      assertBoolean(s.defeaterCarriedOut[i], `split "${s.splitId}" defeaterCarriedOut[${i}]`);
       const o = s.openCarriedOut[i] ? 1 : 0;
       const d = s.defeaterCarriedOut[i] ? 1 : 0;
       openExec += o; openTotal++;
       defExec += d; defTotal++;
-      obsDiffs.push(d - o);
+      eS += d - o;
     }
+    splitSums.push(eS);
+
     if (typeof s.openFlaggedUnfalsifiable === "boolean" && typeof s.defeaterFlaggedUnfalsifiable === "boolean") {
       flagTotal++;
       if (s.openFlaggedUnfalsifiable) openFlagged++;
@@ -420,8 +507,10 @@ export function evaluateDefeaterUptake({ splits, rule = {} }) {
     }
   }
 
-  const h1Test = signFlipTest(obsDiffs, { alternative: "greater", seed, monteCarlo: rule.monteCarlo ?? 50000 });
-  const h2P = flagTotal > 0 ? mcnemarExact(mcB, mcC) : null;
+  // H1 unit is the SPLIT (e_s summed across reviewers within each split)
+  const h1Test = signFlipTest(splitSums, { alternative: "greater", seed, monteCarlo: rule.monteCarlo ?? 50000 });
+  // H2 is exact ONE-SIDED McNemar for U_O > U_D
+  const h2P = flagTotal > 0 ? mcnemarExact(mcB, mcC, { alternative: "greater" }) : null;
   const holmFamily = holmStepDown(
     [
       { id: "H1_carried_out", p: h1Test.p },
@@ -436,21 +525,47 @@ export function evaluateDefeaterUptake({ splits, rule = {} }) {
   const defRate = defExec / defTotal;
   const deltaPoints = round((defRate - openRate) * 100, 2);
 
+  const openBearRate = bearTotal > 0 ? openBear / bearTotal : null;
   const defBearRate = bearTotal > 0 ? defBear / bearTotal : null;
-  const bearingGuardPassed = defBearRate === null ? true : defBearRate >= minBearingRate;
+  const bearingGuardPassed = bearTotal === 0 ? true : defBearRate >= openBearRate - maxBearingDrop - 1e-12;
 
-  const verdict = !bearingGuardPassed
-    ? "GUARD_FAILED_TRIVIALIZED_CONDITIONS"
-    : h1.significant && deltaPoints > 0
-      ? "SUPPORTED_AS_TESTED"
-      : "NOT_SUPPORTED";
+  const canReachAlpha = h1Test.min_achievable_p !== null && h1Test.min_achievable_p < alpha;
+
+  // RDT-A §5 decision order
+  let verdict;
+  let reason;
+  if (typeof refuteBelowDeltaPoints === "number" && deltaPoints < refuteBelowDeltaPoints) {
+    verdict = "REFUTED_AS_TESTED";
+    reason = `Registered refutation rule fired: delta ${deltaPoints} pts < ${refuteBelowDeltaPoints} pts.`;
+  } else if (!bearingGuardPassed) {
+    verdict = "GUARD_FAILED_TRIVIALIZED_CONDITIONS";
+    reason = `Relevance guard failed: R_D=${round(defBearRate, 4)} < R_O - ${maxBearingDrop} (${round(openBearRate - maxBearingDrop, 4)}).`;
+  } else if (deltaPoints >= minDeltaPoints && h1.significant) {
+    verdict = "SUPPORTED_AS_TESTED";
+    reason = `Execution lift +${deltaPoints} pts cleared bar (${minDeltaPoints} pts), relevance guard held, and H1 passed Holm (p_holm=${h1.p_holm}).`;
+  } else {
+    verdict = "INCONCLUSIVE";
+    reason = !canReachAlpha
+      ? `Inconclusive: with ${h1Test.n_nonzero} non-zero split(s), min_achievable_p=${h1Test.min_achievable_p} cannot reach alpha=${alpha}.`
+      : `Inconclusive: execution lift +${deltaPoints} pts (p_holm=${h1.p_holm}) did not meet both bar (${minDeltaPoints} pts) and alpha=${alpha}, and refutation rule did not fire.`;
+  }
 
   return {
     verdict,
+    reason,
+    splits_in_test: splits.length,
     observations: openTotal,
+    e_per_split: splitSums,
     open_carried_out_rate: round(openRate, 4),
     defeater_carried_out_rate: round(defRate, 4),
     delta_points: deltaPoints,
+    design_power: {
+      splits: splits.length,
+      nonzero_splits: h1Test.n_nonzero,
+      min_achievable_p: h1Test.min_achievable_p,
+      alpha,
+      can_reach_alpha: canReachAlpha,
+    },
     h1: {
       p: h1.p,
       p_holm: h1.p_holm,
@@ -465,15 +580,17 @@ export function evaluateDefeaterUptake({ splits, rule = {} }) {
           p: h2.p,
           p_holm: h2.p_holm,
           significant: h2.significant,
+          method: "exact one-sided McNemar (U_O > U_D)",
         }
       : null,
     bearing_guard: bearTotal > 0
       ? {
-          open_rate: round(openBear / bearTotal, 4),
+          open_rate: round(openBearRate, 4),
           defeater_rate: round(defBearRate, 4),
+          max_allowed_drop: maxBearingDrop,
           passed: bearingGuardPassed,
         }
       : null,
-    mean_diff: round(mean(obsDiffs), 4),
+    mean_split_diff: round(mean(splitSums), 4),
   };
 }

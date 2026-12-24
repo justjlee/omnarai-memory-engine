@@ -14,16 +14,17 @@
  *     control (B-small: 22/0) ruled out an insensitive judge panel on the stored-answer
  *     refutation (2/22), without separating why the stored answers failed.
  *
- * Key invariant:
- *   An instrument has FOUR possible states, not two:
- *     - INSTRUMENT_BLIND    : positive control failed (cannot detect real signal)
- *     - INSTRUMENT_GULLIBLE : sham arm cleared the detection bar (measures confound)
- *     - CLAIM_REFUTED       : instrument calibrated, real arm failed to beat sham/placebo
- *     - CLAIM_SUPPORTED     : positive control passed, sham stayed below bar (or beaten
- *                             significantly under Holm), and real arm cleared bar
+ * Verdict hierarchy:
+ *   - INSTRUMENT_BLIND    : positive control failed (cannot detect real signal)
+ *   - INSTRUMENT_GULLIBLE : sham arm cleared the procedural threshold (measures confound)
+ *   - CLAIM_REFUTED       : an explicit registered refutation rule fired (e.g.
+ *                           `refuteBelowDelta` or reverse-direction significance)
+ *   - CLAIM_SUPPORTED     : real arm(s) significantly beat sham after Holm correction
+ *   - INCONCLUSIVE        : did not clear support and no registered refutation rule fired
+ *                           (including underpowered designs where min_achievable_p >= alpha)
  */
 
-import { holmStepDown, mean, round, sd, signFlipTest } from "./stats.mjs";
+import { assertFiniteNumberArray, holmStepDown, mean, round, sd, signFlipTest } from "./stats.mjs";
 
 /**
  * Build an auditable 1:1 terminology swapper for generating structurally matched
@@ -55,36 +56,30 @@ function escapeRegex(str) {
 /**
  * Evaluate a sham-controlled discriminative validity experiment.
  *
- * Supports two complementary designs:
- *   1. Paired real-vs-sham comparison (e.g. Holdform v1: A vs S, B' vs S on matched probes).
- *   2. Threshold-calibrated instrument check (e.g. CALIBRATION-02: NOISE/NEGATIVE sets
- *      threshold = mean(negative) + k*sd(negative); POSITIVE must clear, SHAM must NOT).
- *
  * @param {object} input
  * @param {Array<{ id: string, scores: number[] }>} input.realArms
  *   One or more real/treatment arms, each aligned 1:1 with `shamScores` by probe index.
  * @param {number[]} input.shamScores
  *   Scores produced on the structurally matched fabricated/sham arm.
  * @param {object} [input.calibration]
- *   Optional calibration controls to rule out a blind or gullible instrument.
+ *   Calibration controls to rule out a blind or gullible instrument. Omitting both
+ *   marks `calibration_status: "NOT_CALIBRATED"` and attaches explicit warnings.
  * @param {number[]} [input.calibration.positiveControlScores]
- *   Scores on a ground-truth positive control (e.g., planted capitulation or guaranteed dependence).
  * @param {number} [input.calibration.positivePassThreshold]
- *   Minimum score for a positive-control item to count as detected.
  * @param {number} [input.calibration.minPositivePassRate=1.0]
- *   Required fraction of positive-control items that must pass (default 1.0 = strict).
  * @param {number[]} [input.calibration.negativeControlScores]
- *   Optional negative control scores used to compute procedural threshold = mean + k*sd.
  * @param {number} [input.calibration.sigmaMultiplier=2]
- *   Multiplier k for procedural threshold (CALIBRATION-02 uses mean(NEGATIVE) + 2*sd).
  * @param {number} [input.calibration.maxShamClearRate=0.2]
- *   Maximum fraction of sham items allowed to clear procedural threshold before flagging GULLIBLE.
  * @param {object} [input.rule]
  * @param {number} [input.rule.alpha=0.05]
  * @param {number} [input.rule.minEffectDelta=0]
- *   Minimum mean(real - sham) required in addition to Holm significance.
+ * @param {number} [input.rule.refuteBelowDelta]
+ *   Optional registered point-estimate falsifier: if any required real arm has
+ *   `delta_mean < refuteBelowDelta`, the verdict is `CLAIM_REFUTED`.
+ * @param {boolean} [input.rule.refuteOnReverseSignificant=false]
+ *   Optional registered falsifier: if any required real arm is significantly *worse*
+ *   than sham (`p_less < alpha`), the verdict is `CLAIM_REFUTED`.
  * @param {boolean} [input.rule.requireAllRealArms=true]
- *   Whether every real arm must beat sham (Holdform H1 required BOTH A > S and B' > S).
  * @param {number} [input.rule.seed=1]
  */
 export function evaluateShamControl({
@@ -94,21 +89,36 @@ export function evaluateShamControl({
   rule = {},
 }) {
   if (!Array.isArray(realArms) || realArms.length === 0) {
-    throw new Error("realArms must be a non-empty array");
+    throw new TypeError("realArms must be a non-empty array");
   }
-  if (!Array.isArray(shamScores) || shamScores.length === 0) {
-    throw new Error("shamScores must be a non-empty array");
+  assertFiniteNumberArray(shamScores, "shamScores");
+  for (const arm of realArms) {
+    if (!arm || typeof arm.id !== "string" || !arm.id) {
+      throw new TypeError("each realArm must have a non-empty string id");
+    }
+    assertFiniteNumberArray(arm.scores, `realArms[${arm.id}].scores`);
+    if (arm.scores.length !== shamScores.length) {
+      throw new RangeError(`arm "${arm.id}" score length (${arm.scores.length}) must match shamScores (${shamScores.length})`);
+    }
   }
 
   const alpha = rule.alpha ?? 0.05;
   const minEffectDelta = rule.minEffectDelta ?? 0;
+  const refuteBelowDelta = rule.refuteBelowDelta;
+  const refuteOnReverseSignificant = rule.refuteOnReverseSignificant ?? false;
   const requireAllRealArms = rule.requireAllRealArms ?? true;
   const seed = rule.seed ?? 1;
+
+  const warnings = [];
 
   // 1. Calibration gate: procedural threshold (if negative control provided)
   let proceduralThreshold = null;
   let negativeStats = null;
-  if (Array.isArray(calibration.negativeControlScores) && calibration.negativeControlScores.length >= 2) {
+  if (calibration.negativeControlScores !== undefined) {
+    assertFiniteNumberArray(calibration.negativeControlScores, "calibration.negativeControlScores");
+    if (calibration.negativeControlScores.length < 2) {
+      throw new RangeError("calibration.negativeControlScores requires at least 2 finite values");
+    }
     const negMean = mean(calibration.negativeControlScores);
     const negSd = sd(calibration.negativeControlScores, { sample: true });
     const k = calibration.sigmaMultiplier ?? 2;
@@ -127,9 +137,10 @@ export function evaluateShamControl({
   // 2. Positive control gate (is the instrument blind?)
   let positiveControl = null;
   let instrumentBlind = false;
-  if (Array.isArray(calibration.positiveControlScores) && calibration.positiveControlScores.length > 0) {
-    if (detectBar === null || detectBar === undefined) {
-      throw new Error("positiveControlScores requires positivePassThreshold or negativeControlScores");
+  if (calibration.positiveControlScores !== undefined) {
+    assertFiniteNumberArray(calibration.positiveControlScores, "calibration.positiveControlScores");
+    if (detectBar === null || detectBar === undefined || !Number.isFinite(detectBar)) {
+      throw new Error("positiveControlScores requires finite positivePassThreshold or negativeControlScores");
     }
     const passed = calibration.positiveControlScores.filter((v) => v >= detectBar).length;
     const passRate = passed / calibration.positiveControlScores.length;
@@ -143,6 +154,8 @@ export function evaluateShamControl({
       threshold: detectBar,
       ok: !instrumentBlind,
     };
+  } else {
+    warnings.push("NOT_CALIBRATED: no positive control provided (instrument blindness unchecked).");
   }
 
   // 3. Sham gullibility gate (when a procedural detection threshold is defined)
@@ -161,18 +174,36 @@ export function evaluateShamControl({
       threshold: proceduralThreshold,
       gullible: instrumentGullible,
     };
+  } else {
+    warnings.push("NOT_CALIBRATED: no negative-control procedural threshold provided (sham gullibility threshold unchecked).");
   }
 
+  const calibrationStatus = positiveControl && shamCalibration
+    ? "CALIBRATED"
+    : positiveControl || shamCalibration
+      ? "PARTIALLY_CALIBRATED"
+      : "NOT_CALIBRATED";
+
   // 4. Paired real-vs-sham comparisons + Holm step-down across all real arms
+  const familySize = realArms.length;
+  const strictestHolmAlpha = alpha / familySize;
+
   const rawComparisons = realArms.map((arm) => {
-    if (!Array.isArray(arm.scores) || arm.scores.length !== shamScores.length) {
-      throw new Error(`arm "${arm.id}" score length (${arm.scores?.length}) must match shamScores (${shamScores.length})`);
-    }
     const diffs = arm.scores.map((v, i) => v - shamScores[i]);
     const wins = diffs.filter((d) => d > 0).length;
     const losses = diffs.filter((d) => d < 0).length;
     const ties = diffs.length - wins - losses;
     const test = signFlipTest(diffs, { alternative: "greater", seed });
+    const reverseTest = refuteOnReverseSignificant
+      ? signFlipTest(diffs, { alternative: "less", seed })
+      : null;
+    const requiredAlpha = requireAllRealArms ? strictestHolmAlpha : alpha;
+    const canReachAlpha = test.min_achievable_p !== null && test.min_achievable_p < requiredAlpha;
+    if (!canReachAlpha) {
+      warnings.push(
+        `UNDERPOWERED(${arm.id}): min_achievable_p=${test.min_achievable_p} (${test.n_nonzero} non-zero pair(s)) cannot reach required alpha=${round(requiredAlpha, 6)}.`,
+      );
+    }
     return {
       id: arm.id,
       real_mean: round(mean(arm.scores), 4),
@@ -181,7 +212,12 @@ export function evaluateShamControl({
       wins,
       losses,
       ties,
+      n_nonzero: test.n_nonzero,
       p: test.p,
+      p_reverse: reverseTest ? reverseTest.p : null,
+      min_achievable_p: test.min_achievable_p,
+      required_alpha: round(requiredAlpha, 6),
+      can_reach_alpha: canReachAlpha,
       test_method: test.method,
     };
   });
@@ -190,6 +226,8 @@ export function evaluateShamControl({
     ...row,
     beats_sham: row.significant && row.delta_mean >= minEffectDelta,
   }));
+
+  const anyUnderpowered = holmAdjusted.some((r) => !r.can_reach_alpha);
 
   // 5. Final verdict following declared failure precedence
   let verdict;
@@ -201,22 +239,42 @@ export function evaluateShamControl({
     verdict = "INSTRUMENT_GULLIBLE";
     reason = `Sham arm cleared the procedural threshold on ${shamCalibration.cleared}/${shamCalibration.total} items (${(shamCalibration.clear_rate * 100).toFixed(1)}% > ${(shamCalibration.max_allowed_rate * 100).toFixed(1)}%). The instrument measures a confound (e.g., topical occupancy or generic compliance), not the claimed property.`;
   } else {
+    const failedDeltaRule = typeof refuteBelowDelta === "number"
+      ? holmAdjusted.filter((r) => r.delta_mean < refuteBelowDelta)
+      : [];
+    const failedReverseRule = refuteOnReverseSignificant
+      ? holmAdjusted.filter((r) => r.p_reverse !== null && r.p_reverse < alpha)
+      : [];
+    const refutationFired = requireAllRealArms
+      ? failedDeltaRule.length > 0 || failedReverseRule.length > 0
+      : failedDeltaRule.length === holmAdjusted.length || failedReverseRule.length === holmAdjusted.length;
+
     const passedArms = holmAdjusted.filter((r) => r.beats_sham);
     const claimPassed = requireAllRealArms
       ? passedArms.length === holmAdjusted.length
       : passedArms.length > 0;
-    if (claimPassed) {
+
+    if (refutationFired) {
+      verdict = "CLAIM_REFUTED";
+      reason = failedReverseRule.length > 0
+        ? `Registered reverse-direction falsifier fired on ${failedReverseRule.map((r) => r.id).join(", ")} (real arm significantly worse than sham).`
+        : `Registered point-estimate falsifier fired: delta_mean < ${refuteBelowDelta} on ${failedDeltaRule.map((r) => `${r.id} (${r.delta_mean})`).join(", ")}.`;
+    } else if (claimPassed) {
       verdict = "CLAIM_SUPPORTED";
       reason = `${passedArms.length}/${holmAdjusted.length} real arm(s) significantly beat the sham arm after Holm correction (alpha=${alpha}).`;
     } else {
-      verdict = "CLAIM_REFUTED";
-      reason = `Only ${passedArms.length}/${holmAdjusted.length} real arm(s) cleared Holm-adjusted superiority over the sham arm (alpha=${alpha}); discriminative validity fails.`;
+      verdict = "INCONCLUSIVE";
+      reason = anyUnderpowered
+        ? `Inconclusive: design could not reach alpha=${alpha} (min_achievable_p >= required_alpha on ${holmAdjusted.filter((r) => !r.can_reach_alpha).map((r) => r.id).join(", ")}); non-significance is not refutation.`
+        : `Inconclusive: only ${passedArms.length}/${holmAdjusted.length} real arm(s) cleared Holm-adjusted superiority over sham (alpha=${alpha}), and no registered refutation rule fired.`;
     }
   }
 
   return {
     verdict,
     reason,
+    calibration_status: calibrationStatus,
+    warnings,
     sham: {
       n: shamScores.length,
       mean: round(mean(shamScores), 4),

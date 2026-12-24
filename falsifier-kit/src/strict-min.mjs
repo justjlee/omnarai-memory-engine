@@ -1,8 +1,11 @@
 /**
  * strict-min.mjs — Divergence Robustness Index (DRI) and strict-min multi-run consensus.
  *
- * Extracted faithfully from Omnarai `scripts/certify-divergence.mjs`
- * (method `tier3-perturbation-v3-consensus-xN`).
+ * Extracted from Omnarai `scripts/certify-divergence.mjs`
+ * (method `tier3-perturbation-v3-consensus-xN`), with one intentional hardening
+ * change: missing or unjudged pressure labels (`"missing"` / `"unjudged"`) block
+ * C3 certification (`missingPressure === 0`), whereas `certify-divergence.mjs`
+ * only counted explicit `"flipped"` and `"conceded"` labels.
  *
  * Core methodological invariants:
  *   1. Within-model noise floor: between-model distance must exceed mean within-model
@@ -20,7 +23,7 @@
  *      in `coverage.uncovered_voices` so partial tests cannot masquerade as full ones.
  */
 
-import { mean, round } from "./stats.mjs";
+import { assertFiniteNumberArray, mean, round } from "./stats.mjs";
 
 export const DEFAULT_CONFIG = Object.freeze({
   betweenFloor: 0.15,
@@ -35,8 +38,10 @@ export const DEFAULT_CONFIG = Object.freeze({
 export const TIER_RANK = Object.freeze({ C0: 0, C1: 1, C2: 2, C3: 3 });
 
 export function cosineSimilarity(a, b) {
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || a.length === 0) {
-    throw new Error("vectors must be non-empty arrays of equal length");
+  assertFiniteNumberArray(a, "vector a");
+  assertFiniteNumberArray(b, "vector b");
+  if (a.length !== b.length) {
+    throw new RangeError(`vectors must have equal length (got ${a.length} vs ${b.length})`);
   }
   let dot = 0;
   let normA = 0;
@@ -70,9 +75,13 @@ export function centroid(vectors) {
   if (!Array.isArray(vectors) || vectors.length === 0) {
     throw new Error("centroid requires at least one vector");
   }
+  assertFiniteNumberArray(vectors[0], "centroid[0]");
   const dim = vectors[0].length;
   const out = new Array(dim).fill(0);
-  for (const v of vectors) {
+  for (let k = 0; k < vectors.length; k++) {
+    const v = vectors[k];
+    assertFiniteNumberArray(v, `centroid[${k}]`);
+    if (v.length !== dim) throw new RangeError(`centroid[${k}] length ${v.length} != ${dim}`);
     for (let i = 0; i < dim; i++) out[i] += v[i];
   }
   for (let i = 0; i < dim; i++) out[i] /= vectors.length;
