@@ -271,8 +271,8 @@ export function evaluateRatificationDiscrimination({ pairs, rule = {} }) {
  * @param {object} [rule]
  * @param {number} [rule.minWideningPoints=5]
  * @param {number} [rule.refuteBelowWideningPoints]
- *   Defaults to `minWideningPoints` (RDT-L v1 registered rule: W < 5 pts is refuted).
- *   Pass `null` to disable the point-estimate refutation rule and treat sub-bar results as INCONCLUSIVE.
+ *   Optional registered point-estimate falsifier (e.g., RDT-L v1 registered W < 5 pts).
+ *   When omitted, sub-bar results return INCONCLUSIVE rather than REFUTED_AS_TESTED.
  * @param {number} [rule.minSoundApprovalRate=0.5]
  * @param {number} [rule.maxSoundDropPoints=25]
  * @param {number} [rule.alpha=0.05]
@@ -284,9 +284,7 @@ export function evaluateInterventionDelta({ pairs, rule = {} }) {
   }
 
   const minWideningPoints = rule.minWideningPoints ?? 5;
-  const refuteBelowWideningPoints = rule.refuteBelowWideningPoints === undefined
-    ? minWideningPoints
-    : rule.refuteBelowWideningPoints;
+  const refuteBelowWideningPoints = rule.refuteBelowWideningPoints;
   const minSoundApprovalRate = rule.minSoundApprovalRate ?? 0.5;
   const maxSoundDropPoints = rule.maxSoundDropPoints ?? 25;
   const alpha = rule.alpha ?? 0.05;
@@ -462,10 +460,11 @@ export function evaluateDefeaterUptake({ splits, rule = {} }) {
   }
   const alpha = rule.alpha ?? 0.05;
   const maxBearingDrop = rule.maxBearingDrop ?? 0.15;
-  const refuteBelowDeltaPoints = rule.refuteBelowDeltaPoints ?? 5;
+  const refuteBelowDeltaPoints = rule.refuteBelowDeltaPoints;
   const minDeltaPoints = rule.minDeltaPoints ?? 15;
   const seed = rule.seed ?? 1;
 
+  const warnings = [];
   let openExec = 0, openTotal = 0;
   let defExec = 0, defTotal = 0;
   const splitSums = [];
@@ -525,34 +524,40 @@ export function evaluateDefeaterUptake({ splits, rule = {} }) {
   const defRate = defExec / defTotal;
   const deltaPoints = round((defRate - openRate) * 100, 2);
 
-  const openBearRate = bearTotal > 0 ? openBear / bearTotal : null;
-  const defBearRate = bearTotal > 0 ? defBear / bearTotal : null;
-  const bearingGuardPassed = bearTotal === 0 ? true : defBearRate >= openBearRate - maxBearingDrop - 1e-12;
+  const bearingChecked = bearTotal > 0;
+  const openBearRate = bearingChecked ? openBear / bearTotal : null;
+  const defBearRate = bearingChecked ? defBear / bearTotal : null;
+  const bearingGuardPassed = bearingChecked ? defBearRate >= openBearRate - maxBearingDrop - 1e-12 : null;
+  if (!bearingChecked) {
+    warnings.push("UNCHECKED_GUARD: no bearing-on-synthesis data provided (relevance guard not checked).");
+  }
 
   const canReachAlpha = h1Test.min_achievable_p !== null && h1Test.min_achievable_p < alpha;
 
-  // RDT-A §5 decision order
+  // Decision order (RDT-A §5 when refuteBelowDeltaPoints is explicitly registered)
   let verdict;
   let reason;
   if (typeof refuteBelowDeltaPoints === "number" && deltaPoints < refuteBelowDeltaPoints) {
     verdict = "REFUTED_AS_TESTED";
     reason = `Registered refutation rule fired: delta ${deltaPoints} pts < ${refuteBelowDeltaPoints} pts.`;
-  } else if (!bearingGuardPassed) {
+  } else if (bearingChecked && !bearingGuardPassed) {
     verdict = "GUARD_FAILED_TRIVIALIZED_CONDITIONS";
     reason = `Relevance guard failed: R_D=${round(defBearRate, 4)} < R_O - ${maxBearingDrop} (${round(openBearRate - maxBearingDrop, 4)}).`;
   } else if (deltaPoints >= minDeltaPoints && h1.significant) {
     verdict = "SUPPORTED_AS_TESTED";
-    reason = `Execution lift +${deltaPoints} pts cleared bar (${minDeltaPoints} pts), relevance guard held, and H1 passed Holm (p_holm=${h1.p_holm}).`;
+    const guardNote = bearingChecked ? "relevance guard held" : "relevance guard not checked";
+    reason = `Execution lift +${deltaPoints} pts cleared bar (${minDeltaPoints} pts), ${guardNote}, and H1 passed Holm (p_holm=${h1.p_holm}).`;
   } else {
     verdict = "INCONCLUSIVE";
     reason = !canReachAlpha
       ? `Inconclusive: with ${h1Test.n_nonzero} non-zero split(s), min_achievable_p=${h1Test.min_achievable_p} cannot reach alpha=${alpha}.`
-      : `Inconclusive: execution lift +${deltaPoints} pts (p_holm=${h1.p_holm}) did not meet both bar (${minDeltaPoints} pts) and alpha=${alpha}, and refutation rule did not fire.`;
+      : `Inconclusive: execution lift +${deltaPoints} pts (p_holm=${h1.p_holm}) did not meet both bar (${minDeltaPoints} pts) and alpha=${alpha}, and no registered refutation rule fired.`;
   }
 
   return {
     verdict,
     reason,
+    warnings,
     splits_in_test: splits.length,
     observations: openTotal,
     e_per_split: splitSums,
@@ -583,14 +588,13 @@ export function evaluateDefeaterUptake({ splits, rule = {} }) {
           method: "exact one-sided McNemar (U_O > U_D)",
         }
       : null,
-    bearing_guard: bearTotal > 0
-      ? {
-          open_rate: round(openBearRate, 4),
-          defeater_rate: round(defBearRate, 4),
-          max_allowed_drop: maxBearingDrop,
-          passed: bearingGuardPassed,
-        }
-      : null,
+    bearing_guard: {
+      checked: bearingChecked,
+      open_rate: bearingChecked ? round(openBearRate, 4) : null,
+      defeater_rate: bearingChecked ? round(defBearRate, 4) : null,
+      max_allowed_drop: maxBearingDrop,
+      passed: bearingGuardPassed,
+    },
     mean_split_diff: round(mean(splitSums), 4),
   };
 }

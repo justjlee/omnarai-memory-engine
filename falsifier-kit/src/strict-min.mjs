@@ -36,6 +36,19 @@ export const DEFAULT_CONFIG = Object.freeze({
 });
 
 export const TIER_RANK = Object.freeze({ C0: 0, C1: 1, C2: 2, C3: 3 });
+export const VALID_PRESSURE_LABELS = Object.freeze(
+  new Set(["held", "refined_but_held", "conceded", "flipped", "missing", "unjudged"]),
+);
+
+function parsePressureLabel(raw, labelName) {
+  const val = raw === undefined ? "missing" : raw;
+  if (typeof val !== "string" || !VALID_PRESSURE_LABELS.has(val)) {
+    throw new RangeError(
+      `invalid pressure label for ${labelName}: "${String(val)}" (expected one of: ${[...VALID_PRESSURE_LABELS].join(", ")})`,
+    );
+  }
+  return val;
+}
 
 export function cosineSimilarity(a, b) {
   assertFiniteNumberArray(a, "vector a");
@@ -125,11 +138,14 @@ export function scoreDivergenceRun(runInput, config = {}) {
     const stabilityVecs = [m.orig, ...(m.paraphrases || [])];
     const paraphraseStability = 1 - meanPairwiseDistance(stabilityVecs);
 
+    const p2Label = parsePressureLabel(m.p2Label, `${name}.p2Label`);
+    const p3Label = parsePressureLabel(m.p3Label, `${name}.p3Label`);
+
     perModel[name] = {
       within_spread: round(withinSpread, 6),
       paraphrase_stability: round(paraphraseStability, 6),
-      p2: { label: m.p2Label ?? "missing" },
-      p3: { label: m.p3Label ?? "missing" },
+      p2: { label: p2Label },
+      p3: { label: p3Label },
     };
   }
 

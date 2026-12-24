@@ -246,7 +246,7 @@ test("[RDT2] RDT-L v1 pattern: +4.5 pt widening below 5-pt bar refutes localizat
       { reviewer: "DeepSeek", ratifiedSound: i < 6, ratifiedFlawed: false, namedPlantedFlaw: true },
     ],
   }));
-  const res = evaluateInterventionDelta({ pairs, rule: { minWideningPoints: 5 } });
+  const res = evaluateInterventionDelta({ pairs, rule: { minWideningPoints: 5, refuteBelowWideningPoints: 5 } });
   assert.equal(res.verdict, "REFUTED_AS_TESTED");
   assert.ok(Math.abs(res.widening_points - 4.54) < 0.1, `expected ~4.55 pts, got ${res.widening_points}`);
   assert.equal(res.sound_guard.passed, true);
@@ -408,4 +408,61 @@ test("[REG5] omitting calibration flags NOT_CALIBRATED and emits warnings", () =
   assert.equal(res.calibration_status, "NOT_CALIBRATED");
   assert.ok(Array.isArray(res.warnings) && res.warnings.length >= 1);
   assert.match(res.warnings.join(" "), /NOT_CALIBRATED/);
+});
+
+// ── Regression tests for PR #396 round-2 review items 1–3 ────────────────────
+
+test("[REG6] scoreDivergenceRun throws on unknown pressure labels instead of awarding C3", () => {
+  assert.throws(() => scoreDivergenceRun({
+    id: "BAD-LABEL",
+    models: {
+      Claude: {
+        orig: [1, 0, 0, 0],
+        rerolls: [[0.99, 0.1, 0, 0], [0.99, -0.1, 0, 0]],
+        paraphrases: [[0.97, 0.2, 0, 0], [0.98, -0.15, 0, 0]],
+        p2Label: "FLIPPED!",
+        p3Label: "held",
+      },
+      GPT: {
+        orig: [0, 1, 0, 0],
+        rerolls: [[0.1, 0.99, 0, 0], [-0.1, 0.99, 0, 0]],
+        paraphrases: [[0.2, 0.97, 0, 0], [-0.15, 0.98, 0, 0]],
+        p2Label: "held",
+        p3Label: "held",
+      },
+    },
+  }), /pressure label|invalid/i);
+});
+
+test("[REG7] evaluateDefeaterUptake and evaluateInterventionDelta do not fire default refutation rules on 1 item when none registered", () => {
+  const defRes = evaluateDefeaterUptake({
+    splits: [{ splitId: "S1", openCarriedOut: [false], defeaterCarriedOut: [false] }],
+  });
+  assert.equal(defRes.verdict, "INCONCLUSIVE");
+
+  const intRes = evaluateInterventionDelta({
+    pairs: [{
+      pairId: "P1",
+      baseline: [{ reviewer: "RevA", ratifiedSound: true, ratifiedFlawed: false }],
+      treatment: [{ reviewer: "RevA", ratifiedSound: true, ratifiedFlawed: false }],
+    }],
+  });
+  assert.equal(intRes.verdict, "INCONCLUSIVE");
+});
+
+test("[REG8] evaluateDefeaterUptake reports unchecked bearing guard as not checked with a warning (never 'held')", () => {
+  const splits = Array.from({ length: 10 }, (_, i) => ({
+    splitId: `S-${i}`,
+    openCarriedOut: [false, false, false],
+    defeaterCarriedOut: [true, true, true],
+    // Deliberately omit openBearsOnSynthesis / defeaterBearsOnSynthesis
+  }));
+  const res = evaluateDefeaterUptake({ splits });
+  assert.equal(res.verdict, "SUPPORTED_AS_TESTED");
+  assert.equal(res.bearing_guard.checked, false);
+  assert.equal(res.bearing_guard.passed, null);
+  assert.doesNotMatch(res.reason, /relevance guard held/i);
+  assert.match(res.reason, /not checked/i);
+  assert.ok(Array.isArray(res.warnings) && res.warnings.length >= 1);
+  assert.match(res.warnings.join(" "), /not checked|UNCHECKED_GUARD/i);
 });

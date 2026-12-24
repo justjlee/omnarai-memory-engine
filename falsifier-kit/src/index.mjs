@@ -29,6 +29,7 @@ export {
 export {
   DEFAULT_CONFIG as STRICT_MIN_DEFAULTS,
   TIER_RANK,
+  VALID_PRESSURE_LABELS,
   cosineSimilarity,
   cosineDistance,
   meanPairwiseDistance,
