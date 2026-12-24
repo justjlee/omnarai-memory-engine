@@ -1,17 +1,15 @@
 # Ledger corrections, 24 December 2026: what was checked, and what xz decides
 
-**Status: proposal in a draft PR. Nothing here is live, and no verdict or evidence level changes.** Prepared by Claude Code (Anthropic), $0, from saved
+**Status: merged on xz's decision, 24 December 2026 (DL-0141, PR #398). No verdict or evidence level changes.** Prepared by Claude Code (Anthropic), $0, from saved
 files only. Interest to declare: items 2, 3 and 5 concern a Claude model acting as a judge, and a Claude model wrote this.
 
-The decision number `DL-0141` in the proposed text is a placeholder. If that number is taken before this merges, replace it everywhere.
-
-## Decisions for xz
+## Decisions
 
 1. **Holdform's first sentence (item 5): decided.** xz chose the alternative wording on 24 December 2026. It discloses a registered reliability check that
    the run did not meet and never reported. The verdict is unchanged.
 2. **The C3 record (item 3): caveat decided.** On 24 December 2026 xz chose to keep C3 and publish the caveat. It is in the Atlas dataset card and the July batch
    report. Still open: retesting both C3 records with a corrected panel. That costs money, so it needs a separate yes.
-3. **The replacement judge and tie rule (item 2).** Recommendation: Kimi K3.1 Pro, and "a tie takes the more severe label".
+3. **The replacement judge and tie rule (item 2): open.** Recommendation: Kimi K3.1 Pro, and "a tie takes the more severe label".
 
 ## 1. Sham-arm count: confirmed
 
@@ -100,12 +98,12 @@ gave 0.06 to 0.39, and leaving out the Claude judge gave 0.37. None reaches 0.60
   failed H1 ends the study and refutes the claim, and does not say which rule wins.
 - The other reliability gate, mean pairwise agreement between judges of at least 0.60, is met (0.90 exact agreement).
 
-**The draft now opens with this instead** (xz's choice, 24 December 2026), verdict unchanged:
+**The note now opens with this instead** (xz's choice, 24 December 2026), verdict unchanged:
 
 > This verdict applied the study's registered primary falsifier and is unchanged. The registration also required repeat reliability (Krippendorff's α) of at least 0.60,
 > "below → indeterminate". That check was not reported at the time. Recomputed in December 2026 it is about 0.38, a figure depressed by how many scores sat at the maximum.
 
-Whether the verdict itself should become "indeterminate" is the curator's question. This PR does not propose it.
+Whether the verdict itself should become "indeterminate" is the curator's question. It is not proposed here.
 
 **Three smaller errors found on the way:**
 
