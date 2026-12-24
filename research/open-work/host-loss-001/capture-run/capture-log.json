@@ -1,0 +1,2644 @@
+{
+  "capture_sha256": "b9e40ba62b819334dea0a9a1ebcc49d016af43f0901d90318a188faa94868c14",
+  "captured_at": "2026-12-23T20:55:02.739Z",
+  "clock": "system",
+  "copies": [
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "analysis/freshness-001/run-2-credit/run-binding.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "analysis/freshness-001/run-2-credit/run-binding.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "analysis/freshness-001/run-2-credit/run-binding.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "analysis/freshness-001/run-2-credit/sensitivity.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "analysis/freshness-001/run-2-credit/sensitivity.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "analysis/freshness-001/run-2-credit/sensitivity.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "analysis/q5-legibility/phase1/sessions.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "analysis/q5-legibility/phase1/sessions.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "analysis/q5-legibility/phase1/sessions.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "analysis/q5-legibility/phase2/scored.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "analysis/q5-legibility/phase2/scored.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "analysis/q5-legibility/phase2/scored.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "analysis/q5-legibility/phase2/spend.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "analysis/q5-legibility/phase2/spend.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "analysis/q5-legibility/phase2/spend.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "docs/freshness-001-preregistration.md",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "docs/freshness-001-preregistration.md",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "docs/freshness-001-preregistration.md",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "docs/search-displacement-001/PREDICTION.txt",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "docs/search-displacement-001/PREDICTION.txt",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "docs/search-displacement-001/PREDICTION.txt",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/correction-relay/practice/practice-key.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/correction-relay/practice/practice-key.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/correction-relay/practice/practice-key.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-key.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-key.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-key.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/drafts/receipt-replay-TERMS.md",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/drafts/receipt-replay-TERMS.md",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/drafts/receipt-replay-TERMS.md",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {
+        "git_blob_sha1_matches_tree": true,
+        "proof_bytes": "THE CONTENT REQUEST (same URL, at the commit)"
+      },
+      "content": "OK",
+      "file_id": "research/open-work/receipt-replay/comparison-rule.json@16ff45a",
+      "index": "PRESENT",
+      "proof": "PROOF",
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/receipt-replay/comparison-rule.json@16ff45a",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receipt-replay/comparison-rule.json@16ff45a",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receive-001/trial-T1/act.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/receive-001/trial-T1/act.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receive-001/trial-T1/act.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receive-001/trial-T1/roster.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/receive-001/trial-T1/roster.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/receive-001/trial-T1/roster.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+      "index": "ABSENT: not in the tree at that commit",
+      "proof": null,
+      "reader": "github/1",
+      "source_id": "gh"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "exists": "REVISION_EXISTS: 7a8e7a7d1587530d307e97153fa8feb4755e6bf7 dated 2026-12-04T19:59:45.000Z",
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+      "index": "ABSENT: the folder listing answered http_404; the repository and the pinned revision exist (DL-0136)",
+      "proof": null,
+      "reader": "huggingface/1",
+      "source_id": "hf"
+    },
+    {
+      "checks": {},
+      "content": null,
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+      "index": "ABSENT: no capture listed",
+      "proof": null,
+      "reader": "wayback/1",
+      "source_id": "ia"
+    }
+  ],
+  "format": "host-loss-capture-log/1",
+  "inputs": {
+    "file_list_sha256": "0406aa70b482644ba06bb2b323b24e7bb509b69481cb7ae1cf5c17ed49fdda54",
+    "freeze_sha256": "a452296a353d76d4a0766320be425206f89800d84f4b058e3755c7fe72ed4489",
+    "plan_sha256": "14868739f76e9d2c0e502a55b62b146fdb1b867254784f57a9dae4baad993830",
+    "values_sha256": "cffccb3dd5df04e651b94407818c74d6d91cc13708f643adf0ef1bd786f755a4"
+  },
+  "network": "real",
+  "note": "Beside the capture, never read by the scorer: every request the capture step sent and why each copy has its status.",
+  "options": {
+    "max_bytes": 104857600,
+    "max_hops": 10,
+    "min_interval_ms": 1000,
+    "retries": 1,
+    "timeout_ms": 30000
+  },
+  "plan_place": "freeze",
+  "requests": [
+    {
+      "at": "2026-12-23T20:52:34.860Z",
+      "attempt": 1,
+      "file_id": "analysis/freshness-001/run-2-credit/run-binding.json",
+      "n": 1,
+      "purpose": "index",
+      "result": {
+        "bytes": 488249,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://api.github.com/repos/justjlee/omnarai-memory-engine/git/trees/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb?recursive=1"
+    },
+    {
+      "at": "2026-12-23T20:52:36.067Z",
+      "attempt": 1,
+      "file_id": "analysis/freshness-001/run-2-credit/run-binding.json",
+      "n": 2,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/analysis/freshness-001/run-2-credit"
+    },
+    {
+      "at": "2026-12-23T20:52:37.133Z",
+      "attempt": 1,
+      "file_id": "analysis/freshness-001/run-2-credit/run-binding.json",
+      "n": 3,
+      "purpose": "proof",
+      "result": {
+        "bytes": 14485,
+        "http_status": 200,
+        "link": "<https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/commits/7a8e7a7d1587530d307e97153fa8feb4755e6bf7?p=1&limit=50>; rel=\"next\"",
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/commits/7a8e7a7d1587530d307e97153fa8feb4755e6bf7"
+    },
+    {
+      "at": "2026-12-23T20:52:38.237Z",
+      "attempt": 1,
+      "file_id": "analysis/freshness-001/run-2-credit/run-binding.json",
+      "n": 4,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fanalysis%2Ffreshness-001%2Frun-2-credit%2Frun-binding.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:52:39.827Z",
+      "attempt": 1,
+      "file_id": "analysis/freshness-001/run-2-credit/sensitivity.json",
+      "n": 5,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fanalysis%2Ffreshness-001%2Frun-2-credit%2Fsensitivity.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:52:45.842Z",
+      "attempt": 1,
+      "file_id": "analysis/q5-legibility/phase1/sessions.json",
+      "n": 6,
+      "purpose": "content",
+      "result": {
+        "bytes": 679593,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/analysis/q5-legibility/phase1/sessions.json"
+    },
+    {
+      "at": "2026-12-23T20:52:47.110Z",
+      "attempt": 1,
+      "file_id": "analysis/q5-legibility/phase1/sessions.json",
+      "n": 7,
+      "purpose": "proof",
+      "result": {
+        "bytes": 10300,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://api.github.com/repos/justjlee/omnarai-memory-engine/commits/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb"
+    },
+    {
+      "at": "2026-12-23T20:52:48.441Z",
+      "attempt": 1,
+      "file_id": "analysis/q5-legibility/phase1/sessions.json",
+      "n": 8,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/analysis/q5-legibility/phase1"
+    },
+    {
+      "at": "2026-12-23T20:52:49.529Z",
+      "attempt": 1,
+      "file_id": "analysis/q5-legibility/phase1/sessions.json",
+      "n": 9,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fanalysis%2Fq5-legibility%2Fphase1%2Fsessions.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:52:53.428Z",
+      "attempt": 1,
+      "file_id": "analysis/q5-legibility/phase2/scored.json",
+      "n": 10,
+      "purpose": "content",
+      "result": {
+        "bytes": 961607,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/analysis/q5-legibility/phase2/scored.json"
+    },
+    {
+      "at": "2026-12-23T20:52:54.707Z",
+      "attempt": 1,
+      "file_id": "analysis/q5-legibility/phase2/scored.json",
+      "n": 11,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/analysis/q5-legibility/phase2"
+    },
+    {
+      "at": "2026-12-23T20:52:55.799Z",
+      "attempt": 1,
+      "file_id": "analysis/q5-legibility/phase2/scored.json",
+      "n": 12,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fanalysis%2Fq5-legibility%2Fphase2%2Fscored.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:01.033Z",
+      "attempt": 1,
+      "file_id": "analysis/q5-legibility/phase2/spend.json",
+      "n": 13,
+      "purpose": "content",
+      "result": {
+        "bytes": 628,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/analysis/q5-legibility/phase2/spend.json"
+    },
+    {
+      "at": "2026-12-23T20:53:02.139Z",
+      "attempt": 1,
+      "file_id": "analysis/q5-legibility/phase2/spend.json",
+      "n": 14,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fanalysis%2Fq5-legibility%2Fphase2%2Fspend.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:03.507Z",
+      "attempt": 1,
+      "file_id": "docs/freshness-001-preregistration.md",
+      "n": 15,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/docs"
+    },
+    {
+      "at": "2026-12-23T20:53:04.578Z",
+      "attempt": 1,
+      "file_id": "docs/freshness-001-preregistration.md",
+      "n": 16,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fdocs%2Ffreshness-001-preregistration.md&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:05.854Z",
+      "attempt": 1,
+      "file_id": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+      "n": 17,
+      "purpose": "content",
+      "result": {
+        "bytes": 15876,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/docs/q5-legibility/CHANGES-MILESTONE-4.md"
+    },
+    {
+      "at": "2026-12-23T20:53:06.964Z",
+      "attempt": 1,
+      "file_id": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+      "n": 18,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/docs/q5-legibility"
+    },
+    {
+      "at": "2026-12-23T20:53:08.005Z",
+      "attempt": 1,
+      "file_id": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+      "n": 19,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fdocs%2Fq5-legibility%2FCHANGES-MILESTONE-4.md&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:10.252Z",
+      "attempt": 1,
+      "file_id": "docs/search-displacement-001/PREDICTION.txt",
+      "n": 20,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/docs/search-displacement-001"
+    },
+    {
+      "at": "2026-12-23T20:53:11.282Z",
+      "attempt": 1,
+      "file_id": "docs/search-displacement-001/PREDICTION.txt",
+      "n": 21,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fdocs%2Fsearch-displacement-001%2FPREDICTION.txt&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:12.598Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+      "n": 22,
+      "purpose": "content",
+      "result": {
+        "bytes": 3070,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/correction-relay/live/RUN-SHEET-001.json"
+    },
+    {
+      "at": "2026-12-23T20:53:13.715Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+      "n": 23,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/correction-relay/live"
+    },
+    {
+      "at": "2026-12-23T20:53:14.755Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+      "n": 24,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcorrection-relay%2Flive%2FRUN-SHEET-001.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:16.458Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/practice/practice-key.json",
+      "n": 25,
+      "purpose": "content",
+      "result": {
+        "bytes": 641,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/correction-relay/practice/practice-key.json"
+    },
+    {
+      "at": "2026-12-23T20:53:17.611Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/practice/practice-key.json",
+      "n": 26,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/correction-relay/practice"
+    },
+    {
+      "at": "2026-12-23T20:53:18.698Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/practice/practice-key.json",
+      "n": 27,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcorrection-relay%2Fpractice%2Fpractice-key.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:20.541Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+      "n": 28,
+      "purpose": "content",
+      "result": {
+        "bytes": 473,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/correction-relay/registration-r21/c6c-out.txt"
+    },
+    {
+      "at": "2026-12-23T20:53:21.628Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+      "n": 29,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/correction-relay/registration-r21"
+    },
+    {
+      "at": "2026-12-23T20:53:22.673Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+      "n": 30,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcorrection-relay%2Fregistration-r21%2Fc6c-out.txt&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:25.012Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+      "n": 31,
+      "purpose": "content",
+      "result": {
+        "bytes": 2450,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/correction-relay/released-run-001/heldout-cases.json"
+    },
+    {
+      "at": "2026-12-23T20:53:26.153Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+      "n": 32,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/correction-relay/released-run-001"
+    },
+    {
+      "at": "2026-12-23T20:53:27.251Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+      "n": 33,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcorrection-relay%2Freleased-run-001%2Fheldout-cases.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:33.889Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-key.json",
+      "n": 34,
+      "purpose": "content",
+      "result": {
+        "bytes": 1606,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/correction-relay/released-run-001/heldout-key.json"
+    },
+    {
+      "at": "2026-12-23T20:53:35.012Z",
+      "attempt": 1,
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-key.json",
+      "n": 35,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcorrection-relay%2Freleased-run-001%2Fheldout-key.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:36.532Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+      "n": 36,
+      "purpose": "content",
+      "result": {
+        "bytes": 1167,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/baseline-2026-11-24/baseline.json"
+    },
+    {
+      "at": "2026-12-23T20:53:37.692Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+      "n": 37,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/baseline-2026-11-24"
+    },
+    {
+      "at": "2026-12-23T20:53:38.784Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+      "n": 38,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Fbaseline-2026-11-24%2Fbaseline.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:41.283Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+      "n": 39,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/elim-gated-2026-12-10/runs/c0"
+    },
+    {
+      "at": "2026-12-23T20:53:42.319Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+      "n": 40,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Felim-gated-2026-12-10%2Fruns%2Fc0%2Fscore.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:43.769Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+      "n": 41,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1"
+    },
+    {
+      "at": "2026-12-23T20:53:44.812Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+      "n": 42,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Felim-gated-2026-12-10%2Fruns%2Fc1%2Fcells.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:47.855Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+      "n": 43,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/elim-gated-2026-12-10/runs/c3"
+    },
+    {
+      "at": "2026-12-23T20:53:48.934Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+      "n": 44,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Felim-gated-2026-12-10%2Fruns%2Fc3%2Freceipt.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:51.853Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+      "n": 45,
+      "purpose": "content",
+      "result": {
+        "bytes": 1263,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json"
+    },
+    {
+      "at": "2026-12-23T20:53:52.972Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+      "n": 46,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/run-2026-11-25-relay001-p1"
+    },
+    {
+      "at": "2026-12-23T20:53:54.028Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+      "n": 47,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-11-25-relay001-p1%2Freceipt.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:55.838Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+      "n": 48,
+      "purpose": "content",
+      "result": {
+        "bytes": 32308,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl"
+    },
+    {
+      "at": "2026-12-23T20:53:56.946Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+      "n": 49,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-11-25-relay001-p1%2Freplies.jsonl&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:53:59.004Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+      "n": 50,
+      "purpose": "content",
+      "result": {
+        "bytes": 1743,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json"
+    },
+    {
+      "at": "2026-12-23T20:54:00.088Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+      "n": 51,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-11-25-relay001-p1%2Fscore.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:01.332Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+      "n": 52,
+      "purpose": "content",
+      "result": {
+        "bytes": 2526,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md"
+    },
+    {
+      "at": "2026-12-23T20:54:02.402Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+      "n": 53,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2"
+    },
+    {
+      "at": "2026-12-23T20:54:03.479Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+      "n": 54,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-11-29-relay001-p1-r2%2Fpreregistration.md&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:05.115Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+      "n": 55,
+      "purpose": "content",
+      "result": {
+        "bytes": 854,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json"
+    },
+    {
+      "at": "2026-12-23T20:54:06.214Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+      "n": 56,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-11-29-relay001-p1-r2%2Fproposal.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:07.555Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+      "n": 57,
+      "purpose": "content",
+      "result": {
+        "bytes": 1081,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json"
+    },
+    {
+      "at": "2026-12-23T20:54:08.635Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+      "n": 58,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3"
+    },
+    {
+      "at": "2026-12-23T20:54:09.692Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+      "n": 59,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-12-09-relay001-p1-r3%2Fcells.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:11.281Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+      "n": 60,
+      "purpose": "content",
+      "result": {
+        "bytes": 1743,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json"
+    },
+    {
+      "at": "2026-12-23T20:54:12.356Z",
+      "attempt": 1,
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+      "n": 61,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-12-09-relay001-p1-r3%2Fscore.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:16.571Z",
+      "attempt": 1,
+      "file_id": "research/open-work/drafts/receipt-replay-TERMS.md",
+      "n": 62,
+      "purpose": "content",
+      "result": {
+        "bytes": 9743,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/drafts/receipt-replay-TERMS.md"
+    },
+    {
+      "at": "2026-12-23T20:54:17.676Z",
+      "attempt": 1,
+      "file_id": "research/open-work/drafts/receipt-replay-TERMS.md",
+      "n": 63,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/drafts"
+    },
+    {
+      "at": "2026-12-23T20:54:18.731Z",
+      "attempt": 1,
+      "file_id": "research/open-work/drafts/receipt-replay-TERMS.md",
+      "n": 64,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fdrafts%2Freceipt-replay-TERMS.md&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:19.969Z",
+      "attempt": 1,
+      "file_id": "research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+      "n": 65,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fdrafts%2Frelay-audit-rule-systems-TERMS.md&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:22.201Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receipt-replay/comparison-rule.json@16ff45a",
+      "n": 66,
+      "purpose": "content",
+      "result": {
+        "bytes": 26162,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "gh",
+      "url": "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb/research/open-work/receipt-replay/comparison-rule.json"
+    },
+    {
+      "at": "2026-12-23T20:54:23.337Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receipt-replay/comparison-rule.json@16ff45a",
+      "n": 67,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receipt-replay"
+    },
+    {
+      "at": "2026-12-23T20:54:24.401Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receipt-replay/comparison-rule.json@16ff45a",
+      "n": 68,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceipt-replay%2Fcomparison-rule.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:25.599Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+      "n": 69,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d"
+    },
+    {
+      "at": "2026-12-23T20:54:26.621Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+      "n": 70,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceipt-replay%2Frun-2026-12-13%2Fbundles%2F04-OMN-VR-1795991602603-434dda6d%2Fbundle.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:27.926Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+      "n": 71,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd"
+    },
+    {
+      "at": "2026-12-23T20:54:28.961Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+      "n": 72,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceipt-replay%2Frun-2026-12-13%2Fbundles%2F06-OMN-VR-1796934839617-6f3cc6dd%2Fbundle.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:30.156Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+      "n": 73,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e"
+    },
+    {
+      "at": "2026-12-23T20:54:31.179Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+      "n": 74,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceipt-replay%2Frun-2026-12-13%2Fbundles%2F08-OMN-VR-1796934961034-c4274a6e%2Fbundle.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:32.372Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receive-001/trial-T1/act.json",
+      "n": 75,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receive-001/trial-T1"
+    },
+    {
+      "at": "2026-12-23T20:54:33.398Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receive-001/trial-T1/act.json",
+      "n": 76,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceive-001%2Ftrial-T1%2Fact.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:34.956Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+      "n": 77,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receive-001/trial-T1/hold-1/count"
+    },
+    {
+      "at": "2026-12-23T20:54:35.990Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+      "n": 78,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceive-001%2Ftrial-T1%2Fhold-1%2Fcount%2Ftable.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:37.146Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+      "n": 79,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceive-001%2Ftrial-T1%2Fhold-1%2Fcount%2Ftable.md&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:38.427Z",
+      "attempt": 1,
+      "file_id": "research/open-work/receive-001/trial-T1/roster.json",
+      "n": 80,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceive-001%2Ftrial-T1%2Froster.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:41.038Z",
+      "attempt": 1,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+      "n": 81,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies"
+    },
+    {
+      "at": "2026-12-23T20:54:42.186Z",
+      "attempt": 1,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+      "n": 82,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fm2-run-2026-12-17%2Freplies%2FB-crux-reask-OMN-X1797538300345.md&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:43.488Z",
+      "attempt": 1,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+      "n": 83,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fm2-run-2026-12-17%2Freplies%2FB-legibility-001-OMN-X1797538312819.md&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:48.009Z",
+      "attempt": 1,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+      "n": 84,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/rule-rebuild-001/m2-run-2026-12-17"
+    },
+    {
+      "at": "2026-12-23T20:54:49.066Z",
+      "attempt": 1,
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+      "n": 85,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fm2-run-2026-12-17%2Ftable.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:50.610Z",
+      "attempt": 1,
+      "file_id": "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+      "n": 86,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/rule-rebuild-001/m3-2026-12-18"
+    },
+    {
+      "at": "2026-12-23T20:54:51.638Z",
+      "attempt": 1,
+      "file_id": "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+      "n": 87,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fm3-2026-12-18%2FTEXT-FIX.md&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:54:54.411Z",
+      "attempt": 1,
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+      "n": 88,
+      "purpose": "index",
+      "result": {
+        "bytes": null,
+        "http_status": 404,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "hf",
+      "url": "https://huggingface.co/api/datasets/TheRealmsOfOmnarai/realms-of-omnarai/tree/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/rule-rebuild-001/packets-m1"
+    },
+    {
+      "at": "2026-12-23T20:54:55.437Z",
+      "attempt": 1,
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+      "n": 89,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fpackets-m1%2Fcrux-reask.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    },
+    {
+      "at": "2026-12-23T20:55:01.895Z",
+      "attempt": 1,
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+      "n": 90,
+      "purpose": "index",
+      "result": {
+        "bytes": 3,
+        "http_status": 200,
+        "link": null,
+        "location": null,
+        "truncated": false
+      },
+      "source_id": "ia",
+      "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fpackets-m1%2Flegibility-001-rerun.json&output=json&fl=timestamp,original,statuscode,digest,length"
+    }
+  ],
+  "started_at": "2026-12-23T20:52:34.859Z"
+}

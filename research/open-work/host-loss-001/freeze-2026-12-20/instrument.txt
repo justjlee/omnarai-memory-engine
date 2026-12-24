@@ -1,0 +1,3 @@
+97e2d1bae7d1a24103e2908c43c1bb85f163e58bccc1bbb826640e3e02f6129f  scripts/lib/host-loss-core.mjs
+2f0568d35a7998904148cd7db47d52fbe141931d6ec3eb6f59688d0c2f6525e3  scripts/host-loss-001.mjs
+instrument_sha256 fe52cef39ae6ddf554b47f1d0c3bb49cc48b42384af7c6fc16116238a6b57561

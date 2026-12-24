@@ -1,0 +1,1005 @@
+{
+  "attempt": 1,
+  "counts": {
+    "eligible_rows": 40,
+    "inconclusive": 0,
+    "lost": 40,
+    "recovered": 0
+  },
+  "exclusions": {
+    "copies": {
+      "ineligible_source": 0,
+      "other_file": 0
+    },
+    "files": {
+      "not_sampled": 104,
+      "out_of_class": 0,
+      "private": 0,
+      "sealed": 0
+    }
+  },
+  "executed_at": "2026-12-23T21:00:34.000Z",
+  "floor": {
+    "p": 3,
+    "q": 4
+  },
+  "format": "host-loss-receipt/1",
+  "inputs": {
+    "capture_sha256": "b9e40ba62b819334dea0a9a1ebcc49d016af43f0901d90318a188faa94868c14",
+    "file_list_sha256": "0406aa70b482644ba06bb2b323b24e7bb509b69481cb7ae1cf5c17ed49fdda54",
+    "freeze_sha256": "a452296a353d76d4a0766320be425206f89800d84f4b058e3755c7fe72ed4489",
+    "instrument_sha256": "fe52cef39ae6ddf554b47f1d0c3bb49cc48b42384af7c6fc16116238a6b57561",
+    "values_sha256": "cffccb3dd5df04e651b94407818c74d6d91cc13708f643adf0ef1bd786f755a4"
+  },
+  "reasons": [
+    {
+      "code": "FLOOR",
+      "detail": "q*RECOVERED = 4*0 = 0 < p*eligible = 3*40 = 120"
+    }
+  ],
+  "row_rule": "canonical_per_file",
+  "rows": [
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "analysis/freshness-001/run-2-credit/run-binding.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/analysis/freshness-001/run-2-credit/run-binding.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fanalysis%2Ffreshness-001%2Frun-2-credit%2Frun-binding.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "analysis/freshness-001/run-2-credit/sensitivity.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/analysis/freshness-001/run-2-credit/sensitivity.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fanalysis%2Ffreshness-001%2Frun-2-credit%2Fsensitivity.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "analysis/q5-legibility/phase1/sessions.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/analysis/q5-legibility/phase1/sessions.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fanalysis%2Fq5-legibility%2Fphase1%2Fsessions.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "m1_original",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "analysis/q5-legibility/phase2/scored.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/analysis/q5-legibility/phase2/scored.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fanalysis%2Fq5-legibility%2Fphase2%2Fscored.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "analysis/q5-legibility/phase2/spend.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/analysis/q5-legibility/phase2/spend.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fanalysis%2Fq5-legibility%2Fphase2%2Fspend.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "m1_original",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "docs/freshness-001-preregistration.md",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/docs/freshness-001-preregistration.md",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fdocs%2Ffreshness-001-preregistration.md&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "m1_original",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/docs/q5-legibility/CHANGES-MILESTONE-4.md",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fdocs%2Fq5-legibility%2FCHANGES-MILESTONE-4.md&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "m1_original",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "docs/search-displacement-001/PREDICTION.txt",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/docs/search-displacement-001/PREDICTION.txt",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fdocs%2Fsearch-displacement-001%2FPREDICTION.txt&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/correction-relay/live/RUN-SHEET-001.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcorrection-relay%2Flive%2FRUN-SHEET-001.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/correction-relay/practice/practice-key.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/correction-relay/practice/practice-key.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcorrection-relay%2Fpractice%2Fpractice-key.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "m1_original",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/correction-relay/registration-r21/c6c-out.txt",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcorrection-relay%2Fregistration-r21%2Fc6c-out.txt&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/correction-relay/released-run-001/heldout-cases.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcorrection-relay%2Freleased-run-001%2Fheldout-cases.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-key.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/correction-relay/released-run-001/heldout-key.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcorrection-relay%2Freleased-run-001%2Fheldout-key.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Fbaseline-2026-11-24%2Fbaseline.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "m1_original",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Felim-gated-2026-12-10%2Fruns%2Fc0%2Fscore.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Felim-gated-2026-12-10%2Fruns%2Fc1%2Fcells.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Felim-gated-2026-12-10%2Fruns%2Fc3%2Freceipt.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-11-25-relay001-p1%2Freceipt.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-11-25-relay001-p1%2Freplies.jsonl&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-11-25-relay001-p1%2Fscore.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-11-29-relay001-p1-r2%2Fpreregistration.md&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-11-29-relay001-p1-r2%2Fproposal.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-12-09-relay001-p1-r3%2Fcells.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fcrux-check%2Frun-2026-12-09-relay001-p1-r3%2Fscore.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/drafts/receipt-replay-TERMS.md",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/drafts/receipt-replay-TERMS.md",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fdrafts%2Freceipt-replay-TERMS.md&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "m1_original",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Fdrafts%2Frelay-audit-rule-systems-TERMS.md&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "m1_original",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/receipt-replay/comparison-rule.json@16ff45a",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receipt-replay/comparison-rule.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceipt-replay%2Fcomparison-rule.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceipt-replay%2Frun-2026-12-13%2Fbundles%2F04-OMN-VR-1795991602603-434dda6d%2Fbundle.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceipt-replay%2Frun-2026-12-13%2Fbundles%2F06-OMN-VR-1796934839617-6f3cc6dd%2Fbundle.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceipt-replay%2Frun-2026-12-13%2Fbundles%2F08-OMN-VR-1796934961034-c4274a6e%2Fbundle.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/receive-001/trial-T1/act.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receive-001/trial-T1/act.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceive-001%2Ftrial-T1%2Fact.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceive-001%2Ftrial-T1%2Fhold-1%2Fcount%2Ftable.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceive-001%2Ftrial-T1%2Fhold-1%2Fcount%2Ftable.md&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "m1_original",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/receive-001/trial-T1/roster.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/receive-001/trial-T1/roster.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Freceive-001%2Ftrial-T1%2Froster.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fm2-run-2026-12-17%2Freplies%2FB-crux-reask-OMN-X1797538300345.md&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fm2-run-2026-12-17%2Freplies%2FB-legibility-001-OMN-X1797538312819.md&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fm2-run-2026-12-17%2Ftable.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fm3-2026-12-18%2FTEXT-FIX.md&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "m1_original",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fpackets-m1%2Fcrux-reask.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    },
+    {
+      "excluded": {
+        "touches_removed_group": 1,
+        "unproven": 0
+      },
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+      "negatives": [
+        {
+          "source_id": "hf",
+          "url": "https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai/resolve/7a8e7a7d1587530d307e97153fa8feb4755e6bf7/research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+          "why": "INDEX_ABSENT"
+        },
+        {
+          "source_id": "ia",
+          "url": "https://web.archive.org/cdx/search/cdx?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjustjlee%2Fomnarai-memory-engine%2F3f8f1ab86cfd58bf7bc36a43d6e29306129eabeb%2Fresearch%2Fopen-work%2Frule-rebuild-001%2Fpackets-m1%2Flegibility-001-rerun.json&output=json&fl=timestamp,original,statuscode,digest,length",
+          "why": "INDEX_ABSENT"
+        }
+      ],
+      "outcome": "LOST",
+      "pin_source": "pre_published",
+      "removed_group": "vercel_github",
+      "unresolved": [],
+      "witness": null
+    }
+  ],
+  "test_only": false,
+  "verdict": "FAIL"
+}

@@ -1,0 +1,9 @@
+{
+  "capture_log_sha256": "1e5fa76abfca530323aa5de9ac6f8a13852973b11ae215ccc9b6a5f526cbd840",
+  "capture_sha256": "b9e40ba62b819334dea0a9a1ebcc49d016af43f0901d90318a188faa94868c14",
+  "format": "host-loss-crediting-pins/1",
+  "freeze_sha256": "a452296a353d76d4a0766320be425206f89800d84f4b058e3755c7fe72ed4489",
+  "instrument_sha256": "fe52cef39ae6ddf554b47f1d0c3bb49cc48b42384af7c6fc16116238a6b57561",
+  "m1_act_at": "2026-12-20T15:04:58.087Z",
+  "m1_act_event_id": "OMN-WE-1797779098087-a2391f1b"
+}

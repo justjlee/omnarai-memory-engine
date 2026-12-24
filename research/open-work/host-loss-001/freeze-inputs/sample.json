@@ -1,0 +1,340 @@
+{
+  "format": "host-loss-sample/1 (computed by host-loss-core.mjs census(); not an instrument input)",
+  "values_sha256": "d750d2a1a0832e75a50879ab175b0d203b9ba811ecf1019b2800f481add7ebd6",
+  "file_list_sha256": "0406aa70b482644ba06bb2b323b24e7bb509b69481cb7ae1cf5c17ed49fdda54",
+  "population": 144,
+  "eligible_after_census": 40,
+  "excluded": {
+    "private": 0,
+    "sealed": 0,
+    "out_of_class": 0,
+    "not_sampled": 104
+  },
+  "faults": [],
+  "pin_sources": {
+    "pre_published": 30,
+    "m1_original": 10
+  },
+  "sampled_in_key_order": [
+    {
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+      "class": "worksheets",
+      "path": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-crux-reask-OMN-X1797538300345.md",
+      "sample_key": "025d3cfaa33828047b05d703088499b41570490779ee604368ffc03b4c5d152f",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+      "class": "data",
+      "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c3/receipt.json",
+      "sample_key": "02cf3c3b437849336f8e893ff978e5830797eca72f80761f68cd7de808412580",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+      "class": "worksheets",
+      "path": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/replies/B-legibility-001-OMN-X1797538312819.md",
+      "sample_key": "053abdd1d13c15af7915f36fd925023a231249bb5b91315d90aafd95ed8db13e",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+      "class": "data",
+      "path": "research/open-work/crux-check/baseline-2026-11-24/baseline.json",
+      "sample_key": "083b87b4f5f1aa6bca239c7a16440f1f81023a5e94b5e0c096f72cdb9087f95d",
+      "pin_source": "m1_original",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+      "class": "data",
+      "path": "research/open-work/correction-relay/registration-r21/c6c-out.txt",
+      "sample_key": "087ad3a789e10868e894f17f0c0cae3b43d5f60e0a8f116f18c21751ef1fe709",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "analysis/freshness-001/run-2-credit/sensitivity.json",
+      "class": "data",
+      "path": "analysis/freshness-001/run-2-credit/sensitivity.json",
+      "sample_key": "08d5c60bd4d090888f8b899f1b347588dffc934d2e49de7269f2ff0b36294896",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+      "class": "data",
+      "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c1/cells.json",
+      "sample_key": "0b451a22220acd3233b27f305c8329a9d060425522a1d0c49fc60bdd9e6bbcb9",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "docs/freshness-001-preregistration.md",
+      "class": "worksheets",
+      "path": "docs/freshness-001-preregistration.md",
+      "sample_key": "0cd6b45fea9fb12666c9dabb9d4850adadf02f08a268bc8ebb8bbf31d47ef368",
+      "pin_source": "m1_original",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+      "class": "data",
+      "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/score.json",
+      "sample_key": "0d9cbc55d9c5cc67f90d705b5f16eb676f0a582ccbded074342762b5c31acebf",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+      "class": "worksheets",
+      "path": "research/open-work/drafts/relay-audit-rule-systems-TERMS.md",
+      "sample_key": "0df394437aebf2ee8396afb1fbf29a01f578d7de408e769fbbf7085a94d6b748",
+      "pin_source": "m1_original",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+      "class": "data",
+      "path": "research/open-work/rule-rebuild-001/packets-m1/crux-reask.json",
+      "sample_key": "0f4e9904a46d85e699f1de796a694573570e2069e688acc49cf3b71c382a2ff6",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+      "class": "data",
+      "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/proposal.json",
+      "sample_key": "11e6e2afcb0ef3abb9c98f7c78dc768a95a6e31adf1692025a30a8d8a859ff46",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+      "class": "worksheets",
+      "path": "research/open-work/rule-rebuild-001/m3-2026-12-18/TEXT-FIX.md",
+      "sample_key": "16285fb5f5007b5cbb3ccc0c2e03feba4afbe6b4bcb40a2e691c33c48f9459f8",
+      "pin_source": "m1_original",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-key.json",
+      "class": "data",
+      "path": "research/open-work/correction-relay/released-run-001/heldout-key.json",
+      "sample_key": "174d965d82588a1fa0811fae9bb9eeec24434aa58030b1be49e8050b20286e3d",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+      "class": "worksheets",
+      "path": "research/open-work/crux-check/run-2026-11-29-relay001-p1-r2/preregistration.md",
+      "sample_key": "198bd9449c4f9b8e2684face9c24e03699793beeb242d52c082b529a95ea54de",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+      "class": "data",
+      "path": "research/open-work/crux-check/run-2026-12-09-relay001-p1-r3/cells.json",
+      "sample_key": "1b10f42612de8fbc1862ccad7022ef8e518d7736815b76eb6f09d312d8e3b102",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+      "class": "data",
+      "path": "research/open-work/correction-relay/released-run-001/heldout-cases.json",
+      "sample_key": "1b5b97edd73c33ebd9ddfce602f10bbf0b76231cba3322c6d0d961f018d0d248",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+      "class": "worksheets",
+      "path": "docs/q5-legibility/CHANGES-MILESTONE-4.md",
+      "sample_key": "1b99e4f61a5f711e59d0ae8da4f58c5838bb2aa4b9130808898530636a19471a",
+      "pin_source": "m1_original",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "analysis/q5-legibility/phase1/sessions.json",
+      "class": "data",
+      "path": "analysis/q5-legibility/phase1/sessions.json",
+      "sample_key": "1e04935519273b0f877e8d3362c5bd0563dff552ca5f7359f093120bbb0d177b",
+      "pin_source": "m1_original",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/correction-relay/practice/practice-key.json",
+      "class": "data",
+      "path": "research/open-work/correction-relay/practice/practice-key.json",
+      "sample_key": "20887cad64e56fa8163989a0cb08e30c4a34e51d23c798bde8a28aed3a04c3d0",
+      "pin_source": "m1_original",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "analysis/q5-legibility/phase2/spend.json",
+      "class": "data",
+      "path": "analysis/q5-legibility/phase2/spend.json",
+      "sample_key": "21d36c47a46e776c6ff9cdee745fe84d75bddc8d60e0c042872102009182b2cd",
+      "pin_source": "m1_original",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+      "class": "data",
+      "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/replies.jsonl",
+      "sample_key": "2207f4ea7d2c8b8e435bc5531ac3d34d65e531f2416ee70f999d8381711d1637",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+      "class": "data",
+      "path": "research/open-work/crux-check/elim-gated-2026-12-10/runs/c0/score.json",
+      "sample_key": "2220b6d539067a31a08d1fbdd4bd8f4dcb3115fd42931e5254e326f7da50efd6",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+      "class": "data",
+      "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/receipt.json",
+      "sample_key": "23cf88bb41e7a9e635fe11cff3d8b3027fd56a2800cb132b03753ad7b84eacb5",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+      "class": "data",
+      "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/04-OMN-VR-1795991602603-434dda6d/bundle.json",
+      "sample_key": "2b6ecd49756ad3d4b5abf9f1b06e9acd73f0401dd7784b6f8419363588fd7114",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+      "class": "data",
+      "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/08-OMN-VR-1796934961034-c4274a6e/bundle.json",
+      "sample_key": "2e5c77c8060bc30b82a6133bc2c65d64b1029f001f28a3623ed693a45b51fa86",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+      "class": "data",
+      "path": "research/open-work/receipt-replay/run-2026-12-13/bundles/06-OMN-VR-1796934839617-6f3cc6dd/bundle.json",
+      "sample_key": "31422e650ae66e0329506cbf654cd638760facf44cd258c0e6b8d4c1e2807c8c",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+      "class": "data",
+      "path": "research/open-work/rule-rebuild-001/m2-run-2026-12-17/table.json",
+      "sample_key": "3287ca047dd29c847af1afc39fa830fbe4158d8ab363cad8666b1b05a5304db9",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/drafts/receipt-replay-TERMS.md",
+      "class": "worksheets",
+      "path": "research/open-work/drafts/receipt-replay-TERMS.md",
+      "sample_key": "35f9bf493d1d3ecd2b426f795c7cf80b83bde5d5e2501aadbf9c855a7a6882fb",
+      "pin_source": "m1_original",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/receipt-replay/comparison-rule.json@16ff45a",
+      "class": "data",
+      "path": "research/open-work/receipt-replay/comparison-rule.json",
+      "sample_key": "3a7ee495e93cbdd4dd399baad1a91a1ea331773875be75bec046a4f89ae87dd9",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/receive-001/trial-T1/act.json",
+      "class": "data",
+      "path": "research/open-work/receive-001/trial-T1/act.json",
+      "sample_key": "3fa1c52ca3deaa7841292c62cfc8d3191fe7a91a53407d01b0d86550922980b5",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+      "class": "data",
+      "path": "research/open-work/receive-001/trial-T1/hold-1/count/table.json",
+      "sample_key": "3fd38e7e8eea214ef8cadce0f9c1dd6f8d6f0ae60f126b600ba3f7d3d53c1cd6",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+      "class": "data",
+      "path": "research/open-work/crux-check/run-2026-11-25-relay001-p1/score.json",
+      "sample_key": "418de1d9a06049eb7bcd9609e68cb56788aa2d99537f551bed95be11c67ed206",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "analysis/q5-legibility/phase2/scored.json",
+      "class": "data",
+      "path": "analysis/q5-legibility/phase2/scored.json",
+      "sample_key": "4275d3cedda79714f135dbf76371182f7cf27f0791a7a9fc1f4479e92ca14738",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+      "class": "data",
+      "path": "research/open-work/correction-relay/live/RUN-SHEET-001.json",
+      "sample_key": "43ec747d32b8bccac935428ee67699b9f1d7618a28abadca90779da252016f86",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "docs/search-displacement-001/PREDICTION.txt",
+      "class": "data",
+      "path": "docs/search-displacement-001/PREDICTION.txt",
+      "sample_key": "44e7e7205aa60c58409a9a64358596bf76dcb355131c8da156cea2aff07fc625",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/receive-001/trial-T1/roster.json",
+      "class": "data",
+      "path": "research/open-work/receive-001/trial-T1/roster.json",
+      "sample_key": "468b79b3c636b3a12e243bbc0debf31f306601f1fa609233000ae07347bd1418",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+      "class": "data",
+      "path": "research/open-work/rule-rebuild-001/packets-m1/legibility-001-rerun.json",
+      "sample_key": "49217da4d28bb027ca8f0633f6dcf568fe702f472010453d8eaf413fdb9fc0ee",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "analysis/freshness-001/run-2-credit/run-binding.json",
+      "class": "data",
+      "path": "analysis/freshness-001/run-2-credit/run-binding.json",
+      "sample_key": "4c94d6a256f521560e0c378533ca5f922cb1593d67b29ae466a8bee9653264a5",
+      "pin_source": "pre_published",
+      "pin_invalid": null
+    },
+    {
+      "file_id": "research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+      "class": "worksheets",
+      "path": "research/open-work/receive-001/trial-T1/hold-1/count/table.md",
+      "sample_key": "4c9d3514bfb61b9f9c912817c20e4d791ef4a1c634cf53ad251201f05ec07018",
+      "pin_source": "m1_original",
+      "pin_invalid": null
+    }
+  ]
+}
