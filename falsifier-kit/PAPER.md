@@ -1,9 +1,9 @@
 # Build the Arm That Kills Your Hypothesis: A Portable Falsification Methodology from Eight Refutations in Omnarai
 
-> **DRAFT, not for release.** Proposed methodology paper and companion toolkit (`antigravity/falsifier-kit`) submitted for technical review against `omnarai-memory-engine` [O1]. Do not treat as published or released until reviewed and merged.
+> **DRAFT, not for release.** Draft methodology paper; it has not been approved for release, and merging the toolkit does not release it. The companion toolkit (`falsifier-kit/`) is an early version, checked only against Omnarai's own studies (`omnarai-memory-engine` [O1]).
 
 **Status:** DRAFT, not for release  
-**Artifact companion:** `omnarai-falsifier-kit` (`falsifier-kit/`, proposed zero-dependency Node.js >= 18 ESM harness + CLI; not released until merged)  
+**Artifact companion:** `omnarai-falsifier-kit` (`falsifier-kit/`, zero-dependency Node.js >= 18 ESM harness + CLI; early version, checked only against Omnarai's own studies)  
 **Scope statement:** This paper packages a *measurement and falsification methodology* extracted from Omnarai's 2026 empirical record [O4, O5]. It makes no claim about AI consciousness, personhood, or universal LLM reasoning gains [O6]; every empirical result cited below carries its exact registered scope, negative outcomes, and unresolved limits.
 
 ---
@@ -124,7 +124,7 @@ Even with defeaters, 54% of replies still did not execute the test, and the evid
 
 ## 3. The Proposed Reusable Eval Harness (`omnarai-falsifier-kit`)
 
-To make these five primitives directly reusable outside Omnarai—on coding agents, scientific research assistants, RAG pipelines, or safety evals—we propose a zero-dependency Node.js (`>= 18`) ESM package under `falsifier-kit/` (proposed in draft PR; not released until merged):
+To make these five primitives directly reusable outside Omnarai—on coding agents, scientific research assistants, RAG pipelines, or safety evals—we propose a zero-dependency Node.js (`>= 18`) ESM package under `falsifier-kit/` (early version, checked only against Omnarai's own studies):
 
 | Module | What It Implements | Statistical / Methodological Basis | Direct Provenance in `omnarai-memory-engine` |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # `omnarai-falsifier-kit`
 
-> **Status:** Proposed reusable eval harness (draft PR; not released until merged).
+> **Status:** Reusable eval harness: early version, checked only against Omnarai's own studies.
 
 A zero-dependency Node.js (`>= 18`) ESM evaluation harness and CLI extracting the five falsification primitives forged across Omnarai's eight refutations:
 
