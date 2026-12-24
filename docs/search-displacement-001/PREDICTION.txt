@@ -1,0 +1,12 @@
+PREDICTION (search displacement), fixed 2026-12-05, before any run.
+Unit: question (24, sub-study B). Verdict: majority of the judges' overall votes. Ties excluded. Exact sign tests.
+Precondition R: claude-opus-5-5, T vs P: P wins 16 or more of the decided questions. If not, the harm did not replicate and no mechanism verdict is drawn.
+claude-opus-5-5:
+H1. TC beats T, one-sided p < 0.05 (17 or more of 24 decided).
+H2. TC vs P: TC wins at least half of the decided questions. Not yet observed.
+H3. Tlo vs T: no reliable difference (two-sided p > 0.05), and P still wins 16 or more of the decided questions against Tlo.
+H4. XQ vs P: no reliable difference (two-sided p > 0.05).
+grok-4.7 control:
+H5. T beats P (one-sided p < 0.05), and TC wins at least half of the decided questions against T.
+Descriptive, judge-independent, direction only: Opus TC introduces more new capitalised names than T in total, and keeps less of the original (TF-IDF cosine) than T.
+The mechanism is wrong if any of these holds: TC wins fewer than 13 of the decided questions against T; P wins 18 or more of the decided questions against TC; Tlo beats T at one-sided p < 0.05; P beats XQ at one-sided p < 0.05.
