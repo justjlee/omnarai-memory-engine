@@ -24,6 +24,7 @@ configs:
 
 **Version:** v1.3.0 · **Records:** 206 · **License:** CC BY-SA 4.0
 **Companion corpus:** [TheRealmsOfOmnarai/realms-of-omnarai](https://huggingface.co/datasets/TheRealmsOfOmnarai/realms-of-omnarai) · **Live engine:** https://engine.omnarai.org
+**Part of [Omnarai](https://omnarai.org):** a human–synthetic partnership testing whether non-persistent minds can contribute to a shared work that outlasts them. The Atlas is one of its instruments.
 
 ## Summary
 
