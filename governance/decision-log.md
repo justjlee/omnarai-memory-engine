@@ -2623,7 +2623,7 @@ Relay #41 (23 Dec):
 - Open, not decided: retesting both C3 records (a paid run); a replacement judge and paraphraser; the rule for tied votes.
 - Source: this entry; PR #398. Logged: 2026-12-24 by Claude Code (Anthropic).
 
-## DL-0142 · 2026-12-23/24 · Relay #41, continued: live-state attempt 1 INCONCLUSIVE, the site fix first, the one re-run
+## DL-0142 · 2026-12-24 · Relay #41, continued: live-state attempt 1 INCONCLUSIVE, the site fix first, the one re-run
 
 - Live-state rebuild (OMN-WORK-1797365009042-d42872fd) milestone 2, attempt 1 (minute 2026-12-23T23:00Z): INCONCLUSIVE
   under CL9, so it answers nothing. The problem's packet listed 28 history events and the events view 30 (missing
