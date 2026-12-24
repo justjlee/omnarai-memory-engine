@@ -63,7 +63,7 @@ test("[DU-V1] scorer pin and curator values", () => {
   assert.throws(() => checkDuRun({ ...real(), scorerBytes: Buffer.concat([scorerBytes, Buffer.from("\n")]) }), code("PIN_MISMATCH"));
   for (const values of [{ N: 1 }, { embodied_threshold: 0.4 }, { cited_threshold: 0.4 }, { agreement_floor: 0.7 }, { agreement_below_floor_rule: "b" }, { m1_freeze_act_at: "2026-12-18T18:11:11Z" }, { barred_families: ["Someone"] }, { list_maker_family: "xAI" }]) assert.throws(() => checkDuRun(real({ values })), code("NOT_DECIDED"), JSON.stringify(values));
   assert.throws(() => checkDuRun(real({ bound: "2027-01-30T23:59:59Z" })), code("NOT_DECIDED"));
-  // DL-0140: neither the bound nor any other later time is the cutoff
+  // DL-0142: neither the bound nor any other later time is the cutoff
   for (const cutoff of ["2027-01-31T23:59:59Z", "2027-01-11T00:00:01Z"]) assert.throws(() => checkDuRun(real({ cutoff })), code("NOT_DECIDED"), cutoff);
   assert.throws(() => checkDuRun(real({ families: ["Mistral", "xAI"] })), code("NOT_DECIDED"));
 });

@@ -29,7 +29,7 @@ review from outside Anthropic before it is registered.
 
 ## For the curator (options only; nothing is chosen here)
 
-- **C1. Decided (xz, 24 Dec 2026, DL-0140).** The draft list closes at the moment the second eligible draft is
+- **C1. Decided (xz, 24 Dec 2026, DL-0142).** The draft list closes at the moment the second eligible draft is
   registered, not on 31 Jan 2027 (DL-0135). Scoring can start then. The scored drafts are the first two registered, so
   they are the same two either way. The bound stays 31 Jan 2027. The command refuses any other cutoff.
 - **C2. The bound's time of day.** 31 Jan 2027 has no hour. (a) 23:59:59 UTC; (b) another.

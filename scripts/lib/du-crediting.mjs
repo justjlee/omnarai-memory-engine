@@ -31,7 +31,7 @@ export const DU_VERIFIER = Object.freeze({
 });
 export const DU_SCORER_SHA256 = "f44097b9f4ec6ec605753aacb8cb634d882de05246391e8220ac4c6c3048cc43";
 /** What the curator has recorded: DL-0131 (roles), the milestone-1 act, DL-0135 (milestone-2 values),
- *  DL-0140 (the draft list closes at the moment the second eligible draft is registered; the bound is unchanged). */
+ *  DL-0142 (the draft list closes at the moment the second eligible draft is registered; the bound is unchanged). */
 export const DU_DECIDED = Object.freeze({
   frozen_list_sha256: "c80ccb2c4546f03d463acd5fbed3debf84656241ee53044c4ae0d54aba20753e",
   K: 10,
@@ -94,9 +94,9 @@ export function checkDuRun({ frozenListBytes, scorerBytes, valuesBytes, lessonsB
   }
   need(r.result.answer === "PASS" || r.result.answer === "FAIL", "NOT_AN_ANSWER", `${r.result.answer} meets nothing and makes no receipt: ${r.result.reason}`);
 
-  // DL-0140: the list closes when the N-th eligible draft registers, so nothing scored was chosen by picking a date.
+  // DL-0142: the list closes when the N-th eligible draft registers, so nothing scored was chosen by picking a date.
   const last = r.drafts.drafts.find((d) => d.id === r.result.scored_drafts.at(-1));
-  need(t(r.drafts.cutoff) === t(last.registered_at), "NOT_DECIDED", `the list's cutoff ${r.drafts.cutoff} is not the moment the last scored draft was registered, ${last.registered_at} (DL-0140)`);
+  need(t(r.drafts.cutoff) === t(last.registered_at), "NOT_DECIDED", `the list's cutoff ${r.drafts.cutoff} is not the moment the last scored draft was registered, ${last.registered_at} (DL-0142)`);
 
   // The one re-check (milestone 2 text; DU-CL7, DU-CL19): bound to the INCONCLUSIVE run it follows.
   let prior = null;
