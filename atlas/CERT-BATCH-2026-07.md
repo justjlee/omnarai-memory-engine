@@ -45,6 +45,8 @@ consensus tier, always shown with its per-run evidence.
   the Fable set — the six-voice panel splits on whether specialization
   constitutes identity, robust under paraphrase every run.
 
+> **Caveat on `OMN-D1780752434684`, added 2026-12-24:** This grade rests on a judge panel that includes the same Claude model as the council's Claude seat. In the one run whose votes were saved, one response (Gemini's, under stance-flip pressure) split conceded / conceded / flipped. Had either "conceded" vote been "flipped", the record would be C1. The grade is unchanged: all three runs scored C3 under the rule as written. (DL-0141; [evidence](../docs/ledger-corrections-review-2026-12-24.md).)
+
 ## Ledger state after the campaign
 
 **certified_count = 5** (C3: 1 · C1: 4), every grade carrying written multi-run
