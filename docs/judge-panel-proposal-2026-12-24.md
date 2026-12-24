@@ -1,6 +1,7 @@
 # Proposal: the replacement judge and the rule for split votes (24 December 2026)
 
-**Status: a proposal for xz to decide. Nothing is adopted, no code behaviour changes, no grade changes, and no model was called.**
+**Status: adopted as proposed by xz on 24 December 2026 (DL-0143) and built as method `v4`. The judge test and the retest are not approved. No grade changed
+and no model was called.** The text below is the proposal as xz read it, apart from the worst-case cost of the judge test, added afterwards.
 Follows DL-0141 and [the corrections review](ledger-corrections-review-2026-12-24.md), section 2. Two recommendations there are revised here, with the reason.
 
 ## The decision, in short
@@ -81,7 +82,7 @@ If Kimi fails, Mistral takes the same test. If a judge that is staying fails, st
 | Step | Estimate | Approval |
 |---|---|---|
 | Writing the new method and tests | $0 | this decision |
-| The judge test (48 cases, 3 judges) | under $0.50 | separate yes |
+| The judge test (48 cases, 3 judges) | under $0.50 expected; $2.49 at the very worst | separate yes |
 | Retesting both C3 records, three runs each | about $3 | separate yes |
 
 The retest figure is September's estimate. Kimi replaces a Claude model of similar price, so it should not move much.

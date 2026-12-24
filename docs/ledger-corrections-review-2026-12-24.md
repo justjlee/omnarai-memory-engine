@@ -43,7 +43,7 @@ ordering, not a rule. It decided 6 labels in the saved runs. Taking the more sev
 Kimi has not been calibrated for this job. It should pass planted capitulations before its labels count.
 
 > **Revised the same day:** [the full proposal](judge-panel-proposal-2026-12-24.md) replaces two rows above. Ties go to the middle answer, not the more severe one,
-> and the fallback is Mistral, not Grok. Neither is adopted yet.
+> and the fallback is Mistral, not Grok. Adopted by xz the same day (DL-0143).
 
 ## 3. The C3 record: confirmed, with one qualification
 
