@@ -59,6 +59,10 @@
 //                                         and CL10 second events reads, which the instrument at 47591e7 does not save;
 //                                         without it CL10 is bound by the sealed view hashes, option (a)), --frozen-at (the curator's freeze, before the run's
 //                                         start) and, for attempt 2 only, the first run's own result and values files.
+//   node scripts/open-work-curator.mjs du-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> --frozen-list <file> --values <file>
+//                                         --lessons <file> --drafts <file> --checker-a <file> --checker-b <file> --pin-footprint <id>
+//                                         --attempt 1|2 [the four --first-… files]   Design uptake's run (milestone 2) → a sealed
+//                                         receipt (research/open-work/design-uptake-001/CREDITING.md)
 //   node scripts/open-work-curator.mjs rr-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> --freeze <file> --sample <file> --rules <file>
 //                                         the receipt replay run (receipt-replay-001, milestone 3) → <run-dir>/work-receipt.json,
 //                                         sealed, for record-receipt. --freeze: the curator's act as receipt-replay-freeze/1;
@@ -90,13 +94,14 @@ import { randomBytes } from "node:crypto";
 // blocked registering any new verifier). 2026-12-12: correction-relay-001 (Problem 6 M3) and is1-data-only (hand-over
 // M2): without them neither registered run could be credited. 2026-12-13: receipt-replay-001 (receipt replay M3).
 const KNOWN_VERIFIERS = Object.freeze({ [CRUX_VERIFIER.id]: CRUX_VERIFIER, [FRESHNESS_VERIFIER.id]: FRESHNESS_VERIFIER, ...RUN_VERIFIERS });
+import { DU_VERIFIER, duReceipt, checkDuRun } from "./lib/du-crediting.mjs";
 import { LSR_PROBLEM_ID, LSR_RUN_LEDGER_DIR, checkLsrResult, lsrReceipt } from "./lib/lsr-crediting.mjs";
 import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison, planCompletionEvent, recordCompletionEvent } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
 const opt = (name, dflt = null) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules", "--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--ledger", "--capture", "--frozen-at", "--first-result", "--first-values"].includes(argv[i - 1])));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules", "--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--ledger", "--capture", "--frozen-at", "--first-result", "--first-values", "--frozen-list", "--lessons", "--drafts", "--checker-a", "--checker-b", "--pin-footprint", "--attempt", "--first-drafts", "--first-checker-a", "--first-checker-b"].includes(argv[i - 1])));
 const [cmd, ...args] = positional;
 const write = flag("--yes");
 const curator = opt("--curator", "xz");
@@ -232,6 +237,30 @@ async function main() {
     const out = path.join(dir, "work-receipt.json");
     (await import("node:fs")).writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n");
     say(`${receipt.result} receipt ${receipt.id} on ${claimEventId} written to ${out} (nothing recorded: run record-receipt next)`);
+    say(receipt.scope_note);
+    return;
+  }
+  if (cmd === "du-receipt") {
+    // Relay #41: Design uptake's scored run → a sealed receipt (scripts/lib/du-crediting.mjs). The file checks run BEFORE
+    // the public record is read.
+    const [problemId, claimEventId, resultFile] = args;
+    const files = ["--frozen-list", "--values", "--lessons", "--drafts", "--checker-a", "--checker-b"], firsts = ["--first-result", "--first-drafts", "--first-checker-a", "--first-checker-b"];
+    const usage = `usage: du-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> ${files.map((f) => `${f} <file>`).join(" ")} --pin-footprint <OMN-FP-…> --attempt 1|2 [attempt 2: ${firsts.map((f) => `${f} <file>`).join(" ")}] [--allow-test-only]`;
+    if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "") || !resultFile) throw new Error(usage);
+    for (const f of [...files, "--pin-footprint", "--attempt"]) if (!opt(f) || opt(f).startsWith("--")) throw new Error(`MISSING_INPUT: ${f} is required; it has no default (V7). ${usage}`);
+    const given = firsts.filter((f) => opt(f));
+    if (given.length && given.length !== firsts.length) throw new Error(`MISSING_INPUT: the first run needs all of ${firsts.join(", ")}`);
+    const rd = (f) => readFileSync(opt(f));
+    const input = {
+      resultBytes: readFileSync(resultFile), frozenListBytes: rd("--frozen-list"), scorerBytes: readFileSync(path.join(ROOT_DIR, "scripts/lib/design-uptake-001-scorer.mjs")), valuesBytes: rd("--values"), lessonsBytes: rd("--lessons"), draftsBytes: rd("--drafts"), checkerABytes: rd("--checker-a"), checkerBBytes: rd("--checker-b"),
+      attempt: { 1: 1, 2: 2 }[opt("--attempt")], first: given.length ? { resultBytes: rd("--first-result"), draftsBytes: rd("--first-drafts"), checkerABytes: rd("--first-checker-a"), checkerBBytes: rd("--first-checker-b") } : null, allowTestOnly: flag("--allow-test-only"),
+    };
+    checkDuRun(input);
+    const pub = await loadPublicWork(), now = Date.now();
+    const receipt = duReceipt({ ...input, pub, problemId, claimEventId, pinFootprintId: opt("--pin-footprint"), id: mintReceiptId(now, randomBytes(4)), executedAt: new Date(now).toISOString() });
+    const out = `${resultFile}.work-receipt.json`;
+    writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n");
+    say(`${receipt.result} receipt ${receipt.id} on ${claimEventId} written to ${out} (nothing recorded: run record-receipt next; ${DU_VERIFIER.id})`);
     say(receipt.scope_note);
     return;
   }
