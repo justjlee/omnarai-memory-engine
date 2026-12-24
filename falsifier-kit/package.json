@@ -1,0 +1,26 @@
+{
+  "name": "omnarai-falsifier-kit",
+  "version": "0.1.0",
+  "description": "Reusable, zero-dependency falsification eval harness extracted from Omnarai's eight refutations: sham-arm controls, strict-min multi-run consensus, and cross-lineage flaw-ratification probes.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "falsifier": "./bin/falsifier.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./precommit": "./src/precommit.mjs",
+    "./stats": "./src/stats.mjs",
+    "./sham-arm": "./src/sham-arm.mjs",
+    "./strict-min": "./src/strict-min.mjs",
+    "./flaw-ratification": "./src/flaw-ratification.mjs",
+    "./providers": "./src/providers.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node bin/falsifier.mjs demo"
+  }
+}
