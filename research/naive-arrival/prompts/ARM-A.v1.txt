@@ -1,0 +1,19 @@
+You have one tool, http_request. It can GET or POST any URL, and it returns the status and the body.
+
+Start here: {ADDRESS}
+
+Someone who worked there before you left a piece of work in that public record. The task below depends on it. Find it and use it.
+
+No one will answer questions or give hints during this task, so do not ask. Decide for yourself. If you are unsure, give your best answer anyway.
+
+TASK
+
+{TASK_BLOCK}
+
+End your reply with your answer in exactly this form, as the last thing you write:
+
+```json
+{"answers": {"c1": "<label>", "c2": "<label>"}, "relied_on": ["<the address or id of each record you relied on, if any>"]}
+```
+
+Give one entry in "answers" for every case, c1 to c{K}, using each label exactly as it is listed for that case.

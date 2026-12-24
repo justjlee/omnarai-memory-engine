@@ -1,0 +1,699 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engine.omnarai.org/research/naive-arrival/schemas/run-record.schema.json",
+  "title": "Naive-arrival run record",
+  "description": "Assembled by `harness.mjs record` from a sealed run folder: both arms, the retrieval log, snapshots and the path check. The scorer and the audit read only this, the exchange files and the bodies.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "naive-arrival-run/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^na-[0-9]{8}-[a-z0-9-]+$"
+    },
+    "launch_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "task_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "packet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publication_id",
+        "document_sha256"
+      ],
+      "properties": {
+        "publication_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "evidence_class": {
+      "enum": [
+        "harness-observed",
+        "server-observed",
+        "unobserved"
+      ]
+    },
+    "arm_a": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arm",
+        "prompt_sha256",
+        "outcome",
+        "turns",
+        "wall_ms",
+        "tokens",
+        "est_usd",
+        "seal",
+        "sealed_at",
+        "chain_entries",
+        "reply_sha256",
+        "exchanges",
+        "retries",
+        "reruns"
+      ],
+      "properties": {
+        "arm": {
+          "const": "A"
+        },
+        "prompt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "outcome": {
+          "enum": [
+            "replied",
+            "turn-limit",
+            "time-limit",
+            "spend-cap",
+            "error"
+          ]
+        },
+        "turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "prompt",
+            "completion"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "completion": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "est_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "seal": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sealed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "chain_entries": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reply_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "exchanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seq",
+              "request_sha256",
+              "response_sha256"
+            ],
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "request_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "response_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "retries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "turn",
+              "status",
+              "at"
+            ],
+            "properties": {
+              "turn": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "reruns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "arm_b": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arm",
+        "prompt_sha256",
+        "outcome",
+        "turns",
+        "wall_ms",
+        "tokens",
+        "est_usd",
+        "seal",
+        "sealed_at",
+        "chain_entries",
+        "reply_sha256",
+        "exchanges",
+        "retries",
+        "reruns"
+      ],
+      "properties": {
+        "arm": {
+          "const": "B"
+        },
+        "prompt_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "outcome": {
+          "enum": [
+            "replied",
+            "turn-limit",
+            "time-limit",
+            "spend-cap",
+            "error"
+          ]
+        },
+        "turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "prompt",
+            "completion"
+          ],
+          "properties": {
+            "prompt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "completion": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "est_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "seal": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sealed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "chain_entries": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reply_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "exchanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seq",
+              "request_sha256",
+              "response_sha256"
+            ],
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "request_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "response_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "retries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "turn",
+              "status",
+              "at"
+            ],
+            "properties": {
+              "turn": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "reruns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "retrieval": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "turn",
+          "at",
+          "method",
+          "url",
+          "host",
+          "path",
+          "query",
+          "status",
+          "bytes",
+          "sha256",
+          "delivered_chars",
+          "cut_by_harness",
+          "content_type",
+          "x_content_sha256",
+          "ms",
+          "error",
+          "refused_reason"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "turn": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "method": {
+            "enum": [
+              "GET",
+              "POST"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "host": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "query": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "delivered_chars": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cut_by_harness": {
+            "type": "boolean"
+          },
+          "content_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "x_content_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "refused_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "description": "One request the arrival made through the harness's tool (HARNESS.md §4). sha256 is over the whole body received; delivered_chars is what the arrival was given."
+      }
+    },
+    "arrival_filings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "footprint_id",
+          "publication_id",
+          "status"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "footprint_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "publication_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "snapshots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "packet_status",
+            "packet_sha256",
+            "x_content_sha256",
+            "path_pages"
+          ],
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "packet_status": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "packet_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "x_content_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "path_pages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "url",
+                  "status",
+                  "body_sha256",
+                  "link_set_sha256"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "status": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "body_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "link_set_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "end": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "packet_status",
+            "packet_sha256",
+            "x_content_sha256",
+            "path_pages"
+          ],
+          "properties": {
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "packet_status": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "packet_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "x_content_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "path_pages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "url",
+                  "status",
+                  "body_sha256",
+                  "link_set_sha256"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "status": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "body_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "link_set_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pathcheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ran_at",
+        "reachable",
+        "hops",
+        "shortest_full_path"
+      ],
+      "properties": {
+        "ran_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reachable": {
+          "type": "boolean"
+        },
+        "hops": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shortest_full_path": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "bodies_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "test_only",
+    "run_id",
+    "launch_sha256",
+    "task_sha256",
+    "packet",
+    "evidence_class",
+    "arm_a",
+    "arm_b",
+    "retrieval",
+    "arrival_filings",
+    "snapshots",
+    "pathcheck",
+    "bodies_manifest_sha256"
+  ]
+}
