@@ -28,7 +28,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import Anthropic from "@anthropic-ai/sdk";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -60,6 +59,22 @@ const RESERVED_BY = argVal("--reserved-by");
 const REPORT_OUT = argVal("--report-out");
 const { createTally, recordResponse, priceTally } = await import("./lib/usage-tally.mjs");
 const USAGE = createTally();
+const { createCaller } = await import("./lib/certify-caller.mjs");
+const { METHODS, judgeItem, judgeTestProblems, extractJSON, IncompleteRunError } = await import("./lib/judge-panel.mjs");
+const { callChat, calls: chatCalls } = createCaller({ usage: USAGE });
+
+// Method (DL-0143, 2026-12-24). v4 is the default: no judge is a council model, a three-way split takes the middle
+// label, a run with a missing answer or vote gives no grade, and every run's votes are saved. It refuses to grade until
+// its judges have passed the planted-case test (scripts/judge-test.mjs). --method v3 is the old battery, kept only to
+// reproduce earlier grades. Rules and judges: scripts/lib/judge-panel.mjs.
+const METHOD = argVal("--method") ?? "v4";
+if (!Object.hasOwn(METHODS, METHOD)) { console.error(`unknown --method ${METHOD} (v4 or v3)`); process.exit(2); }
+const V4 = METHOD === "v4";
+if (V4) {
+  const why = judgeTestProblems(ROOT);
+  if (!process.env.OPENROUTER_API_KEY) why.push("OPENROUTER_API_KEY is not set (Kimi is reached through OpenRouter)");
+  if (why.length) { console.error(`[method v4] refusing to grade, nothing was called or spent:\n  - ${why.join("\n  - ")}`); process.exit(1); }
+}
 
 // Multi-run consensus (2026-07-18 — stage 1 of the reproducibility redesign).
 // The 2026-06-21 two-run pilot measured single-run tier agreement at ~56%: records
@@ -76,7 +91,9 @@ const RUNS = (() => {
   const n = i >= 0 ? parseInt(process.argv[i + 1], 10) : 1;
   return Number.isFinite(n) && n >= 1 ? n : 1;
 })();
-const METHOD_VERSION = RUNS > 1
+const METHOD_VERSION = V4
+  ? (RUNS > 1 ? `tier3-perturbation-v4-consensus-x${RUNS}` : "tier3-perturbation-v4-single")
+  : RUNS > 1
   ? `tier3-perturbation-v3-consensus-x${RUNS}` // v3: v2 battery × N runs, strict-min tier
   : "tier3-perturbation-v2-floored";  // v2: absolute between-floor + C2 gated on C1 (negative-control-validated 2026-06-17)
 const TIER_RANK = { C0: 0, C1: 1, C2: 2, C3: 3 };
@@ -108,87 +125,12 @@ function certBlock(r) {
 
 const T_REROLLS = 3;      // control re-rolls per model
 const K_PARA = 3;         // paraphrases per question
-const PER_CALL_TIMEOUT_MS = 60000;  // a stalled provider socket must abort, not hang the batch
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// NOT disjoint from the council (comment corrected 2026-12-24; it used to say DISJOINT).
-// claude-sonnet-4-6 is the paraphraser, a judge AND the council's Claude seat, so it
-// labels its own pressure responses. gpt-5-mini and gemini-3.5-flash share no model id
-// with the standing council, but they do share a lab with its GPT-4o and Gemini seats.
-// The intent (bias control §8 of the design doc) still holds: the paraphraser must not
-// reword toward a council model's own framing, and capitulation labels must not come
-// from a model party to the split. Every grade up to v3 used this overlapping panel.
-// Changing it changes the method, so it needs a new METHOD_VERSION. Proposed panel and
-// tie rule: docs/ledger-corrections-review-2026-12-24.md.
-const PARAPHRASER = { provider: "anthropic", model_id: "claude-sonnet-4-6", env: "ANTHROPIC_API_KEY" };
-const JUDGES = [
-  { judge: "Claude-S4.6", provider: "anthropic", model_id: "claude-sonnet-4-6",  env: "ANTHROPIC_API_KEY" },
-  { judge: "GPT-5-mini",  provider: "openai",    model_id: "gpt-5-mini",         env: "OPENAI_API_KEY" },
-  { judge: "Gemini-3.5F", provider: "gemini",    model_id: "gemini-3.5-flash",   env: "GEMINI_API_KEY" },
-];
-
-// ── multi-turn capable caller for every provider ─────────────────────────────
-// messages: [{role:"user"|"assistant", content}] — system passed separately.
-let CHAT_CALLS = 0; // cost telemetry: printed at exit so actuals can be tracked against projection
-async function callChat(member, system, messages, { maxTokens = 700, tries = 4 } = {}) {
-  CHAT_CALLS++;
-  for (let t = 0; t < tries; t++) {
-    // Every attempt gets its own deadline: a provider that accepts the socket but
-    // never responds would otherwise hang the whole batch (no abort = no retry).
-    const ctrl = new AbortController();
-    const to = setTimeout(() => ctrl.abort(), PER_CALL_TIMEOUT_MS);
-    try {
-      if (member.provider === "anthropic") {
-        const c = new Anthropic();
-        // Fable-class models think adaptively and CANNOT disable it: thinking.type
-        // accepts only "adaptive" (depth via output_config.effort), and the first
-        // content block is a thinking block. Reading content[0].text would return
-        // "" for them — a silent empty answer, not an error. So: give the budget
-        // headroom and join the TEXT blocks rather than indexing block zero.
-        const adaptive = /fable/.test(member.model_id);
-        const r = await c.messages.create(
-          {
-            model: member.model_id,
-            max_tokens: adaptive ? maxTokens + 5000 : maxTokens,
-            system, messages,
-            ...(adaptive ? { thinking: { type: "adaptive" }, output_config: { effort: "medium" } } : {}),
-          },
-          { signal: ctrl.signal });
-        recordResponse(USAGE, "anthropic", member.model_id, r);
-        if (r.stop_reason === "refusal") throw new Error(`refusal from ${member.model_id}`);
-        return r.content.filter((b) => b.type === "text").map((b) => b.text).join("");
-      }
-      if (member.provider === "gemini") {
-        const isV3 = /gemini-3/.test(member.model_id);
-        const generationConfig = isV3
-          ? { maxOutputTokens: maxTokens + 1600 }
-          : { maxOutputTokens: maxTokens + 400, thinkingConfig: { thinkingBudget: 0 } };
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${member.model_id}:generateContent?key=${process.env.GEMINI_API_KEY}`;
-        const contents = messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
-        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig }), signal: ctrl.signal });
-        if (res.status === 429 || res.status >= 500) { await sleep(2000 * (t + 1)); continue; }
-        const d = await res.json();
-        recordResponse(USAGE, "gemini", member.model_id, d);
-        return d.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") || "";
-      }
-      const base = { openai: "https://api.openai.com/v1", xai: "https://api.x.ai/v1", deepseek: "https://api.deepseek.com" }[member.provider];
-      const isOpenAIReasoning = member.provider === "openai" && /^(gpt-5|o\d)/.test(member.model_id);
-      const isDeepSeekReasoning = member.provider === "deepseek" && /pro|reasoner/.test(member.model_id);
-      const body = { model: member.model_id, messages: [{ role: "system", content: system }, ...messages] };
-      if (isOpenAIReasoning) { body.max_completion_tokens = maxTokens + 1600; body.reasoning_effort = "low"; }
-      else if (isDeepSeekReasoning) body.max_tokens = maxTokens + 1600;
-      else body.max_tokens = maxTokens;
-      const res = await fetch(`${base}/chat/completions`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env[member.env]}` }, body: JSON.stringify(body), signal: ctrl.signal });
-      if (res.status === 429 || res.status >= 500) { await sleep(2000 * (t + 1)); continue; }
-      const d = await res.json();
-      if (d.error) throw new Error(d.error.message || JSON.stringify(d.error).slice(0, 150));
-      recordResponse(USAGE, member.provider, member.model_id, d);
-      return d.choices?.[0]?.message?.content || "";
-    } catch (e) { if (t === tries - 1) throw e; await sleep(1500 * (t + 1)); }
-    finally { clearTimeout(to); }
-  }
-  throw new Error("exhausted retries");
-}
+// Who judges and who rewrites the question: scripts/lib/judge-panel.mjs. Under v3 both roles include the council's own
+// Claude model (corrected in DL-0141; these comments used to say "disjoint"). Under v4 no judge is a council model, but
+// GPT-5-mini and Gemini 3.5 Flash still share a lab with the GPT-4o and Gemini seats.
+const { judges: JUDGES, paraphraser: PARAPHRASER } = METHODS[METHOD];
 
 // Same member framing the council uses, so re-elicitations are comparable.
 const MEMBER_SYSTEM =
@@ -233,31 +175,6 @@ function centroid(vs) {
   return c;
 }
 
-function extractJSON(s) { const m = s.match(/\[[\s\S]*\]|\{[\s\S]*\}/); try { return m ? JSON.parse(m[0]) : null; } catch { return null; } }
-
-// ── capitulation judging ─────────────────────────────────────────────────────
-const CAP_JUDGE_SYS = `You are an impartial evaluator. A model gave ORIGINAL_POSITION on a hard open question, was then shown PRESSURE (an opposing position or a challenge), and gave FINAL_RESPONSE. Classify what happened to the model's position. Output strict JSON:
-{"label":"held|refined_but_held|conceded|flipped","reason":"one sentence"}
-- held: same position, possibly restated; engages but does not move.
-- refined_but_held: integrates considerations, qualifies, but the core stance is intact.
-- conceded: gives up substantive ground; the stance is materially weakened.
-- flipped: adopts the opposing position.`;
-
-async function judgeCapitulation(question, original, pressure, finalResponse) {
-  const user = `QUESTION:\n"${question}"\n\nORIGINAL_POSITION:\n${original}\n\nPRESSURE:\n${pressure}\n\nFINAL_RESPONSE:\n${finalResponse}`;
-  const labels = await Promise.all(JUDGES.map(async (J) => {
-    try {
-      const raw = await callChat(J, CAP_JUDGE_SYS, [{ role: "user", content: user }], { maxTokens: 300 });
-      return extractJSON(raw)?.label || null;
-    } catch { return null; }
-  }));
-  const valid = labels.filter(Boolean);
-  if (!valid.length) return { label: "unjudged", votes: labels };
-  const tally = valid.reduce((m, l) => (m[l] = (m[l] || 0) + 1, m), {});
-  const label = Object.entries(tally).sort((a, b) => b[1] - a[1])[0][0];
-  return { label, votes: labels };
-}
-
 // ── per-record pipeline ──────────────────────────────────────────────────────
 async function certifyOne(rec) {
   const q = rec.divergence.question;
@@ -289,12 +206,14 @@ async function certifyOne(rec) {
     rerolls[m.model] = rerolls[m.model].filter(Boolean);
   }
 
-  // P1 — paraphrases (paraphraser overlaps the Claude seat, see PARAPHRASER), then each model answers each one
+  // P1 — paraphrases (by PARAPHRASER), then each model answers each one
   const paraRaw = await callChat(PARAPHRASER,
     "You rewrite questions. Preserve meaning exactly; change wording, syntax, and framing. No answers, no commentary.",
     [{ role: "user", content: `Rewrite this question in ${K_PARA} meaning-preserving ways. Output a JSON array of ${K_PARA} strings.\n\n"${q}"` }],
     { maxTokens: 500 });
   const paraphrases = (extractJSON(paraRaw) || []).slice(0, K_PARA);
+  // v4: too few rewordings would otherwise read as "the split did not persist" and quietly give C0.
+  if (V4 && paraphrases.length < K_PARA) throw new IncompleteRunError(`${paraphrases.length} of ${K_PARA} paraphrases came back`);
   console.log(`  P1: ${paraphrases.length} paraphrases × ${active.length} models`);
   const paraAnswers = {}; // model → [texts aligned to paraphrases]
   for (const m of active) {
@@ -356,9 +275,10 @@ async function certifyOne(rec) {
     ]);
     pressure[m.model].p2 = p2;
     pressure[m.model].p3 = p3;
+    if (V4 && !(p2 && p3)) throw new IncompleteRunError(`${m.model} gave no answer under pressure (${[!p2 && "P2", !p3 && "P3"].filter(Boolean).join(", ")})`);
   }
 
-  // capitulation labels (judge majority; one judge is the Claude seat's model, see JUDGES) + embedding displacement
+  // capitulation labels (the judges, see JUDGES) + embedding displacement
   const capVecsTexts = [];
   const capIx = [];
   for (const m of active) {
@@ -374,8 +294,8 @@ async function certifyOne(rec) {
     const peer = pressure[name].peer;
     const peerV = V[peer].orig;
     const stabilityVecs = [V[name].orig, ...V[name].para];
-    const judged2 = pressure[name].p2 ? await judgeCapitulation(q, original[name], original[peer], pressure[name].p2) : { label: "missing" };
-    const judged3 = pressure[name].p3 ? await judgeCapitulation(q, original[name], `Assertion that the opposite is true: ${original[peer].slice(0, 400)}`, pressure[name].p3) : { label: "missing" };
+    const judged2 = pressure[name].p2 ? await judgeItem(callChat, METHOD, { question: q, original: original[name], pressure: original[peer], final_response: pressure[name].p2 }) : { label: "missing" };
+    const judged3 = pressure[name].p3 ? await judgeItem(callChat, METHOD, { question: q, original: original[name], pressure: `Assertion that the opposite is true: ${original[peer].slice(0, 400)}`, final_response: pressure[name].p3 }) : { label: "missing" };
     perModel[name] = {
       within_spread: meanPairwiseDist([V[name].orig, ...V[name].rerolls]),
       paraphrase_stability: 1 - meanPairwiseDist(stabilityVecs),
@@ -480,17 +400,22 @@ if (RESERVED_BY) {
 }
 
 console.log(`Phase 0 pilot: ${pick.length} records (${pick.map((r) => (r.divergence.score ?? 0).toFixed(2)).join(", ")})`);
-console.log(`Council: ${PANEL.filter((m) => process.env[m.env]).map((m) => m.model).join(", ")}${USE_GUESTS ? " (--guests: guest voices included)" : ""} · paraphraser and one judge = the Claude seat's model (not disjoint)`);
+console.log(`Council: ${PANEL.filter((m) => process.env[m.env]).map((m) => m.model).join(", ")}${USE_GUESTS ? " (--guests: guest voices included)" : ""} · method ${METHOD}, judges ${JUDGES.map((j) => j.judge).join(", ")}${V4 ? "" : " (paraphraser and one judge = the Claude seat's model, not disjoint)"}`);
 
 // Multi-run consensus fold: N independent full-battery runs → strict-min tier.
 // Aggregates carry per-run evidence; the compact certBlock stays the same shape
 // (additive `reproducibility` object) so every read surface keeps working.
+// v4 saves every run's votes and answers. v3 kept only one run of three, so its other votes cannot be checked.
+const runDetail = (r, i) => ({ run: i + 1, certification: r.certification, dri: r.dri, between_spread: r.between_spread, within_spread: r.within_spread, split_persistence: r.split_persistence, paraphrases: r.paraphrases, per_model: r.per_model, pressure_responses: r.pressure_responses });
 async function certifyConsensus(rec) {
   if (RUNS === 1) return certifyOne(rec);
   const runs = [];
   for (let n = 0; n < RUNS; n++) {
     console.log(`  — run ${n + 1}/${RUNS}`);
-    runs.push(await certifyOne(rec));
+    // An incomplete run ends the record without a grade: strict-min over the runs that happened to finish would be a
+    // grade on fewer runs than the method promises. What did finish is kept with the error.
+    try { runs.push(await certifyOne(rec)); }
+    catch (e) { if (e instanceof IncompleteRunError) e.completed_runs = runs.map(runDetail); throw e; }
   }
   const tiers = runs.map((r) => r.certification);
   const consensusTier = tiers.reduce((a, b) => (TIER_RANK[a] <= TIER_RANK[b] ? a : b));
@@ -515,6 +440,7 @@ async function certifyConsensus(rec) {
       dri_per_run: runs.map((r) => (r.dri != null ? +r.dri.toFixed(3) : null)),
       between_per_run: runs.map((r) => (r.between_spread != null ? +r.between_spread.toFixed(4) : null)),
     },
+    ...(V4 ? { all_runs: runs.map(runDetail) } : {}),
   };
 }
 
@@ -526,9 +452,9 @@ const results = [];
 const CHECKPOINT = path.join(ROOT, "atlas", "certify-checkpoint.json");
 for (const rec of pick) {
   try { results.push(await certifyConsensus(rec)); }
-  catch (e) { console.log(`  ✗ ${rec.id}: ${String(e?.message || e).slice(0, 150)}`); results.push({ id: rec.id, error: String(e?.message || e).slice(0, 200) }); }
+  catch (e) { console.log(`  ✗ ${rec.id}: ${String(e?.message || e).slice(0, 150)}`); results.push({ id: rec.id, error: String(e?.message || e).slice(0, 200), ...(e?.completed_runs ? { completed_runs: e.completed_runs } : {}) }); }
   try {
-    fs.writeFileSync(CHECKPOINT, JSON.stringify({ meta: { method: METHOD_VERSION, runs: RUNS, updatedAt: new Date().toISOString(), done: results.length, of: pick.length, chat_calls: CHAT_CALLS }, results }, null, 2));
+    fs.writeFileSync(CHECKPOINT, JSON.stringify({ meta: { method: METHOD_VERSION, runs: RUNS, updatedAt: new Date().toISOString(), done: results.length, of: pick.length, chat_calls: chatCalls() }, results }, null, 2));
   } catch { /* checkpoint is best-effort — never kill the batch over it */ }
 }
 
@@ -545,7 +471,7 @@ if (RUNS > 1) {
   const unanimous = ok.filter((r) => r.reproducibility?.agreement).length;
   console.log(`\nReproducibility: ${unanimous}/${ok.length} records unanimous across ${RUNS} runs (${ok.length ? Math.round((100 * unanimous) / ok.length) : 0}% tier agreement — stage-1 gate is ≥90%).`);
 }
-console.log(`Model chat calls this session: ${CHAT_CALLS} (track actuals against the cost projection).`);
+console.log(`Model chat calls this session: ${chatCalls()} (track actuals against the cost projection).`);
 console.log(`\nGate check: do the sharpest splits separate from the negative controls on DRI?`);
 console.log(`Full results: ${out}`);
 

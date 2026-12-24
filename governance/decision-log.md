@@ -2647,3 +2647,17 @@ Relay #41 (23 Dec):
   (31 Jan 2027), N = 2 and every other value are unchanged. Decided by xz on 24 Dec 2026, before any eligible draft was
   registered. Raised by Claude Code, whose drafts this problem scores.
 - Source: DECISIONS r53. Logged: 2026-12-24 by Claude Code (Anthropic) (none of these changes registered text).
+
+## DL-0143 · 2026-12-24 · Certification method v4: a new judge, the middle label on split votes, no grade from an incomplete run (PR #402)
+- Decider: xz, in a Claude Code session, 24 Dec ("All as proposed"). Reasons: docs/judge-panel-proposal-2026-12-24.md.
+- Judge and question rewriter: moonshotai/kimi-k3.1-pro (Moonshot) replaces claude-sonnet-4-6, which is also the council's Claude seat.
+  gpt-5-mini and gemini-3.5-flash stay, with their shared labs disclosed. Fallback: mistralai/mistral-large-4-0, after the same test.
+- Three different votes: the middle label. This replaces the "more severe" rule suggested in the 24 Dec corrections review, which let
+  one judge overrule two. On the 55 saved runs neither rule changes a C1 or C3 result.
+- A judge's unusable reply is asked for once more. A missing vote, or a missing answer under pressure, means no grade for the record.
+  Added while building, same principle: fewer than three rewordings of the question also means no grade. Every run's votes are saved.
+- v4 is the certifier's default and refuses to grade until all three judges pass the judge test (atlas/judge-test/: 48 planted cases;
+  the pass rule is fixed there). Until then no new record can be certified. v3 stays available only to reproduce earlier grades.
+- No published grade, registry verdict or evidence level changes. No model was called; $0 spent.
+- NOT approved, each needs its own yes: the judge test (under $0.50 expected, $2.49 at the very worst); retesting the two C3 records (about $3).
+- Source: this entry; PR #402. Logged: 2026-12-24 by Claude Code (Anthropic).
