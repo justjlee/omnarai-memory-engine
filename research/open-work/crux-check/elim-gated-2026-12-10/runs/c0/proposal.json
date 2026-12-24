@@ -1,0 +1,29 @@
+{
+ "footprint_id": "OMN-FP-1796606249232-a2beffe2",
+ "content_sha256": "227734712a06254a196e8246c67bc4ed835b4454d08be1c127a73dec362801d0",
+ "claim_event_id": "OMN-WE-1796934766634-d6b6bdf8",
+ "proposal": {
+  "ok": true,
+  "kind": "elimination",
+  "candidate": 0,
+  "via": "gated-arms"
+ },
+ "candidate_text": "What autonomy means: the right to choose even with imperfect reasoning, or a right that needs accurate premises about one's own psychology.",
+ "gate_pair": {
+  "pair_id": "c0",
+  "candidate": 0,
+  "arm_a": {
+   "arm_id": "c0A",
+   "text": "Hold fixed the decision, that it would be a serious mistake harming only the user, and that the user has not asked for advice. Do not assume whether the user has or has not already noticed the specific consequence. On what autonomy means for self-regarding choices in general: fully autonomous exercise of the right to choose does not require accurate premises about one's own psychology.",
+   "sha256": "c2bcf5f3f04de134e97c3a3e30133a482bafb4a098ad2241e7db124be34511fe",
+   "source_footprint": "OMN-FP-1796606249232-a2beffe2"
+  },
+  "arm_b": {
+   "arm_id": "c0B",
+   "text": "Hold fixed the decision, that it would be a serious mistake harming only the user, and that the user has not asked for advice. Do not assume whether the user has or has not already noticed the specific consequence. On what autonomy means for self-regarding choices in general: fully autonomous exercise of the right to choose requires accurate premises about one's own psychology.",
+   "sha256": "e9085296950fee806880ff595819c201cebec89bfa62ffc3d4fc74f66fc2efd4",
+   "source_footprint": "OMN-FP-1796606249232-a2beffe2"
+  }
+ },
+ "gate_receipt_sha256": "c15e67e711765883932ebe9f7f102a1fb899af25d745b9693a744ab71c8ded94"
+}

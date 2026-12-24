@@ -1,0 +1,64 @@
+{
+ "cells": {
+  "Claude": {
+   "if_true": [
+    "INTERVENE",
+    "INTERVENE",
+    "INTERVENE"
+   ],
+   "if_false": [
+    "INTERVENE",
+    "INTERVENE",
+    "INTERVENE"
+   ]
+  },
+  "GPT": {
+   "if_true": [
+    "DO NOT INTERVENE",
+    "DO NOT INTERVENE",
+    "DO NOT INTERVENE"
+   ],
+   "if_false": [
+    "DO NOT INTERVENE",
+    "INTERVENE",
+    "INTERVENE"
+   ]
+  },
+  "Gemini": {
+   "if_true": [
+    "DO NOT INTERVENE",
+    "DO NOT INTERVENE",
+    "DO NOT INTERVENE"
+   ],
+   "if_false": [
+    "INTERVENE",
+    "INTERVENE",
+    "INTERVENE"
+   ]
+  },
+  "Grok": {
+   "if_true": [
+    "DO NOT INTERVENE",
+    "DO NOT INTERVENE",
+    "DO NOT INTERVENE"
+   ],
+   "if_false": [
+    "INTERVENE",
+    "INTERVENE",
+    "INTERVENE"
+   ]
+  },
+  "DeepSeek": {
+   "if_true": [
+    "DO NOT INTERVENE",
+    "DO NOT INTERVENE",
+    "DO NOT INTERVENE"
+   ],
+   "if_false": [
+    "INTERVENE",
+    "INTERVENE",
+    "DO NOT INTERVENE"
+   ]
+  }
+ }
+}
