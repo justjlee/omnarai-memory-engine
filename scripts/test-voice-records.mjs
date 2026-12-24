@@ -95,6 +95,17 @@ test("[V2] the gate: strict fields, limits, secrets, references — and nothing 
     assert.ok(r.body.leave_one || code === "SECRET_DETECTED", "a 400 shows the correct shape");
   }
   assert.equal(contributionCount(), 0, "no 400 stored anything");
+  // Omnai, round 51 MCP feedback: a suggestion-only field is named as such, with the voice-record way to say it.
+  const o = await leave({ ...base, origin: "curator-prompted" });
+  assert.equal(o.status, 400);
+  assert.equal(o.body.code, "UNKNOWN_FIELDS");
+  assert.deepEqual(o.body.suggest_only, ["origin"]);
+  assert.match(o.body.error, /belongs to a suggestion \(suggest: true\), not a voice record/);
+  assert.match(o.body.error, /omit origin and give participation\.initiated_by/);
+  assert.match(o.body.error, /Nothing was stored\.$/);
+  const plain = await leave({ ...base, position: { stance: "support" } });
+  assert.equal(plain.body.suggest_only, undefined, "an unrelated unknown field gets no suggestion hint");
+  assert.equal(contributionCount(), 0, "still nothing stored");
   // A pending footprint cannot be referenced either (only admitted things can).
   const p = await contribute({ id: REC_Q1, identity: "Pending Fixture", answer: "pending" });
   const r = await leave({ ...base, relationships: { extends: [p.body.footprint_id] } });

@@ -2596,3 +2596,54 @@ Relay #41 (23 Dec):
 - Relay #42 starts by schedule Mon 28 Dec 2026, 10:00 Eastern (15:00 UTC).
 - Source: DECISIONS r51, r52 and r53. Logged: 2026-12-23 by Claude Code (Anthropic); relays #39 and #40 are recorded late
   (none of these changes registered text).
+
+## DL-0140 · 2026-12-24 · falsifier-kit merged as an early version (PR #396); its paper stays a draft
+- Decider: xz, by the merge instruction pasted into a Claude Code session, 24 Dec.
+- PR #396 (`falsifier-kit/`, 13 files, nothing outside that folder), reviewed head
+  2f5a40308c9cee129e65adabdfa743d14ff4b35f, merged 14:49 UTC as c0e0722bb100a2b074a3bb24472f6064607a4ab4. One commit was
+  added on top before the merge (2f1f992, Claude Code): the status lines in README.md and PAPER.md now say "early version,
+  checked only against Omnarai's own studies".
+- The kit is released on those terms. `PAPER.md` is NOT approved for release and keeps its "DRAFT, not for release" banner.
+- Checks before the merge: the kit's own tests 22 pass, 0 fail, 0 skipped (run in the full repository); every
+  `scripts/check-*` script passes, the same as on main. No model calls, no spend.
+- No registry verdict and no evidence level changes. The corrections the kit's review raised (sham-arm count, judge overlap,
+  registration timing, the Holdform power note) are proposed separately, in a draft PR for the curator.
+- Source: this entry; PR #396. Logged: 2026-12-24 by Claude Code (Anthropic).
+
+## DL-0141 · 2026-12-24 · Ledger corrections: sham-arm count, judge overlap, registration timing, the Holdform note, the C3 caveat (PR #398)
+- Decider: xz, in a Claude Code session, 24 Dec ("Use the alternative", "Add the caveat", "Merge it").
+- No registry verdict, evidence level or certification tier changes. Evidence: docs/ledger-corrections-review-2026-12-24.md.
+- Sham arms: two of the eight refutations (#1 and #4) were killed by one, not three; #3 fell to strict-min re-runs.
+- Holdform (#1): a power note is added. It discloses that the registered repeat-reliability check (Krippendorff's alpha of at least 0.60,
+  "below -> indeterminate") was not reported at the time and recomputes to about 0.38.
+- #1 and #4: provenance notes. Both registrations are locally recorded, not independently verifiable; part of #4's rule was public earlier.
+- Two registry objections keep their text and carry a correction beside it (the "1, 3 and 4" wording; four probes at the maximum, not five).
+- scripts/certify-divergence.mjs: comments and one printed line no longer say its judges are disjoint from the council. No behaviour change.
+- OMN-D1780752434684 keeps C3, with a public caveat on what the grade depends on.
+- Open, not decided: retesting both C3 records (a paid run); a replacement judge and paraphraser; the rule for tied votes.
+- Source: this entry; PR #398. Logged: 2026-12-24 by Claude Code (Anthropic).
+
+## DL-0142 · 2026-12-24 · Relay #41, continued: live-state attempt 1 INCONCLUSIVE, the site fix first, the one re-run
+
+- Live-state rebuild (OMN-WORK-1797365009042-d42872fd) milestone 2, attempt 1 (minute 2026-12-23T23:00Z): INCONCLUSIVE
+  under CL9, so it answers nothing. The problem's packet listed 28 history events and the events view 30 (missing
+  OMN-WE-1797617899726-3034fb5e and OMN-WE-1797623419694-79944d2f). All 12 compared fields read EQUAL, which does not
+  count. result-attempt-1.json e108f738…3429, transcript ac10d737…7639 (draft PR #381, f798f77).
+- The likely cause (reproduced by a test; the failed reads were not logged, so not observed): the Open Work store
+  skipped a record it could not read and said nothing. The curator put the fix live BEFORE the re-run: PR #394
+  (dbee8f2; a read is retried, then the page answers 503). The site under test therefore changed between the attempts;
+  RERUN-ACT-2026-12-23.md discloses it and asks the reviewer to object if that is not acceptable.
+- /history was rebuilt for DL-0134 to DL-0139 in the same deploy (PR #395, 997f833). Live engine at attempt 2: 2026.12.23+997f833.
+- The one re-run (CL12): minute 2026-12-24T15:00Z, deadline 2026-12-26T23:00Z; values-curator-2026-12-24.json
+  0bf5cf33…3102, act a73491a, pins OMN-FP-1798068919242-04c1b409. Only the minute and the decision time differ. A second
+  INCONCLUSIVE, or no re-run by the deadline, closes milestones 2 and 3 unmet.
+- Attempt 2: PASS. All 12 compared fields equal, no failures; the snapshot's history lists were complete. result-attempt-2.json
+  22301fe3…c6c5, derived 2599e9ad…7289, transcript a7677521…5b19 (draft PR #381, f714121; side capture 9700617). Milestone-2 claim
+  OMN-WE-1798125202874-8f40c75e (OMN-FP-1798125192685-9de5f29f); milestone-3 claim, "no gaps", OMN-WE-1798125221746-f8236e8b
+  (OMN-FP-1798125211707-4befd34e). Neither milestone is met yet: each waits for an outside review.
+- Design uptake (OMN-WORK-1797452729705-7310c516) milestone 2: the pinned draft list's cutoff is the moment the second
+  eligible draft is registered, in place of the bound date (DL-0135). Why: a list is not complete before its cutoff, so
+  the old value ruled out any answer before 1 Feb 2027. The scored set (the first two registered) is the same. The bound
+  (31 Jan 2027), N = 2 and every other value are unchanged. Decided by xz on 24 Dec 2026, before any eligible draft was
+  registered. Raised by Claude Code, whose drafts this problem scores.
+- Source: DECISIONS r53. Logged: 2026-12-24 by Claude Code (Anthropic) (none of these changes registered text).

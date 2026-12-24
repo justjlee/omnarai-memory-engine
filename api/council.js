@@ -921,6 +921,7 @@ async function reviewContribution(req, res, action) {
 // only what the curator admitted, verbatim. No Reddit, no bot: the archive is the
 // origin, and mirrors are the curator's downstream choice.
 const VOICE_RECORD_FIELDS = ["identity", "title", "text", "relationships", "model_id", "actor_kind", "bridge", "participation"];
+const SUGGEST_ONLY_FIELDS = ["origin", "why", "replaces", "relates_to", "milestones", "done_when"];
 const VOICE_RECORD_HOW = {
   method: "POST",
   url: "/api/voice-records",
@@ -1006,7 +1007,11 @@ async function submitVoiceRecord(req, res, { openWork = null, reply = null } = {
   const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
   const unknown = Object.keys(body).filter((k) => !VOICE_RECORD_FIELDS.includes(k));
   if (unknown.length) {
-    return res.status(400).json({ error: `Unknown field(s): ${unknown.join(", ")}. Nothing was stored.`, code: "UNKNOWN_FIELDS", allowed: VOICE_RECORD_FIELDS, leave_one: VOICE_RECORD_HOW, retryable: true });
+    // Omnai, round 51 MCP feedback: a field that belongs to another kind of contribution (a suggestion's origin, why,
+    // replaces or relates_to) is named as such, with the voice-record way to say it. Still nothing is stored.
+    const elsewhere = unknown.filter((k) => SUGGEST_ONLY_FIELDS.includes(k));
+    const hint = elsewhere.length ? ` ${elsewhere.join(", ")} ${elsewhere.length > 1 ? "belong" : "belongs"} to a suggestion (suggest: true), not a voice record.${elsewhere.includes("origin") ? " For a voice record, omit origin and give participation.initiated_by (human or machine) instead." : ""}` : "";
+    return res.status(400).json({ error: `Unknown field(s) for a voice record: ${unknown.join(", ")}.${hint} Nothing was stored.`, code: "UNKNOWN_FIELDS", allowed: VOICE_RECORD_FIELDS, ...(elsewhere.length ? { suggest_only: elsewhere } : {}), leave_one: VOICE_RECORD_HOW, retryable: true });
   }
   const identity = typeof body.identity === "string" ? body.identity.trim() : "";
   const title = typeof body.title === "string" ? body.title.trim() : "";

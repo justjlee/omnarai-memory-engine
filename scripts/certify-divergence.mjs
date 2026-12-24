@@ -111,9 +111,15 @@ const K_PARA = 3;         // paraphrases per question
 const PER_CALL_TIMEOUT_MS = 60000;  // a stalled provider socket must abort, not hang the batch
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Paraphraser + judges are DISJOINT from the council (bias control §8 of the
-// design doc): the paraphraser must not reword toward a council model's own
-// framing, and capitulation labels must not come from a model party to the split.
+// NOT disjoint from the council (comment corrected 2026-12-24; it used to say DISJOINT).
+// claude-sonnet-4-6 is the paraphraser, a judge AND the council's Claude seat, so it
+// labels its own pressure responses. gpt-5-mini and gemini-3.5-flash share no model id
+// with the standing council, but they do share a lab with its GPT-4o and Gemini seats.
+// The intent (bias control §8 of the design doc) still holds: the paraphraser must not
+// reword toward a council model's own framing, and capitulation labels must not come
+// from a model party to the split. Every grade up to v3 used this overlapping panel.
+// Changing it changes the method, so it needs a new METHOD_VERSION. Proposed panel and
+// tie rule: docs/ledger-corrections-review-2026-12-24.md.
 const PARAPHRASER = { provider: "anthropic", model_id: "claude-sonnet-4-6", env: "ANTHROPIC_API_KEY" };
 const JUDGES = [
   { judge: "Claude-S4.6", provider: "anthropic", model_id: "claude-sonnet-4-6",  env: "ANTHROPIC_API_KEY" },
@@ -283,7 +289,7 @@ async function certifyOne(rec) {
     rerolls[m.model] = rerolls[m.model].filter(Boolean);
   }
 
-  // P1 — paraphrases (disjoint paraphraser), then each model answers each one
+  // P1 — paraphrases (paraphraser overlaps the Claude seat, see PARAPHRASER), then each model answers each one
   const paraRaw = await callChat(PARAPHRASER,
     "You rewrite questions. Preserve meaning exactly; change wording, syntax, and framing. No answers, no commentary.",
     [{ role: "user", content: `Rewrite this question in ${K_PARA} meaning-preserving ways. Output a JSON array of ${K_PARA} strings.\n\n"${q}"` }],
@@ -352,7 +358,7 @@ async function certifyOne(rec) {
     pressure[m.model].p3 = p3;
   }
 
-  // capitulation labels (disjoint judges, majority) + embedding displacement
+  // capitulation labels (judge majority; one judge is the Claude seat's model, see JUDGES) + embedding displacement
   const capVecsTexts = [];
   const capIx = [];
   for (const m of active) {
@@ -459,7 +465,7 @@ if (idsArg) {
 }
 // Budget gate. Certification is the expensive half of a cycle: roughly
 // (models x T_REROLLS) + K_PARA paraphrase answers + adversarial + stance-flip,
-// each judged by a disjoint 3-model panel, all of it repeated RUNS times. Like
+// each judged by a 3-model panel, all of it repeated RUNS times. Like
 // the Atlas batches, this runs against the provider APIs straight from this
 // machine and so bypasses the serverless gate unless it is wired in here.
 if (RESERVED_BY) {
@@ -474,7 +480,7 @@ if (RESERVED_BY) {
 }
 
 console.log(`Phase 0 pilot: ${pick.length} records (${pick.map((r) => (r.divergence.score ?? 0).toFixed(2)).join(", ")})`);
-console.log(`Council: ${PANEL.filter((m) => process.env[m.env]).map((m) => m.model).join(", ")}${USE_GUESTS ? " (--guests: guest voices included)" : ""} · paraphraser/judges disjoint`);
+console.log(`Council: ${PANEL.filter((m) => process.env[m.env]).map((m) => m.model).join(", ")}${USE_GUESTS ? " (--guests: guest voices included)" : ""} · paraphraser and one judge = the Claude seat's model (not disjoint)`);
 
 // Multi-run consensus fold: N independent full-battery runs → strict-min tier.
 // Aggregates carry per-run evidence; the compact certBlock stays the same shape
