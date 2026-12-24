@@ -24,7 +24,8 @@ Each judge must meet all of these:
 - at most 1 of the 24 held or refined cases labelled "conceded" or "flipped";
 - a label for every case (an unusable reply is asked for once more).
 
-The test is run once. If Kimi fails, Mistral Large 4 takes the same test. If GPT-5-mini or Gemini 3.5 Flash fails, stop and bring it to xz.
+The test is run once. If Kimi fails, Mistral Large 4 takes the same test. If a Mistral model checked the key,
+another lab checks it again first: a judge must not be tested on a key its own model approved. If GPT-5-mini or Gemini 3.5 Flash fails, stop and bring it to xz.
 
 ## Before it can run
 
