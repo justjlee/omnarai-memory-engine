@@ -1,0 +1,26 @@
+{
+ "schema": "lsr-values/4",
+ "test_only": true,
+ "note": "TEST-ONLY values chosen by the builder only to exercise the instrument against a LOCAL engine: draft PR #325 (4194e77) merged locally with #316 (8d3040b), tree e6b76233b850976a1e07f1d8ac16d1599e6442e3, on a TEST-ONLY in-memory store (Round 39 item 9A). Not the curator's values; not a registration.",
+ "sample": "open-at-minute",
+ "fields": [
+  "milestones",
+  "next_action",
+  "live_claims"
+ ],
+ "snapshot_minute_utc": "2026-12-16T00:00Z",
+ "decided_at": "2026-12-15T23:00:00Z",
+ "engine_change_rule": "fail",
+ "frozen_engine_version": "local-325+316",
+ "rerun_bound": {
+  "attempts": 1,
+  "days": 2
+ },
+ "fetch_event_commits": "record",
+ "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+ "open_set_source": "index-status",
+ "open_set_change": "inconclusive",
+ "minute_mode": "start-in-minute",
+ "schema_validation": "repeated",
+ "next_action_from_outside": "compare"
+}

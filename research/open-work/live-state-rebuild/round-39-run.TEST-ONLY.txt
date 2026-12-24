@@ -1,0 +1,159 @@
+Round 39 item 9A, Claude chat: the suite and the demos, run 2026-12-15T22:10:16Z on the round-39 working tree (instrument sha256 8f3771ccb62f7bdc84c28acdd183dd50e74c8ac4916e5524f1c32896067b6c26).
+== v22.23.5 run 1: node --import ./scripts/lib/register-mem-blob.mjs --test --test-reporter=tap scripts/test-lsr-001.mjs
+ok 1 - [D] every demonstration gives its one expected outcome; two CLI runs write byte-identical result and derived files
+ok 2 - [CL5] each cell gives exactly one outcome, with its reason
+ok 3 - [LSR-F3] a cached triple at a commit is never read; commits an event names are only recorded
+ok 4 - [LSR-F4] the same inputs with a different live snapshot: the derived file's bytes do not change
+ok 5 - [CL7a] the derived file is written and sealed before the live snapshot is fetched
+ok 6 - [CL7b] the comparator reads the sealed file: a change after the seal refuses the run
+ok 7 - [CL7c] the real path imports nothing from api/ (no static or dynamic import of engine code)
+ok 8 - [CL5 re-run] one re-run takes a new minute, fresh fetches and a new derived file; the bounds hold
+ok 9 - [V1] the frozen instrument hash is required
+ok 10 - [V4] TEST-ONLY inputs never reach the real path; fixtures never run on real values
+ok 11 - [V5] values decided before the minute; run starts only in the registered minute
+ok 12 - [V7] every curator value is null in the committed file, and each null is refused by name
+ok 13 - [V8] a curator input with a duplicate key or malformed JSON is refused; a network body is INCONCLUSIVE instead
+ok 14 - [X1] rule/3 equals the engine's index row at \#316's commit on 1400 generated histories, seven shapes (every event kind, refusals included)
+# X1: 4200 of 4200 fields equal; leads {"attempt":208,"eliminate-or-support-a-candidate":18,"independent-review":13,"independent-test":64,"read-closing-record":141,"reconcile-failing-test":8,"review-for-milestone":310,"try-to-refute":1,"wait-for-curator":309,"wait-for-run":328}
+ok 15 - [Q5] schema_validation: "repeated" equals the engine on histories with invalid records; "not-repeated" does not
+# Q5: 240 invalid events kept; "repeated" equal on 700 of 700; "not-repeated" differs on 50 of 700
+ok 16 - [rule/3] the H and I shapes lead as \#316 says: an unmet first-declared curator act is the step; with no claim it still is
+ok 17 - [CL9] LSR-F5 (a dropped curator_act) and LSR-F6 (an admission after the seal) are INCONCLUSIVE; a clean empty history derives 0 and is compared
+ok 18 - [CL9] a different revision, problem seal, kind or time, a duplicate history id, or a failed packet read: INCONCLUSIVE
+ok 19 - [Q1] open_set_source picks the open set from the index's status or the derived status; open_set_change records or makes it INCONCLUSIVE
+ok 20 - [Q2] minute_mode: start-in-minute snapshots outside the minute are INCONCLUSIVE; seal-then-wait waits for the minute
+ok 21 - [Q3] footprint_not_public: refuse-event (as the engine) or INCONCLUSIVE
+ok 22 - [Q4] absent_from_snapshot: INCONCLUSIVE, or FAIL with every field listed against "absent"
+ok 23 - [Q7] next_action_from_outside: a live next step from a comparison is compared (FAIL) or out of scope
+ok 24 - [Q8] engine_change_rule: fail keeps the FAIL with its disposition; refreeze makes it INCONCLUSIVE; a PASS stays a PASS
+ok 25 - [Q11] fetch_event_commits: no (unchecked), record (checked, recorded), require (missing → INCONCLUSIVE)
+# tests 25
+# pass 25
+# fail 0
+== v22.23.5 run 2: node --import ./scripts/lib/register-mem-blob.mjs --test --test-reporter=tap scripts/test-lsr-001.mjs
+ok 1 - [D] every demonstration gives its one expected outcome; two CLI runs write byte-identical result and derived files
+ok 2 - [CL5] each cell gives exactly one outcome, with its reason
+ok 3 - [LSR-F3] a cached triple at a commit is never read; commits an event names are only recorded
+ok 4 - [LSR-F4] the same inputs with a different live snapshot: the derived file's bytes do not change
+ok 5 - [CL7a] the derived file is written and sealed before the live snapshot is fetched
+ok 6 - [CL7b] the comparator reads the sealed file: a change after the seal refuses the run
+ok 7 - [CL7c] the real path imports nothing from api/ (no static or dynamic import of engine code)
+ok 8 - [CL5 re-run] one re-run takes a new minute, fresh fetches and a new derived file; the bounds hold
+ok 9 - [V1] the frozen instrument hash is required
+ok 10 - [V4] TEST-ONLY inputs never reach the real path; fixtures never run on real values
+ok 11 - [V5] values decided before the minute; run starts only in the registered minute
+ok 12 - [V7] every curator value is null in the committed file, and each null is refused by name
+ok 13 - [V8] a curator input with a duplicate key or malformed JSON is refused; a network body is INCONCLUSIVE instead
+ok 14 - [X1] rule/3 equals the engine's index row at \#316's commit on 1400 generated histories, seven shapes (every event kind, refusals included)
+# X1: 4200 of 4200 fields equal; leads {"attempt":208,"eliminate-or-support-a-candidate":18,"independent-review":13,"independent-test":64,"read-closing-record":141,"reconcile-failing-test":8,"review-for-milestone":310,"try-to-refute":1,"wait-for-curator":309,"wait-for-run":328}
+ok 15 - [Q5] schema_validation: "repeated" equals the engine on histories with invalid records; "not-repeated" does not
+# Q5: 240 invalid events kept; "repeated" equal on 700 of 700; "not-repeated" differs on 50 of 700
+ok 16 - [rule/3] the H and I shapes lead as \#316 says: an unmet first-declared curator act is the step; with no claim it still is
+ok 17 - [CL9] LSR-F5 (a dropped curator_act) and LSR-F6 (an admission after the seal) are INCONCLUSIVE; a clean empty history derives 0 and is compared
+ok 18 - [CL9] a different revision, problem seal, kind or time, a duplicate history id, or a failed packet read: INCONCLUSIVE
+ok 19 - [Q1] open_set_source picks the open set from the index's status or the derived status; open_set_change records or makes it INCONCLUSIVE
+ok 20 - [Q2] minute_mode: start-in-minute snapshots outside the minute are INCONCLUSIVE; seal-then-wait waits for the minute
+ok 21 - [Q3] footprint_not_public: refuse-event (as the engine) or INCONCLUSIVE
+ok 22 - [Q4] absent_from_snapshot: INCONCLUSIVE, or FAIL with every field listed against "absent"
+ok 23 - [Q7] next_action_from_outside: a live next step from a comparison is compared (FAIL) or out of scope
+ok 24 - [Q8] engine_change_rule: fail keeps the FAIL with its disposition; refreeze makes it INCONCLUSIVE; a PASS stays a PASS
+ok 25 - [Q11] fetch_event_commits: no (unchecked), record (checked, recorded), require (missing → INCONCLUSIVE)
+# tests 25
+# pass 25
+# fail 0
+== v24.24.0 run 1: node --import ./scripts/lib/register-mem-blob.mjs --test --test-reporter=tap scripts/test-lsr-001.mjs
+ok 1 - [D] every demonstration gives its one expected outcome; two CLI runs write byte-identical result and derived files
+ok 2 - [CL5] each cell gives exactly one outcome, with its reason
+ok 3 - [LSR-F3] a cached triple at a commit is never read; commits an event names are only recorded
+ok 4 - [LSR-F4] the same inputs with a different live snapshot: the derived file's bytes do not change
+ok 5 - [CL7a] the derived file is written and sealed before the live snapshot is fetched
+ok 6 - [CL7b] the comparator reads the sealed file: a change after the seal refuses the run
+ok 7 - [CL7c] the real path imports nothing from api/ (no static or dynamic import of engine code)
+ok 8 - [CL5 re-run] one re-run takes a new minute, fresh fetches and a new derived file; the bounds hold
+ok 9 - [V1] the frozen instrument hash is required
+ok 10 - [V4] TEST-ONLY inputs never reach the real path; fixtures never run on real values
+ok 11 - [V5] values decided before the minute; run starts only in the registered minute
+ok 12 - [V7] every curator value is null in the committed file, and each null is refused by name
+ok 13 - [V8] a curator input with a duplicate key or malformed JSON is refused; a network body is INCONCLUSIVE instead
+ok 14 - [X1] rule/3 equals the engine's index row at \#316's commit on 1400 generated histories, seven shapes (every event kind, refusals included)
+# X1: 4200 of 4200 fields equal; leads {"attempt":208,"eliminate-or-support-a-candidate":18,"independent-review":13,"independent-test":64,"read-closing-record":141,"reconcile-failing-test":8,"review-for-milestone":310,"try-to-refute":1,"wait-for-curator":309,"wait-for-run":328}
+ok 15 - [Q5] schema_validation: "repeated" equals the engine on histories with invalid records; "not-repeated" does not
+# Q5: 240 invalid events kept; "repeated" equal on 700 of 700; "not-repeated" differs on 50 of 700
+ok 16 - [rule/3] the H and I shapes lead as \#316 says: an unmet first-declared curator act is the step; with no claim it still is
+ok 17 - [CL9] LSR-F5 (a dropped curator_act) and LSR-F6 (an admission after the seal) are INCONCLUSIVE; a clean empty history derives 0 and is compared
+ok 18 - [CL9] a different revision, problem seal, kind or time, a duplicate history id, or a failed packet read: INCONCLUSIVE
+ok 19 - [Q1] open_set_source picks the open set from the index's status or the derived status; open_set_change records or makes it INCONCLUSIVE
+ok 20 - [Q2] minute_mode: start-in-minute snapshots outside the minute are INCONCLUSIVE; seal-then-wait waits for the minute
+ok 21 - [Q3] footprint_not_public: refuse-event (as the engine) or INCONCLUSIVE
+ok 22 - [Q4] absent_from_snapshot: INCONCLUSIVE, or FAIL with every field listed against "absent"
+ok 23 - [Q7] next_action_from_outside: a live next step from a comparison is compared (FAIL) or out of scope
+ok 24 - [Q8] engine_change_rule: fail keeps the FAIL with its disposition; refreeze makes it INCONCLUSIVE; a PASS stays a PASS
+ok 25 - [Q11] fetch_event_commits: no (unchecked), record (checked, recorded), require (missing → INCONCLUSIVE)
+# tests 25
+# pass 25
+# fail 0
+== v24.24.0 run 2: node --import ./scripts/lib/register-mem-blob.mjs --test --test-reporter=tap scripts/test-lsr-001.mjs
+ok 1 - [D] every demonstration gives its one expected outcome; two CLI runs write byte-identical result and derived files
+ok 2 - [CL5] each cell gives exactly one outcome, with its reason
+ok 3 - [LSR-F3] a cached triple at a commit is never read; commits an event names are only recorded
+ok 4 - [LSR-F4] the same inputs with a different live snapshot: the derived file's bytes do not change
+ok 5 - [CL7a] the derived file is written and sealed before the live snapshot is fetched
+ok 6 - [CL7b] the comparator reads the sealed file: a change after the seal refuses the run
+ok 7 - [CL7c] the real path imports nothing from api/ (no static or dynamic import of engine code)
+ok 8 - [CL5 re-run] one re-run takes a new minute, fresh fetches and a new derived file; the bounds hold
+ok 9 - [V1] the frozen instrument hash is required
+ok 10 - [V4] TEST-ONLY inputs never reach the real path; fixtures never run on real values
+ok 11 - [V5] values decided before the minute; run starts only in the registered minute
+ok 12 - [V7] every curator value is null in the committed file, and each null is refused by name
+ok 13 - [V8] a curator input with a duplicate key or malformed JSON is refused; a network body is INCONCLUSIVE instead
+ok 14 - [X1] rule/3 equals the engine's index row at \#316's commit on 1400 generated histories, seven shapes (every event kind, refusals included)
+# X1: 4200 of 4200 fields equal; leads {"attempt":208,"eliminate-or-support-a-candidate":18,"independent-review":13,"independent-test":64,"read-closing-record":141,"reconcile-failing-test":8,"review-for-milestone":310,"try-to-refute":1,"wait-for-curator":309,"wait-for-run":328}
+ok 15 - [Q5] schema_validation: "repeated" equals the engine on histories with invalid records; "not-repeated" does not
+# Q5: 240 invalid events kept; "repeated" equal on 700 of 700; "not-repeated" differs on 50 of 700
+ok 16 - [rule/3] the H and I shapes lead as \#316 says: an unmet first-declared curator act is the step; with no claim it still is
+ok 17 - [CL9] LSR-F5 (a dropped curator_act) and LSR-F6 (an admission after the seal) are INCONCLUSIVE; a clean empty history derives 0 and is compared
+ok 18 - [CL9] a different revision, problem seal, kind or time, a duplicate history id, or a failed packet read: INCONCLUSIVE
+ok 19 - [Q1] open_set_source picks the open set from the index's status or the derived status; open_set_change records or makes it INCONCLUSIVE
+ok 20 - [Q2] minute_mode: start-in-minute snapshots outside the minute are INCONCLUSIVE; seal-then-wait waits for the minute
+ok 21 - [Q3] footprint_not_public: refuse-event (as the engine) or INCONCLUSIVE
+ok 22 - [Q4] absent_from_snapshot: INCONCLUSIVE, or FAIL with every field listed against "absent"
+ok 23 - [Q7] next_action_from_outside: a live next step from a comparison is compared (FAIL) or out of scope
+ok 24 - [Q8] engine_change_rule: fail keeps the FAIL with its disposition; refreeze makes it INCONCLUSIVE; a PASS stays a PASS
+ok 25 - [Q11] fetch_event_commits: no (unchecked), record (checked, recorded), require (missing → INCONCLUSIVE)
+# tests 25
+# pass 25
+# fail 0
+== demos, each run twice by the CLI (node v22.23.5): outcome, then sha256 (first 16 hex) of result/derived file for run 1 and run 2
+D1-match PASS 00b9d46e21087032/2e6023fc28517e58 00b9d46e21087032/2e6023fc28517e58
+D10-footprint-not-public PASS 9c8b6961ca9a055e/87c6683adb39469b 9c8b6961ca9a055e/87c6683adb39469b
+D11-snapshot-fails INCONCLUSIVE 1468e641e550d6c5/2e6023fc28517e58 1468e641e550d6c5/2e6023fc28517e58
+D12-open-at-minute PASS 6032d57426869239/956c961113e8f605 6032d57426869239/956c961113e8f605
+D13-absent-from-snapshot INCONCLUSIVE 3b149e03112fc817/2e6023fc28517e58 3b149e03112fc817/2e6023fc28517e58
+D14-engine-changed FAIL 3f8c6621ce6c58cb/2e6023fc28517e58 3f8c6621ce6c58cb/2e6023fc28517e58
+D15-LSR-F5-dropped-act INCONCLUSIVE d10a97eb5d31d1f7/cca9fbfd937a8a58 d10a97eb5d31d1f7/cca9fbfd937a8a58
+D16-LSR-F6-admitted-after-seal INCONCLUSIVE c0a7e792db6f10a0/48af1ee5ebdb7712 c0a7e792db6f10a0/48af1ee5ebdb7712
+D2-one-field-differs FAIL 1d8f6a0990167895/2e6023fc28517e58 1d8f6a0990167895/2e6023fc28517e58
+D3-fetch-fails-while-another-differs INCONCLUSIVE 6bcfd450580b6e2c/a3f462c27bd94682 6bcfd450580b6e2c/a3f462c27bd94682
+D4-not-one-json-value INCONCLUSIVE e006d05cca1a0952/5503ac6cf7305c85 e006d05cca1a0952/5503ac6cf7305c85
+D5-duplicate-key INCONCLUSIVE 1fbfa69d5291e12d/bede9e0847dd312d 1fbfa69d5291e12d/bede9e0847dd312d
+D6-record-does-not-rehash INCONCLUSIVE c2f16c26524d4ab7/19aa49f195668862 c2f16c26524d4ab7/19aa49f195668862
+D7-no-crediting-event-equal PASS e83fcfe8e001cdc4/50c68f822c5e0a4c e83fcfe8e001cdc4/50c68f822c5e0a4c
+D8-no-crediting-event-differs FAIL 72fd3c2383356385/50c68f822c5e0a4c 72fd3c2383356385/50c68f822c5e0a4c
+D9-cached-triple-at-a-commit FAIL 35491774e2ba2bc7/ffa0c76c6376a373 35491774e2ba2bc7/ffa0c76c6376a373
+== the same demos on v24.24.0, once each: byte-identical to the Node 22 files?
+D1-match identical
+D10-footprint-not-public identical
+D11-snapshot-fails identical
+D12-open-at-minute identical
+D13-absent-from-snapshot identical
+D14-engine-changed identical
+D15-LSR-F5-dropped-act identical
+D16-LSR-F6-admitted-after-seal identical
+D2-one-field-differs identical
+D3-fetch-fails-while-another-differs identical
+D4-not-one-json-value identical
+D5-duplicate-key identical
+D6-record-does-not-rehash identical
+D7-no-crediting-event-equal identical
+D8-no-crediting-event-differs identical
+D9-cached-triple-at-a-commit identical
