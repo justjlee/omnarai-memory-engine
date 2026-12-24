@@ -2609,3 +2609,16 @@ Relay #41 (23 Dec):
 - No registry verdict and no evidence level changes. The corrections the kit's review raised (sham-arm count, judge overlap,
   registration timing, the Holdform power note) are proposed separately, in a draft PR for the curator.
 - Source: this entry; PR #396. Logged: 2026-12-24 by Claude Code (Anthropic).
+
+## DL-0141 · 2026-12-24 · Ledger corrections: sham-arm count, judge overlap, registration timing, the Holdform note, the C3 caveat (PR #398)
+- Decider: xz, in a Claude Code session, 24 Dec ("Use the alternative", "Add the caveat", "Merge it").
+- No registry verdict, evidence level or certification tier changes. Evidence: docs/ledger-corrections-review-2026-12-24.md.
+- Sham arms: two of the eight refutations (#1 and #4) were killed by one, not three; #3 fell to strict-min re-runs.
+- Holdform (#1): a power note is added. It discloses that the registered repeat-reliability check (Krippendorff's alpha of at least 0.60,
+  "below -> indeterminate") was not reported at the time and recomputes to about 0.38.
+- #1 and #4: provenance notes. Both registrations are locally recorded, not independently verifiable; part of #4's rule was public earlier.
+- Two registry objections keep their text and carry a correction beside it (the "1, 3 and 4" wording; four probes at the maximum, not five).
+- scripts/certify-divergence.mjs: comments and one printed line no longer say its judges are disjoint from the council. No behaviour change.
+- OMN-D1780752434684 keeps C3, with a public caveat on what the grade depends on.
+- Open, not decided: retesting both C3 records (a paid run); a replacement judge and paraphraser; the rule for tied votes.
+- Source: this entry; PR #398. Logged: 2026-12-24 by Claude Code (Anthropic).
