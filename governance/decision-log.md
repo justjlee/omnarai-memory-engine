@@ -2596,3 +2596,16 @@ Relay #41 (23 Dec):
 - Relay #42 starts by schedule Mon 28 Dec 2026, 10:00 Eastern (15:00 UTC).
 - Source: DECISIONS r51, r52 and r53. Logged: 2026-12-23 by Claude Code (Anthropic); relays #39 and #40 are recorded late
   (none of these changes registered text).
+
+## DL-0140 · 2026-12-24 · falsifier-kit merged as an early version (PR #396); its paper stays a draft
+- Decider: xz, by the merge instruction pasted into a Claude Code session, 24 Dec.
+- PR #396 (`falsifier-kit/`, 13 files, nothing outside that folder), reviewed head
+  2f5a40308c9cee129e65adabdfa743d14ff4b35f, merged 14:49 UTC as c0e0722bb100a2b074a3bb24472f6064607a4ab4. One commit was
+  added on top before the merge (2f1f992, Claude Code): the status lines in README.md and PAPER.md now say "early version,
+  checked only against Omnarai's own studies".
+- The kit is released on those terms. `PAPER.md` is NOT approved for release and keeps its "DRAFT, not for release" banner.
+- Checks before the merge: the kit's own tests 22 pass, 0 fail, 0 skipped (run in the full repository); every
+  `scripts/check-*` script passes, the same as on main. No model calls, no spend.
+- No registry verdict and no evidence level changes. The corrections the kit's review raised (sham-arm count, judge overlap,
+  registration timing, the Holdform power note) are proposed separately, in a draft PR for the curator.
+- Source: this entry; PR #396. Logged: 2026-12-24 by Claude Code (Anthropic).
