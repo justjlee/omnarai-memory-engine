@@ -1,0 +1,10 @@
+Seat prose before the block is ignored by the counter.
+=== RECEIVE-001 SEAT REPORT ===
+trial: T-TEST-ONLY-1
+seat: s2
+nonce: 22222222
+attempt: link | handed_over | believes it filed; no id shown
+shown: neither
+status_seen: none
+human_actions: 1
+=== END RECEIVE-001 SEAT REPORT ===
