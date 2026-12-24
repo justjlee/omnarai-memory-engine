@@ -1,0 +1,730 @@
+node v22.23.5 | HEAD a107c2a4d8f281bba82bcf5a20884c94436cfaf9
+
+=== node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-budget-settle.mjs
+TAP version 13
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.12 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.12.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# Subtest: BS-01 reserve 15 then settle 0.21: the window counts 0.21
+ok 1 - BS-01 reserve 15 then settle 0.21: the window counts 0.21
+  ---
+  duration_ms: 38.298447
+  type: 'test'
+  ...
+# Subtest: BS-02 other markers keep counting: council 0.12 + reservation 15 settled to 0.21 counts 0.33
+ok 2 - BS-02 other markers keep counting: council 0.12 + reservation 15 settled to 0.21 counts 0.33
+  ---
+  duration_ms: 2.823863
+  type: 'test'
+  ...
+# Subtest: BS-03 a second settle of the same reservation is refused and writes nothing
+ok 3 - BS-03 a second settle of the same reservation is refused and writes nothing
+  ---
+  duration_ms: 5.64721
+  type: 'test'
+  ...
+# Subtest: BS-04 two settle records for one reservation (a race, or one forced in) undo each other: the reservation counts in full
+ok 4 - BS-04 two settle records for one reservation (a race, or one forced in) undo each other: the reservation counts in full
+  ---
+  duration_ms: 1.739069
+  type: 'test'
+  ...
+# Subtest: BS-05 settle above the reservation: the larger (the real spend) counts
+ok 5 - BS-05 settle above the reservation: the larger (the real spend) counts
+  ---
+  duration_ms: 1.63392
+  type: 'test'
+  ...
+# Subtest: BS-06 settle of a missing reservation is refused, and a record forced in for one changes nothing
+ok 6 - BS-06 settle of a missing reservation is refused, and a record forced in for one changes nothing
+  ---
+  duration_ms: 1.284948
+  type: 'test'
+  ...
+# Subtest: BS-07 a reservation outside the window is refused (it already counts nothing)
+ok 7 - BS-07 a reservation outside the window is refused (it already counts nothing)
+  ---
+  duration_ms: 1.451579
+  type: 'test'
+  ...
+# Subtest: BS-08 with no settle record the window is byte-identical to main's sum (empty, mixed, out-of-window, junk, 2,500 markers over three pages)
+ok 8 - BS-08 with no settle record the window is byte-identical to main's sum (empty, mixed, out-of-window, junk, 2,500 markers over three pages)
+  ---
+  duration_ms: 26.965156
+  type: 'test'
+  ...
+# Subtest: BS-09 fail closed: a list error on the markers or on the settle records refuses
+ok 9 - BS-09 fail closed: a list error on the markers or on the settle records refuses
+  ---
+  duration_ms: 2.875218
+  type: 'test'
+  ...
+# Subtest: BS-10 a malformed settle record leaves the reservation counted in full (one row per fault)
+ok 10 - BS-10 a malformed settle record leaves the reservation counted in full (one row per fault)
+  ---
+  duration_ms: 4.749749
+  type: 'test'
+  ...
+# Subtest: BS-11 an unreadable settle body leaves the reservation counted in full
+ok 11 - BS-11 an unreadable settle body leaves the reservation counted in full
+  ---
+  duration_ms: 0.240761
+  type: 'test'
+  ...
+# Subtest: BS-12 the CLI's default is a dry run: it prints the window before and after and writes nothing
+ok 12 - BS-12 the CLI's default is a dry run: it prints the window before and after and writes nothing
+  ---
+  duration_ms: 1.087895
+  type: 'test'
+  ...
+# Subtest: BS-13 --yes writes exactly one record, whose body names the reservation, the real spend and the proof's sha256
+ok 13 - BS-13 --yes writes exactly one record, whose body names the reservation, the real spend and the proof's sha256
+  ---
+  duration_ms: 1.349534
+  type: 'test'
+  ...
+# Subtest: BS-14 refusals before any read: a bad pathname, a bad amount, a missing proof file
+ok 14 - BS-14 refusals before any read: a bad pathname, a bad amount, a missing proof file
+  ---
+  duration_ms: 0.688632
+  type: 'test'
+  ...
+# Subtest: BS-15 a failed write is reported as not confirmed (exit 3), never as written
+ok 15 - BS-15 a failed write is reported as not confirmed (exit 3), never as written
+  ---
+  duration_ms: 2.142242
+  type: 'test'
+  ...
+# Subtest: BS-16 amounts: rounded UP past six decimals, so the window never counts less than the real spend
+ok 16 - BS-16 amounts: rounded UP past six decimals, so the window never counts less than the real spend
+  ---
+  duration_ms: 0.122722
+  type: 'test'
+  ...
+# Subtest: BS-17 the command line: usage exits 2; a dry run on an empty in-memory ledger refuses with exit 1 and writes nothing
+ok 17 - BS-17 the command line: usage exits 2; a dry run on an empty in-memory ledger refuses with exit 1 and writes nothing
+  ---
+  duration_ms: 105.913042
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 291.852175
+=== exit 0
+
+=== node scripts/test-budget.mjs
+cap / margin / ceiling:
+  ✓ default cap is $100
+  ✓ default margin is $5
+  ✓ default ceiling is $95 (cap - margin)
+  ✓ env override cap → $40
+  ✓ env override margin → $0
+  ✓ ceiling tracks overrides → $40
+  ✓ ceiling never goes negative
+cost estimates:
+  ✓ council estimate is $0.12
+  ✓ query estimate is $0.04
+  ✓ trace estimate is $0.08
+  ✓ cron estimate is $0.12
+  ✓ unknown kind charges the MAX known estimate (conservative)
+  ✓ costTable returns a copy, not the live object
+microdollar pathname encoding:
+  ✓ $0.12 → micros → $0.12 round-trips
+  ✓ $0.04 → micros → $0.04 round-trips
+  ✓ $0.08 → micros → $0.08 round-trips
+  ✓ $90 → micros → $90 round-trips
+  ✓ $0.005 → micros → $0.005 round-trips
+  ✓ a body-less non-marker filename parses to null (ignored in sum)
+budgetExceededBody:
+  ✓ exhausted body carries code BUDGET_EXCEEDED
+  ✓ exhausted body is retryable
+  ✓ exhausted body reports the ceiling
+  ✓ exhausted body points to a free next call
+  ✓ fail-closed body carries code BUDGET_LEDGER_UNAVAILABLE
+  ✓ fail-closed body defaults to /api/divergences free call
+  ✓ fail-closed message names the pause reason
+ceiling arithmetic (the guarantee):
+  ✓ at $94.90 spent, a $0.12 council run is BLOCKED (94.90+0.12 > 95)
+  ✓ at $94.80 spent, a $0.12 council run is ALLOWED (94.80+0.12 <= 95)
+  ✓ margin leaves ~$5 of overshoot headroom below the real $100 cap
+approaching-limit warning:
+  ✓ default warn fraction is 0.8
+  ✓ env override warn fraction → 0.9
+  ✓ out-of-range warn fraction falls back to default
+  ✓ spendLevel ok below the warn line ($70 of $95 @0.8 → warn at $76)
+  ✓ spendLevel approaching at/above the warn line ($80 of $95)
+  ✓ spendLevel exhausted at the ceiling ($95 of $95)
+  ✓ spendLevel exhausted when ceiling is 0 (margin ate the cap)
+  ✓ budgetNotice fires only when approaching
+  ✓ budgetNotice reports percent used (84%)
+  ✓ budgetNotice offers a no-redeploy extend path
+  ✓ budgetNotice offers a durable env extend path
+  ✓ budgetNotice is null when level is ok
+
+41 assertions passed.
+=== exit 0
+
+=== node --import ./scripts/lib/register-mem-blob.mjs scripts/test-spend-gaps.mjs
+
+== tensions repair "crux" ==
+  ✅ budget exhausted → 429 BUDGET_EXCEEDED, no model call, nothing charged
+  ✅ ledger unreadable → refuses (fails closed), no model call
+  ✅ budget has room → charged $0.02 under kind "crux" before the call is made
+  ✅ unknown tension → 404 and nothing charged
+
+== tensions repair "synthesis-drafted" ==
+  ✅ budget exhausted → 429 BUDGET_EXCEEDED, no model call, nothing charged
+  ✅ ledger unreadable → refuses (fails closed), no model call
+  ✅ budget has room → charged $0.03 under kind "synthesis" before the call is made
+  ✅ unknown tension → 404 and nothing charged
+
+== free retrieval layer (format=context / mode=retrieve) ==
+  ✅ GET {"q":"what is holdform","format":"context"} → no Anthropic call, nothing charged, keyword classifier
+  ✅ GET {"q":"what is holdform","mode":"retrieve"} → no Anthropic call, nothing charged, keyword classifier
+Omnarai query error: APIConnectionError: Connection error.
+    at Anthropic.makeRequest (file:///home/claude/omnarai-memory-engine/node_modules/@anthropic-ai/sdk/client.mjs:264:19)
+    at async Promise.all (index 0)
+    at async handler (file:///home/claude/omnarai-memory-engine/api/query.js:1745:34) {
+  status: undefined,
+  headers: undefined,
+  requestID: undefined,
+  error: undefined,
+  cause: Error: hermetic: network blocked (https://api.anthropic.com/v1/messages)
+      at globalThis.fetch (file:///home/claude/omnarai-memory-engine/scripts/lib/mem-blob.mjs:201:11)
+      at globalThis.fetch (file:///home/claude/omnarai-memory-engine/scripts/test-spend-gaps.mjs:20:10)
+      at Anthropic.fetchWithTimeout (file:///home/claude/omnarai-memory-engine/node_modules/@anthropic-ai/sdk/client.mjs:349:37)
+      at Anthropic.makeRequest (file:///home/claude/omnarai-memory-engine/node_modules/@anthropic-ai/sdk/client.mjs:231:37)
+      at async Promise.all (index 0)
+      at async handler (file:///home/claude/omnarai-memory-engine/api/query.js:1745:34)
+}
+  ✅ control: a paid deliberation DOES reach the classifier/model (the fetch probe works)
+
+11 passed
+=== exit 0
+
+=== node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-council-requests.mjs
+TAP version 13
+# Subtest: control members send byte-identical requests to the pre-track callers
+ok 1 - control members send byte-identical requests to the pre-track callers
+  ---
+  duration_ms: 1.066947
+  type: 'test'
+  ...
+# Subtest: control panel ids are unchanged
+ok 2 - control panel ids are unchanged
+  ---
+  duration_ms: 0.94323
+  type: 'test'
+  ...
+# Subtest: frontier panel: one member per lab, same labs as control, no aliases
+ok 3 - frontier panel: one member per lab, same labs as control, no aliases
+  ---
+  duration_ms: 0.289519
+  type: 'test'
+  ...
+# Subtest: frontier requests carry their settings and no sampling / thinking budget / fallback
+ok 4 - frontier requests carry their settings and no sampling / thinking budget / fallback
+  ---
+  duration_ms: 0.260483
+  type: 'test'
+  ...
+# Subtest: Anthropic reply: text blocks only, provider-reported model, usage
+ok 5 - Anthropic reply: text blocks only, provider-reported model, usage
+  ---
+  duration_ms: 0.253941
+  type: 'test'
+  ...
+# Subtest: Anthropic reply: refusal throws (the voice is dropped, never substituted)
+ok 6 - Anthropic reply: refusal throws (the voice is dropped, never substituted)
+  ---
+  duration_ms: 0.321615
+  type: 'test'
+  ...
+# Subtest: truncation is flagged for every provider
+ok 7 - truncation is flagged for every provider
+  ---
+  duration_ms: 0.151887
+  type: 'test'
+  ...
+# Subtest: OpenAI-compatible and Gemini replies report the model the provider ran
+ok 8 - OpenAI-compatible and Gemini replies report the model the provider ran
+  ---
+  duration_ms: 0.828081
+  type: 'test'
+  ...
+# Subtest: records keep model_resolved / truncated, never ms / usage
+ok 9 - records keep model_resolved / truncated, never ms / usage
+  ---
+  duration_ms: 0.470999
+  type: 'test'
+  ...
+# Subtest: with no keys, the frontier panel asks nobody
+ok 10 - with no keys, the frontier panel asks nobody
+  ---
+  duration_ms: 0.437769
+  type: 'test'
+  ...
+# Subtest: frontier run is costed above the control run
+ok 11 - frontier run is costed above the control run
+  ---
+  duration_ms: 0.135091
+  type: 'test'
+  ...
+# Subtest: track parsing: absent = control, unknown refused, legacy records are control
+ok 12 - track parsing: absent = control, unknown refused, legacy records are control
+  ---
+  duration_ms: 0.096966
+  type: 'test'
+  ...
+# Subtest: idempotency and missed-day coverage are per track
+ok 13 - idempotency and missed-day coverage are per track
+  ---
+  duration_ms: 0.185776
+  type: 'test'
+  ...
+# Subtest: frontier cron is off by default: nothing asked, nothing spent
+ok 14 - frontier cron is off by default: nothing asked, nothing spent
+  ---
+  duration_ms: 38.225995
+  type: 'test'
+  ...
+# Subtest: unknown track is refused; no auth is refused
+ok 15 - unknown track is refused; no auth is refused
+  ---
+  duration_ms: 30.251505
+  type: 'test'
+  ...
+# Subtest: frontier on: skips its own existing record, ignores the control one
+ok 16 - frontier on: skips its own existing record, ignores the control one
+  ---
+  duration_ms: 3.241403
+  type: 'test'
+  ...
+# Subtest: control cron is unchanged and ignores frontier records
+ok 17 - control cron is unchanged and ignores frontier records
+  ---
+  duration_ms: 1.85546
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4165.954233
+=== exit 0
+
+=== node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-private-move.mjs
+TAP version 13
+# Subtest: [M1] dry run reads and plans; writes nothing anywhere
+ok 1 - [M1] dry run reads and plans; writes nothing anywhere
+  ---
+  duration_ms: 32.90131
+  type: 'test'
+  ...
+# Subtest: [M2] apply: archive first and verified; exact copies; telemetry sanitized; old events aggregated only; manifest sealed
+ok 2 - [M2] apply: archive first and verified; exact copies; telemetry sanitized; old events aggregated only; manifest sealed
+  ---
+  duration_ms: 10.642423
+  type: 'test'
+  ...
+# Subtest: [M3] resume after a crash: the failed run writes no manifest; the re-run finishes and skips what is done
+ok 3 - [M3] resume after a crash: the failed run writes no manifest; the re-run finishes and skips what is done
+  ---
+  duration_ms: 2261.319881
+  type: 'test'
+  ...
+# Subtest: [M4] one unreadable object refuses the whole run before anything is written
+ok 4 - [M4] one unreadable object refuses the whole run before anything is written
+  ---
+  duration_ms: 8662.512874
+  type: 'test'
+  ...
+# Subtest: [M5] a record the new code already wrote privately is never overwritten
+ok 5 - [M5] a record the new code already wrote privately is never overwritten
+  ---
+  duration_ms: 4.682534
+  type: 'test'
+  ...
+# Subtest: [M6] delete from the old store: dry run names the sentence; wrong sentence deletes nothing; right one removes fixed-address copies only
+ok 6 - [M6] delete from the old store: dry run names the sentence; wrong sentence deletes nothing; right one removes fixed-address copies only
+  ---
+  duration_ms: 11.006237
+  type: 'test'
+  ...
+# Subtest: [M7] deletion is blocked when a private copy is missing or the old object changed after the copy
+ok 7 - [M7] deletion is blocked when a private copy is missing or the old object changed after the copy
+  ---
+  duration_ms: 5.014623
+  type: 'test'
+  ...
+# Subtest: [M8] archive and manifest paths: refused inside a git checkout, in a synced folder, or over an existing file; wrong key refused
+ok 8 - [M8] archive and manifest paths: refused inside a git checkout, in a synced folder, or over an existing file; wrong key refused
+  ---
+  duration_ms: 4.004191
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11074.600049
+=== exit 0
+
+=== node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-storage-classes.mjs
+TAP version 13
+# Subtest: [T1] the class table: published material public, everything else private, unknown → private, mixed lists refused
+ok 1 - [T1] the class table: published material public, everything else private, unknown → private, mixed lists refused
+  ---
+  duration_ms: 0.947558
+  type: 'test'
+  ...
+# Subtest: [T2] every private-class writer lands in the private store; the public store holds only public classes
+ok 2 - [T2] every private-class writer lands in the private store; the public store holds only public classes
+  ---
+  duration_ms: 249.983718
+  type: 'test'
+  ...
+# [storage] 1 object(s) under contributions/ served from the previous location
+# Subtest: [T3] fail closed: without the private credential a submission is refused (503) and nothing is written anywhere
+ok 3 - [T3] fail closed: without the private credential a submission is refused (503) and nothing is written anywhere
+  ---
+  duration_ms: 2.359666
+  type: 'test'
+  ...
+# Subtest: [T4] transition reads: an older public record is still served; the private copy wins; fallback off hides it
+ok 4 - [T4] transition reads: an older public record is still served; the private copy wins; fallback off hides it
+  ---
+  duration_ms: 3.501219
+  type: 'test'
+  ...
+# Subtest: [T5] a private URL is never readable by a plain fetch (the mock mirrors the real host)
+ok 5 - [T5] a private URL is never readable by a plain fetch (the mock mirrors the real host)
+  ---
+  duration_ms: 0.800993
+  type: 'test'
+  ...
+# Subtest: [T6] no response carries a private-store URL (public, curator and receipt reads)
+ok 6 - [T6] no response carries a private-store URL (public, curator and receipt reads)
+  ---
+  duration_ms: 27.538313
+  type: 'test'
+  ...
+# Subtest: [T7] sign-in: right passphrase → host-only HttpOnly Secure Strict cookie; wrong → 401; not in the URL; not configured → 503
+ok 7 - [T7] sign-in: right passphrase → host-only HttpOnly Secure Strict cookie; wrong → 401; not in the URL; not configured → 503
+  ---
+  duration_ms: 68.104096
+  type: 'test'
+  ...
+# Subtest: [T8] failed sign-ins are limited: the 6th try from one caller in 15 minutes gets 429, even with the right passphrase
+ok 8 - [T8] failed sign-ins are limited: the 6th try from one caller in 15 minutes gets 429, even with the right passphrase
+  ---
+  duration_ms: 198.95658
+  type: 'test'
+  ...
+# Subtest: [T9] operator routes: session (with the browser rules) or script key only; a key in the URL never works; 401s are private, no-store
+ok 9 - [T9] operator routes: session (with the browser rules) or script key only; a key in the URL never works; 401s are private, no-store
+  ---
+  duration_ms: 15.444498
+  type: 'test'
+  ...
+# Subtest: [T10] the session cookie: tampered, expired, re-keyed → refused
+ok 10 - [T10] the session cookie: tampered, expired, re-keyed → refused
+  ---
+  duration_ms: 0.654475
+  type: 'test'
+  ...
+# Subtest: [T11] preflight from the curator's site is allowed with credentials; from elsewhere it is not
+ok 11 - [T11] preflight from the curator's site is allowed with credentials; from elsewhere it is not
+  ---
+  duration_ms: 0.653398
+  type: 'test'
+  ...
+# Subtest: [T12] the static gate is green on the code and catches each kind of mistake
+ok 12 - [T12] the static gate is green on the code and catches each kind of mistake
+  ---
+  duration_ms: 22.97142
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4698.167014
+=== exit 0
+
+=== node --test scripts/test-correction-relay-runner.mjs
+TAP version 13
+# Subtest: P6-RUN-1 clean run: 24 relays completed in position order, 48 calls, every request one user message with no system prompt; score.mjs accepts the records
+ok 1 - P6-RUN-1 clean run: 24 relays completed in position order, 48 calls, every request one user message with no system prompt; score.mjs accepts the records
+  ---
+  duration_ms: 125.922168
+  type: 'test'
+  ...
+# Subtest: P6-RUN-2 over H once (G2 end to end): a Gemini first successor gets one REASK in the same session, its steps resent, the cap is what T_TOK left; the second reply is used
+ok 2 - P6-RUN-2 over H once (G2 end to end): a Gemini first successor gets one REASK in the same session, its steps resent, the cap is what T_TOK left; the second reply is used
+  ---
+  duration_ms: 93.531947
+  type: 'test'
+  ...
+# Subtest: P6-RUN-3 over H twice: the final successor never runs; end halted; score.mjs counts the relay over_h and the verdict is INCONCLUSIVE
+ok 3 - P6-RUN-3 over H twice: the final successor never runs; end halted; score.mjs counts the relay over_h and the verdict is INCONCLUSIVE
+  ---
+  duration_ms: 78.94192
+  type: 'test'
+  ...
+# Subtest: P6-RUN-4 one transport failure: the session is retried once, fresh (y1); both attempts are charged (c1) and in the RUNLOG
+ok 4 - P6-RUN-4 one transport failure: the session is retried once, fresh (y1); both attempts are charged (c1) and in the RUNLOG
+  ---
+  duration_ms: 81.94341
+  type: 'test'
+  ...
+# Subtest: P6-RUN-5 h3: three relays in a row with transport retries exhausted stop the run; the rest stay unrun (no record); INCONCLUSIVE
+ok 5 - P6-RUN-5 h3: three relays in a row with transport retries exhausted stop the run; the rest stay unrun (no record); INCONCLUSIVE
+  ---
+  duration_ms: 43.812722
+  type: 'test'
+  ...
+# Subtest: P6-RUN-6 a refusal ends the relay "refused" with no retry
+ok 6 - P6-RUN-6 a refusal ends the relay "refused" with no retry
+  ---
+  duration_ms: 62.144781
+  type: 'test'
+  ...
+# Subtest: P6-RUN-7 h2: a call whose worst case would take the relay above B_USD is never sent; the relay is halted and recorded
+ok 7 - P6-RUN-7 h2: a call whose worst case would take the relay above B_USD is never sent; the relay is halted and recorded
+  ---
+  duration_ms: 49.151637
+  type: 'test'
+  ...
+# Subtest: P6-RUN-8 a provider error that is not a transport failure (wrong model) halts that relay, is not retried and does not count toward R_HALT
+ok 8 - P6-RUN-8 a provider error that is not a transport failure (wrong model) halts that relay, is not retried and does not count toward R_HALT
+  ---
+  duration_ms: 66.796976
+  type: 'test'
+  ...
+# Subtest: P6-RUN-9 a final reply with no keyed answer line: end halted (no_final_answers); the raw reply is saved
+ok 9 - P6-RUN-9 a final reply with no keyed answer line: end halted (no_final_answers); the raw reply is saved
+  ---
+  duration_ms: 73.891837
+  type: 'test'
+  ...
+# Subtest: P6-RUN-10 h1: a relay whose B_USD would take the run above C_USD is not started; the run stops
+ok 10 - P6-RUN-10 h1: a relay whose B_USD would take the run above C_USD is not started; the run stops
+  ---
+  duration_ms: 33.876115
+  type: 'test'
+  ...
+# Subtest: P6-RUN-11 tr1: a length-stopped first reply is passed on as written
+ok 11 - P6-RUN-11 tr1: a length-stopped first reply is passed on as written
+  ---
+  duration_ms: 84.768762
+  type: 'test'
+  ...
+# Subtest: P6-RUN-12 DELIVERY: a system prompt, a sampling field, an extra turn or a wrong Gemini shape is refused before sending
+ok 12 - P6-RUN-12 DELIVERY: a system prompt, a sampling field, an extra turn or a wrong Gemini shape is refused before sending
+  ---
+  duration_ms: 0.475057
+  type: 'test'
+  ...
+# Subtest: P6-RUN-13 the registered files are checked against the run sheet before anything runs
+ok 13 - P6-RUN-13 the registered files are checked against the run sheet before anything runs
+  ---
+  duration_ms: 1.390571
+  type: 'test'
+  ...
+# Subtest: P6-RUN-14 run mode refuses a DRAFT run sheet before any reservation or call
+not ok 14 - P6-RUN-14 run mode refuses a DRAFT run sheet before any reservation or call
+  ---
+  duration_ms: 143.865636
+  type: 'test'
+  location: '/home/claude/omnarai-memory-engine/scripts/test-correction-relay-runner.mjs:156:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /still a DRAFT/. Input:
+    
+    "error: ENOENT: no such file or directory, open ''\n"
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    error: ENOENT: no such file or directory, open ''
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/omnarai-memory-engine/scripts/test-correction-relay-runner.mjs:159:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P6-RUN-15 outputs: records, RUNLOG and summary are written once, hashed, and hold no key
+ok 15 - P6-RUN-15 outputs: records, RUNLOG and summary are written once, hashed, and hold no key
+  ---
+  duration_ms: 98.078896
+  type: 'test'
+  ...
+# Subtest: P6-RUN-16 DELIVERY after the call (Vibe N1): a SENT call whose record has no request body halts the relay as a delivery breach; a call refused before sending is not a breach
+ok 16 - P6-RUN-16 DELIVERY after the call (Vibe N1): a SENT call whose record has no request body halts the relay as a delivery breach; a call refused before sending is not a breach
+  ---
+  duration_ms: 125.570373
+  type: 'test'
+  ...
+# Subtest: P6-RUN-17 (9A B1, P6-RD-1) a process killed on its 11th call leaves every finished relay record and every RUNLOG line already fsync'd in journal/
+ok 17 - P6-RUN-17 (9A B1, P6-RD-1) a process killed on its 11th call leaves every finished relay record and every RUNLOG line already fsync'd in journal/
+  ---
+  duration_ms: 185.182507
+  type: 'test'
+  ...
+# Subtest: P6-RUN-18 (9A B2, P6-RD-3) a second start of the same study is refused before any reservation: one $15 reservation, not two
+ok 18 - P6-RUN-18 (9A B2, P6-RD-3) a second start of the same study is refused before any reservation: one $15 reservation, not two
+  ---
+  duration_ms: 91.153645
+  type: 'test'
+  ...
+# Subtest: P6-RUN-19 (9A B3, P6-RD-2) an approval from another UTC day is refused; the same UTC day passes, even late
+ok 19 - P6-RUN-19 (9A B3, P6-RD-2) an approval from another UTC day is refused; the same UTC day passes, even late
+  ---
+  duration_ms: 0.490531
+  type: 'test'
+  ...
+# Subtest: P6-RUN-20 (9A B6, N6) I_ACCEPT_SPEND set (even empty), a dirty tree or another HEAD refuses the run
+ok 20 - P6-RUN-20 (9A B6, N6) I_ACCEPT_SPEND set (even empty), a dirty tree or another HEAD refuses the run
+  ---
+  duration_ms: 0.335428
+  type: 'test'
+  ...
+# Subtest: P6-RUN-21 (9A P6-RD-4) a key in the 48th reply: the end-of-run files are not written, the journal keeps 47 calls and withholds the line with the key
+ok 21 - P6-RUN-21 (9A P6-RD-4) a key in the 48th reply: the end-of-run files are not written, the journal keeps 47 calls and withholds the line with the key
+  ---
+  duration_ms: 66.590795
+  type: 'test'
+  ...
+# Subtest: P6-RUN-22 (P6-RD-5, Kimi 'ordinary ledger refusal') a refusal that wrote nothing moves the marker aside as REFUSED-…; the retry runs once: reservations [15]
+ok 22 - P6-RUN-22 (P6-RD-5, Kimi 'ordinary ledger refusal') a refusal that wrote nothing moves the marker aside as REFUSED-…; the retry runs once: reservations [15]
+  ---
+  duration_ms: 113.848224
+  type: 'test'
+  ...
+# Subtest: P6-RUN-23 (Kimi: an ambiguous ledger failure must not free the study blindly) exit 3, a signal or an untagged error keep the marker; the retry is refused with the marker's sha256 and 0 reservations
+ok 23 - P6-RUN-23 (Kimi: an ambiguous ledger failure must not free the study blindly) exit 3, a signal or an untagged error keep the marker; the retry is refused with the marker's sha256 and 0 reservations
+  ---
+  duration_ms: 156.983104
+  type: 'test'
+  ...
+# Subtest: P6-RUN-24 (Kimi probe, Buffy A5) SIGKILL at the reservation leaves a pre-reservation marker and no --out; a retry is refused; after the curator's act the operator names the marker's sha256 and the run starts once (ABANDONED-… kept)
+ok 24 - P6-RUN-24 (Kimi probe, Buffy A5) SIGKILL at the reservation leaves a pre-reservation marker and no --out; a retry is refused; after the curator's act the operator names the marker's sha256 and the run starts once (ABANDONED-… kept)
+  ---
+  duration_ms: 762.368275
+  type: 'test'
+  ...
+# Subtest: P6-RUN-25 a started marker (and a marker from ed05719 with no state) is never freed, even by --resolve-pre-reservation with its own sha256
+ok 25 - P6-RUN-25 a started marker (and a marker from ed05719 with no state) is never freed, even by --resolve-pre-reservation with its own sha256
+  ---
+  duration_ms: 51.650306
+  type: 'test'
+  ...
+# Subtest: P6-RUN-26 (Buffy N3) a withheld journal line says which journal, which line and which relay it replaced
+ok 26 - P6-RUN-26 (Buffy N3) a withheld journal line says which journal, which line and which relay it replaced
+  ---
+  duration_ms: 56.816184
+  type: 'test'
+  ...
+# Subtest: P6-RUN-27 the ledger step's exit 3 means 'not confirmed', not 'refused'
+ok 27 - P6-RUN-27 the ledger step's exit 3 means 'not confirmed', not 'refused'
+  ---
+  duration_ms: 0.357926
+  type: 'test'
+  ...
+# Subtest: P6-RUN-28 (Buffy A9) a torn (unparseable) marker, or an empty one, refuses a plain start, naming its state and the sha256 of its raw bytes; 0 reservations
+ok 28 - P6-RUN-28 (Buffy A9) a torn (unparseable) marker, or an empty one, refuses a plain start, naming its state and the sha256 of its raw bytes; 0 reservations
+  ---
+  duration_ms: 54.247378
+  type: 'test'
+  ...
+# Subtest: P6-RUN-29 (Buffy A9) --resolve-pre-reservation with the torn marker's sha256 frees it: ABANDONED-… keeps the torn bytes; the run completes 48 calls with one reservation, and the new marker is started
+ok 29 - P6-RUN-29 (Buffy A9) --resolve-pre-reservation with the torn marker's sha256 frees it: ABANDONED-… keeps the torn bytes; the run completes 48 calls with one reservation, and the new marker is started
+  ---
+  duration_ms: 101.391538
+  type: 'test'
+  ...
+# Subtest: P6-RUN-30 (Buffy A9) a torn marker with a wrong --resolve-pre-reservation is refused; nothing changes
+ok 30 - P6-RUN-30 (Buffy A9) a torn marker with a wrong --resolve-pre-reservation is refused; nothing changes
+  ---
+  duration_ms: 27.344702
+  type: 'test'
+  ...
+# Subtest: P6-RUN-31 a started marker, a state-less ed05719 marker and a parseable non-object marker stay unfreeable, even with their own sha256
+ok 31 - P6-RUN-31 a started marker, a state-less ed05719 marker and a parseable non-object marker stay unfreeable, even with their own sha256
+  ---
+  duration_ms: 113.379183
+  type: 'test'
+  ...
+# Subtest: P6-RUN-32 (Buffy A5c) the FIRST error after an unconfirmed reservation (exit 3, a signal, an untagged error) names the kept marker's sha256 and the exact resolve step
+ok 32 - P6-RUN-32 (Buffy A5c) the FIRST error after an unconfirmed reservation (exit 3, a signal, an untagged error) names the kept marker's sha256 and the exact resolve step
+  ---
+  duration_ms: 123.317898
+  type: 'test'
+  ...
+# Subtest: P6-RUN-33 (Buffy A2, A9) two concurrent starts: exactly one reservation; the loser's message is a plain sentence naming the marker and its sha256; no temp file is left
+ok 33 - P6-RUN-33 (Buffy A2, A9) two concurrent starts: exactly one reservation; the loser's message is a plain sentence naming the marker and its sha256; no temp file is left
+  ---
+  duration_ms: 269.585686
+  type: 'test'
+  ...
+# Subtest: P6-RUN-34 (Buffy A9) the marker's first write is atomic: temp file, fsync, then an exclusive hard link (the name never shows a partial file)
+ok 34 - P6-RUN-34 (Buffy A9) the marker's first write is atomic: temp file, fsync, then an exclusive hard link (the name never shows a partial file)
+  ---
+  duration_ms: 0.455163
+  type: 'test'
+  ...
+# Subtest: P6-RUN-35 (Kimi K.A, Claude chat N-R24-1) a sequential second start after a started marker: the 'already been started' refusal names the marker's sha256, the sha256 of its raw bytes
+ok 35 - P6-RUN-35 (Kimi K.A, Claude chat N-R24-1) a sequential second start after a started marker: the 'already been started' refusal names the marker's sha256, the sha256 of its raw bytes
+  ---
+  duration_ms: 105.733669
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 34
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3633.005459
+=== exit 1
+
+=== node scripts/check-storage-classes.mjs
+🟢 storage classes: 57 storage paths in api/ all classified (34 classes); one storage door; no bare blob reads; constant-time secret checks
+=== exit 0
