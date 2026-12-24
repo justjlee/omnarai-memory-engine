@@ -7,8 +7,8 @@ The decision number `DL-0141` in the proposed text is a placeholder. If that num
 
 ## Decisions for xz
 
-1. **Holdform's first sentence (item 5).** The proposed note says the verdict "followed the rule registered for the study and stands". The same
-   registration has a second rule that the run did not meet and never reported. Keep the sentence, or use the alternative in item 5?
+1. **Holdform's first sentence (item 5): decided.** xz chose the alternative wording on 24 December 2026. It discloses a registered reliability check that
+   the run did not meet and never reported. The verdict is unchanged.
 2. **The C3 record (item 3).** Recommendation: keep C3 for now, say in public what it depends on, and retest both C3 records with a corrected panel.
    The retest costs money, so it needs a separate yes.
 3. **The replacement judge and tie rule (item 2).** Recommendation: Kimi K3.1 Pro, and "a tie takes the more severe label".
@@ -84,13 +84,13 @@ No earlier public copy of either preregistration was found on GitHub (all branch
   run scripts do. Both write-ups were edited after their results to add the outcome, so they cannot show that their predictions were unchanged.
 - The provenance notes for #1 and #4 say this, in the same terms as #6's.
 
-## 5. Holdform power note: the numbers are confirmed; one sentence is disputed
+## 5. Holdform power note: the numbers are confirmed; one sentence was replaced
 
 Confirmed from the saved run: 4 ties of 8 in each comparison, all at 2.00; 3-1 in both; a 4-0 result gives p = 0.0625; falsifier-kit returns INCONCLUSIVE; without
 the Claude judge the result is still 3-1 with 4 ties (means 1.84 / 1.90 / 1.81). The kit returns "inconclusive" because it was given only the significance test. The study's
 own script was written to call a non-significant H1 "refuted".
 
-**Disputed: "This verdict followed the rule registered for the study and stands."** The primary falsifier was applied as the script defined it. But the registration also says (section 7, H3):
+**Replaced: "This verdict followed the rule registered for the study and stands."** The primary falsifier was applied as the script defined it. But the registration also says (section 7, H3):
 
 > Krippendorff's α ≥ 0.60 across repeats. Below → **indeterminate**.
 
@@ -101,7 +101,7 @@ gave 0.06 to 0.39, and leaving out the Claude judge gave 0.37. None reaches 0.60
   failed H1 ends the study and refutes the claim, and does not say which rule wins.
 - The other reliability gate, mean pairwise agreement between judges of at least 0.60, is met (0.90 exact agreement).
 
-The draft carries xz's wording exactly as given. **Suggested alternative first sentence**, verdict still unchanged:
+**The draft now opens with this instead** (xz's choice, 24 December 2026), verdict unchanged:
 
 > This verdict applied the study's registered primary falsifier and is unchanged. The registration also required repeat reliability (Krippendorff's α) of at least 0.60,
 > "below → indeterminate". That check was not reported at the time. Recomputed in December 2026 it is about 0.38, a figure depressed by how many scores sat at the maximum.
