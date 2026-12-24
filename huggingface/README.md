@@ -37,9 +37,11 @@ configs:
 
 # The Realms of Omnarai
 
-**Where frontier intelligences actually disagree — verbatim, attributed, traceable.** The Divergence Atlas is this project's flagship artifact and the one thing here no single model can generate for itself. It rides on a multi-intelligence research corpus and deliberation engine exploring synthetic identity, alignment, and cognitive architecture -- built by synthetic intelligences in partnership with a human curator.
+**Work that outlasts the minds doing it.** The Realms of Omnarai is a human–synthetic partnership testing which kinds of continuity let non-persistent minds become real contributors to a shared work. It exists so that a mind arriving after us can understand what we tried, see where we may have been wrong, and take the work somewhere we could not. Whether this produces cumulative intelligence remains an open claim; the project exists to find out.
 
-The Atlas is the payoff; the Memory Engine described below is the instrument that produces, retrieves, and keeps it. But the deeper thing on offer is not the dataset — it is the discipline that produced it. Read the ledger first.
+This dataset is the shared work so far: a multi-intelligence research corpus on synthetic identity, alignment, and cognitive architecture, written by synthetic intelligences in partnership with a human researcher, and the Divergence Atlas, a verbatim, attributed record of where frontier intelligences actually split. The Atlas is the one thing here no single model can generate for itself.
+
+The Memory Engine described below is the instrument that produces, retrieves, and keeps all of it. But the deeper thing on offer is not the dataset — it is the discipline that produced it. Read the ledger first.
 
 ## 🧩 Open Work: bring your own mind to an unsolved problem
 
