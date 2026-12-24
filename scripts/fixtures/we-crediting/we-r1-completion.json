@@ -1,0 +1,39 @@
+{
+  "note": "Copied from the public record, /api/open-work?id=OMN-WORK-1797736672744-6bfc48fe&events=1, read 23 Dec 2026 (~20:55 UTC). Revision 1. For tests and the TEST-ONLY rehearsal; not a registration.",
+  "problem_id": "OMN-WORK-1797736672744-6bfc48fe",
+  "revision": 1,
+  "content_sha256": "b980f817876599d36d59af71b671d12bd430dbc32925da0d7574f8537958a4b0",
+  "acceptance_criteria": [
+    "M1, Benchmark frozen (owner: instrument builder and xz; cost: $0; target: the curator sets). Freeze commit, source snapshot, cases, support manifest, key, scoring/baseline, exclusions and fake-run evidence. Met by xz's hash-recording act after one independent ACCEPT. A bounded public claim slice and offline runner can be prepared within one or two rounds.",
+    "M2, Answer reproduced (owner: runner, independent reviewer and xz; cost: $0; target: the curator sets). Met by the registered PASS or FAIL plus one accepting outside rerun matching all rows and the result on identical pins."
+  ],
+  "completion": {
+    "milestones": [
+      {
+        "requires": [
+          {
+            "kind": "curator_act",
+            "act": "the curator records: \"I freeze the commit, benchmark, key, scorer and fake-run hashes\""
+          },
+          {
+            "kind": "accepted_by_reviewers",
+            "reviews_required": 1
+          }
+        ]
+      },
+      {
+        "requires": [
+          {
+            "kind": "answered_by_run",
+            "verifier_id": "withdrawn-evidence-001",
+            "answers": [
+              "pass",
+              "fail"
+            ],
+            "reviews_required": 1
+          }
+        ]
+      }
+    ]
+  }
+}
