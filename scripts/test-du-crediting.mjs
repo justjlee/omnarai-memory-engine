@@ -22,11 +22,12 @@ const GRID = { pass: [EC, EC, NA, EN, EC], fail: [AB, AB, NA, AB, EC], zero: [NA
 const code = (want) => (e) => { assert.equal(e.code, want, e.message); return true; };
 
 /** A run's files. `grids`: one row of labels per checker, the same for every draft. */
-function run({ testOnly = true, list = testList, values = {}, draftIds = ["D1", "D2"], entries = null, grids = [GRID.pass, GRID.pass], families = ["TEST-FAM-A", "TEST-FAM-B"], names = ["CHECKER-A", "CHECKER-B"], labelledAt = "2027-02-02T00:00:00Z", cutoff = "2027-01-31T23:59:59Z", failed = null } = {}) {
+function run({ testOnly = true, list = testList, values = {}, draftIds = ["D1", "D2"], entries = null, grids = [GRID.pass, GRID.pass], families = ["TEST-FAM-A", "TEST-FAM-B"], names = ["CHECKER-A", "CHECKER-B"], labelledAt = "2027-02-02T00:00:00Z", bound = "2027-01-31T23:59:59Z", cutoff = null, failed = null } = {}) {
   const mark = testOnly ? { test_only: true } : {};
   const lessonsBytes = lessonsFromFrozenList(list, { testOnly });
-  const valuesBytes = J({ schema: "design-uptake-001-values/0.1", ...mark, decided_at: "2026-12-19T15:45:00Z", ...DU_DECIDED.values, m2_bound_at: cutoff, lessons_sha256: sha256(lessonsBytes), pinned_list: { revision: "engine@TEST", cutoff }, barred_families: ["Meta"], ...values });
   const drafts = entries ?? draftIds.map((id, i) => ({ id, registered_at: `2027-01-1${i}T00:00:00Z`, first_filed_at: `2027-01-0${i + 1}T00:00:00Z`, revision: "1", content_sha256: sha256(id) }));
+  cutoff ??= drafts.map((d) => d.registered_at).sort().at(-1);
+  const valuesBytes = J({ schema: "design-uptake-001-values/0.1", ...mark, decided_at: "2026-12-19T15:45:00Z", ...DU_DECIDED.values, m2_bound_at: bound, lessons_sha256: sha256(lessonsBytes), pinned_list: { revision: "engine@TEST", cutoff }, barred_families: ["Meta"], ...values });
   const draftsBytes = J({ schema: "design-uptake-001-drafts/0.1", ...mark, revision: "engine@TEST", cutoff, fetch: "whole", drafts });
   const ids = JSON.parse(lessonsBytes).lessons.map((l) => l.id);
   const labels = (n) => {
@@ -61,7 +62,9 @@ test("[DU-LIST] the lessons file is the frozen list word for word; another layou
 test("[DU-V1] scorer pin and curator values", () => {
   assert.throws(() => checkDuRun({ ...real(), scorerBytes: Buffer.concat([scorerBytes, Buffer.from("\n")]) }), code("PIN_MISMATCH"));
   for (const values of [{ N: 1 }, { embodied_threshold: 0.4 }, { cited_threshold: 0.4 }, { agreement_floor: 0.7 }, { agreement_below_floor_rule: "b" }, { m1_freeze_act_at: "2026-12-18T18:11:11Z" }, { barred_families: ["Someone"] }, { list_maker_family: "xAI" }]) assert.throws(() => checkDuRun(real({ values })), code("NOT_DECIDED"), JSON.stringify(values));
-  assert.throws(() => checkDuRun(real({ cutoff: "2027-01-30T23:59:59Z" })), code("NOT_DECIDED"));
+  assert.throws(() => checkDuRun(real({ bound: "2027-01-30T23:59:59Z" })), code("NOT_DECIDED"));
+  // DL-0140: neither the bound nor any other later time is the cutoff
+  for (const cutoff of ["2027-01-31T23:59:59Z", "2027-01-11T00:00:01Z"]) assert.throws(() => checkDuRun(real({ cutoff })), code("NOT_DECIDED"), cutoff);
   assert.throws(() => checkDuRun(real({ families: ["Mistral", "xAI"] })), code("NOT_DECIDED"));
 });
 test("[DU-V2] a result the scorer does not give back is refused", () => {
@@ -126,7 +129,7 @@ const accept = (pid, claim, lineage_id, iso = "2027-02-04T00:00:00Z") => event({
 await registerVerifier(DU_VERIFIER, { curator, ...at("2027-01-02T00:00:00Z") });
 await admit(`verifier:${DU_VERIFIER.id}`, "2027-01-02T00:00:00Z");
 const DRAFTS = [await newProblem("draft one", "2027-01-10T00:00:00Z"), await newProblem("draft two", "2027-01-12T00:00:00Z")];
-const other = await newProblem("another seat's draft", "2027-01-13T00:00:00Z");
+const other = await newProblem("another seat's draft", "2027-01-11T00:00:00Z");
 const ENTRIES = DRAFTS.map((p) => ({ id: p.id, registered_at: p.registered_at, first_filed_at: "2027-01-05T00:00:00Z", revision: "1", content_sha256: p.integrity.content_sha256 }));
 
 async function setUp(o = {}, { pinAt = "2027-02-01T00:00:00Z", pinText = null } = {}) {
@@ -196,11 +199,11 @@ test("[DU-RECORD] pins, times, drafts and subject against the public record", as
   await assert.rejects(s.make({ pub: { ...pub, verifiers: pub.verifiers.map((v) => ({ ...v, registered_at: "2027-02-02T12:00:00.000Z" })) } }), code("VERIFIER_LATE"));
   const with_ = async (o, p) => { const x = await setUp(o, p); return x.make(); };
   await assert.rejects(with_({}, { pinText: "no hashes" }), code("PIN_NOT_PUBLIC"));
-  await assert.rejects(with_({}, { pinAt: "2027-01-30T00:00:00Z" }), code("PIN_EARLY"));
+  await assert.rejects(with_({}, { pinAt: "2027-01-11T12:00:00Z" }), code("PIN_EARLY"));
   await assert.rejects(with_({}, { pinAt: "2027-02-02T12:00:00Z" }), code("PIN_LATE"));
   await assert.rejects(with_({ labelledAt: "2027-02-03T12:00:00Z" }), code("BAD_SUBJECT"));
   await assert.rejects(with_({ values: { m1_freeze_act_at: "2026-12-18T00:00:00Z" } }), code("ACT_MISMATCH"));
   await assert.rejects(with_({ entries: [ENTRIES[0], { ...ENTRIES[1], content_sha256: "0".repeat(64) }] }), code("DRAFT_NOT_PUBLIC"));
-  await assert.rejects(with_({ entries: [ENTRIES[0], { ...ENTRIES[1], registered_at: "2027-01-11T00:00:00Z" }] }), code("DRAFT_NOT_PUBLIC"));
+  await assert.rejects(with_({ entries: [{ ...ENTRIES[0], registered_at: "2027-01-09T00:00:00Z" }, ENTRIES[1]] }), code("DRAFT_NOT_PUBLIC"));
   assert.throws(() => duReceipt({ ...real(), pub, problemId: s.p.id, claimEventId: s.claim, pinFootprintId: s.pin.id, id: "x", executedAt: "x" }), code("WRONG_PROBLEM"));
 });

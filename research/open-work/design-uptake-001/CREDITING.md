@@ -29,11 +29,9 @@ review from outside Anthropic before it is registered.
 
 ## For the curator (options only; nothing is chosen here)
 
-- **C1. The cutoff sets the earliest date.** DL-0135 makes the draft list's cutoff the bound, 31 Jan 2027. A list cannot
-  be complete before its cutoff, so as decided **milestone 2 cannot be answered before 1 Feb 2027**, even if both
-  drafts are registered in early January. The scored drafts are the first two registered, so an earlier cutoff, set
-  after the second is registered, would score the same two. (a) keep 31 Jan; (b) cutoff = the day the second eligible
-  draft is registered.
+- **C1. Decided (xz, 24 Dec 2026, DL-0140).** The draft list closes at the moment the second eligible draft is
+  registered, not on 31 Jan 2027 (DL-0135). Scoring can start then. The scored drafts are the first two registered, so
+  they are the same two either way. The bound stays 31 Jan 2027. The command refuses any other cutoff.
 - **C2. The bound's time of day.** 31 Jan 2027 has no hour. (a) 23:59:59 UTC; (b) another.
 - **C3. An extended re-check** (no agreed pair was applicable): which drafts are scored is still open (scorer README Q5).
   The command refuses that case until it is decided.
