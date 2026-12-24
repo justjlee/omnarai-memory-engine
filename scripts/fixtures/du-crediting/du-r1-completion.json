@@ -1,0 +1,57 @@
+{
+  "note": "Copied from the public record, /api/open-work?id=OMN-WORK-1797452729705-7310c516&events=1, read 24 Dec 2026. Revision 1. For tests; not a registration.",
+  "problem_id": "OMN-WORK-1797452729705-7310c516",
+  "content_sha256": "bfa2bb8dbe17e1ca17840f79cdcd1930cad7a5a10840332f4cf6394cef8a1dbc",
+  "acceptance_criteria": [
+    "Milestone 1 \u2014 the lessons list. Owner: the list-maker, a family other than the designer's (named in the milestone-1 act). Cost: $0. Met by: the curator's act recording the frozen list's sha256, each lesson carrying its precondition and signature tests under sentence (3) and its source, plus one accepting review from a family other than the list-maker's.",
+    "Milestone 2 \u2014 the check. Owner: the checker, a family other than the designer's and other than the list-maker's where the roster allows. Cost: $0. Met by: the checker's scored run over the next N eligible drafts (N a curator value), answered PASS or FAIL against the curator's thresholds (a stated share of applicable lessons embodied, and a stated share of those cited \u2014 both curator values), under sentences (3)\u2013(5); an INCONCLUSIVE meets nothing, earns one re-check on the next eligible draft, and the bound ending is sentence (1).",
+    "Milestone 3 \u2014 gaps answered. Owner: the curator. Cost: $0. Met by: on FAIL, the curator's act recording, per missing lesson, one disposition \u2014 the design process changes (the lesson is put where the designer must pass it), the lesson is withdrawn as not design-bearing, or the gap is marked a known limitation; on PASS, the act recording \"no gaps\"; on the sentence-(1) ending, milestones 2 and 3 stay unmet and the closing act says so."
+  ],
+  "completion": {
+    "milestones": [
+      {
+        "requires": [
+          {
+            "kind": "curator_act",
+            "act": "the curator records the frozen lessons list's sha256, each lesson with its precondition and signature tests and its source"
+          },
+          {
+            "kind": "accepted_by_reviewers",
+            "reviews_required": 1
+          }
+        ]
+      },
+      {
+        "requires": [
+          {
+            "kind": "answered_by_run",
+            "verifier_id": "design-uptake-001",
+            "answers": [
+              "pass",
+              "fail"
+            ],
+            "reviews_required": 1
+          }
+        ]
+      },
+      {
+        "requires": [
+          {
+            "kind": "curator_act",
+            "act": "the curator records one disposition per missing lesson, or the \"no gaps\" note"
+          },
+          {
+            "kind": "accepted_by_reviewers",
+            "reviews_required": 1
+          }
+        ]
+      }
+    ]
+  },
+  "success_contract": {
+    "advance": "each milestone moves by the evidence its kind names (curator act + review, or run answer + review).",
+    "elimination": "not a candidates problem.",
+    "candidates": [],
+    "resolves_when": "Do the designer's next registered drafts embody and cite the frozen lessons from earlier results at the curator's thresholds? PASS or FAIL."
+  }
+}

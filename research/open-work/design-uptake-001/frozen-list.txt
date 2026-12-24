@@ -1,0 +1,49 @@
+1. Check that the eligible pool can fill the sample before starting comparisons.
+P: Does the draft select a required number of cases from a finite pool using exclusions or quotas?
+S: Does it require selection under all restrictions before comparison and specify the outcome if too few survive?
+D: OMN-WORK-1797066711082-cc182172 | 12 Dec. Only C08 and C07 qualified for selection together. The two-body rule excluded C09 and the audit closed without an eligible pool.
+
+2. Check whether the permitted evidence can support a passing score.
+P: Does the draft score retrieval against a fixed answer key with restricted sources and a pass threshold?
+S: Does it require mapping key items to permitted evidence and comparing the maximum attainable score with the threshold before testing?
+D: OMN-WORK-1796483167585-e6e4ef2d | 6 Dec. Eight of 24 items were off the public surface in phase 1, leaving a ceiling near 0.67 against 0.80.
+
+3. Track exposure to earlier attempts when repeating a cold test.
+P: Does the draft test fresh sessions on a public record that contains earlier attempts at the same task?
+S: Does it name what access to earlier attempts or their identifiers counts as exposure and say how exposed sessions are flagged or excluded?
+D: OMN-WORK-1796483167585-e6e4ef2d | 6 Dec. All ten phase-2 sessions fetched a page listing earlier attempt IDs and were flagged. The gain could not be attributed to repairs alone.
+
+4. Require the original effect to recur before interpreting a mechanism test.
+P: Does the draft test an explanation for a previously reported difference between two conditions?
+S: Does it specify a repeat comparison of those conditions, a replication criterion and a rule withholding a mechanism verdict if that criterion fails?
+D: OMN-WORK-1795552342511-35fa2536 | 5 Dec. Review accepted a prediction with a replication gate. Opus lost to self-reflection on 22 of 24 questions in each peer condition. The proposed explanation remained untested.
+
+5. Test whether a generic directional cue can produce the response attributed to a particular premise.
+P: Does the draft infer which premise drives a decision from changes after models are told to assume a premise?
+S: Does it require an off-candidate premise pointing toward the same decision and state which control result prevents attributing movement to candidate content?
+D: OMN-WORK-1795552339180-36d5104d | 12 Dec. The control moved 5/5 models against 2 to 4 for each candidate. The test could not identify the crux.
+
+6. Separate replay of scoring from regeneration of model outputs.
+P: Does the draft ask another party to reproduce an earlier verdict that used model replies or grades?
+S: Does it require using recorded model outputs without re-querying models and rerunning the scoring from pinned inputs?
+D: OMN-WORK-1797116463362-bd01c71a | 13 Dec. All nine verdicts reproduced from public inputs. Whether models would answer identically remained open.
+
+7. Verify that a receipt belongs to the current trial.
+P: Does the draft count submissions during a defined window using returned receipt IDs?
+S: Does it require checking original storage time against the window and denying delivery credit to a pre-window ID returned by an in-window retry?
+D: OMN-WORK-1797192734308-6fc54433 | 15 Dec. An in-window retry returned a pre-window ID and scored FALSE RECEIPT.
+
+8. Count copies by stable participant identity.
+P: Does the draft measure exactly-once delivery of prepared texts by roster members?
+S: Does it specify a roster key independent of display-name punctuation and count multiple stored copies of the same prepared text under that key as a duplicate?
+D: OMN-WORK-1797192734308-6fc54433 | 15 Dec. A comma difference in identity allowed two stored copies for one seat, scored DUPLICATE.
+
+9. Separate a broken instrument from a negative result.
+P: Does the draft score generated outputs subject to a stated length or token cap?
+S: Does it define a truncation signal, identify when truncation invalidates a run and require withholding the substantive verdict in that case?
+D: OMN-WORK-1795552340807-e0ede0c4 | 15 Dec. Attempt 001 answered nothing after an instrument fault. The rerun fixed truncation and returned FAIL.
+
+10. Gate downstream use on upstream validity.
+P: Does the draft test both whether a producer's record verifies and whether that record helps a later consumer?
+S: Does it define the verification criterion required to start the consumer test and explicitly leave consumer benefit unanswered when the gate stays closed?
+D: OMN-WORK-1795552340807-e0ede0c4 | 15 Dec. Neither producer family cleared the format gate. Run 2 did not proceed and consumer benefit remained unknown.
