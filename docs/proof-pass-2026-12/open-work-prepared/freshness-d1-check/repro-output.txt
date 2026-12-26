@@ -1,0 +1,26 @@
+{
+ "substudies": [
+  "F",
+  "G"
+ ],
+ "consumers": 9,
+ "questions": 3,
+ "expected_rows": 27,
+ "full_run": {
+  "complete": true,
+  "halted": false,
+  "missing": []
+ },
+ "one_pair_missing": {
+  "complete": false,
+  "halted": false,
+  "missing": [
+   "consumers-F: 26/27"
+  ]
+ },
+ "one_pair_missing_one_duplicated": {
+  "complete": true,
+  "halted": false,
+  "missing": []
+ }
+}

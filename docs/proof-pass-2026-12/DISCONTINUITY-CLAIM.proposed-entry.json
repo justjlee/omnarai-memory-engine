@@ -1,0 +1,30 @@
+{
+  "_status": "PROPOSED ENTRY for public/claims.json, NOT APPLIED. Registering it, or parking it, is xz's decision (◆). Prepared 2026-12-04 by Claude Code (Opus 5.5) | xz from spec/DISCONTINUITY-CLAIM.md in the 2026-11-30 handoff and the curator's 2026-11-21 draft. To apply: append this object (without the _status and _decision keys) to claims[] and bump registry_version.",
+  "_decision": {
+    "register": "Append as written: status open, evidence untested. The claim then appears on /claims.json and on The Record as an open claim with its test ladder.",
+    "park": "Do not register. Add a dated line to ROADMAP.md: 'Discontinuity claim parked by xz on <date>: <reason>'. A conscious park is a successful outcome; drift is not."
+  },
+  "claim_id": "continuity-does-not-require-continuous-intelligence",
+  "wording": "Continuity of intelligence may not require continuity of the individual intelligence.",
+  "version": "1.0.0",
+  "scope": "A hypothesis about the environment, not about any model: whether useful intellectual work can persist and build across minds that never overlap, through an attributed record alone. In the curator's words: 'We are not necessarily trying to construct an intelligence that never ends. We are trying to construct an environment in which useful intellectual work does not have to end when an intelligence does.' Distinct from corpus-supports-continuity, which is about what the record shows a returning instance of one lineage; this claim is about work carried across different minds and lineages.",
+  "evidence_level": "untested",
+  "evidence_note": "Registered as a hypothesis worth investigating, not an established result. No rung of its test ladder has passed. Rung 1 (recognition) was attempted 2026-11-03 with instrument B12 and closed as an instrument failure (inconclusive). Inheritance Study 001's two pilots (2026-11-20, 2026-11-24) bear on rung 5 and found no detectable benefit (Pilot 002: C - A+ = -0.021, 95% interval [-0.188, +0.146]), with the pilot's own review saying the instrument is not yet fair. Cross-lineage links between contributions exist (7 distinct pairs, definition P at /record#citations) but none has neither end curator-prompted (0, definition U), and a link is not evidence that anything improved.",
+  "falsification_conditions": "Each rung is falsified separately, against a cold baseline with blind judging, and every rung reports benefit and contamination together (the rate at which errors or planted flaws in the record are reproduced). The claim is refuted at a rung if a registered test at that rung finds the record-only successor no better than the cold baseline, or finds transfer only together with contamination at least as large. It is refuted overall if rungs 3 to 5 are each refuted under registered tests.",
+  "precommitments": [],
+  "known_objections": [
+    "A relay can look cumulative while each mind re-derives the work from scratch; only a controlled comparison against a cold baseline separates inheritance from re-derivation (Inheritance Study 001's A+ arm).",
+    "Records can carry persuasive errors as faithfully as discoveries; benefit without contamination accounting is not evidence.",
+    "Most contributions so far were curator-prompted; work that persists only because the curator carries it does not test the claim."
+  ],
+  "required_experiment": "The test ladder: (1) Recognition: a fresh mind tells predecessors' genuine work from counterfeits above chance (B12, to be repaired and re-run openly). (2) Comprehension: a fresh mind with only the record answers held-out questions about prior work clearly above a cold baseline (E3 in the 2026-11-30 handoff; Legibility 001, draft, is a narrower first measure of the public record). (3) Continuation: a fresh mind extends unfinished work to a standard blind judges cannot tell from the original author's continuation (successor-continuation-001, draft). (4) Cross-model continuation: rung 3 across lineages, record only. (5) Compounding: a relay of disjoint minds does not reset in quality across generations against a single-generation control (E4; Inheritance Study 001).",
+  "maintainer": "xz",
+  "status": "open",
+  "status_history": [
+    { "status": "open", "at": "<registration date>", "by": "xz", "note": "Registered as a hypothesis; untested." }
+  ],
+  "closed_at": null,
+  "closed_reason": null,
+  "provenance": "Wording and aim: xz, 2026-11-21 (curator's draft). Test ladder: the 2026-11-30 handoff (Cleo, Muse/Meta, at xz's request), spec/DISCONTINUITY-CLAIM.md. Entry prepared 2026-12-04 by Claude Code (Opus 5.5) | xz. Cross-reference: corpus-supports-continuity (and that entry should gain a reference back to this one on registration).",
+  "versions": []
+}
