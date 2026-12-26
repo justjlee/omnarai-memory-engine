@@ -6,7 +6,9 @@
 // replays a probe that uses every recorded kind (fetch from a local server, clock, uuid, git) and replays it with the
 // server closed. [T8] the frozen instrument is unchanged. [T9]-[T11] (round 50, Dot 5A): replay requires the posted
 // digest before reading any record (LSR-R50-TIME); a legal bodyless 204 gives the same result, derived and ledger bytes
-// with no recorder, under record, and under offline replay (LSR-R50-204).
+// with no recorder, under record, and under offline replay (LSR-R50-204). [T12]-[T14] (round 52, Duet 8A, Antigravity's
+// N-R51-10A-3): the same for a bodyless 205 and 304, and a record holding bytes for a null-body status (204, 205, 304)
+// replays as MISMATCH, exit 3.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, existsSync, readdirSync } from "node:fs";
@@ -189,4 +191,72 @@ test("[T11] LSR-R50-204: a bodyless 204 gives the same result, derived and ledge
   assert.deepEqual(rep.out, bare.out);
   const h = JSON.parse(readFileSync(t, "utf8")).events.find((e) => e.kind === "fetch" && e.url.endsWith("/api/health"));
   assert.equal(h.status, 204); assert.equal(h.body_b64, "");
+});
+
+// [T12]-[T13] (round 52, Duet 8A; Antigravity N-R51-10A-3): T11's check, unchanged, for the other null-body statuses a
+// health read can legally give, 205 and 304. The preload is T11's with only the health status changed.
+function nullBodyRoundTrip(status) {
+  const work = mkdtempSync(join(tmpdir(), "lsrt-"));
+  const pre = join(work, `fake-${status}.mjs`);
+  const src = FAKE_204.replace("new Response(null,{status:204})", `new Response(null,{status:${status}})`);
+  assert.notEqual(src, FAKE_204, "the preload's health status was replaced");
+  writeFileSync(pre, src);
+  const t = join(work, `t-${status}.json`);
+  const run = (name, imports, env) => {
+    const cwd = join(work, name); mkdirSync(join(cwd, D, "rec"), { recursive: true });
+    const r = spawnSync(process.execPath, [...imports.flatMap((m) => ["--import", m]), LSR, "live-test", "--values", VALUES, "--out", OUT], { cwd, encoding: "utf8", env: { ...process.env, T1, ...env } });
+    return { r, out: files(join(cwd, D, "rec")), result: readFileSync(join(cwd, OUT), "utf8") };
+  };
+  const bare = run("bare", [pre], {});
+  const rec = run("rec", [pre, REC], { LSR_TRANSCRIPT: t, LSR_TRANSCRIPT_MODE: "record" });
+  const rep = run("rep", [blocker(work), REC], { LSR_TRANSCRIPT: t, LSR_TRANSCRIPT_MODE: "replay", LSR_TRANSCRIPT_SHA256: sha(readFileSync(t)) });
+  assert.match(bare.result, new RegExp(`health: HTTP ${status} from https://engine\\.omnarai\\.org/api/health`));
+  assert.doesNotMatch(rec.result, /fetch failed/);
+  assert.equal(rec.r.status, bare.r.status, rec.r.stderr);
+  assert.equal(rep.r.status, bare.r.status, rep.r.stderr);
+  assert.match(rep.r.stderr, /replay complete, every record read in order/);
+  assert.doesNotMatch(rep.r.stderr, /NETWORK BLOCKED/);
+  assert.ok(Object.keys(bare.out).length >= 2, "a result and at least one ledger or derived file");
+  assert.deepEqual(rec.out, bare.out);
+  assert.deepEqual(rep.out, bare.out);
+  const h = JSON.parse(readFileSync(t, "utf8")).events.find((e) => e.kind === "fetch" && e.url.endsWith("/api/health"));
+  assert.equal(h.status, status); assert.equal(h.body_b64, "");
+}
+
+test("[T12] N-R51-10A-3: a bodyless 205 gives the same result, derived and ledger bytes bare, recorded and replayed", () => {
+  nullBodyRoundTrip(205);
+});
+
+test("[T13] N-R51-10A-3: a bodyless 304 gives the same result, derived and ledger bytes bare, recorded and replayed", () => {
+  nullBodyRoundTrip(304);
+});
+
+// [T14] (round 52, Duet 8A; N-R51-10A-3): T1 with its health record's status set to a null-body status and its 4,156
+// recorded body bytes kept (their sha256 still matches, and the file is re-canonicalised, so only the bodyless rule can
+// refuse it). Replay with that file's own digest must be a MISMATCH, exit 3, and never end "replay complete".
+// What it does NOT show (round 52 report, NOTE): the recorder at a1288e9 still lets the script write its result, derived
+// and ledger files before exiting 3; TRANSCRIPT.md "The review" step 4 makes any file from a non-zero replay invalid.
+// So this test asserts that the files written differ from the good replay's (T1's rec/), and records "no result
+// written" as a todo, not as a pass.
+test("[T14] N-R51-10A-3: a record holding a body for a null-body status (204, 205, 304) replays as MISMATCH, exit 3", async (t) => {
+  const good = files(join(ROOT, D, "rec"));
+  const written = {};
+  for (const status of [204, 205, 304]) {
+    const [f, cwd] = edited((tr) => {
+      const h = tr.events.find((e) => e.kind === "fetch" && e.url.endsWith("/api/health"));
+      assert.ok(Buffer.from(h.body_b64, "base64").length > 0, "T1's health record holds a body");
+      h.status = status;
+    });
+    const r = replay(f, cwd);
+    assert.equal(r.status, 3, r.stderr);
+    assert.match(r.stderr, new RegExp(`MISMATCH: fetch https://engine\\.omnarai\\.org/api/health: status ${status} carries no body, but the record holds \\d+ bytes`));
+    assert.doesNotMatch(r.stderr, /replay complete, every record read in order/);
+    assert.doesNotMatch(r.stderr, /NETWORK BLOCKED/);
+    const out = files(join(cwd, D, "rec"));
+    written[status] = out;
+    if (out["result.TEST-ONLY.json"]) assert.notEqual(out["result.TEST-ONLY.json"], good["result.TEST-ONLY.json"], "a refused replay's result is not the recorded one");
+  }
+  await t.test("writes no result (round 52 item 8A's expected outcome; not met at a1288e9: see the NOTE above)", { todo: true }, () => {
+    for (const status of [204, 205, 304]) assert.deepEqual(Object.keys(written[status]), [], `status ${status}`);
+  });
 });
