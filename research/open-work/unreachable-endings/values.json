@@ -1,0 +1,15 @@
+{
+  "schema": "unreachable-endings-values/1",
+  "about": "Section 5 curator values of Unreachable endings revision 2 (OMN-FP-1797801550535-c4440211). Every value is null: none is chosen. The auditor refuses to run the real audit while any is null.",
+  "values": {
+    "cutoff_date": null,
+    "K": null,
+    "solved_and_retired_counted": null,
+    "second_claim_counted_as_unreachable": null,
+    "m1_outside_review_count": null,
+    "m2_outside_review_count": null,
+    "m3_disposition_date": null,
+    "review_cutoffs": null,
+    "owners": null
+  }
+}
