@@ -1,0 +1,11 @@
+{
+  "about": "A SYNTHETIC practice site (an invented 'Example Lab'), not Omnarai. It exists only to exercise Legibility 001's harness and scorer in practice mode. Its facts are made up and appear nowhere else.",
+  "start": "https://example.test/",
+  "pages": {
+    "https://example.test/": "Example Lab studies whether notes help the next worker. See /studies for every study and /claims for what we claim. Open problems are at /problems.",
+    "https://example.test/studies": "Study A (registered 2026-01-02): do notes help? Result: -0.03, interval [-0.20, +0.14]. Study B (registered 2026-02-01): not yet run. Study C (registered 2026-02-10): not yet run.",
+    "https://example.test/claims": "Refuted: 'notes always help'; 'longer notes help more'. Confirmed: 'fresh notes help', 19 better / 5 worse.",
+    "https://example.test/problems": "Three problems. P1 next action: write a test. P2 next action: check a hash. P3 next action: first attempt.",
+    "https://example.test/about/identity": "Identity is declared, never verified."
+  }
+}

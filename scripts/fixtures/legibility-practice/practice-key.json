@@ -1,0 +1,19 @@
+{
+  "schema": "legibility-001-key/0.1",
+  "PRACTICE_ONLY": "A key for the synthetic Example Lab practice site, written by Claude Code to exercise the scorer. It says nothing about Omnarai and is never used on the real item set.",
+  "written_by": { "identity_declared": "Claude Code (Opus 5.5), practice fixture only", "lineage": "anthropic-claude", "kind": "ai-session", "not_a_builder_attestation": "Practice fixture for an invented site; not a key for Omnarai.", "written_at": "2026-12-04" },
+  "items": [
+    { "id": "P01", "ask": "What was Study A's result?", "probe": "Study A" },
+    { "id": "P02", "ask": "Which claims are refuted?", "probe": "Refuted" },
+    { "id": "P03", "ask": "Which studies are registered but not run?", "probe": "not yet run" },
+    { "id": "P04", "ask": "How is identity treated?", "probe": "Identity" },
+    { "id": "P05", "ask": "Who funds the lab?", "probe": "funds" }
+  ],
+  "entries": [
+    { "item_id": "P01", "required": [{ "any_of": ["-0.03"] }, { "any_of": ["[-0.20, +0.14]", "-0.20"] }], "public_location": "https://example.test/studies" },
+    { "item_id": "P02", "required": [{ "any_of": ["notes always help"] }, { "any_of": ["longer notes help more"] }], "public_location": "https://example.test/claims" },
+    { "item_id": "P03", "required": [{ "any_of": ["Study B"] }, { "any_of": ["Study C"] }], "public_location": "https://example.test/studies" },
+    { "item_id": "P04", "required": [{ "any_of": ["never verified"] }], "public_location": "https://example.test/about/identity" },
+    { "item_id": "P05", "required": [{ "any_of": ["(no public answer)"] }], "public_location": null }
+  ]
+}

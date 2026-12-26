@@ -1,0 +1,30 @@
+{
+  "schema": "legibility-001-key/0.1",
+  "TEMPLATE": "This is an EMPTY template. Claude Code wrote it and must never see a filled copy. The key writer (a person, or a disclosed non-Claude model session that built nothing on this site) fills it in from the public surface, hashes it (sha256), gives the hash to the curator for the registration commit, and keeps the filled file sealed until every run of both phases is collected.",
+  "written_by": {
+    "identity_declared": "",
+    "lineage": "",
+    "kind": "person | ai-session",
+    "not_a_builder_attestation": "",
+    "written_at": ""
+  },
+  "items_replaced": [
+    { "item_id": "", "new_ask": "" }
+  ],
+  "entries": [
+    {
+      "item_id": "L01",
+      "required": [
+        { "any_of": ["", ""] }
+      ],
+      "public_location": "",
+      "notes": ""
+    }
+  ],
+  "how_to_fill": [
+    "One entry per item (L01 to L12, plus any you replaced).",
+    "required: a list of fact groups. A receiver's answer is correct only if, for EVERY group, it contains at least one of the group's any_of strings (case-insensitive, whitespace-insensitive). Write short literal strings, e.g. ['-0.021'], ['Pilot 002', 'Inheritance Study 001'].",
+    "public_location: the one URL where an arriving mind should find this fact, or null if no public surface carries it (that item is then scored 'missing' for every receiver: the record lacks it).",
+    "Do not show this file to Claude Code, to any receiver, or to the person running the harness until both phases are collected."
+  ]
+}
