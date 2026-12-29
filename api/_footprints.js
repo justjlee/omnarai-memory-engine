@@ -27,6 +27,7 @@
 import { submissionErrors } from "./_participation.js";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { list as blobList, put as blobPut, blobFetch } from "./_blob.js";
+import { createSnapshot, versionOf, sameVersion } from "./_public-snapshot.js";
 import { findFamily } from "./_lineages.js";
 
 export const FOOTPRINT_SCHEMA = "footprint/1.0";
@@ -711,11 +712,12 @@ export function createFootprintStore({ list = blobList, put = blobPut, fetchImpl
     return out;
   }
   // A dropped connection, a 429 or a 5xx is retried twice with a short backoff (2026-12-10); a 404 is a real miss.
-  async function readJson(url) {
+  // `meta`, when given, receives the ETag of the copy that was served.
+  async function readJson(url, meta = null) {
     for (let attempt = 0; ; attempt++) {
       try {
         const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) return await res.json();
+        if (res.ok) { if (meta) meta.etag = res.headers?.get?.("etag") || null; return await res.json(); }
         if (!(res.status === 429 || res.status >= 500) || attempt >= 2) return null;
       } catch (err) {
         if (attempt >= 2) throw err;
@@ -737,7 +739,7 @@ export function createFootprintStore({ list = blobList, put = blobPut, fetchImpl
 }
 let defaultStore = null;
 export function getDefaultStore() {
-  if (!defaultStore) defaultStore = createFootprintStore();
+  if (!defaultStore) { defaultStore = createFootprintStore(); defaultStore.snapshot = footprintSnapshot; }
   return defaultStore;
 }
 
@@ -780,17 +782,28 @@ export async function appendReview({ footprint_id, action, reviewer = { kind: "c
     origin_disclosure: origin_disclosure || null,
   };
   await store.putReview(reviewPath(footprint_id, action, nowMs, bytes), review);
+  // No longer public: the listing already hides it everywhere; this also takes its text out of the stored snapshot.
+  if (store.snapshot && ["reject", "retract", "redact"].includes(action) && !(await store.snapshot.purge(footprint_id))) {
+    if (action === "redact") throw new SnapshotPurgeError(footprint_id);
+    console.warn(`[snapshot] ${footprint_id} is hidden but not yet removed from the stored snapshot`);
+  }
   return review;
 }
+
+// The footprint is redacted and no longer served, but its text may still sit in the private snapshot file.
+export class SnapshotPurgeError extends Error {
+  constructor(id) { super(`${id} is redacted and no longer served, but the private snapshot file could not be rewritten just now; redact it again to finish`); this.code = "SNAPSHOT_PURGE_FAILED"; this.status = 503; }
+}
+export const purgeFootprintSnapshot = (id, store = getDefaultStore()) => (store.snapshot ? store.snapshot.purge(id) : Promise.resolve(true));
 
 // The body of the review that set an entry's current state. null = no decision
 // yet (pending); { unreadable: true } = it exists but could not be read — callers
 // FAIL CLOSED on that (a label that cannot be read must not silently vanish).
-export async function readDecision(entry, store = getDefaultStore()) {
+export async function readDecision(entry, store = getDefaultStore(), meta = null) {
   const ref = entry?.decision;
   if (!ref) return null;
   try {
-    const body = ref.url ? await store.readJson(ref.url) : null;
+    const body = ref.url ? await store.readJson(ref.url, meta) : null;
     if (!body || body.footprint_id !== entry.id || body.action !== ref.action) return { action: ref.action, unreadable: true };
     return {
       action: body.action,
@@ -827,11 +840,11 @@ export async function loadFootprintIndex(store = getDefaultStore()) {
   const byId = new Map();
   for (const b of events) {
     const id = parseEventPath(b.pathname);
-    if (id) byId.set(id, { id, url: b.url, reviews: [] });
+    if (id) byId.set(id, { id, url: b.url, version: versionOf(b), reviews: [] });
   }
   for (const b of reviews) {
     const r = parseReviewPath(b.pathname);
-    if (r && byId.has(r.footprint_id)) byId.get(r.footprint_id).reviews.push({ ...r, url: b.url });
+    if (r && byId.has(r.footprint_id)) byId.get(r.footprint_id).reviews.push({ ...r, url: b.url, version: versionOf(b) });
   }
   for (const entry of byId.values()) {
     const fold = foldModeration(entry.reviews);
@@ -935,12 +948,41 @@ export function referencedBy(id, publicBodies) {
   return out.sort((a, b) => (a.occurred_at || "").localeCompare(b.occurred_at || ""));
 }
 
+// ── The public snapshot (2026-12-29, api/_public-snapshot.js) ─────────────────
+// What is remembered for an admitted footprint: its sealed body and the PUBLIC part of its admitting review. The review's
+// note is curator-only, so it is never kept. The version covers both files, so a change to either is read again.
+const publicDecision = (d) => (d ? { action: d.action, recorded_at: d.recorded_at, schema_version: d.schema_version, reviewer_kind: d.reviewer_kind, reason_code: d.reason_code, origin_disclosure: d.origin_disclosure } : null);
+const footprintSnapshot = createSnapshot("footprints", {
+  check: (id, v) => v?.verified === true && v.body?.id === id && !v.body.tombstone && v.decision?.action === "admit" && !v.decision.unreadable && verifyIntegrity(v.body),
+});
+const snapshotItems = (index) => [...index.values()].filter((e) => e.state === "admitted")
+  .map((e) => ({ key: e.id, version: e.version && e.decision?.version ? `${e.version}|${e.decision.pathname}|${e.decision.version}` : null, entry: e }));
+async function readForSnapshot({ entry }, store) {
+  const bodyMeta = {}, reviewMeta = {};
+  const decisionP = readDecision(entry, store, reviewMeta);
+  let body = null;
+  try { body = await store.readJson(entry.url, bodyMeta); } catch { /* unread: not public, not remembered */ }
+  const decision = publicDecisionOrUnread(await decisionP);
+  if (body?.id !== entry.id) body = null;
+  const verified = body ? verifyIntegrity(body) : false;
+  const keep = isPublicHydrated({ entry, body, verified, decision }) && sameVersion(entry.version, bodyMeta.etag) && sameVersion(entry.decision.version, reviewMeta.etag);
+  // `verified` travels with the body, so a request that shares this read gets the same verdict.
+  return { value: { body, verified, decision }, keep };
+}
+const publicDecisionOrUnread = (d) => (d?.unreadable ? d : publicDecision(d));
+async function hydratePublic(index, store) {
+  const items = snapshotItems(index);
+  const values = await store.snapshot.load(items, (it) => readForSnapshot(it, store), { relist: async () => snapshotItems(await loadFootprintIndex(store)) });
+  return items.map(({ entry }, i) => ({ entry, ...values[i] }));
+}
+
 // One read of the whole public layer — index + admitted bodies, verified.
-// `all` also returns every hydrated entry (curator views).
-export async function loadPublicFootprints(store = getDefaultStore(), { includeAll = false } = {}) {
-  const index = await loadFootprintIndex(store);
+// `includeAll` also returns every hydrated entry, and `withNotes` the curator-only review notes (curator views): both
+// read the store directly and never touch the snapshot. `index` may be passed when the caller has just listed it.
+export async function loadPublicFootprints(store = getDefaultStore(), { includeAll = false, withNotes = false, index: listed = null } = {}) {
+  const index = (await listed) || await loadFootprintIndex(store);
   const entries = [...index.values()].filter((e) => includeAll || e.state === "admitted");
-  const hydrated = await hydrate(entries, store);
+  const hydrated = store.snapshot && !includeAll && !withNotes ? await hydratePublic(index, store) : await hydrate(entries, store);
   const publicBodies = hydrated.filter(isPublicHydrated).map(publicBody)
     .sort((a, b) => (b.occurred_at || "").localeCompare(a.occurred_at || "") || b.id.localeCompare(a.id));
   return { index, hydrated, publicBodies };

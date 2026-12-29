@@ -27,6 +27,7 @@
 // Design and editorial standards: docs/publications/DESIGN.md, public/publishing-standards.md.
 import { createHash } from "node:crypto";
 import { list, put, blobFetch, privateStoreConfigured } from "./_blob.js";
+import { loadApprovedContributions } from "./_approved-contributions.js";
 import {
   detectSecrets, mintFootprintId, footprintFromPublication, validateFootprint, checkReferences, recordFootprint,
   continuanceReceipt, appendReview, validateReviewInput, loadPublicFootprints, loadFootprintIndex, hydrate, getDefaultStore,
@@ -550,9 +551,10 @@ export function publicationView(c, fp, text, { full = true } = {}) {
 async function admittedPublications(deps, { withBodies = false } = {}) {
   const { publicBodies } = await loadPublicFootprints();
   const out = [];
+  const approved = new Map((await loadApprovedContributions()).map((c) => [c.id, c]));
   for (const fp of publicBodies) {
     if (!String(fp.content?.answer || "").startsWith(PUBLICATION_NOTICE_MARK)) continue;
-    const c = await deps.loadContribution(fp.provenance?.source_contribution_id).catch(() => null);
+    const c = approved.get(fp.provenance?.source_contribution_id);
     if (c?.kind === "publication" && c.status === "approved" && c.footprint_id === fp.id) out.push({ c, fp });
   }
   return withBodies ? { items: out, publicBodies } : out;

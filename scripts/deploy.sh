@@ -162,6 +162,11 @@ echo
 # state section show current standing only by reading /api/open-work at the point of reading (public/work-standing.mjs).
 echo ">> Study standing bindings (dated editions · canonical links · no static status claims)"
 node --test scripts/test-study-standing.mjs >/dev/null || { echo "   FAILED: node --test scripts/test-study-standing.mjs"; exit 1; }
+
+# Blob read limit (2026-12-29): no public endpoint may need more than 20 Blob operations when warm, and the snapshot that
+# makes that possible may never hold or serve anything that is not public (scripts/test-blob-read-budget.mjs). Hermetic.
+echo ">> Blob read limit and snapshot safety"
+node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-blob-read-budget.mjs >/dev/null || { echo "   FAILED: node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-blob-read-budget.mjs"; exit 1; }
 echo
 
 if [[ "${1:-}" == "--promote" ]]; then

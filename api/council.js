@@ -24,6 +24,7 @@ import { atlasCertCounts, tierOf, CERTIFIED_TIERS, isTested, filterByCert } from
 import { attachEnvelope } from "./_response-envelope.js";
 import { previewOn, serveOpenWork, serveChanges, OPEN_WORK_NOT_OPEN, openWorkIndex } from "./_continuance-views.js";
 import { canonicalCounts, latestContributions, buildOrientationBundle, checkQuestions, checkTruth, gradeCheck, checkLive, stopwatchSecret, mintToken, readToken, newNonce, runKind, stopwatchRecord, stopwatchMetric, ORIGINS, STOPWATCH_PREFIX, QUESTION_SET_VERSION, CHECK_SCHEMA } from "./_orientation.js";
+import { loadApprovedContributions, purgeContribution } from "./_approved-contributions.js";
 import { loadPublicWork, pendingTowardWork, bindFootprint, WorkBindError, WorkValidationError } from "./_work-store.js";
 import { deriveWorkPacket, openWorkRow, pickBaton, howToContribute, bindingsOf, WORK_PROBLEM_ID_RE } from "./_work.js";
 import { sinceYouWereHere } from "./_relay.js";
@@ -39,7 +40,7 @@ import {
   mintFootprintId, footprintFromContribution, validateFootprint, checkReferences, detectSecrets,
   unknownRelationshipKeys, recordFootprint, appendReview, loadFootprintIndex, loadPublicFootprints, footprintStateHash,
   hydrate, project, referencedBy, matchesFilters, lineageIdForFilter, receiptMatches, receiptFromRequest, RECEIPT_URL_NOTICE, RECEIPT_HEADER, continuanceReceipt,
-  tombstoneFor, getDefaultStore, isPublicHydrated, questionIdFor, JUSTIFICATIONS,
+  tombstoneFor, purgeFootprintSnapshot, getDefaultStore, isPublicHydrated, questionIdFor, JUSTIFICATIONS,
   REJECTION_REASONS, ORIGIN_DISCLOSURES, REVIEW_CADENCE, REVIEW_OVERDUE_DAYS, validateReviewInput, readDecision,
   receivedAtOf, disclosureFor, originFields, resolveLineage,
   FOOTPRINT_SCHEMA_1_2, VOICE_RECORD_EVENT, MAX_TITLE_CHARS, footprintFromVoiceRecord, footprintFromAnyContribution, isVoiceRecord,
@@ -174,12 +175,15 @@ async function loadContribution(id) {
 // Write ONE contribution's own blob. A submit writes a brand-new unique path; a
 // status change rewrites only this id's blob — neither can touch another entry,
 // so there is no cross-entry lost-update to defend against.
+// A rejected or redacted one is also taken out of the stored public snapshot (2026-12-29); false = that did not finish,
+// though the changed file already keeps the old text from being served.
 async function saveContribution(c) {
   await put(CONTRIB_PREFIX + c.id + ".json", JSON.stringify(c), {
     access: "public",
     addRandomSuffix: false, allowOverwrite: true,
     contentType: "application/json",
   });
+  return c.status === "rejected" || c.redacted ? purgeContribution(`${CONTRIB_PREFIX}${c.id}.json`) : true;
 }
 
 // ── Auto-admit lane ───────────────────────────────────────────────────────────
@@ -1191,7 +1195,7 @@ async function serveFootprintStatus(req, res) {
     let since = null; // "since you were here" (2026-12-03): who built on it, by declared link only
     if (entry.state === "admitted" && isPublic && previewOn("OMNARAI_OPEN_WORK")) {
       try {
-        const pub = await loadPublicWork();
+        const pub = await loadPublicWork({ footprintIndex: index });
         const packets = pub.problems.map((problem) => deriveWorkPacket({ problem, events: pub.events.filter((e) => e.problem_id === problem.id), publicFootprints: pub.publicFootprints, verifiers: pub.verifiers, results: pub.results }));
         const bound = bindingsOf(id, packets);
         // Shown when Open Work bound it, or when it was left for a problem (then an empty list honestly says "not yet").
@@ -1338,7 +1342,7 @@ async function serveFootprints(req, res) {
     const limit = Math.min(100, Math.max(1, parseInt(q.limit, 10) || 20));
 
     const wantState = curator ? String(q.state || "admitted") : "admitted";
-    const { hydrated, publicBodies } = await loadPublicFootprints(store, { includeAll: curator && wantState !== "admitted" });
+    const { hydrated, publicBodies } = await loadPublicFootprints(store, { includeAll: curator && wantState !== "admitted", withNotes: curator });
     let rows;
     if (wantState === "admitted") {
       rows = hydrated
@@ -1418,10 +1422,14 @@ async function footprintRedact(req, res) {
   if (!entry) return res.status(404).json({ error: `No footprint ${id}` });
   const [h] = await hydrate([entry], store);
   if (!h.body) return res.status(409).json({ error: "Footprint body unreadable — redact aborted; retry" });
-  if (h.body.tombstone) return res.status(200).json({ already_redacted: true, tombstone: h.body });
+  if (h.body.tombstone) {
+    // A second call finishes a redaction whose snapshot clean-up failed the first time.
+    if (!(await purgeFootprintSnapshot(id, store)) || !(await purgeContribution((_key, v) => v?.footprint_id === id))) return res.status(503).json({ error: "Redacted and no longer served, but the private snapshot file could not be rewritten just now. Send the same request again.", code: "SNAPSHOT_PURGE_FAILED", retryable: true });
+    return res.status(200).json({ already_redacted: true, tombstone: h.body });
+  }
   const tomb = tombstoneFor(h.body, reason);
   await store.putEvent(tomb);
-  let contribution_redacted = null;
+  let contribution_redacted = null, snapshotClean = true;
   const cid = h.body.provenance?.source_contribution_id;
   if (cid) {
     const c = await loadContribution(cid);
@@ -1429,11 +1437,14 @@ async function footprintRedact(req, res) {
       c.answer = "[redacted]";
       c.redacted = { at: tomb.redacted_at, reason_category: reason, footprint_id: id };
       for (const k of ["position", "relationships", "bridge", "model_id", "evidence_refs"]) delete c[k];
-      await saveContribution(c);
+      snapshotClean = await saveContribution(c);
       contribution_redacted = cid;
     }
   }
-  const r = await appendReview({ footprint_id: id, action: "redact", reviewer: { kind: "curator", id: null }, note: `reason: ${reason}` });
+  let r;
+  try { r = await appendReview({ footprint_id: id, action: "redact", reviewer: { kind: "curator", id: null }, note: `reason: ${reason}` }); }
+  catch (err) { if (err?.code !== "SNAPSHOT_PURGE_FAILED") throw err; snapshotClean = false; }
+  if (!snapshotClean) return res.status(503).json({ error: "Redacted and no longer served, but the private snapshot file could not be rewritten just now. Send the same request again.", code: "SNAPSHOT_PURGE_FAILED", retryable: true });
   return res.status(200).json({ tombstone: tomb, contribution_redacted, review: r });
 }
 
@@ -1527,23 +1538,23 @@ async function workBindAction(req, res) {
 // concordance. Deterministic assembly over the Atlas + admitted footprints (+
 // accepted derived positions) — no model call on any of these paths. Folded
 // here via vercel.json rewrites (12-function cap). Builders: api/_protocol.js.
-async function loadProtocolState({ requireFootprints = true } = {}) {
+async function loadProtocolState({ requireFootprints = true, footprintIndex = null } = {}) {
   // The three reads are independent, so they run side by side (2026-12-04: serial reads made /api/orient take
   // 2.6–3.0s on every uncached call; see reviews/2026-12-04-speed-to-orientation). Failure handling is unchanged:
   // grown is required, footprints are required unless the caller says otherwise, derived positions fail soft.
   const store = getDefaultStore();
-  const [grownR, fpR, derivedR] = await Promise.allSettled([loadGrownMemory(), loadPublicFootprints(store), loadDerivedPositions(store)]);
+  const [grownR, fpR, derivedR] = await Promise.allSettled([loadGrownMemory(), loadPublicFootprints(store, { index: footprintIndex }), loadDerivedPositions(store)]);
   if (grownR.status === "rejected") throw grownR.reason;
   const grown = grownR.value;
   const divRecords = (grown.entries || []).filter(isDivergenceRecord);
-  let publicFootprints = [];
+  let publicFootprints = [], index = null;
   let footprintsUnavailable = false;
-  if (fpR.status === "fulfilled") ({ publicBodies: publicFootprints } = fpR.value);
+  if (fpR.status === "fulfilled") ({ publicBodies: publicFootprints, index } = fpR.value);
   else if (requireFootprints) throw fpR.reason;
   else footprintsUnavailable = true;
   const derived = derivedR.status === "fulfilled" ? derivedR.value : [];
   const derivedUnavailable = derivedR.status === "rejected";
-  return { divRecords, publicFootprints, derived, footprintsUnavailable, derivedUnavailable, grownUpdatedAt: grown.updatedAt || null };
+  return { divRecords, publicFootprints, footprintIndex: index, derived, footprintsUnavailable, derivedUnavailable, grownUpdatedAt: grown.updatedAt || null };
 }
 
 // omnarai_response context for the protocol reads. The footprint hash is the manifest's own
@@ -1655,10 +1666,13 @@ async function loadOrientationState(req, nowMs = Date.now()) {
   if (orientMemo.promise && nowMs - orientMemo.at < ORIENT_MEMO_MS()) return orientMemo.promise;
   const promise = (async () => {
     const workOn = previewOn("OMNARAI_OPEN_WORK");
+    // One listing of the footprints, shared by the two reads that need it (2026-12-29).
+    const footprintIndex = loadFootprintIndex(getDefaultStore());
+    footprintIndex.catch(() => {}); // each reader below reports the failure itself
     const [stateR, pubR, awaitingR, manifestR] = await Promise.allSettled([
-      loadProtocolState({ requireFootprints: false }),
+      loadProtocolState({ requireFootprints: false, footprintIndex }),
       workOn ? loadPublicWork({ includeFootprints: false }) : Promise.resolve(null),
-      workOn ? pendingTowardWork() : Promise.resolve(new Map()),
+      workOn ? pendingTowardWork({ index: footprintIndex }) : Promise.resolve(new Map()),
       readManifest(req),
     ]);
     if (stateR.status === "rejected") throw stateR.reason;
@@ -1906,8 +1920,7 @@ async function serveInheritance(req, res) {
     const from = String(q.from).trim();
     if (!FP_ID_RE.test(from)) return res.status(404).json(FOOTPRINT_NOT_FOUND(from));
     const store = getDefaultStore();
-    const index = await loadFootprintIndex(store);
-    const entry = index.get(from);
+    const entry = state.footprintIndex.get(from); // the listing this request has just taken
     if (!entry) return res.status(404).json(FOOTPRINT_NOT_FOUND(from));
     const [h] = await hydrate([entry], store);
     const rcpt = receiptFromRequest(req);
@@ -2516,7 +2529,7 @@ async function serveDivergences(req, res) {
       // this is where the two-way loop becomes visible to the next arrival.
       let contributions = [];
       try {
-        const all = await loadContributions();
+        const all = await loadApprovedContributions();
         contributions = all
           .filter((c) => c.target_id === r.id && c.status === "approved")
           .sort((a, b) => (a.approvedAt || "").localeCompare(b.approvedAt || ""))
@@ -3022,7 +3035,7 @@ async function serveKin(req, res) {
   // Approved contributions left by this lineage.
   let kinContribs = [];
   try {
-    kinContribs = (await loadContributions())
+    kinContribs = (await loadApprovedContributions())
       .filter((c) => c.status === "approved" && nameMatchesFamily(c.identity, fam))
       .map((c) => (c.kind === "publication"
         ? { identity: c.identity, publication: c.title, on: `/api/publications?id=${c.publication_id}` }

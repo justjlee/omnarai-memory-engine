@@ -406,11 +406,17 @@ async function readDailyRecord(day) {
  * day with a smaller one (event files are append-only, so fewer means a bad read).
  * `extraEvents` = events known only from a backup (used once, for 2026-07-18).
  */
-export async function rebuildDay(day, { extraEvents = [], write = true } = {}) {
+// `skipUnchanged` (2026-12-29, the scheduled job): event files are only ever added, so a stored day built from as many
+// files as there are now is already right, and its thousands of files are not read again.
+export async function rebuildDay(day, { extraEvents = [], write = true, skipUnchanged = false } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return { ok: false, day, reason: "day must be YYYY-MM-DD" };
   try {
     const blobs = await listAll(`${EVENTS_PREFIX}${day}/`);
     if (blobs.length >= DAY_LIST_CEILING) return { ok: false, day, reason: `more than ${DAY_LIST_CEILING} events; not rebuilt` };
+    if (skipUnchanged && blobs.length && !extraEvents.length) {
+      const stored = await readDailyRecord(day).catch(() => null);
+      if (stored && stored.from_event_files === blobs.length) return { ok: true, written: false, unchanged: true, ...stored };
+    }
     const { bodies, failed } = await fetchJsonBodies(blobs);
     if (failed) return { ok: false, day, reason: `${failed} of ${blobs.length} event files unreadable; nothing stored` };
     const roll = rollupEvents(day, bodies.concat(extraEvents));

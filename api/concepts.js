@@ -12,6 +12,7 @@
  */
 
 import { put, list, blobFetch } from "./_blob.js";
+import { loadAllTensions } from "./tensions.js";
 import { waitUntil } from "@vercel/functions";
 import { recordAccess } from "./_telemetry.js";
 import { readFileSync } from "fs";
@@ -20,7 +21,6 @@ import { fileURLToPath } from "url";
 import { curatorAuthed, CURATOR_ONLY } from "./_curator.js";
 
 const CP_PREFIX = "concept-proposals/";
-const TENSION_PREFIX = "tensions/";
 
 // ── Concept-graph + corpus, loaded once at cold-start (cached across calls) ──
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -140,12 +140,7 @@ async function buildLineage(node, { includeTensions = true, spineLimit = 60 } = 
       open = [];
       repaired = [];
       const labelTokens = node.label.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 4);
-      const { blobs } = await list({ prefix: TENSION_PREFIX });
-      // Fetch tension blobs in parallel — sequential reads of the whole store
-      // (hundreds of blobs) would risk the 60s wall.
-      const records = await Promise.all(
-        blobs.map((b) => blobFetch(b.url).then((r) => r.json()).catch(() => null))
-      );
+      const records = await loadAllTensions();
       const matched = [];
       for (const t of records) {
         if (!t) continue;

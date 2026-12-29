@@ -53,6 +53,9 @@ export const STORAGE_CLASSES = Object.freeze({
   // W3 (2026-12-04): visitor suggestions for Open Work and their dated status entries. Private: the public on-deck
   // list is derived on read from entries the curator placed on deck (api/_suggestions.js).
   "suggestions/": "private",
+  // 2026-12-29: one file per public collection, so a new server need not re-read every record (api/_public-snapshot.js).
+  // Holds only records that were public when written. Private all the same: only the server reads it.
+  "snapshots/": "private",
   "telemetry/": "private",
   // Continuance handoff 2026-11-23 (not wired to any write route): Open Work records and future
   // representation-neutral primaries. Private until a curator admits a record; reads are server-mediated.

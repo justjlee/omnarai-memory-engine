@@ -1,4 +1,5 @@
 import { put, list, blobFetch } from "./_blob.js";
+import { createSnapshot, versionOf, sameVersion } from "./_public-snapshot.js";
 import { bearerIsCurator } from "./_operator.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { elicitCouncil, synthesizeCouncil, buildDivergenceRecord, embedRecord } from "./_council.js";
@@ -61,24 +62,25 @@ async function listAllBlobs(prefix) {
   return out;
 }
 
-// Bounded parallelism. The registry was read one blob at a time (~1000 sequential fetches ≈ 20–25 s per request,
-// past most agents' HTTP timeouts); 24 at a time brings the same read to a couple of seconds.
-async function mapLimit(items, n, fn) {
-  const out = new Array(items.length);
-  let i = 0;
-  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
-    while (i < items.length) { const k = i++; out[k] = await fn(items[k], k); }
-  }));
-  return out;
+// Every tension, all public by design. Unchanged files are remembered by version (2026-12-29, api/_public-snapshot.js).
+const tensionSnapshot = createSnapshot("tensions", { check: (_key, v) => Boolean(v && typeof v === "object") });
+const tensionItems = async () => (await listAllBlobs(BLOB_PREFIX)).map((b) => ({ key: b.pathname, version: versionOf(b), url: b.url }));
+export async function loadAllTensions() {
+  const read = async (it) => {
+    try {
+      const res = await blobFetch(it.url);
+      if (!res.ok) return { value: null, keep: false };
+      const t = await res.json();
+      return { value: t, keep: Boolean(t) && sameVersion(it.version, res.headers.get("etag")) };
+    } catch { return { value: null, keep: false }; /* skip malformed */ }
+  };
+  return (await tensionSnapshot.load(await tensionItems(), read, { relist: tensionItems })).filter(Boolean);
 }
 
 async function listTensions(statusFilter, searchQuery) {
-  const blobs = await listAllBlobs(BLOB_PREFIX);
   const q = searchQuery ? searchQuery.toLowerCase() : null;
-  const read = await mapLimit(blobs, 24, async (blob) => {
+  const read = (await loadAllTensions()).map((t) => {
     try {
-      const res = await blobFetch(blob.url);
-      const t = await res.json();
       if (statusFilter && t.status !== statusFilter) return null;
       if (q) {
         const haystack = `${t.topic} ${t.voice_a} ${t.voice_b} ${t.claim_a} ${t.claim_b}`.toLowerCase();
