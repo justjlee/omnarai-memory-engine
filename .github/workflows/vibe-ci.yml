@@ -33,10 +33,10 @@ jobs:
           git checkout "$SHA"
           git log -1 --oneline
 
-      - name: Set up Node 24
+      - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 22
 
       - name: Run the job
         run: |
