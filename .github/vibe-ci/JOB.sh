@@ -13,7 +13,6 @@ const J = (b) => JSON.parse(b);
 const canon = (v) => Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v);
 const FIX = 'research/open-work/withdrawn-evidence/fixtures/test-only';
 const instrument = await loadWeInstrument('.', WE_INSTRUMENT_EXPECTED);
-console.log('instrument sha256=' + instrument.sha256);
 const ACT = { event_id: 'OMN-WE-1797330600000-0a0a0a0a', at: '2026-12-15T10:30:00.000Z' };
 const RAN = '2026-12-15T11:00:00.000Z', MADE = '2026-12-15T13:00:00.000Z';
 function score(five, o2) {
@@ -32,23 +31,19 @@ const tamper = (f, edit) => { const r = J(f.resultBytes); edit(r); r.table_sha25
 const PASS = score(five('pass')), FAIL = score(five('fail')), INC = score(five('inconclusive'));
 for (const pair of [['pass', PASS], ['fail', FAIL], ['inconclusive', INC]]) {
   try { const r = mk(input(pair[1])); console.log('ROW2 ' + pair[0] + ' -> receipt result=' + r.result); }
-  catch (e) { console.log('ROW2 ' + pair[0] + ' -> refused ' + e.code + ': ' + String(e.message).slice(0, 90)); }
+  catch (e) { console.log('ROW2 ' + pair[0] + ' -> refused ' + e.code + ': ' + String(e.message).slice(0, 80)); }
 }
 const rp = mk(input(PASS));
 console.log('ROW6 subject=' + JSON.stringify(rp.subject));
-console.log('ROW6 verifier_id=' + rp.verifier_id + ' result=' + rp.result);
 const tbl = J(PASS.resultBytes).per_pair_table;
-const cases = J(PASS.casesBytes);
-console.log('ROW6 per_pair_table rows=' + tbl.length + ' cases=' + cases.cases.length);
-console.log('ROW6 receipt limitations entries=' + rp.limitations.length);
-console.log('ROW6 scope_note=' + JSON.stringify(rp.scope_note).slice(0, 300));
-try { checkWeRun(input(tamper(PASS, (r) => { r.per_pair_table[0].outcome = 'exact_match'; }))); console.log('ROW4 edit1 ACCEPTED (BAD)'); } catch (e) { console.log('ROW4 edit1 row-outcome edited, hashes recomputed -> refused ' + e.code); }
-try { checkWeRun(input(tamper(PASS, (r) => { r.verdict = 'FAIL'; }))); console.log('ROW4 edit2 ACCEPTED (BAD)'); } catch (e) { console.log('ROW4 edit2 verdict edited, hashes recomputed -> refused ' + e.code); }
+console.log('ROW6 per_pair_table rows=' + tbl.length + ' limitations entries=' + rp.limitations.length);
+try { checkWeRun(input(tamper(PASS, (r) => { r.per_pair_table.find((x) => x.outcome === 'exact_match').outcome = 'missed_recheck'; }))); console.log('ROW4 edit1 ACCEPTED (BAD)'); } catch (e) { console.log('ROW4 edit1 scored-row outcome exact->missed, hashes recomputed -> refused ' + e.code); }
+try { checkWeRun(input(tamper(PASS, (r) => { r.verdict = 'FAIL'; }))); console.log('ROW4 edit2 ACCEPTED (BAD)'); } catch (e) { console.log('ROW4 edit2 verdict PASS->FAIL, hashes recomputed -> refused ' + e.code); }
 try { checkWeRun(input(PASS, { allowTestOnly: false })); console.log('ROW5 ACCEPTED (BAD)'); } catch (e) { console.log('ROW5 TEST-ONLY bundle on the real path -> refused ' + e.code); }
 const p = J(pinsFor(PASS)); delete p.sealing_sha256;
 try { checkWeRun(input(PASS, { pinsBytes: out(p) })); console.log('ROW5 missing-pin ACCEPTED (BAD)'); } catch (e) { console.log('ROW5 pins missing sealing_sha256 -> refused ' + e.code); }
 console.log('PROBE DONE');
 WE_PROBE_EOF
-node --import ./scripts/lib/register-mem-blob.mjs probe-we-va.mjs 2>&1 | head -40
+node --import ./scripts/lib/register-mem-blob.mjs probe-we-va.mjs 2>&1 | head -30
 rm -f probe-we-va.mjs
 echo "JOB DONE"
