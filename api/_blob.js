@@ -145,6 +145,16 @@ export async function del(urlsOrPathnames) {
   if (pub.length) await sdk.del(pub);
 }
 
+// One private object by its exact pathname: { text, etag }, or null when it does not exist. Throws on any other failure,
+// so a caller can tell "not there" from "could not be read". No LIST is needed (2026-12-29, api/_public-snapshot.js).
+export async function readPrivate(pathname) {
+  if (classOf(pathname) !== "private") throw new Error("readPrivate: not a private pathname");
+  const r = await sdk.get(pathname, { access: "private", token: privateToken(), useCache: false });
+  if (!r) return null;
+  if (r.statusCode !== 200 || !r.stream) throw new Error(`readPrivate: status ${r.statusCode}`);
+  return { text: await new Response(r.stream).text(), etag: r.blob?.etag || null };
+}
+
 // ── Reads ────────────────────────────────────────────────────────────────────
 // Drop-in for fetch(blob.url…): public URLs pass straight through; private URLs
 // are read server-side through the SDK, newest copy, never cached at an edge.

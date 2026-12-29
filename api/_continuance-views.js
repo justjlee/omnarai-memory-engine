@@ -13,7 +13,7 @@ import { loadPublicWork, pendingTowardWork, loadResultsBundle, loadComparisonBun
 import { deriveComparisons, compactComparison } from "./_work-compare.js";
 import { deriveWorkPacket, successorBrief, WORK_PROBLEM_ID_RE, RECEIPT_ID_RE, OPEN_WORK_CONTRACT, openWorkRow, citedClaims, howToContribute, lineagesOf, isStalled, EPISTEMIC_LABELS } from "./_work.js";
 import { footprintSignals, claimSignals, workSignals, buildSignals, pageSignals, CursorError, NOT_COVERED, KINDS, MAX_LIMIT, DEFAULT_LIMIT } from "./_signals.js";
-import { loadFootprintIndex, hydrate, getDefaultStore } from "./_footprints.js";
+import { loadFootprintIndex, loadPublicFootprints, hydrate, getDefaultStore } from "./_footprints.js";
 import { loadClaimsRegistry } from "./_protocol.js";
 import { POLICY_CARD } from "./_contract.js";
 import { relayPrompt, inheritedWork } from "./_handoff.js";
@@ -162,7 +162,7 @@ export async function serveOpenWork(req, res, { nowMs = Date.now() } = {}) {
   // Additive context. Each part fails soft and says so; neither changes a packet or its hash.
   const unavailable = [];
   let awaiting = new Map();
-  try { awaiting = await pendingTowardWork(); } catch { unavailable.push("awaiting_review"); }
+  try { awaiting = await pendingTowardWork({ index: pub.footprintIndex }); } catch { unavailable.push("awaiting_review"); }
   let registry = null;
   try { registry = loadClaimsRegistry(); } catch { unavailable.push("cited_claims"); }
 
@@ -302,7 +302,9 @@ export async function loadAllSignals() {
   const index = await loadFootprintIndex(fpStore);
   // Only records that were ever admitted are read at all. A never-admitted body is never fetched here.
   const everAdmitted = [...index.values()].filter((e) => (e.reviews || []).some((r) => r.action === "admit"));
-  const hydrated = await hydrate(everAdmitted, fpStore);
+  // Admitted ones come from the public snapshot; only the withdrawn few are read here (2026-12-29).
+  const admitted = (await loadPublicFootprints(fpStore, { index })).hydrated;
+  const hydrated = [...admitted, ...await hydrate(everAdmitted.filter((e) => e.state !== "admitted"), fpStore)];
   const work = await loadPublicWork({ includeFootprints: false });
   return buildSignals(footprintSignals(hydrated), claimSignals(loadClaimsRegistry()), workSignals(work));
 }

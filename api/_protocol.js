@@ -12,6 +12,7 @@ import {
   FP_ID_RE, ANSWER_REF_RE, TENSION_REF_RE, ATLAS_RECORD_RE, QUESTION_ID_RE, referencedBy, isVoiceRecord,
 } from "./_footprints.js";
 import { tierOf } from "./_atlas-counts.js";
+import { createSnapshot, versionOf, sameVersion } from "./_public-snapshot.js";
 import { POLICY_CARD } from "./_contract.js";
 import { CONSENSUS_RULE, CONSENSUS_SERVED } from "./_stance-consensus.js";
 
@@ -892,23 +893,34 @@ export function reviewFromAction(id, action, ms) {
 // rather than return a partial set: callers then mark derived positions unavailable. (2026-10-15: unbounded parallel
 // reads dropped ~340 of 833 with "fetch failed" from a laptop, and the old `.catch(() => null)` dropped them silently —
 // a served stance would have vanished and its answer been miscounted as "unclassified". Never a quietly partial set.)
+const derivedSnapshot = createSnapshot("derived-positions", { concurrency: 32, check: (key, v) => validateDerivedPosition(v).length === 0 && key === `${DERIVED_PREFIX}${v.id}.json` });
 export async function loadDerivedPositions(store, { concurrency = 32, retries = 2, backoffMs = 150 } = {}) {
   const [blobs, reviews] = await Promise.all([store.listPrefix(DERIVED_PREFIX), store.listPrefix(DERIVED_REVIEW_PREFIX)]);
+  // 2026-12-29: unchanged files are remembered (api/_public-snapshot.js); their review state is still folded from the
+  // fresh listing just above, on every call.
+  const items = blobs.map((b) => ({ key: b.pathname, version: versionOf(b), url: b.url }));
   const reviewState = new Map();
   const parsed = reviews
     .map((b) => /^positions\/reviews\/(OMN-POS-DV-[0-9a-f]{12})\/(\d{13})__(accept-consensus|accept|reject)__([0-9a-f]{8})\.json$/.exec(b.pathname))
     .filter(Boolean)
     .sort((a, b) => Number(a[2]) - Number(b[2]) || a[4].localeCompare(b[4]));
   for (const m of parsed) reviewState.set(m[1], reviewFromAction(m[1], m[3], Number(m[2])));
-  const bodies = new Array(blobs.length).fill(null);
+  let bodies = new Array(blobs.length).fill(null);
   let next = 0, unreadable = 0;
-  const readOne = async (url) => {
+  const readOne = async (url, meta) => {
     for (let attempt = 0; ; attempt++) {
-      try { return { ok: true, body: await store.readJson(url) }; }
+      try { return { ok: true, body: await store.readJson(url, meta) }; }
       catch { if (attempt >= retries) return { ok: false }; await new Promise((r) => setTimeout(r, backoffMs * (attempt + 1))); }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(concurrency, blobs.length) }, async () => {
+  const UNREAD = "unread";
+  if (store.snapshot) bodies = (await derivedSnapshot.load(items, async (it) => {
+    const meta = {};
+    const r = await readOne(it.url, meta);
+    if (!r.ok) return { value: UNREAD, keep: false };
+    return { value: r.body, keep: Boolean(r.body) && !validateDerivedPosition(r.body).length && sameVersion(it.version, meta.etag) };
+  }, { relist: async () => (await store.listPrefix(DERIVED_PREFIX)).map((b) => ({ key: b.pathname, version: versionOf(b), url: b.url })) })).map((b) => { if (b === UNREAD) { unreadable++; return null; } return b; });
+  else await Promise.all(Array.from({ length: Math.min(concurrency, blobs.length) }, async () => {
     while (next < blobs.length) {
       const k = next++;
       const r = await readOne(blobs[k].url);

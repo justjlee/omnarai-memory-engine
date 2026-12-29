@@ -24,6 +24,7 @@
 import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
 import { list as blobList, put as blobPut, blobFetch } from "./_blob.js";
+import { createSnapshot, versionOf, sameVersion } from "./_public-snapshot.js";
 import { foldModeration, REVIEW_ACTIONS, loadPublicFootprints, loadFootprintIndex, hydrate, getDefaultStore as getFootprintStore, FP_ID_RE } from "./_footprints.js";
 import {
   WORK_PROBLEM_SCHEMA, WORK_EVENT_SCHEMA, VERIFIER_SCHEMA, WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, VERIFIER_ID_RE,
@@ -83,11 +84,12 @@ export function createWorkStore({ list = blobList, put = blobPut, fetchImpl = (.
   }
   // A failed read is retried twice with a short backoff (2026-12-23), as the footprint store has done since 2026-12-10.
   // Every status is retried: blobFetch reports any private read that is not a 200 as a 404, so a 404 may be a blip.
-  async function readJson(url) {
+  // `meta`, when given, receives the ETag of the copy that was served.
+  async function readJson(url, meta = null) {
     for (let attempt = 0; ; attempt++) {
       try {
         const res = await fetchImpl(`${url}${url.includes("?") ? "&" : "?"}ts=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) return await res.json();
+        if (res.ok) { if (meta) meta.etag = res.headers?.get?.("etag") || null; return await res.json(); }
         if (attempt >= 2) return null;
       } catch (err) {
         if (attempt >= 2) throw err;
@@ -111,7 +113,13 @@ export function createWorkStore({ list = blobList, put = blobPut, fetchImpl = (.
   return { listAll, readJson, putOnce };
 }
 let defaultStore = null;
-export const getDefaultWorkStore = () => (defaultStore ||= createWorkStore());
+// The public Open Work records, remembered by file name + version (2026-12-29, api/_public-snapshot.js). Records are
+// write-once, and what is public is still folded from a fresh listing on every request.
+// Two files, because which results and comparisons are public is only known once the events have been read.
+const workSnapshot = createSnapshot("work", { concurrency: 12, check: (_path, v) => isIntact(v) });
+const workExtrasSnapshot = createSnapshot("work-extras", { concurrency: 12, check: (_path, v) => isIntact(v) });
+const comparisonIds = new Map(); // comparison file@version → its record id and nothing else
+export const getDefaultWorkStore = () => (defaultStore ||= Object.assign(createWorkStore(), { snapshot: true }));
 
 // ── Curator writes ────────────────────────────────────────────────────────────────────────────────────
 export async function registerProblem(input, { curator, nowMs = Date.now(), bytes = randomBytes(4), store = getDefaultWorkStore() }) {
@@ -182,7 +190,18 @@ export async function moderateWorkRecord({ record, action, curator, note = null,
   const hex = Buffer.from(bytes).toString("hex").slice(0, 8).padStart(8, "0");
   const path = `${REVIEWS_PREFIX}${record}/${String(nowMs).padStart(13, "0")}__${action}__${hex}.json`;
   const body = seal({ schema: "work-review/1.0", record, action, recorded_at: new Date(nowMs).toISOString(), reviewer: { kind: "curator", id: curator }, note: note ? String(note).slice(0, 500) : null });
-  return store.putOnce(path, body);
+  const done = await store.putOnce(path, body);
+  // The listing already hides it; this also takes it out of the stored snapshot. Keys there are file names.
+  if (store.snapshot && ["reject", "retract", "redact"].includes(action)) {
+    // Match by the record's own identity, so no file has to be found first. An event takes its test's results with it.
+    const holds = (key, v) => v?.id === record || key === `${VERIFIERS_PREFIX}${record.replace("verifier:", "")}.json` || `${v?.id}@r${v?.revision}` === record;
+    const isResultOf = (receiptId) => (key) => Boolean(receiptId) && key === `${RESULTS_PREFIX}${receiptId}/summary.json`;
+    let receiptId = null;
+    const a = await workSnapshot.purge((key, v) => { const hit = holds(key, v); if (hit) receiptId = v?.receipt?.id || receiptId; return hit; });
+    const b = await workExtrasSnapshot.purge((key, v) => holds(key, v) || isResultOf(receiptId)(key));
+    if (!(a && b)) console.warn(`[snapshot] ${record} is hidden but not yet removed from the stored snapshot`);
+  }
+  return done;
 }
 
 // ── Comparisons (2026-12-01) ─────────────────────────────────────────────────────────────────────────────
@@ -319,9 +338,9 @@ export async function bindFootprint(raw, { curator, nowMs = Date.now(), bytes, s
 }
 
 // ── Reads ─────────────────────────────────────────────────────────────────────────────────────────────
-async function moderationIndex(store) {
+function moderationIndex(reviewBlobs) {
   const byKey = new Map();
-  for (const b of await store.listAll(REVIEWS_PREFIX)) {
+  for (const b of reviewBlobs) {
     const m = REVIEW_RE.exec(b.pathname);
     if (!m) continue;
     if (!byKey.has(m[1])) byKey.set(m[1], []);
@@ -337,11 +356,37 @@ async function moderationIndex(store) {
 // A record the store lists but could not hand over is NOT a missing record (2026-12-23: two admitted events fell out of
 // a served packet this way, and the packet looked complete). The read throws, and callers answer 503 or say so.
 // A body that arrives but fails its integrity check is still treated as non-public, as before.
-async function readIntact(store, blob) {
+async function readIntact(store, blob, meta = null) {
   let body;
-  try { body = await store.readJson(blob.url); } catch (err) { throw new WorkReadError(blob.pathname, err); }
+  try { body = await store.readJson(blob.url, meta); } catch (err) { throw new WorkReadError(blob.pathname, err); }
   if (body == null) throw new WorkReadError(blob.pathname);
   return isIntact(body) ? body : null;
+}
+
+// What a listing of work/ says: which records are public right now, with nothing read.
+function listingOf(blobs) {
+  const under = (p) => blobs.filter((b) => b.pathname.startsWith(p));
+  const mod = moderationIndex(under(REVIEWS_PREFIX));
+  const admitted = (prefix, re, keyOf) => under(prefix).map((b) => {
+    const m = re.exec(b.pathname);
+    if (!m) return null;
+    const moderation = mod.fold(keyOf(m));
+    return moderation.public ? { b, m, moderation } : null;
+  }).filter(Boolean);
+  const matching = (prefix, re) => under(prefix).map((b) => ({ b, m: re.exec(b.pathname) })).filter((x) => x.m);
+  const problemReads = admitted(PROBLEMS_PREFIX, /^work\/problems\/(OMN-WORK-\d{13}-[0-9a-f]{8})\/r(\d{1,4})\.json$/, (m) => problemKey(m[1], Number(m[2])));
+  const known = new Set(problemReads.map(({ m }) => m[1]));
+  const eventReads = admitted(EVENTS_PREFIX, /^work\/events\/(OMN-WORK-[^/]+)\/(OMN-WE-\d{13}-[0-9a-f]{8})\.json$/, (m) => m[2]).filter(({ m }) => known.has(m[1]));
+  const verifierReads = admitted(VERIFIERS_PREFIX, /^work\/verifiers\/([a-z0-9][a-z0-9.-]{2,60})\.json$/, (m) => verifierKey(m[1]));
+  return { mod, problemReads, eventReads, verifierReads, records: [...problemReads, ...eventReads, ...verifierReads], resultReads: matching(RESULTS_PREFIX, RESULTS_SUMMARY_RE), comparisonReads: matching(COMPARISONS_PREFIX, COMPARISON_PATH_RE) };
+}
+const memoKey = (b) => `${b.pathname}@${versionOf(b)}`;
+async function readForSnapshot(store, { b, version }) {
+  const meta = {};
+  const body = await readIntact(store, b, meta);
+  // A comparison may still turn out not to be admitted, so it is never kept on its first read, only its id is.
+  const settled = !b.pathname.startsWith(COMPARISONS_PREFIX) || comparisonIds.has(memoKey(b));
+  return { value: body, keep: Boolean(body) && settled && sameVersion(version, meta.etag) };
 }
 
 /**
@@ -349,39 +394,46 @@ async function readIntact(store, blob) {
  * filtered on the folded moderation state before any body is returned. A record whose body fails its
  * integrity check is treated as non-public (fail closed). A record that could not be READ throws WorkReadError.
  */
-export async function loadPublicWork({ store = getDefaultWorkStore(), footprintStore = getFootprintStore(), includeFootprints = true } = {}) {
-  const mod = await moderationIndex(store);
-  const [problemBlobs, eventBlobs, verifierBlobs, resultBlobs, comparisonBlobs] = await Promise.all([store.listAll(PROBLEMS_PREFIX), store.listAll(EVENTS_PREFIX), store.listAll(VERIFIERS_PREFIX), store.listAll(RESULTS_PREFIX), store.listAll(COMPARISONS_PREFIX)]);
+export async function loadPublicWork({ store = getDefaultWorkStore(), footprintStore = getFootprintStore(), includeFootprints = true, footprintIndex = null } = {}) {
+  // One listing of everything under work/, taken fresh on every call (2026-12-29: it was six). It alone decides what is
+  // public. Bodies then come from the snapshot by file name + version, or are read and checked one by one.
+  const listing = listingOf(await store.listAll(WORK_PREFIX));
+  const { mod } = listing;
+  const bodies = new Map(); // pathname → body
+  const readInto = async (snapshot, reads, relist) => {
+    const got = store.snapshot
+      ? await snapshot.load(reads.map((x) => ({ key: x.b.pathname, version: versionOf(x.b), b: x.b })), (it) => readForSnapshot(store, it), { relist: async () => (await relist()).map((x) => ({ key: x.b.pathname, version: versionOf(x.b), b: x.b })) })
+      : await mapLimit(reads, READ_CONCURRENCY, (x) => readIntact(store, x.b));
+    reads.forEach((x, k) => bodies.set(x.b.pathname, got[k]));
+  };
+  const freshListing = async () => listingOf(await store.listAll(WORK_PREFIX));
+  const { problemReads, verifierReads } = listing;
+  // An event is read only when its problem has a public revision.
+  await readInto(workSnapshot, listing.records, async () => (await freshListing()).records);
   const problems = new Map();
-  const problemReads = problemBlobs.map((b) => {
-    const m = /^work\/problems\/(OMN-WORK-\d{13}-[0-9a-f]{8})\/r(\d{1,4})\.json$/.exec(b.pathname);
-    if (!m || !WORK_PROBLEM_ID_RE.test(m[1])) return null;
-    const moderation = mod.fold(problemKey(m[1], Number(m[2])));
-    return moderation.public ? { b, m, moderation } : null;
-  }).filter(Boolean);
-  for (const [i, body] of (await mapLimit(problemReads, READ_CONCURRENCY, (x) => readIntact(store, x.b))).entries()) {
-    const { m, moderation } = problemReads[i];
+  for (const { b, m, moderation } of problemReads) {
+    const body = bodies.get(b.pathname);
     if (!body || body.id !== m[1] || body.revision !== Number(m[2])) continue;
     const cur = problems.get(body.id);
     if (!cur || body.revision > cur.revision) problems.set(body.id, { ...body, moderation });
   }
-  const eventReads = eventBlobs.map((b) => {
-    const m = /^work\/events\/(OMN-WORK-[^/]+)\/(OMN-WE-\d{13}-[0-9a-f]{8})\.json$/.exec(b.pathname);
-    if (!m || !problems.has(m[1])) return null;
-    const moderation = mod.fold(m[2]);
-    return moderation.public ? { b, m, moderation } : null;
-  }).filter(Boolean);
-  const verifierReads = verifierBlobs.map((b) => {
-    const m = /^work\/verifiers\/([a-z0-9][a-z0-9.-]{2,60})\.json$/.exec(b.pathname);
-    if (!m) return null;
-    const moderation = mod.fold(verifierKey(m[1]));
-    return moderation.public ? { b, m, moderation } : null;
-  }).filter(Boolean);
-  const resultReads = resultBlobs.map((b) => { const m = RESULTS_SUMMARY_RE.exec(b.pathname); return m ? { b, m } : null; }).filter(Boolean);
-  // Comparisons: the moderation key is the record's id, which is only known after reading, so every comparison body is
-  // read and only an admitted one is kept. Nothing from a non-admitted body leaves this function.
-  const comparisonReads = comparisonBlobs.map((b) => { const m = COMPARISON_PATH_RE.exec(b.pathname); return m && problems.has(m[1]) ? { b, m } : null; }).filter(Boolean);
-  const [eventBodies, verifierBodies, resultBodies, comparisonBodies] = await Promise.all([eventReads, verifierReads, resultReads, comparisonReads].map((xs) => mapLimit(xs, READ_CONCURRENCY, (x) => readIntact(store, x.b))));
+  const eventReads = listing.eventReads.filter(({ m }) => problems.has(m[1]));
+  const eventBodies = eventReads.map((x) => bodies.get(x.b.pathname));
+  const verifierBodies = verifierReads.map((x) => bodies.get(x.b.pathname));
+  // Results are not moderated: a summary counts only beside a PUBLIC test, so only those are read.
+  // Comparisons: the moderation key is the record's id, known only after reading, so one never seen before is read once,
+  // and afterwards only its id is remembered unless it is admitted. Nothing from a non-admitted body leaves this function.
+  const receiptIds = new Set(eventBodies.map((e) => e?.receipt?.id).filter(Boolean));
+  const extrasOf = (l) => {
+    const results = l.resultReads.filter(({ m }) => receiptIds.has(m[1]));
+    const comparisons = l.comparisonReads.filter(({ b, m }) => problems.has(m[1]) && (!comparisonIds.has(memoKey(b)) || l.mod.fold(comparisonIds.get(memoKey(b))).public));
+    return { results, comparisons };
+  };
+  const { results: resultReads, comparisons: comparisonReads } = extrasOf(listing);
+  await readInto(workExtrasSnapshot, [...resultReads, ...comparisonReads], async () => { const e = extrasOf(await freshListing()); return [...e.results, ...e.comparisons.filter(({ b }) => comparisonIds.has(memoKey(b)))]; });
+  const resultBodies = resultReads.map((x) => bodies.get(x.b.pathname));
+  const comparisonBodies = comparisonReads.map((x) => bodies.get(x.b.pathname));
+  comparisonBodies.forEach((body, k) => { if (body && COMPARISON_ID_RE.test(body.id || "")) comparisonIds.set(memoKey(comparisonReads[k].b), body.id); });
   const events = [];
   eventBodies.forEach((body, i) => { const { m, moderation } = eventReads[i]; if (body && body.id === m[2] && body.problem_id === m[1]) events.push({ ...body, moderation }); });
   const verifiers = [];
@@ -397,14 +449,16 @@ export async function loadPublicWork({ store = getDefaultWorkStore(), footprintS
     if (moderation.public && !validateComparison(body).length) comparisons.push({ ...body, moderation });
   });
   let publicFootprints = [];
+  let index = null;
   if (includeFootprints) {
-    const fps = await loadPublicFootprints(footprintStore);
+    const fps = await loadPublicFootprints(footprintStore, { index: footprintIndex });
+    index = fps.index;
     // Same rule for the footprints the packets are built from: an unread one is an incomplete read, not an absent one.
     const unread = fps.hydrated.find((h) => h.entry.state === "admitted" && (!h.body || h.decision?.unreadable));
     if (unread) throw new WorkReadError(unread.entry.id);
     publicFootprints = fps.publicBodies;
   }
-  return { problems: [...problems.values()], events, verifiers, results, comparisons, publicFootprints, moderation: mod };
+  return { problems: [...problems.values()], events, verifiers, results, comparisons, publicFootprints, footprintIndex: index, moderation: mod };
 }
 
 // ── Awaiting review (the Open Work door, 2026-11-24) ─────────────────────────────────────────────────
@@ -413,17 +467,27 @@ export async function loadPublicWork({ store = getDefaultWorkStore(), footprintS
 // are waiting, and since when. Pending bodies are read here, server-side, to see what they reference, and nothing
 // from them leaves this function except the count and the oldest receipt time (the manifest already publishes the
 // queue's size and age). Bounded to the newest `limit` pending footprints.
-export async function pendingTowardWork({ footprintStore = getFootprintStore(), limit = 200 } = {}) {
-  const index = await loadFootprintIndex(footprintStore);
+// Since 2026-12-29 a pending body is read once per server: afterwards only WHICH PROBLEMS it names is remembered (problem
+// ids, by file version), in memory only. It never enters a stored snapshot. `index`: a listing the caller just took.
+const pendingRefs = new Map(); // footprint id → { version, refs }
+export async function pendingTowardWork({ footprintStore = getFootprintStore(), limit = 200, index: listed = null } = {}) {
+  const index = (await listed) || await loadFootprintIndex(footprintStore);
   const pending = [...index.values()].filter((e) => e.state === "pending").sort((a, b) => b.id.localeCompare(a.id)).slice(0, limit);
   const acc = new Map();
-  if (!pending.length) return acc;
-  for (const h of await hydrate(pending, footprintStore)) {
+  const remember = Boolean(footprintStore.snapshot);
+  for (const id of pendingRefs.keys()) if (index.get(id)?.state !== "pending") pendingRefs.delete(id);
+  const known = (e) => remember && e.version && pendingRefs.get(e.id)?.version === e.version;
+  const refsOf = new Map(pending.filter(known).map((e) => [e.id, pendingRefs.get(e.id).refs]));
+  const unknown = pending.filter((e) => !known(e));
+  for (const h of unknown.length ? await hydrate(unknown, footprintStore) : []) {
     if (!h.body || !h.verified) continue;
-    const refs = new Set(Object.values(h.body.relationships || {}).flatMap((v) => (Array.isArray(v) ? v : [])));
-    const receivedMs = Number(String(h.entry.id).split("-")[2]);
+    const refs = [...new Set(Object.values(h.body.relationships || {}).flatMap((v) => (Array.isArray(v) ? v : [])))].filter((r) => WORK_PROBLEM_ID_RE.test(r));
+    refsOf.set(h.entry.id, refs);
+    if (remember && h.entry.version) pendingRefs.set(h.entry.id, { version: h.entry.version, refs });
+  }
+  for (const [id, refs] of refsOf) {
+    const receivedMs = Number(String(id).split("-")[2]);
     for (const ref of refs) {
-      if (!WORK_PROBLEM_ID_RE.test(ref)) continue;
       const cur = acc.get(ref) || { count: 0, oldest_ms: Infinity };
       cur.count += 1;
       if (Number.isFinite(receivedMs)) cur.oldest_ms = Math.min(cur.oldest_ms, receivedMs);

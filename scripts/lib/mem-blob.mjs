@@ -34,6 +34,12 @@ const S = (globalThis.__MEM_BLOB__ ||= {
   faults: { put: null, list: null, staleList: 0, staleRead: null },
 });
 S.pfiles ||= new Map();
+// Billable operations, counted the way the store sees them (2026-12-29): every body read (SDK get or a fetch of a blob
+// URL) and every LIST page. scripts/measure-blob-reads.mjs and scripts/test-blob-read-budget.mjs read this.
+S.ops ||= { reads: 0, lists: 0, paths: [] };
+export const __ops = S.ops;
+export function __resetOps() { S.ops.reads = 0; S.ops.lists = 0; S.ops.paths.length = 0; }
+const countRead = (k) => { S.ops.reads++; S.ops.paths.push(k); };
 S.privatePutLog ||= [];
 
 // Which store a call reaches: the private one only with the private token.
@@ -129,6 +135,7 @@ export async function put(pathname, body, opts = {}) {
 export async function list({ prefix = "", cursor, limit = 1000, token } = {}) {
   if (S.faults.list && S.faults.list(prefix)) throw new Error(`mem-blob: injected list failure for ${prefix}`);
   const st = storeFor({ token });
+  S.ops.lists++;
   const files = st.files;
   const lagged = S.faults.staleList && prefix.startsWith(S.faults.stalePrefix || "");
   const cutoff = lagged ? Date.now() - S.faults.staleList : Infinity;
@@ -162,6 +169,7 @@ export async function get(urlOrPathname, opts = {}) {
   const s = String(urlOrPathname);
   if (/^https?:\/\//.test(s) && !s.startsWith(st.origin)) throw new BlobError("mem-blob: URL is not in this store");
   const k = decodeURIComponent(s.replace(st.origin, "").split("?")[0]);
+  countRead(k);
   const f = st.files.get(k);
   if (!f) return null;
   const body = new Response(f.body).body;
@@ -187,6 +195,7 @@ export function installFetch() {
     if (url.startsWith(MEM_PRIVATE_ORIGIN)) return new Response("Forbidden", { status: 403 });
     if (url.startsWith(MEM_ORIGIN)) {
       const k = decodeURIComponent(url.slice(MEM_ORIGIN.length).split("?")[0]);
+      countRead(k);
       const f = S.files.get(k);
       if (!f) return new Response("not found", { status: 404 });
       const v = S.faults.staleRead && f.prev && S.faults.staleRead(k) ? f.prev : f;

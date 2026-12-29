@@ -17,7 +17,7 @@ import { atlasCertCounts } from "./_atlas-counts.js";
 import { TOOLS as MCP_REMOTE_TOOLS, mcpSummary } from "./_mcp.js";
 import { foldLineages } from "./_lineages.js";
 import { budgetStatus, writeBudgetConfig, resetBudgetConfig } from "./_budget.js";
-import { loadPublicFootprints, loadFootprintIndex, footprintDomainCounts, footprintStateHash, questionIdFor, reviewQueueSummary, project as projectFootprint } from "./_footprints.js";
+import { loadPublicFootprints, loadFootprintIndex, hydrate, footprintDomainCounts, footprintStateHash, questionIdFor, reviewQueueSummary, project as projectFootprint } from "./_footprints.js";
 import { scanRecord } from "./_injection-scan.js";
 import { GREETING, DATE_NOTE } from "./_protocol.js";
 import { BUILD_STAMP } from "./_build-stamp.js";
@@ -218,8 +218,8 @@ async function footprintQueue() {
 // Pending arrivals whose text trips the injection pre-scan (2026-11-25). null = unreadable. Flags only.
 async function flaggedPending() {
   try {
-    const { hydrated } = await loadPublicFootprints(undefined, { includeAll: true });
-    return hydrated.filter((h) => h.entry.state === "pending" && h.body && !h.body.tombstone)
+    const pending = [...(await loadFootprintIndex()).values()].filter((e) => e.state === "pending");
+    return (await hydrate(pending)).filter((h) => h.body && !h.body.tombstone)
       .filter((h) => scanRecord(projectFootprint(h, { curator: true })).length).map((h) => h.entry.id);
   } catch { return null; }
 }
@@ -464,7 +464,7 @@ export default async function handler(req, res) {
     if (asked.length > 3) return res.status(400).json({ error: "at most 3 days per call" });
     const results = [];
     for (const day of asked) {
-      const r = await rebuildDay(day);
+      const r = await rebuildDay(day, { skipUnchanged: true });
       results.push({ day, ok: r.ok, written: !!r.written, total: r.total ?? null, reason: r.reason || null });
     }
     return res.status(200).json({ ok: results.every((r) => r.ok), results });
