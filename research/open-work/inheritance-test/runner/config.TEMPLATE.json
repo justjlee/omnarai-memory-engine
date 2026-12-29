@@ -1,0 +1,12 @@
+{
+  "schema": "inheritance-test-runner-config/1",
+  "reasoning": null,
+  "temperature": null,
+  "input_tokens_per_char": null,
+  "timeout_ms": null,
+  "price_date": null,
+  "arm_b_summary": null,
+  "arm_c_record": null,
+  "pilot_order": null,
+  "on_session_failure": null
+}
