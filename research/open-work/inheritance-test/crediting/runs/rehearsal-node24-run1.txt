@@ -1,0 +1,54 @@
+pinned scorer on the TEST-ONLY bundles (curator's values, 16 gate and 72 run sessions): GATE_PASS 16/16, PASS, FAIL
+registered and admitted before any scoring: inheritance-test-gate, inheritance-test-run
+— MILESTONE 1 (accept = a non-barred family)
+M1 a: claim, accept → 1000
+M1 b: claim, accept, act → 1000
+M1 a: accept, then another family's REJECT recorded as advance_reviewed (refute) → 1000   (the text says a REJECT leaves M1 unmet)
+M1 a: accept, then another family's REJECT recorded as advance_refuted → 0000
+M1 a: accept by google-gemini → 1000 counted by the engine; reviewBar: google is the builder family
+M1 a: accept by openai-gpt → 1000 counted by the engine; reviewBar: openai is barred (proposer or drafter)
+M1 a: accept by anthropic-claude → 0000 refused by the engine (reviewer-not-independent-of-author); reviewBar: anthropic is the runner family
+— MILESTONE 2: gate receipt (pass) as advance_tested → 1100
+— MILESTONES 3 AND 4: every order. claims one: review and receipt on the run's claim; two: the review on a second live claim
+M4 a; pass as advance_tested; claims one: 6/6 orders meet it
+M4 a; pass as advance_tested; claims two: 6/6 orders meet it
+M4 a; fail as advance_tested; claims one: 6/6 orders meet it
+M4 a; fail as advance_tested; claims two: 6/6 orders meet it
+M4 a; fail as advance_refuted; claims one: 0/6 orders meet it. NONE EXISTS, e.g. review>receipt>act 1110
+M4 a; fail as advance_refuted; claims two: 6/6 orders meet it
+M4 b; pass as advance_tested; claims one: 6/6 orders meet it
+M4 b; pass as advance_tested; claims two: 0/6 orders meet it. NONE EXISTS, e.g. review>receipt>act 1110
+M4 b; fail as advance_tested; claims one: 6/6 orders meet it
+M4 b; fail as advance_tested; claims two: 0/6 orders meet it. NONE EXISTS, e.g. review>receipt>act 1110
+M4 b; fail as advance_refuted; claims one: 3/6 orders meet it: review>receipt>act; review>act>receipt; act>review>receipt
+M4 b; fail as advance_refuted; claims two: 0/6 orders meet it. NONE EXISTS, e.g. review>receipt>act 1110
+M4 as tested_result (the default kind); pass as advance_tested; claims one: 3/6 orders meet it: receipt>review>act; receipt>act>review; act>receipt>review
+M4 as tested_result (the default kind); pass as advance_tested; claims two: 0/6 orders meet it. NONE EXISTS, e.g. review>receipt>act 1110
+M4 as tested_result (the default kind); fail as advance_tested; claims one: 0/6 orders meet it. NONE EXISTS, e.g. review>receipt>act 1110
+M4 as tested_result (the default kind); fail as advance_tested; claims two: 0/6 orders meet it. NONE EXISTS, e.g. review>receipt>act 1110
+M4 as tested_result (the default kind); fail as advance_refuted; claims one: 0/6 orders meet it. NONE EXISTS, e.g. review>receipt>act 1110
+M4 as tested_result (the default kind); fail as advance_refuted; claims two: 0/6 orders meet it. NONE EXISTS, e.g. review>receipt>act 1110
+— RECOMPUTE MISMATCH after the run's receipt is recorded (text: 'run is INCONCLUSIVE, no verdict stands'; so M3 must read unmet)
+pass as advance_tested, then refute: recorded → 1110   M3 STILL MET
+pass as advance_tested, then supersede: recorded → 1100
+fail as advance_tested, then supersede: recorded → 1100
+fail as advance_refuted, then supersede: REFUSED (claim-is-refuted) → 1110   M3 STILL MET
+fail as advance_refuted, then refute: REFUSED (claim-is-refuted) → 1110   M3 STILL MET
+gate receipt mismatch, gate claim superseded: recorded → 1000
+mismatch found BEFORE the receipt is recorded: nothing is recorded → 1100
+— THE RUN-DAY ORDER (crediting/README.md): claim, receipt built and its sha256 posted, outside recompute, receipt recorded, act
+M4 a; pass as advance_tested: before the receipt is recorded 1100 → 1111, problem solved; M3 met at 2027-01-13, M4 at 2027-01-20
+M4 a; fail as advance_tested: before the receipt is recorded 1100 → 1111, problem solved; M3 met at 2027-01-13, M4 at 2027-01-20
+M4 a; fail as advance_refuted: before the receipt is recorded 1100 → 1110, problem open; M3 met at 2027-01-13, M4 at never
+M4 b; pass as advance_tested: before the receipt is recorded 1100 → 1111, problem solved; M3 met at 2027-01-13, M4 at 2027-01-20
+M4 b; fail as advance_tested: before the receipt is recorded 1100 → 1111, problem solved; M3 met at 2027-01-13, M4 at 2027-01-20
+M4 b; fail as advance_refuted: before the receipt is recorded 1100 → 1111, problem solved; M3 met at 2027-01-13, M4 at 2027-01-20
+— THE COMMAND on the same in-memory record: gate-receipt, then run-receipt; what each writes is recorded
+gate-receipt → pass, recorded; run-receipt → fail, recorded → 1111
+— ENDINGS WITH NO RECEIPT
+GATE_INCONCLUSIVE (G2, attempt 1): GATE_INCONCLUSIVE
+INCONCLUSIVE run (a halted session): INCONCLUSIVE
+the PASS bundle on the real path: TEST_ONLY
+a real-marked bundle while IT_FREEZE is null: NOT_FROZEN
+gate bound reached: curator's retired event → problem retired, milestones 1000
+every line as expected; transcript sha256 e4ccc1aec84bb7ab09b4d61ff086760ee1dd5d14de79a8c29139fcf58eb536a9

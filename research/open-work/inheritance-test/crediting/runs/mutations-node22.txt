@@ -1,0 +1,2 @@
+NOT CAUGHT line 245 BAD_RECEIPT: need(!errors.length && isIntact(r), "BAD_RECEIPT", errors.join("; ") || "sealing failed");
+55 of 56 guards caught when turned off

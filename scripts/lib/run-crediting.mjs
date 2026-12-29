@@ -20,6 +20,8 @@ import { seal, isIntact, validateReceipt, RECEIPT_ID_RE } from "../../api/_work.
 import { strictJSON } from "./freshness-001-sensitivity.mjs";
 // Round 42 item 8A: the live-state rebuild's milestone-2 verifier lives in its own file (its sha256 is its code hash).
 import { LIVE_STATE_REBUILD_VERIFIER } from "./lsr-crediting.mjs";
+// Round 53 item 9A (Claude chat, 29 Dec 2026): the Inheritance Test's milestone-2 and milestone-3 verifiers, in their own file.
+import { INHERITANCE_GATE_VERIFIER, INHERITANCE_RUN_VERIFIER } from "./inheritance-crediting.mjs";
 
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -504,5 +506,5 @@ export function receiptReplayReceipt({ files, freezeBytes, sampleBytes, rulesByt
   }, "RR_RECEIPT");
 }
 
-export const RUN_VERIFIERS = Object.freeze({ [CORRECTION_RELAY_VERIFIER.id]: CORRECTION_RELAY_VERIFIER, [IS1_DATA_ONLY_VERIFIER.id]: IS1_DATA_ONLY_VERIFIER, [RECEIPT_REPLAY_VERIFIER.id]: RECEIPT_REPLAY_VERIFIER, [LIVE_STATE_REBUILD_VERIFIER.id]: LIVE_STATE_REBUILD_VERIFIER });
+export const RUN_VERIFIERS = Object.freeze({ [CORRECTION_RELAY_VERIFIER.id]: CORRECTION_RELAY_VERIFIER, [IS1_DATA_ONLY_VERIFIER.id]: IS1_DATA_ONLY_VERIFIER, [RECEIPT_REPLAY_VERIFIER.id]: RECEIPT_REPLAY_VERIFIER, [LIVE_STATE_REBUILD_VERIFIER.id]: LIVE_STATE_REBUILD_VERIFIER, [INHERITANCE_GATE_VERIFIER.id]: INHERITANCE_GATE_VERIFIER, [INHERITANCE_RUN_VERIFIER.id]: INHERITANCE_RUN_VERIFIER });
 export { isTestOnlyReceipt };

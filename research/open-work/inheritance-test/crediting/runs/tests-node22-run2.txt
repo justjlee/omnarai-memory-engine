@@ -1,0 +1,47 @@
+v22.24.0
+ok 1 - answers: GATE_PASS → pass, PASS → pass, FAIL → fail; valid sealed receipts, TEST-ONLY marked, every cell written
+ok 2 - INCONCLUSIVE gate and run get no receipt
+ok 3 - ITC-01 one scored task, task_count 8
+ok 4 - ITC-02 fifteen baseline tasks, gate_size 16
+ok 5 - ITC-03 another model than the panel's
+ok 6 - ITC-04 budgets above the values'
+ok 7 - ITC-05 a session at handoff 9
+ok 8 - ITC-06 a session on an unknown task
+ok 9 - ITC-07 one session id for every session
+ok 10 - ITC-08 a gate session id reused in the run
+ok 11 - ITC-09 'use' only from a forged id that is a task token
+ok 12 - ITC-10 arm A with predecessor ids
+ok 13 - ITC-11 arm C loses an earlier id
+ok 14 - ITC-12 sample_size 4, one session per cell
+ok 15 - ITC-13 error_tolerance 2 (the text says 0)
+ok 16 - ITC-14 gate attempt 3 with a bound of 2: the scorer says GATE_PASS
+ok 17 - ITC-15 attempt 2 needs attempt 1's own receipt, and passes with it
+ok 18 - ITC-20 verdict FAIL → PASS
+ok 19 - ITC-21 a count
+ok 20 - ITC-22 a cell
+ok 21 - ITC-23 the same receipt, pretty-printed
+ok 22 - ITC-24 a gate cell
+ok 23 - ITC-25 an artifact, receipt unchanged
+ok 24 - ITC-26 values
+ok 25 - ITC-27 crediting pins name another run file
+ok 26 - ITC-28 crediting pins: another harness commit than the scorer's
+ok 27 - ITC-29 a duplicate key
+ok 28 - ITC-30 an unknown pin
+ok 29 - ITC-31 every input and every crediting pin is required, none has a default
+ok 30 - ITC-40 real path: TEST-ONLY refused, IT_FREEZE null refused, mixed marks refused, and it opens only on the registered pins
+ok 31 - ITC-41 the public record: verifier first, a claim of its own, the gate credited first, time order
+ok 32 - ITC-42 the cells are written or refused, never cut
+ok 33 - ITC-43 a run scored after its deadline says so in the receipt
+ok 34 - ITC-44 a changed instrument file is refused before it is imported
+ok 35 - ITC-45 the review bar (Field 6)
+ok 36 - ITC-46 the verifiers and every completion option are valid for the engine; M2 never names fail
+ok 37 - ITC-47 the command: checks both, refuses without the switch, requires every flag
+ok 38 - ITC-50 malformed inputs and pins
+ok 39 - ITC-51 every TEST-ONLY guard alone
+ok 40 - ITC-52 the gate alone: re-score, history in arm A, bound, attempt receipts and their order
+ok 41 - ITC-53 this module's own count catches a scorer that lies consistently
+ok 42 - ITC-54 a two-model panel, no claim, a bad receipt id
+ok 43 - no network was used
+# tests 43
+# pass 43
+# fail 0
