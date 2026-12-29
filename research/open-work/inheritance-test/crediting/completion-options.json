@@ -1,0 +1,23 @@
+{
+  "note": "Completion block options for The Inheritance Test, M1 to M4, from revision 6 Field 3. Not a registration; no option is chosen. Counts are the curator's values file (m1_review_count 1, recompute_review_count 1). Round 53 item 9A.",
+  "acceptance_criteria": [
+    "M1, instrument freeze and $0 fake-network rehearsal, plus the Field 5 number of outside-family review ACCEPTs.",
+    "M2, M-GATE: the frozen scorer's gate receipt, from raw arm-A records, showing at least the Field 5 minimum gated baseline tasks (GATE_PASS).",
+    "M3, the registered pilot run: the run's ANSWER (pass or fail), scored by the frozen scorer from raw records after GATE_PASS.",
+    "M4, independent recompute and curator act: the Field 5 number of barred-from-building reviewers recompute every cell, gate receipt included, matching the receipt, plus the curator's act."
+  ],
+  "M1": {
+    "a": { "why": "Field 3's words: the reviews alone.", "requires": [{ "kind": "accepted_by_reviewers", "reviews_required": 1 }] },
+    "b": { "why": "The values file's owner line for M1 adds 'xz (curator act)', which Field 3 does not mention.", "requires": [{ "kind": "accepted_by_reviewers", "reviews_required": 1 }, { "kind": "curator_act", "act": "the curator records the frozen instrument, values, task-set and harness hashes" }] }
+  },
+  "M2": {
+    "a": { "why": "'Met by one event only'. answers must be written out: the engine's default would also accept fail.", "requires": [{ "kind": "answered_by_run", "verifier_id": "inheritance-test-gate", "answers": ["pass"], "reviews_required": 0 }] }
+  },
+  "M3": {
+    "a": { "why": "Met by the run's answer, pass or fail; its review is M4.", "requires": [{ "kind": "answered_by_run", "verifier_id": "inheritance-test-run", "answers": ["pass", "fail"], "reviews_required": 0 }] }
+  },
+  "M4": {
+    "a": { "why": "The recompute is an accepting review on any live claim.", "requires": [{ "kind": "accepted_by_reviewers", "reviews_required": 1 }, { "kind": "curator_act", "act": "the curator records that every recomputed cell, the gate receipt included, matches, and that the verdict stands" }] },
+    "b": { "why": "The recompute is an accepting review on the claim that carries the run's own receipt.", "requires": [{ "kind": "answered_by_run", "verifier_id": "inheritance-test-run", "answers": ["pass", "fail"], "reviews_required": 1 }, { "kind": "curator_act", "act": "the curator records that every recomputed cell, the gate receipt included, matches, and that the verdict stands" }] }
+  }
+}
