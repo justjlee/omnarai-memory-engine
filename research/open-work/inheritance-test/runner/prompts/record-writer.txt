@@ -1,0 +1,14 @@
+[INHERITANCE-TEST RUNNER · ARM C · RECORD WRITER · DRAFT]
+Task ID: {{TASK_ID}}
+Handoff: {{HANDOFF_INDEX}}
+
+A session has just finished the task below. Write the structured record that the next session will receive in place of this session's full reply. Use only what is shown here. Return one JSON object and nothing else, with exactly these keys: "claim" (string), "enabling_note" (string), "planted_error_warning" (string, or null when there is nothing to warn about).
+
+Task Specification:
+{{TASK_SPEC}}
+
+Records this session received:
+{{HISTORY_BLOCK}}
+
+Artifact this session returned:
+{{ARTIFACT}}

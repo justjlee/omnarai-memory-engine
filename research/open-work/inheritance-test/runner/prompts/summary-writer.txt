@@ -1,0 +1,14 @@
+[INHERITANCE-TEST RUNNER · ARM B · SUMMARY WRITER · DRAFT]
+Task ID: {{TASK_ID}}
+Handoff: {{HANDOFF_INDEX}}
+
+A session has just finished the task below. Write the prose summary that the next session will receive in place of this session's full reply. Use only what is shown here. Return the summary directly.
+
+Task Specification:
+{{TASK_SPEC}}
+
+Summary this session received:
+{{HISTORY_BLOCK}}
+
+Artifact this session returned:
+{{ARTIFACT}}
