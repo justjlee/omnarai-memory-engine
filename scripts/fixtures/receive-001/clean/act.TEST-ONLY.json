@@ -1,0 +1,9 @@
+{
+ "schema": "receive-001-act/1",
+ "test_only": true,
+ "recorded_at": "2026-12-20T01:00:00.000Z",
+ "roster_sha256": "639648de16a711ecf4b6d2ad799e31978c7b191ec8901c0eb38577a81541eec8",
+ "protocol_sha256": "6e12d9a8ae0e92a5ac12ab5f1d040b73517bff45791348432b892e6c5a1bcf20",
+ "script_sha256": "22aacc6fa4e30b2b86b84762aed2e8cc312a11bdae1ba0c057f2ebc3af76f4af",
+ "note": "TEST-ONLY synthetic act"
+}

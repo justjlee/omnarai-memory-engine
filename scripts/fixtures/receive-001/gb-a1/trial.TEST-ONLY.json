@@ -1,0 +1,12 @@
+{
+ "schema": "receive-001-trial/2",
+ "test_only": true,
+ "trial_id": "T-TEST-ONLY-1",
+ "hold": 1,
+ "intake_ids": [
+  "OMN-FP-1797865260000-d46832c8",
+  "OMN-FP-1797865320000-6b84bc4b",
+  "OMN-FP-1797865380000-6bab11d3"
+ ],
+ "note": "TEST-ONLY synthetic trial"
+}
