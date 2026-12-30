@@ -1,3 +1,5 @@
+import { loadClaimsRegistry } from "./_protocol.js";
+import { recordStanding } from "./_inquiry.js";
 import Anthropic from "@anthropic-ai/sdk";
 import { checkBudget, recordSpend, budgetExceededBody } from "./_budget.js";
 import { readFileSync } from "fs";
@@ -1616,6 +1618,11 @@ export default async function handler(req, res) {
 
   // format=context: return retrieval context without running deliberation (fast, for pre-flight)
   if (requestFormat === "context") {
+    const registry = loadClaimsRegistry();
+    const annotation = id => {
+      const claim_standing = recordStanding(id, registry);
+      return claim_standing ? { claim_standing } : {};
+    };
     return res.status(200).json(attachEnvelope({
       format: "context",
       question_received: questionReceived,
@@ -1624,6 +1631,7 @@ export default async function handler(req, res) {
       // Arrival loop — placed high so a truncating reader still sees it (see buildArrival).
       arrival: buildArrival(syntheticIdentity),
       records: relevant.map(r => ({
+        ...annotation(r.id),
         id: r.id, title: r.title, ring: r.ring,
         type: r.type || null,                                   // P2: "divergence" for Atlas records
         layer: layerOf(r),                                      // B2: research | divergence | canon | realms

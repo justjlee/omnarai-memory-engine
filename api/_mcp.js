@@ -18,7 +18,7 @@
  * self marker: remote callers are real visitors and telemetry should see them.
  */
 
-import { runInquiryBrief } from "./_inquiry.js";
+import { standingNotice, runInquiryBrief } from "./_inquiry.js";
 import { originHeaders } from "./_quota.js";
 import { observeClient, originClientHeaders } from "./_participation.js";
 // The remote tool list, output schemas, server version and spec versions are GENERATED from the
@@ -142,7 +142,7 @@ async function callContext(args, opts) {
   }, opts);
   const records = data.records || [];
   const lines = records.map(
-    (r) => `• [${r.id}] ${r.title} (${r.ring}${r.layer ? `, ${r.layer}` : ""}) — ${(r.contributors || []).join(", ") || "—"}\n    ${(r.excerpt || "").replace(/\s+/g, " ").trim().slice(0, 240)}`
+    (r) => `• [${r.id}] ${r.title} (${r.ring}${r.layer ? `, ${r.layer}` : ""}) — ${(r.contributors || []).join(", ") || "—"}\n    ${standingNotice(r)}${(r.excerpt || "").replace(/\s+/g, " ").trim().slice(0, 240)}`
   );
   const text = [
     `**Context for:** ${data.cleanQuery || topic} _(retrieval only — no deliberation)_`,
