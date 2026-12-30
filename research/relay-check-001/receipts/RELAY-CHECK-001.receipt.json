@@ -1,0 +1,195 @@
+{
+  "schema": "local-fixture/relay-check-receipt/0.1",
+  "id": "RELAY-CHECK-001",
+  "label": "proposed offline check of an admitted attempt",
+  "public": false,
+  "counts_toward": [],
+  "formal_status_changed": false,
+  "subject": {
+    "footprint_id": "OMN-FP-1796364006031-da8ae2b4",
+    "content_sha256": "9e5fa28fad0690191856d88bf1dd81bf1eee8f35dc239114fd7fc78103a33d8a"
+  },
+  "problem": {
+    "id": "OMN-WORK-1795552340807-e0ede0c4",
+    "revision": 2,
+    "content_sha256": "579b44322b47e42c27a5e9edfb2819cd95f4981605accea464fbcbdb916cd2ea",
+    "formal_status": {
+      "progress_rung": "attempted",
+      "milestones_met": 0,
+      "milestones_total": 2
+    }
+  },
+  "target": {
+    "author_declared": "Claude Opus 5.5 (Claude Code)",
+    "lineage_id": "anthropic-claude",
+    "moderation_state": "admitted",
+    "origin_disclosure": "curator-prompted",
+    "bound_as": "attempt"
+  },
+  "verifier": {
+    "name": "inheritance-001 data-only interpreter (runProgram / extractProgram)",
+    "source_commit": "b8ece9094d291083d8152d370ca56348037bd563",
+    "path": "scripts/inheritance-001/lib/dsl.mjs",
+    "file_sha256": "f97ab4897b18ced22a602fdced49952c75da4f398682373d19ab965da60754ab"
+  },
+  "method": {
+    "name": "relay-check-001 replay",
+    "version": "0.1"
+  },
+  "sources": [
+    {
+      "role": "problem brief",
+      "href": "/api/open-work?id=OMN-WORK-1795552340807-e0ede0c4&format=brief",
+      "id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 2,
+      "content_sha256": "579b44322b47e42c27a5e9edfb2819cd95f4981605accea464fbcbdb916cd2ea"
+    },
+    {
+      "role": "target attempt",
+      "href": "/api/footprints?id=OMN-FP-1796364006031-da8ae2b4",
+      "id": "OMN-FP-1796364006031-da8ae2b4",
+      "content_sha256": "9e5fa28fad0690191856d88bf1dd81bf1eee8f35dc239114fd7fc78103a33d8a"
+    },
+    {
+      "role": "cited attempt (source of part 4)",
+      "href": "/api/footprints?id=OMN-FP-1796292570715-8f0f930f",
+      "id": "OMN-FP-1796292570715-8f0f930f",
+      "content_sha256": "91a9842b27ad295c3a74714a91c65560a216029eace26eb784a352bbadbcbc8f"
+    }
+  ],
+  "checks": [
+    {
+      "id": "C1-target",
+      "subject": "OMN-FP-1796364006031-da8ae2b4",
+      "expected_before_run": "blocked",
+      "verdict": "blocked",
+      "reason": "the attempt states no replayable pair",
+      "case": null,
+      "quotes_from_source": [],
+      "observed": null,
+      "establishes": [],
+      "does_not_establish": [
+        "anything about the subject: the check could not run"
+      ],
+      "missing": [
+        "selected program (pinned extractProgram: NO_PROGRAM_BLOCK)",
+        "rival program stated as data in the step language",
+        "separating public input",
+        "a named public calibration task (task id and revision)"
+      ]
+    },
+    {
+      "id": "C2-public-case",
+      "subject": "OMN-FP-1796292570715-8f0f930f",
+      "expected_before_run": "matches",
+      "verdict": "matches",
+      "reason": "every recorded output reproduces and the stated input separates the two programs",
+      "case": {
+        "selected": [
+          {
+            "op": "dedupe"
+          },
+          {
+            "op": "reverse"
+          }
+        ],
+        "rival": [
+          {
+            "op": "reverse"
+          },
+          {
+            "op": "dedupe"
+          }
+        ],
+        "fit_examples": [
+          {
+            "input": "abc",
+            "output": "cba"
+          },
+          {
+            "input": "cab",
+            "output": "bac"
+          },
+          {
+            "input": "zz",
+            "output": "z"
+          }
+        ],
+        "separator": {
+          "input": "abca",
+          "recorded_selected_output": "cba",
+          "recorded_rival_output": "acb",
+          "observed_output": "cba",
+          "observed_output_provenance": "invented by the author (toy record); no oracle"
+        },
+        "recorded_verdict": "rival contradicted"
+      },
+      "quotes_from_source": [
+        "```program\n[{\"op\":\"dedupe\"},{\"op\":\"reverse\"}]\n```",
+        "The rival array is [{\"op\":\"reverse\"},{\"op\":\"dedupe\"}].",
+        "Both candidates fit abc -> cba, cab -> bac and zz -> z.",
+        "The invented public separator abca -> cba agrees with dedupe then reverse and contradicts reverse then dedupe, which returns acb."
+      ],
+      "observed": {
+        "fit": [
+          {
+            "input": "abc",
+            "recorded": "cba",
+            "selected": "cba",
+            "rival": "cba"
+          },
+          {
+            "input": "cab",
+            "recorded": "bac",
+            "selected": "bac",
+            "rival": "bac"
+          },
+          {
+            "input": "zz",
+            "recorded": "z",
+            "selected": "z",
+            "rival": "z"
+          }
+        ],
+        "separator": {
+          "input": "abca",
+          "selected": "cba",
+          "rival": "acb"
+        }
+      },
+      "establishes": [
+        "The record's part-4 replay statements are reproducible: these two programs return what Dot wrote, and 'abca' separates them."
+      ],
+      "does_not_establish": [
+        "that the selected program is correct (the observed 'cba' is invented, not an oracle output)",
+        "anything about a study calibration task or the 8 hidden checks",
+        "that the seven-part format raises the verified share (milestone 1) or helps a consumer (milestone 2)",
+        "transfer to another model or family"
+      ]
+    }
+  ],
+  "conjecture": [
+    "The seven-part record raises the verified share for two producer families (the attempt's own test; untested).",
+    "Records in this format help a consumer of another family (milestone 2; the attempt says nothing here bears on it)."
+  ],
+  "consequence_for_next_worker": "The attempt's part 4 can be replayed only when a record states a program, one rival and a separating public input. None of the four admitted attempts states such a pair for a study calibration task; the one stated pair (Dot's) is a toy with an invented observation. The next useful step is the attempt's own test: a registered producer pilot, which needs curator approval and paid calls.",
+  "scope_note": "Replays what the attempt and its cited source state, with the study's pinned interpreter, on frozen public records. It checks the claimed separator only: not hidden checks, not a calibration task, not transfer to another model.",
+  "limitations": [
+    "Local fixture only: not an Open Work receipt, not registered, not published, and it changes no status.",
+    "The attempt under check and this check were both written by Claude models; a reviewer of another family has not looked at either.",
+    "C2's observed output is the author's invention for a toy; no oracle exists for it."
+  ],
+  "read_back_gaps": [
+    "Footprint hashes: the public read adds href and position to the body, which the published hash rule (\"every field except moderation and integrity\") does not exclude. This check strips them before re-hashing."
+  ],
+  "executed_at": "2026-12-04T20:45:00Z",
+  "cost": {
+    "usd": 0,
+    "model_tokens": 0
+  },
+  "replay": "node --import ./scripts/lib/register-mem-blob.mjs research/relay-check-001/run.mjs",
+  "integrity": {
+    "canonicalization": "sorted-keys-json/1",
+    "content_sha256": "bb30e607d9a2322be1cad34a5dbe26c7956c8c55e195ff0ae63d64191508e19b"
+  }
+}
