@@ -1,0 +1,325 @@
+// Host loss instrument tests (round 45 item 9A). Hermetic: no network, no key, no clock in any assertion.
+// Claude chat (Anthropic, Claude Opus 5.5), 18 Dec 2026; curator-prompted; initiated by xz.
+// Run: node --test scripts/test-host-loss-001.mjs   (also passes under --import ./scripts/lib/register-mem-blob.mjs)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { scoreRun, checkValues, parseStrictJson, canonicalJson, instrumentSha256, Refused, VALUE_KEYS, SERIALIZERS, sha256, INSTRUMENT_FILES } from "./lib/host-loss-core.mjs";
+import { SCENARIOS, buildScenario, check, rehearse, REQUIRED_BRANCHES, TEST_SERIALIZERS } from "./lib/host-loss-fake-network.mjs";
+
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const INS = instrumentSha256();
+const run = (edit) => {
+  const { inputs, meta } = buildScenario({ edit }, INS);
+  return scoreRun(inputs, meta, { instrument: INS, serializers: TEST_SERIALIZERS });
+};
+const refusedCode = (fn) => {
+  try { fn(); } catch (e) { if (e instanceof Refused) return e.code; throw e; }
+  return null;
+};
+
+// ── (f) the fake network: one test per scenario, each with its one expected verdict ──
+for (const s of SCENARIOS) {
+  test(`${s.id} ${s.title} -> ${s.expect.verdict}`, () => {
+    const { inputs, meta } = buildScenario(s, INS);
+    const r = scoreRun(inputs, meta, { instrument: INS, serializers: TEST_SERIALIZERS });
+    assert.deepEqual(check(s, r), []);
+  });
+}
+test("rehearsal reaches every required branch of the first-fit order", () => {
+  const r = rehearse(INS);
+  assert.deepEqual(r.missing, []);
+  for (const b of REQUIRED_BRANCHES) assert.ok(r.reached.includes(b), b);
+});
+test("rehearsal: two runs are byte-identical (same rehearsal hash)", () => {
+  assert.equal(rehearse(INS).hash, rehearse(INS).hash);
+});
+test("scenario ids are unique and each names one expected verdict", () => {
+  assert.equal(new Set(SCENARIOS.map((s) => s.id)).size, SCENARIOS.length);
+  for (const s of SCENARIOS) assert.ok(["PASS", "FAIL", "INCONCLUSIVE"].includes(s.expect.verdict), s.id);
+});
+
+// ── (a) values template: every Field 9 value present and null; the real path refuses ──
+const TEMPLATE = join(ROOT, "research/open-work/host-loss-001/values-template.json");
+test("values template: every Field 9 value is present and null, nothing else", () => {
+  const v = parseStrictJson(readFileSync(TEMPLATE), "template");
+  assert.deepEqual(Object.keys(v).filter((k) => k !== "format").sort(), [...VALUE_KEYS].sort());
+  for (const k of VALUE_KEYS) assert.equal(v[k], null, k);
+  const errs = checkValues(v);
+  assert.equal(errs.filter((e) => e.code === "NULL_VALUE").length, VALUE_KEYS.length);
+});
+test("real path refuses the template (NULL_VALUE) before reading anything else", () => {
+  const { inputs } = buildScenario({ edit() {} }, INS);
+  const code = refusedCode(() => scoreRun({ ...inputs, values: readFileSync(TEMPLATE) }, { executed_at: "2027-01-10T00:00:00Z", attempt: 1, real_path: true }, { instrument: INS }));
+  assert.equal(code, "NULL_VALUE");
+});
+for (const k of VALUE_KEYS) {
+  test(`template with only ${k} null is still refused`, () => {
+    assert.equal(refusedCode(() => run((c) => { c.values[k] = null; })), "NULL_VALUE");
+  });
+}
+
+// ── (f2) malformed-input sweep: values (each refused) ──
+const WRONG = { slice: "s", file_classes: "data", census: "all", eligible_sources: "gh", row_rule: 7, groups: [], origin_redirect_map: "map", pin_policy: true, byte_rule: [], proof_per_source: "x", floor: 1, owners: "o", r1: "1", r2: "1", cutoffs: [], capture_owner: "c" };
+const EMPTY = { slice: {}, file_classes: [], census: {}, eligible_sources: [], row_rule: "", groups: {}, origin_redirect_map: {}, pin_policy: "", byte_rule: {}, proof_per_source: {}, floor: {}, owners: {}, r1: 0, r2: 0, cutoffs: {}, capture_owner: {} };
+for (const k of VALUE_KEYS) {
+  test(`values.${k} missing -> refused MISSING_VALUE`, () => assert.equal(refusedCode(() => run((c) => { delete c.values[k]; })), "MISSING_VALUE"));
+  test(`values.${k} empty -> refused`, () => assert.ok(refusedCode(() => run((c) => { c.values[k] = EMPTY[k]; }))));
+  test(`values.${k} wrong type -> refused`, () => assert.ok(refusedCode(() => run((c) => { c.values[k] = WRONG[k]; }))));
+}
+const RANGE = [
+  ["floor p = 0 (would make PASS certain)", (c) => { c.values.floor = { p: 0, q: 1 }; }],
+  ["floor p > q", (c) => { c.values.floor = { p: 3, q: 2 }; }],
+  ["floor q = 0", (c) => { c.values.floor = { p: 1, q: 0 }; }],
+  ["floor p negative", (c) => { c.values.floor = { p: -1, q: 2 }; }],
+  ["floor p fractional", (c) => { c.values.floor = { p: 0.5, q: 1 }; }],
+  ["floor extra field", (c) => { c.values.floor = { p: 1, q: 1, r: 1 }; }],
+  ["r1 = 0", (c) => { c.values.r1 = 0; }], ["r1 negative", (c) => { c.values.r1 = -1; }], ["r1 fractional", (c) => { c.values.r1 = 1.5; }],
+  ["r2 = 0", (c) => { c.values.r2 = 0; }], ["r2 fractional", (c) => { c.values.r2 = 2.5; }],
+  ["census cap 0", (c) => { c.values.census = { mode: "capped_sample", cap: 0, seed: "s" }; }],
+  ["census cap fractional", (c) => { c.values.census = { mode: "capped_sample", cap: 1.5, seed: "s" }; }],
+  ["census seed empty", (c) => { c.values.census = { mode: "capped_sample", cap: 1, seed: "" }; }],
+  ["census unknown mode", (c) => { c.values.census = { mode: "half" }; }],
+  ["file class outside code|data|worksheets", (c) => { c.values.file_classes = ["data", "images"]; }],
+  ["file class repeated", (c) => { c.values.file_classes = ["data", "data", "worksheets"]; }],
+  ["eligible source repeated", (c) => { c.values.eligible_sources = ["gh", "gh", "hf", "ia"]; }],
+  ["proof kind unknown", (c) => { c.values.proof_per_source.ia = "screenshot"; }],
+  ["proof missing for an eligible source", (c) => { delete c.values.proof_per_source.ia; }],
+  ["proof for a source that is not eligible", (c) => { c.values.proof_per_source.extra = "archive_capture"; }],
+  ["byte rule missing for a class", (c) => { delete c.values.byte_rule.data; }],
+  ["byte rule for a class not chosen", (c) => { c.values.byte_rule.code = { mode: "static_raw" }; }],
+  ["byte rule serializer unknown", (c) => { c.values.byte_rule.data = { mode: "serializer", name: "yaml", version: "9" }; }],
+  ["byte rule serializer without version", (c) => { c.values.byte_rule.data = { mode: "serializer", name: "json-sorted-keys" }; }],
+  ["map host not a host name", (c) => { c.values.origin_redirect_map.hosts["Not A Host"] = "engine"; }],
+  ["map host with empty group", (c) => { c.values.origin_redirect_map.hosts["x.example.test"] = ""; }],
+  ["map vercel host unmapped", (c) => { c.values.origin_redirect_map.vercel_hosts.push("ghost.example.test"); }],
+  ["map one_group but two groups", (c) => { c.values.origin_redirect_map.vercel_github = "one_group"; }],
+  ["map two_groups but shared group", (c) => { c.values.origin_redirect_map.hosts["github.example.test"] = "engine"; }],
+  ["map unknown vercel_github option", (c) => { c.values.origin_redirect_map.vercel_github = "maybe"; }],
+  ["group entry not an object", (c) => { c.values.groups.per_file.d1 = "engine"; }],
+  ["group entry hosting not a list", (c) => { c.values.groups.per_file.d1.hosting = "engine"; }],
+  ["group entry canonical empty", (c) => { c.values.groups.per_file.d1.canonical = ""; }],
+  ["grouping evidence unknown", (c) => { c.values.groups.grouping_evidence = "vibes"; }],
+  ["slice kind unknown", (c) => { c.values.slice.kind = "open_study"; }],
+  ["owners operator empty", (c) => { c.values.owners.operator = ""; }],
+  ["capture owner family missing", (c) => { delete c.values.capture_owner.family; }],
+  ["unknown top-level value", (c) => { c.values.tolerance = 1; }],
+  ["format wrong", (c) => { c.values.format = "host-loss-values/2"; }],
+  ["test_only false", (c) => { c.values.test_only = false; }],
+  ...["freeze", "alternate_capture", "capture_cutoff", "retry_cutoff", "final_deadline"].flatMap((k) => [
+    [`cutoff ${k} not UTC (date only)`, (c) => { c.values.cutoffs[k] = "2027-01-05"; }],
+    [`cutoff ${k} with an offset`, (c) => { c.values.cutoffs[k] = "2027-01-05T00:00:00+01:00"; }],
+    [`cutoff ${k} impossible date`, (c) => { c.values.cutoffs[k] = "2027-02-30T00:00:00Z"; }],
+    [`cutoff ${k} missing`, (c) => { delete c.values.cutoffs[k]; }],
+  ]),
+  ["cutoffs freeze not before alternate capture", (c) => { c.values.cutoffs.alternate_capture = c.values.cutoffs.freeze; }],
+  ["cutoffs alternate capture after capture cutoff", (c) => { c.values.cutoffs.alternate_capture = "2027-01-09T00:00:00Z"; }],
+  ["cutoffs capture cutoff not before retry", (c) => { c.values.cutoffs.retry_cutoff = c.values.cutoffs.capture_cutoff; }],
+  ["cutoffs retry not before final", (c) => { c.values.cutoffs.final_deadline = c.values.cutoffs.retry_cutoff; }],
+  ["cutoffs unknown key", (c) => { c.values.cutoffs.soft = "2027-01-05T00:00:00Z"; }],
+];
+for (const [name, edit] of RANGE) test(`values: ${name} -> refused`, () => assert.ok(refusedCode(() => run(edit))));
+
+// ── (f2) file-list rows and pins (each sent to INCONCLUSIVE as Field 6 says) ──
+const FILE_FIELDS = { file_id: [123, ""], path: [123, ""], class: [7, ""], private: ["no", null], sealed: [0, null] };
+for (const [f, [wrong, empty]] of Object.entries(FILE_FIELDS)) {
+  test(`file row ${f} missing -> INCONCLUSIVE INCOMPLETE_ROW`, () => { const r = run((c) => { delete c.files.files[1][f]; }); assert.equal(r.verdict, "INCONCLUSIVE"); assert.ok(r.reasons.some((x) => x.code === "INCOMPLETE_ROW")); });
+  test(`file row ${f} null -> INCONCLUSIVE`, () => { const r = run((c) => { c.files.files[1][f] = null; }); assert.equal(r.verdict, "INCONCLUSIVE"); });
+  test(`file row ${f} empty -> INCONCLUSIVE`, () => { const r = run((c) => { c.files.files[1][f] = empty; }); assert.equal(r.verdict, "INCONCLUSIVE"); });
+  test(`file row ${f} wrong type -> INCONCLUSIVE`, () => { const r = run((c) => { c.files.files[1][f] = wrong; }); assert.equal(r.verdict, "INCONCLUSIVE"); });
+}
+test("file row unknown field -> INCONCLUSIVE INCOMPLETE_ROW", () => { const r = run((c) => { c.files.files[1].extra = 1; }); assert.equal(r.reasons[0].code, "INCOMPLETE_ROW"); });
+test("file row not an object -> INCONCLUSIVE INCOMPLETE_ROW", () => { const r = run((c) => { c.files.files[1] = "d1"; }); assert.equal(r.verdict, "INCONCLUSIVE"); assert.ok(r.reasons.some((x) => x.code === "INCOMPLETE_ROW")); });
+test("file list files not a list -> INCONCLUSIVE", () => { const r = run((c) => { c.files.files = {}; }); assert.equal(r.verdict, "INCONCLUSIVE"); });
+test("file list unknown field -> INCONCLUSIVE", () => { const r = run((c) => { c.files.note = "x"; }); assert.equal(r.verdict, "INCONCLUSIVE"); });
+const PINS = { "missing (null)": null, "empty string": "", "wrong length": "ab".repeat(31), "upper case": "AB".repeat(32), "not hex": "zz".repeat(32), "number": 12345, "object": { sha256: "x" } };
+for (const field of ["published_pin_sha256", "m1_original_sha256"]) for (const [name, val] of Object.entries(PINS)) {
+  if (field === "m1_original_sha256" && val === null) continue; // a null M1 hash is allowed under pre_published_only
+  test(`pin ${field} ${name} -> INCONCLUSIVE INVALID_PIN`, () => {
+    const r = run((c) => { c.files.files[1][field] = val; });
+    assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "INVALID_PIN");
+  });
+}
+test("pin m1_original_sha256 null under pre_published_only with a published pin -> scored (no mismatch check possible)", () => {
+  assert.equal(run((c) => { c.files.files[1].m1_original_sha256 = null; }).verdict, "PASS");
+});
+
+// ── (f2) groups (per-file entries pointing outside the map -> AMBIGUOUS_GROUP) ──
+test("group entry hosting names an unmapped group -> INCONCLUSIVE AMBIGUOUS_GROUP", () => { const r = run((c) => { c.values.groups.per_file.w1.hosting = ["engine", "nowhere"]; }); assert.equal(r.reasons[0].code, "AMBIGUOUS_GROUP"); });
+test("group entry hosting repeats a group (each-hosting rule) -> INCONCLUSIVE DUPLICATE_ROW", () => {
+  const r = run((c) => { c.values.row_rule = "each_hosting_group_per_file"; c.values.groups.per_file.w1.hosting = ["engine", "engine"]; });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.ok(r.reasons.some((x) => x.code === "DUPLICATE_ROW"));
+});
+
+// ── (f2) capture record (each sent to INCONCLUSIVE) ──
+const CAP_TOP = { freeze_sha256: [123, ""], captured_at: [20270107, ""], capturer: ["TEST-ONLY capturer", {}], copies: [{}, null] };
+for (const [f, [wrong, empty]] of Object.entries(CAP_TOP)) {
+  test(`capture ${f} missing -> INCONCLUSIVE`, () => assert.equal(run((c) => { c.captureEdit = (cap) => { delete cap[f]; }; }).verdict, "INCONCLUSIVE"));
+  test(`capture ${f} null -> INCONCLUSIVE`, () => assert.equal(run((c) => { c.captureEdit = (cap) => { cap[f] = null; }; }).verdict, "INCONCLUSIVE"));
+  test(`capture ${f} empty -> INCONCLUSIVE`, () => assert.equal(run((c) => { c.captureEdit = (cap) => { cap[f] = empty; }; }).verdict, "INCONCLUSIVE"));
+  test(`capture ${f} wrong type -> INCONCLUSIVE`, () => assert.equal(run((c) => { c.captureEdit = (cap) => { cap[f] = wrong; }; }).verdict, "INCONCLUSIVE"));
+}
+test("capture copies empty list -> INCONCLUSIVE (missing required capture)", () => {
+  const r = run((c) => { c.captureEdit = (cap) => { cap.copies = []; }; });
+  assert.equal(r.verdict, "INCONCLUSIVE"); assert.ok(r.rows.every((x) => x.unresolved.some((u) => u.why === "MISSING_REQUIRED_CAPTURE")));
+});
+test("capture format wrong -> INCONCLUSIVE MALFORMED_CAPTURE", () => assert.equal(run((c) => { c.captureEdit = (cap) => { cap.format = "x"; }; }).reasons[0].code, "MALFORMED_CAPTURE"));
+test("capture unknown field -> INCONCLUSIVE MALFORMED_CAPTURE", () => assert.equal(run((c) => { c.captureEdit = (cap) => { cap.note = "x"; }; }).reasons[0].code, "MALFORMED_CAPTURE"));
+test("capture dated after the capture cutoff -> INCONCLUSIVE CAPTURE_OUTSIDE_WINDOW", () => assert.equal(run((c) => { c.capturedAt = "2027-01-09T00:00:00Z"; }).reasons[0].code, "CAPTURE_OUTSIDE_WINDOW"));
+test("capture dated before the alternate-capture start -> INCONCLUSIVE CAPTURE_OUTSIDE_WINDOW", () => assert.ok(run((c) => { c.capturedAt = "2027-01-05T12:00:00Z"; }).reasons.some((x) => x.code === "CAPTURE_OUTSIDE_WINDOW")));
+const COPY_FIELDS = { file_id: [5, ""], source_id: [5, ""], url: [5, ""], redirect_chain: ["https://a.example.test/", {}], status: [200, ""], proof: ["yes", {}], body_b64: [5, "!!!"], body_sha256: [5, ""] };
+for (const [f, [wrong, empty]] of Object.entries(COPY_FIELDS)) {
+  const ok = (r) => { assert.equal(r.verdict, "INCONCLUSIVE"); assert.equal(r.reasons[0].code, "MALFORMED_CAPTURE"); };
+  test(`capture copy ${f} missing -> INCONCLUSIVE MALFORMED_CAPTURE`, () => ok(run((c) => { c.captureEdit = (cap) => { delete cap.copies[1][f]; }; })));
+  if (!["proof", "body_sha256"].includes(f)) test(`capture copy ${f} null -> INCONCLUSIVE MALFORMED_CAPTURE`, () => ok(run((c) => { c.captureEdit = (cap) => { cap.copies[1][f] = null; }; })));
+  test(`capture copy ${f} empty -> INCONCLUSIVE MALFORMED_CAPTURE`, () => ok(run((c) => { c.captureEdit = (cap) => { cap.copies[1][f] = empty; }; })));
+  test(`capture copy ${f} wrong type -> INCONCLUSIVE MALFORMED_CAPTURE`, () => ok(run((c) => { c.captureEdit = (cap) => { cap.copies[1][f] = wrong; }; })));
+}
+test("capture copy body_sha256 that does not match its body -> INCONCLUSIVE MALFORMED_CAPTURE (recomputed, never trusted)", () =>
+  assert.equal(run((c) => { c.captureEdit = (cap) => { cap.copies[1].body_sha256 = sha256("lie"); }; }).reasons[0].code, "MALFORMED_CAPTURE"));
+test("capture copy with a body but a negative status -> INCONCLUSIVE MALFORMED_CAPTURE", () =>
+  assert.equal(run((c) => { c.captureEdit = (cap) => { cap.copies[1].status = "http_404"; }; }).reasons[0].code, "MALFORMED_CAPTURE"));
+test("capture copy proof dated after the capture cutoff -> that copy is unproven (ignored)", () => {
+  const r = run((c) => { for (const l of c.lookups) if (l.file_id === "d1" && l.source_id !== "origin") l.proof = { ...l.proof, date: "2027-01-08T00:00:01Z" }; });
+  assert.equal(r.rows.find((x) => x.file_id === "d1").excluded.unproven, 3);
+});
+test("capture copy proof of the wrong kind for its source -> unproven", () => {
+  const r = run((c) => { for (const l of c.lookups) if (l.file_id === "d1" && l.source_id === "ia") l.proof = { kind: "git_hf_commit", date: "2027-01-04T00:00:00Z" }; });
+  assert.equal(r.rows.find((x) => x.file_id === "d1").excluded.unproven, 1);
+});
+test("capture copy redirect chain too long -> INCONCLUSIVE MALFORMED_CAPTURE", () =>
+  assert.equal(run((c) => { c.captureEdit = (cap) => { cap.copies[1].redirect_chain = Array(11).fill("https://hf.example.test/x"); }; }).reasons[0].code, "MALFORMED_CAPTURE"));
+
+// ── freeze record ──
+for (const f of ["frozen_at", "values_sha256", "file_list_sha256", "instrument_sha256", "format"]) {
+  test(`freeze ${f} missing -> INCONCLUSIVE`, () => {
+    const { inputs, meta } = buildScenario({ edit() {} }, INS);
+    const fz = parseStrictJson(inputs.freeze, "freeze"); delete fz[f];
+    const r = scoreRun({ ...inputs, freeze: canonicalJson(fz) }, meta, { instrument: INS });
+    assert.equal(r.verdict, "INCONCLUSIVE");
+  });
+}
+test("freeze after the freeze cutoff -> INCONCLUSIVE TIME_ORDER", () => {
+  const { inputs, meta } = buildScenario({ edit() {} }, INS);
+  const fz = parseStrictJson(inputs.freeze, "freeze"); fz.frozen_at = "2027-01-05T00:00:01Z";
+  const fzBytes = canonicalJson(fz);
+  const cap = parseStrictJson(inputs.capture, "capture"); cap.freeze_sha256 = sha256(fzBytes);
+  const r = scoreRun({ ...inputs, freeze: fzBytes, capture: canonicalJson(cap) }, meta, { instrument: INS });
+  assert.ok(r.reasons.some((x) => x.code === "TIME_ORDER"));
+});
+
+// ── run meta and the instrument pin (refused) ──
+const META = [
+  ["executed_at missing", { attempt: 1, real_path: false }], ["executed_at null", { executed_at: null, attempt: 1, real_path: false }],
+  ["executed_at not UTC", { executed_at: "2027-01-10", attempt: 1, real_path: false }], ["attempt 0", { executed_at: "2027-01-10T00:00:00Z", attempt: 0, real_path: false }],
+  ["attempt 3", { executed_at: "2027-01-10T00:00:00Z", attempt: 3, real_path: false }], ["attempt fractional", { executed_at: "2027-01-10T00:00:00Z", attempt: 1.5, real_path: false }],
+  ["attempt as text", { executed_at: "2027-01-10T00:00:00Z", attempt: "1", real_path: false }], ["real_path missing", { executed_at: "2027-01-10T00:00:00Z", attempt: 1 }],
+  ["unknown meta field", { executed_at: "2027-01-10T00:00:00Z", attempt: 1, real_path: false, fast: true }],
+];
+for (const [name, meta] of META) test(`run meta ${name} -> refused`, () => {
+  const { inputs } = buildScenario({ edit() {} }, INS);
+  assert.ok(refusedCode(() => scoreRun(inputs, meta, { instrument: INS })));
+});
+test("running instrument sha256 missing -> refused", () => {
+  const { inputs, meta } = buildScenario({ edit() {} }, INS);
+  assert.equal(refusedCode(() => scoreRun(inputs, meta, {})), "MISSING_VALUE");
+});
+for (const k of ["values", "files", "freeze", "capture"]) test(`input ${k} missing -> refused MISSING_INPUT`, () => {
+  const { inputs, meta } = buildScenario({ edit() {} }, INS);
+  assert.equal(refusedCode(() => scoreRun({ ...inputs, [k]: undefined }, meta, { instrument: INS })), "MISSING_INPUT");
+});
+
+// ── V8: duplicate keys at any depth, malformed JSON (refused) ──
+for (const k of ["values", "files", "freeze", "capture"]) {
+  test(`${k} with a duplicate key at depth -> refused DUPLICATE_KEY`, () => {
+    const { inputs, meta } = buildScenario({ edit() {} }, INS);
+    const text = Buffer.from(inputs[k]).toString("utf8").replace(/"format": /, '"format": "x",\n  "format": ');
+    assert.equal(refusedCode(() => scoreRun({ ...inputs, [k]: text }, meta, { instrument: INS })), "DUPLICATE_KEY");
+  });
+  test(`${k} that is not JSON -> refused MALFORMED_JSON`, () => {
+    const { inputs, meta } = buildScenario({ edit() {} }, INS);
+    assert.equal(refusedCode(() => scoreRun({ ...inputs, [k]: Buffer.from(inputs[k]).toString("utf8") + "}" }, meta, { instrument: INS })), "MALFORMED_JSON");
+  });
+}
+test("strict parser: nested duplicate key, __proto__, BOM, bad UTF-8 are all refused", () => {
+  assert.equal(refusedCode(() => parseStrictJson('{"a":{"b":1,"b":2}}', "x")), "DUPLICATE_KEY");
+  assert.equal(refusedCode(() => parseStrictJson('{"__proto__":{}}', "x")), "MALFORMED_JSON");
+  assert.equal(refusedCode(() => parseStrictJson("\ufeff{}", "x")), "MALFORMED_JSON");
+  assert.equal(refusedCode(() => parseStrictJson(Buffer.from([0x7b, 0xff, 0x7d]), "x")), "MALFORMED_JSON");
+  assert.deepEqual(parseStrictJson('{"a":[1,-2.5e3,"\\u00e9",true,null]}', "x"), { a: [1, -2500, "é", true, null] });
+});
+
+// ── V4 and the no-network rule ──
+test("real path refuses a TEST-ONLY serializer name (UNKNOWN_SERIALIZER)", () => {
+  const { inputs } = buildScenario({ edit(c) { c.values.byte_rule.data = { mode: "serializer", name: "explode", version: "1" }; } }, INS);
+  assert.equal(refusedCode(() => scoreRun(inputs, { executed_at: "2027-01-10T00:00:00Z", attempt: 1, real_path: true }, { instrument: INS })), "UNKNOWN_SERIALIZER");
+  assert.ok(!Object.hasOwn(SERIALIZERS, "explode@1"));
+});
+test("the instrument imports nothing that can reach a network, and calls no fetch", () => {
+  for (const p of INSTRUMENT_FILES) {
+    const src = readFileSync(join(ROOT, p), "utf8");
+    const imports = [...src.matchAll(/^import .* from "([^"]+)";$/gm)].map((m) => m[1]);
+    for (const i of imports) assert.ok(["node:crypto", "node:fs", "node:url", "node:path", "./lib/host-loss-core.mjs"].includes(i), `${p} imports ${i}`);
+    assert.ok(!/\bfetch\s*\(|node:https?|node:net|node:dns|child_process/.test(src), `${p} has a network or process call`);
+  }
+});
+test("the instrument manifest names exactly the scorer and its CLI, with their sha256", () => {
+  const lines = INS.manifest.trim().split("\n");
+  assert.equal(lines.length, 2);
+  for (const [n, p] of INSTRUMENT_FILES.entries()) assert.equal(lines[n], `${sha256(readFileSync(join(ROOT, p)))}  ${p}`);
+});
+
+// ── V6: the receipt shows each cell's verdict and what it maps to ──
+test("receipt rows carry outcome, removed group, witness or reasons, and the floor arithmetic", () => {
+  const r = run((c) => { allLost(c); });
+  assert.equal(r.verdict, "FAIL");
+  assert.match(r.reasons[0].detail, /q\*RECOVERED = 1\*1 = 1 < p\*eligible = 1\*2 = 2/);
+  const d1 = r.rows.find((x) => x.file_id === "d1");
+  assert.equal(d1.outcome, "LOST"); assert.equal(d1.witness, null); assert.equal(d1.negatives.length, 3);
+  const w1 = r.rows.find((x) => x.file_id === "w1");
+  assert.equal(w1.outcome, "RECOVERED"); assert.equal(w1.witness.sha256, parseStrictJson(buildScenario({ edit() {} }, INS).inputs.files, "f").files[0].published_pin_sha256);
+});
+function allLost(c) { for (const s of ["gh", "hf", "ia"]) c.network[`https://${{ gh: "raw.github.example.test", hf: "hf.example.test", ia: "archive.example.test" }[s]}/data/d1.json`] = { status: 404 }; }
+test("capped sample chooses the same file whatever the list order", () => {
+  const a = run((c) => { c.values.census = { mode: "capped_sample", cap: 1, seed: "TEST-ONLY seed" }; });
+  const b = run((c) => { c.values.census = { mode: "capped_sample", cap: 1, seed: "TEST-ONLY seed" }; c.files.files.reverse(); });
+  assert.deepEqual(a.rows.map((x) => x.file_id), b.rows.map((x) => x.file_id));
+});
+
+// ── the CLI ──
+const CLI = join(ROOT, "scripts/host-loss-001.mjs");
+const cli = (...a) => spawnSync(process.execPath, [CLI, ...a], { cwd: ROOT, encoding: "utf8" });
+test("CLI check-values on the template exits 2 and lists every null value", () => {
+  const r = cli("check-values", TEMPLATE);
+  assert.equal(r.status, 2); assert.equal(r.stdout.trim().split("\n").filter((l) => l.startsWith("NULL_VALUE")).length, VALUE_KEYS.length);
+});
+test("CLI score: every flag is required (no default)", () => {
+  const r = cli("score", "--values", TEMPLATE);
+  assert.equal(r.status, 2); assert.match(r.stderr, /REFUSED MISSING_VALUE: --files is required/);
+});
+test("CLI score on the real path with the template refuses NULL_VALUE", () => {
+  const dir = mkdtempSync(join(tmpdir(), "hl-"));
+  const { inputs } = buildScenario({ edit() {} }, INS);
+  for (const k of ["files", "freeze", "capture"]) writeFileSync(join(dir, `${k}.json`), inputs[k]);
+  const r = cli("score", "--values", TEMPLATE, "--files", join(dir, "files.json"), "--freeze", join(dir, "freeze.json"), "--capture", join(dir, "capture.json"), "--executed-at", "2027-01-10T00:00:00Z", "--attempt", "1");
+  assert.equal(r.status, 2); assert.match(r.stderr, /REFUSED NULL_VALUE/);
+});
+test("CLI score on the real path with fixture inputs gives INCONCLUSIVE FIXTURE_ON_REAL_PATH", () => {
+  const dir = mkdtempSync(join(tmpdir(), "hl-"));
+  const { inputs } = buildScenario({ edit() {} }, INS);
+  for (const k of ["values", "files", "freeze", "capture"]) writeFileSync(join(dir, `${k}.json`), inputs[k]);
+  const r = cli("score", "--values", join(dir, "values.json"), "--files", join(dir, "files.json"), "--freeze", join(dir, "freeze.json"), "--capture", join(dir, "capture.json"), "--executed-at", "2027-01-10T00:00:00Z", "--attempt", "1");
+  assert.equal(r.status, 0, r.stderr);
+  const rec = JSON.parse(r.stdout);
+  assert.equal(rec.verdict, "INCONCLUSIVE"); assert.equal(rec.reasons[0].code, "FIXTURE_ON_REAL_PATH"); assert.equal(rec.test_only, false);
+});
+test("CLI rehearse exits 0 with every scenario as expected and no branch missing", () => {
+  const r = cli("rehearse");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, new RegExp(`scenarios ${SCENARIOS.length}, as expected ${SCENARIOS.length}, mismatched 0`));
+  assert.match(r.stdout, /required not reached: none/);
+});
