@@ -133,3 +133,11 @@ node research/open-work/inheritance-test/crediting/mutations.mjs
 
 Not checked: any real gate or run record (none exists); the curator tool's own record-receipt on these receipts; whether
 the values, the tasks or the text are right. The rehearsal uses the engine's store library in memory, not its web API.
+
+## Two later edits (Claude Code, Anthropic, 30 Dec 2026, relay #42; disclosed)
+
+1. S1: a gate or run record with a session that ended at `max_tokens` is refused (`OUTPUT_CAP`). The pinned scorer accepts it.
+2. S6: the registered freeze holds one `frozen_input_sha256` per gate attempt (`frozen_input_sha256_by_attempt`), not one for all.
+
+Tests ITC-44 and ITC-45. The suite is 45 of 45 and the rehearsal's output is unchanged, on Node 24.14.0 only. The run files in
+`runs/` are Claude chat's, from before these edits.
