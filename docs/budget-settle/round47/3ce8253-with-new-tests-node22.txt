@@ -1,0 +1,380 @@
+node v22.24.0 | tree 3ce82538324c9eb77ef5a4572c0017ef2d55ad04 with scripts/test-budget-settle.mjs of 0740929 laid on it
+TAP version 13
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-557Z__iashro__15000000.json
+# [budget] rolling-30d spent ~$0.12 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.12.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-581Z__v4g9nv__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-584Z__ppo199__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-588Z__po2uq4__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-590Z__d9kijt__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-592Z__0rqrxt__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-611Z__708ddn__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-612Z__wvjw06__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-614Z__7jiuh9__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-620Z__4afo3e__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-621Z__1na62w__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-622Z__qhs9pg__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-625Z__213klg__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-769Z__9x32yb__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-772Z__fxdfyl__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-773Z__ybngc8__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-774Z__08fpu3__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-775Z__rqaagl__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-775Z__f7b259__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-776Z__6jro4v__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-776Z__vg2pib__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-777Z__tnjb2q__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-778Z__l2g1k6__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-779Z__olloai__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-780Z__5pfgwb__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-780Z__v8wkko__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-786Z__nqufmi__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-790Z__pzgdca__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-796Z__zuy1zy__15000000.json
+# [budget] rolling-30d spent ~$15.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$30.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-796Z__knxddv__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-799Z__9htfa3__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-803Z__g1tocl__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-810Z__up4t6t__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "bind test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-813Z__gxqn8j__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-850Z__2i1ykq__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-851Z__v9hl3o__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-851Z__j3hrdv__15000000.json
+# [budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+# [budget] reservation budget/spend/2026-12-20/2026-12-20T03-12-19-852Z__afra2k__15000000.json
+# Subtest: BS-01 reserve 15 then settle 0.21: the window counts 0.21
+ok 1 - BS-01 reserve 15 then settle 0.21: the window counts 0.21
+  ---
+  duration_ms: 30.895083
+  type: 'test'
+  ...
+# Subtest: BS-02 other markers keep counting: council 0.12 + reservation 15 settled to 0.21 counts 0.33
+ok 2 - BS-02 other markers keep counting: council 0.12 + reservation 15 settled to 0.21 counts 0.33
+  ---
+  duration_ms: 2.59275
+  type: 'test'
+  ...
+# Subtest: BS-03 a second settle of the same reservation is refused and writes nothing
+ok 3 - BS-03 a second settle of the same reservation is refused and writes nothing
+  ---
+  duration_ms: 4.561875
+  type: 'test'
+  ...
+# Subtest: BS-04 two settle records for one reservation (a race, or one forced in) are a conflict: both at 0.21, the reservation counts in full
+ok 4 - BS-04 two settle records for one reservation (a race, or one forced in) are a conflict: both at 0.21, the reservation counts in full
+  ---
+  duration_ms: 1.2145
+  type: 'test'
+  ...
+# Subtest: BS-05 settle above the reservation: the larger (the real spend) counts
+ok 5 - BS-05 settle above the reservation: the larger (the real spend) counts
+  ---
+  duration_ms: 2.222833
+  type: 'test'
+  ...
+# Subtest: BS-06 settle of a missing reservation is refused, and a record forced in for one changes nothing
+ok 6 - BS-06 settle of a missing reservation is refused, and a record forced in for one changes nothing
+  ---
+  duration_ms: 1.320417
+  type: 'test'
+  ...
+# Subtest: BS-07 a reservation outside the window is refused (it already counts nothing)
+ok 7 - BS-07 a reservation outside the window is refused (it already counts nothing)
+  ---
+  duration_ms: 0.790584
+  type: 'test'
+  ...
+# Subtest: BS-08 with no settle record the window is byte-identical to main's sum (empty, mixed, out-of-window, junk, 2,500 markers over three pages)
+ok 8 - BS-08 with no settle record the window is byte-identical to main's sum (empty, mixed, out-of-window, junk, 2,500 markers over three pages)
+  ---
+  duration_ms: 16.518084
+  type: 'test'
+  ...
+# Subtest: BS-09 fail closed: a list error on the markers or on the settle records refuses
+ok 9 - BS-09 fail closed: a list error on the markers or on the settle records refuses
+  ---
+  duration_ms: 3.294208
+  type: 'test'
+  ...
+# Subtest: BS-10 a malformed settle record leaves the reservation counted in full (one row per fault)
+ok 10 - BS-10 a malformed settle record leaves the reservation counted in full (one row per fault)
+  ---
+  duration_ms: 5.369375
+  type: 'test'
+  ...
+# Subtest: BS-11 an unreadable settle body leaves the reservation counted in full
+ok 11 - BS-11 an unreadable settle body leaves the reservation counted in full
+  ---
+  duration_ms: 0.162834
+  type: 'test'
+  ...
+# Subtest: BS-12 the CLI's default is a dry run: it prints the window before and after and writes nothing
+ok 12 - BS-12 the CLI's default is a dry run: it prints the window before and after and writes nothing
+  ---
+  duration_ms: 1.278334
+  type: 'test'
+  ...
+# Subtest: BS-13 --yes writes exactly one record: it names the reservation, the real spend, the spend file (text and sha256) and a verified act
+ok 13 - BS-13 --yes writes exactly one record: it names the reservation, the real spend, the spend file (text and sha256) and a verified act
+  ---
+  duration_ms: 1.290917
+  type: 'test'
+  ...
+# Subtest: BS-14 refusals before any read: a bad pathname, a bad amount, a missing proof file
+ok 14 - BS-14 refusals before any read: a bad pathname, a bad amount, a missing proof file
+  ---
+  duration_ms: 2.2145
+  type: 'test'
+  ...
+# Subtest: BS-15 a failed write is reported as not confirmed (exit 3), never as written
+ok 15 - BS-15 a failed write is reported as not confirmed (exit 3), never as written
+  ---
+  duration_ms: 1.467292
+  type: 'test'
+  ...
+# Subtest: BS-16 amounts: rounded UP past six decimals, so the window never counts less than the real spend
+ok 16 - BS-16 amounts: rounded UP past six decimals, so the window never counts less than the real spend
+  ---
+  duration_ms: 0.071625
+  type: 'test'
+  ...
+# Subtest: BS-17 the command line: usage exits 2; no act key refuses; a dry run on an empty in-memory ledger refuses with exit 1 and writes nothing
+ok 17 - BS-17 the command line: usage exits 2; no act key refuses; a dry run on an empty in-memory ledger refuses with exit 1 and writes nothing
+  ---
+  duration_ms: 141.023292
+  type: 'test'
+  ...
+# Subtest: R45-B1 a proof sha256 given as an array (that prints as the hex) is refused: the reservation counts in full
+ok 18 - R45-B1 a proof sha256 given as an array (that prints as the hex) is refused: the reservation counts in full
+  ---
+  duration_ms: 0.7145
+  type: 'test'
+  ...
+# Subtest: R45-B2 a conflict never counts less than the reservation or the highest valid settled amount
+ok 19 - R45-B2 a conflict never counts less than the reservation or the highest valid settled amount
+  ---
+  duration_ms: 1.3465
+  type: 'test'
+  ...
+# Subtest: R45-B3 the amount is the spend file's: an operator amount below it is refused, and a record carrying one is ignored
+ok 20 - R45-B3 the amount is the spend file's: an operator amount below it is refused, and a record carrying one is ignored
+  ---
+  duration_ms: 1.707167
+  type: 'test'
+  ...
+# Subtest: R45-Q3 a council marker cannot be settled: the CLI refuses and a record forced in for it is ignored
+ok 21 - R45-Q3 a council marker cannot be settled: the CLI refuses and a record forced in for it is ignored
+  ---
+  duration_ms: 0.887625
+  type: 'test'
+  ...
+# Subtest: R45-NOTE an impossible ISO-shaped settled_at is refused as malformed-settled-at, never thrown; spending is not paused
+ok 22 - R45-NOTE an impossible ISO-shaped settled_at is refused as malformed-settled-at, never thrown; spending is not paused
+  ---
+  duration_ms: 0.541042
+  type: 'test'
+  ...
+# Subtest: POL-Q2a a settle without a decision-log number: the CLI refuses and a record without one is ignored
+ok 23 - POL-Q2a a settle without a decision-log number: the CLI refuses and a record without one is ignored
+  ---
+  duration_ms: 0.538209
+  type: 'test'
+  ...
+# Subtest: POL-Q2b a malformed decision-log number: refused by the CLI, ignored by the window
+ok 24 - POL-Q2b a malformed decision-log number: refused by the CLI, ignored by the window
+  ---
+  duration_ms: 8.526166
+  type: 'test'
+  ...
+# Subtest: POL-Q3 a marker that is not a paid-run reservation (council, cron, no kind, unreadable body) cannot be settled
+ok 25 - POL-Q3 a marker that is not a paid-run reservation (council, cron, no kind, unreadable body) cannot be settled
+  ---
+  duration_ms: 5.016667
+  type: 'test'
+  ...
+# Subtest: POL-Q1a --real-usd is only a cross-check: any difference from the spend file refuses; exact agreement, or no --real-usd, takes the file's amount
+ok 26 - POL-Q1a --real-usd is only a cross-check: any difference from the spend file refuses; exact agreement, or no --real-usd, takes the file's amount
+  ---
+  duration_ms: 3.892625
+  type: 'test'
+  ...
+# Subtest: POL-Q1b a spend file without a usable spent_usd (missing, negative, NaN, null, text, not JSON, an array, an exponent) is refused
+ok 27 - POL-Q1b a spend file without a usable spent_usd (missing, negative, NaN, null, text, not JSON, an array, an exponent) is refused
+  ---
+  duration_ms: 5.163959
+  type: 'test'
+  ...
+# Subtest: R46-F1 another run's spend file is refused for this reservation, by the CLI and by the window
+ok 28 - R46-F1 another run's spend file is refused for this reservation, by the CLI and by the window
+  ---
+  duration_ms: 3.320083
+  type: 'test'
+  ...
+# Subtest: R46-F2 an ambiguous spend report (a duplicate key anywhere) is refused before any reduction
+ok 29 - R46-F2 an ambiguous spend report (a duplicate key anywhere) is refused before any reduction
+  ---
+  duration_ms: 3.8345
+  type: 'test'
+  ...
+# Subtest: R46-F3 a form-only DL is not a curator act: an unrelated DL-0001 is refused by the CLI and ignored by the window
+ok 30 - R46-F3 a form-only DL is not a curator act: an unrelated DL-0001 is refused by the CLI and ignored by the window
+  ---
+  duration_ms: 7.4445
+  type: 'test'
+  ...
+# Subtest: R46-NOTE3 the --real-usd cross-check needs exact decimal agreement, not the same microdollar
+ok 31 - R46-NOTE3 the --real-usd cross-check needs exact decimal agreement, not the same microdollar
+  ---
+  duration_ms: 2.952166
+  type: 'test'
+  ...
+# Subtest: R46-BIND the reservation pathname reaches the run: preflightSpend returns it, the preflight CLI can write it to a file
+ok 32 - R46-BIND the reservation pathname reaches the run: preflightSpend returns it, the preflight CLI can write it to a file
+  ---
+  duration_ms: 36.475667
+  type: 'test'
+  ...
+# Subtest: R47-F1 an approved/declined pair with identical details: the approval is an act, the declined decision is refused
+not ok 33 - R47-F1 an approved/declined pair with identical details: the approval is an act, the declined decision is refused
+  ---
+  duration_ms: 0.986917
+  type: 'test'
+  location: '/private/tmp/claude-501/s/201604934908/scratchpad/b-settle-old/scripts/test-budget-settle.mjs:756:1'
+  failureType: 'testCodeFailure'
+  error: 'declined in prose: a declined decision must be refused (observed null, matched)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: ~
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/201604934908/scratchpad/b-settle-old/scripts/test-budget-settle.mjs:769:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R47-F1 a prose-only mention is refused: describing the settle, even as approved, is not the structured act
+not ok 34 - R47-F1 a prose-only mention is refused: describing the settle, even as approved, is not the structured act
+  ---
+  duration_ms: 0.525917
+  type: 'test'
+  location: '/private/tmp/claude-501/s/201604934908/scratchpad/b-settle-old/scripts/test-budget-settle.mjs:786:1'
+  failureType: 'testCodeFailure'
+  error: 'prose naming all three, approved in words'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: ~
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/201604934908/scratchpad/b-settle-old/scripts/test-budget-settle.mjs:800:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R47-F1 a structured authorization for another reservation, digest or amount is refused (the prose names the right ones)
+not ok 35 - R47-F1 a structured authorization for another reservation, digest or amount is refused (the prose names the right ones)
+  ---
+  duration_ms: 0.523333
+  type: 'test'
+  location: '/private/tmp/claude-501/s/201604934908/scratchpad/b-settle-old/scripts/test-budget-settle.mjs:808:1'
+  failureType: 'testCodeFailure'
+  error: 'another reservation'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: ''
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/201604934908/scratchpad/b-settle-old/scripts/test-budget-settle.mjs:819:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R47-F1 a malformed authorization is refused by the one strict parser: duplicate key, BOM, trailing content, extra or missing keys
+not ok 36 - R47-F1 a malformed authorization is refused by the one strict parser: duplicate key, BOM, trailing content, extra or missing keys
+  ---
+  duration_ms: 0.479042
+  type: 'test'
+  location: '/private/tmp/claude-501/s/201604934908/scratchpad/b-settle-old/scripts/test-budget-settle.mjs:829:1'
+  failureType: 'testCodeFailure'
+  error: 'duplicate decision (decline, then authorize): a malformed authorization must be refused (observed null, matched)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: ~
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/201604934908/scratchpad/b-settle-old/scripts/test-budget-settle.mjs:854:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R47-F1 an untrusted record: the CLI's --yes takes the act only from the canonical governance/decision-log.md
+not ok 37 - R47-F1 an untrusted record: the CLI's --yes takes the act only from the canonical governance/decision-log.md
+  ---
+  duration_ms: 37.399625
+  type: 'test'
+  location: '/private/tmp/claude-501/s/201604934908/scratchpad/b-settle-old/scripts/test-budget-settle.mjs:867:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /--yes takes the curator's act only from the canonical decision log/. Input:
+    
+    '[settle] REFUSED: no reservation budget/spend/2026-12-20/2026-12-20T03-12-19-852Z__abc123__15000000.json inside the rolling window. Nothing was written.\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    [settle] REFUSED: no reservation budget/spend/2026-12-20/2026-12-20T03-12-19-852Z__abc123__15000000.json inside the rolling window. Nothing was written.
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///private/tmp/claude-501/s/201604934908/scratchpad/b-settle-old/scripts/test-budget-settle.mjs:876:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 32
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 418.284916
+=== exit 1

@@ -1,0 +1,337 @@
+node v24.14.0 | HEAD ce2f92e13dbbfc98417a557c7eb8ae2eda74ab61 | test file from 51cf7f9
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.12 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.12.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$15.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$30.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "settle test" est ~$15.00 → projected ~$15.00.
+[budget] rolling-30d spent ~$0.00 / ceiling $95.00 (cap $100.00). "bind test" est ~$15.00 → projected ~$15.00.
+✔ BS-01 reserve 15 then settle 0.21: the window counts 0.21 (17.019416ms)
+✔ BS-02 other markers keep counting: council 0.12 + reservation 15 settled to 0.21 counts 0.33 (1.944875ms)
+✔ BS-03 a second settle of the same reservation is refused and writes nothing (3.858292ms)
+✖ BS-04 two settle records for one reservation (a race, or one forced in) are a conflict: both at 0.21, the reservation counts in full (0.720042ms)
+✔ BS-05 settle above the reservation: the larger (the real spend) counts (1.294791ms)
+✖ BS-06 settle of a missing reservation is refused, and a record forced in for one changes nothing (0.805875ms)
+✔ BS-07 a reservation outside the window is refused (it already counts nothing) (0.530375ms)
+✔ BS-08 with no settle record the window is byte-identical to main's sum (empty, mixed, out-of-window, junk, 2,500 markers over three pages) (15.450542ms)
+✔ BS-09 fail closed: a list error on the markers or on the settle records refuses (2.719ms)
+✖ BS-10 a malformed settle record leaves the reservation counted in full (one row per fault) (0.354209ms)
+✔ BS-11 an unreadable settle body leaves the reservation counted in full (0.080125ms)
+✔ BS-12 the CLI's default is a dry run: it prints the window before and after and writes nothing (0.973458ms)
+✖ BS-13 --yes writes exactly one record: it names the reservation, the real spend, the spend file (text and sha256) and a verified act (1.326083ms)
+✔ BS-14 refusals before any read: a bad pathname, a bad amount, a missing proof file (1.631125ms)
+✔ BS-15 a failed write is reported as not confirmed (exit 3), never as written (0.776541ms)
+✔ BS-16 amounts: rounded UP past six decimals, so the window never counts less than the real spend (0.057583ms)
+✖ BS-17 the command line: usage exits 2; no act key refuses; a dry run on an empty in-memory ledger refuses with exit 1 and writes nothing (100.501708ms)
+✖ R45-B1 a proof sha256 given as an array (that prints as the hex) is refused: the reservation counts in full (0.177875ms)
+✖ R45-B2 a conflict never counts less than the reservation or the highest valid settled amount (0.141208ms)
+✖ R45-B3 the amount is the spend file's: an operator amount below it is refused, and a record carrying one is ignored (1.406834ms)
+✖ R45-Q3 a council marker cannot be settled: the CLI refuses and a record forced in for it is ignored (0.678917ms)
+✖ R45-NOTE an impossible ISO-shaped settled_at is refused as malformed-settled-at, never thrown; spending is not paused (0.099208ms)
+✖ POL-Q2a a settle without a decision-log number: the CLI refuses and a record without one is ignored (0.378625ms)
+✖ POL-Q2b a malformed decision-log number: refused by the CLI, ignored by the window (0.553541ms)
+✖ POL-Q3 a marker that is not a paid-run reservation (council, cron, no kind, unreadable body) cannot be settled (0.627875ms)
+✖ POL-Q1a --real-usd is only a cross-check: any difference from the spend file refuses; exact agreement, or no --real-usd, takes the file's amount (1.841083ms)
+✖ POL-Q1b a spend file without a usable spent_usd (missing, negative, NaN, null, text, not JSON, an array, an exponent) is refused (0.985042ms)
+✖ R46-F1 another run's spend file is refused for this reservation, by the CLI and by the window (1.220125ms)
+✖ R46-F2 an ambiguous spend report (a duplicate key anywhere) is refused before any reduction (0.818625ms)
+✖ R46-F3 a form-only DL is not a curator act: an unrelated DL-0001 is refused by the CLI and ignored by the window (0.645875ms)
+✖ R46-NOTE3 the --real-usd cross-check needs exact decimal agreement, not the same microdollar (0.736667ms)
+✖ R46-BIND the reservation pathname reaches the run: preflightSpend returns it, the preflight CLI can write it to a file (0.388916ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 12
+ℹ fail 20
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 220.82975
+
+✖ failing tests:
+
+test at scripts/test-budget-settle.mjs:150:1
+✖ BS-04 two settle records for one reservation (a race, or one forced in) are a conflict: both at 0.21, the reservation counts in full (0.720042ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at writeArgs (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:111:13)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:153:27)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:167:1
+✖ BS-06 settle of a missing reservation is refused, and a record forced in for one changes nothing (0.805875ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at writeArgs (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:111:13)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:175:27)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:228:1
+✖ BS-10 a malformed settle record leaves the reservation counted in full (one row per fault) (0.354209ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:232:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:290:1
+✖ BS-13 --yes writes exactly one record: it names the reservation, the real spend, the spend file (text and sha256) and a verified act (1.326083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'budget-settle/2'
+  - 'budget-settle/3'
+                   ^
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:299:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'budget-settle/2',
+    expected: 'budget-settle/3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test-budget-settle.mjs:346:1
+✖ BS-17 the command line: usage exits 2; no act key refuses; a dry run on an empty in-memory ledger refuses with exit 1 and writes nothing (100.501708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /INGEST_SECRET .* is not set/. Input:
+  
+  '[settle] REFUSED: no reservation budget/spend/2026-12-19/2026-12-19T16-07-47-372Z__abc123__15000000.json inside the rolling window. Nothing was written.\n'
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:360:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '[settle] REFUSED: no reservation budget/spend/2026-12-19/2026-12-19T16-07-47-372Z__abc123__15000000.json inside the rolling window. Nothing was written.\n',
+    expected: /INGEST_SECRET .* is not set/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test-budget-settle.mjs:369:1
+✖ R45-B1 a proof sha256 given as an array (that prints as the hex) is refused: the reservation counts in full (0.177875ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:372:13)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:384:1
+✖ R45-B2 a conflict never counts less than the reservation or the highest valid settled amount (0.141208ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at bodyFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:108:55)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:387:54)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:418:1
+✖ R45-B3 the amount is the spend file's: an operator amount below it is refused, and a record carrying one is ignored (1.406834ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at bodyFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:108:55)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:428:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:434:1
+✖ R45-Q3 a council marker cannot be settled: the CLI refuses and a record forced in for it is ignored (0.678917ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at bodyFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:108:55)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:442:39)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:446:1
+✖ R45-NOTE an impossible ISO-shaped settled_at is refused as malformed-settled-at, never thrown; spending is not paused (0.099208ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at bodyFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:108:55)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:449:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:460:1
+✖ POL-Q2a a settle without a decision-log number: the CLI refuses and a record without one is ignored (0.378625ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at bodyFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:108:55)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:467:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:473:1
+✖ POL-Q2b a malformed decision-log number: refused by the CLI, ignored by the window (0.553541ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at bodyFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:108:55)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:480:42)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:489:1
+✖ POL-Q3 a marker that is not a paid-run reservation (council, cron, no kind, unreadable body) cannot be settled (0.627875ms)
+  TypeError: B.settleActKey is not a function
+      at fieldsFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:97:58)
+      at bodyFor (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:108:55)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:498:40)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts/test-budget-settle.mjs:503:1
+✖ POL-Q1a --real-usd is only a cross-check: any difference from the spend file refuses; exact agreement, or no --real-usd, takes the file's amount (1.841083ms)
+  AssertionError [ERR_ASSERTION]: 0.2099999
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:509:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test-budget-settle.mjs:527:1
+✖ POL-Q1b a spend file without a usable spent_usd (missing, negative, NaN, null, text, not JSON, an array, an exponent) is refused (0.985042ms)
+  AssertionError [ERR_ASSERTION]: negative
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:546:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "the proof file's spent_usd (-0.21) is not a finite, non-negative amount in plain decimal dollars",
+    expected: /not a plain, non-negative decimal/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test-budget-settle.mjs:561:1
+✖ R46-F1 another run's spend file is refused for this reservation, by the CLI and by the window (1.220125ms)
+  AssertionError [ERR_ASSERTION]: /var/folders/_q/45v5902d7jb74dh4zmycgfkm0000gn/T/settle-DS7HSh/spend.json false: {"code":0,"dryRun":true,"before":30000000,"after":15010000,"plannedPath":"budget/settle/2026-12-19/2026-12-19T16-07-47-480Z__ro3mnt__15000000__2d3348e4__10000.json","proofSha256":"fd21916c360000aa3adc4ac7fde33b8b8790ae42e6224d99ba48b212c86fdd91","realMicros":10000}
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:573:14)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test-budget-settle.mjs:602:1
+✖ R46-F2 an ambiguous spend report (a duplicate key anywhere) is refused before any reduction (0.818625ms)
+  AssertionError [ERR_ASSERTION]: {"code":0,"dryRun":true,"before":15000000,"after":10000,"plannedPath":"budget/settle/2026-12-19/2026-12-19T16-07-47-481Z__tgj8mi__15000000__34896629__10000.json","proofSha256":"817c7ac6b5578e7b20b763d82375145316d3188e139ab90585931c7d863e292f","realMicros":10000}
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:610:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test-budget-settle.mjs:638:1
+✖ R46-F3 a form-only DL is not a curator act: an unrelated DL-0001 is refused by the CLI and ignored by the window (0.645875ms)
+  AssertionError [ERR_ASSERTION]: {"code":0,"dryRun":true,"before":15000000,"after":210000,"plannedPath":"budget/settle/2026-12-19/2026-12-19T16-07-47-482Z__r5ag53__15000000__edc6bdac__210000.json","proofSha256":"93743e056bf39766c040e941d07575cf098cf0a13071777f0eda4bc88d6dfd7e","realMicros":210000}
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:645:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test-budget-settle.mjs:694:1
+✖ R46-NOTE3 the --real-usd cross-check needs exact decimal agreement, not the same microdollar (0.736667ms)
+  AssertionError [ERR_ASSERTION]: {"code":0,"dryRun":true,"before":15000000,"after":210000,"plannedPath":"budget/settle/2026-12-19/2026-12-19T16-07-47-483Z__34bvef__15000000__a7006ded__210000.json","proofSha256":"36ea40298562b984f4ec5d44fb33ba61f91d888d06b16df2a1d1b26125bba51a","realMicros":210000}
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:700:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test-budget-settle.mjs:713:1
+✖ R46-BIND the reservation pathname reaches the run: preflightSpend returns it, the preflight CLI can write it to a file (0.388916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'budget/spend/2026-12-19/2026-12-19T16-07-47-483Z__m7mbhh__15000000.json'
+  -   undefined
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/787267961465/scratchpad/base/scripts/test-budget-settle.mjs:718:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'budget/spend/2026-12-19/2026-12-19T16-07-47-483Z__m7mbhh__15000000.json' ],
+    expected: [ undefined ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

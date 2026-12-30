@@ -1,0 +1,244 @@
+node v22.23.5 | HEAD b32e50bc3f32ca197c5806cc99889e9c36b435b6 (main)
+TAP version 13
+# Subtest: P6-RUN-1 clean run: 24 relays completed in position order, 48 calls, every request one user message with no system prompt; score.mjs accepts the records
+ok 1 - P6-RUN-1 clean run: 24 relays completed in position order, 48 calls, every request one user message with no system prompt; score.mjs accepts the records
+  ---
+  duration_ms: 478.230304
+  type: 'test'
+  ...
+# Subtest: P6-RUN-2 over H once (G2 end to end): a Gemini first successor gets one REASK in the same session, its steps resent, the cap is what T_TOK left; the second reply is used
+ok 2 - P6-RUN-2 over H once (G2 end to end): a Gemini first successor gets one REASK in the same session, its steps resent, the cap is what T_TOK left; the second reply is used
+  ---
+  duration_ms: 94.708106
+  type: 'test'
+  ...
+# Subtest: P6-RUN-3 over H twice: the final successor never runs; end halted; score.mjs counts the relay over_h and the verdict is INCONCLUSIVE
+ok 3 - P6-RUN-3 over H twice: the final successor never runs; end halted; score.mjs counts the relay over_h and the verdict is INCONCLUSIVE
+  ---
+  duration_ms: 82.504634
+  type: 'test'
+  ...
+# Subtest: P6-RUN-4 one transport failure: the session is retried once, fresh (y1); both attempts are charged (c1) and in the RUNLOG
+ok 4 - P6-RUN-4 one transport failure: the session is retried once, fresh (y1); both attempts are charged (c1) and in the RUNLOG
+  ---
+  duration_ms: 92.211856
+  type: 'test'
+  ...
+# Subtest: P6-RUN-5 h3: three relays in a row with transport retries exhausted stop the run; the rest stay unrun (no record); INCONCLUSIVE
+ok 5 - P6-RUN-5 h3: three relays in a row with transport retries exhausted stop the run; the rest stay unrun (no record); INCONCLUSIVE
+  ---
+  duration_ms: 41.108195
+  type: 'test'
+  ...
+# Subtest: P6-RUN-6 a refusal ends the relay "refused" with no retry
+ok 6 - P6-RUN-6 a refusal ends the relay "refused" with no retry
+  ---
+  duration_ms: 72.69769
+  type: 'test'
+  ...
+# Subtest: P6-RUN-7 h2: a call whose worst case would take the relay above B_USD is never sent; the relay is halted and recorded
+ok 7 - P6-RUN-7 h2: a call whose worst case would take the relay above B_USD is never sent; the relay is halted and recorded
+  ---
+  duration_ms: 50.959988
+  type: 'test'
+  ...
+# Subtest: P6-RUN-8 a provider error that is not a transport failure (wrong model) halts that relay, is not retried and does not count toward R_HALT
+ok 8 - P6-RUN-8 a provider error that is not a transport failure (wrong model) halts that relay, is not retried and does not count toward R_HALT
+  ---
+  duration_ms: 67.141927
+  type: 'test'
+  ...
+# Subtest: P6-RUN-9 a final reply with no keyed answer line: end halted (no_final_answers); the raw reply is saved
+ok 9 - P6-RUN-9 a final reply with no keyed answer line: end halted (no_final_answers); the raw reply is saved
+  ---
+  duration_ms: 71.21242
+  type: 'test'
+  ...
+# Subtest: P6-RUN-10 h1: a relay whose B_USD would take the run above C_USD is not started; the run stops
+ok 10 - P6-RUN-10 h1: a relay whose B_USD would take the run above C_USD is not started; the run stops
+  ---
+  duration_ms: 34.77085
+  type: 'test'
+  ...
+# Subtest: P6-RUN-11 tr1: a length-stopped first reply is passed on as written
+ok 11 - P6-RUN-11 tr1: a length-stopped first reply is passed on as written
+  ---
+  duration_ms: 73.237479
+  type: 'test'
+  ...
+# Subtest: P6-RUN-12 DELIVERY: a system prompt, a sampling field, an extra turn or a wrong Gemini shape is refused before sending
+ok 12 - P6-RUN-12 DELIVERY: a system prompt, a sampling field, an extra turn or a wrong Gemini shape is refused before sending
+  ---
+  duration_ms: 0.520335
+  type: 'test'
+  ...
+# Subtest: P6-RUN-13 the registered files are checked against the run sheet before anything runs
+ok 13 - P6-RUN-13 the registered files are checked against the run sheet before anything runs
+  ---
+  duration_ms: 1.407968
+  type: 'test'
+  ...
+# Subtest: P6-RUN-14 run mode refuses a DRAFT run sheet before any reservation or call
+not ok 14 - P6-RUN-14 run mode refuses a DRAFT run sheet before any reservation or call
+  ---
+  duration_ms: 155.695363
+  type: 'test'
+  location: '/tmp/main-wt/scripts/test-correction-relay-runner.mjs:156:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /still a DRAFT/. Input:
+    
+    "error: ENOENT: no such file or directory, open ''\n"
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    error: ENOENT: no such file or directory, open ''
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/main-wt/scripts/test-correction-relay-runner.mjs:159:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P6-RUN-15 outputs: records, RUNLOG and summary are written once, hashed, and hold no key
+ok 15 - P6-RUN-15 outputs: records, RUNLOG and summary are written once, hashed, and hold no key
+  ---
+  duration_ms: 111.249045
+  type: 'test'
+  ...
+# Subtest: P6-RUN-16 DELIVERY after the call (Vibe N1): a SENT call whose record has no request body halts the relay as a delivery breach; a call refused before sending is not a breach
+ok 16 - P6-RUN-16 DELIVERY after the call (Vibe N1): a SENT call whose record has no request body halts the relay as a delivery breach; a call refused before sending is not a breach
+  ---
+  duration_ms: 122.238034
+  type: 'test'
+  ...
+# Subtest: P6-RUN-17 (9A B1, P6-RD-1) a process killed on its 11th call leaves every finished relay record and every RUNLOG line already fsync'd in journal/
+ok 17 - P6-RUN-17 (9A B1, P6-RD-1) a process killed on its 11th call leaves every finished relay record and every RUNLOG line already fsync'd in journal/
+  ---
+  duration_ms: 211.060386
+  type: 'test'
+  ...
+# Subtest: P6-RUN-18 (9A B2, P6-RD-3) a second start of the same study is refused before any reservation: one $15 reservation, not two
+ok 18 - P6-RUN-18 (9A B2, P6-RD-3) a second start of the same study is refused before any reservation: one $15 reservation, not two
+  ---
+  duration_ms: 102.131014
+  type: 'test'
+  ...
+# Subtest: P6-RUN-19 (9A B3, P6-RD-2) an approval from another UTC day is refused; the same UTC day passes, even late
+ok 19 - P6-RUN-19 (9A B3, P6-RD-2) an approval from another UTC day is refused; the same UTC day passes, even late
+  ---
+  duration_ms: 0.514969
+  type: 'test'
+  ...
+# Subtest: P6-RUN-20 (9A B6, N6) I_ACCEPT_SPEND set (even empty), a dirty tree or another HEAD refuses the run
+ok 20 - P6-RUN-20 (9A B6, N6) I_ACCEPT_SPEND set (even empty), a dirty tree or another HEAD refuses the run
+  ---
+  duration_ms: 0.327054
+  type: 'test'
+  ...
+# Subtest: P6-RUN-21 (9A P6-RD-4) a key in the 48th reply: the end-of-run files are not written, the journal keeps 47 calls and withholds the line with the key
+ok 21 - P6-RUN-21 (9A P6-RD-4) a key in the 48th reply: the end-of-run files are not written, the journal keeps 47 calls and withholds the line with the key
+  ---
+  duration_ms: 67.560262
+  type: 'test'
+  ...
+# Subtest: P6-RUN-22 (P6-RD-5, Kimi 'ordinary ledger refusal') a refusal that wrote nothing moves the marker aside as REFUSED-…; the retry runs once: reservations [15]
+ok 22 - P6-RUN-22 (P6-RD-5, Kimi 'ordinary ledger refusal') a refusal that wrote nothing moves the marker aside as REFUSED-…; the retry runs once: reservations [15]
+  ---
+  duration_ms: 131.618467
+  type: 'test'
+  ...
+# Subtest: P6-RUN-23 (Kimi: an ambiguous ledger failure must not free the study blindly) exit 3, a signal or an untagged error keep the marker; the retry is refused with the marker's sha256 and 0 reservations
+ok 23 - P6-RUN-23 (Kimi: an ambiguous ledger failure must not free the study blindly) exit 3, a signal or an untagged error keep the marker; the retry is refused with the marker's sha256 and 0 reservations
+  ---
+  duration_ms: 168.952269
+  type: 'test'
+  ...
+# Subtest: P6-RUN-24 (Kimi probe, Buffy A5) SIGKILL at the reservation leaves a pre-reservation marker and no --out; a retry is refused; after the curator's act the operator names the marker's sha256 and the run starts once (ABANDONED-… kept)
+ok 24 - P6-RUN-24 (Kimi probe, Buffy A5) SIGKILL at the reservation leaves a pre-reservation marker and no --out; a retry is refused; after the curator's act the operator names the marker's sha256 and the run starts once (ABANDONED-… kept)
+  ---
+  duration_ms: 814.012481
+  type: 'test'
+  ...
+# Subtest: P6-RUN-25 a started marker (and a marker from ed05719 with no state) is never freed, even by --resolve-pre-reservation with its own sha256
+ok 25 - P6-RUN-25 a started marker (and a marker from ed05719 with no state) is never freed, even by --resolve-pre-reservation with its own sha256
+  ---
+  duration_ms: 58.176601
+  type: 'test'
+  ...
+# Subtest: P6-RUN-26 (Buffy N3) a withheld journal line says which journal, which line and which relay it replaced
+ok 26 - P6-RUN-26 (Buffy N3) a withheld journal line says which journal, which line and which relay it replaced
+  ---
+  duration_ms: 59.58465
+  type: 'test'
+  ...
+# Subtest: P6-RUN-27 the ledger step's exit 3 means 'not confirmed', not 'refused'
+ok 27 - P6-RUN-27 the ledger step's exit 3 means 'not confirmed', not 'refused'
+  ---
+  duration_ms: 0.327234
+  type: 'test'
+  ...
+# Subtest: P6-RUN-28 (Buffy A9) a torn (unparseable) marker, or an empty one, refuses a plain start, naming its state and the sha256 of its raw bytes; 0 reservations
+ok 28 - P6-RUN-28 (Buffy A9) a torn (unparseable) marker, or an empty one, refuses a plain start, naming its state and the sha256 of its raw bytes; 0 reservations
+  ---
+  duration_ms: 59.465603
+  type: 'test'
+  ...
+# Subtest: P6-RUN-29 (Buffy A9) --resolve-pre-reservation with the torn marker's sha256 frees it: ABANDONED-… keeps the torn bytes; the run completes 48 calls with one reservation, and the new marker is started
+ok 29 - P6-RUN-29 (Buffy A9) --resolve-pre-reservation with the torn marker's sha256 frees it: ABANDONED-… keeps the torn bytes; the run completes 48 calls with one reservation, and the new marker is started
+  ---
+  duration_ms: 97.828489
+  type: 'test'
+  ...
+# Subtest: P6-RUN-30 (Buffy A9) a torn marker with a wrong --resolve-pre-reservation is refused; nothing changes
+ok 30 - P6-RUN-30 (Buffy A9) a torn marker with a wrong --resolve-pre-reservation is refused; nothing changes
+  ---
+  duration_ms: 27.539396
+  type: 'test'
+  ...
+# Subtest: P6-RUN-31 a started marker, a state-less ed05719 marker and a parseable non-object marker stay unfreeable, even with their own sha256
+ok 31 - P6-RUN-31 a started marker, a state-less ed05719 marker and a parseable non-object marker stay unfreeable, even with their own sha256
+  ---
+  duration_ms: 113.590333
+  type: 'test'
+  ...
+# Subtest: P6-RUN-32 (Buffy A5c) the FIRST error after an unconfirmed reservation (exit 3, a signal, an untagged error) names the kept marker's sha256 and the exact resolve step
+ok 32 - P6-RUN-32 (Buffy A5c) the FIRST error after an unconfirmed reservation (exit 3, a signal, an untagged error) names the kept marker's sha256 and the exact resolve step
+  ---
+  duration_ms: 118.759883
+  type: 'test'
+  ...
+# Subtest: P6-RUN-33 (Buffy A2, A9) two concurrent starts: exactly one reservation; the loser's message is a plain sentence naming the marker and its sha256; no temp file is left
+ok 33 - P6-RUN-33 (Buffy A2, A9) two concurrent starts: exactly one reservation; the loser's message is a plain sentence naming the marker and its sha256; no temp file is left
+  ---
+  duration_ms: 276.152836
+  type: 'test'
+  ...
+# Subtest: P6-RUN-34 (Buffy A9) the marker's first write is atomic: temp file, fsync, then an exclusive hard link (the name never shows a partial file)
+ok 34 - P6-RUN-34 (Buffy A9) the marker's first write is atomic: temp file, fsync, then an exclusive hard link (the name never shows a partial file)
+  ---
+  duration_ms: 0.455427
+  type: 'test'
+  ...
+# Subtest: P6-RUN-35 (Kimi K.A, Claude chat N-R24-1) a sequential second start after a started marker: the 'already been started' refusal names the marker's sha256, the sha256 of its raw bytes
+ok 35 - P6-RUN-35 (Kimi K.A, Claude chat N-R24-1) a sequential second start after a started marker: the 'already been started' refusal names the marker's sha256, the sha256 of its raw bytes
+  ---
+  duration_ms: 100.421462
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 34
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4138.042873
+=== exit 1
