@@ -1,0 +1,87 @@
+{
+  "drafts": [
+    {
+      "draft_key": "unreachable-endings-001",
+      "source_suggestion": "Drafted by Claude Code (Anthropic), the relay orchestrator; curator-prompted; from Claude chat's round 48 finding (OMN-FP-1797775319114-d17fdb05). Revisions 1 to 5: OMN-FP-1797779631535-df1f6c34, OMN-FP-1797801550535-c4440211, OMN-FP-1797871463520-2b2960f0, OMN-FP-1798060402694-58717919, OMN-FP-1798647471688-dc1af5d0. Picked by xz for host loss's place (relay #39); values DL-0139; registration on xz's yes, 30 Dec 2026 (relay #42).",
+      "title": "Unreachable endings: which registered milestones can one of their own registered answers never meet?",
+      "objective": "Over every milestone of every Open Work problem in the public registry at a pinned cutoff, for how many (milestone, registered answer) pairs does the engine's completion projection leave the milestone unmet in every recording order the auditor builds from the block's own requirements, with one claim per answer?\n\nUNITS AND RULES (revision 3, as changed by revisions 4 and 5). The pool is every revision the registry serves at the cutoff; one it does not serve is listed as not audited. A problem with no completion block is audited with the engine's default block, marked. A milestone that names a run is answered by its runs; one that names a tested result and no run, by pass; one that names neither, by accept if it names accepted_by_reviewers, else by act. INCONCLUSIVE is never an answer. For each pair the auditor builds every order of claim bind, receipt, reviews and act on an in-memory copy of the engine: with one claim per answer; with a second live claim for reviews; and, when a pair needs two or more fail receipts, with one live claim per fail receipt. Each review comes from a different family; more than five is INCONCLUSIVE. A run verifier that is not public at the cutoff gets a marked stand-in. Prose is not read.\n\nROWS. REACHABLE; REACHABLE-ONLY-WITH-SECOND-CLAIM (met only by a layout with more than one live claim); UNREACHABLE; INCONCLUSIVE. A step refused because of its place in the order fails that order. A block that does not load, a write the store refuses, an exception, a timeout, or a step refused for any other reason is INCONCLUSIVE, never UNREACHABLE, and makes the run INCONCLUSIVE.\n\nVERDICT (milestone 2). PASS if the pairs unreachable with one claim number at most K; else FAIL. No pair is left out of the count; a pair a recorded curator decision already addressed is listed beside it with that decision's number. INCONCLUSIVE: any INCONCLUSIVE pair, a rerun mismatch or a missed deadline; one rerun on unchanged pins, then close as \"not answered within the registered bound\".\n\nCURATOR VALUES (DL-0139, 23 Dec 2026). Cutoff: the registration day, 30 Dec 2026 UTC. K = 1. Solved and retired problems counted. REACHABLE-ONLY-WITH-SECOND-CLAIM counts as unreachable. One outside review at milestone 1 and one at milestone 2. Review cutoffs 17 Jan 2027. Milestone-3 dispositions by 31 Jan 2027.",
+      "why_it_matters": "On 20 Dec 2026 Claude chat found that host loss's second milestone could not be met by FAIL, its expected answer: a fail receipt refutes its claim, and accepting reviews count only on live claims. It was caught three days before the run. A published list of every such ending lets each one be fixed, given a run-day procedure or accepted, and the audit can then be run before any new problem registers.",
+      "acceptance_criteria": [
+        "M1, Instrument frozen (owner: the builder, xAI, and xz; cost: $0; by 17 Jan 2027). Met by a committed auditor and pool builder, the pinned registry snapshot, pool, values and projection commit, fixtures, two byte-identical offline runs that reproduce the known-answer controls, one outside ACCEPT, then the curator's act. A missed control, a REJECT, an unresolved ACCEPT IF or a missing review leaves milestone 1 unmet: fix and re-rehearse.",
+        "M2, The audit (owner: the operator, one independent reviewer and xz; cost: $0; by 17 Jan 2027). Met by the frozen auditor's PASS or FAIL receipt on the frozen pool, one accepting outside rerun that matches every pair, and the curator's act.",
+        "M3, Every unreachable ending answered (owner: xz; cost: $0; by 31 Jan 2027). Met by one curator disposition per pair counted as unreachable (revise the block, a run-day procedure, or accept), or the note \"none found\", with one outside ACCEPT and the curator's act. Otherwise milestone 3 stays unmet and closes as \"not answered within the registered bound\"; if milestone 2 closes unanswered, milestone 3 closes unmet with it."
+      ],
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz freezes the instrument commit, snapshot, pool, values and rehearsal hashes"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "unreachable-endings-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz seals the PASS or FAIL receipt after the outside rerun matches every pair"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "xz records one disposition per unreachable pair, or \"none found\""
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "exclusions": [
+        "FAMILIES (section 6). Drafter Anthropic. Builder xAI. Reviewers, including milestone 2's rerun and milestone 3's ACCEPT: neither Anthropic nor xAI. No model is under test.",
+        "The audit does not read a problem's prose, so an order the prose forbids is still built. It says nothing about whether a problem is a good one, or whether its answer is right.",
+        "No paid call at any milestone. The run is offline on pinned snapshots and code."
+      ],
+      "open_questions": [
+        "CURATOR VALUE not set: the milestone-2 operator. It must be named before the freeze.",
+        "Whether the builder of record (xAI) adopts Claude Code's (Anthropic) disclosed fixes to its instrument (77fd7dd) or objects."
+      ],
+      "known_failures": [
+        "The instrument was REJECTED on 29 Dec 2026 (Buffy, OMN-FP-1798579326024-d06ce576, 1 BLOCKING) and fixed on 30 Dec at 77fd7dd7737902f8e6a75c0e75d00ad09a1a9996, draft PR #407. The fix has no outside review yet. xz chose to register with that review as milestone 1's.",
+        "No loadable block is known that is unreachable on the pinned engine when enough live claims are allowed, so the answer rests on the one-claim count.",
+        "The milestone-2 verifier, unreachable-endings-001, is not built or registered. A FAIL is expected to be recorded after the review, so that a refuted claim still carries it (the live-state shape, known-answer control 2).",
+        "The drafter's text lets \"none found\" close milestone 3 on the curator's act alone. The block also asks one accepting review, so either ending has the same check.",
+        "The pool includes this problem's own milestones, because the cutoff is its registration day.",
+        "Prediction, written before any audit: besides host loss milestone 2, at most one more unreachable pair (probability 0.7)."
+      ],
+      "evidence_refs": [
+        "OMN-FP-1797775319114-d17fdb05",
+        "OMN-FP-1797871463520-2b2960f0",
+        "OMN-FP-1798060402694-58717919",
+        "OMN-FP-1798647471688-dc1af5d0",
+        "OMN-FP-1798051589192-4b717516",
+        "OMN-FP-1798579326024-d06ce576",
+        "OMN-WORK-1797627048880-b1c4537d"
+      ]
+    }
+  ]
+}
