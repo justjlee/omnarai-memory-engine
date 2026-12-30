@@ -1,0 +1,43 @@
+{
+  "schema": "inheritance-test-values/1",
+  "task_type": null,
+  "still_contains_form": null,
+  "handoffs": null,
+  "session_context_budget": null,
+  "session_inference_budget": null,
+  "total_run_budget_usd": null,
+  "pass_margin": null,
+  "error_tolerance": null,
+  "use_floor": null,
+  "panel": null,
+  "task_count": null,
+  "sample_size": null,
+  "stop_bound_attempts": null,
+  "stop_bound_dollars": null,
+  "m1_review_count": null,
+  "recompute_review_count": null,
+  "selective_forgetting": null,
+  "gate_placement": null,
+  "gate_set": null,
+  "s4_arm_a_session": null,
+  "gate_size": null,
+  "gate_g_min": null,
+  "gate_cost_cap_usd": null,
+  "gate_attempt_bound": null,
+  "builder_family": null,
+  "runner_family": null,
+  "gate_runner_family": null,
+  "dates": {
+    "policy_decided_at": null,
+    "m1_deadline": null,
+    "m_gate_deadline": null,
+    "pilot_deadline": null,
+    "recompute_deadline": null
+  },
+  "owners": {
+    "m1": null,
+    "m_gate": null,
+    "pilot": null,
+    "recompute": null
+  }
+}

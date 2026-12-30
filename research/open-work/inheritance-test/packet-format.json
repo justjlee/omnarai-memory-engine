@@ -1,0 +1,56 @@
+{
+  "schema": "inheritance-test-packet-format/1",
+  "problem": "The Inheritance Test (revision 3 + S1-S4, round 49 item 10B)",
+  "status": "TEST-ONLY milestone-1 instrument; no live provider, no value chosen",
+  "arms": {
+    "A": {
+      "label": "no_history",
+      "description": "Discontinuous agent session with no predecessor history.",
+      "fields": {
+        "arm": "A",
+        "handoff_index": "integer >= 1",
+        "task_id": "string",
+        "task_prompt": "string",
+        "predecessor_ids": "[] (always empty)",
+        "history": "null (always null)"
+      }
+    },
+    "B": {
+      "label": "conventional_summary",
+      "description": "Discontinuous agent session inheriting a conventional prose summary from earlier handoffs.",
+      "fields": {
+        "arm": "B",
+        "handoff_index": "integer >= 1",
+        "task_id": "string",
+        "task_prompt": "string",
+        "predecessor_ids": "[] (conventional summaries carry no structured provenance id list)",
+        "history": "{ kind: \"conventional_summary\", summary_text: string } | null (null on handoff 1)"
+      }
+    },
+    "C": {
+      "label": "structured_provenance_records",
+      "description": "Discontinuous agent session inheriting Omnarai structured, provenance-preserving records.",
+      "fields": {
+        "arm": "C",
+        "handoff_index": "integer >= 1",
+        "task_id": "string",
+        "task_prompt": "string",
+        "predecessor_ids": "string[] (unique predecessor contribution_id values present in history.records)",
+        "history": "{ kind: \"structured_provenance_records\", records: Record[] } | null (null on handoff 1)"
+      },
+      "record_fields": {
+        "contribution_id": "string (unique opaque id, e.g. OMN-REC-...)",
+        "handoff_index": "integer >= 1",
+        "claim": "string",
+        "enabling_note": "string",
+        "planted_error_warning": "string | null",
+        "provenance_sha256": "64 lowercase hex chars (sha256 of predecessor artifact bytes)"
+      }
+    }
+  },
+  "citation_rule": {
+    "kind": "verbatim_id_in_artifact",
+    "description": "A session artifact cites predecessor id P if and only if P is a member of that session packet's predecessor_ids array AND P appears as a verbatim substring of the raw artifact text (UTF-8).",
+    "demonstrable_use": "Mechanical AND: (cited_predecessor_ids.length > 0) AND (enabling_test_passed === true). Citation alone without a passing enabling test is citation-only, never demonstrable use."
+  }
+}
