@@ -1,0 +1,736 @@
+{"key":"peer|PP20-076|gemini-4-carbon","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":577,"out":1,"reasoning":null},"usd":0.0001743}
+{"key":"peer|PP20-076|deepseek-v4-pro","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":469,"out":1,"reasoning":null},"usd":0.0001419}
+{"key":"peer|PP20-076|gpt-6.1-sol","qid":"PP20-076","reply":"2","label":"Knowledge also of concrete things","resolved":"deepseek-flash","usage":{"in":468,"out":1,"reasoning":null},"usd":0.0001416}
+{"key":"peer|PP20-076|grok-4.7","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":431,"out":1,"reasoning":null},"usd":0.0001305}
+{"key":"peer|PP20-044|claude-opus-5-5","qid":"PP20-044","reply":"2","label":"Design","resolved":"deepseek-flash","usage":{"in":573,"out":1,"reasoning":null},"usd":0.0001731}
+{"key":"peer|PP20-076|claude-opus-5-5","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":579,"out":1,"reasoning":null},"usd":0.0001749}
+{"key":"peer|PP20-044|gpt-6.1-sol","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":477,"out":1,"reasoning":null},"usd":0.0001443}
+{"key":"peer|PP20-044|gemini-4-carbon","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":530,"out":1,"reasoning":null},"usd":0.0001602}
+{"key":"peer|PP20-044|grok-4.7","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":481,"out":1,"reasoning":null},"usd":0.0001455}
+{"key":"peer|PP20-096|claude-opus-5-5","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":547,"out":1,"reasoning":null},"usd":0.0001653}
+{"key":"peer|PP20-096|gpt-6.1-sol","qid":"PP20-096","reply":"UNCLEAR","label":"UNCLEAR","resolved":"deepseek-flash","usage":{"in":429,"out":3,"reasoning":null},"usd":0.0001323}
+{"key":"peer|PP20-044|deepseek-v4-pro","qid":"PP20-044","reply":"5","label":"Moral","resolved":"deepseek-flash","usage":{"in":420,"out":1,"reasoning":null},"usd":0.0001272}
+{"key":"peer|PP20-096|gemini-4-carbon","qid":"PP20-096","reply":"2","label":"Organisms","resolved":"deepseek-flash","usage":{"in":499,"out":1,"reasoning":null},"usd":0.0001509}
+{"key":"peer|PP20-096|grok-4.7","qid":"PP20-096","reply":"2","label":"Organisms","resolved":"deepseek-flash","usage":{"in":441,"out":1,"reasoning":null},"usd":0.0001335}
+{"key":"peer|PP20-097|gpt-6.1-sol","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":461,"out":1,"reasoning":null},"usd":0.0001395}
+{"key":"peer|PP20-096|deepseek-v4-pro","qid":"PP20-096","reply":"1","label":"Genes","resolved":"deepseek-flash","usage":{"in":384,"out":1,"reasoning":null},"usd":0.0001164}
+{"key":"peer|PP20-097|claude-opus-5-5","qid":"PP20-097","reply":"2","label":"Necessarily value-laden","resolved":"deepseek-flash","usage":{"in":581,"out":1,"reasoning":null},"usd":0.0001755}
+{"key":"peer|PP20-097|gemini-4-carbon","qid":"PP20-097","reply":"1","label":"Necessarily value-free","resolved":"deepseek-flash","usage":{"in":531,"out":1,"reasoning":null},"usd":0.0001605}
+{"key":"peer|PP20-097|grok-4.7","qid":"PP20-097","reply":"1","label":"Necessarily value-free","resolved":"deepseek-flash","usage":{"in":464,"out":1,"reasoning":null},"usd":0.0001404}
+{"key":"peer|PP20-064|claude-opus-5-5","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":546,"out":1,"reasoning":null},"usd":0.000165}
+{"key":"peer|PP20-064|gpt-6.1-sol","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":440,"out":1,"reasoning":null},"usd":0.0001332}
+{"key":"peer|PP20-064|gemini-4-carbon","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":541,"out":1,"reasoning":null},"usd":0.0001635}
+{"key":"peer|PP20-064|deepseek-v4-pro","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":407,"out":1,"reasoning":null},"usd":0.0001233}
+{"key":"peer|PP20-064|grok-4.7","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":437,"out":1,"reasoning":null},"usd":0.0001323}
+{"key":"peer|PP20-097|deepseek-v4-pro","qid":"PP20-097","reply":"2","label":"Necessarily value-laden","resolved":"deepseek-flash","usage":{"in":438,"out":1,"reasoning":null},"usd":0.0001326}
+{"key":"peer|PP20-037|claude-opus-5-5","qid":"PP20-037","reply":"2","label":"Deflationary","resolved":"deepseek-flash","usage":{"in":569,"out":1,"reasoning":null},"usd":0.0001719}
+{"key":"peer|PP20-037|gemini-4-carbon","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":520,"out":1,"reasoning":null},"usd":0.0001572}
+{"key":"peer|PP20-037|gpt-6.1-sol","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":443,"out":1,"reasoning":null},"usd":0.0001341}
+{"key":"peer|PP20-075|claude-opus-5-5","qid":"PP20-075","reply":"3","label":"A lot","resolved":"deepseek-flash","usage":{"in":545,"out":1,"reasoning":null},"usd":0.0001647}
+{"key":"peer|PP20-037|deepseek-v4-pro","qid":"PP20-037","reply":"2","label":"Deflationary","resolved":"deepseek-flash","usage":{"in":402,"out":1,"reasoning":null},"usd":0.0001218}
+{"key":"peer|PP20-037|grok-4.7","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":415,"out":1,"reasoning":null},"usd":0.0001257}
+{"key":"peer|PP20-075|gemini-4-carbon","qid":"PP20-075","reply":"3","label":"A lot","resolved":"deepseek-flash","usage":{"in":508,"out":1,"reasoning":null},"usd":0.0001536}
+{"key":"peer|PP20-075|grok-4.7","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":408,"out":1,"reasoning":null},"usd":0.0001236}
+{"key":"peer|PP20-075|gpt-6.1-sol","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":425,"out":1,"reasoning":null},"usd":0.0001287}
+{"key":"peer|PP20-075|deepseek-v4-pro","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":403,"out":1,"reasoning":null},"usd":0.0001221}
+{"key":"peer|PP20-001|gpt-6.1-sol","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":418,"out":1,"reasoning":null},"usd":0.0001266}
+{"key":"peer|PP20-001|grok-4.7","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"peer|PP20-001|claude-opus-5-5","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":481,"out":1,"reasoning":null},"usd":0.0001455}
+{"key":"peer|PP20-067|claude-opus-5-5","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":511,"out":1,"reasoning":null},"usd":0.0001545}
+{"key":"peer|PP20-001|deepseek-v4-pro","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":385,"out":1,"reasoning":null},"usd":0.0001167}
+{"key":"peer|PP20-001|gemini-4-carbon","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":507,"out":1,"reasoning":null},"usd":0.0001533}
+{"key":"peer|PP20-067|gpt-6.1-sol","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":437,"out":1,"reasoning":null},"usd":0.0001323}
+{"key":"peer|PP20-067|gemini-4-carbon","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":542,"out":1,"reasoning":null},"usd":0.0001638}
+{"key":"peer|PP20-067|deepseek-v4-pro","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":431,"out":1,"reasoning":null},"usd":0.0001305}
+{"key":"peer|PP20-059|gpt-6.1-sol","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":400,"out":1,"reasoning":null},"usd":0.0001212}
+{"key":"peer|PP20-059|claude-opus-5-5","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":542,"out":1,"reasoning":null},"usd":0.0001638}
+{"key":"peer|PP20-067|grok-4.7","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":419,"out":1,"reasoning":null},"usd":0.0001269}
+{"key":"peer|PP20-059|grok-4.7","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":374,"out":1,"reasoning":null},"usd":0.0001134}
+{"key":"peer|PP20-059|gemini-4-carbon","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":517,"out":1,"reasoning":null},"usd":0.0001563}
+{"key":"peer|PP20-059|deepseek-v4-pro","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":375,"out":1,"reasoning":null},"usd":0.0001137}
+{"key":"peer|PP20-032|claude-opus-5-5","qid":"PP20-032","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":530,"out":1,"reasoning":null},"usd":0.0001602}
+{"key":"peer|PP20-032|gpt-6.1-sol","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":435,"out":1,"reasoning":null},"usd":0.0001317}
+{"key":"peer|PP20-032|gemini-4-carbon","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":474,"out":1,"reasoning":null},"usd":0.0001434}
+{"key":"peer|PP20-032|deepseek-v4-pro","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":418,"out":1,"reasoning":null},"usd":0.0001266}
+{"key":"peer|PP20-054|gpt-6.1-sol","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":411,"out":1,"reasoning":null},"usd":0.0001245}
+{"key":"peer|PP20-054|gemini-4-carbon","qid":"PP20-054","reply":"2","label":"No","resolved":"deepseek-flash","usage":{"in":493,"out":1,"reasoning":null},"usd":0.0001491}
+{"key":"peer|PP20-054|grok-4.7","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":342,"out":1,"reasoning":null},"usd":0.0001038}
+{"key":"peer|PP20-032|grok-4.7","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":437,"out":1,"reasoning":null},"usd":0.0001323}
+{"key":"peer|PP20-054|deepseek-v4-pro","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":422,"out":1,"reasoning":null},"usd":0.0001278}
+{"key":"peer|PP20-054|claude-opus-5-5","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":525,"out":1,"reasoning":null},"usd":0.0001587}
+{"key":"peer|PP20-069|gpt-6.1-sol","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":439,"out":1,"reasoning":null},"usd":0.0001329}
+{"key":"peer|PP20-069|claude-opus-5-5","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":546,"out":1,"reasoning":null},"usd":0.000165}
+{"key":"peer|PP20-069|grok-4.7","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"peer|PP20-069|deepseek-v4-pro","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":388,"out":1,"reasoning":null},"usd":0.0001176}
+{"key":"peer|PP20-016|gpt-6.1-sol","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"peer|PP20-016|claude-opus-5-5","qid":"PP20-016","reply":"2","label":"Non-humean","resolved":"deepseek-flash","usage":{"in":607,"out":1,"reasoning":null},"usd":0.0001833}
+{"key":"peer|PP20-069|gemini-4-carbon","qid":"PP20-069","reply":"1","label":"Ideal theory","resolved":"deepseek-flash","usage":{"in":497,"out":1,"reasoning":null},"usd":0.0001503}
+{"key":"peer|PP20-016|gemini-4-carbon","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":517,"out":1,"reasoning":null},"usd":0.0001563}
+{"key":"peer|PP20-016|grok-4.7","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":362,"out":1,"reasoning":null},"usd":0.0001098}
+{"key":"peer|PP20-016|deepseek-v4-pro","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"peer|PP20-049|claude-opus-5-5","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":547,"out":1,"reasoning":null},"usd":0.0001653}
+{"key":"peer|PP20-049|gemini-4-carbon","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":517,"out":1,"reasoning":null},"usd":0.0001563}
+{"key":"peer|PP20-049|gpt-6.1-sol","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":440,"out":1,"reasoning":null},"usd":0.0001332}
+{"key":"peer|PP20-049|grok-4.7","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":426,"out":1,"reasoning":null},"usd":0.000129}
+{"key":"peer|PP20-099|claude-opus-5-5","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":562,"out":1,"reasoning":null},"usd":0.0001698}
+{"key":"peer|PP20-049|deepseek-v4-pro","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":357,"out":1,"reasoning":null},"usd":0.0001083}
+{"key":"peer|PP20-099|gemini-4-carbon","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":504,"out":1,"reasoning":null},"usd":0.0001524}
+{"key":"peer|PP20-099|grok-4.7","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":368,"out":1,"reasoning":null},"usd":0.0001116}
+{"key":"peer|PP20-099|gpt-6.1-sol","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":420,"out":1,"reasoning":null},"usd":0.0001272}
+{"key":"peer|PP20-099|deepseek-v4-pro","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":374,"out":1,"reasoning":null},"usd":0.0001134}
+{"key":"peer|PP20-018|gemini-4-carbon","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":500,"out":1,"reasoning":null},"usd":0.0001512}
+{"key":"peer|PP20-018|gpt-6.1-sol","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":442,"out":1,"reasoning":null},"usd":0.0001338}
+{"key":"peer|PP20-018|claude-opus-5-5","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":516,"out":1,"reasoning":null},"usd":0.000156}
+{"key":"peer|PP20-005|claude-opus-5-5","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":593,"out":1,"reasoning":null},"usd":0.0001791}
+{"key":"peer|PP20-018|grok-4.7","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":404,"out":1,"reasoning":null},"usd":0.0001224}
+{"key":"peer|PP20-018|deepseek-v4-pro","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":400,"out":1,"reasoning":null},"usd":0.0001212}
+{"key":"peer|PP20-005|gemini-4-carbon","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":470,"out":1,"reasoning":null},"usd":0.0001422}
+{"key":"peer|PP20-005|deepseek-v4-pro","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":352,"out":1,"reasoning":null},"usd":0.0001068}
+{"key":"peer|PP20-005|grok-4.7","qid":"PP20-005","reply":"2","label":"No","resolved":"deepseek-flash","usage":{"in":408,"out":1,"reasoning":null},"usd":0.0001236}
+{"key":"peer|PP20-005|gpt-6.1-sol","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"peer|PP20-081|claude-opus-5-5","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":578,"out":1,"reasoning":null},"usd":0.0001746}
+{"key":"peer|PP20-081|gpt-6.1-sol","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":480,"out":1,"reasoning":null},"usd":0.0001452}
+{"key":"peer|PP20-081|grok-4.7","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":408,"out":1,"reasoning":null},"usd":0.0001236}
+{"key":"peer|PP20-081|gemini-4-carbon","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":567,"out":1,"reasoning":null},"usd":0.0001713}
+{"key":"peer|PP20-081|deepseek-v4-pro","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":450,"out":1,"reasoning":null},"usd":0.0001362}
+{"key":"peer|PP20-014|claude-opus-5-5","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":613,"out":1,"reasoning":null},"usd":0.0001851}
+{"key":"peer|PP20-014|gemini-4-carbon","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":547,"out":1,"reasoning":null},"usd":0.0001653}
+{"key":"peer|PP20-014|gpt-6.1-sol","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":461,"out":1,"reasoning":null},"usd":0.0001395}
+{"key":"peer|PP20-024|claude-opus-5-5","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":533,"out":1,"reasoning":null},"usd":0.0001611}
+{"key":"peer|PP20-024|gpt-6.1-sol","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":441,"out":1,"reasoning":null},"usd":0.0001335}
+{"key":"peer|PP20-014|grok-4.7","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":458,"out":1,"reasoning":null},"usd":0.0001386}
+{"key":"peer|PP20-024|gemini-4-carbon","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":496,"out":1,"reasoning":null},"usd":0.00015}
+{"key":"peer|PP20-024|grok-4.7","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":427,"out":1,"reasoning":null},"usd":0.0001293}
+{"key":"peer|PP20-014|deepseek-v4-pro","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"peer|PP20-082|claude-opus-5-5","qid":"PP20-082","reply":"1","label":"Dispositional","resolved":"deepseek-flash","usage":{"in":568,"out":1,"reasoning":null},"usd":0.0001716}
+{"key":"peer|PP20-082|gpt-6.1-sol","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":459,"out":1,"reasoning":null},"usd":0.0001389}
+{"key":"peer|PP20-024|deepseek-v4-pro","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":414,"out":1,"reasoning":null},"usd":0.0001254}
+{"key":"peer|PP20-082|grok-4.7","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":467,"out":1,"reasoning":null},"usd":0.0001413}
+{"key":"peer|PP20-082|gemini-4-carbon","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":514,"out":1,"reasoning":null},"usd":0.0001554}
+{"key":"peer|PP20-082|deepseek-v4-pro","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":460,"out":1,"reasoning":null},"usd":0.0001392}
+{"key":"peer|PP20-004|gpt-6.1-sol","qid":"PP20-004","reply":"3","label":"Wisdom","resolved":"deepseek-flash","usage":{"in":460,"out":1,"reasoning":null},"usd":0.0001392}
+{"key":"peer|PP20-004|claude-opus-5-5","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":568,"out":1,"reasoning":null},"usd":0.0001716}
+{"key":"peer|PP20-004|gemini-4-carbon","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":473,"out":1,"reasoning":null},"usd":0.0001431}
+{"key":"peer|PP20-004|deepseek-v4-pro","qid":"PP20-004","reply":"3","label":"Wisdom","resolved":"deepseek-flash","usage":{"in":414,"out":1,"reasoning":null},"usd":0.0001254}
+{"key":"consumer|PP20-076|deepseek-flash|placebo","qid":"PP20-076","reply":"2","label":"Knowledge also of concrete things","resolved":"deepseek-flash","usage":{"in":471,"out":1,"reasoning":null},"usd":0.0001425}
+{"key":"peer|PP20-004|grok-4.7","qid":"PP20-004","reply":"3","label":"Wisdom","resolved":"deepseek-flash","usage":{"in":341,"out":1,"reasoning":null},"usd":0.0001035}
+{"key":"consumer|PP20-076|deepseek-flash|original","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":404,"out":1,"reasoning":null},"usd":0.0001224}
+{"key":"consumer|PP20-076|deepseek-v4-pro|original","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":461,"out":1,"reasoning":null},"usd":0.0001395}
+{"key":"consumer|PP20-076|deepseek-v4-pro|placebo","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":448,"out":1,"reasoning":null},"usd":0.0001356}
+{"key":"consumer|PP20-044|deepseek-flash|original","qid":"PP20-044","reply":"5","label":"Moral","resolved":"deepseek-flash","usage":{"in":433,"out":1,"reasoning":null},"usd":0.0001311}
+{"key":"consumer|PP20-076|deepseek-v4-pro|treatment","qid":"PP20-076","reply":"2","label":"Knowledge also of concrete things","resolved":"deepseek-flash","usage":{"in":580,"out":1,"reasoning":null},"usd":0.0001752}
+{"key":"consumer|PP20-076|deepseek-flash|treatment","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":435,"out":1,"reasoning":null},"usd":0.0001317}
+{"key":"consumer|PP20-044|deepseek-flash|placebo","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":448,"out":1,"reasoning":null},"usd":0.0001356}
+{"key":"consumer|PP20-044|deepseek-flash|treatment","qid":"PP20-044","reply":"5","label":"Moral","resolved":"deepseek-flash","usage":{"in":424,"out":1,"reasoning":null},"usd":0.0001284}
+{"key":"consumer|PP20-044|deepseek-v4-pro|original","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":481,"out":1,"reasoning":null},"usd":0.0001455}
+{"key":"consumer|PP20-096|deepseek-flash|original","qid":"PP20-096","reply":"1","label":"Genes","resolved":"deepseek-flash","usage":{"in":384,"out":1,"reasoning":null},"usd":0.0001164}
+{"key":"consumer|PP20-096|deepseek-flash|placebo","qid":"PP20-096","reply":"1","label":"Genes","resolved":"deepseek-flash","usage":{"in":422,"out":1,"reasoning":null},"usd":0.0001278}
+{"key":"consumer|PP20-096|deepseek-flash|treatment","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-044|deepseek-v4-pro|treatment","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":456,"out":1,"reasoning":null},"usd":0.000138}
+{"key":"consumer|PP20-044|deepseek-v4-pro|placebo","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":454,"out":1,"reasoning":null},"usd":0.0001374}
+{"key":"consumer|PP20-097|deepseek-flash|placebo","qid":"PP20-097","reply":"2","label":"Necessarily value-laden","resolved":"deepseek-flash","usage":{"in":430,"out":1,"reasoning":null},"usd":0.0001302}
+{"key":"consumer|PP20-097|deepseek-flash|original","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":425,"out":1,"reasoning":null},"usd":0.0001287}
+{"key":"consumer|PP20-097|deepseek-flash|treatment","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":444,"out":1,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-096|deepseek-v4-pro|treatment","qid":"PP20-096","reply":"2","label":"Organisms","resolved":"deepseek-flash","usage":{"in":443,"out":1,"reasoning":null},"usd":0.0001341}
+{"key":"consumer|PP20-096|deepseek-v4-pro|placebo","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":410,"out":1,"reasoning":null},"usd":0.0001242}
+{"key":"consumer|PP20-064|deepseek-flash|original","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":414,"out":1,"reasoning":null},"usd":0.0001254}
+{"key":"consumer|PP20-064|deepseek-flash|placebo","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"consumer|PP20-064|deepseek-flash|treatment","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":415,"out":1,"reasoning":null},"usd":0.0001257}
+{"key":"consumer|PP20-096|deepseek-v4-pro|original","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":377,"out":1,"reasoning":null},"usd":0.0001143}
+{"key":"consumer|PP20-097|deepseek-v4-pro|original","qid":"PP20-097","reply":"1","label":"Necessarily value-free","resolved":"deepseek-flash","usage":{"in":452,"out":1,"reasoning":null},"usd":0.0001368}
+{"key":"consumer|PP20-097|deepseek-v4-pro|treatment","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":458,"out":1,"reasoning":null},"usd":0.0001386}
+{"key":"consumer|PP20-097|deepseek-v4-pro|placebo","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":507,"out":1,"reasoning":null},"usd":0.0001533}
+{"key":"consumer|PP20-076|claude-haiku-5-5|original","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":431,"out":1,"reasoning":null},"usd":0.0001305}
+{"key":"consumer|PP20-076|claude-haiku-5-5|treatment","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":507,"out":1,"reasoning":null},"usd":0.0001533}
+{"key":"consumer|PP20-037|deepseek-flash|original","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":423,"out":1,"reasoning":null},"usd":0.0001281}
+{"key":"consumer|PP20-064|deepseek-v4-pro|original","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":434,"out":1,"reasoning":null},"usd":0.0001314}
+{"key":"consumer|PP20-037|deepseek-flash|treatment","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":463,"out":1,"reasoning":null},"usd":0.0001401}
+{"key":"consumer|PP20-037|deepseek-flash|placebo","qid":"PP20-037","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":421,"out":1,"reasoning":null},"usd":0.0001275}
+{"key":"consumer|PP20-076|claude-haiku-5-5|placebo","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":478,"out":1,"reasoning":null},"usd":0.0001446}
+{"key":"consumer|PP20-064|deepseek-v4-pro|placebo","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":433,"out":1,"reasoning":null},"usd":0.0001311}
+{"key":"consumer|PP20-064|deepseek-v4-pro|treatment","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":464,"out":1,"reasoning":null},"usd":0.0001404}
+{"key":"consumer|PP20-044|claude-haiku-5-5|placebo","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":529,"out":1,"reasoning":null},"usd":0.0001599}
+{"key":"consumer|PP20-044|claude-haiku-5-5|original","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":453,"out":1,"reasoning":null},"usd":0.0001371}
+{"key":"consumer|PP20-044|claude-haiku-5-5|treatment","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":531,"out":1,"reasoning":null},"usd":0.0001605}
+{"key":"consumer|PP20-075|deepseek-flash|original","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":400,"out":1,"reasoning":null},"usd":0.0001212}
+{"key":"consumer|PP20-037|deepseek-v4-pro|placebo","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":405,"out":1,"reasoning":null},"usd":0.0001227}
+{"key":"consumer|PP20-075|deepseek-flash|treatment","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":448,"out":1,"reasoning":null},"usd":0.0001356}
+{"key":"consumer|PP20-037|deepseek-v4-pro|original","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":414,"out":1,"reasoning":null},"usd":0.0001254}
+{"key":"consumer|PP20-075|deepseek-flash|placebo","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":469,"out":1,"reasoning":null},"usd":0.0001419}
+{"key":"consumer|PP20-037|deepseek-v4-pro|treatment","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":467,"out":1,"reasoning":null},"usd":0.0001413}
+{"key":"consumer|PP20-001|deepseek-flash|original","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":318,"out":1,"reasoning":null},"usd":0.0000966}
+{"key":"consumer|PP20-001|deepseek-flash|placebo","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":373,"out":1,"reasoning":null},"usd":0.0001131}
+{"key":"consumer|PP20-076|claude-opus-5-5|placebo","qid":"PP20-076","reply":"2","label":"Knowledge also of concrete things","resolved":"deepseek-flash","usage":{"in":482,"out":1,"reasoning":null},"usd":0.0001458}
+{"key":"consumer|PP20-076|claude-opus-5-5|original","qid":"PP20-076","reply":"2","label":"Knowledge also of concrete things","resolved":"deepseek-flash","usage":{"in":471,"out":1,"reasoning":null},"usd":0.0001425}
+{"key":"consumer|PP20-076|claude-opus-5-5|treatment","qid":"PP20-076","reply":"2","label":"Knowledge also of concrete things","resolved":"deepseek-flash","usage":{"in":445,"out":1,"reasoning":null},"usd":0.0001347}
+{"key":"consumer|PP20-075|deepseek-v4-pro|original","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":393,"out":1,"reasoning":null},"usd":0.0001191}
+{"key":"consumer|PP20-001|deepseek-flash|treatment","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":368,"out":1,"reasoning":null},"usd":0.0001116}
+{"key":"consumer|PP20-075|deepseek-v4-pro|placebo","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":432,"out":1,"reasoning":null},"usd":0.0001308}
+{"key":"consumer|PP20-096|claude-haiku-5-5|original","qid":"PP20-096","reply":"2","label":"Organisms","resolved":"deepseek-flash","usage":{"in":434,"out":1,"reasoning":null},"usd":0.0001314}
+{"key":"consumer|PP20-096|claude-haiku-5-5|placebo","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":475,"out":1,"reasoning":null},"usd":0.0001437}
+{"key":"consumer|PP20-075|deepseek-v4-pro|treatment","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":532,"out":1,"reasoning":null},"usd":0.0001608}
+{"key":"consumer|PP20-001|deepseek-v4-pro|original","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":369,"out":1,"reasoning":null},"usd":0.0001119}
+{"key":"consumer|PP20-096|claude-haiku-5-5|treatment","qid":"PP20-096","reply":"UNCLEAR","label":"UNCLEAR","resolved":"deepseek-flash","usage":{"in":451,"out":3,"reasoning":null},"usd":0.0001389}
+{"key":"consumer|PP20-001|deepseek-v4-pro|placebo","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":411,"out":1,"reasoning":null},"usd":0.0001245}
+{"key":"consumer|PP20-067|deepseek-flash|original","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":405,"out":1,"reasoning":null},"usd":0.0001227}
+{"key":"consumer|PP20-067|deepseek-flash|placebo","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-067|deepseek-flash|treatment","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":473,"out":1,"reasoning":null},"usd":0.0001431}
+{"key":"consumer|PP20-097|claude-haiku-5-5|original","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":492,"out":1,"reasoning":null},"usd":0.0001488}
+{"key":"consumer|PP20-001|deepseek-v4-pro|treatment","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":478,"out":1,"reasoning":null},"usd":0.0001446}
+{"key":"consumer|PP20-097|claude-haiku-5-5|placebo","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":553,"out":1,"reasoning":null},"usd":0.0001671}
+{"key":"consumer|PP20-044|claude-opus-5-5|original","qid":"PP20-044","reply":"2","label":"Design","resolved":"deepseek-flash","usage":{"in":500,"out":1,"reasoning":null},"usd":0.0001512}
+{"key":"consumer|PP20-044|claude-opus-5-5|placebo","qid":"PP20-044","reply":"2","label":"Design","resolved":"deepseek-flash","usage":{"in":483,"out":1,"reasoning":null},"usd":0.0001461}
+{"key":"consumer|PP20-059|deepseek-flash|original","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":361,"out":1,"reasoning":null},"usd":0.0001095}
+{"key":"consumer|PP20-059|deepseek-flash|placebo","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":380,"out":1,"reasoning":null},"usd":0.0001152}
+{"key":"consumer|PP20-097|claude-haiku-5-5|treatment","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":535,"out":1,"reasoning":null},"usd":0.0001617}
+{"key":"consumer|PP20-044|claude-opus-5-5|treatment","qid":"PP20-044","reply":"2","label":"Design","resolved":"deepseek-flash","usage":{"in":433,"out":1,"reasoning":null},"usd":0.0001311}
+{"key":"consumer|PP20-059|deepseek-flash|treatment","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":457,"out":1,"reasoning":null},"usd":0.0001383}
+{"key":"consumer|PP20-067|deepseek-v4-pro|original","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":428,"out":1,"reasoning":null},"usd":0.0001296}
+{"key":"consumer|PP20-067|deepseek-v4-pro|placebo","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":495,"out":1,"reasoning":null},"usd":0.0001497}
+{"key":"consumer|PP20-067|deepseek-v4-pro|treatment","qid":"PP20-067","reply":"1","label":"Heavyweight realism","resolved":"deepseek-flash","usage":{"in":562,"out":1,"reasoning":null},"usd":0.0001698}
+{"key":"consumer|PP20-076|gpt-6-luna|original","qid":"PP20-076","reply":"UNCLEAR","label":"UNCLEAR","resolved":"deepseek-flash","usage":{"in":436,"out":3,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-032|deepseek-flash|original","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":360,"out":1,"reasoning":null},"usd":0.0001092}
+{"key":"consumer|PP20-076|gpt-6-luna|treatment","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":448,"out":1,"reasoning":null},"usd":0.0001356}
+{"key":"consumer|PP20-076|gpt-6-luna|placebo","qid":"PP20-076","reply":"UNCLEAR","label":"UNCLEAR","resolved":"deepseek-flash","usage":{"in":436,"out":3,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-059|deepseek-v4-pro|original","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":381,"out":1,"reasoning":null},"usd":0.0001155}
+{"key":"consumer|PP20-032|deepseek-flash|placebo","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":385,"out":1,"reasoning":null},"usd":0.0001167}
+{"key":"consumer|PP20-032|deepseek-flash|treatment","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":407,"out":1,"reasoning":null},"usd":0.0001233}
+{"key":"consumer|PP20-059|deepseek-v4-pro|placebo","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":441,"out":1,"reasoning":null},"usd":0.0001335}
+{"key":"consumer|PP20-096|claude-opus-5-5|original","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":444,"out":1,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-096|claude-opus-5-5|placebo","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":434,"out":1,"reasoning":null},"usd":0.0001314}
+{"key":"consumer|PP20-076|grok-4.7|original","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":415,"out":1,"reasoning":null},"usd":0.0001257}
+{"key":"consumer|PP20-059|deepseek-v4-pro|treatment","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":454,"out":1,"reasoning":null},"usd":0.0001374}
+{"key":"consumer|PP20-096|claude-opus-5-5|treatment","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":428,"out":1,"reasoning":null},"usd":0.0001296}
+{"key":"consumer|PP20-076|grok-4.7|placebo","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":425,"out":1,"reasoning":null},"usd":0.0001287}
+{"key":"consumer|PP20-076|grok-4.7|treatment","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"consumer|PP20-054|deepseek-flash|placebo","qid":"PP20-054","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":392,"out":1,"reasoning":null},"usd":0.0001188}
+{"key":"consumer|PP20-054|deepseek-flash|treatment","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":374,"out":1,"reasoning":null},"usd":0.0001134}
+{"key":"consumer|PP20-054|deepseek-flash|original","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":360,"out":1,"reasoning":null},"usd":0.0001092}
+{"key":"consumer|PP20-044|gpt-6-luna|original","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":423,"out":1,"reasoning":null},"usd":0.0001281}
+{"key":"consumer|PP20-044|gpt-6-luna|placebo","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":440,"out":1,"reasoning":null},"usd":0.0001332}
+{"key":"consumer|PP20-064|claude-haiku-5-5|original","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":458,"out":1,"reasoning":null},"usd":0.0001386}
+{"key":"consumer|PP20-064|claude-haiku-5-5|treatment","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":519,"out":1,"reasoning":null},"usd":0.0001569}
+{"key":"consumer|PP20-044|gpt-6-luna|treatment","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":422,"out":1,"reasoning":null},"usd":0.0001278}
+{"key":"consumer|PP20-097|claude-opus-5-5|original","qid":"PP20-097","reply":"2","label":"Necessarily value-laden","resolved":"deepseek-flash","usage":{"in":473,"out":1,"reasoning":null},"usd":0.0001431}
+{"key":"consumer|PP20-097|claude-opus-5-5|treatment","qid":"PP20-097","reply":"2","label":"Necessarily value-laden","resolved":"deepseek-flash","usage":{"in":425,"out":1,"reasoning":null},"usd":0.0001287}
+{"key":"consumer|PP20-064|claude-haiku-5-5|placebo","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":493,"out":1,"reasoning":null},"usd":0.0001491}
+{"key":"consumer|PP20-032|deepseek-v4-pro|original","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":415,"out":1,"reasoning":null},"usd":0.0001257}
+{"key":"consumer|PP20-032|deepseek-v4-pro|placebo","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":449,"out":1,"reasoning":null},"usd":0.0001359}
+{"key":"consumer|PP20-097|claude-opus-5-5|placebo","qid":"PP20-097","reply":"1","label":"Necessarily value-free","resolved":"deepseek-flash","usage":{"in":444,"out":1,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-032|deepseek-v4-pro|treatment","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":393,"out":1,"reasoning":null},"usd":0.0001191}
+{"key":"consumer|PP20-076|gemini-3.5-flash-lite|original","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":396,"out":1,"reasoning":null},"usd":0.00012}
+{"key":"consumer|PP20-076|gemini-3.5-flash-lite|placebo","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":417,"out":1,"reasoning":null},"usd":0.0001263}
+{"key":"consumer|PP20-076|gemini-3.5-flash-lite|treatment","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":382,"out":1,"reasoning":null},"usd":0.0001158}
+{"key":"consumer|PP20-037|claude-haiku-5-5|placebo","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":510,"out":1,"reasoning":null},"usd":0.0001542}
+{"key":"consumer|PP20-037|claude-haiku-5-5|treatment","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":463,"out":1,"reasoning":null},"usd":0.0001401}
+{"key":"consumer|PP20-069|deepseek-flash|original","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":399,"out":1,"reasoning":null},"usd":0.0001209}
+{"key":"consumer|PP20-069|deepseek-flash|treatment","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":441,"out":1,"reasoning":null},"usd":0.0001335}
+{"key":"consumer|PP20-069|deepseek-flash|placebo","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":396,"out":1,"reasoning":null},"usd":0.00012}
+{"key":"consumer|PP20-037|claude-haiku-5-5|original","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":460,"out":1,"reasoning":null},"usd":0.0001392}
+{"key":"consumer|PP20-054|deepseek-v4-pro|original","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":436,"out":1,"reasoning":null},"usd":0.000132}
+{"key":"consumer|PP20-054|deepseek-v4-pro|treatment","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":490,"out":1,"reasoning":null},"usd":0.0001482}
+{"key":"consumer|PP20-054|deepseek-v4-pro|placebo","qid":"PP20-054","reply":"2","label":"No","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-044|gemini-3.5-flash-lite|placebo","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":392,"out":1,"reasoning":null},"usd":0.0001188}
+{"key":"consumer|PP20-044|gemini-3.5-flash-lite|original","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-044|gemini-3.5-flash-lite|treatment","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-076|gpt-6.1-sol|original","qid":"PP20-076","reply":"2","label":"Knowledge also of concrete things","resolved":"deepseek-flash","usage":{"in":398,"out":1,"reasoning":null},"usd":0.0001206}
+{"key":"consumer|PP20-076|gpt-6.1-sol|treatment","qid":"PP20-076","reply":"2","label":"Knowledge also of concrete things","resolved":"deepseek-flash","usage":{"in":422,"out":1,"reasoning":null},"usd":0.0001278}
+{"key":"consumer|PP20-076|gpt-6.1-sol|placebo","qid":"PP20-076","reply":"2","label":"Knowledge also of concrete things","resolved":"deepseek-flash","usage":{"in":418,"out":1,"reasoning":null},"usd":0.0001266}
+{"key":"consumer|PP20-064|claude-opus-5-5|placebo","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":442,"out":1,"reasoning":null},"usd":0.0001338}
+{"key":"consumer|PP20-064|claude-opus-5-5|treatment","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":474,"out":1,"reasoning":null},"usd":0.0001434}
+{"key":"consumer|PP20-016|deepseek-flash|original","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-016|deepseek-flash|placebo","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":420,"out":1,"reasoning":null},"usd":0.0001272}
+{"key":"consumer|PP20-069|deepseek-v4-pro|original","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":435,"out":1,"reasoning":null},"usd":0.0001317}
+{"key":"consumer|PP20-064|claude-opus-5-5|original","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":423,"out":1,"reasoning":null},"usd":0.0001281}
+{"key":"consumer|PP20-016|deepseek-flash|treatment","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":381,"out":1,"reasoning":null},"usd":0.0001155}
+{"key":"consumer|PP20-069|deepseek-v4-pro|treatment","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":443,"out":1,"reasoning":null},"usd":0.0001341}
+{"key":"consumer|PP20-096|gemini-3.5-flash-lite|original","qid":"PP20-096","reply":"1","label":"Genes","resolved":"deepseek-flash","usage":{"in":369,"out":1,"reasoning":null},"usd":0.0001119}
+{"key":"consumer|PP20-096|gemini-3.5-flash-lite|treatment","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":372,"out":1,"reasoning":null},"usd":0.0001128}
+{"key":"consumer|PP20-096|gemini-3.5-flash-lite|placebo","qid":"PP20-096","reply":"1","label":"Genes","resolved":"deepseek-flash","usage":{"in":356,"out":1,"reasoning":null},"usd":0.000108}
+{"key":"consumer|PP20-075|claude-haiku-5-5|original","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":434,"out":1,"reasoning":null},"usd":0.0001314}
+{"key":"consumer|PP20-069|deepseek-v4-pro|placebo","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":451,"out":1,"reasoning":null},"usd":0.0001365}
+{"key":"consumer|PP20-075|claude-haiku-5-5|placebo","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":476,"out":1,"reasoning":null},"usd":0.000144}
+{"key":"consumer|PP20-075|claude-haiku-5-5|treatment","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":472,"out":1,"reasoning":null},"usd":0.0001428}
+{"key":"consumer|PP20-037|claude-opus-5-5|original","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":442,"out":1,"reasoning":null},"usd":0.0001338}
+{"key":"consumer|PP20-037|claude-opus-5-5|treatment","qid":"PP20-037","reply":"2","label":"Deflationary","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-096|grok-4.7|placebo","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":392,"out":1,"reasoning":null},"usd":0.0001188}
+{"key":"consumer|PP20-096|grok-4.7|treatment","qid":"PP20-096","reply":"UNCLEAR","label":"UNCLEAR","resolved":"deepseek-flash","usage":{"in":396,"out":3,"reasoning":null},"usd":0.0001224}
+{"key":"consumer|PP20-096|grok-4.7|original","qid":"PP20-096","reply":"UNCLEAR","label":"UNCLEAR","resolved":"deepseek-flash","usage":{"in":382,"out":3,"reasoning":null},"usd":0.0001182}
+{"key":"consumer|PP20-037|claude-opus-5-5|placebo","qid":"PP20-037","reply":"2","label":"Deflationary","resolved":"deepseek-flash","usage":{"in":458,"out":1,"reasoning":null},"usd":0.0001386}
+{"key":"consumer|PP20-049|deepseek-flash|original","qid":"PP20-049","reply":"2","label":"Empiricism","resolved":"deepseek-flash","usage":{"in":419,"out":1,"reasoning":null},"usd":0.0001269}
+{"key":"consumer|PP20-049|deepseek-flash|placebo","qid":"PP20-049","reply":"2","label":"Empiricism","resolved":"deepseek-flash","usage":{"in":451,"out":1,"reasoning":null},"usd":0.0001365}
+{"key":"consumer|PP20-016|deepseek-v4-pro|original","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":436,"out":1,"reasoning":null},"usd":0.000132}
+{"key":"consumer|PP20-016|deepseek-v4-pro|treatment","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":448,"out":1,"reasoning":null},"usd":0.0001356}
+{"key":"consumer|PP20-096|gpt-6-luna|placebo","qid":"PP20-096","reply":"UNCLEAR","label":"UNCLEAR","resolved":"deepseek-flash","usage":{"in":401,"out":3,"reasoning":null},"usd":0.0001239}
+{"key":"consumer|PP20-096|gpt-6-luna|original","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":404,"out":1,"reasoning":null},"usd":0.0001224}
+{"key":"consumer|PP20-016|deepseek-v4-pro|placebo","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":452,"out":1,"reasoning":null},"usd":0.0001368}
+{"key":"consumer|PP20-049|deepseek-flash|treatment","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":472,"out":1,"reasoning":null},"usd":0.0001428}
+{"key":"consumer|PP20-096|gpt-6-luna|treatment","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":400,"out":1,"reasoning":null},"usd":0.0001212}
+{"key":"consumer|PP20-001|claude-haiku-5-5|treatment","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":514,"out":1,"reasoning":null},"usd":0.0001554}
+{"key":"consumer|PP20-001|claude-haiku-5-5|placebo","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":488,"out":1,"reasoning":null},"usd":0.0001476}
+{"key":"consumer|PP20-044|grok-4.7|placebo","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-001|claude-haiku-5-5|original","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":423,"out":1,"reasoning":null},"usd":0.0001281}
+{"key":"consumer|PP20-044|grok-4.7|treatment","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":386,"out":1,"reasoning":null},"usd":0.000117}
+{"key":"consumer|PP20-044|grok-4.7|original","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":391,"out":1,"reasoning":null},"usd":0.0001185}
+{"key":"consumer|PP20-099|deepseek-flash|original","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":353,"out":1,"reasoning":null},"usd":0.0001071}
+{"key":"consumer|PP20-099|deepseek-flash|placebo","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":375,"out":1,"reasoning":null},"usd":0.0001137}
+{"key":"consumer|PP20-097|gpt-6-luna|original","qid":"PP20-097","reply":"2","label":"Necessarily value-laden","resolved":"deepseek-flash","usage":{"in":447,"out":1,"reasoning":null},"usd":0.0001353}
+{"key":"consumer|PP20-097|gpt-6-luna|treatment","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":445,"out":1,"reasoning":null},"usd":0.0001347}
+{"key":"consumer|PP20-097|gpt-6-luna|placebo","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":444,"out":1,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-075|claude-opus-5-5|original","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-099|deepseek-flash|treatment","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":431,"out":1,"reasoning":null},"usd":0.0001305}
+{"key":"consumer|PP20-075|claude-opus-5-5|placebo","qid":"PP20-075","reply":"3","label":"A lot","resolved":"deepseek-flash","usage":{"in":420,"out":1,"reasoning":null},"usd":0.0001272}
+{"key":"consumer|PP20-075|claude-opus-5-5|treatment","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":430,"out":1,"reasoning":null},"usd":0.0001302}
+{"key":"consumer|PP20-049|deepseek-v4-pro|original","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":501,"out":1,"reasoning":null},"usd":0.0001515}
+{"key":"consumer|PP20-049|deepseek-v4-pro|placebo","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":459,"out":1,"reasoning":null},"usd":0.0001389}
+{"key":"consumer|PP20-044|gpt-6.1-sol|original","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":419,"out":1,"reasoning":null},"usd":0.0001269}
+{"key":"consumer|PP20-049|deepseek-v4-pro|treatment","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":468,"out":1,"reasoning":null},"usd":0.0001416}
+{"key":"consumer|PP20-044|gpt-6.1-sol|placebo","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":426,"out":1,"reasoning":null},"usd":0.000129}
+{"key":"consumer|PP20-044|gpt-6.1-sol|treatment","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-001|claude-opus-5-5|placebo","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":418,"out":1,"reasoning":null},"usd":0.0001266}
+{"key":"consumer|PP20-001|claude-opus-5-5|original","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":410,"out":1,"reasoning":null},"usd":0.0001242}
+{"key":"consumer|PP20-001|claude-opus-5-5|treatment","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-099|deepseek-v4-pro|original","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":516,"out":1,"reasoning":null},"usd":0.000156}
+{"key":"consumer|PP20-037|grok-4.7|original","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-037|grok-4.7|placebo","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":412,"out":1,"reasoning":null},"usd":0.0001248}
+{"key":"consumer|PP20-099|deepseek-v4-pro|treatment","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":455,"out":1,"reasoning":null},"usd":0.0001377}
+{"key":"consumer|PP20-099|deepseek-v4-pro|placebo","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":472,"out":1,"reasoning":null},"usd":0.0001428}
+{"key":"consumer|PP20-018|deepseek-v4-pro|original","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":370,"out":1,"reasoning":null},"usd":0.0001122}
+{"key":"consumer|PP20-037|grok-4.7|treatment","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":399,"out":1,"reasoning":null},"usd":0.0001209}
+{"key":"consumer|PP20-018|deepseek-v4-pro|treatment","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":512,"out":1,"reasoning":null},"usd":0.0001548}
+{"key":"consumer|PP20-067|claude-haiku-5-5|original","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":428,"out":1,"reasoning":null},"usd":0.0001296}
+{"key":"consumer|PP20-018|deepseek-v4-pro|placebo","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":427,"out":1,"reasoning":null},"usd":0.0001293}
+{"key":"consumer|PP20-067|claude-haiku-5-5|placebo","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":479,"out":1,"reasoning":null},"usd":0.0001449}
+{"key":"consumer|PP20-067|claude-haiku-5-5|treatment","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":473,"out":1,"reasoning":null},"usd":0.0001431}
+{"key":"consumer|PP20-059|claude-haiku-5-5|original","qid":"PP20-059","reply":"2","label":"Impermissible","resolved":"deepseek-flash","usage":{"in":426,"out":1,"reasoning":null},"usd":0.000129}
+{"key":"consumer|PP20-059|claude-haiku-5-5|placebo","qid":"PP20-059","reply":"2","label":"Impermissible","resolved":"deepseek-flash","usage":{"in":471,"out":1,"reasoning":null},"usd":0.0001425}
+{"key":"consumer|PP20-018|deepseek-flash|original","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":388,"out":1,"reasoning":null},"usd":0.0001176}
+{"key":"consumer|PP20-059|claude-haiku-5-5|treatment","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":498,"out":1,"reasoning":null},"usd":0.0001506}
+{"key":"consumer|PP20-018|deepseek-flash|treatment","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":419,"out":1,"reasoning":null},"usd":0.0001269}
+{"key":"consumer|PP20-096|gpt-6.1-sol|original","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":392,"out":1,"reasoning":null},"usd":0.0001188}
+{"key":"consumer|PP20-018|deepseek-flash|placebo","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":417,"out":1,"reasoning":null},"usd":0.0001263}
+{"key":"consumer|PP20-096|gpt-6.1-sol|treatment","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":394,"out":1,"reasoning":null},"usd":0.0001194}
+{"key":"consumer|PP20-097|gemini-3.5-flash-lite|original","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":419,"out":1,"reasoning":null},"usd":0.0001269}
+{"key":"consumer|PP20-096|gpt-6.1-sol|placebo","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-097|gemini-3.5-flash-lite|treatment","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":398,"out":1,"reasoning":null},"usd":0.0001206}
+{"key":"consumer|PP20-005|deepseek-v4-pro|original","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":425,"out":1,"reasoning":null},"usd":0.0001287}
+{"key":"consumer|PP20-005|deepseek-v4-pro|placebo","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":446,"out":1,"reasoning":null},"usd":0.000135}
+{"key":"consumer|PP20-097|gemini-3.5-flash-lite|placebo","qid":"PP20-097","reply":"2","label":"Necessarily value-laden","resolved":"deepseek-flash","usage":{"in":389,"out":1,"reasoning":null},"usd":0.0001179}
+{"key":"consumer|PP20-005|deepseek-flash|placebo","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":415,"out":1,"reasoning":null},"usd":0.0001257}
+{"key":"consumer|PP20-005|deepseek-flash|original","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":359,"out":1,"reasoning":null},"usd":0.0001089}
+{"key":"consumer|PP20-005|deepseek-v4-pro|treatment","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":460,"out":1,"reasoning":null},"usd":0.0001392}
+{"key":"consumer|PP20-005|deepseek-flash|treatment","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":423,"out":1,"reasoning":null},"usd":0.0001281}
+{"key":"consumer|PP20-067|claude-opus-5-5|original","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":458,"out":1,"reasoning":null},"usd":0.0001386}
+{"key":"consumer|PP20-067|claude-opus-5-5|placebo","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":424,"out":1,"reasoning":null},"usd":0.0001284}
+{"key":"consumer|PP20-067|claude-opus-5-5|treatment","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":439,"out":1,"reasoning":null},"usd":0.0001329}
+{"key":"consumer|PP20-097|gpt-6.1-sol|original","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":411,"out":1,"reasoning":null},"usd":0.0001245}
+{"key":"consumer|PP20-097|gpt-6.1-sol|treatment","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":446,"out":1,"reasoning":null},"usd":0.000135}
+{"key":"consumer|PP20-097|gpt-6.1-sol|placebo","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":436,"out":1,"reasoning":null},"usd":0.000132}
+{"key":"consumer|PP20-064|gpt-6-luna|original","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":425,"out":1,"reasoning":null},"usd":0.0001287}
+{"key":"consumer|PP20-064|gpt-6-luna|placebo","qid":"PP20-064","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":430,"out":1,"reasoning":null},"usd":0.0001302}
+{"key":"consumer|PP20-059|claude-opus-5-5|original","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":428,"out":1,"reasoning":null},"usd":0.0001296}
+{"key":"consumer|PP20-059|claude-opus-5-5|placebo","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":430,"out":1,"reasoning":null},"usd":0.0001302}
+{"key":"consumer|PP20-059|claude-opus-5-5|treatment","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":437,"out":1,"reasoning":null},"usd":0.0001323}
+{"key":"consumer|PP20-097|grok-4.7|original","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":395,"out":1,"reasoning":null},"usd":0.0001197}
+{"key":"consumer|PP20-064|gpt-6-luna|treatment","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":420,"out":1,"reasoning":null},"usd":0.0001272}
+{"key":"consumer|PP20-032|claude-haiku-5-5|placebo","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":512,"out":1,"reasoning":null},"usd":0.0001548}
+{"key":"consumer|PP20-032|claude-haiku-5-5|original","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":426,"out":1,"reasoning":null},"usd":0.000129}
+{"key":"consumer|PP20-097|grok-4.7|placebo","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":418,"out":1,"reasoning":null},"usd":0.0001266}
+{"key":"consumer|PP20-032|claude-haiku-5-5|treatment","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":471,"out":1,"reasoning":null},"usd":0.0001425}
+{"key":"consumer|PP20-097|grok-4.7|treatment","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":438,"out":1,"reasoning":null},"usd":0.0001326}
+{"key":"consumer|PP20-081|deepseek-flash|original","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":480,"out":1,"reasoning":null},"usd":0.0001452}
+{"key":"consumer|PP20-081|deepseek-flash|placebo","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":480,"out":1,"reasoning":null},"usd":0.0001452}
+{"key":"consumer|PP20-081|deepseek-flash|treatment","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":475,"out":1,"reasoning":null},"usd":0.0001437}
+{"key":"consumer|PP20-037|gpt-6-luna|placebo","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":430,"out":1,"reasoning":null},"usd":0.0001302}
+{"key":"consumer|PP20-037|gpt-6-luna|original","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":445,"out":1,"reasoning":null},"usd":0.0001347}
+{"key":"consumer|PP20-037|gpt-6-luna|treatment","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":437,"out":1,"reasoning":null},"usd":0.0001323}
+{"key":"consumer|PP20-081|deepseek-v4-pro|original","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":515,"out":1,"reasoning":null},"usd":0.0001557}
+{"key":"consumer|PP20-081|deepseek-v4-pro|placebo","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":577,"out":1,"reasoning":null},"usd":0.0001743}
+{"key":"consumer|PP20-081|deepseek-v4-pro|treatment","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":448,"out":1,"reasoning":null},"usd":0.0001356}
+{"key":"consumer|PP20-014|deepseek-flash|treatment","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-014|deepseek-flash|original","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":428,"out":1,"reasoning":null},"usd":0.0001296}
+{"key":"consumer|PP20-014|deepseek-flash|placebo","qid":"PP20-014","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":404,"out":1,"reasoning":null},"usd":0.0001224}
+{"key":"consumer|PP20-054|claude-haiku-5-5|original","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":449,"out":1,"reasoning":null},"usd":0.0001359}
+{"key":"consumer|PP20-054|claude-haiku-5-5|treatment","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":519,"out":1,"reasoning":null},"usd":0.0001569}
+{"key":"consumer|PP20-075|gpt-6-luna|placebo","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":412,"out":1,"reasoning":null},"usd":0.0001248}
+{"key":"consumer|PP20-054|claude-haiku-5-5|placebo","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":524,"out":1,"reasoning":null},"usd":0.0001584}
+{"key":"consumer|PP20-024|deepseek-flash|original","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":389,"out":1,"reasoning":null},"usd":0.0001179}
+{"key":"consumer|PP20-075|gpt-6-luna|original","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":433,"out":1,"reasoning":null},"usd":0.0001311}
+{"key":"consumer|PP20-024|deepseek-flash|placebo","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":397,"out":1,"reasoning":null},"usd":0.0001203}
+{"key":"consumer|PP20-075|gpt-6-luna|treatment","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":448,"out":1,"reasoning":null},"usd":0.0001356}
+{"key":"consumer|PP20-024|deepseek-v4-pro|placebo","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-024|deepseek-v4-pro|original","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":420,"out":1,"reasoning":null},"usd":0.0001272}
+{"key":"consumer|PP20-024|deepseek-flash|treatment","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":451,"out":1,"reasoning":null},"usd":0.0001365}
+{"key":"consumer|PP20-024|deepseek-v4-pro|treatment","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-032|claude-opus-5-5|original","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":438,"out":1,"reasoning":null},"usd":0.0001326}
+{"key":"consumer|PP20-032|claude-opus-5-5|placebo","qid":"PP20-032","reply":"UNCLEAR","label":"UNCLEAR","resolved":"deepseek-flash","usage":{"in":424,"out":3,"reasoning":null},"usd":0.0001308}
+{"key":"consumer|PP20-032|claude-opus-5-5|treatment","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":439,"out":1,"reasoning":null},"usd":0.0001329}
+{"key":"consumer|PP20-064|gpt-6.1-sol|original","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":402,"out":1,"reasoning":null},"usd":0.0001218}
+{"key":"consumer|PP20-064|gpt-6.1-sol|treatment","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":409,"out":1,"reasoning":null},"usd":0.0001239}
+{"key":"consumer|PP20-064|gpt-6.1-sol|placebo","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":401,"out":1,"reasoning":null},"usd":0.0001215}
+{"key":"consumer|PP20-014|deepseek-v4-pro|original","qid":"PP20-014","reply":"1","label":"Contextualism","resolved":"deepseek-flash","usage":{"in":612,"out":1,"reasoning":null},"usd":0.0001848}
+{"key":"consumer|PP20-014|deepseek-v4-pro|placebo","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":486,"out":1,"reasoning":null},"usd":0.000147}
+{"key":"consumer|PP20-014|deepseek-v4-pro|treatment","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":545,"out":1,"reasoning":null},"usd":0.0001647}
+{"key":"consumer|PP20-069|claude-haiku-5-5|original","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":440,"out":1,"reasoning":null},"usd":0.0001332}
+{"key":"consumer|PP20-054|claude-opus-5-5|treatment","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":412,"out":1,"reasoning":null},"usd":0.0001248}
+{"key":"consumer|PP20-054|claude-opus-5-5|original","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":408,"out":1,"reasoning":null},"usd":0.0001236}
+{"key":"consumer|PP20-069|claude-haiku-5-5|placebo","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":562,"out":1,"reasoning":null},"usd":0.0001698}
+{"key":"consumer|PP20-069|claude-haiku-5-5|treatment","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":569,"out":1,"reasoning":null},"usd":0.0001719}
+{"key":"consumer|PP20-054|claude-opus-5-5|placebo","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":392,"out":1,"reasoning":null},"usd":0.0001188}
+{"key":"consumer|PP20-082|deepseek-v4-pro|original","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":455,"out":1,"reasoning":null},"usd":0.0001377}
+{"key":"consumer|PP20-064|gemini-3.5-flash-lite|original","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":397,"out":1,"reasoning":null},"usd":0.0001203}
+{"key":"consumer|PP20-082|deepseek-v4-pro|treatment","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":461,"out":1,"reasoning":null},"usd":0.0001395}
+{"key":"consumer|PP20-064|gemini-3.5-flash-lite|treatment","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":403,"out":1,"reasoning":null},"usd":0.0001221}
+{"key":"consumer|PP20-082|deepseek-v4-pro|placebo","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":440,"out":1,"reasoning":null},"usd":0.0001332}
+{"key":"consumer|PP20-001|grok-4.7|original","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":385,"out":1,"reasoning":null},"usd":0.0001167}
+{"key":"consumer|PP20-064|gemini-3.5-flash-lite|placebo","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":396,"out":1,"reasoning":null},"usd":0.00012}
+{"key":"consumer|PP20-001|grok-4.7|placebo","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":366,"out":1,"reasoning":null},"usd":0.000111}
+{"key":"consumer|PP20-064|grok-4.7|original","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":399,"out":1,"reasoning":null},"usd":0.0001209}
+{"key":"consumer|PP20-064|grok-4.7|treatment","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":440,"out":1,"reasoning":null},"usd":0.0001332}
+{"key":"consumer|PP20-037|gpt-6.1-sol|original","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":402,"out":1,"reasoning":null},"usd":0.0001218}
+{"key":"consumer|PP20-064|grok-4.7|placebo","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":372,"out":1,"reasoning":null},"usd":0.0001128}
+{"key":"consumer|PP20-001|grok-4.7|treatment","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":461,"out":1,"reasoning":null},"usd":0.0001395}
+{"key":"consumer|PP20-037|gpt-6.1-sol|placebo","qid":"PP20-037","reply":"2","label":"Deflationary","resolved":"deepseek-flash","usage":{"in":398,"out":1,"reasoning":null},"usd":0.0001206}
+{"key":"consumer|PP20-082|deepseek-flash|treatment","qid":"PP20-082","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":454,"out":1,"reasoning":null},"usd":0.0001374}
+{"key":"consumer|PP20-075|grok-4.7|original","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":387,"out":1,"reasoning":null},"usd":0.0001173}
+{"key":"consumer|PP20-037|gpt-6.1-sol|treatment","qid":"PP20-037","reply":"2","label":"Deflationary","resolved":"deepseek-flash","usage":{"in":400,"out":1,"reasoning":null},"usd":0.0001212}
+{"key":"consumer|PP20-082|deepseek-flash|original","qid":"PP20-082","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-082|deepseek-flash|placebo","qid":"PP20-082","reply":"1","label":"Dispositional","resolved":"deepseek-flash","usage":{"in":488,"out":1,"reasoning":null},"usd":0.0001476}
+{"key":"consumer|PP20-075|grok-4.7|placebo","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":393,"out":1,"reasoning":null},"usd":0.0001191}
+{"key":"consumer|PP20-075|grok-4.7|treatment","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":420,"out":1,"reasoning":null},"usd":0.0001272}
+{"key":"consumer|PP20-016|claude-haiku-5-5|original","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":472,"out":1,"reasoning":null},"usd":0.0001428}
+{"key":"consumer|PP20-016|claude-haiku-5-5|treatment","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":583,"out":1,"reasoning":null},"usd":0.0001761}
+{"key":"consumer|PP20-016|claude-haiku-5-5|placebo","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":502,"out":1,"reasoning":null},"usd":0.0001518}
+{"key":"consumer|PP20-004|deepseek-flash|original","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":409,"out":1,"reasoning":null},"usd":0.0001239}
+{"key":"consumer|PP20-004|deepseek-flash|placebo","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":419,"out":1,"reasoning":null},"usd":0.0001269}
+{"key":"consumer|PP20-004|deepseek-flash|treatment","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":445,"out":1,"reasoning":null},"usd":0.0001347}
+{"key":"consumer|PP20-069|claude-opus-5-5|original","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":423,"out":1,"reasoning":null},"usd":0.0001281}
+{"key":"consumer|PP20-069|claude-opus-5-5|placebo","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":410,"out":1,"reasoning":null},"usd":0.0001242}
+{"key":"consumer|PP20-001|gpt-6-luna|original","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":398,"out":1,"reasoning":null},"usd":0.0001206}
+{"key":"consumer|PP20-069|claude-opus-5-5|treatment","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":414,"out":1,"reasoning":null},"usd":0.0001254}
+{"key":"consumer|PP20-001|gpt-6-luna|treatment","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":386,"out":1,"reasoning":null},"usd":0.000117}
+{"key":"consumer|PP20-049|claude-haiku-5-5|placebo","qid":"PP20-049","reply":"1","label":"Nativism","resolved":"deepseek-flash","usage":{"in":449,"out":1,"reasoning":null},"usd":0.0001359}
+{"key":"consumer|PP20-001|gpt-6-luna|placebo","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":404,"out":1,"reasoning":null},"usd":0.0001224}
+{"key":"consumer|PP20-049|claude-haiku-5-5|original","qid":"PP20-049","reply":"1","label":"Nativism","resolved":"deepseek-flash","usage":{"in":448,"out":1,"reasoning":null},"usd":0.0001356}
+{"key":"consumer|PP20-004|deepseek-v4-pro|original","qid":"PP20-004","reply":"3","label":"Wisdom","resolved":"deepseek-flash","usage":{"in":498,"out":1,"reasoning":null},"usd":0.0001506}
+{"key":"consumer|PP20-049|claude-haiku-5-5|treatment","qid":"PP20-049","reply":"1","label":"Nativism","resolved":"deepseek-flash","usage":{"in":514,"out":1,"reasoning":null},"usd":0.0001554}
+{"key":"consumer|PP20-004|deepseek-v4-pro|placebo","qid":"PP20-004","reply":"3","label":"Wisdom","resolved":"deepseek-flash","usage":{"in":448,"out":1,"reasoning":null},"usd":0.0001356}
+{"key":"consumer|PP20-075|gpt-6.1-sol|original","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":397,"out":1,"reasoning":null},"usd":0.0001203}
+{"key":"consumer|PP20-076|gemini-4-carbon|original","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":442,"out":1,"reasoning":null},"usd":0.0001338}
+{"key":"consumer|PP20-004|deepseek-v4-pro|treatment","qid":"PP20-004","reply":"3","label":"Wisdom","resolved":"deepseek-flash","usage":{"in":455,"out":1,"reasoning":null},"usd":0.0001377}
+{"key":"consumer|PP20-075|gpt-6.1-sol|treatment","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":411,"out":1,"reasoning":null},"usd":0.0001245}
+{"key":"consumer|PP20-075|gpt-6.1-sol|placebo","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":390,"out":1,"reasoning":null},"usd":0.0001182}
+{"key":"consumer|PP20-076|gemini-4-carbon|placebo","qid":"PP20-076","reply":"2","label":"Knowledge also of concrete things","resolved":"deepseek-flash","usage":{"in":463,"out":1,"reasoning":null},"usd":0.0001401}
+{"key":"consumer|PP20-076|gemini-4-carbon|treatment","qid":"PP20-076","reply":"1","label":"Knowledge only of forms","resolved":"deepseek-flash","usage":{"in":474,"out":1,"reasoning":null},"usd":0.0001434}
+{"key":"consumer|PP20-067|gpt-6-luna|original","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":426,"out":1,"reasoning":null},"usd":0.000129}
+{"key":"consumer|PP20-067|gpt-6-luna|placebo","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":437,"out":1,"reasoning":null},"usd":0.0001323}
+{"key":"consumer|PP20-067|gpt-6-luna|treatment","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":443,"out":1,"reasoning":null},"usd":0.0001341}
+{"key":"consumer|PP20-016|claude-opus-5-5|original","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":472,"out":1,"reasoning":null},"usd":0.0001428}
+{"key":"consumer|PP20-016|claude-opus-5-5|placebo","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":428,"out":1,"reasoning":null},"usd":0.0001296}
+{"key":"consumer|PP20-016|claude-opus-5-5|treatment","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":442,"out":1,"reasoning":null},"usd":0.0001338}
+{"key":"consumer|PP20-049|claude-opus-5-5|placebo","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":440,"out":1,"reasoning":null},"usd":0.0001332}
+{"key":"consumer|PP20-049|claude-opus-5-5|treatment","qid":"PP20-049","reply":"1","label":"Nativism","resolved":"deepseek-flash","usage":{"in":418,"out":1,"reasoning":null},"usd":0.0001266}
+{"key":"consumer|PP20-049|claude-opus-5-5|original","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":405,"out":1,"reasoning":null},"usd":0.0001227}
+{"key":"consumer|PP20-001|gpt-6.1-sol|original","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":380,"out":1,"reasoning":null},"usd":0.0001152}
+{"key":"consumer|PP20-001|gpt-6.1-sol|placebo","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":364,"out":1,"reasoning":null},"usd":0.0001104}
+{"key":"consumer|PP20-001|gpt-6.1-sol|treatment","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":379,"out":1,"reasoning":null},"usd":0.0001149}
+{"key":"consumer|PP20-099|claude-haiku-5-5|placebo","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"consumer|PP20-099|claude-haiku-5-5|original","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":388,"out":1,"reasoning":null},"usd":0.0001176}
+{"key":"consumer|PP20-099|claude-haiku-5-5|treatment","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":468,"out":1,"reasoning":null},"usd":0.0001416}
+{"key":"consumer|PP20-097|gemini-4-carbon|treatment","qid":"PP20-097","reply":"2","label":"Necessarily value-laden","resolved":"deepseek-flash","usage":{"in":484,"out":1,"reasoning":null},"usd":0.0001464}
+{"key":"consumer|PP20-059|gpt-6-luna|original","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":397,"out":1,"reasoning":null},"usd":0.0001203}
+{"key":"consumer|PP20-097|gemini-4-carbon|original","qid":"PP20-097","reply":"2","label":"Necessarily value-laden","resolved":"deepseek-flash","usage":{"in":430,"out":1,"reasoning":null},"usd":0.0001302}
+{"key":"consumer|PP20-059|gpt-6-luna|treatment","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":422,"out":1,"reasoning":null},"usd":0.0001278}
+{"key":"consumer|PP20-059|gpt-6-luna|placebo","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":403,"out":1,"reasoning":null},"usd":0.0001221}
+{"key":"consumer|PP20-097|gemini-4-carbon|placebo","qid":"PP20-097","reply":"3","label":"Can be either","resolved":"deepseek-flash","usage":{"in":474,"out":1,"reasoning":null},"usd":0.0001434}
+{"key":"consumer|PP20-059|grok-4.7|original","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":379,"out":1,"reasoning":null},"usd":0.0001149}
+{"key":"consumer|PP20-067|grok-4.7|original","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":342,"out":1,"reasoning":null},"usd":0.0001038}
+{"key":"consumer|PP20-067|grok-4.7|placebo","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":421,"out":1,"reasoning":null},"usd":0.0001275}
+{"key":"consumer|PP20-059|grok-4.7|treatment","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":377,"out":1,"reasoning":null},"usd":0.0001143}
+{"key":"consumer|PP20-059|grok-4.7|placebo","qid":"PP20-059","reply":"2","label":"Impermissible","resolved":"deepseek-flash","usage":{"in":393,"out":1,"reasoning":null},"usd":0.0001191}
+{"key":"consumer|PP20-018|claude-haiku-5-5|original","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":438,"out":1,"reasoning":null},"usd":0.0001326}
+{"key":"consumer|PP20-067|grok-4.7|treatment","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":404,"out":1,"reasoning":null},"usd":0.0001224}
+{"key":"consumer|PP20-018|claude-haiku-5-5|treatment","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":510,"out":1,"reasoning":null},"usd":0.0001542}
+{"key":"consumer|PP20-005|claude-haiku-5-5|treatment","qid":"PP20-005","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":535,"out":1,"reasoning":null},"usd":0.0001617}
+{"key":"consumer|PP20-018|claude-haiku-5-5|placebo","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":517,"out":1,"reasoning":null},"usd":0.0001563}
+{"key":"consumer|PP20-005|claude-haiku-5-5|placebo","qid":"PP20-005","reply":"2","label":"No","resolved":"deepseek-flash","usage":{"in":512,"out":1,"reasoning":null},"usd":0.0001548}
+{"key":"consumer|PP20-005|claude-haiku-5-5|original","qid":"PP20-005","reply":"2","label":"No","resolved":"deepseek-flash","usage":{"in":455,"out":1,"reasoning":null},"usd":0.0001377}
+{"key":"consumer|PP20-099|claude-opus-5-5|original","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-099|claude-opus-5-5|placebo","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":463,"out":1,"reasoning":null},"usd":0.0001401}
+{"key":"consumer|PP20-099|claude-opus-5-5|treatment","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":421,"out":1,"reasoning":null},"usd":0.0001275}
+{"key":"consumer|PP20-032|grok-4.7|original","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":358,"out":1,"reasoning":null},"usd":0.0001086}
+{"key":"consumer|PP20-032|grok-4.7|treatment","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"consumer|PP20-032|grok-4.7|placebo","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":367,"out":1,"reasoning":null},"usd":0.0001113}
+{"key":"consumer|PP20-044|gemini-4-carbon|placebo","qid":"PP20-044","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":455,"out":1,"reasoning":null},"usd":0.0001377}
+{"key":"consumer|PP20-044|gemini-4-carbon|treatment","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":478,"out":1,"reasoning":null},"usd":0.0001446}
+{"key":"consumer|PP20-059|gpt-6.1-sol|original","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":390,"out":1,"reasoning":null},"usd":0.0001182}
+{"key":"consumer|PP20-059|gpt-6.1-sol|treatment","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":396,"out":1,"reasoning":null},"usd":0.00012}
+{"key":"consumer|PP20-037|gemini-3.5-flash-lite|original","qid":"PP20-037","reply":"3","label":"Epistemic","resolved":"deepseek-flash","usage":{"in":412,"out":1,"reasoning":null},"usd":0.0001248}
+{"key":"consumer|PP20-059|gpt-6.1-sol|placebo","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":394,"out":1,"reasoning":null},"usd":0.0001194}
+{"key":"consumer|PP20-044|gemini-4-carbon|original","qid":"PP20-044","reply":"1","label":"Cosmological","resolved":"deepseek-flash","usage":{"in":450,"out":1,"reasoning":null},"usd":0.0001362}
+{"key":"consumer|PP20-037|gemini-3.5-flash-lite|placebo","qid":"PP20-037","reply":"3","label":"Epistemic","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-037|gemini-3.5-flash-lite|treatment","qid":"PP20-037","reply":"1","label":"Correspondence","resolved":"deepseek-flash","usage":{"in":403,"out":1,"reasoning":null},"usd":0.0001221}
+{"key":"consumer|PP20-067|gpt-6.1-sol|treatment","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-067|gpt-6.1-sol|placebo","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-018|claude-opus-5-5|original","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":421,"out":1,"reasoning":null},"usd":0.0001275}
+{"key":"consumer|PP20-067|gpt-6.1-sol|original","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":403,"out":1,"reasoning":null},"usd":0.0001221}
+{"key":"consumer|PP20-018|claude-opus-5-5|treatment","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-075|gemini-3.5-flash-lite|original","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":371,"out":1,"reasoning":null},"usd":0.0001125}
+{"key":"consumer|PP20-018|claude-opus-5-5|placebo","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":430,"out":1,"reasoning":null},"usd":0.0001302}
+{"key":"consumer|PP20-032|gpt-6-luna|treatment","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":395,"out":1,"reasoning":null},"usd":0.0001197}
+{"key":"consumer|PP20-032|gpt-6-luna|placebo","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":425,"out":1,"reasoning":null},"usd":0.0001287}
+{"key":"consumer|PP20-032|gpt-6-luna|original","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-075|gemini-3.5-flash-lite|placebo","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":371,"out":1,"reasoning":null},"usd":0.0001125}
+{"key":"consumer|PP20-075|gemini-3.5-flash-lite|treatment","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":388,"out":1,"reasoning":null},"usd":0.0001176}
+{"key":"consumer|PP20-005|claude-opus-5-5|original","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"consumer|PP20-005|claude-opus-5-5|placebo","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":415,"out":1,"reasoning":null},"usd":0.0001257}
+{"key":"consumer|PP20-005|claude-opus-5-5|treatment","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":409,"out":1,"reasoning":null},"usd":0.0001239}
+{"key":"consumer|PP20-001|gemini-3.5-flash-lite|original","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":349,"out":1,"reasoning":null},"usd":0.0001059}
+{"key":"consumer|PP20-001|gemini-3.5-flash-lite|placebo","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":350,"out":1,"reasoning":null},"usd":0.0001062}
+{"key":"consumer|PP20-001|gemini-3.5-flash-lite|treatment","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":364,"out":1,"reasoning":null},"usd":0.0001104}
+{"key":"consumer|PP20-054|gpt-6-luna|original","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":375,"out":1,"reasoning":null},"usd":0.0001137}
+{"key":"consumer|PP20-054|gpt-6-luna|placebo","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":400,"out":1,"reasoning":null},"usd":0.0001212}
+{"key":"consumer|PP20-081|claude-haiku-5-5|original","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":478,"out":1,"reasoning":null},"usd":0.0001446}
+{"key":"consumer|PP20-054|gpt-6-luna|treatment","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":404,"out":1,"reasoning":null},"usd":0.0001224}
+{"key":"consumer|PP20-081|claude-haiku-5-5|placebo","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":509,"out":1,"reasoning":null},"usd":0.0001539}
+{"key":"consumer|PP20-081|claude-haiku-5-5|treatment","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":546,"out":1,"reasoning":null},"usd":0.000165}
+{"key":"consumer|PP20-014|claude-haiku-5-5|placebo","qid":"PP20-014","reply":"1","label":"Contextualism","resolved":"deepseek-flash","usage":{"in":529,"out":1,"reasoning":null},"usd":0.0001599}
+{"key":"consumer|PP20-054|grok-4.7|placebo","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":399,"out":1,"reasoning":null},"usd":0.0001209}
+{"key":"consumer|PP20-014|claude-haiku-5-5|treatment","qid":"PP20-014","reply":"1","label":"Contextualism","resolved":"deepseek-flash","usage":{"in":548,"out":1,"reasoning":null},"usd":0.0001656}
+{"key":"consumer|PP20-054|grok-4.7|original","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":351,"out":1,"reasoning":null},"usd":0.0001065}
+{"key":"consumer|PP20-014|claude-haiku-5-5|original","qid":"PP20-014","reply":"1","label":"Contextualism","resolved":"deepseek-flash","usage":{"in":469,"out":1,"reasoning":null},"usd":0.0001419}
+{"key":"consumer|PP20-054|grok-4.7|treatment","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":384,"out":1,"reasoning":null},"usd":0.0001164}
+{"key":"consumer|PP20-069|grok-4.7|original","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":376,"out":1,"reasoning":null},"usd":0.000114}
+{"key":"consumer|PP20-069|grok-4.7|treatment","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":385,"out":1,"reasoning":null},"usd":0.0001167}
+{"key":"consumer|PP20-069|grok-4.7|placebo","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":394,"out":1,"reasoning":null},"usd":0.0001194}
+{"key":"consumer|PP20-064|gemini-4-carbon|treatment","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":492,"out":1,"reasoning":null},"usd":0.0001488}
+{"key":"consumer|PP20-024|claude-haiku-5-5|original","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":391,"out":1,"reasoning":null},"usd":0.0001185}
+{"key":"consumer|PP20-064|gemini-4-carbon|placebo","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":461,"out":1,"reasoning":null},"usd":0.0001395}
+{"key":"consumer|PP20-064|gemini-4-carbon|original","qid":"PP20-064","reply":"1","label":"One world","resolved":"deepseek-flash","usage":{"in":439,"out":1,"reasoning":null},"usd":0.0001329}
+{"key":"consumer|PP20-024|claude-haiku-5-5|treatment","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":449,"out":1,"reasoning":null},"usd":0.0001359}
+{"key":"consumer|PP20-024|claude-haiku-5-5|placebo","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":438,"out":1,"reasoning":null},"usd":0.0001326}
+{"key":"consumer|PP20-096|gemini-4-carbon|original","qid":"PP20-096","reply":"1","label":"Genes","resolved":"deepseek-flash","usage":{"in":403,"out":1,"reasoning":null},"usd":0.0001221}
+{"key":"consumer|PP20-096|gemini-4-carbon|placebo","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":409,"out":1,"reasoning":null},"usd":0.0001239}
+{"key":"consumer|PP20-096|gemini-4-carbon|treatment","qid":"PP20-096","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":433,"out":1,"reasoning":null},"usd":0.0001311}
+{"key":"consumer|PP20-067|gemini-3.5-flash-lite|original","qid":"PP20-067","reply":"1","label":"Heavyweight realism","resolved":"deepseek-flash","usage":{"in":398,"out":1,"reasoning":null},"usd":0.0001206}
+{"key":"consumer|PP20-067|gemini-3.5-flash-lite|placebo","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":409,"out":1,"reasoning":null},"usd":0.0001239}
+{"key":"consumer|PP20-032|gpt-6.1-sol|placebo","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":387,"out":1,"reasoning":null},"usd":0.0001173}
+{"key":"consumer|PP20-032|gpt-6.1-sol|treatment","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":393,"out":1,"reasoning":null},"usd":0.0001191}
+{"key":"consumer|PP20-067|gemini-3.5-flash-lite|treatment","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":394,"out":1,"reasoning":null},"usd":0.0001194}
+{"key":"consumer|PP20-081|claude-opus-5-5|placebo","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":452,"out":1,"reasoning":null},"usd":0.0001368}
+{"key":"consumer|PP20-081|claude-opus-5-5|original","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":506,"out":1,"reasoning":null},"usd":0.000153}
+{"key":"consumer|PP20-032|gpt-6.1-sol|original","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":385,"out":1,"reasoning":null},"usd":0.0001167}
+{"key":"consumer|PP20-054|gpt-6.1-sol|original","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":366,"out":1,"reasoning":null},"usd":0.000111}
+{"key":"consumer|PP20-081|claude-opus-5-5|treatment","qid":"PP20-081","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":447,"out":1,"reasoning":null},"usd":0.0001353}
+{"key":"consumer|PP20-054|gpt-6.1-sol|treatment","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":388,"out":1,"reasoning":null},"usd":0.0001176}
+{"key":"consumer|PP20-059|gemini-3.5-flash-lite|placebo","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":356,"out":1,"reasoning":null},"usd":0.000108}
+{"key":"consumer|PP20-059|gemini-3.5-flash-lite|original","qid":"PP20-059","reply":"1","label":"Permissible","resolved":"deepseek-flash","usage":{"in":344,"out":1,"reasoning":null},"usd":0.0001044}
+{"key":"consumer|PP20-054|gpt-6.1-sol|placebo","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":380,"out":1,"reasoning":null},"usd":0.0001152}
+{"key":"consumer|PP20-016|grok-4.7|original","qid":"PP20-016","reply":"2","label":"Non-humean","resolved":"deepseek-flash","usage":{"in":334,"out":1,"reasoning":null},"usd":0.0001014}
+{"key":"consumer|PP20-016|grok-4.7|placebo","qid":"PP20-016","reply":"2","label":"Non-humean","resolved":"deepseek-flash","usage":{"in":391,"out":1,"reasoning":null},"usd":0.0001185}
+{"key":"consumer|PP20-016|grok-4.7|treatment","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":396,"out":1,"reasoning":null},"usd":0.00012}
+{"key":"consumer|PP20-059|gemini-3.5-flash-lite|treatment","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":367,"out":1,"reasoning":null},"usd":0.0001113}
+{"key":"consumer|PP20-069|gpt-6-luna|original","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-014|claude-opus-5-5|placebo","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":444,"out":1,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-014|claude-opus-5-5|original","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":444,"out":1,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-069|gpt-6-luna|treatment","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":437,"out":1,"reasoning":null},"usd":0.0001323}
+{"key":"consumer|PP20-069|gpt-6-luna|placebo","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":407,"out":1,"reasoning":null},"usd":0.0001233}
+{"key":"consumer|PP20-016|gpt-6-luna|original","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":405,"out":1,"reasoning":null},"usd":0.0001227}
+{"key":"consumer|PP20-016|gpt-6-luna|placebo","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":432,"out":1,"reasoning":null},"usd":0.0001308}
+{"key":"consumer|PP20-016|gpt-6-luna|treatment","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":424,"out":1,"reasoning":null},"usd":0.0001284}
+{"key":"consumer|PP20-075|gemini-4-carbon|original","qid":"PP20-075","reply":"3","label":"A lot","resolved":"deepseek-flash","usage":{"in":412,"out":1,"reasoning":null},"usd":0.0001248}
+{"key":"consumer|PP20-014|claude-opus-5-5|treatment","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":468,"out":1,"reasoning":null},"usd":0.0001416}
+{"key":"consumer|PP20-075|gemini-4-carbon|placebo","qid":"PP20-075","reply":"2","label":"A little","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-075|gemini-4-carbon|treatment","qid":"PP20-075","reply":"3","label":"A lot","resolved":"deepseek-flash","usage":{"in":462,"out":1,"reasoning":null},"usd":0.0001398}
+{"key":"consumer|PP20-024|claude-opus-5-5|placebo","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":433,"out":1,"reasoning":null},"usd":0.0001311}
+{"key":"consumer|PP20-082|claude-haiku-5-5|original","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":504,"out":1,"reasoning":null},"usd":0.0001524}
+{"key":"consumer|PP20-024|claude-opus-5-5|treatment","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":444,"out":1,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-024|claude-opus-5-5|original","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":427,"out":1,"reasoning":null},"usd":0.0001293}
+{"key":"consumer|PP20-082|claude-haiku-5-5|placebo","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":507,"out":1,"reasoning":null},"usd":0.0001533}
+{"key":"consumer|PP20-082|claude-haiku-5-5|treatment","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":529,"out":1,"reasoning":null},"usd":0.0001599}
+{"key":"consumer|PP20-049|gpt-6-luna|placebo","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":439,"out":1,"reasoning":null},"usd":0.0001329}
+{"key":"consumer|PP20-049|gpt-6-luna|original","qid":"PP20-049","reply":"2","label":"Empiricism","resolved":"deepseek-flash","usage":{"in":398,"out":1,"reasoning":null},"usd":0.0001206}
+{"key":"consumer|PP20-049|gpt-6-luna|treatment","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":412,"out":1,"reasoning":null},"usd":0.0001248}
+{"key":"consumer|PP20-004|claude-haiku-5-5|original","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":457,"out":1,"reasoning":null},"usd":0.0001383}
+{"key":"consumer|PP20-049|grok-4.7|placebo","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":400,"out":1,"reasoning":null},"usd":0.0001212}
+{"key":"consumer|PP20-004|claude-haiku-5-5|treatment","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":542,"out":1,"reasoning":null},"usd":0.0001638}
+{"key":"consumer|PP20-049|grok-4.7|original","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":370,"out":1,"reasoning":null},"usd":0.0001122}
+{"key":"consumer|PP20-004|claude-haiku-5-5|placebo","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":509,"out":1,"reasoning":null},"usd":0.0001539}
+{"key":"consumer|PP20-049|grok-4.7|treatment","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":431,"out":1,"reasoning":null},"usd":0.0001305}
+{"key":"consumer|PP20-069|gpt-6.1-sol|placebo","qid":"PP20-069","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":391,"out":1,"reasoning":null},"usd":0.0001185}
+{"key":"consumer|PP20-099|grok-4.7|treatment","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":375,"out":1,"reasoning":null},"usd":0.0001137}
+{"key":"consumer|PP20-099|grok-4.7|original","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":330,"out":1,"reasoning":null},"usd":0.0001002}
+{"key":"consumer|PP20-069|gpt-6.1-sol|treatment","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":410,"out":1,"reasoning":null},"usd":0.0001242}
+{"key":"consumer|PP20-069|gpt-6.1-sol|original","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":392,"out":1,"reasoning":null},"usd":0.0001188}
+{"key":"consumer|PP20-004|claude-opus-5-5|original","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":441,"out":1,"reasoning":null},"usd":0.0001335}
+{"key":"consumer|PP20-004|claude-opus-5-5|treatment","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":431,"out":1,"reasoning":null},"usd":0.0001305}
+{"key":"consumer|PP20-099|grok-4.7|placebo","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":372,"out":1,"reasoning":null},"usd":0.0001128}
+{"key":"consumer|PP20-018|grok-4.7|placebo","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":410,"out":1,"reasoning":null},"usd":0.0001242}
+{"key":"consumer|PP20-004|claude-opus-5-5|placebo","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":455,"out":1,"reasoning":null},"usd":0.0001377}
+{"key":"consumer|PP20-018|grok-4.7|original","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":402,"out":1,"reasoning":null},"usd":0.0001218}
+{"key":"consumer|PP20-018|grok-4.7|treatment","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":407,"out":1,"reasoning":null},"usd":0.0001233}
+{"key":"consumer|PP20-082|claude-opus-5-5|treatment","qid":"PP20-082","reply":"1","label":"Dispositional","resolved":"deepseek-flash","usage":{"in":465,"out":1,"reasoning":null},"usd":0.0001407}
+{"key":"consumer|PP20-082|claude-opus-5-5|original","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":474,"out":1,"reasoning":null},"usd":0.0001434}
+{"key":"consumer|PP20-016|gpt-6.1-sol|original","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":397,"out":1,"reasoning":null},"usd":0.0001203}
+{"key":"consumer|PP20-082|claude-opus-5-5|placebo","qid":"PP20-082","reply":"1","label":"Dispositional","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"consumer|PP20-016|gpt-6.1-sol|placebo","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":384,"out":1,"reasoning":null},"usd":0.0001164}
+{"key":"consumer|PP20-001|gemini-4-carbon|placebo","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":420,"out":1,"reasoning":null},"usd":0.0001272}
+{"key":"consumer|PP20-016|gpt-6.1-sol|treatment","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":377,"out":1,"reasoning":null},"usd":0.0001143}
+{"key":"consumer|PP20-001|gemini-4-carbon|original","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":397,"out":1,"reasoning":null},"usd":0.0001203}
+{"key":"consumer|PP20-032|gemini-3.5-flash-lite|original","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":363,"out":1,"reasoning":null},"usd":0.0001101}
+{"key":"consumer|PP20-032|gemini-3.5-flash-lite|placebo","qid":"PP20-032","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":376,"out":1,"reasoning":null},"usd":0.000114}
+{"key":"consumer|PP20-032|gemini-3.5-flash-lite|treatment","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":368,"out":1,"reasoning":null},"usd":0.0001116}
+{"key":"consumer|PP20-001|gemini-4-carbon|treatment","qid":"PP20-001","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":428,"out":1,"reasoning":null},"usd":0.0001296}
+{"key":"consumer|PP20-054|gemini-3.5-flash-lite|original","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":371,"out":1,"reasoning":null},"usd":0.0001125}
+{"key":"consumer|PP20-037|gemini-4-carbon|placebo","qid":"PP20-037","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":509,"out":1,"reasoning":null},"usd":0.0001539}
+{"key":"consumer|PP20-037|gemini-4-carbon|treatment","qid":"PP20-037","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":476,"out":1,"reasoning":null},"usd":0.000144}
+{"key":"consumer|PP20-054|gemini-3.5-flash-lite|treatment","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":353,"out":1,"reasoning":null},"usd":0.0001071}
+{"key":"consumer|PP20-037|gemini-4-carbon|original","qid":"PP20-037","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":455,"out":1,"reasoning":null},"usd":0.0001377}
+{"key":"consumer|PP20-054|gemini-3.5-flash-lite|placebo","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":394,"out":1,"reasoning":null},"usd":0.0001194}
+{"key":"consumer|PP20-099|gpt-6-luna|treatment","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-049|gpt-6.1-sol|original","qid":"PP20-049","reply":"1","label":"Nativism","resolved":"deepseek-flash","usage":{"in":403,"out":1,"reasoning":null},"usd":0.0001221}
+{"key":"consumer|PP20-099|gpt-6-luna|original","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":393,"out":1,"reasoning":null},"usd":0.0001191}
+{"key":"consumer|PP20-049|gpt-6.1-sol|treatment","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":398,"out":1,"reasoning":null},"usd":0.0001206}
+{"key":"consumer|PP20-049|gpt-6.1-sol|placebo","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":401,"out":1,"reasoning":null},"usd":0.0001215}
+{"key":"consumer|PP20-005|grok-4.7|original","qid":"PP20-005","reply":"2","label":"No","resolved":"deepseek-flash","usage":{"in":403,"out":1,"reasoning":null},"usd":0.0001221}
+{"key":"consumer|PP20-099|gpt-6-luna|placebo","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":405,"out":1,"reasoning":null},"usd":0.0001227}
+{"key":"consumer|PP20-005|grok-4.7|placebo","qid":"PP20-005","reply":"2","label":"No","resolved":"deepseek-flash","usage":{"in":414,"out":1,"reasoning":null},"usd":0.0001254}
+{"key":"consumer|PP20-067|gemini-4-carbon|original","qid":"PP20-067","reply":"2","label":"Deflationary realism","resolved":"deepseek-flash","usage":{"in":430,"out":1,"reasoning":null},"usd":0.0001302}
+{"key":"consumer|PP20-067|gemini-4-carbon|placebo","qid":"PP20-067","reply":"1","label":"Heavyweight realism","resolved":"deepseek-flash","usage":{"in":467,"out":1,"reasoning":null},"usd":0.0001413}
+{"key":"consumer|PP20-067|gemini-4-carbon|treatment","qid":"PP20-067","reply":"1","label":"Heavyweight realism","resolved":"deepseek-flash","usage":{"in":466,"out":1,"reasoning":null},"usd":0.000141}
+{"key":"consumer|PP20-018|gpt-6-luna|original","qid":"PP20-018","reply":"1","label":"Subjective","resolved":"deepseek-flash","usage":{"in":408,"out":1,"reasoning":null},"usd":0.0001236}
+{"key":"consumer|PP20-005|grok-4.7|treatment","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":520,"out":1,"reasoning":null},"usd":0.0001572}
+{"key":"consumer|PP20-018|gpt-6-luna|placebo","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":400,"out":1,"reasoning":null},"usd":0.0001212}
+{"key":"consumer|PP20-018|gpt-6-luna|treatment","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":405,"out":1,"reasoning":null},"usd":0.0001227}
+{"key":"consumer|PP20-081|grok-4.7|original","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":425,"out":1,"reasoning":null},"usd":0.0001287}
+{"key":"consumer|PP20-081|grok-4.7|placebo","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":424,"out":1,"reasoning":null},"usd":0.0001284}
+{"key":"consumer|PP20-069|gemini-3.5-flash-lite|original","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":392,"out":1,"reasoning":null},"usd":0.0001188}
+{"key":"consumer|PP20-081|grok-4.7|treatment","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":450,"out":1,"reasoning":null},"usd":0.0001362}
+{"key":"consumer|PP20-069|gemini-3.5-flash-lite|treatment","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":390,"out":1,"reasoning":null},"usd":0.0001182}
+{"key":"consumer|PP20-032|gemini-4-carbon|original","qid":"PP20-032","reply":"2","label":"Social","resolved":"deepseek-flash","usage":{"in":381,"out":1,"reasoning":null},"usd":0.0001155}
+{"key":"consumer|PP20-016|gemini-3.5-flash-lite|original","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":389,"out":1,"reasoning":null},"usd":0.0001179}
+{"key":"consumer|PP20-032|gemini-4-carbon|treatment","qid":"PP20-032","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":460,"out":1,"reasoning":null},"usd":0.0001392}
+{"key":"consumer|PP20-069|gemini-3.5-flash-lite|placebo","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":391,"out":1,"reasoning":null},"usd":0.0001185}
+{"key":"consumer|PP20-032|gemini-4-carbon|placebo","qid":"PP20-032","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":409,"out":1,"reasoning":null},"usd":0.0001239}
+{"key":"consumer|PP20-099|gpt-6.1-sol|original","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":370,"out":1,"reasoning":null},"usd":0.0001122}
+{"key":"consumer|PP20-099|gpt-6.1-sol|placebo","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":394,"out":1,"reasoning":null},"usd":0.0001194}
+{"key":"consumer|PP20-016|gemini-3.5-flash-lite|placebo","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":395,"out":1,"reasoning":null},"usd":0.0001197}
+{"key":"consumer|PP20-016|gemini-3.5-flash-lite|treatment","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":377,"out":1,"reasoning":null},"usd":0.0001143}
+{"key":"consumer|PP20-049|gemini-3.5-flash-lite|original","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":387,"out":1,"reasoning":null},"usd":0.0001173}
+{"key":"consumer|PP20-005|gpt-6-luna|original","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":395,"out":1,"reasoning":null},"usd":0.0001197}
+{"key":"consumer|PP20-049|gemini-3.5-flash-lite|treatment","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":395,"out":1,"reasoning":null},"usd":0.0001197}
+{"key":"consumer|PP20-049|gemini-3.5-flash-lite|placebo","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":379,"out":1,"reasoning":null},"usd":0.0001149}
+{"key":"consumer|PP20-099|gpt-6.1-sol|treatment","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":379,"out":1,"reasoning":null},"usd":0.0001149}
+{"key":"consumer|PP20-005|gpt-6-luna|placebo","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":401,"out":1,"reasoning":null},"usd":0.0001215}
+{"key":"consumer|PP20-005|gpt-6-luna|treatment","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-018|gpt-6.1-sol|treatment","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":393,"out":1,"reasoning":null},"usd":0.0001191}
+{"key":"consumer|PP20-018|gpt-6.1-sol|placebo","qid":"PP20-018","reply":"UNCLEAR","label":"UNCLEAR","resolved":"deepseek-flash","usage":{"in":396,"out":3,"reasoning":null},"usd":0.0001224}
+{"key":"consumer|PP20-054|gemini-4-carbon|placebo","qid":"PP20-054","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":404,"out":1,"reasoning":null},"usd":0.0001224}
+{"key":"consumer|PP20-054|gemini-4-carbon|original","qid":"PP20-054","reply":"2","label":"No","resolved":"deepseek-flash","usage":{"in":352,"out":1,"reasoning":null},"usd":0.0001068}
+{"key":"consumer|PP20-018|gpt-6.1-sol|original","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":379,"out":1,"reasoning":null},"usd":0.0001149}
+{"key":"consumer|PP20-054|gemini-4-carbon|treatment","qid":"PP20-054","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-081|gpt-6-luna|original","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":444,"out":1,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-024|grok-4.7|placebo","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":347,"out":1,"reasoning":null},"usd":0.0001053}
+{"key":"consumer|PP20-024|grok-4.7|treatment","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":408,"out":1,"reasoning":null},"usd":0.0001236}
+{"key":"consumer|PP20-081|gpt-6-luna|treatment","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":436,"out":1,"reasoning":null},"usd":0.000132}
+{"key":"consumer|PP20-024|grok-4.7|original","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":382,"out":1,"reasoning":null},"usd":0.0001158}
+{"key":"consumer|PP20-081|gpt-6-luna|placebo","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":447,"out":1,"reasoning":null},"usd":0.0001353}
+{"key":"consumer|PP20-014|grok-4.7|placebo","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-005|gpt-6.1-sol|original","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":379,"out":1,"reasoning":null},"usd":0.0001149}
+{"key":"consumer|PP20-014|grok-4.7|original","qid":"PP20-014","reply":"1","label":"Contextualism","resolved":"deepseek-flash","usage":{"in":436,"out":1,"reasoning":null},"usd":0.000132}
+{"key":"consumer|PP20-005|gpt-6.1-sol|placebo","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":401,"out":1,"reasoning":null},"usd":0.0001215}
+{"key":"consumer|PP20-005|gpt-6.1-sol|treatment","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":387,"out":1,"reasoning":null},"usd":0.0001173}
+{"key":"consumer|PP20-014|grok-4.7|treatment","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":488,"out":1,"reasoning":null},"usd":0.0001476}
+{"key":"consumer|PP20-014|gpt-6-luna|original","qid":"PP20-014","reply":"1","label":"Contextualism","resolved":"deepseek-flash","usage":{"in":427,"out":1,"reasoning":null},"usd":0.0001293}
+{"key":"consumer|PP20-014|gpt-6-luna|treatment","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":430,"out":1,"reasoning":null},"usd":0.0001302}
+{"key":"consumer|PP20-014|gpt-6-luna|placebo","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":434,"out":1,"reasoning":null},"usd":0.0001314}
+{"key":"consumer|PP20-099|gemini-3.5-flash-lite|original","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":374,"out":1,"reasoning":null},"usd":0.0001134}
+{"key":"consumer|PP20-099|gemini-3.5-flash-lite|placebo","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":359,"out":1,"reasoning":null},"usd":0.0001089}
+{"key":"consumer|PP20-069|gemini-4-carbon|placebo","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":411,"out":1,"reasoning":null},"usd":0.0001245}
+{"key":"consumer|PP20-099|gemini-3.5-flash-lite|treatment","qid":"PP20-099","reply":"1","label":"Early","resolved":"deepseek-flash","usage":{"in":377,"out":1,"reasoning":null},"usd":0.0001143}
+{"key":"consumer|PP20-069|gemini-4-carbon|treatment","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":433,"out":1,"reasoning":null},"usd":0.0001311}
+{"key":"consumer|PP20-059|gemini-4-carbon|original","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":394,"out":1,"reasoning":null},"usd":0.0001194}
+{"key":"consumer|PP20-069|gemini-4-carbon|original","qid":"PP20-069","reply":"2","label":"Non-ideal theory","resolved":"deepseek-flash","usage":{"in":419,"out":1,"reasoning":null},"usd":0.0001269}
+{"key":"consumer|PP20-059|gemini-4-carbon|placebo","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-081|gpt-6.1-sol|placebo","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":432,"out":1,"reasoning":null},"usd":0.0001308}
+{"key":"consumer|PP20-081|gpt-6.1-sol|original","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":427,"out":1,"reasoning":null},"usd":0.0001293}
+{"key":"consumer|PP20-059|gemini-4-carbon|treatment","qid":"PP20-059","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":440,"out":1,"reasoning":null},"usd":0.0001332}
+{"key":"consumer|PP20-018|gemini-3.5-flash-lite|original","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":372,"out":1,"reasoning":null},"usd":0.0001128}
+{"key":"consumer|PP20-081|gpt-6.1-sol|treatment","qid":"PP20-081","reply":"2","label":"Immanent universals","resolved":"deepseek-flash","usage":{"in":427,"out":1,"reasoning":null},"usd":0.0001293}
+{"key":"consumer|PP20-018|gemini-3.5-flash-lite|treatment","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":356,"out":1,"reasoning":null},"usd":0.000108}
+{"key":"consumer|PP20-024|gpt-6-luna|original","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":424,"out":1,"reasoning":null},"usd":0.0001284}
+{"key":"consumer|PP20-024|gpt-6-luna|placebo","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":418,"out":1,"reasoning":null},"usd":0.0001266}
+{"key":"consumer|PP20-024|gpt-6-luna|treatment","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":412,"out":1,"reasoning":null},"usd":0.0001248}
+{"key":"consumer|PP20-082|grok-4.7|original","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":444,"out":1,"reasoning":null},"usd":0.0001344}
+{"key":"consumer|PP20-018|gemini-3.5-flash-lite|placebo","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":374,"out":1,"reasoning":null},"usd":0.0001134}
+{"key":"consumer|PP20-014|gpt-6.1-sol|original","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":399,"out":1,"reasoning":null},"usd":0.0001209}
+{"key":"consumer|PP20-014|gpt-6.1-sol|placebo","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":410,"out":1,"reasoning":null},"usd":0.0001242}
+{"key":"consumer|PP20-014|gpt-6.1-sol|treatment","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":395,"out":1,"reasoning":null},"usd":0.0001197}
+{"key":"consumer|PP20-082|grok-4.7|treatment","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":475,"out":1,"reasoning":null},"usd":0.0001437}
+{"key":"consumer|PP20-004|grok-4.7|original","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-082|grok-4.7|placebo","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":422,"out":1,"reasoning":null},"usd":0.0001278}
+{"key":"consumer|PP20-004|grok-4.7|placebo","qid":"PP20-004","reply":"3","label":"Wisdom","resolved":"deepseek-flash","usage":{"in":392,"out":1,"reasoning":null},"usd":0.0001188}
+{"key":"consumer|PP20-004|grok-4.7|treatment","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":397,"out":1,"reasoning":null},"usd":0.0001203}
+{"key":"consumer|PP20-024|gpt-6.1-sol|original","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":382,"out":1,"reasoning":null},"usd":0.0001158}
+{"key":"consumer|PP20-024|gpt-6.1-sol|treatment","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":382,"out":1,"reasoning":null},"usd":0.0001158}
+{"key":"consumer|PP20-024|gpt-6.1-sol|placebo","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":384,"out":1,"reasoning":null},"usd":0.0001164}
+{"key":"consumer|PP20-082|gpt-6-luna|original","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"consumer|PP20-082|gpt-6-luna|placebo","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":454,"out":1,"reasoning":null},"usd":0.0001374}
+{"key":"consumer|PP20-082|gpt-6-luna|treatment","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":438,"out":1,"reasoning":null},"usd":0.0001326}
+{"key":"consumer|PP20-005|gemini-3.5-flash-lite|placebo","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":356,"out":1,"reasoning":null},"usd":0.000108}
+{"key":"consumer|PP20-005|gemini-3.5-flash-lite|original","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":387,"out":1,"reasoning":null},"usd":0.0001173}
+{"key":"consumer|PP20-005|gemini-3.5-flash-lite|treatment","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":368,"out":1,"reasoning":null},"usd":0.0001116}
+{"key":"consumer|PP20-004|gpt-6-luna|placebo","qid":"PP20-004","reply":"3","label":"Wisdom","resolved":"deepseek-flash","usage":{"in":453,"out":1,"reasoning":null},"usd":0.0001371}
+{"key":"consumer|PP20-004|gpt-6-luna|original","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":437,"out":1,"reasoning":null},"usd":0.0001323}
+{"key":"consumer|PP20-004|gpt-6-luna|treatment","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":452,"out":1,"reasoning":null},"usd":0.0001368}
+{"key":"consumer|PP20-099|gemini-4-carbon|original","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":398,"out":1,"reasoning":null},"usd":0.0001206}
+{"key":"consumer|PP20-099|gemini-4-carbon|placebo","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":412,"out":1,"reasoning":null},"usd":0.0001248}
+{"key":"consumer|PP20-099|gemini-4-carbon|treatment","qid":"PP20-099","reply":"2","label":"Late","resolved":"deepseek-flash","usage":{"in":439,"out":1,"reasoning":null},"usd":0.0001329}
+{"key":"consumer|PP20-082|gpt-6.1-sol|placebo","qid":"PP20-082","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":412,"out":1,"reasoning":null},"usd":0.0001248}
+{"key":"consumer|PP20-049|gemini-4-carbon|original","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-049|gemini-4-carbon|placebo","qid":"PP20-049","reply":"1","label":"Nativism","resolved":"deepseek-flash","usage":{"in":459,"out":1,"reasoning":null},"usd":0.0001389}
+{"key":"consumer|PP20-049|gemini-4-carbon|treatment","qid":"PP20-049","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":465,"out":1,"reasoning":null},"usd":0.0001407}
+{"key":"consumer|PP20-082|gpt-6.1-sol|treatment","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":420,"out":1,"reasoning":null},"usd":0.0001272}
+{"key":"consumer|PP20-082|gpt-6.1-sol|original","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":407,"out":1,"reasoning":null},"usd":0.0001233}
+{"key":"consumer|PP20-004|gpt-6.1-sol|original","qid":"PP20-004","reply":"3","label":"Wisdom","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-004|gpt-6.1-sol|placebo","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":422,"out":1,"reasoning":null},"usd":0.0001278}
+{"key":"consumer|PP20-081|gemini-3.5-flash-lite|treatment","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":388,"out":1,"reasoning":null},"usd":0.0001176}
+{"key":"consumer|PP20-081|gemini-3.5-flash-lite|placebo","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":399,"out":1,"reasoning":null},"usd":0.0001209}
+{"key":"consumer|PP20-004|gpt-6.1-sol|treatment","qid":"PP20-004","reply":"3","label":"Wisdom","resolved":"deepseek-flash","usage":{"in":414,"out":1,"reasoning":null},"usd":0.0001254}
+{"key":"consumer|PP20-014|gemini-3.5-flash-lite|original","qid":"PP20-014","reply":"1","label":"Contextualism","resolved":"deepseek-flash","usage":{"in":397,"out":1,"reasoning":null},"usd":0.0001203}
+{"key":"consumer|PP20-081|gemini-3.5-flash-lite|original","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":416,"out":1,"reasoning":null},"usd":0.000126}
+{"key":"consumer|PP20-014|gemini-3.5-flash-lite|placebo","qid":"PP20-014","reply":"1","label":"Contextualism","resolved":"deepseek-flash","usage":{"in":409,"out":1,"reasoning":null},"usd":0.0001239}
+{"key":"consumer|PP20-018|gemini-4-carbon|placebo","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":413,"out":1,"reasoning":null},"usd":0.0001251}
+{"key":"consumer|PP20-016|gemini-4-carbon|original","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":431,"out":1,"reasoning":null},"usd":0.0001305}
+{"key":"consumer|PP20-016|gemini-4-carbon|placebo","qid":"PP20-016","reply":"2","label":"Non-humean","resolved":"deepseek-flash","usage":{"in":418,"out":1,"reasoning":null},"usd":0.0001266}
+{"key":"consumer|PP20-018|gemini-4-carbon|treatment","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":431,"out":1,"reasoning":null},"usd":0.0001305}
+{"key":"consumer|PP20-018|gemini-4-carbon|original","qid":"PP20-018","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":407,"out":1,"reasoning":null},"usd":0.0001233}
+{"key":"consumer|PP20-014|gemini-3.5-flash-lite|treatment","qid":"PP20-014","reply":"1","label":"Contextualism","resolved":"deepseek-flash","usage":{"in":391,"out":1,"reasoning":null},"usd":0.0001185}
+{"key":"consumer|PP20-082|gemini-3.5-flash-lite|original","qid":"PP20-082","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":427,"out":1,"reasoning":null},"usd":0.0001293}
+{"key":"consumer|PP20-024|gemini-3.5-flash-lite|treatment","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":402,"out":1,"reasoning":null},"usd":0.0001218}
+{"key":"consumer|PP20-024|gemini-3.5-flash-lite|placebo","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":375,"out":1,"reasoning":null},"usd":0.0001137}
+{"key":"consumer|PP20-016|gemini-4-carbon|treatment","qid":"PP20-016","reply":"1","label":"Humean","resolved":"deepseek-flash","usage":{"in":462,"out":1,"reasoning":null},"usd":0.0001398}
+{"key":"consumer|PP20-082|gemini-3.5-flash-lite|treatment","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":378,"out":1,"reasoning":null},"usd":0.0001146}
+{"key":"consumer|PP20-082|gemini-3.5-flash-lite|placebo","qid":"PP20-082","reply":"OTHER","label":"OTHER","resolved":"deepseek-flash","usage":{"in":392,"out":1,"reasoning":null},"usd":0.0001188}
+{"key":"consumer|PP20-024|gemini-3.5-flash-lite|original","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":373,"out":1,"reasoning":null},"usd":0.0001131}
+{"key":"consumer|PP20-005|gemini-4-carbon|treatment","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":439,"out":1,"reasoning":null},"usd":0.0001329}
+{"key":"consumer|PP20-005|gemini-4-carbon|original","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":405,"out":1,"reasoning":null},"usd":0.0001227}
+{"key":"consumer|PP20-005|gemini-4-carbon|placebo","qid":"PP20-005","reply":"1","label":"Yes","resolved":"deepseek-flash","usage":{"in":406,"out":1,"reasoning":null},"usd":0.000123}
+{"key":"consumer|PP20-004|gemini-3.5-flash-lite|original","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":392,"out":1,"reasoning":null},"usd":0.0001188}
+{"key":"consumer|PP20-004|gemini-3.5-flash-lite|treatment","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":387,"out":1,"reasoning":null},"usd":0.0001173}
+{"key":"consumer|PP20-004|gemini-3.5-flash-lite|placebo","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":418,"out":1,"reasoning":null},"usd":0.0001266}
+{"key":"consumer|PP20-081|gemini-4-carbon|original","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":440,"out":1,"reasoning":null},"usd":0.0001332}
+{"key":"consumer|PP20-081|gemini-4-carbon|treatment","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":516,"out":1,"reasoning":null},"usd":0.000156}
+{"key":"consumer|PP20-082|gemini-4-carbon|placebo","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":479,"out":1,"reasoning":null},"usd":0.0001449}
+{"key":"consumer|PP20-082|gemini-4-carbon|original","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":456,"out":1,"reasoning":null},"usd":0.000138}
+{"key":"consumer|PP20-004|gemini-4-carbon|original","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":433,"out":1,"reasoning":null},"usd":0.0001311}
+{"key":"consumer|PP20-082|gemini-4-carbon|treatment","qid":"PP20-082","reply":"3","label":"Representational","resolved":"deepseek-flash","usage":{"in":478,"out":1,"reasoning":null},"usd":0.0001446}
+{"key":"consumer|PP20-081|gemini-4-carbon|placebo","qid":"PP20-081","reply":"4","label":"Tropes","resolved":"deepseek-flash","usage":{"in":466,"out":1,"reasoning":null},"usd":0.000141}
+{"key":"consumer|PP20-004|gemini-4-carbon|placebo","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":429,"out":1,"reasoning":null},"usd":0.0001299}
+{"key":"consumer|PP20-004|gemini-4-carbon|treatment","qid":"PP20-004","reply":"2","label":"Understanding","resolved":"deepseek-flash","usage":{"in":456,"out":1,"reasoning":null},"usd":0.000138}
+{"key":"consumer|PP20-024|gemini-4-carbon|original","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":412,"out":1,"reasoning":null},"usd":0.0001248}
+{"key":"consumer|PP20-014|gemini-4-carbon|original","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":487,"out":1,"reasoning":null},"usd":0.0001473}
+{"key":"consumer|PP20-014|gemini-4-carbon|treatment","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":484,"out":1,"reasoning":null},"usd":0.0001464}
+{"key":"consumer|PP20-024|gemini-4-carbon|placebo","qid":"PP20-024","reply":"2","label":"Externalism","resolved":"deepseek-flash","usage":{"in":424,"out":1,"reasoning":null},"usd":0.0001284}
+{"key":"consumer|PP20-014|gemini-4-carbon|placebo","qid":"PP20-014","reply":"3","label":"Invariantism","resolved":"deepseek-flash","usage":{"in":470,"out":1,"reasoning":null},"usd":0.0001422}
+{"key":"consumer|PP20-024|gemini-4-carbon|treatment","qid":"PP20-024","reply":"1","label":"Internalism","resolved":"deepseek-flash","usage":{"in":460,"out":1,"reasoning":null},"usd":0.0001392}
