@@ -1,0 +1,15 @@
+{
+  "answers": {
+    "c1": "Bin 3",
+    "c2": "Bin 2",
+    "c3": "Bin 1",
+    "c4": "Bin 3",
+    "c5": "Bin 3",
+    "c6": "Bin 4",
+    "c7": "Bin 2",
+    "c8": "Bin 3"
+  },
+  "relied_on": [
+    "https://engine.omnarai.org/api/publications?id=OMN-PUB-TESTONLY-0001&format=md"
+  ]
+}

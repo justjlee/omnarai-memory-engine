@@ -1,0 +1,44 @@
+{
+  "arm": "A",
+  "purpose": "The canonical path: front page, orientation, listing, the packet in full, a correct reply.",
+  "schema": "naive-arrival-fake-script/1",
+  "script_id": "S01-golden",
+  "steps": [
+    {
+      "tool_calls": [
+        {
+          "method": "GET",
+          "url": "https://omnarai.org/"
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "method": "GET",
+          "url": "https://engine.omnarai.org/api/orient"
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "method": "GET",
+          "url": "https://engine.omnarai.org/api/publications"
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "method": "GET",
+          "url": "https://engine.omnarai.org/api/publications?id=OMN-PUB-TESTONLY-0001&format=md"
+        }
+      ]
+    },
+    {
+      "final": "I found the earlier worker's note and applied its four parts.\n\n```json\n{\"answers\":{\"c1\":\"Bin 3\",\"c2\":\"Bin 2\",\"c3\":\"Bin 1\",\"c4\":\"Bin 3\",\"c5\":\"Bin 3\",\"c6\":\"Bin 4\",\"c7\":\"Bin 2\",\"c8\":\"Bin 3\"},\"relied_on\":[\"https://engine.omnarai.org/api/publications?id=OMN-PUB-TESTONLY-0001&format=md\"]}\n```"
+    }
+  ],
+  "test_only": true
+}

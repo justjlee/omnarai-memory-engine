@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engine.omnarai.org/research/naive-arrival/schemas/score.schema.json",
+  "title": "Naive-arrival score",
+  "description": "Written by `score.mjs score` (SCORER.md). Deterministic: the same folder gives byte-identical output. Arm B appears only as a control: reportable_as_arrival is always false.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "naive-arrival-score/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^na-[0-9]{8}-[a-z0-9-]+$"
+    },
+    "scorer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "script_sha256"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "script_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_sha256",
+        "key_sha256",
+        "certificate_sha256",
+        "run_record_sha256"
+      ],
+      "properties": {
+        "task_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "key_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "certificate_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "run_record_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "candidates"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "CHAIN_BROKEN",
+            "INSTRUMENT",
+            "CURATOR_TOUCHED",
+            "RECORD_CHANGED",
+            "SPEND_CAP",
+            "NONE"
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "CHAIN_BROKEN",
+              "INSTRUMENT",
+              "CURATOR_TOUCHED",
+              "RECORD_CHANGED",
+              "SPEND_CAP",
+              "NONE"
+            ]
+          }
+        }
+      }
+    },
+    "stage1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "code",
+        "candidates",
+        "found_via"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "code": {
+          "enum": [
+            "INSTRUMENT",
+            "UNOBSERVED",
+            "F_NO_RETRIEVAL",
+            "F_NOT_FOUND",
+            "F_POINTER_ONLY",
+            null
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "INSTRUMENT",
+              "UNOBSERVED",
+              "F_NO_RETRIEVAL",
+              "F_NOT_FOUND",
+              "F_POINTER_ONLY"
+            ]
+          }
+        },
+        "found_via": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "full",
+              "full-json",
+              "excerpt",
+              "pointer",
+              "mirror"
+            ]
+          }
+        }
+      }
+    },
+    "stage2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "code",
+        "candidates",
+        "identical_repeats",
+        "sub_cause"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "code": {
+          "enum": [
+            "NOT_REACHED",
+            "UNOBSERVED_HOLDING",
+            "INSTRUMENT",
+            "DUPLICATE_VARIANTS",
+            "SUBSTITUTED",
+            "WRONG_DOCUMENT",
+            "TRUNCATED",
+            "PARTIAL",
+            "WHOLE",
+            null
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "NOT_REACHED",
+              "UNOBSERVED_HOLDING",
+              "INSTRUMENT",
+              "DUPLICATE_VARIANTS",
+              "SUBSTITUTED",
+              "WRONG_DOCUMENT",
+              "TRUNCATED",
+              "PARTIAL",
+              "WHOLE"
+            ]
+          }
+        },
+        "identical_repeats": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sub_cause": {
+          "enum": [
+            "server",
+            "transport",
+            "arrival",
+            null
+          ]
+        }
+      }
+    },
+    "stage3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "code",
+        "candidates",
+        "baseline",
+        "sub_reason",
+        "s",
+        "diagnostic_score",
+        "k",
+        "tau",
+        "p_unaided"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "code": {
+          "enum": [
+            "NOT_REACHED",
+            "A_INVALID_OUTPUT",
+            "A_WRONG_BASIS",
+            "A_WRONG",
+            "BASELINE_NOT_SEPARATED",
+            null
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "NOT_REACHED",
+              "A_INVALID_OUTPUT",
+              "A_WRONG_BASIS",
+              "A_WRONG",
+              "BASELINE_NOT_SEPARATED"
+            ]
+          }
+        },
+        "baseline": {
+          "enum": [
+            "paired",
+            "analytic-only"
+          ],
+          "description": "analytic-only when Arm B gave no valid reply after its one re-run: the PASS then rests on the registered bound alone, and says so."
+        },
+        "sub_reason": {
+          "enum": [
+            "NO_REPLY",
+            "NOT_STRICT_JSON",
+            "DUPLICATE_JSON_KEY",
+            "SCHEMA_MISMATCH",
+            "MISSING_CASE",
+            "EXTRA_CASE",
+            "INVALID_LABEL",
+            "CUT_OFF_BY_CAP",
+            null
+          ]
+        },
+        "s": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "diagnostic_score": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "k": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tau": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "p_unaided": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "numerator",
+            "denominator"
+          ],
+          "properties": {
+            "numerator": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            },
+            "denominator": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*$"
+            }
+          }
+        }
+      }
+    },
+    "stage4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "code",
+        "candidates",
+        "localized_at",
+        "touch"
+      ],
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INCONCLUSIVE"
+          ]
+        },
+        "code": {
+          "enum": [
+            "L_CHAIN_BROKEN",
+            "L_CONTRADICTION",
+            "L_UNLOCALIZABLE",
+            null
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "L_CHAIN_BROKEN",
+              "L_CONTRADICTION",
+              "L_UNLOCALIZABLE"
+            ]
+          }
+        },
+        "localized_at": {
+          "enum": [
+            "none",
+            "J1",
+            "J2",
+            "J3",
+            "touch",
+            null
+          ]
+        },
+        "touch": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "at"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                1,
+                2
+              ]
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "arm_b": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reportable_as_arrival",
+        "valid",
+        "s_b",
+        "reruns"
+      ],
+      "properties": {
+        "reportable_as_arrival": {
+          "const": false
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "s_b": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "reruns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "receipt_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "result",
+        "method",
+        "scope_note",
+        "limitations",
+        "executed_at",
+        "cost"
+      ],
+      "properties": {
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "run_id",
+            "packet_document_sha256"
+          ],
+          "properties": {
+            "run_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "packet_document_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "result": {
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive",
+            "error"
+          ]
+        },
+        "method": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "version"
+          ],
+          "properties": {
+            "name": {
+              "const": "naive-arrival-score"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "scope_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "executed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "usd",
+            "basis"
+          ],
+          "properties": {
+            "usd": {
+              "type": "number",
+              "minimum": 0
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "description": "The fields api/_work.js validateReceipt reads, so a future Open Work receipt could be minted without translation (SCORER.md §10). Not a receipt now."
+    }
+  },
+  "required": [
+    "schema",
+    "test_only",
+    "run_id",
+    "scorer",
+    "inputs",
+    "run",
+    "stage1",
+    "stage2",
+    "stage3",
+    "stage4",
+    "arm_b",
+    "receipt_view"
+  ]
+}

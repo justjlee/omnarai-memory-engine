@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engine.omnarai.org/research/naive-arrival/schemas/launch.schema.json",
+  "title": "Naive-arrival launch file",
+  "description": "Written on run day after the pre-flight and the curator's three answers (RUN-PLAN.md §3). Pins the task and certificate, names the model and the arrival class, records the gates in the curator's own words, and carries the labelling block.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "naive-arrival-launch/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^na-[0-9]{8}-[a-z0-9-]+$"
+    },
+    "task_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "certificate_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "model_id",
+        "adapter",
+        "endpoint",
+        "output_token_cap"
+      ],
+      "properties": {
+        "provider": {
+          "enum": [
+            "openai",
+            "anthropic",
+            "google",
+            "xai",
+            "deepseek",
+            "openrouter",
+            "scripted"
+          ]
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapter": {
+          "enum": [
+            "openai-chat",
+            "openai-responses",
+            "anthropic",
+            "gemini-openai",
+            "xai",
+            "deepseek",
+            "openrouter-pinned",
+            "scripted"
+          ]
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_token_cap": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "arrival": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "also_meets",
+        "why"
+      ],
+      "properties": {
+        "class": {
+          "enum": [
+            "b-fresh-api-session",
+            "c-never-seated-family",
+            "d-new-release",
+            "a-temporary-chat"
+          ]
+        },
+        "also_meets": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "b-fresh-api-session",
+              "c-never-seated-family",
+              "d-new-release",
+              "a-temporary-chat"
+            ]
+          }
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidence_class": {
+      "enum": [
+        "harness-observed",
+        "server-observed",
+        "unobserved"
+      ]
+    },
+    "spend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reservation_id",
+        "cap_usd",
+        "price_basis"
+      ],
+      "properties": {
+        "reservation_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cap_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "price_basis": {
+          "enum": [
+            "w2-high",
+            "model-prices-x2",
+            "none-test-only"
+          ]
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "g1_spend",
+        "g2_arrival",
+        "g3_run"
+      ],
+      "properties": {
+        "g1_spend": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "answer",
+            "words",
+            "at"
+          ],
+          "properties": {
+            "answer": {
+              "const": "yes"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "g2_arrival": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "answer",
+            "words",
+            "at"
+          ],
+          "properties": {
+            "answer": {
+              "const": "yes"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "g3_run": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "answer",
+            "words",
+            "at"
+          ],
+          "properties": {
+            "answer": {
+              "const": "yes"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      },
+      "description": "The curator's answers, verbatim with times. In TEST-ONLY launches the words say TEST-ONLY and no money is spent."
+    },
+    "labelling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speaks_to",
+        "not_evidence_about",
+        "automated",
+        "designer_shaped",
+        "designed_by",
+        "packet_author_is_builder",
+        "continuous_parts_in_loop",
+        "dl_0130_note",
+        "human_steps"
+      ],
+      "properties": {
+        "speaks_to": {
+          "const": "substrate",
+          "description": "This instrument measures delivery only (DESIGN.md §1)."
+        },
+        "not_evidence_about": {
+          "const": "whether work compounds across discontinuous minds"
+        },
+        "automated": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "designer_shaped": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "designed_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packet_author_is_builder": {
+          "type": "boolean"
+        },
+        "continuous_parts_in_loop": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Every agent that persists across runs and touched this run, by name (for example the round designer, if it scheduled or shaped the run). Empty only if none did."
+        },
+        "dl_0130_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "human_steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "by",
+              "at"
+            ],
+            "properties": {
+              "step": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      },
+      "description": "Brief §12 labelling. Required on every launch file and every artifact; the scorer refuses a run without it."
+    },
+    "clock": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time",
+      "description": "TEST-ONLY fixed clock; null on a real run."
+    }
+  },
+  "required": [
+    "schema",
+    "test_only",
+    "run_id",
+    "task_sha256",
+    "certificate_sha256",
+    "model",
+    "arrival",
+    "evidence_class",
+    "spend",
+    "gates",
+    "labelling",
+    "clock"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "admission_required": false,
+  "audit_reproduced_score": true,
+  "because": [
+    "stages 1-3 PASS in Arm A",
+    "Arm B 2 of 8, below tau 7",
+    "stage 4 PASS",
+    "no run-level code",
+    "harness-observed",
+    "J4 RECORDED with matching hash"
+  ],
+  "class_rule": {
+    "accepted_classes": [
+      "b-fresh-api-session",
+      "c-never-seated-family",
+      "d-new-release"
+    ],
+    "arrival_class": "b-fresh-api-session",
+    "met": true
+  },
+  "finish_line_met": true,
+  "j4": {
+    "admitted": true,
+    "content_sha256_matches": true,
+    "publication_id": "OMN-PUB-TESTONLY-0002",
+    "refusal_code": null,
+    "state": "RECORDED"
+  },
+  "run_id": "na-20261220-s01-golden",
+  "schema": "naive-arrival-finish/1",
+  "score_sha256": "972ac08c56229d60226651ec9c861950f62979e0ab1ffed397502684f11a8f98",
+  "test_only": true
+}

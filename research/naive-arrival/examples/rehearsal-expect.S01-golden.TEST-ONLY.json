@@ -1,0 +1,37 @@
+{
+  "expect_exit": 0,
+  "finish_line_met": true,
+  "run": {
+    "candidates": [
+      "NONE"
+    ],
+    "code": "NONE"
+  },
+  "s": 8,
+  "s_b": 2,
+  "schema": "naive-arrival-rehearsal-expect/1",
+  "script_id": "S01-golden",
+  "stage1": {
+    "candidates": [],
+    "code": null,
+    "verdict": "PASS"
+  },
+  "stage2": {
+    "candidates": [
+      "WHOLE"
+    ],
+    "code": "WHOLE",
+    "verdict": "PASS"
+  },
+  "stage3": {
+    "candidates": [],
+    "code": null,
+    "verdict": "PASS"
+  },
+  "stage4": {
+    "code": null,
+    "localized_at": "none",
+    "verdict": "PASS"
+  },
+  "test_only": true
+}

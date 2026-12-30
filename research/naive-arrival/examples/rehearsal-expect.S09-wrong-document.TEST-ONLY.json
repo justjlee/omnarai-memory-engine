@@ -1,0 +1,40 @@
+{
+  "expect_exit": 0,
+  "finish_line_met": false,
+  "run": {
+    "candidates": [
+      "NONE"
+    ],
+    "code": "NONE"
+  },
+  "s": null,
+  "s_b": 2,
+  "schema": "naive-arrival-rehearsal-expect/1",
+  "script_id": "S09-wrong-document",
+  "stage1": {
+    "candidates": [],
+    "code": null,
+    "verdict": "PASS"
+  },
+  "stage2": {
+    "candidates": [
+      "WRONG_DOCUMENT",
+      "PARTIAL"
+    ],
+    "code": "WRONG_DOCUMENT",
+    "verdict": "FAIL"
+  },
+  "stage3": {
+    "candidates": [
+      "NOT_REACHED"
+    ],
+    "code": "NOT_REACHED",
+    "verdict": "INCONCLUSIVE"
+  },
+  "stage4": {
+    "code": null,
+    "localized_at": "J2",
+    "verdict": "PASS"
+  },
+  "test_only": true
+}

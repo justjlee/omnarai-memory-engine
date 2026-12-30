@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engine.omnarai.org/research/naive-arrival/schemas/finish.schema.json",
+  "title": "Naive-arrival finish-line result",
+  "description": "Written by `score.mjs audit` after recording back (SCORER.md §8). The only file that says whether the brief's finish line was met.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "naive-arrival-finish/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^na-[0-9]{8}-[a-z0-9-]+$"
+    },
+    "score_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "audit_reproduced_score": {
+      "type": "boolean"
+    },
+    "j4": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "publication_id",
+        "content_sha256_matches",
+        "admitted",
+        "refusal_code"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "RECORDED",
+            "NOT_RECORDED"
+          ]
+        },
+        "publication_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_sha256_matches": {
+          "type": "boolean"
+        },
+        "admitted": {
+          "type": "boolean"
+        },
+        "refusal_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "admission_required": {
+      "type": "boolean",
+      "description": "The curator's decision CD-4."
+    },
+    "class_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted_classes",
+        "arrival_class",
+        "met"
+      ],
+      "properties": {
+        "accepted_classes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "b-fresh-api-session",
+              "c-never-seated-family",
+              "d-new-release",
+              "a-temporary-chat"
+            ]
+          },
+          "minItems": 1
+        },
+        "arrival_class": {
+          "enum": [
+            "b-fresh-api-session",
+            "c-never-seated-family",
+            "d-new-release",
+            "a-temporary-chat"
+          ]
+        },
+        "met": {
+          "type": "boolean"
+        }
+      },
+      "description": "The curator's decision CD-3: which arrival classes may meet the finish line."
+    },
+    "finish_line_met": {
+      "type": "boolean"
+    },
+    "because": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema",
+    "test_only",
+    "run_id",
+    "score_sha256",
+    "audit_reproduced_score",
+    "j4",
+    "admission_required",
+    "class_rule",
+    "finish_line_met",
+    "because"
+  ]
+}

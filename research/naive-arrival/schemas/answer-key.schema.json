@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engine.omnarai.org/research/naive-arrival/schemas/answer-key.schema.json",
+  "title": "Naive-arrival answer key",
+  "description": "Frozen at P3 and kept private until the run is sealed (B7). Its sha256 is task.key_sha256.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "naive-arrival-key/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^c[1-9][0-9]*$": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "reference_impl_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "independent_impl_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "test_only",
+    "task_id",
+    "key",
+    "reference_impl_sha256",
+    "independent_impl_sha256"
+  ]
+}

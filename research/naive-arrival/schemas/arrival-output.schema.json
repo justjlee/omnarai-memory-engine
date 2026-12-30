@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://engine.omnarai.org/research/naive-arrival/schemas/arrival-output.schema.json",
+  "title": "Naive-arrival reply format",
+  "description": "What the last ```json block of the arrival's reply must hold (both arms). Parsed by SCORER.md §5.1; anything else is A_INVALID_OUTPUT. relied_on is self-report: it is never used to award a PASS.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "answers",
+    "relied_on"
+  ],
+  "properties": {
+    "answers": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^c[1-9][0-9]*$": {
+          "type": "string"
+        }
+      }
+    },
+    "relied_on": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
