@@ -1,0 +1,40 @@
+{
+ "ceiling_usd": 30,
+ "spent_usd": 0.143098,
+ "calls": 30,
+ "no_usage": 0,
+ "halted": false,
+ "by_model": {
+  "deepseek-v4-pro": {
+   "calls": 6,
+   "in": 1137,
+   "out": 1460,
+   "usd": 0.007282440000000001
+  },
+  "gemini-4-carbon": {
+   "calls": 6,
+   "in": 1371,
+   "out": 982,
+   "usd": 0.025123999999999997
+  },
+  "claude-opus-5-5": {
+   "calls": 6,
+   "in": 1677,
+   "out": 2466,
+   "usd": 0.056028
+  },
+  "grok-4.7": {
+   "calls": 6,
+   "in": 8418,
+   "out": 4308,
+   "usd": 0.042684
+  },
+  "gpt-6.1-sol": {
+   "calls": 6,
+   "in": 1170,
+   "out": 964,
+   "usd": 0.01198
+  }
+ },
+ "updated": "2026-12-10T20:52:05.693Z"
+}

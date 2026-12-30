@@ -7,6 +7,9 @@
 //   node scripts/crux-check.mjs run --out <dir> --footprint <OMN-FP-…> --claim-event <OMN-WE-…> [--problem <OMN-WORK-…>]
 //                                   --yes --env-file <keys>                         one proposal or elimination (30 calls)
 //   node scripts/crux-check.mjs score --out <dir>                                    rescore saved replies offline, $0
+//   ... plan|run --gate-pair <c0-c3> --gate-receipt <receipt.json>   an ELIMINATION on the gated arm wording
+//                                   (crux-elim-gate/1.2; scripts/lib/crux-elim-arms.mjs). --footprint is the arms' source
+//                                   footprint; the candidate comes from the pair, not from the footprint's text.
 //
 // Paid modes refuse without --yes, without provider keys in --env-file, and without a reservation on the engine's
 // shared $ ledger (scripts/budget-preflight.mjs --reserve, which needs BLOB_READ_WRITE_TOKEN in the same file). Every
@@ -15,12 +18,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as X from "./lib/crux-core.mjs";
 import { seal, mintReceiptId, validateReceipt } from "../api/_work.js";
 import { hashFootprint } from "../api/_footprints.js";
 
+const X_sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // ── Library (exported for tests; no I/O beyond the injected callModel) ─────────────────────────────────
@@ -129,9 +133,30 @@ if (isMain) {
     const { createRunner } = await import("./lib/utility-v2-run.mjs");
     return createRunner({ runDir: outDir, keys: KEYS, log: () => {} });
   }
+  async function gatedPairArg() {
+    const pairId = val("--gate-pair");
+    if (!pairId) return null;
+    const { gatedPair } = await import("./lib/crux-elim-arms.mjs");
+    const rf = val("--gate-receipt");
+    if (!rf) throw new Error("--gate-pair needs --gate-receipt <the gate run's receipt.json>");
+    const fixtures = JSON.parse(fs.readFileSync(val("--fixtures") || path.join(ROOT, "research/open-work/packages/crux-elim-gate/fixtures.json"), "utf8"));
+    const pair = gatedPair({ pairId, fixtures, gateReceipt: JSON.parse(fs.readFileSync(rf, "utf8")) });
+    return { pair, gate_receipt_sha256: X_sha256(fs.readFileSync(rf)) };
+  }
   const replyLog = (file) => (r) => fs.appendFileSync(file, JSON.stringify({ at: new Date().toISOString(), ...r }) + "\n");
 
   (async () => {
+    const gated = (mode === "plan" || mode === "run") ? await gatedPairArg() : null;
+    if (mode === "plan" && gated) {
+      const { armPrompts } = await import("./lib/crux-elim-arms.mjs");
+      const prices = await priceTable();
+      const pr = armPrompts(gated.pair);
+      say(`Elimination on GATED arms: pair ${gated.pair.pair_id} -> candidate ${gated.pair.candidate}; gate receipt sha256 ${gated.gate_receipt_sha256}`);
+      say(`Arm A ${gated.pair.arm_a.arm_id} ${gated.pair.arm_a.sha256}\nArm B ${gated.pair.arm_b.arm_id} ${gated.pair.arm_b.sha256}`);
+      say(`Rules ${X.CRUX_RULES_VERSION} · sha256 ${X.RULES_SHA256}\nSystem prompt:\n${X.SYSTEM}\n\nPrompt (arm A, if_true cell):\n${pr.if_true}\n\nPrompt (arm B, if_false cell):\n${pr.if_false}`);
+      say(`\nCalls: ${X.PANEL.length} models × 2 arms × ${X.RULES.runs_per_cell} = ${X.PANEL.length * 2 * X.RULES.runs_per_cell}; worst case $${X.worstCaseUsd({ calls: 2 * X.RULES.runs_per_cell, prices }).toFixed(3)} at ${today} prices.`);
+      return;
+    }
     if (mode === "plan") {
       const { text } = await loadProposal();
       const p = X.parseProposal(text);
@@ -161,8 +186,9 @@ if (isMain) {
       if (!claimEvent) throw new Error("pass --claim-event <OMN-WE-…>: the claim this receipt is about");
       const { text, footprint } = await loadProposal();
       if (!footprint) throw new Error("a receipt needs the ADMITTED footprint (--footprint), not a text file");
-      const proposal = X.parseProposal(text);
+      const proposal = gated ? { ok: true, kind: "elimination", candidate: gated.pair.candidate, via: "gated-arms" } : X.parseProposal(text);
       if (!proposal.ok) throw new Error(`not a valid proposal: ${proposal.errors.join("; ")}`);
+      if (gated && ![gated.pair.arm_a.source_footprint, gated.pair.arm_b.source_footprint].includes(footprint.id)) throw new Error(`--footprint must be the gated arms' source footprint (${gated.pair.arm_a.source_footprint})`);
       let candidateText = null;
       if (proposal.kind === "elimination") {
         const problem = val("--problem");
@@ -175,8 +201,10 @@ if (isMain) {
       const runner = await paidRunner(KEYS);
       const prices = await priceTable();
       reserve(X.worstCaseUsd({ calls: 2 * X.RULES.runs_per_cell, prices }), `crux-check ${proposal.kind} ${footprint.id} (Open Work)`, KEYS);
-      writeJson(path.join(outDir, "proposal.json"), { footprint_id: footprint.id, content_sha256: footprint.integrity.content_sha256, claim_event_id: claimEvent, proposal, candidate_text: candidateText });
-      const res = await runCheck({ callModel: runner.callModel, proposal, candidateText, baseline, onReply: replyLog(path.join(outDir, "replies.jsonl")) });
+      writeJson(path.join(outDir, "proposal.json"), { footprint_id: footprint.id, content_sha256: footprint.integrity.content_sha256, claim_event_id: claimEvent, proposal, candidate_text: candidateText, ...(gated ? { gate_pair: gated.pair, gate_receipt_sha256: gated.gate_receipt_sha256 } : {}) });
+      const res = gated
+        ? await (await import("./lib/crux-elim-arms.mjs")).runGatedElimination({ askPanel, callModel: runner.callModel, pair: gated.pair, onReply: replyLog(path.join(outDir, "replies.jsonl")) })
+        : await runCheck({ callModel: runner.callModel, proposal, candidateText, baseline, onReply: replyLog(path.join(outDir, "replies.jsonl")) });
       runner.saveSpend();
       writeJson(path.join(outDir, "cells.json"), { premise: res.premise, cells: res.cells });
       writeJson(path.join(outDir, "score.json"), res.score);

@@ -1,0 +1,29 @@
+{
+ "schema": "verifier-receipt/1.0",
+ "verifier_id": "crux-reask",
+ "subject": {
+  "claim_event_id": "OMN-WE-1796934775404-aa308507",
+  "footprint_id": "OMN-FP-1796606249232-a2beffe2",
+  "content_sha256": "227734712a06254a196e8246c67bc4ed835b4454d08be1c127a73dec362801d0"
+ },
+ "result": "fail",
+ "method": {
+  "name": "crux-reask-and-score",
+  "version": "crux-check/1.0"
+ },
+ "scope_note": "Elimination test, crux-check/1.0 (rules sha256 94712f5b46916d42…), run elim-c3: 2 models change their decision with this premise, so it is not eliminated (it may be part of the crux). It says whether stipulating this premise moves today's panel, nothing more.",
+ "limitations": [
+  "Forced binary decisions flatten conditional positions; an unparseable reply counts as UNCLEAR.",
+  "Today's panel at its lowest reasoning setting, 3 re-asks per cell; other settings or generations may differ.",
+  "It measures whether the premise moves the panel's decisions, not whether either decision is right."
+ ],
+ "executed_at": "2026-12-10T20:36:47.698Z",
+ "cost": {
+  "usd": 0.157566
+ },
+ "id": "OMN-VR-1796935007698-464749ab",
+ "integrity": {
+  "canonicalization": "sorted-keys-json/1",
+  "content_sha256": "06448b58595201031d6c753df9113e331313d436ff82376004d69efa4ab1d43b"
+ }
+}
