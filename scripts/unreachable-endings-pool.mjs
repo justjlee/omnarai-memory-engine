@@ -11,13 +11,11 @@
 // A saved public index (GET /api/open-work) given with --index makes the builder refuse a missing problem.
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
-import { strictParse, sha256, canonical, answersOf, PINNED_ENGINE_COMMIT } from "./unreachable-endings.mjs";
+import { strictParse, sha256, canonical, answersOf, stepsFor, failReceipts, PINNED_ENGINE_COMMIT } from "./unreachable-endings.mjs";
 import { requirementsFor, validateCompletion } from "../api/_work-completion.js";
 import { isIntact, validateVerifier } from "../api/_work.js";
 
-const AUDITOR = fileURLToPath(new URL("./unreachable-endings.mjs", import.meta.url));
 const ID = /^OMN-WORK-\d{13}-[0-9a-f]{8}$/;
 const TIME = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?Z)?$/;
 const obj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
@@ -37,6 +35,9 @@ function instant(s, label, allowDate = false) {
 }
 
 const projectVerifier = (v) => ({ id: v.id, kind: v.kind, method: structuredClone(v.method), lineage_id: v.lineage_id ?? null });
+// T5 (revision 5): a run requirement whose verifier is not public at the cutoff is audited with this stand-in, and marked.
+// The question is about the block's recording orders; whether its verifier exists yet is not part of it.
+export const standInVerifier = (id) => ({ id, kind: "deterministic-test", method: { name: "stand-in-for-unregistered-verifier", version: "1" }, lineage_id: null });
 const isTest = (v) => v.test_only === true || v.problem?.test_only === true ||
   (typeof v.problem?.title === "string" && v.problem.title.startsWith("TEST-ONLY"));
 
@@ -188,8 +189,9 @@ export function buildPool(inputs, { cutoff, testOnly = false, index = null } = {
       for (const r of reqs) if (r.kind === "answered_by_run") {
         const ver = find(r.verifier_id);
         if (ver) selected.set(ver.id, projectVerifier(ver));
-        else absent.add(r.verifier_id);
+        else { absent.add(r.verifier_id); selected.set(r.verifier_id, standInVerifier(r.verifier_id)); }
       }
+      const standIns = [...absent].filter((id) => selected.has(id));
       const verifiers = [...selected.values()];
       const answers = poolAnswers(reqs);
       if (!answers.length) fail(p.id + "@r" + p.revision + ": milestone " + (milestone + 1) + " has no answer");
@@ -200,6 +202,7 @@ export function buildPool(inputs, { cutoff, testOnly = false, index = null } = {
           completion: isDefault ? null : structuredClone(p.completion),
           ...(isDefault ? { criteria_count: criteria.length } : {}),
           verifiers: structuredClone(verifiers),
+          ...(standIns.length ? { stand_in_verifiers: standIns } : {}),
         });
         for (const id of absent) missingVerifiers.push({ ...base, milestone, answer, verifier_id: id });
       }
@@ -223,21 +226,8 @@ export function buildPool(inputs, { cutoff, testOnly = false, index = null } = {
   };
 }
 
-// stepsFor is not exported by the auditor. Load that exact function from its source, so counts use the same code.
-let stepsCache = null;
-export function auditorStepsFor() {
-  if (stepsCache) return stepsCache;
-  const src = fs.readFileSync(AUDITOR, "utf8");
-  const a = src.indexOf("\nfunction stepsFor(");
-  const b = src.indexOf("\nexport const stepName", a + 1);
-  if (a < 0 || b < 0) fail("cannot find stepsFor in the auditor");
-  stepsCache = vm.runInNewContext(src.slice(a, b) + "\nstepsFor;", {}, { timeout: 1000 });
-  return stepsCache;
-}
-
 /** Counts only. Does not audit any pair. */
 export function countPool(pool) {
-  const stepsFor = auditorStepsFor();
   const over = [];
   let pairs = 0, defaultPairs = 0;
   const malformedKeys = new Set(pool.malformed.map((m) => m.problem_id + "@r" + m.revision));
@@ -250,8 +240,9 @@ export function countPool(pool) {
       ? requirementsFor({ acceptance_criteria: Array(e.criteria_count).fill("x") })[e.milestone]
       : e.completion.milestones[e.milestone].requires;
     const layouts = {};
-    for (const layout of ["one", "second"]) {
+    for (const layout of ["one", "second", "per-fail"]) {
       const steps = stepsFor(reqs, e.milestone, e.answer, layout, e.verifiers);
+      if (layout === "per-fail" && failReceipts(steps) < 2) continue; // built by the auditor only then
       layouts[layout] = { steps: steps.length, reviews: steps.filter((s) => s.op === "review").length };
     }
     const l = Object.values(layouts);

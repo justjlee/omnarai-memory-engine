@@ -8,13 +8,15 @@ OMN-FP-1797806325681-ea38ce61 (Grok, xAI). Engine and projection pinned at main 
 
 For each (problem, revision, milestone, answer) in a pool file, `scripts/unreachable-endings.mjs` registers a TEST-ONLY
 copy of the problem with that completion block on the in-memory store that `scripts/local-engine.mjs` serves, and builds
-every order of claim bind, receipt, reviews and act, once with one claim per answer and once with a second live claim
-for reviews. Each order is replayed through the real handlers and read back from the engine's projection
+every order of claim bind, receipt, reviews and act: with one claim per answer, with a second live claim for reviews and,
+when a pair needs two or more fail receipts (revision 5), with one live claim per fail receipt. Each order is replayed through the real handlers and read back from the engine's projection
 (`api/_work-completion.js` at be6f963, through `deriveWorkPacket`). It writes one row per pair:
 
 - `REACHABLE`, with the first order (in lexicographic step order) that meets the milestone with one claim per answer;
-- `REACHABLE-ONLY-WITH-SECOND-CLAIM`, when only the second-claim layout meets it, with that order;
-- `UNREACHABLE`, when no built order in either layout meets it;
+- `REACHABLE-ONLY-WITH-SECOND-CLAIM`, when only a layout with more than one live claim meets it, with that order and the
+  layout's name;
+- `UNREACHABLE`, when no built order in any layout meets it. No loadable block is known that prints it on the pinned engine
+  (Buffy, round 53 12A); the mutation tests show the instrument still can;
 - `INCONCLUSIVE`, for a block that does not load, a local-engine error, a timeout, or a refused write. Never `UNREACHABLE`.
 
 An empty pool, or any block that does not load, makes the run `INCONCLUSIVE`. No prose is read.
@@ -39,7 +41,7 @@ refuses while any Section 5 value is null, and refuses a `test_only: true` pool 
 | synthetic block with only curator_act | `REACHABLE` |
 | malformed block | `INCONCLUSIVE` |
 | synthetic block asking a FAIL answer and a passed test of one milestone | `REACHABLE-ONLY-WITH-SECOND-CLAIM` |
-| synthetic block asking two different runs that both answer FAIL | `UNREACHABLE` (no built order; one claim per fail receipt is a layout the text does not name) |
+| synthetic block asking two different runs that both answer FAIL | `REACHABLE-ONLY-WITH-SECOND-CLAIM`, by one live claim per fail receipt (corrected at relay #42, B-53-1) |
 
 The two real blocks were copied on 21 Dec 2026 from the public briefs,
 `GET https://engine.omnarai.org/api/open-work?id=<id>&format=brief`, field `milestones[].requirements`:
@@ -71,8 +73,12 @@ The tests check that the served and registered copies agree on kinds, order, rev
   those requirements ask for go on the claim that carries the receipt; `accepted_by_reviewers` reviews go on the answer's
   claim in the one-claim layout and on the second claim in the second-claim layout; each review from a different family,
   none the author's. One curator act per `curator_act` requirement.
-- Answers (T4): a milestone that names a run or a tested result is answered by that result; reviews and acts beside it are
-  steps. A milestone with neither has one answer: accept, or act.
+- With two or more fail receipts, a third layout (B-53-1): each fail receipt on its own live claim, and one more claim for
+  the passes and the accepting reviews when the pair has any.
+- Answers (T4, revision 5): a milestone that names a run is answered by its runs; a tested result, reviews and acts beside
+  a run are steps. One that names a tested result and no run: pass. One with neither: accept, or act.
+- More than five reviewer families is `INCONCLUSIVE` (N-53-2): five are named, and none is ever reused.
+- A run verifier that is not public at the cutoff (T5): the pool builder adds a marked stand-in, so the pair is audited.
 - A problem with no completion block (T1): the entry has `completion: null` and `criteria_count`; it is audited with the
   engine's default block (`requirementsFor`) and its rows carry `default_block: true`.
 - A step refused for any reason other than its place in the order makes the row `INCONCLUSIVE` with that reason (T3).

@@ -117,7 +117,8 @@ test("T4: answers follow the requirements; reviews and acts beside results add n
     [[run1(["fail"]), review, act], ["fail"]],
     [[run1()], ["pass", "fail"]],
     [[tested, review], ["pass"]],
-    [[tested, run1(["fail", "pass"])], ["pass", "fail"]],
+    [[tested, run1(["fail", "pass"])], ["fail", "pass"]],
+    [[tested, run1(["fail"])], ["fail"]], // revision 5 (N-53-1): the run governs
     [[act, review], ["accept"]],
     [[act], ["act"]],
   ];
@@ -164,7 +165,7 @@ test("cutoff is inclusive; revisions and verifiers registered after it are not u
 
   const late = view(A, [[{ kind: "answered_by_run", verifier_id: "test-run-one" }]], { verifiers: [verifier("test-run-one", "2026-01-11T00:00:00.000Z")] });
   const p = build([late]);
-  assert.deepEqual(p.entries[0].verifiers, []);
+  assert.deepEqual(p.entries[0].verifiers, [PB.standInVerifier("test-run-one")]); // T5: registered late, so a stand-in
   assert.equal(p.missing_verifiers.length, 2);
 });
 
@@ -172,7 +173,7 @@ test("a named verifier that is not served stays missing; no other verifier repla
   const v = view(A, [[{ kind: "answered_by_run", verifier_id: "test-absent" }]]);
   const p = build([v]);
   assert.equal(p.entries.length, 2);
-  assert.deepEqual(p.entries[0].verifiers, []);
+  assert.deepEqual(p.entries[0].verifiers, [PB.standInVerifier("test-absent")]); // T5: its own id, marked, never another verifier
   assert.equal(PB.countPool(p).pairs_with_missing_verifiers, 2);
 
   const shared = build([
@@ -300,13 +301,16 @@ test("the auditor reads the built TEST-ONLY pool: default block marked, malforme
   assert.equal((await UE.auditPool(small)).run, "OK");
 });
 
-test("other malformed shapes and a missing verifier are INCONCLUSIVE in the auditor", async () => {
+test("other malformed shapes are INCONCLUSIVE in the auditor, and so is an entry whose verifier is not supplied", async () => {
   const p = build([
     change(ordinary(), (x) => { x.acceptance_criteria = ["TEST-ONLY one criterion"]; }),
     change(noBlock(), (x) => { delete x.acceptance_criteria; }),
     view(C, [[{ kind: "answered_by_run", verifier_id: "test-absent", answers: ["pass"] }]], { verifiers: [] }),
   ]);
   assert.equal(p.test_only, true);
+  const bare = p.entries.find((e) => e.problem_id === C); // T5 gives this one a stand-in; without it the auditor refuses
+  assert.deepEqual(bare.stand_in_verifiers, ["test-absent"]);
+  bare.verifiers = [];
   const res = await UE.auditPool(p);
   assert.deepEqual(res.rows.map((r) => r.row), ["INCONCLUSIVE", "INCONCLUSIVE", "INCONCLUSIVE"]);
   assert.match(res.rows[2].reason, /verifier test-absent not supplied/);
@@ -318,7 +322,17 @@ test("later revision keeps its number in the pool", () => {
   assert.deepEqual([...new Set(p.entries.map((e) => e.revision))], [2]);
 });
 
-test("UE-P1: a later revision can be audited", { todo: "UE-P1: auditor registers later revisions before earlier ones" }, async () => {
+test("T5: a run verifier that is not public is audited with a marked stand-in, so the pair is answered", async () => {
+  const p = build([view(A, [[{ kind: "answered_by_run", verifier_id: "not-public-001", answers: ["pass", "fail"], reviews_required: 1 }]])]);
+  assert.deepEqual(p.entries.map((e) => e.stand_in_verifiers), [["not-public-001"], ["not-public-001"]]);
+  assert.equal(p.missing_verifiers.length, 2);
+  const res = await UE.auditPool({ test_only: true, entries: p.entries });
+  assert.equal(res.run, "OK", res.reasons.join("; "));
+  assert.deepEqual(res.rows.map((r) => [r.answer, r.row, r.stand_in_verifiers]), [["pass", "REACHABLE", ["not-public-001"]], ["fail", "REACHABLE", ["not-public-001"]]]);
+  assert.equal("stand_in_verifiers" in build([ordinary()]).entries[0], false);
+});
+
+test("UE-P1: a later revision can be audited", async () => {
   const p = build([ordinary()]);
   assert.equal(p.test_only, true);
   const e = p.entries.find((x) => x.milestone === 2);

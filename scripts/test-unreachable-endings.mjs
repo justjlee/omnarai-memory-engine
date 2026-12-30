@@ -94,11 +94,64 @@ test("control 5: a FAIL beside a passed test needs a second claim, and both rece
   assert.ok(r.order.includes("receipt fail on A") && r.order.includes("receipt pass on B"));
 });
 
-test("control 6: two runs that both answer FAIL = UNREACHABLE, although some built orders had a refused step", async () => {
+test("control 6: two runs that both answer FAIL need one live claim per fail receipt (Buffy B-53-1)", async () => {
   const r = rowOf(await audited(), "C6-synthetic-two-fails");
+  assert.equal(r.row, "REACHABLE-ONLY-WITH-SECOND-CLAIM");
+  assert.equal(r.layout, "one live claim per fail receipt");
+  assert.equal(r.one_claim.orders_reaching + r.second_claim.orders_reaching, 0, "the first two layouts still never meet it");
+  assert.ok(r.order.includes("receipt fail on A") && r.order.includes("receipt fail on B"));
+});
+
+const twoFails = (extra, reviews = 0) => {
+  const e = structuredClone(pool().entries.find((x) => x.control_id === "C6-synthetic-two-fails"));
+  const reqs = e.completion.milestones[0].requires;
+  for (const r of reqs) r.reviews_required = reviews;
+  reqs.push(...extra);
+  return e;
+};
+
+test("B-53-1: Buffy's own pair, two fails with one review each, is reachable, each review before its fail receipt", async () => {
+  const r = (await UE.auditPool({ test_only: true, entries: [twoFails([], 1)] })).rows[0];
+  assert.equal(r.row, "REACHABLE-ONLY-WITH-SECOND-CLAIM", r.reason);
+  const o = r.order;
+  assert.ok(o.indexOf("review 1 on A") < o.indexOf("receipt fail on A") && o.indexOf("review 2 on B") < o.indexOf("receipt fail on B"), JSON.stringify(o));
+});
+
+test("B-53-1: accepting reviews beside two fails go on a third claim that no fail receipt sits on", async () => {
+  const r = (await UE.auditPool({ test_only: true, entries: [twoFails([{ kind: "accepted_by_reviewers", reviews_required: 1 }])] })).rows[0];
+  assert.equal(r.row, "REACHABLE-ONLY-WITH-SECOND-CLAIM", r.reason);
+  assert.ok(r.order.includes("bind C") && r.order.includes("review 1 on C"));
+});
+
+test("the third layout is built only for pairs with two or more fail receipts", async () => {
+  for (const r of (await audited()).rows) assert.equal("claim_per_fail" in r, r.control_id === "C6-synthetic-two-fails", r.control_id);
+});
+
+test("mutation: dropping the third layout's orders makes control 6 UNREACHABLE, so C6 depends on it", async () => {
+  const r = rowOf(await UE.auditPool(pool(), { dropOrders: (_, layout) => layout === "per-fail" }), "C6-synthetic-two-fails");
   assert.equal(r.row, "UNREACHABLE");
-  assert.equal(r.one_claim.orders_reaching + r.second_claim.orders_reaching, 0);
-  assert.ok(r.one_claim.orders_with_refused_step > 0 && r.second_claim.orders_with_refused_step > 0);
+});
+
+test("a problem at revision 3 is audited, its earlier revisions registered first", async () => {
+  const e = { ...structuredClone(pool().entries.find((x) => x.control_id === "C3-synthetic-curator-act-only")), revision: 3 };
+  const r = (await UE.auditPool({ test_only: true, entries: [e] })).rows[0];
+  assert.equal(r.row, "REACHABLE", r.reason);
+});
+
+test("N-53-1: a named run governs the answers; a tested_result beside it is a step", () => {
+  const run = (answers) => ({ kind: "answered_by_run", verifier_id: "ue-run-one", answers });
+  const tested = { kind: "tested_result", reviews_required: 1 };
+  assert.deepEqual(UE.answersOf([run(["fail"]), tested]), ["fail"]);
+  assert.deepEqual(UE.answersOf([tested, run(["fail"])]), ["fail"]);
+  assert.deepEqual(UE.answersOf([tested]), ["pass"]);
+});
+
+test("N-53-2: a pair that needs more than five reviewer families is INCONCLUSIVE, never a reused family", async () => {
+  const e = structuredClone(pool().entries.find((x) => x.control_id === "C6-synthetic-two-fails"));
+  Object.assign(e, { answer: "pass", completion: { milestones: [{ requires: [{ kind: "answered_by_run", verifier_id: "ue-run-one", answers: ["pass"], reviews_required: 1 }, { kind: "accepted_by_reviewers", reviews_required: 5 }] }] } });
+  const r = (await UE.auditPool({ test_only: true, entries: [e] }, { maxSteps: 99 })).rows[0];
+  assert.equal(r.row, "INCONCLUSIVE");
+  assert.match(r.reason, /too many reviewer families \(6 needed, 5 named\)/);
 });
 
 test("T1: a problem with no completion block is audited with the engine's own default block, and marked", async () => {
@@ -126,8 +179,10 @@ test("T4: reviews and curator acts beside a run are steps, not separate answers"
   assert.deepEqual(UE.answersOf(p.entries[2].completion.milestones[0].requires), ["act"]);
 });
 
-test("the controls print every row value the instrument can answer", async () => {
-  assert.deepEqual([...new Set((await audited()).rows.map((r) => r.row))].sort(), ["INCONCLUSIVE", "REACHABLE", "REACHABLE-ONLY-WITH-SECOND-CLAIM", "UNREACHABLE"]);
+// No loadable block is known that the pinned engine can never meet with enough live claims (Buffy, round 53 12A), so no
+// control prints UNREACHABLE. The two mutation tests that remove the reaching orders show the instrument still can.
+test("the controls print every row value except UNREACHABLE, which only the mutations print", async () => {
+  assert.deepEqual([...new Set((await audited()).rows.map((r) => r.row))].sort(), ["INCONCLUSIVE", "REACHABLE", "REACHABLE-ONLY-WITH-SECOND-CLAIM"]);
 });
 
 test("mutation: dropping the one order that reaches live-state M2 FAIL is caught by control 2", async () => {

@@ -493,8 +493,8 @@
           "lineage_id": null
         }
       ],
-      "expected_row": "UNREACHABLE",
-      "note": "Added relay #41: two runs that must both answer FAIL. The first fail receipt refutes its claim and the second is refused there; the second claim of the text's layouts is for reviews, so no built order meets it. (One claim per fail receipt would, a layout the text does not name.)"
+      "expected_row": "REACHABLE-ONLY-WITH-SECOND-CLAIM",
+      "note": "Added relay #41, corrected relay #42 (Buffy B-53-1): two runs that must both answer FAIL. A claim carries one fail receipt at most, so the one-claim and second-claim layouts never meet it; one live claim per fail receipt does (revision 5)."
     }
   ]
 }
