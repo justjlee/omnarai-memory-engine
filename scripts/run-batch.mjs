@@ -165,6 +165,8 @@ async function main() {
   const decisionLog = readFileSync(join(ROOT, "governance/decision-log.md"), "utf8");
   const divRecords = await fetchAtlas();
   const problems = R.batchProblems(batch, { registry, divRecords, decisionLog });
+  // Method v4 grades nothing until its judges pass the judge test (DL-0143). Found out here, before anything is reserved.
+  if (batch.kind !== "elicitation") problems.push(...(await import("./lib/judge-panel.mjs")).judgeTestProblems(ROOT).map((p) => `certification method v4: ${p}`));
   const perItem = batch.estimate_usd / batch.items.length;
   console.log(JSON.stringify({ batch: batch.id, kind: batch.kind, status: batch.status, items: batch.items.length, estimate_usd: batch.estimate_usd, per_item_usd: +perItem.toFixed(3), wall_usd: R.HARD_WALL_USD, runnable: !problems.length, problems }, null, 1));
   if (problems.length) die("REFUSED: this batch may not run. Nothing was spent.");

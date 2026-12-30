@@ -14,6 +14,8 @@ export const PRICES_USD_PER_M = {
   "gpt-5-mini": [0.25, 2],
   "gemini-3.5-flash": [1.5, 9],
   "text-embedding-3-small": [0.02, 0],
+  // Added 2026-12-24 (DL-0143): the v4 judge and question rewriter, on Moonshot's own host. OpenRouter's public endpoint list, read that day.
+  "moonshotai/kimi-k3.1-pro": [2, 10],
 };
 export const PRICES_AS_OF = "2026-10-15, three added 2026-10-27 (assumed list prices; verify before a large run)";
 

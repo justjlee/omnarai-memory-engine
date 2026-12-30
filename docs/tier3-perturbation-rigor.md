@@ -5,6 +5,9 @@
 
 ---
 
+> **Method v4 (24 December 2026, DL-0143).** New certifications use judges that hold no council seat, take the middle label when all three differ, and give
+> no grade from an incomplete run. They cannot start until the judges pass [the judge test](../atlas/judge-test/README.md). Grades published before then used v3.
+
 ## 1. The problem, stated precisely
 
 A one-shot council run shows that 5 frontier models produced different answers to one open question, and `divergence_score` (1 − mean pairwise cosine of answer embeddings) puts a number on the spread. But that spread can come from three different places, and the current pipeline cannot distinguish them:
