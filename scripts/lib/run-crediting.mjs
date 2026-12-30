@@ -22,6 +22,8 @@ import { strictJSON } from "./freshness-001-sensitivity.mjs";
 import { LIVE_STATE_REBUILD_VERIFIER } from "./lsr-crediting.mjs";
 // Relay #41 (23 Dec 2026): withdrawn evidence's milestone-2 verifier, likewise in its own file.
 import { WITHDRAWN_EVIDENCE_VERIFIER, WE_FAIL_EVENT_KIND } from "./we-crediting.mjs";
+// Relay #42 (30 Dec 2026): "Unreachable endings" milestone-2 verifier, likewise in its own file.
+import { UNREACHABLE_ENDINGS_VERIFIER } from "./ue-crediting.mjs";
 
 const sha256 = (b) => createHash("sha256").update(b).digest("hex");
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -506,7 +508,7 @@ export function receiptReplayReceipt({ files, freezeBytes, sampleBytes, rulesByt
   }, "RR_RECEIPT");
 }
 
-export const RUN_VERIFIERS = Object.freeze({ [CORRECTION_RELAY_VERIFIER.id]: CORRECTION_RELAY_VERIFIER, [IS1_DATA_ONLY_VERIFIER.id]: IS1_DATA_ONLY_VERIFIER, [RECEIPT_REPLAY_VERIFIER.id]: RECEIPT_REPLAY_VERIFIER, [LIVE_STATE_REBUILD_VERIFIER.id]: LIVE_STATE_REBUILD_VERIFIER, [WITHDRAWN_EVIDENCE_VERIFIER.id]: WITHDRAWN_EVIDENCE_VERIFIER });
+export const RUN_VERIFIERS = Object.freeze({ [CORRECTION_RELAY_VERIFIER.id]: CORRECTION_RELAY_VERIFIER, [IS1_DATA_ONLY_VERIFIER.id]: IS1_DATA_ONLY_VERIFIER, [RECEIPT_REPLAY_VERIFIER.id]: RECEIPT_REPLAY_VERIFIER, [LIVE_STATE_REBUILD_VERIFIER.id]: LIVE_STATE_REBUILD_VERIFIER, [WITHDRAWN_EVIDENCE_VERIFIER.id]: WITHDRAWN_EVIDENCE_VERIFIER, [UNREACHABLE_ENDINGS_VERIFIER.id]: UNREACHABLE_ENDINGS_VERIFIER });
 /** The event a receipt is recorded as. A fail refutes its claim (advance_refuted), except where the problem's registered
  *  text says otherwise: withdrawn evidence's WE-CL7 records a FAIL via advance_tested, so the claim stays live. */
 export const receiptEventKind = (r) => (r.result !== "fail" ? "advance_tested" : r.verifier_id === WITHDRAWN_EVIDENCE_VERIFIER.id ? WE_FAIL_EVENT_KIND : "advance_refuted");

@@ -102,13 +102,15 @@ import { randomBytes } from "node:crypto";
 const KNOWN_VERIFIERS = Object.freeze({ [CRUX_VERIFIER.id]: CRUX_VERIFIER, [FRESHNESS_VERIFIER.id]: FRESHNESS_VERIFIER, ...RUN_VERIFIERS });
 import { LSR_PROBLEM_ID, LSR_RUN_LEDGER_DIR, checkLsrResult, lsrReceipt } from "./lib/lsr-crediting.mjs";
 import { WE_PROBLEM_ID, WE_MILESTONE_INDEX, WE_INSTRUMENT_EXPECTED, WITHDRAWN_EVIDENCE_VERIFIER, checkWeRun, weReceipt } from "./lib/we-crediting.mjs";
+import { UE_PROBLEM_ID, UE_POOL, UE_VALUES, UNREACHABLE_ENDINGS_VERIFIER, pinsFromAct, checkFreeze, checkUeRun, ueReceipt } from "./lib/ue-crediting.mjs";
+import { spawnSync } from "node:child_process";
 import { loadWeInstrument } from "./lib/we-instrument.mjs";
 import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison, planCompletionEvent, recordCompletionEvent } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
 const opt = (name, dflt = null) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules", "--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--ledger", "--capture", "--frozen-at", "--first-result", "--first-values", "--tool-output", "--cases", "--manifest", "--key", "--sealing", "--pins", "--instrument-root", "--attempt", "--receipt-id", "--executed-at"].includes(argv[i - 1])));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--freeze-root", "--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules", "--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--ledger", "--capture", "--frozen-at", "--first-result", "--first-values", "--tool-output", "--cases", "--manifest", "--key", "--sealing", "--pins", "--instrument-root", "--attempt", "--receipt-id", "--executed-at"].includes(argv[i - 1])));
 const [cmd, ...args] = positional;
 const write = flag("--yes");
 const curator = opt("--curator", "xz");
@@ -290,6 +292,33 @@ async function main() {
     say(`${receipt.result} receipt ${receipt.id} on ${claimEventId} written to ${out} (nothing recorded: run record-receipt next)`);
     say(receipt.scope_note);
     if (receipt.result === "fail") say("NOTE: a fail receipt refutes the claim it sits on, and a refuted claim takes no review. Milestone 2 needs one accepting review on this claim: record it BEFORE this receipt (see research/open-work/live-state-rebuild/CREDITING.md).");
+    return;
+  }
+  if (cmd === "ue-receipt") {
+    // Relay #42: the frozen "Unreachable endings" audit → a sealed receipt. The pins come from the public milestone-1 act.
+    const [problemId, claimEventId, resultFile] = args, root = opt("--freeze-root");
+    if (problemId !== UE_PROBLEM_ID || !WORK_EVENT_ID_RE.test(claimEventId || "") || !resultFile || !root) throw new Error(`usage: ue-receipt ${UE_PROBLEM_ID} <OMN-WE-claim> <audit-output.json> --freeze-root <checkout of the freeze commit>`);
+    const pub = await loadPublicWork();
+    const problem = pub.problems.find((p) => p.id === problemId);
+    if (!problem) throw new Error(`${problemId} is not a public problem`);
+    const packet = deriveWorkPacket({ problem, events: pub.events.filter((e) => e.problem_id === problemId), publicFootprints: pub.publicFootprints, verifiers: pub.verifiers, results: pub.results });
+    const claim = packet.claims.find((c) => c.claim_event_id === claimEventId);
+    if (!claim) throw new Error(`${claimEventId} is not a public claim on ${problemId}`);
+    const acts = packet.curator_acts.filter((a) => a.milestone === 0);
+    if (acts.length !== 1) throw new Error(`ACT_NOT_PUBLIC: milestone 1 has ${acts.length} public acts, expected 1`);
+    const pins = pinsFromAct(acts[0]), freeze = checkFreeze(pins, (f) => readFileSync(path.join(root, f)));
+    const git = spawnSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" });
+    if (git.stdout.trim() !== pins.freeze_commit) throw new Error(`WRONG_CHECKOUT: --freeze-root is at ${git.stdout.trim()}, the act names ${pins.freeze_commit}`);
+    const rerun = spawnSync(process.execPath, ["--import", "./scripts/lib/register-mem-blob.mjs", "scripts/unreachable-endings.mjs", "audit", "--pool", UE_POOL, "--values", UE_VALUES], { cwd: root, env: { PATH: process.env.PATH, HOME: process.env.HOME }, maxBuffer: 1 << 28 });
+    const run = checkUeRun({ resultBytes: readFileSync(resultFile), rerunBytes: rerun.stdout, poolBytes: freeze.poolBytes, valuesBytes: freeze.valuesBytes });
+    const now = Date.now();
+    const receipt = ueReceipt({ run, freeze, pins, verifier: pub.verifiers.find((v) => v.id === UNREACHABLE_ENDINGS_VERIFIER.id), claim, id: mintReceiptId(now, randomBytes(4)), executedAt: new Date(now).toISOString() });
+    const out = `${resultFile}.work-receipt.json`;
+    writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n");
+    say(`${receipt.result} receipt ${receipt.id} on ${claimEventId} written to ${out} (nothing recorded: run record-receipt next; it records it as ${receiptEventKind(receipt)})`);
+    say(receipt.scope_note);
+    const accepts = claim.reviews.filter((r) => r.decision === "accept" && r.criteria_met.includes(1)).length;
+    say(accepts ? `Milestone 2's accepting rerun is on this claim (${accepts}).` : "STOP before recording a FAIL: no accepting rerun for milestone 2 is on this claim yet, and a fail receipt refutes the claim. Record the review first.");
     return;
   }
   if (cmd === "we-receipt") {

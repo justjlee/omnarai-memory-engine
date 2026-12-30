@@ -1,0 +1,37 @@
+[
+  {
+    "index": 0,
+    "requires": [
+      {
+        "kind": "accepted_by_reviewers",
+        "reviews_required": 1
+      },
+      {
+        "kind": "curator_act",
+        "act": "xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture"
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "requires": [
+      {
+        "kind": "answered_by_run",
+        "verifier_id": "host-loss-001",
+        "answers": [
+          "pass",
+          "fail"
+        ],
+        "reviews_required": 0
+      },
+      {
+        "kind": "accepted_by_reviewers",
+        "reviews_required": 1
+      },
+      {
+        "kind": "curator_act",
+        "act": "xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept"
+      }
+    ]
+  }
+]
