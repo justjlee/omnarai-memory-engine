@@ -401,6 +401,17 @@ export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, ma
   return result;
 }
 
+// Milestone 2's verdict (section 4): the pairs unreachable with one claim, at most K = PASS, more = FAIL. Any INCONCLUSIVE
+// row makes it INCONCLUSIVE. Every pair is counted; the curator's values decide only what the text leaves to them.
+export function verdictOf(result, v) {
+  if (v.solved_and_retired_counted !== true) return { verdict: "INCONCLUSIVE", reason: "counting open problems only is not built" };
+  if (result.run !== "OK") return { verdict: "INCONCLUSIVE", reason: "the run is INCONCLUSIVE" };
+  const counts = { REACHABLE: 0, "REACHABLE-ONLY-WITH-SECOND-CLAIM": 0, UNREACHABLE: 0 };
+  for (const r of result.rows) counts[r.row]++;
+  const counted = counts.UNREACHABLE + (v.second_claim_counted_as_unreachable ? counts["REACHABLE-ONLY-WITH-SECOND-CLAIM"] : 0);
+  return { verdict: counted <= v.K ? "PASS" : "FAIL", counted_unreachable: counted, K: v.K, pairs: result.rows.length, counts };
+}
+
 export function canonical(obj) { return JSON.stringify(obj, null, 2) + "\n"; }
 
 async function main() {
@@ -436,7 +447,7 @@ async function main() {
     try { pool = readStrictJSON(poolPath, "pool"); } catch (err) { console.log(canonical({ run: "INCONCLUSIVE", reasons: [String(err.message)] })); process.exit(3); }
     if (pool.test_only === true && !args.includes("--allow-test-only")) { console.log(canonical({ run: "REFUSED", reasons: ["TEST-ONLY pool refused on the real path (V4)"] })); process.exit(2); }
     const res = await auditPool(pool);
-    process.stdout.write(canonical(res));
+    process.stdout.write(canonical({ ...verdictOf(res, values.values), pool_sha256: sha256(fs.readFileSync(poolPath)), values_sha256: sha256(fs.readFileSync(valuesPath)), ...res }));
     process.exit(res.run === "OK" ? 0 : 3);
   }
   if (cmd === "check-values") {

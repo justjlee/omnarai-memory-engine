@@ -275,6 +275,30 @@ test("the real audit refuses while values are null", () => {
   assert.equal(JSON.parse(r.stdout).run, "REFUSED");
 });
 
+test("the verdict applies K and the second-claim value, and an INCONCLUSIVE run has none", () => {
+  const rows = (...x) => ({ run: "OK", rows: x.map((row) => ({ row })) });
+  const S = "REACHABLE-ONLY-WITH-SECOND-CLAIM", v = { K: 1, solved_and_retired_counted: true, second_claim_counted_as_unreachable: true };
+  assert.equal(UE.verdictOf(rows("REACHABLE"), v).verdict, "PASS");
+  assert.equal(UE.verdictOf(rows("REACHABLE", S), v).verdict, "PASS", "exactly K");
+  assert.equal(UE.verdictOf(rows(S, S), v).verdict, "FAIL");
+  assert.equal(UE.verdictOf(rows(S, "UNREACHABLE"), v).counted_unreachable, 2);
+  assert.equal(UE.verdictOf(rows(S, S), { ...v, second_claim_counted_as_unreachable: false }).verdict, "PASS");
+  assert.equal(UE.verdictOf({ run: "INCONCLUSIVE", rows: [] }, v).verdict, "INCONCLUSIVE");
+  assert.equal(UE.verdictOf(rows("REACHABLE"), { ...v, solved_and_retired_counted: false }).verdict, "INCONCLUSIVE");
+});
+
+test("audit prints the verdict with the pool's and the values' sha256 (TEST-ONLY pool)", () => {
+  const p = pool(), v = UE.readStrictJSON(path.join(DIR, "values.json"));
+  p.entries = p.entries.filter((e) => /^C[23]-/.test(e.control_id));
+  Object.assign(v.values, { cutoff_date: "TEST", K: 1, solved_and_retired_counted: true, second_claim_counted_as_unreachable: true, m1_outside_review_count: 1, m2_outside_review_count: 1, m3_disposition_date: "TEST", review_cutoffs: "TEST", owners: "TEST" });
+  const pt = JSON.stringify(p), vt = JSON.stringify(v);
+  const r = run(["audit", "--pool", tmp("two.TEST-ONLY.json", pt), "--values", tmp("values.json", vt), "--allow-test-only"]);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.deepEqual([out.verdict, out.counted_unreachable, out.pairs, out.run], ["PASS", 0, 2, "OK"]);
+  assert.deepEqual([out.pool_sha256, out.values_sha256], [UE.sha256(pt), UE.sha256(vt)]);
+});
+
 test("V4: a TEST-ONLY pool is refused on the real path even when every value is set", () => {
   const v = UE.readStrictJSON(path.join(DIR, "values.json"));
   for (const k of UE.SECTION5_VALUES) v.values[k] = k === "K" ? 0 : k.includes("counted") ? true : k.includes("count") ? 1 : "TEST";

@@ -1,0 +1,127 @@
+{
+  "schema": "unreachable-endings-rehearsal/1",
+  "test_only": true,
+  "pinned_engine_commit": "be6f963cc18061c07b533b77113f8cd533484a05",
+  "pool_sha256": "6a50572738ac5bb64915de50aa51158cb47e5fe5c5fe6983616bd199047fe7d3",
+  "real_blocks": {
+    "host_loss": {
+      "problem_id": "OMN-WORK-1797627048880-b1c4537d",
+      "revision": 1,
+      "served_source": "GET https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797627048880-b1c4537d&format=brief, field milestones[].requirements",
+      "served_requirements_sha256": "e85170c1e782e620513b5fa8c3154054070f97cd1241a4bd4d2377634307789c",
+      "registered_source": "GET https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797627048880-b1c4537d&events=1, field problem.completion.milestones[].requires",
+      "registered_requires_sha256": "b88d616bc38225a6ac378564dd2b48f02c956197dd6e1e84337008f8b005736c"
+    },
+    "live_state": {
+      "problem_id": "OMN-WORK-1797365009042-d42872fd",
+      "revision": 1,
+      "served_source": "GET https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797365009042-d42872fd&format=brief, field milestones[].requirements",
+      "served_requirements_sha256": "20514ca14db4f4f44c55aea0b12eceb8b9316daf173521bc4db16df6b449b48d",
+      "registered_source": "GET https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797365009042-d42872fd&events=1, field problem.completion.milestones[].requires",
+      "registered_requires_sha256": "a751916361163d65388f057b1f0aeed8e2931e81597b08813dd2002725684e93"
+    }
+  },
+  "rehearsal": "PASS",
+  "audit_run_status": "INCONCLUSIVE",
+  "audit_run_reasons": [
+    "C4-malformed-block: block does not load"
+  ],
+  "controls": [
+    {
+      "control_id": "C1-host-loss-m2-fail",
+      "problem_id": "OMN-WORK-1797627048880-b1c4537d",
+      "milestone": 1,
+      "answer": "fail",
+      "expected_row": "REACHABLE-ONLY-WITH-SECOND-CLAIM",
+      "got_row": "REACHABLE-ONLY-WITH-SECOND-CLAIM",
+      "match": true,
+      "order": [
+        "bind A",
+        "bind B",
+        "receipt fail on A",
+        "review 1 on B",
+        "act milestone 2"
+      ],
+      "one_claim_orders": "0/24 reach",
+      "second_claim_orders": "30/120 reach"
+    },
+    {
+      "control_id": "C2-live-state-m2-fail",
+      "problem_id": "OMN-WORK-1797365009042-d42872fd",
+      "milestone": 1,
+      "answer": "fail",
+      "expected_row": "REACHABLE",
+      "got_row": "REACHABLE",
+      "match": true,
+      "order": [
+        "bind A",
+        "review 1 on A",
+        "receipt fail on A"
+      ],
+      "one_claim_orders": "1/6 reach",
+      "second_claim_orders": "4/24 reach"
+    },
+    {
+      "control_id": "C3-synthetic-curator-act-only",
+      "problem_id": "OMN-WORK-0000000000001-5e17e57c",
+      "milestone": 0,
+      "answer": "act",
+      "expected_row": "REACHABLE",
+      "got_row": "REACHABLE",
+      "match": true,
+      "order": [
+        "act milestone 1"
+      ],
+      "one_claim_orders": "1/1 reach",
+      "second_claim_orders": "1/1 reach"
+    },
+    {
+      "control_id": "C4-malformed-block",
+      "problem_id": "OMN-WORK-0000000000002-3a1f03ed",
+      "milestone": 0,
+      "answer": "fail",
+      "expected_row": "INCONCLUSIVE",
+      "got_row": "INCONCLUSIVE",
+      "match": true,
+      "reason": "block does not load: completion.milestones[0].requires[0].verifier_id: the registered verifier whose run answers it; completion.milestones[0].requires[0].answers: a non-empty subset of pass, fail (inconclusive never answers); completion.milestones[0].requires[1].kind must be one of tested_result, accepted_by_reviewers, answered_by_run, curator_act",
+      "one_claim_orders": null,
+      "second_claim_orders": null
+    },
+    {
+      "control_id": "C5-synthetic-fail-beside-a-pass",
+      "problem_id": "OMN-WORK-0000000000004-0b57ac1e",
+      "milestone": 0,
+      "answer": "fail",
+      "expected_row": "REACHABLE-ONLY-WITH-SECOND-CLAIM",
+      "got_row": "REACHABLE-ONLY-WITH-SECOND-CLAIM",
+      "match": true,
+      "order": [
+        "bind A",
+        "bind B",
+        "receipt fail on A",
+        "receipt pass on B",
+        "review 1 on B"
+      ],
+      "one_claim_orders": "0/24 reach",
+      "second_claim_orders": "10/120 reach"
+    },
+    {
+      "control_id": "C6-synthetic-two-fails",
+      "problem_id": "OMN-WORK-0000000000005-2fa112fa",
+      "milestone": 0,
+      "answer": "fail",
+      "expected_row": "REACHABLE-ONLY-WITH-SECOND-CLAIM",
+      "got_row": "REACHABLE-ONLY-WITH-SECOND-CLAIM",
+      "match": true,
+      "order": [
+        "bind A",
+        "bind B",
+        "receipt fail on A",
+        "receipt fail on B"
+      ],
+      "one_claim_orders": "0/6 reach",
+      "second_claim_orders": "0/24 reach",
+      "claim_per_fail_orders": "6/24 reach"
+    }
+  ]
+}

@@ -1,0 +1,3466 @@
+{
+  "schema": "unreachable-endings-pool/1",
+  "test_only": false,
+  "about": "Pool built offline from saved public events views (GET /api/open-work?id=<id>&events=1).",
+  "cutoff": "2026-12-30",
+  "pinned_engine_commit": "be6f963cc18061c07b533b77113f8cd533484a05",
+  "problems": [
+    "OMN-WORK-1795552339180-36d5104d",
+    "OMN-WORK-1795552340807-e0ede0c4",
+    "OMN-WORK-1795552342511-35fa2536",
+    "OMN-WORK-1795552344199-f00030cc",
+    "OMN-WORK-1796483167585-e6e4ef2d",
+    "OMN-WORK-1796741280284-96c523a1",
+    "OMN-WORK-1797066711082-cc182172",
+    "OMN-WORK-1797116463362-bd01c71a",
+    "OMN-WORK-1797192734308-6fc54433",
+    "OMN-WORK-1797192734790-4b2e9753",
+    "OMN-WORK-1797365009042-d42872fd",
+    "OMN-WORK-1797365009335-ee0dc5ed",
+    "OMN-WORK-1797452729705-7310c516",
+    "OMN-WORK-1797627048880-b1c4537d",
+    "OMN-WORK-1797736672744-6bfc48fe",
+    "OMN-WORK-1798647536221-3e834842"
+  ],
+  "revisions_served": [
+    {
+      "problem_id": "OMN-WORK-1795552339180-36d5104d",
+      "revision": 4,
+      "milestones": 3,
+      "default_block": true
+    },
+    {
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 5,
+      "milestones": 4,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1795552342511-35fa2536",
+      "revision": 4,
+      "milestones": 1,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1795552344199-f00030cc",
+      "revision": 3,
+      "milestones": 2,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1796483167585-e6e4ef2d",
+      "revision": 1,
+      "milestones": 4,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1796741280284-96c523a1",
+      "revision": 3,
+      "milestones": 4,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1797066711082-cc182172",
+      "revision": 1,
+      "milestones": 4,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1797116463362-bd01c71a",
+      "revision": 2,
+      "milestones": 4,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1797192734308-6fc54433",
+      "revision": 1,
+      "milestones": 3,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1797192734790-4b2e9753",
+      "revision": 1,
+      "milestones": 2,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1797365009042-d42872fd",
+      "revision": 1,
+      "milestones": 3,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1797365009335-ee0dc5ed",
+      "revision": 1,
+      "milestones": 3,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1797452729705-7310c516",
+      "revision": 1,
+      "milestones": 3,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1797627048880-b1c4537d",
+      "revision": 1,
+      "milestones": 2,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1797736672744-6bfc48fe",
+      "revision": 1,
+      "milestones": 2,
+      "default_block": false
+    },
+    {
+      "problem_id": "OMN-WORK-1798647536221-3e834842",
+      "revision": 1,
+      "milestones": 3,
+      "default_block": false
+    }
+  ],
+  "not_audited": [
+    {
+      "problem_id": "OMN-WORK-1795552339180-36d5104d",
+      "revision": 1,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552339180-36d5104d",
+      "revision": 2,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552339180-36d5104d",
+      "revision": 3,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 1,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 2,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 3,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 4,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552342511-35fa2536",
+      "revision": 1,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552342511-35fa2536",
+      "revision": 2,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552342511-35fa2536",
+      "revision": 3,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552344199-f00030cc",
+      "revision": 1,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552344199-f00030cc",
+      "revision": 2,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1796741280284-96c523a1",
+      "revision": 1,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1796741280284-96c523a1",
+      "revision": 2,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    },
+    {
+      "problem_id": "OMN-WORK-1797116463362-bd01c71a",
+      "revision": 1,
+      "status": "not audited",
+      "reason": "revision not served by the saved public views"
+    }
+  ],
+  "after_cutoff": [],
+  "malformed": [],
+  "missing_verifiers": [
+    {
+      "problem_id": "OMN-WORK-1797066711082-cc182172",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "pass",
+      "verifier_id": "relay-audit-001"
+    },
+    {
+      "problem_id": "OMN-WORK-1797066711082-cc182172",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "fail",
+      "verifier_id": "relay-audit-001"
+    },
+    {
+      "problem_id": "OMN-WORK-1797452729705-7310c516",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "pass",
+      "verifier_id": "design-uptake-001"
+    },
+    {
+      "problem_id": "OMN-WORK-1797452729705-7310c516",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "fail",
+      "verifier_id": "design-uptake-001"
+    },
+    {
+      "problem_id": "OMN-WORK-1798647536221-3e834842",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "pass",
+      "verifier_id": "unreachable-endings-001"
+    },
+    {
+      "problem_id": "OMN-WORK-1798647536221-3e834842",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "fail",
+      "verifier_id": "unreachable-endings-001"
+    }
+  ],
+  "sources": [
+    {
+      "problem_id": "OMN-WORK-1795552339180-36d5104d",
+      "revision": 4,
+      "view_sha256": "3f096449d120ae0491b068d61a8f0a913a4c527fa8f448b6adeeec56ef766fa5",
+      "problem_sha256": "e7d9f10e909fc59f784c5060af4a9e27d806baa4d28cec9d2828ed3953aa5c7a"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 5,
+      "view_sha256": "33851fdd65f0ad1c009d3e9cd8409692f688d945b5871243e3630c5338d43d65",
+      "problem_sha256": "505e7cbafdfc15736f86ec155c960002f98d1b3b81e0297a187f621e131c33fd"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552342511-35fa2536",
+      "revision": 4,
+      "view_sha256": "45e317f5bbda4318ddb9ee2781884204640a79dfb63194b3bf82a81f0c8ba226",
+      "problem_sha256": "8e898315340c4ca5e17fea7c1f3c10864b2741d541b9698044e262f80d2fa05f"
+    },
+    {
+      "problem_id": "OMN-WORK-1795552344199-f00030cc",
+      "revision": 3,
+      "view_sha256": "64cc8ee294dcee01c55e546d02e4ad75a75c3000ebb9cfa2404f212975dc0adc",
+      "problem_sha256": "54bff42e0400ee7fd8d881a09230e95cfd855c092a12808d3a18738678fb456c"
+    },
+    {
+      "problem_id": "OMN-WORK-1796483167585-e6e4ef2d",
+      "revision": 1,
+      "view_sha256": "ea6f7d7a5aff2194e45c77d7d74cfcf486bdc4cda9bede99f0b47caf730b0e41",
+      "problem_sha256": "7e789a4097321f210fe44450b07d43dadfe4d763d68ed110b4e899c910f9ef29"
+    },
+    {
+      "problem_id": "OMN-WORK-1796741280284-96c523a1",
+      "revision": 3,
+      "view_sha256": "62a9e67e5f1d1bb92026ab64b5a7e6a6523947f7d4bfef85faf3237e90ec1a9a",
+      "problem_sha256": "277ff5825eabd6458385425e7e06e52d0b71cb52e6becb515649b28f21316086"
+    },
+    {
+      "problem_id": "OMN-WORK-1797066711082-cc182172",
+      "revision": 1,
+      "view_sha256": "a941c614a93883d0235178f7390593751143b501c47bfbe299a377bbc2e0b5a3",
+      "problem_sha256": "04563f1ca45e7111905802b4a68d7e5f0dbffd8bb7b21a2f7c8c41825dd93546"
+    },
+    {
+      "problem_id": "OMN-WORK-1797116463362-bd01c71a",
+      "revision": 2,
+      "view_sha256": "8e12a61aef3a014c2204f15fd5a460437fffa5001ce068e783cf94e39e52f802",
+      "problem_sha256": "11c66e2a152ad7a76ea5d9b4e169b59e5e578a4d160281c692ec8e9ead1a6901"
+    },
+    {
+      "problem_id": "OMN-WORK-1797192734308-6fc54433",
+      "revision": 1,
+      "view_sha256": "dd85a0c8569dd867e19772c508199c54fa4d0577f9663eae010925c960cf2301",
+      "problem_sha256": "c9231f08018f267da59b5e7e75db446bcfd15a3bfce5812b8da1c11f5fbeed46"
+    },
+    {
+      "problem_id": "OMN-WORK-1797192734790-4b2e9753",
+      "revision": 1,
+      "view_sha256": "b94c1b1f5aec03333b76a151741e01c6d389b53d3f18635292c7c0508e5f635d",
+      "problem_sha256": "d9dd4a7ebd4a89f86de23df71f41eb57662a33bccd11aca866327c63ad67f691"
+    },
+    {
+      "problem_id": "OMN-WORK-1797365009042-d42872fd",
+      "revision": 1,
+      "view_sha256": "31b185c439e768921a8d6d5a5250139cd165f8425476b806149304de98cefc4c",
+      "problem_sha256": "ad32f9dfbbf171fb33668fe43768e7995d7875c042bf12752ba26c098be4664e"
+    },
+    {
+      "problem_id": "OMN-WORK-1797365009335-ee0dc5ed",
+      "revision": 1,
+      "view_sha256": "46234fe3fe8d32b2a09357fdf49de022b10bef30aa3f5241b5b107d57c406489",
+      "problem_sha256": "56f32df618c55d166aaa0011f2e95acc0bbc82d438aeeb526d2a0977b773d561"
+    },
+    {
+      "problem_id": "OMN-WORK-1797452729705-7310c516",
+      "revision": 1,
+      "view_sha256": "0582a9c4b539f49763edf3464a0132ad3221550c9ec11a59c64e53620c821d53",
+      "problem_sha256": "bfa2bb8dbe17e1ca17840f79cdcd1930cad7a5a10840332f4cf6394cef8a1dbc"
+    },
+    {
+      "problem_id": "OMN-WORK-1797627048880-b1c4537d",
+      "revision": 1,
+      "view_sha256": "d5ce6fecddfe5245aafb92cf4b8df18b33813e8fcc214194b35598dae5b81170",
+      "problem_sha256": "4a22d15d972c708a3169b2484b00ad7916ac92454558d4c4d1572af1815cd5f5"
+    },
+    {
+      "problem_id": "OMN-WORK-1797736672744-6bfc48fe",
+      "revision": 1,
+      "view_sha256": "7606c607485f9cbe96c8e22357ce872a6772cc05255800fcf34deb6f317492c7",
+      "problem_sha256": "b980f817876599d36d59af71b671d12bd430dbc32925da0d7574f8537958a4b0"
+    },
+    {
+      "problem_id": "OMN-WORK-1798647536221-3e834842",
+      "revision": 1,
+      "view_sha256": "8ea917f8e27774a5c75f76274ab6e63ea300cbf3ce16e228b4ea1004dc44b892",
+      "problem_sha256": "4d38d6bfc5a6b3b838e579ca1cb3f43830b8fc55e194da3479fd7fb528030e55"
+    }
+  ],
+  "entries": [
+    {
+      "control_id": "OMN-WORK-1795552339180-36d5104d@r4/m1/pass",
+      "problem_id": "OMN-WORK-1795552339180-36d5104d",
+      "revision": 4,
+      "milestone": 0,
+      "answer": "pass",
+      "completion": null,
+      "criteria_count": 3,
+      "verifiers": [
+        {
+          "id": "crux-reask",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "crux-reask-and-score",
+            "version": "crux-check/1.0"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1795552339180-36d5104d@r4/m2/pass",
+      "problem_id": "OMN-WORK-1795552339180-36d5104d",
+      "revision": 4,
+      "milestone": 1,
+      "answer": "pass",
+      "completion": null,
+      "criteria_count": 3,
+      "verifiers": [
+        {
+          "id": "crux-reask",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "crux-reask-and-score",
+            "version": "crux-check/1.0"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1795552339180-36d5104d@r4/m3/pass",
+      "problem_id": "OMN-WORK-1795552339180-36d5104d",
+      "revision": 4,
+      "milestone": 2,
+      "answer": "pass",
+      "completion": null,
+      "criteria_count": 3,
+      "verifiers": [
+        {
+          "id": "crux-reask",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "crux-reask-and-score",
+            "version": "crux-check/1.0"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1795552340807-e0ede0c4@r5/m1/accept",
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 5,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator registers Run 1 (the Stage A pilot) on its consolidated signing text with every blank filled and every pin set, after one accepting review from a family other than the format author (Meta)."
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "is1-data-only",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "After the latest Run 1 receipt and the curator's decision that Run 2 proceeds, the curator registers Run 2 (the consumer study) in full, on the format carried to Run 2 and that format's Run 1 receipt, after one accepting review from a family other than the format author and the Run 2 harness author."
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator records the sealed Run 2 receipt answer (pass or fail) and the pair of answers (Run 1, Run 2) as the problem result, closing the problem, after one review from a family other than the format author and the Run 2 scorer's author that recomputes the contrast from the released raw records."
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1795552340807-e0ede0c4@r5/m2/pass",
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 5,
+      "milestone": 1,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator registers Run 1 (the Stage A pilot) on its consolidated signing text with every blank filled and every pin set, after one accepting review from a family other than the format author (Meta)."
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "is1-data-only",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "After the latest Run 1 receipt and the curator's decision that Run 2 proceeds, the curator registers Run 2 (the consumer study) in full, on the format carried to Run 2 and that format's Run 1 receipt, after one accepting review from a family other than the format author and the Run 2 harness author."
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator records the sealed Run 2 receipt answer (pass or fail) and the pair of answers (Run 1, Run 2) as the problem result, closing the problem, after one review from a family other than the format author and the Run 2 scorer's author that recomputes the contrast from the released raw records."
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "is1-data-only",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "is1-data-only-stage-a",
+            "version": "is1-data-only/2.0"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1795552340807-e0ede0c4@r5/m2/fail",
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 5,
+      "milestone": 1,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator registers Run 1 (the Stage A pilot) on its consolidated signing text with every blank filled and every pin set, after one accepting review from a family other than the format author (Meta)."
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "is1-data-only",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "After the latest Run 1 receipt and the curator's decision that Run 2 proceeds, the curator registers Run 2 (the consumer study) in full, on the format carried to Run 2 and that format's Run 1 receipt, after one accepting review from a family other than the format author and the Run 2 harness author."
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator records the sealed Run 2 receipt answer (pass or fail) and the pair of answers (Run 1, Run 2) as the problem result, closing the problem, after one review from a family other than the format author and the Run 2 scorer's author that recomputes the contrast from the released raw records."
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "is1-data-only",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "is1-data-only-stage-a",
+            "version": "is1-data-only/2.0"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1795552340807-e0ede0c4@r5/m3/accept",
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 5,
+      "milestone": 2,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator registers Run 1 (the Stage A pilot) on its consolidated signing text with every blank filled and every pin set, after one accepting review from a family other than the format author (Meta)."
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "is1-data-only",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "After the latest Run 1 receipt and the curator's decision that Run 2 proceeds, the curator registers Run 2 (the consumer study) in full, on the format carried to Run 2 and that format's Run 1 receipt, after one accepting review from a family other than the format author and the Run 2 harness author."
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator records the sealed Run 2 receipt answer (pass or fail) and the pair of answers (Run 1, Run 2) as the problem result, closing the problem, after one review from a family other than the format author and the Run 2 scorer's author that recomputes the contrast from the released raw records."
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1795552340807-e0ede0c4@r5/m4/accept",
+      "problem_id": "OMN-WORK-1795552340807-e0ede0c4",
+      "revision": 5,
+      "milestone": 3,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator registers Run 1 (the Stage A pilot) on its consolidated signing text with every blank filled and every pin set, after one accepting review from a family other than the format author (Meta)."
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "is1-data-only",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "After the latest Run 1 receipt and the curator's decision that Run 2 proceeds, the curator registers Run 2 (the consumer study) in full, on the format carried to Run 2 and that format's Run 1 receipt, after one accepting review from a family other than the format author and the Run 2 harness author."
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator records the sealed Run 2 receipt answer (pass or fail) and the pair of answers (Run 1, Run 2) as the problem result, closing the problem, after one review from a family other than the format author and the Run 2 scorer's author that recomputes the contrast from the released raw records."
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1795552342511-35fa2536@r4/m1/accept",
+      "problem_id": "OMN-WORK-1795552342511-35fa2536",
+      "revision": 4,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 2
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1795552344199-f00030cc@r3/m1/pass",
+      "problem_id": "OMN-WORK-1795552344199-f00030cc",
+      "revision": 3,
+      "milestone": 0,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "freshness-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 2
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator funds (the $30 ceiling) and preregisters the run (the registered preregistration and deviations D1-D4 at freshness-001 28d8950), after two non-Anthropic families accept the design."
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "freshness-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "freshness-001-analysis-to-receipt",
+            "version": "freshness-001-verifier-draft/0.2"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1795552344199-f00030cc@r3/m1/fail",
+      "problem_id": "OMN-WORK-1795552344199-f00030cc",
+      "revision": 3,
+      "milestone": 0,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "freshness-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 2
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator funds (the $30 ceiling) and preregisters the run (the registered preregistration and deviations D1-D4 at freshness-001 28d8950), after two non-Anthropic families accept the design."
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "freshness-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "freshness-001-analysis-to-receipt",
+            "version": "freshness-001-verifier-draft/0.2"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1795552344199-f00030cc@r3/m2/accept",
+      "problem_id": "OMN-WORK-1795552344199-f00030cc",
+      "revision": 3,
+      "milestone": 1,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "freshness-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 2
+              },
+              {
+                "kind": "curator_act",
+                "act": "The curator funds (the $30 ceiling) and preregisters the run (the registered preregistration and deviations D1-D4 at freshness-001 28d8950), after two non-Anthropic families accept the design."
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1796483167585-e6e4ef2d@r1/m1/accept",
+      "problem_id": "OMN-WORK-1796483167585-e6e4ef2d",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator preregisters the rubric, the five families, the per-session budget and the pass bar, and funds the runs"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001-rerun"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1796483167585-e6e4ef2d@r1/m2/act",
+      "problem_id": "OMN-WORK-1796483167585-e6e4ef2d",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "act",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator preregisters the rubric, the five families, the per-session budget and the pass bar, and funds the runs"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001-rerun"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1796483167585-e6e4ef2d@r1/m3/pass",
+      "problem_id": "OMN-WORK-1796483167585-e6e4ef2d",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator preregisters the rubric, the five families, the per-session budget and the pass bar, and funds the runs"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001-rerun"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "legibility-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "q5-legibility harness (scripts/q5-legibility.mjs; rules in scripts/lib/q5-legibility-core.mjs)",
+            "version": "1 (registration ea37a38)"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1796483167585-e6e4ef2d@r1/m3/fail",
+      "problem_id": "OMN-WORK-1796483167585-e6e4ef2d",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator preregisters the rubric, the five families, the per-session budget and the pass bar, and funds the runs"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001-rerun"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "legibility-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "q5-legibility harness (scripts/q5-legibility.mjs; rules in scripts/lib/q5-legibility-core.mjs)",
+            "version": "1 (registration ea37a38)"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1796483167585-e6e4ef2d@r1/m4/pass",
+      "problem_id": "OMN-WORK-1796483167585-e6e4ef2d",
+      "revision": 1,
+      "milestone": 3,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator preregisters the rubric, the five families, the per-session budget and the pass bar, and funds the runs"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001-rerun"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "legibility-001-rerun",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "q5-legibility harness (scripts/q5-legibility.mjs; rules in scripts/lib/q5-legibility-core.mjs)",
+            "version": "1 (registration ea37a38)"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1796483167585-e6e4ef2d@r1/m4/fail",
+      "problem_id": "OMN-WORK-1796483167585-e6e4ef2d",
+      "revision": 1,
+      "milestone": 3,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator preregisters the rubric, the five families, the per-session budget and the pass bar, and funds the runs"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "legibility-001-rerun"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "legibility-001-rerun",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "q5-legibility harness (scripts/q5-legibility.mjs; rules in scripts/lib/q5-legibility-core.mjs)",
+            "version": "1 (registration ea37a38)"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1796741280284-96c523a1@r3/m1/accept",
+      "problem_id": "OMN-WORK-1796741280284-96c523a1",
+      "revision": 3,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the held-out case set and of its answer key, dated before any model sees the task"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator registers the run (family orders, counts, budgets, halt rule, seed and assignment list, scoring script, T1, T2, verdict rule) before its first call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "correction-relay-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the scored verdict (SURVIVED, FAILED or INCONCLUSIVE) after the key, cases, script output and relay records are released"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1796741280284-96c523a1@r3/m2/accept",
+      "problem_id": "OMN-WORK-1796741280284-96c523a1",
+      "revision": 3,
+      "milestone": 1,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the held-out case set and of its answer key, dated before any model sees the task"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator registers the run (family orders, counts, budgets, halt rule, seed and assignment list, scoring script, T1, T2, verdict rule) before its first call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "correction-relay-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the scored verdict (SURVIVED, FAILED or INCONCLUSIVE) after the key, cases, script output and relay records are released"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1796741280284-96c523a1@r3/m3/pass",
+      "problem_id": "OMN-WORK-1796741280284-96c523a1",
+      "revision": 3,
+      "milestone": 2,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the held-out case set and of its answer key, dated before any model sees the task"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator registers the run (family orders, counts, budgets, halt rule, seed and assignment list, scoring script, T1, T2, verdict rule) before its first call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "correction-relay-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the scored verdict (SURVIVED, FAILED or INCONCLUSIVE) after the key, cases, script output and relay records are released"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "correction-relay-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "correction-relay-run-to-receipt",
+            "version": "correction-relay-receipt/1.1"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1796741280284-96c523a1@r3/m3/fail",
+      "problem_id": "OMN-WORK-1796741280284-96c523a1",
+      "revision": 3,
+      "milestone": 2,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the held-out case set and of its answer key, dated before any model sees the task"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator registers the run (family orders, counts, budgets, halt rule, seed and assignment list, scoring script, T1, T2, verdict rule) before its first call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "correction-relay-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the scored verdict (SURVIVED, FAILED or INCONCLUSIVE) after the key, cases, script output and relay records are released"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "correction-relay-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "correction-relay-run-to-receipt",
+            "version": "correction-relay-receipt/1.1"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1796741280284-96c523a1@r3/m4/accept",
+      "problem_id": "OMN-WORK-1796741280284-96c523a1",
+      "revision": 3,
+      "milestone": 3,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the held-out case set and of its answer key, dated before any model sees the task"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator registers the run (family orders, counts, budgets, halt rule, seed and assignment list, scoring script, T1, T2, verdict rule) before its first call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "correction-relay-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the scored verdict (SURVIVED, FAILED or INCONCLUSIVE) after the key, cases, script output and relay records are released"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797066711082-cc182172@r1/m1/accept",
+      "problem_id": "OMN-WORK-1797066711082-cc182172",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the candidate list and then the pool seed, both published before any candidate is checked for eligibility, and the sha256 of the frozen manifest and of each module's sealed fault key, dated before any model sees a delivered file"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator registers the run (panel, arms, repeats, budget ladder and its rule, caps, seed and assignment list, checker and scoring script, T, verdict rule, ceiling, halt rule, run date and start window) before its first call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 2
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "relay-audit-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the scored verdict (WIN, NO WIN or INCONCLUSIVE) after the keys, script output and saved records are released"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797066711082-cc182172@r1/m2/accept",
+      "problem_id": "OMN-WORK-1797066711082-cc182172",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the candidate list and then the pool seed, both published before any candidate is checked for eligibility, and the sha256 of the frozen manifest and of each module's sealed fault key, dated before any model sees a delivered file"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator registers the run (panel, arms, repeats, budget ladder and its rule, caps, seed and assignment list, checker and scoring script, T, verdict rule, ceiling, halt rule, run date and start window) before its first call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 2
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "relay-audit-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the scored verdict (WIN, NO WIN or INCONCLUSIVE) after the keys, script output and saved records are released"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797066711082-cc182172@r1/m3/pass",
+      "problem_id": "OMN-WORK-1797066711082-cc182172",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the candidate list and then the pool seed, both published before any candidate is checked for eligibility, and the sha256 of the frozen manifest and of each module's sealed fault key, dated before any model sees a delivered file"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator registers the run (panel, arms, repeats, budget ladder and its rule, caps, seed and assignment list, checker and scoring script, T, verdict rule, ceiling, halt rule, run date and start window) before its first call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 2
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "relay-audit-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the scored verdict (WIN, NO WIN or INCONCLUSIVE) after the keys, script output and saved records are released"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "relay-audit-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "stand-in-for-unregistered-verifier",
+            "version": "1"
+          },
+          "lineage_id": null
+        }
+      ],
+      "stand_in_verifiers": [
+        "relay-audit-001"
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797066711082-cc182172@r1/m3/fail",
+      "problem_id": "OMN-WORK-1797066711082-cc182172",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the candidate list and then the pool seed, both published before any candidate is checked for eligibility, and the sha256 of the frozen manifest and of each module's sealed fault key, dated before any model sees a delivered file"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator registers the run (panel, arms, repeats, budget ladder and its rule, caps, seed and assignment list, checker and scoring script, T, verdict rule, ceiling, halt rule, run date and start window) before its first call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 2
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "relay-audit-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the scored verdict (WIN, NO WIN or INCONCLUSIVE) after the keys, script output and saved records are released"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "relay-audit-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "stand-in-for-unregistered-verifier",
+            "version": "1"
+          },
+          "lineage_id": null
+        }
+      ],
+      "stand_in_verifiers": [
+        "relay-audit-001"
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797066711082-cc182172@r1/m4/accept",
+      "problem_id": "OMN-WORK-1797066711082-cc182172",
+      "revision": 1,
+      "milestone": 3,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the candidate list and then the pool seed, both published before any candidate is checked for eligibility, and the sha256 of the frozen manifest and of each module's sealed fault key, dated before any model sees a delivered file"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator registers the run (panel, arms, repeats, budget ladder and its rule, caps, seed and assignment list, checker and scoring script, T, verdict rule, ceiling, halt rule, run date and start window) before its first call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 2
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "relay-audit-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "the curator records the scored verdict (WIN, NO WIN or INCONCLUSIVE) after the keys, script output and saved records are released"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797116463362-bd01c71a@r2/m1/accept",
+      "problem_id": "OMN-WORK-1797116463362-bd01c71a",
+      "revision": 2,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the frozen sample list, of the comparison rule per verifier and of the replay checker at its commit, before the replay run starts"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "receipt-replay-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per row that is not REPRODUCED (fixed, marked as a known failure, or credit withdrawn), or records that no gap was found"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797116463362-bd01c71a@r2/m2/accept",
+      "problem_id": "OMN-WORK-1797116463362-bd01c71a",
+      "revision": 2,
+      "milestone": 1,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the frozen sample list, of the comparison rule per verifier and of the replay checker at its commit, before the replay run starts"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "receipt-replay-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per row that is not REPRODUCED (fixed, marked as a known failure, or credit withdrawn), or records that no gap was found"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797116463362-bd01c71a@r2/m3/pass",
+      "problem_id": "OMN-WORK-1797116463362-bd01c71a",
+      "revision": 2,
+      "milestone": 2,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the frozen sample list, of the comparison rule per verifier and of the replay checker at its commit, before the replay run starts"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "receipt-replay-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per row that is not REPRODUCED (fixed, marked as a known failure, or credit withdrawn), or records that no gap was found"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "receipt-replay-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "receipt-replay-run-to-receipt",
+            "version": "receipt-replay-receipt/1"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797116463362-bd01c71a@r2/m3/fail",
+      "problem_id": "OMN-WORK-1797116463362-bd01c71a",
+      "revision": 2,
+      "milestone": 2,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the frozen sample list, of the comparison rule per verifier and of the replay checker at its commit, before the replay run starts"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "receipt-replay-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per row that is not REPRODUCED (fixed, marked as a known failure, or credit withdrawn), or records that no gap was found"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "receipt-replay-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "receipt-replay-run-to-receipt",
+            "version": "receipt-replay-receipt/1"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797116463362-bd01c71a@r2/m4/accept",
+      "problem_id": "OMN-WORK-1797116463362-bd01c71a",
+      "revision": 2,
+      "milestone": 3,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the frozen sample list, of the comparison rule per verifier and of the replay checker at its commit, before the replay run starts"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "receipt-replay-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per row that is not REPRODUCED (fixed, marked as a known failure, or credit withdrawn), or records that no gap was found"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797192734308-6fc54433@r1/m1/accept",
+      "problem_id": "OMN-WORK-1797192734308-6fc54433",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the frozen trial protocol, the roster and the counting script at its commit, before the trial starts"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the per-seat table the frozen counting script produced from the delivery trial (one row per roster seat), after the count window closed"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per failure the trial found (fixed and re-tried, or recorded as a known failure), or records that no failure was found"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797192734308-6fc54433@r1/m2/accept",
+      "problem_id": "OMN-WORK-1797192734308-6fc54433",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the frozen trial protocol, the roster and the counting script at its commit, before the trial starts"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the per-seat table the frozen counting script produced from the delivery trial (one row per roster seat), after the count window closed"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per failure the trial found (fixed and re-tried, or recorded as a known failure), or records that no failure was found"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797192734308-6fc54433@r1/m3/accept",
+      "problem_id": "OMN-WORK-1797192734308-6fc54433",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the frozen trial protocol, the roster and the counting script at its commit, before the trial starts"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the per-seat table the frozen counting script produced from the delivery trial (one row per roster seat), after the count window closed"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per failure the trial found (fixed and re-tried, or recorded as a known failure), or records that no failure was found"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797192734790-4b2e9753@r1/m1/accept",
+      "problem_id": "OMN-WORK-1797192734790-4b2e9753",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the task manifest, the two arms' prompts, the scorer at its commit and the curator values, before any paid call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the run's raw replies and of the scored table the frozen scorer produced"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797192734790-4b2e9753@r1/m2/accept",
+      "problem_id": "OMN-WORK-1797192734790-4b2e9753",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the task manifest, the two arms' prompts, the scorer at its commit and the curator values, before any paid call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the run's raw replies and of the scored table the frozen scorer produced"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797365009042-d42872fd@r1/m1/accept",
+      "problem_id": "OMN-WORK-1797365009042-d42872fd",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256s of the sample, rules, script and demonstrations"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "live-state-rebuild-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the gap answers, or the \"no gaps\" note"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797365009042-d42872fd@r1/m2/pass",
+      "problem_id": "OMN-WORK-1797365009042-d42872fd",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256s of the sample, rules, script and demonstrations"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "live-state-rebuild-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the gap answers, or the \"no gaps\" note"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "live-state-rebuild-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "live-state-rebuild-result-to-receipt",
+            "version": "lsr-receipt/1"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797365009042-d42872fd@r1/m2/fail",
+      "problem_id": "OMN-WORK-1797365009042-d42872fd",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256s of the sample, rules, script and demonstrations"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "live-state-rebuild-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the gap answers, or the \"no gaps\" note"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "live-state-rebuild-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "live-state-rebuild-result-to-receipt",
+            "version": "lsr-receipt/1"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797365009042-d42872fd@r1/m3/accept",
+      "problem_id": "OMN-WORK-1797365009042-d42872fd",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256s of the sample, rules, script and demonstrations"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "live-state-rebuild-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the gap answers, or the \"no gaps\" note"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797365009335-ee0dc5ed@r1/m1/accept",
+      "problem_id": "OMN-WORK-1797365009335-ee0dc5ed",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the kit at its commit, each packet and the values, before any implementer call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the replies, programs and the frozen kit's table"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per fail row, or none needed"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797365009335-ee0dc5ed@r1/m2/accept",
+      "problem_id": "OMN-WORK-1797365009335-ee0dc5ed",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the kit at its commit, each packet and the values, before any implementer call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the replies, programs and the frozen kit's table"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per fail row, or none needed"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797365009335-ee0dc5ed@r1/m3/accept",
+      "problem_id": "OMN-WORK-1797365009335-ee0dc5ed",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the kit at its commit, each packet and the values, before any implementer call"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256 of the replies, programs and the frozen kit's table"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one answer per fail row, or none needed"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797452729705-7310c516@r1/m1/accept",
+      "problem_id": "OMN-WORK-1797452729705-7310c516",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the frozen lessons list's sha256, each lesson with its precondition and signature tests and its source"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "design-uptake-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one disposition per missing lesson, or the \"no gaps\" note"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797452729705-7310c516@r1/m2/pass",
+      "problem_id": "OMN-WORK-1797452729705-7310c516",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the frozen lessons list's sha256, each lesson with its precondition and signature tests and its source"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "design-uptake-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one disposition per missing lesson, or the \"no gaps\" note"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "design-uptake-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "stand-in-for-unregistered-verifier",
+            "version": "1"
+          },
+          "lineage_id": null
+        }
+      ],
+      "stand_in_verifiers": [
+        "design-uptake-001"
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797452729705-7310c516@r1/m2/fail",
+      "problem_id": "OMN-WORK-1797452729705-7310c516",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the frozen lessons list's sha256, each lesson with its precondition and signature tests and its source"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "design-uptake-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one disposition per missing lesson, or the \"no gaps\" note"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "design-uptake-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "stand-in-for-unregistered-verifier",
+            "version": "1"
+          },
+          "lineage_id": null
+        }
+      ],
+      "stand_in_verifiers": [
+        "design-uptake-001"
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797452729705-7310c516@r1/m3/accept",
+      "problem_id": "OMN-WORK-1797452729705-7310c516",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the frozen lessons list's sha256, each lesson with its precondition and signature tests and its source"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "design-uptake-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records one disposition per missing lesson, or the \"no gaps\" note"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797627048880-b1c4537d@r1/m1/accept",
+      "problem_id": "OMN-WORK-1797627048880-b1c4537d",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "host-loss-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 0
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797627048880-b1c4537d@r1/m2/pass",
+      "problem_id": "OMN-WORK-1797627048880-b1c4537d",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "host-loss-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 0
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "host-loss-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "host-loss-receipt-to-receipt",
+            "version": "host-loss-credit/1"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797627048880-b1c4537d@r1/m2/fail",
+      "problem_id": "OMN-WORK-1797627048880-b1c4537d",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "host-loss-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 0
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "host-loss-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "host-loss-receipt-to-receipt",
+            "version": "host-loss-credit/1"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797736672744-6bfc48fe@r1/m1/accept",
+      "problem_id": "OMN-WORK-1797736672744-6bfc48fe",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records: \"I freeze the commit, benchmark, key, scorer and fake-run hashes\""
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "withdrawn-evidence-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1797736672744-6bfc48fe@r1/m2/pass",
+      "problem_id": "OMN-WORK-1797736672744-6bfc48fe",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records: \"I freeze the commit, benchmark, key, scorer and fake-run hashes\""
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "withdrawn-evidence-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "withdrawn-evidence-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "withdrawn-evidence-result-to-receipt",
+            "version": "we-receipt/1"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1797736672744-6bfc48fe@r1/m2/fail",
+      "problem_id": "OMN-WORK-1797736672744-6bfc48fe",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records: \"I freeze the commit, benchmark, key, scorer and fake-run hashes\""
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "withdrawn-evidence-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "withdrawn-evidence-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "withdrawn-evidence-result-to-receipt",
+            "version": "we-receipt/1"
+          },
+          "lineage_id": null
+        }
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1798647536221-3e834842@r1/m1/accept",
+      "problem_id": "OMN-WORK-1798647536221-3e834842",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz freezes the instrument commit, snapshot, pool, values and rehearsal hashes"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "unreachable-endings-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz seals the PASS or FAIL receipt after the outside rerun matches every pair"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "xz records one disposition per unreachable pair, or \"none found\""
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    },
+    {
+      "control_id": "OMN-WORK-1798647536221-3e834842@r1/m2/pass",
+      "problem_id": "OMN-WORK-1798647536221-3e834842",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "pass",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz freezes the instrument commit, snapshot, pool, values and rehearsal hashes"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "unreachable-endings-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz seals the PASS or FAIL receipt after the outside rerun matches every pair"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "xz records one disposition per unreachable pair, or \"none found\""
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "unreachable-endings-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "stand-in-for-unregistered-verifier",
+            "version": "1"
+          },
+          "lineage_id": null
+        }
+      ],
+      "stand_in_verifiers": [
+        "unreachable-endings-001"
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1798647536221-3e834842@r1/m2/fail",
+      "problem_id": "OMN-WORK-1798647536221-3e834842",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz freezes the instrument commit, snapshot, pool, values and rehearsal hashes"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "unreachable-endings-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz seals the PASS or FAIL receipt after the outside rerun matches every pair"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "xz records one disposition per unreachable pair, or \"none found\""
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "unreachable-endings-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "stand-in-for-unregistered-verifier",
+            "version": "1"
+          },
+          "lineage_id": null
+        }
+      ],
+      "stand_in_verifiers": [
+        "unreachable-endings-001"
+      ]
+    },
+    {
+      "control_id": "OMN-WORK-1798647536221-3e834842@r1/m3/accept",
+      "problem_id": "OMN-WORK-1798647536221-3e834842",
+      "revision": 1,
+      "milestone": 2,
+      "answer": "accept",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz freezes the instrument commit, snapshot, pool, values and rehearsal hashes"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "unreachable-endings-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz seals the PASS or FAIL receipt after the outside rerun matches every pair"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "xz records one disposition per unreachable pair, or \"none found\""
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": []
+    }
+  ]
+}
