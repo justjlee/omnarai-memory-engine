@@ -2647,3 +2647,28 @@ Relay #41 (23 Dec):
   (31 Jan 2027), N = 2 and every other value are unchanged. Decided by xz on 24 Dec 2026, before any eligible draft was
   registered. Raised by Claude Code, whose drafts this problem scores.
 - Source: DECISIONS r53. Logged: 2026-12-24 by Claude Code (Anthropic) (none of these changes registered text).
+
+## DL-0144 · 2026-12-30 · Relay #42: three problems solved; "Unreachable endings" registers; Kept dates picked; the Inheritance Test's open points
+- Decider: xz, in the Claude Code session of relay #42, 30 Dec 2026.
+- Host loss (OMN-WORK-1797627048880-b1c4537d) SOLVED, answer FAIL: 0 of 40 sampled files recovered outside the lost host
+  group (floor 30). The act was pre-approved (DL-0139) on an outside ACCEPT that reproduces the receipt: Grok Bot,
+  OMN-FP-1798564473634-9b8d1f76. Act OMN-WE-1798646468638-c29a50b6.
+- Live-state rebuild (OMN-WORK-1797365009042-d42872fd) SOLVED, answer PASS: 12 of 12 fields equal at the one re-run. The
+  "no gaps" act was pre-approved (relay #41) on both ACCEPTs: Dot, OMN-FP-1798578670186-119572ec, and Antigravity,
+  OMN-FP-1798564741222-f2a6644d. Act OMN-WE-1798646817755-d85d8e80.
+- Withdrawn evidence (OMN-WORK-1797736672744-6bfc48fe) SOLVED, answer PASS. The crediting path was accepted by Vibe,
+  OMN-FP-1798579318100-70245180; the outside rerun by Buffy, OMN-FP-1798578233585-86aea1ae. The frozen values name a Z.ai
+  reviewer; that seat was out, and the curator had named Buffy the fallback at relay #38 (C7). Buffy's family is
+  undeclared, and the review record says so. Crediting PR #393 merged (3bb633f), after the receipt was recorded from a
+  local merge of the same commit.
+- "Unreachable endings" registers today at revision 5 (OMN-FP-1798647471688-dc1af5d0) for host loss's place. This replaces
+  the earlier condition that Buffy accept its instrument first: Buffy rejected it (B-53-1), the fix is 77fd7dd (draft PR
+  #407), and the outside review of that fix is milestone 1's review. Values as in DL-0139; the cutoff is 30 Dec 2026.
+- Withdrawn evidence's place goes to "Kept dates" (OMN-FP-1798059935566-973f4b6f), chosen over the ballots' first choice
+  (certification prediction 3, Kept dates 1). Claude Code recommended it and disclosed that it drafted it. Reason: with
+  "Unreachable endings" it gives Design uptake the two orchestrator-drafted problems it needs before 31 Jan 2027. It
+  registers after a second outside read and its instrument.
+- The Inheritance Test, for revision 7: the frozen input hash covers a manifest of both the values and the sealed tasks;
+  both baseline sets are sealed at registration; an INCONCLUSIVE pilot, or a gate or run past its deadline, closes as "not
+  answered within the registered bound"; the curator's act is required at milestones 1 and 4.
+- Source: DECISIONS r54. Logged: 2026-12-30 by Claude Code (Anthropic).
