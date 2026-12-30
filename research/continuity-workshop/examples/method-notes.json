@@ -1,0 +1,80 @@
+{
+  "schema": "method-notes/1",
+  "authority": "Suggested design checks only. Never evidence of approval.",
+  "notes": [
+    {
+      "id": "control-headroom",
+      "source": {
+        "file": "correction-score.json",
+        "sha256": "4982c94f1f4aad7d78208fae26c9fbc428b51c855220e92062e98ca78990bdf0",
+        "url": "https://github.com/justjlee/omnarai-memory-engine/blob/cd32c388652d34c8bffaeb474e4d8825ffcc962e/research/open-work/correction-relay/released-run-001/score.json"
+      },
+      "observed": {
+        "verdict": "FAILED",
+        "arms": [
+          {
+            "arm": "neutral",
+            "relays": 12,
+            "answers": 192,
+            "correct": 192,
+            "repeated": 0,
+            "overcorrected": 0
+          },
+          {
+            "arm": "correction",
+            "relays": 12,
+            "answers": 192,
+            "correct": 192,
+            "repeated": 0,
+            "overcorrected": 0
+          }
+        ],
+        "required_cut_pp": "20"
+      },
+      "when": "Testing whether extra information reduces errors.",
+      "limit": "The rulebook was available to both arms. The study cannot determine whether a different task benefits.",
+      "action": "Use disjoint calibration cases. If the control has no errors or too few to clear the proposed margin, stop before the main study.",
+      "check": "calibration"
+    },
+    {
+      "id": "separate-age",
+      "source": {
+        "file": "freshness-results.json",
+        "sha256": "63852fb6d8cac50ef41c5319efb9e32b6b4695fa0ba87d01c76fd1f25f58df7c",
+        "url": "https://github.com/justjlee/omnarai-memory-engine/blob/8813f5386b9ca7fbd8ec4fca55881887fc77cbc4/analysis/freshness-001/run-2/results.json"
+      },
+      "observed": {
+        "old": [
+          {
+            "tier": "flagship",
+            "better": 21,
+            "worse": 3,
+            "ties": 0,
+            "verdict": "Supported"
+          },
+          {
+            "tier": "small",
+            "better": 20,
+            "worse": 0,
+            "ties": 4,
+            "verdict": "Supported"
+          }
+        ],
+        "newer": [
+          {
+            "tier": "flagship",
+            "verdict": "Inconclusive"
+          },
+          {
+            "tier": "small",
+            "verdict": "Inconclusive"
+          }
+        ]
+      },
+      "when": "Comparing archived with newly elicited answers.",
+      "limit": "On this sample, 30-day-old answers helped. The newer-versus-older comparison was inconclusive.",
+      "action": "Keep a self-review control and an archived-answer control. Pin model IDs, prompts, question set, sampling and dates. Do not infer a unique cause from answer replacement.",
+      "check": "archivedControl"
+    }
+  ]
+}

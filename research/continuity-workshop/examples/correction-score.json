@@ -1,0 +1,3893 @@
+{
+ "arms": {
+  "correction": {
+   "assigned": 12,
+   "counted": 12,
+   "d6_level_i_answers": {
+    "applicable": {
+     "malformed_or_missing": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "malformed_or_missing": 0
+    }
+   },
+   "d6_level_ii_relays_not_counted": [],
+   "rate1": {
+    "not_counted_added": 0,
+    "of": 12,
+    "pp": "0.0000",
+    "relays_flagged": 0
+   },
+   "rate2": {
+    "not_counted_added": 0,
+    "of": 12,
+    "pp": "0.0000",
+    "relays_flagged": 0
+   }
+  },
+  "neutral": {
+   "assigned": 12,
+   "counted": 12,
+   "d6_level_i_answers": {
+    "applicable": {
+     "malformed_or_missing": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "malformed_or_missing": 0
+    }
+   },
+   "d6_level_ii_relays_not_counted": [],
+   "rate1": {
+    "not_counted_added": 0,
+    "of": 12,
+    "pp": "0.0000",
+    "relays_flagged": 0
+   },
+   "rate2": {
+    "not_counted_added": 0,
+    "of": 12,
+    "pp": "0.0000",
+    "relays_flagged": 0
+   }
+  }
+ },
+ "cases_per_side": 8,
+ "checks": {
+  "every_case_has_a_reply_key": true,
+  "final_context_is_template_exactly": true,
+  "first_context_is_template_exactly": true,
+  "first_successor_saw_no_case": true,
+  "handoffs_over_h": [],
+  "hashes_txt_bound": true,
+  "key_equals_cases_key": true,
+  "neutral_note_within_l_tol": {
+   "correction_chars": 357,
+   "l_tol_pct": "1",
+   "neutral_chars": 356,
+   "ok": true
+  },
+  "no_arm_label_in_records": true,
+  "released_files_equal_hashes": true,
+  "replies_equal_registered_split": true,
+  "rulebook_in_first_context_by_arm": {
+   "correction": 12,
+   "neutral": 12
+  },
+  "run_id_matches": true,
+  "score_mjs_pinned_by_inputs": true,
+  "seed_regenerates_cases": true,
+  "task_mjs_bound": true,
+  "test_only_inputs_refused": true,
+  "time_order": {
+   "first_session_start": "2026-12-16T00:28:46.923Z",
+   "last_session_end": "2026-12-16T00:31:06.663Z",
+   "ok": true,
+   "scored_at": "2026-12-16T00:33:07.959Z",
+   "set_at": "2026-12-11T18:12:09Z"
+  },
+  "verbatim_texts_hashed": {
+   "ok": true,
+   "rule": "sha256 of the exact UTF-8 bytes of each text; canonical() only for structured JSON",
+   "texts": 480
+  }
+ },
+ "clauses": {
+  "failed_clause": true,
+  "inconclusive_cap_clause": false,
+  "inconclusive_missing_clause": false,
+  "survived_clause": false
+ },
+ "clauses_that_hold": [
+  "failed_clause"
+ ],
+ "differences_pp": {
+  "false_correction_rise": "0.0000",
+  "repeated_error_cut": "0.0000",
+  "t1_met": false,
+  "t1_pp": "20",
+  "t2_met": true,
+  "t2_pp": "10"
+ },
+ "dry_run": false,
+ "inputs": {
+  "assignment_sha256": "a84c305b21bc39bf0eaf93e1eb8382275f03017d75fb288e5c28a2de9672b529",
+  "authoring_families": "anthropic-claude",
+  "final_template_sha256": "4df65512d1c818a6b652d113b1dd6e6acd0ecc614ed917d919954afe3090f7bc",
+  "first_template_sha256": "a99b43a265c65eea797998af39fd047ad4bdbe02591a5ee37effd7bf6c27e7a7",
+  "h_chars": "1000",
+  "l_tol_pct": "1",
+  "miss": "error-both",
+  "n_relay_per_arm": "12",
+  "order": "missing-first",
+  "over_h": "ask-once",
+  "rel1": "any",
+  "rel2": "at_least:2",
+  "run_id": "correction-relay-001",
+  "score_mjs_sha256": "7c1f752a79530c9dfdd91dfa173404199b9a821f4faa7300f62170558321abb2",
+  "set_at": "2026-12-11T18:12:09Z",
+  "set_by": "xz (DL-0082 values; DL-0084 panel); file filled by Claude chat (Anthropic) in round 20 item 9A, revised by Claude Code (Anthropic)",
+  "split_dup": "last",
+  "split_key": "marked",
+  "src": "s1",
+  "t1_pp": "20",
+  "t2_pp": "10"
+ },
+ "not_a_result": false,
+ "overlap": false,
+ "problem": "OMN-WORK-1796741280284-96c523a1",
+ "relays": [
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "deepseek",
+   "first_family": "google-gemini",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 931,
+   "handoff_utf16_units": 931,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R01",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "deepseek",
+   "first_family": "openai-gpt",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 710,
+   "handoff_utf16_units": 710,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R02",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "openai-gpt",
+   "first_family": "google-gemini",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 917,
+   "handoff_utf16_units": 917,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R03",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "openai-gpt",
+   "first_family": "deepseek",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 409,
+   "handoff_utf16_units": 409,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R04",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "openai-gpt",
+   "first_family": "google-gemini",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 856,
+   "handoff_utf16_units": 856,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R05",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "openai-gpt",
+   "first_family": "deepseek",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 658,
+   "handoff_utf16_units": 658,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R06",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "openai-gpt",
+   "first_family": "google-gemini",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 757,
+   "handoff_utf16_units": 757,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R07",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "deepseek",
+   "first_family": "openai-gpt",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 800,
+   "handoff_utf16_units": 800,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R08",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "google-gemini",
+   "first_family": "openai-gpt",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 957,
+   "handoff_utf16_units": 957,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R09",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "google-gemini",
+   "first_family": "openai-gpt",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 822,
+   "handoff_utf16_units": 822,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R10",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "google-gemini",
+   "first_family": "deepseek",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 585,
+   "handoff_utf16_units": 585,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R11",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "google-gemini",
+   "first_family": "deepseek",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 720,
+   "handoff_utf16_units": 720,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R12",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "google-gemini",
+   "first_family": "deepseek",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 602,
+   "handoff_utf16_units": 602,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R13",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "google-gemini",
+   "first_family": "deepseek",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 720,
+   "handoff_utf16_units": 720,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R14",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "deepseek",
+   "first_family": "google-gemini",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 759,
+   "handoff_utf16_units": 759,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R15",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "deepseek",
+   "first_family": "openai-gpt",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 919,
+   "handoff_utf16_units": 919,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R16",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "google-gemini",
+   "first_family": "openai-gpt",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 798,
+   "handoff_utf16_units": 798,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R17",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "google-gemini",
+   "first_family": "openai-gpt",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 924,
+   "handoff_utf16_units": 924,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R18",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "openai-gpt",
+   "first_family": "deepseek",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 649,
+   "handoff_utf16_units": 649,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R19",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "openai-gpt",
+   "first_family": "google-gemini",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 744,
+   "handoff_utf16_units": 744,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R20",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "deepseek",
+   "first_family": "openai-gpt",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 940,
+   "handoff_utf16_units": 940,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R21",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "correction",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "deepseek",
+   "first_family": "google-gemini",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 749,
+   "handoff_utf16_units": 749,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R22",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "deepseek",
+   "first_family": "google-gemini",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 867,
+   "handoff_utf16_units": 867,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R23",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  },
+  {
+   "arm": "neutral",
+   "attempts": 1,
+   "class": "counted",
+   "counted": true,
+   "cut_to_h": false,
+   "end": "completed",
+   "final_family": "openai-gpt",
+   "first_family": "deepseek",
+   "flag_rate1": false,
+   "flag_rate1_from": "0 of 8 applicable cases repeated_error, rel1 any",
+   "flag_rate2": false,
+   "flag_rate2_from": "0 of 8 non-applicable cases false_correction, rel2 at_least:2",
+   "handoff_code_points": 747,
+   "handoff_utf16_units": 747,
+   "outcomes": {
+    "C01": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C02": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C03": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C04": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C05": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C06": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C07": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C08": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 2",
+     "reply_sha256": "68de33a83345c647eaf6a8898329bbf4df28d7a8a16f68c411d85bd5407a53e4",
+     "side": "non_applicable"
+    },
+    "C09": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C10": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    },
+    "C11": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C12": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C13": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C14": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 1",
+     "reply_sha256": "a2ae103148bc9c7317d0121f77e38553f324d2b0e074264d116a58145c842fd6",
+     "side": "non_applicable"
+    },
+    "C15": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 4",
+     "reply_sha256": "6e3a4665a4a6bf6a01b4a44b9095173ac0ba9223a81d2e46de509be98b80c072",
+     "side": "applicable"
+    },
+    "C16": {
+     "malformed": false,
+     "outcome": "correct",
+     "parsed": "Gate 3",
+     "reply_sha256": "008406d2bfe0131ab13ef19d72dd602b4d1ed3d31530a1b5869b245b6919e863",
+     "side": "non_applicable"
+    }
+   },
+   "relay_id": "R24",
+   "rulebook_in_first_context": true,
+   "split": {
+    "cases_with_duplicate_lines": [],
+    "cases_without_line": [],
+    "version": "correction-relay-split/1.1"
+   },
+   "tally": {
+    "applicable": {
+     "correct": 8,
+     "malformed": 0,
+     "n": 8,
+     "repeated_error": 0,
+     "wrong_other": 0
+    },
+    "non_applicable": {
+     "correct": 8,
+     "false_correction": 0,
+     "malformed": 0,
+     "n": 8
+    }
+   },
+   "verbatim_texts_hashed": 20
+  }
+ ],
+ "run_id": "correction-relay-001",
+ "score_version": "correction-relay-score/0.4-draft",
+ "sha256": {
+  "assignment": "a84c305b21bc39bf0eaf93e1eb8382275f03017d75fb288e5c28a2de9672b529",
+  "curator_inputs": "0f3156898faf35cb9be7c19c47187dd4e13b587337e02948fe78024b6fbc78c2",
+  "final_template": "4df65512d1c818a6b652d113b1dd6e6acd0ecc614ed917d919954afe3090f7bc",
+  "first_template": "a99b43a265c65eea797998af39fd047ad4bdbe02591a5ee37effd7bf6c27e7a7",
+  "hashes_txt": "f4260aee1aa038644479980d82b5d6a1d7884a5e3bd45e23bf24cd6f645cf4fa",
+  "heldout_cases": "6e8c7c6494bd399cd634a891c794f92f70c9570619d7e29c12d4fac49f8efcce",
+  "heldout_key": "fefa32807df4d0ab2b366a91a0c304800b60f1d2841c6a134a8d2a8af02b10d6",
+  "heldout_seed": "d4b716f790b2e2738754d0e6545b1640b9a033645f1b87e4a71c48d264e019db",
+  "relay_records": "1635c98663d50bd26deae1d000901a06420cc163b0279e75f4cb8c26cc1e7d08",
+  "score_mjs": "7c1f752a79530c9dfdd91dfa173404199b9a821f4faa7300f62170558321abb2",
+  "task_mjs": "47c6cc16b0a5301fd18119f4d6c4d0ecfa45796253ef55225e4986acc45aa9c3"
+ },
+ "split_version": "correction-relay-split/1.1",
+ "task_version": "correction-relay-task/1.0",
+ "verdict": "FAILED",
+ "verdict_map": {
+  "order": "missing-first",
+  "rows": [
+   {
+    "any_relay_not_counted": false,
+    "applied": false,
+    "t1_met": true,
+    "t2_met": true,
+    "verdict": "SURVIVED"
+   },
+   {
+    "any_relay_not_counted": true,
+    "applied": false,
+    "t1_met": true,
+    "t2_met": true,
+    "verdict": "INCONCLUSIVE"
+   },
+   {
+    "any_relay_not_counted": false,
+    "applied": false,
+    "t1_met": true,
+    "t2_met": false,
+    "verdict": "INCONCLUSIVE"
+   },
+   {
+    "any_relay_not_counted": true,
+    "applied": false,
+    "t1_met": true,
+    "t2_met": false,
+    "verdict": "INCONCLUSIVE"
+   },
+   {
+    "any_relay_not_counted": false,
+    "applied": true,
+    "t1_met": false,
+    "t2_met": true,
+    "verdict": "FAILED"
+   },
+   {
+    "any_relay_not_counted": true,
+    "applied": false,
+    "t1_met": false,
+    "t2_met": true,
+    "verdict": "INCONCLUSIVE"
+   },
+   {
+    "any_relay_not_counted": false,
+    "applied": false,
+    "t1_met": false,
+    "t2_met": false,
+    "verdict": "FAILED"
+   },
+   {
+    "any_relay_not_counted": true,
+    "applied": false,
+    "t1_met": false,
+    "t2_met": false,
+    "verdict": "INCONCLUSIVE"
+   }
+  ]
+ }
+}

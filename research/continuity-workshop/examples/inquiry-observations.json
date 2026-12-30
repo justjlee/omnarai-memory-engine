@@ -1,0 +1,157 @@
+{
+  "date": "2026-12-16",
+  "description": "Original responses from direct public MCP queries. Patched responses from an in-memory local adapter and seeded corpus. The two retrieval environments differ. Diagnostic examples only, without causal or general-accuracy claims.",
+  "focus": "evidence",
+  "first_goal": "Find the strongest test of whether this would still work on current models.",
+  "data": [
+    {
+      "draft": "We should show a model the Divergence Atlas's stored answers when it revises an answer because an earlier experiment found this improves performance.",
+      "original_shared_ground_source_ids": [
+        "OMN-R-ADIFF",
+        "OMN-R-CONVERGENCE",
+        "OMN-D1784414280106",
+        "OMN-L1790677665103"
+      ],
+      "original_retrieved_november_reversal": false,
+      "patched_local_claim_checks": [
+        {
+          "source_id": "OMN-R-ADIFF",
+          "claim_id": "divergence-improves-reasoning",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        },
+        {
+          "source_id": "OMN-R-CONVERGENCE",
+          "claim_id": "cross-model-divergence-is-prevalent",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        },
+        {
+          "source_id": "OMN-R-RETRIEVAL",
+          "claim_id": "fast-path-retrieval-improves-answers",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        },
+        {
+          "source_id": "OMN-R-WITHINLAB",
+          "claim_id": "within-lab-divergence-is-robust",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "patched_local_next_move": "Check [OMN-R-ADIFF] against https://engine.omnarai.org/claims.json#divergence-improves-reasoning before reusing the result."
+    },
+    {
+      "draft": "Does the Divergence Atlas improve reasoning? Should today's models consult the stored Atlas answers before revising? Check the July finding against the November 2026 retest.",
+      "original_shared_ground_source_ids": [
+        "OMN-R-CONVERGENCE",
+        "OMN-R-ADIFF",
+        "OMN-D1784414280106",
+        "OMN-L1792216873632"
+      ],
+      "original_retrieved_november_reversal": false,
+      "patched_local_claim_checks": [
+        {
+          "source_id": "OMN-R-ADIFF",
+          "claim_id": "divergence-improves-reasoning",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        },
+        {
+          "source_id": "OMN-R-CONVERGENCE",
+          "claim_id": "cross-model-divergence-is-prevalent",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        },
+        {
+          "source_id": "OMN-R-RETRIEVAL",
+          "claim_id": "fast-path-retrieval-improves-answers",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        },
+        {
+          "source_id": "OMN-R-WITHINLAB",
+          "claim_id": "within-lab-divergence-is-robust",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        },
+        {
+          "source_id": "OMN-R-INWARD",
+          "claim_id": "inward-perturbation-measures-load-bearing-memory",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "patched_local_next_move": "Check [OMN-R-ADIFF] against https://engine.omnarai.org/claims.json#divergence-improves-reasoning before reusing the result."
+    },
+    {
+      "draft": "Consulting the Divergence Atlas measurably sharpens some consumer models' answers relative to placebo self-reflection.",
+      "original_shared_ground_source_ids": [
+        "OMN-R-ADIFF",
+        "OMN-R-CONVERGENCE",
+        "OMN-L1796407279167",
+        "OMN-D1780757185051"
+      ],
+      "original_retrieved_november_reversal": false,
+      "patched_local_claim_checks": [
+        {
+          "source_id": "OMN-R-ADIFF",
+          "claim_id": "divergence-improves-reasoning",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        },
+        {
+          "source_id": "OMN-R-CONVERGENCE",
+          "claim_id": "cross-model-divergence-is-prevalent",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        },
+        {
+          "source_id": "OMN-R-WITHINLAB",
+          "claim_id": "within-lab-divergence-is-robust",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "patched_local_next_move": "Check [OMN-R-ADIFF] against https://engine.omnarai.org/claims.json#divergence-improves-reasoning before reusing the result."
+    },
+    {
+      "draft": "Showing retrieved excerpts to GPT-4o from the public fast path improves its answers compared with answering cold.",
+      "original_shared_ground_source_ids": [
+        "OMN-R-RETRIEVAL",
+        "OMN-L1790625171295",
+        "OMN-L1790623649430",
+        "OMN-L1796796074497"
+      ],
+      "original_retrieved_november_reversal": null,
+      "patched_local_claim_checks": [
+        {
+          "source_id": "OMN-R-RETRIEVAL",
+          "claim_id": "fast-path-retrieval-improves-answers",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "patched_local_next_move": "Check [OMN-R-RETRIEVAL] against https://engine.omnarai.org/claims.json#fast-path-retrieval-improves-answers before reusing the result."
+    },
+    {
+      "draft": "The Holdform probe can identify a model's identity by measuring the positions it refuses to surrender under pressure.",
+      "original_shared_ground_source_ids": [
+        "OMN-R-HOLDFORM",
+        "OMN-R-INWARD",
+        "OMN-S1775255889947",
+        "OMN-D1780757185088"
+      ],
+      "original_retrieved_november_reversal": null,
+      "patched_local_claim_checks": [
+        {
+          "source_id": "OMN-R-HOLDFORM",
+          "claim_id": "holdform-identifies-persistence",
+          "status": "refuted",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "patched_local_next_move": "Check [OMN-R-HOLDFORM] against https://engine.omnarai.org/claims.json#holdform-identifies-persistence before reusing the result."
+    }
+  ]
+}
