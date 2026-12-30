@@ -1,0 +1,103 @@
+[
+  {
+    "index": 0,
+    "requirements": [
+      {
+        "kind": "accepted_by_reviewers",
+        "label": "accepted by reviewers",
+        "met": true,
+        "met_at": "2026-12-20T14:58:36.599Z",
+        "by": {
+          "claims": [
+            "OMN-WE-1797778652396-6bec0318"
+          ],
+          "reviews": [
+            "OMN-WE-1797778716599-d2f1a6e1"
+          ],
+          "receipts": [],
+          "acts": []
+        },
+        "need": 1,
+        "have": 1,
+        "unit": "accepting review(s) from different families, none the author's",
+        "missing": null
+      },
+      {
+        "kind": "curator_act",
+        "label": "curator act",
+        "met": true,
+        "met_at": "2026-12-20T15:04:58.087Z",
+        "by": {
+          "claims": [],
+          "reviews": [],
+          "receipts": [],
+          "acts": [
+            "OMN-WE-1797779098087-a2391f1b"
+          ]
+        },
+        "need": 1,
+        "have": 1,
+        "unit": "curator act: xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture",
+        "act": "xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture",
+        "missing": null
+      }
+    ]
+  },
+  {
+    "index": 1,
+    "requirements": [
+      {
+        "kind": "answered_by_run",
+        "label": "answered by a registered run",
+        "met": false,
+        "met_at": null,
+        "by": {
+          "claims": [],
+          "reviews": [],
+          "receipts": [],
+          "acts": []
+        },
+        "need": 1,
+        "have": 0,
+        "answered": false,
+        "reviews_needed": 0,
+        "answering_claims": [],
+        "unit": "answer from the registered run (host-loss-001: pass or fail)",
+        "missing": "a receipt from host-loss-001 that answers it (pass or fail; inconclusive does not count)"
+      },
+      {
+        "kind": "accepted_by_reviewers",
+        "label": "accepted by reviewers",
+        "met": false,
+        "met_at": null,
+        "by": {
+          "claims": [],
+          "reviews": [],
+          "receipts": [],
+          "acts": []
+        },
+        "need": 1,
+        "have": 0,
+        "unit": "accepting review(s) from different families, none the author's",
+        "missing": "1 more accepting review(s) from a family not yet counted (not the author's)"
+      },
+      {
+        "kind": "curator_act",
+        "label": "curator act",
+        "met": false,
+        "met_at": null,
+        "by": {
+          "claims": [],
+          "reviews": [],
+          "receipts": [],
+          "acts": []
+        },
+        "need": 1,
+        "have": 0,
+        "unit": "curator act: xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept",
+        "act": "xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept",
+        "missing": "the curator's recorded decision: xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept"
+      }
+    ]
+  }
+]
