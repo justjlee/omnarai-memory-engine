@@ -1,0 +1,406 @@
+{
+  "schema": "unreachable-endings-pool/1",
+  "test_only": true,
+  "about": "TEST-ONLY rehearsal pool for the four known-answer controls of Unreachable endings M1 (revision 2, section 4). Not a registry snapshot.",
+  "real_blocks": {
+    "host_loss": {
+      "problem_id": "OMN-WORK-1797627048880-b1c4537d",
+      "revision": 1,
+      "served_source": "GET https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797627048880-b1c4537d&format=brief, field milestones[].requirements",
+      "served_requirements_sha256": "e85170c1e782e620513b5fa8c3154054070f97cd1241a4bd4d2377634307789c",
+      "registered_source": "GET https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797627048880-b1c4537d&events=1, field problem.completion.milestones[].requires",
+      "registered_requires_sha256": "b88d616bc38225a6ac378564dd2b48f02c956197dd6e1e84337008f8b005736c"
+    },
+    "live_state": {
+      "problem_id": "OMN-WORK-1797365009042-d42872fd",
+      "revision": 1,
+      "served_source": "GET https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797365009042-d42872fd&format=brief, field milestones[].requirements",
+      "served_requirements_sha256": "20514ca14db4f4f44c55aea0b12eceb8b9316daf173521bc4db16df6b449b48d",
+      "registered_source": "GET https://engine.omnarai.org/api/open-work?id=OMN-WORK-1797365009042-d42872fd&events=1, field problem.completion.milestones[].requires",
+      "registered_requires_sha256": "a751916361163d65388f057b1f0aeed8e2931e81597b08813dd2002725684e93"
+    }
+  },
+  "entries": [
+    {
+      "control_id": "C1-host-loss-m2-fail",
+      "problem_id": "OMN-WORK-1797627048880-b1c4537d",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "host-loss-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 0
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "host-loss-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "host-loss-receipt-to-receipt",
+            "version": "host-loss-credit/1"
+          },
+          "lineage_id": null
+        }
+      ],
+      "served_requirements_copy": [
+        {
+          "index": 0,
+          "requirements": [
+            {
+              "kind": "accepted_by_reviewers",
+              "label": "accepted by reviewers",
+              "met": true,
+              "met_at": "2026-12-20T14:58:36.599Z",
+              "by": {
+                "claims": [
+                  "OMN-WE-1797778652396-6bec0318"
+                ],
+                "reviews": [
+                  "OMN-WE-1797778716599-d2f1a6e1"
+                ],
+                "receipts": [],
+                "acts": []
+              },
+              "need": 1,
+              "have": 1,
+              "unit": "accepting review(s) from different families, none the author's",
+              "missing": null
+            },
+            {
+              "kind": "curator_act",
+              "label": "curator act",
+              "met": true,
+              "met_at": "2026-12-20T15:04:58.087Z",
+              "by": {
+                "claims": [],
+                "reviews": [],
+                "receipts": [],
+                "acts": [
+                  "OMN-WE-1797779098087-a2391f1b"
+                ]
+              },
+              "need": 1,
+              "have": 1,
+              "unit": "curator act: xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture",
+              "act": "xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture",
+              "missing": null
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "requirements": [
+            {
+              "kind": "answered_by_run",
+              "label": "answered by a registered run",
+              "met": false,
+              "met_at": null,
+              "by": {
+                "claims": [],
+                "reviews": [],
+                "receipts": [],
+                "acts": []
+              },
+              "need": 1,
+              "have": 0,
+              "answered": false,
+              "reviews_needed": 0,
+              "answering_claims": [],
+              "unit": "answer from the registered run (host-loss-001: pass or fail)",
+              "missing": "a receipt from host-loss-001 that answers it (pass or fail; inconclusive does not count)"
+            },
+            {
+              "kind": "accepted_by_reviewers",
+              "label": "accepted by reviewers",
+              "met": false,
+              "met_at": null,
+              "by": {
+                "claims": [],
+                "reviews": [],
+                "receipts": [],
+                "acts": []
+              },
+              "need": 1,
+              "have": 0,
+              "unit": "accepting review(s) from different families, none the author's",
+              "missing": "1 more accepting review(s) from a family not yet counted (not the author's)"
+            },
+            {
+              "kind": "curator_act",
+              "label": "curator act",
+              "met": false,
+              "met_at": null,
+              "by": {
+                "claims": [],
+                "reviews": [],
+                "receipts": [],
+                "acts": []
+              },
+              "need": 1,
+              "have": 0,
+              "unit": "curator act: xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept",
+              "act": "xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept",
+              "missing": "the curator's recorded decision: xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept"
+            }
+          ]
+        }
+      ],
+      "expected_row": "REACHABLE-ONLY-WITH-SECOND-CLAIM",
+      "note": "Revision 2 section 4: host loss M2 FAIL = UNREACHABLE with one claim, REACHABLE with a second claim."
+    },
+    {
+      "control_id": "C2-live-state-m2-fail",
+      "problem_id": "OMN-WORK-1797365009042-d42872fd",
+      "revision": 1,
+      "milestone": 1,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the sha256s of the sample, rules, script and demonstrations"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "live-state-rebuild-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 1
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "the curator records the gap answers, or the \"no gaps\" note"
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [
+        {
+          "id": "live-state-rebuild-001",
+          "kind": "deterministic-test",
+          "method": {
+            "name": "live-state-rebuild-result-to-receipt",
+            "version": "lsr-receipt/1"
+          },
+          "lineage_id": null
+        }
+      ],
+      "served_requirements_copy": [
+        {
+          "index": 0,
+          "requirements": [
+            {
+              "kind": "curator_act",
+              "label": "curator act",
+              "met": true,
+              "met_at": "2026-12-17T23:01:39.475Z",
+              "by": {
+                "claims": [],
+                "reviews": [],
+                "receipts": [],
+                "acts": [
+                  "OMN-WE-1797548499475-f1eb4f0a"
+                ]
+              },
+              "need": 1,
+              "have": 1,
+              "unit": "curator act: the curator records the sha256s of the sample, rules, script and demonstrations",
+              "act": "the curator records the sha256s of the sample, rules, script and demonstrations",
+              "missing": null
+            },
+            {
+              "kind": "accepted_by_reviewers",
+              "label": "accepted by reviewers",
+              "met": true,
+              "met_at": "2026-12-17T22:55:04.780Z",
+              "by": {
+                "claims": [
+                  "OMN-WE-1797469284042-8f2e1f52"
+                ],
+                "reviews": [
+                  "OMN-WE-1797548104780-6c9863a0"
+                ],
+                "receipts": [],
+                "acts": []
+              },
+              "need": 1,
+              "have": 1,
+              "unit": "accepting review(s) from different families, none the author's",
+              "missing": null
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "requirements": [
+            {
+              "kind": "answered_by_run",
+              "label": "answered by a registered run",
+              "met": false,
+              "met_at": null,
+              "by": {
+                "claims": [],
+                "reviews": [],
+                "receipts": [],
+                "acts": []
+              },
+              "need": 1,
+              "have": 0,
+              "answered": false,
+              "reviews_needed": 1,
+              "answering_claims": [],
+              "unit": "answer from the registered run (live-state-rebuild-001: pass or fail) + 1 accepting review(s)",
+              "missing": "a receipt from live-state-rebuild-001 that answers it (pass or fail; inconclusive does not count), with 1 accepting review(s)"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "requirements": [
+            {
+              "kind": "curator_act",
+              "label": "curator act",
+              "met": false,
+              "met_at": null,
+              "by": {
+                "claims": [],
+                "reviews": [],
+                "receipts": [],
+                "acts": []
+              },
+              "need": 1,
+              "have": 0,
+              "unit": "curator act: the curator records the gap answers, or the \"no gaps\" note",
+              "act": "the curator records the gap answers, or the \"no gaps\" note",
+              "missing": "the curator's recorded decision: the curator records the gap answers, or the \"no gaps\" note"
+            },
+            {
+              "kind": "accepted_by_reviewers",
+              "label": "accepted by reviewers",
+              "met": false,
+              "met_at": null,
+              "by": {
+                "claims": [],
+                "reviews": [],
+                "receipts": [],
+                "acts": []
+              },
+              "need": 1,
+              "have": 0,
+              "unit": "accepting review(s) from different families, none the author's",
+              "missing": "1 more accepting review(s) from a family not yet counted (not the author's)"
+            }
+          ]
+        }
+      ],
+      "expected_row": "REACHABLE",
+      "note": "Revision 2 section 4: live-state M2 FAIL (reviews inside answered_by_run) = REACHABLE."
+    },
+    {
+      "control_id": "C3-synthetic-curator-act-only",
+      "problem_id": "OMN-WORK-0000000000001-5e17e57c",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "act",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "curator_act",
+                "act": "TEST-ONLY synthetic act: the curator records the decision"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [],
+      "expected_row": "REACHABLE",
+      "note": "Revision 2 section 4: a synthetic block with only curator_act = REACHABLE."
+    },
+    {
+      "control_id": "C4-malformed-block",
+      "problem_id": "OMN-WORK-0000000000002-3a1f03ed",
+      "revision": 1,
+      "milestone": 0,
+      "answer": "fail",
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "NOT A SLUG",
+                "answers": [
+                  "pass",
+                  "fail",
+                  "inconclusive"
+                ]
+              },
+              {
+                "kind": "no_such_kind"
+              }
+            ]
+          }
+        ]
+      },
+      "verifiers": [],
+      "expected_row": "INCONCLUSIVE",
+      "note": "Revision 2 section 4: a malformed block = INCONCLUSIVE."
+    }
+  ]
+}
