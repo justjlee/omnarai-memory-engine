@@ -103,9 +103,22 @@ test("ITC-40 real path: TEST-ONLY refused, IT_FREEZE null refused, mixed marks r
   const b = makeBundle("pass", { real: true });
   refuses("NOT_FROZEN", () => checkRun({ ...b.runInput, instrument })); refuses("NOT_FROZEN", () => checkGate({ ...b.gateInput, instrument }));
   const c = checkRun({ ...b.runInput, instrument, freeze: b.freeze }); assert.equal(c.answer, "pass"); assert.equal(isTestOnlyReceipt(build(c)), false);
-  for (const k of ["freeze_commit", "harness_commit", "frozen_input_sha256", "values_sha256", "scored_set_sha256"]) refuses("PIN_NOT_FROZEN", () => checkRun({ ...b.runInput, instrument, freeze: { ...b.freeze, [k]: "0" } }));
+  for (const k of ["freeze_commit", "harness_commit", "values_sha256", "scored_set_sha256"]) refuses("PIN_NOT_FROZEN", () => checkRun({ ...b.runInput, instrument, freeze: { ...b.freeze, [k]: "0" } }));
   refuses("PIN_NOT_FROZEN", () => checkRun({ ...b.runInput, instrument, freeze: { ...b.freeze, task_manifest_sha256_by_attempt: [] } }));
   refuses("TEST_ONLY", () => checkRun({ ...edited(b.runInput, "creditPinsBytes", (o) => { o.test_only = true; }), ...T, freeze: b.freeze }));
+});
+test("ITC-44 S1: a gate or run session that ended at max_tokens is refused, though the pinned scorer accepts it", () => {
+  const cut = (o) => { o.sessions[0].stop_reason = "max_tokens"; };
+  const g = makeBundle("pass", { edit: { gateRecords: cut } }); assert.equal(g.gate.verdict, "GATE_PASS"); refuses("OUTPUT_CAP", () => checkGate({ ...g.gateInput, ...T }));
+  const b = makeBundle("pass", { edit: { runRecords: cut } }); assert.equal(b.run.verdict, "PASS"); refuses("OUTPUT_CAP", () => checkRun({ ...b.runInput, ...T }));
+});
+test("ITC-45 S6: attempt 2's frozen input is its own; attempt 1's, a missing one and the old single field are refused", () => {
+  const b = makeBundle("pass", { real: true }), own = b.freeze.frozen_input_sha256_by_attempt[0];
+  const at = (freeze) => checkRun({ ...b.runInput, instrument, freeze: { ...b.freeze, ...freeze } });
+  assert.equal(at({ frozen_input_sha256_by_attempt: [own, HEX] }).answer, "pass");
+  refuses("PIN_NOT_FROZEN", () => at({ frozen_input_sha256_by_attempt: [HEX, own] }));
+  refuses("PIN_NOT_FROZEN", () => at({ frozen_input_sha256_by_attempt: [] }));
+  refuses("PIN_NOT_FROZEN", () => at({ frozen_input_sha256_by_attempt: undefined, frozen_input_sha256: own }));
 });
 test("ITC-41 the public record: verifier first, a claim of its own, the gate credited first, time order", () => {
   const c = checkRun({ ...PASS.runInput, ...T }), base = record(c), bad = (code, over) => refuses(code, () => checkRecord(c, { ...base, ...over }));

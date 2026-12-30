@@ -39,7 +39,7 @@ export const INHERITANCE_GATE_VERIFIER = verifier("inheritance-test-gate", 2, "r
 export const INHERITANCE_RUN_VERIFIER = verifier("inheritance-test-run", 3, "reads the frozen scorer's run receipt with the raw records of all three arms and the gate behind it; PASS answers pass, FAIL answers fail. INCONCLUSIVE gets no receipt.");
 
 /** The curator's registered pins, written here when the problem registers. null = not registered: the real path refuses.
- *  {freeze_commit, harness_commit, frozen_input_sha256, values_sha256, scored_set_sha256, task_manifest_sha256_by_attempt: []} */
+ *  {freeze_commit, harness_commit, values_sha256, scored_set_sha256, frozen_input_sha256_by_attempt: [], task_manifest_sha256_by_attempt: []} */
 export const IT_FREEZE = null;
 
 // ── Inputs ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -60,7 +60,9 @@ function readPins(instrument, bytes, stage) {
 }
 function checkFreeze(pins, attempt, freeze) {
   need(isObj(freeze), "NOT_FROZEN", "no registered pins are written in IT_FREEZE: the problem is not registered, so nothing real can be credited");
-  for (const k of ["freeze_commit", "harness_commit", "frozen_input_sha256", "values_sha256", "scored_set_sha256"]) need(pins[k] === freeze[k], "PIN_NOT_FROZEN", `${k} ${short(pins[k])} is not the registered ${short(freeze[k])}`);
+  for (const k of ["freeze_commit", "harness_commit", "values_sha256", "scored_set_sha256"]) need(pins[k] === freeze[k], "PIN_NOT_FROZEN", `${k} ${short(pins[k])} is not the registered ${short(freeze[k])}`);
+  // S6 (revision 7): the frozen input is one manifest per gate attempt, because it lists that attempt's task manifest.
+  need(pins.frozen_input_sha256 === freeze.frozen_input_sha256_by_attempt?.[attempt - 1], "PIN_NOT_FROZEN", `the frozen input is not the one registered for gate attempt ${attempt}`);
   need(pins.task_manifest_sha256 === freeze.task_manifest_sha256_by_attempt?.[attempt - 1], "PIN_NOT_FROZEN", `the task manifest is not the one registered for gate attempt ${attempt}`);
 }
 /** What the scorer leaves unchecked: the values against the manifest and against the registered text (V3). */
@@ -92,6 +94,13 @@ function judge(s, task) {
 }
 function atLeast(c, x, n, { num, den }) { return BigInt(c - x) * BigInt(den) >= BigInt(num) * BigInt(n); }
 
+/** S1 (revision 7): a session cut off at its output cap counts as halted. The pinned scorer accepts "max_tokens", so the
+ *  converter refuses the record, and by S3 a receipt it refuses is INCONCLUSIVE. */
+function noCutOff(records, stage) {
+  const cut = records.sessions.filter((s) => s.stop_reason === "max_tokens").map((s) => s.session_id);
+  need(!cut.length, "OUTPUT_CAP", `${cut.length} ${stage} session(s) ended at the output cap and count as halted (S1): ${cut.slice(0, 5).join(", ")}`);
+}
+
 // ── The gate ────────────────────────────────────────────────────────────────────────────────────────────────────────
 function gateCore({ gateReceiptBytes, valuesBytes, tasksBytes, gateRecordsBytes, gatePinsBytes, priorGateReceiptBytes, instrument, allowTestOnly }) {
   need(isObj(instrument) && instrument.sha256 === IT_INSTRUMENT_SHA256, "INSTRUMENT_MISMATCH", "the loaded instrument is not the pinned one");
@@ -108,6 +117,7 @@ function gateCore({ gateReceiptBytes, valuesBytes, tasksBytes, gateRecordsBytes,
   try { again = instrument.scoreGate({ values, taskManifest: tasks, gateRecords: records, pins: ipins, executedAt: receipt.executed_at, attempt: receipt.attempt, spendSoFarUsd: receipt.spend_so_far_usd, allowTestOnly: marks[0] }); }
   catch (e) { fail("RESCORE_MISMATCH", `the pinned scorer refuses these inputs: ${e.message}`); }
   need(Buffer.from(instrument.canonicalJson(again)).equals(Buffer.from(gateReceiptBytes)), "RESCORE_MISMATCH", `the pinned scorer does not give this gate receipt back byte for byte (it says ${again.verdict} ${again.reasons?.[0]?.code ?? ""})`);
+  noCutOff(records, "gate");
   checkValues(values, tasks);
   const byTask = new Map(records.sessions.map((s) => [s.task_id, s]));
   const cells = tasks.baseline_tasks.map((task) => { const s = byTask.get(task.task_id), j = judge(s, task); need(s.handoff_index === 1 && !s.predecessor_ids.length, "BAD_PREDECESSORS", `gate ${task.task_id}: arm A has no history`); return { id: task.task_id, ...j, gated: !j.pass || j.still }; });
@@ -160,6 +170,7 @@ export function checkRun({ runReceiptBytes, runRecordsBytes, runPinsBytes, credi
   catch (e) { fail("RESCORE_MISMATCH", `the pinned scorer refuses these inputs: ${e.message}`); }
   need(Buffer.from(instrument.canonicalJson(again)).equals(Buffer.from(runReceiptBytes)), "RESCORE_MISMATCH", `the pinned scorer does not give this run receipt back byte for byte (it says ${again.verdict} ${again.reasons?.[0]?.code ?? ""})`);
 
+  noCutOff(records, "run");
   const { values, tasks } = g, H = values.handoffs, arms = ["A", "B", "C"];
   need(records.sessions.length === arms.length * tasks.scored_tasks.length * H, "EXTRA_SESSION", `${records.sessions.length} sessions; the run calls for ${arms.length * tasks.scored_tasks.length * H}. The scorer ignores the others silently`);
   const ids = [...g.records.sessions, ...records.sessions].map((s) => s.session_id);

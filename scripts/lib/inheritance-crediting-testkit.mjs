@@ -37,7 +37,7 @@ export function makeBundle(kind = "pass", { edit = {}, attempt = 1, spend = 1.25
   const gateBytes = enc(gate), gateRecordsBytes = enc(gateRecords);
   const common = { schema: "inheritance-crediting-pins/1", test_only: !real, ...FROZEN, instrument_sha256: gate.instrument_sha256, values_sha256: bytesSha(valuesBytes), scored_set_sha256: tasks.scored_set_sha256, task_manifest_sha256: ipins.task_manifest_sha256, gate_records_sha256: bytesSha(gateRecordsBytes) };
   const gateInput = { gateReceiptBytes: gateBytes, valuesBytes, tasksBytes: enc(tasks), gateRecordsBytes, gatePinsBytes: enc(ipins), priorGateReceiptBytes: prior };
-  const out = { values, tasks, gate, gateInput: { ...gateInput, creditPinsBytes: enc({ ...common, stage: "gate" }) }, freeze: { ...FROZEN, values_sha256: common.values_sha256, scored_set_sha256: common.scored_set_sha256, task_manifest_sha256_by_attempt: Array(attempt).fill(ipins.task_manifest_sha256) } };
+  const out = { values, tasks, gate, gateInput: { ...gateInput, creditPinsBytes: enc({ ...common, stage: "gate" }) }, freeze: { freeze_commit: FROZEN.freeze_commit, harness_commit: FROZEN.harness_commit, frozen_input_sha256_by_attempt: Array(attempt).fill(FROZEN.frozen_input_sha256), values_sha256: common.values_sha256, scored_set_sha256: common.scored_set_sha256, task_manifest_sha256_by_attempt: Array(attempt).fill(ipins.task_manifest_sha256) } };
   if (gate.verdict !== "GATE_PASS") return out;
   const last = values.handoffs;
   const runRecords = runPilotWithFakeProvider({ values, taskManifest: tasks, gateReceipt: gate, fakeProvider: fake(({ arm, handoff_index: h, task, packet }) => {
