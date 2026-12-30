@@ -1,0 +1,102 @@
+TEST-ONLY. Round 43 item 9A, Claude chat (Claude Opus 5.5, Anthropic), 17 Dec 2026 UTC. Not a result. Live engine 2026.12.16+71277d3, read-only GETs with x-omnarai-self: 1, $0.
+Harness: probes/r43-9a-timing.TEST-ONLY.mjs (imports scripts/lsr-001.mjs at 47591e79ef02c58f715e9be3af8e6690d01b9f93 unchanged; runOnce with testOnly, enforceMinute true, minute_mode seal-then-wait, sample open-at-minute/index-status, builder-chosen TEST-ONLY values; logs each read). This text: probes/r43-9a-build-log.TEST-ONLY.mjs over the saved result and read files. Node v22.23.5.
+Commands: node <harness> --checkout . --out <dir>/<run> --commits no|record [--gitdir <dir>] --lead-min 3|4 (cwd = the checkout); b1/b2 --gitdir a fresh 'git init' directory; b3 the full checkout.
+
+== a1: PASS engine 2026.12.16+71277d3 minute 2026-12-17T20:12Z minute_mode seal-then-wait fetch_event_commits no ==
+started 2026-12-17T20:07:56.137Z sealed 2026-12-17T20:09:59.874Z snapshot 2026-12-17T20:12:00.100Z -> 2026-12-17T20:12:22.656Z
+pre-seal 123.737 s (33 reads, 2 edge HIT); wait 120.226 s; snapshot 22.556 s, ended 22.656 s into the minute (10 reads, 0 edge HIT)
+rows 12/12 EQUAL; CL9 4/4; CL10 4/4; failures 0; derived 23e23c64e33334b7e6c1621eda6ae89cd130cd4376454baaf117c75d612eecfa
+  20:12:00.100 -> 20:12:00.299    199.3 ms 200 MISS age 0 /api/health
+  20:12:00.101 -> 20:12:06.003   5902.1 ms 200 MISS age 0 /api/open-work
+  20:12:06.010 -> 20:12:11.226   5215.6 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516
+  20:12:06.009 -> 20:12:15.985   9975.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd
+  20:12:06.010 -> 20:12:16.011  10001.9 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed
+  20:12:06.008 -> 20:12:16.403  10394.6 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753
+  20:12:16.403 -> 20:12:21.603   5199.3 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753&events=1
+  20:12:16.404 -> 20:12:22.006   5602.2 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed&events=1
+  20:12:16.404 -> 20:12:22.535   6131.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd&events=1
+  20:12:16.404 -> 20:12:22.655   6251.6 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516&events=1
+== b1-emptygit: PASS engine 2026.12.16+71277d3 minute 2026-12-17T20:17Z minute_mode seal-then-wait fetch_event_commits record ==
+started 2026-12-17T20:12:39.278Z sealed 2026-12-17T20:12:47.336Z snapshot 2026-12-17T20:17:00.021Z -> 2026-12-17T20:17:20.483Z
+pre-seal 8.058 s (34 reads, 5 edge HIT; 1 commit check(s) 5.925 s, status 200); wait 252.685 s; snapshot 20.462 s, ended 20.483 s into the minute (10 reads, 0 edge HIT)
+rows 12/12 EQUAL; CL9 4/4; CL10 4/4; failures 0; derived 30369be3af1224107035414aed26ce0aa0b217245eeea30a51a99cbc024a6a94
+  20:17:00.021 -> 20:17:00.262    241.3 ms 200 STALE age 300 /api/health
+  20:17:00.023 -> 20:17:05.781   5758.5 ms 200 MISS age 0 /api/open-work
+  20:17:05.790 -> 20:17:11.061   5271.7 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516
+  20:17:05.789 -> 20:17:14.354   8564.9 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd
+  20:17:05.788 -> 20:17:14.457   8668.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753
+  20:17:05.789 -> 20:17:14.814   9024.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed
+  20:17:14.815 -> 20:17:19.631   4816.4 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753&events=1
+  20:17:14.815 -> 20:17:19.858   5043.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed&events=1
+  20:17:14.815 -> 20:17:20.027   5211.7 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516&events=1
+  20:17:14.815 -> 20:17:20.483   5668.2 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd&events=1
+== a2: PASS engine 2026.12.16+71277d3 minute 2026-12-17T21:13Z minute_mode seal-then-wait fetch_event_commits no ==
+started 2026-12-17T21:08:02.052Z sealed 2026-12-17T21:09:43.540Z snapshot 2026-12-17T21:13:00.101Z -> 2026-12-17T21:13:21.055Z
+pre-seal 101.488 s (33 reads, 0 edge HIT); wait 196.561 s; snapshot 20.954 s, ended 21.055 s into the minute (10 reads, 0 edge HIT)
+rows 12/12 EQUAL; CL9 4/4; CL10 4/4; failures 0; derived 4b338d570be5e01c247d40ebe3fdbd8d732993e098ba9e5d554c7006e4a9298f
+  21:13:00.101 -> 21:13:00.346    244.9 ms 200 MISS age 0 /api/health
+  21:13:00.102 -> 21:13:05.862   5759.8 ms 200 MISS age 0 /api/open-work
+  21:13:05.866 -> 21:13:12.421   6554.8 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753
+  21:13:05.867 -> 21:13:12.865   6997.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd
+  21:13:05.868 -> 21:13:13.357   7489.2 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516
+  21:13:05.867 -> 21:13:13.546   7678.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed
+  21:13:13.546 -> 21:13:18.522   4975.1 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753&events=1
+  21:13:13.547 -> 21:13:18.746   5199.6 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed&events=1
+  21:13:13.547 -> 21:13:18.901   5354.2 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd&events=1
+  21:13:13.547 -> 21:13:21.055   7507.9 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516&events=1
+== b2-emptygit: PASS engine 2026.12.16+71277d3 minute 2026-12-17T21:17Z minute_mode seal-then-wait fetch_event_commits record ==
+started 2026-12-17T21:13:28.640Z sealed 2026-12-17T21:13:35.380Z snapshot 2026-12-17T21:17:00.099Z -> 2026-12-17T21:17:20.120Z
+pre-seal 6.740 s (34 reads, 5 edge HIT; 1 commit check(s) 4.910 s, status 200); wait 204.719 s; snapshot 20.021 s, ended 20.120 s into the minute (10 reads, 0 edge HIT)
+rows 12/12 EQUAL; CL9 4/4; CL10 4/4; failures 0; derived 31f06d633cb7effc03da87ffe0564d382a74a6eb5eca848224dabb979b19e8ce
+  21:17:00.099 -> 21:17:00.225    126.2 ms 200 STALE age 240 /api/health
+  21:17:00.101 -> 21:17:06.227   6126.2 ms 200 MISS age 0 /api/open-work
+  21:17:06.237 -> 21:17:12.377   6140.7 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516
+  21:17:06.236 -> 21:17:12.424   6187.9 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd
+  21:17:06.235 -> 21:17:12.868   6633.1 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753
+  21:17:06.236 -> 21:17:12.921   6684.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed
+  21:17:12.922 -> 21:17:17.976   5053.4 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516&events=1
+  21:17:12.922 -> 21:17:18.135     5213 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed&events=1
+  21:17:12.922 -> 21:17:19.961   7038.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd&events=1
+  21:17:12.921 -> 21:17:20.120   7198.7 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753&events=1
+== a3: PASS engine 2026.12.16+71277d3 minute 2026-12-17T22:11Z minute_mode seal-then-wait fetch_event_commits no ==
+started 2026-12-17T22:07:31.606Z sealed 2026-12-17T22:09:08.775Z snapshot 2026-12-17T22:11:00.101Z -> 2026-12-17T22:11:23.452Z
+pre-seal 97.169 s (33 reads, 0 edge HIT); wait 111.326 s; snapshot 23.351 s, ended 23.452 s into the minute (10 reads, 0 edge HIT)
+rows 12/12 EQUAL; CL9 4/4; CL10 4/4; failures 0; derived 0fda7a42b2cabcab48c0bfc11776273854419fa7c8c18b7e39fc23178bcd0dae
+  22:11:00.101 -> 22:11:00.500    399.4 ms 200 MISS age 0 /api/health
+  22:11:00.102 -> 22:11:05.850   5748.4 ms 200 MISS age 0 /api/open-work
+  22:11:05.856 -> 22:11:15.847   9991.1 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd
+  22:11:05.856 -> 22:11:15.999  10143.3 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed
+  22:11:05.856 -> 22:11:16.206  10349.9 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516
+  22:11:05.855 -> 22:11:16.254  10398.8 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753
+  22:11:16.255 -> 22:11:21.463   5208.7 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd&events=1
+  22:11:16.255 -> 22:11:23.317   7062.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516&events=1
+  22:11:16.255 -> 22:11:23.435   7180.9 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed&events=1
+  22:11:16.254 -> 22:11:23.451     7197 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753&events=1
+== b3-checkout: PASS engine 2026.12.16+71277d3 minute 2026-12-17T22:15Z minute_mode seal-then-wait fetch_event_commits record ==
+started 2026-12-17T22:11:32.797Z sealed 2026-12-17T22:11:35.190Z snapshot 2026-12-17T22:15:00.101Z -> 2026-12-17T22:15:22.558Z
+pre-seal 2.393 s (34 reads, 5 edge HIT; 1 commit check(s) 0.026 s, status 200); wait 204.911 s; snapshot 22.457 s, ended 22.558 s into the minute (10 reads, 0 edge HIT)
+rows 12/12 EQUAL; CL9 4/4; CL10 4/4; failures 0; derived c4e0381a6be04ee6ced72aa51cfc8473f5dc83674aee85688e533161af2273ae
+  22:15:00.101 -> 22:15:00.434    332.4 ms 200 STALE age 240 /api/health
+  22:15:00.103 -> 22:15:06.302   6199.3 ms 200 MISS age 0 /api/open-work
+  22:15:06.309 -> 22:15:12.427   6117.8 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516
+  22:15:06.309 -> 22:15:15.553   9244.8 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd
+  22:15:06.308 -> 22:15:15.789   9480.9 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753
+  22:15:06.309 -> 22:15:15.968   9658.7 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed
+  22:15:15.968 -> 22:15:21.415   5446.2 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd&events=1
+  22:15:15.968 -> 22:15:21.862   5893.8 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed&events=1
+  22:15:15.968 -> 22:15:21.908   5939.9 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516&events=1
+  22:15:15.968 -> 22:15:22.557   6589.1 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753&events=1
+== a3b: PASS engine 2026.12.16+71277d3 minute 2026-12-17T22:19Z minute_mode seal-then-wait fetch_event_commits no ==
+started 2026-12-17T22:15:25.913Z sealed 2026-12-17T22:15:27.420Z snapshot 2026-12-17T22:19:00.031Z -> 2026-12-17T22:19:21.961Z
+pre-seal 1.507 s (33 reads, 5 edge HIT); wait 212.611 s; snapshot 21.930 s, ended 21.961 s into the minute (10 reads, 0 edge HIT)
+rows 12/12 EQUAL; CL9 4/4; CL10 4/4; failures 0; derived 66074e72aa2b6b0a6d07521c783b280181a17aa62a0cc8ed23d912a532d14bae
+  22:19:00.031 -> 22:19:00.172    141.1 ms 200 STALE age 239 /api/health
+  22:19:00.033 -> 22:19:06.463   6430.1 ms 200 MISS age 0 /api/open-work
+  22:19:06.469 -> 22:19:12.407   5937.9 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed
+  22:19:06.469 -> 22:19:15.093   8623.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd
+  22:19:06.470 -> 22:19:15.124   8653.8 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516
+  22:19:06.468 -> 22:19:15.433     8965 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753
+  22:19:15.435 -> 22:19:20.554   5119.1 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009335-ee0dc5ed&events=1
+  22:19:15.435 -> 22:19:20.778   5343.3 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797452729705-7310c516&events=1
+  22:19:15.435 -> 22:19:20.810   5374.8 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797365009042-d42872fd&events=1
+  22:19:15.434 -> 22:19:21.960   6526.5 ms 200 MISS age 0 /api/open-work?id=OMN-WORK-1797192734790-4b2e9753&events=1

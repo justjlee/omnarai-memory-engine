@@ -1,0 +1,71 @@
+TEST-ONLY. C3 (a), relay #31 (curator-approved, xz): the snapshot reads concurrently in three groups in CL10's order. Built on 566bd6c, Claude Code, 17 Dec 2026 UTC. Not a result.
+
+== file hashes (sha256) ==
+scripts/lsr-001.mjs       566bd6c: 4fdb985d2a79f014311c94a5b423fe371711f324714cf3e0a2c266a391daecfe
+scripts/lsr-001.mjs       this commit: 6e46422efdb3994cca09f29189fdeb71f5dfefa9bae668766b27099c2da99ea8
+scripts/test-lsr-001.mjs  this commit: 10ecccc2af1518edbfb24b7c5fae9aeea9eafee3a1b17c2b76cf3cce9daa8460
+
+== the suite: node --import ./scripts/lib/register-mem-blob.mjs --test scripts/test-lsr-001.mjs ==
+node v24.14.0 run 1: ℹ tests 38 ℹ pass 38 ℹ fail 0 
+node v24.14.0 run 2: ℹ tests 38 ℹ pass 38 ℹ fail 0 
+node v22.24.0 run 1: ℹ tests 38 ℹ pass 38 ℹ fail 0 
+node v22.24.0 run 2: ℹ tests 38 ℹ pass 38 ℹ fail 0 
+
+== [C3a] (this commit's test file) against 566bd6c's scripts/lsr-001.mjs (a worktree of 566bd6c) ==
+✖ [C3a] the snapshot reads in three concurrent groups (health+index; every packet; then every CL10 re-read): reads that would end late one by one end inside the minute; order and results are fixed (20.454833ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: the snapshot ended (the CL10 second events read included) at 2026-12-15T15:01:12.000Z, outside the registered minute 2026-12-15T15:00Z (minute_mode "start-in-minute", Q2; CL10, CL13: a late read is INCONCLUSIVE)
+    actual: 'INCONCLUSIVE',
+    expected: 'PASS',
+
+== the same test against this commit's instrument ==
+✔ [C3a] the snapshot reads in three concurrent groups (health+index; every packet; then every CL10 re-read): reads that would end late one by one end inside the minute; order and results are fixed (157.477667ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+
+== Dot's check.mjs (unchanged): every line equals its line at 566bd6c with the random run_id masked ==
+refreeze INCONCLUSIVE attempt=1 rereadAfterSeal=true deadline=2026-12-17T15:00:00.000Z the engine changed after the freeze (2026.12.15+test-only → 2026.12.20+changed) and a field differs; the curator's rule is "refreeze", so this run answers nothing and milestone 1 is re-frozen; the re-run after it is the one re-run, by the same deadline (CL3, Q8, CL12)
+second-inc INCONCLUSIVE attempt=2 rereadAfterSeal=true deadline=2026-12-17T15:00:00.000Z CL12: milestones 2 and 3 close unmet by curator act (the second INCONCLUSIVE)
+third-using-latest REFUSED refused: rerun-of: that run was already the one re-run (attempt 2); CL12: milestones 2 and 3 close unmet by curator act (the second INCONCLUSIVE)
+expiry REFUSED refused: rerun-of: the minute 2026-12-17T15:01Z is past the re-run deadline 2026-12-17T15:00:00.000Z (2 day(s) from the first run); CL12: milestones 2 and 3 close unmet by curator act (expiry)
+F10-reuse-first REFUSED refused: rerun-of: the one re-run of lsr-run-44289c84-c5fe-49f2-abb2-585b8cfae254 was already used (attempt 2, minute 2026-12-15T15:01Z, INCONCLUSIVE); a further re-run is refused whatever predecessor, minute or output it names (CL12, B1); CL12: milestones 2 and 3 close unmet by curator act (the second INCONCLUSIVE)
+F11-malformed-action INCONCLUSIVE attempt=1 rereadAfterSeal=true deadline=2026-12-17T15:00:00.000Z CL13: the snapshot packet carries no usable next_action (B2, the engine's shape at d23d6ef: next_action.milestone is {"index":1}; the engine's is absent or a milestone number, an integer 1..2), so no compared value is bound to the checked history; INCONCLUSIVE before comparison
+
+== probe41.mjs (unchanged), fresh directory each run ==
+node v24.14.0 run 1, run 2; node v22.24.0 run 1, run 2: output sha256 20b350ef9538e73aadd7507d0855ac28d1729095defecf404928023a05205aec (all four; the same as at e786ee4 and 566bd6c)
+
+== demos: demo-hashes-c3a.txt (demo-hashes-r42-5a.py with OLD = a worktree of 566bd6c). Every demo: same outcome, two runs identical, and the files differ from 566bd6c only in instrument_sha256 and the two hashes that carry it (values_sha256, derived_sha256); run_id is null in both. ==
+
+== TEST-ONLY live runs: node scripts/lsr-001.mjs live-test --values live-test/values-live-c3a.TEST-ONLY.json --out <result>; the live engine 2026.12.16+71277d3; the four open problems; read-only GETs with x-omnarai-self: 1; $0 ==
+Snapshot phase = snapshot_done_at - snapshot_read_at (health + index, then 4 packets, then 4 CL10 re-reads). 'Before the seal' = started_at to sealed_at (events views + footprints, still one by one).
+run 1 PASS 2026.12.16+71277d3 start 2026-12-17T00:49:29.510Z sealed 2026-12-17T00:51:07.940Z snapshot 2026-12-17T00:51:07.940Z -> 2026-12-17T00:51:23.478Z = 15.538 s; before the seal 98.430 s; rows 12/12 EQUAL; CL9 4/4; CL10 4/4; derived aa854f04fb5c
+run 2 PASS 2026.12.16+71277d3 start 2026-12-17T00:51:23.545Z sealed 2026-12-17T00:51:24.830Z snapshot 2026-12-17T00:51:24.830Z -> 2026-12-17T00:51:25.075Z = 0.245 s; before the seal 1.285 s; rows 12/12 EQUAL; CL9 4/4; CL10 4/4; derived aa854f04fb5c
+run 3 PASS 2026.12.16+71277d3 start 2026-12-17T00:55:42.304Z sealed 2026-12-17T00:56:25.884Z snapshot 2026-12-17T00:56:25.884Z -> 2026-12-17T00:56:26.130Z = 0.246 s; before the seal 43.580 s; rows 12/12 EQUAL; CL9 4/4; CL10 4/4; derived aa854f04fb5c
+run 1 exit 0 wall 114 s
+run 2 exit 0 wall 2 s
+run 3 exit 0 wall 44 s
+Result sha256: run 1 e1d97922f9349c5222cce5a8f9e764b2722d5477119f434ad2336d0664b5da28, run 2 de5ab5595324201c57ca0082406218b3241704a42196f0f52b605a4491aedad0, run 3 dc8305a42368e9107cbaf9ea34e493bf9ac86b2aef0599908a00d3b1b005034c; the three derived files are byte-identical (aa854f04fb5c7bd1c6accbeabc86c0de46fc00116dd6811a8452191499ff4b06).
+Run 2 started 0.07 s after run 1 ended; run 3 started ~4 min after run 1 (and ~2.5 min after the header reads below).
+
+== edge cache: response headers of the same GETs (curl, x-omnarai-self: 1), 00:53-00:54 UTC, between runs 2 and 3; reported, not changed ==
+00:53:18 pass1 OMN-WORK-1797192734790-4b2e9753&events=1 age: 0 cache-control: public, max-age=0 x-vercel-cache: MISS  time_total=6.042574
+00:53:23 pass1 OMN-WORK-1797192734790-4b2e9753(packet) age: 0 cache-control: public, max-age=0 x-vercel-cache: MISS  time_total=5.261861
+00:53:28 pass1 OMN-WORK-1797452729705-7310c516&events=1 age: 0 cache-control: public, max-age=0 x-vercel-cache: MISS  time_total=4.800319
+00:53:35 pass1 OMN-WORK-1797452729705-7310c516(packet) age: 0 cache-control: public, max-age=0 x-vercel-cache: MISS  time_total=7.337983
+00:53:44 pass1 OMN-WORK-1797365009335-ee0dc5ed&events=1 age: 0 cache-control: public, max-age=0 x-vercel-cache: MISS  time_total=8.990724
+00:53:44 pass1 OMN-WORK-1797365009335-ee0dc5ed(packet) age: 1 cache-control: public, max-age=0 x-vercel-cache: HIT  time_total=0.110579
+00:53:49 pass1 OMN-WORK-1797365009042-d42872fd&events=1 age: 0 cache-control: public, max-age=0 x-vercel-cache: MISS  time_total=4.614020
+00:53:49 pass1 OMN-WORK-1797365009042-d42872fd(packet) age: 6 cache-control: public, max-age=0 x-vercel-cache: HIT  time_total=0.059067
+00:53:54 pass2 OMN-WORK-1797192734790-4b2e9753&events=1 age: 36 cache-control: public, max-age=0 x-vercel-cache: HIT  time_total=0.115943
+00:53:55 pass2 OMN-WORK-1797192734790-4b2e9753(packet) age: 32 cache-control: public, max-age=0 x-vercel-cache: HIT  time_total=0.060316
+00:53:55 pass2 OMN-WORK-1797452729705-7310c516&events=1 age: 27 cache-control: public, max-age=0 x-vercel-cache: HIT  time_total=0.084153
+00:53:55 pass2 OMN-WORK-1797452729705-7310c516(packet) age: 13 cache-control: public, max-age=0 x-vercel-cache: HIT  time_total=0.158585
+00:53:55 pass2 OMN-WORK-1797365009335-ee0dc5ed&events=1 age: 11 cache-control: public, max-age=0 x-vercel-cache: HIT  time_total=0.066460
+00:53:55 pass2 OMN-WORK-1797365009335-ee0dc5ed(packet) age: 12 cache-control: public, max-age=0 x-vercel-cache: HIT  time_total=0.067813
+00:53:55 pass2 OMN-WORK-1797365009042-d42872fd&events=1 age: 6 cache-control: public, max-age=0 x-vercel-cache: HIT  time_total=0.058616
+00:53:55 pass2 OMN-WORK-1797365009042-d42872fd(packet) age: 12 cache-control: public, max-age=0 x-vercel-cache: HIT  time_total=0.056453
+00:54:01 /api/health age: 172 cache-control: public, max-age=0, must-revalidate x-vercel-cache: STALE 
+00:54:01 /api/open-work age: 24 cache-control: public, max-age=0 x-vercel-cache: HIT 
