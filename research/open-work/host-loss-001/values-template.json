@@ -1,0 +1,21 @@
+{
+  "byte_rule": null,
+  "capture_owner": null,
+  "capture_permission_builder_family": null,
+  "capture_permission_runner_family": null,
+  "census": null,
+  "cutoffs": null,
+  "eligible_sources": null,
+  "file_classes": null,
+  "floor": null,
+  "format": "host-loss-values/1",
+  "groups": null,
+  "origin_redirect_map": null,
+  "owners": null,
+  "pin_policy": null,
+  "proof_per_source": null,
+  "r1": null,
+  "r2": null,
+  "row_rule": null,
+  "slice": null
+}

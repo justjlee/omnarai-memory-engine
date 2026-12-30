@@ -1,0 +1,30 @@
+{
+  "format": "host-loss-capture-sources/1",
+  "sources": {
+    "gh": {
+      "api_base": null,
+      "commit": null,
+      "content_ref": null,
+      "owner": null,
+      "path_prefix": null,
+      "raw_base": null,
+      "reader": "github/1",
+      "repo": null
+    },
+    "hf": {
+      "base": null,
+      "content_revision": null,
+      "path_prefix": null,
+      "reader": "huggingface/1",
+      "repo_id": null,
+      "repo_type": null,
+      "revision": null
+    },
+    "ia": {
+      "cdx_base": null,
+      "original_url_template": null,
+      "reader": "wayback/1",
+      "web_base": null
+    }
+  }
+}

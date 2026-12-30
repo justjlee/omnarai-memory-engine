@@ -1,0 +1,277 @@
+{
+ "instrument_sha256": "5d4bcc4ca18e6b916fcfd298cdf1c20d64c57dfd4e4642003484308a947d1d06",
+ "fixtures": [
+  {
+   "id": "HLC-01",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-02",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-03",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-04",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-05",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-06",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-07",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-08",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-09",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-10",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-11",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-12",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-13",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-14",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-15",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-16",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-17",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-18",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-19",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-20",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-21",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-22",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-23",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-24",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-25",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-26",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-27",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-28",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-29",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-30",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-31",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-32",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-33",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  },
+  {
+   "id": "HLC-34",
+   "verdict": "REFUSED",
+   "reasons": [
+    "MISSING_VALUE"
+   ],
+   "detail": "capture_permission_builder_family MISSING_VALUE: every Field 9 value must be present; capture_permission_runner_family MISSING_VALUE: every Field 9 value must b"
+  }
+ ]
+}

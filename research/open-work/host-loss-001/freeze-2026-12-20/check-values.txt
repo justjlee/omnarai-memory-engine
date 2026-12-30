@@ -1,0 +1,2 @@
+values: every Field 9 value present and valid
+exit 0

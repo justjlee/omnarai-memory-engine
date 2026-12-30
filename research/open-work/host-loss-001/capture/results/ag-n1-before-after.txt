@@ -1,0 +1,45 @@
+AG-N1 regression tests (scripts/test-host-loss-capture.mjs at 6170a4d), node v24.14.0
+== on the old readers (01f10b0's scripts/lib/host-loss-capture-readers.mjs, capture_step_sha256 ec426bb3...)
+not ok 632 - AG-N1: hf tree Link quoted "prev next" in the second link-value -> a next page (INDEX_PAGED)
+not ok 633 - AG-N1: capture with hf tree Link quoted "prev next" in the second link-value, the file not on this page -> http_5xx, \#370 scores INCONCLUSIVE
+ok 634 - AG-N1: hf tree Link quoted "next prev" -> a next page (INDEX_PAGED)
+ok 635 - AG-N1: capture with hf tree Link quoted "next prev", the file not on this page -> http_5xx, \#370 scores INCONCLUSIVE
+ok 636 - AG-N1: hf tree Link unquoted next -> a next page (INDEX_PAGED)
+ok 637 - AG-N1: capture with hf tree Link unquoted next, the file not on this page -> http_5xx, \#370 scores INCONCLUSIVE
+not ok 638 - AG-N1: hf tree Link upper-case "NEXT" among other tokens -> a next page (INDEX_PAGED)
+not ok 639 - AG-N1: capture with hf tree Link upper-case "NEXT" among other tokens, the file not on this page -> http_5xx, \#370 scores INCONCLUSIVE
+not ok 640 - AG-N1: hf tree Link next after another parameter -> a next page (INDEX_PAGED)
+not ok 641 - AG-N1: capture with hf tree Link next after another parameter, the file not on this page -> http_5xx, \#370 scores INCONCLUSIVE
+not ok 642 - AG-N1: hf tree Link rel="nextish" (not the token next) -> no next page
+not ok 643 - AG-N1: capture with hf tree Link rel="nextish" (not the token next), the file not on this page -> index_absent
+ok 644 - AG-N1: hf tree Link rel="prev" alone -> no next page
+ok 645 - AG-N1: capture with hf tree Link rel="prev" alone, the file not on this page -> index_absent
+not ok 646 - AG-N1: hf tree Link "next" only inside another parameter -> no next page
+not ok 647 - AG-N1: capture with hf tree Link "next" only inside another parameter, the file not on this page -> index_absent
+ok 648 - AG-N1: hf tree Link no Link header -> no next page
+ok 649 - AG-N1: capture with hf tree Link no Link header, the file not on this page -> index_absent
+# tests 650
+# pass 640
+# fail 10
+== on 6170a4d (capture_step_sha256 b17ff600...)
+ok 632 - AG-N1: hf tree Link quoted "prev next" in the second link-value -> a next page (INDEX_PAGED)
+ok 633 - AG-N1: capture with hf tree Link quoted "prev next" in the second link-value, the file not on this page -> http_5xx, \#370 scores INCONCLUSIVE
+ok 634 - AG-N1: hf tree Link quoted "next prev" -> a next page (INDEX_PAGED)
+ok 635 - AG-N1: capture with hf tree Link quoted "next prev", the file not on this page -> http_5xx, \#370 scores INCONCLUSIVE
+ok 636 - AG-N1: hf tree Link unquoted next -> a next page (INDEX_PAGED)
+ok 637 - AG-N1: capture with hf tree Link unquoted next, the file not on this page -> http_5xx, \#370 scores INCONCLUSIVE
+ok 638 - AG-N1: hf tree Link upper-case "NEXT" among other tokens -> a next page (INDEX_PAGED)
+ok 639 - AG-N1: capture with hf tree Link upper-case "NEXT" among other tokens, the file not on this page -> http_5xx, \#370 scores INCONCLUSIVE
+ok 640 - AG-N1: hf tree Link next after another parameter -> a next page (INDEX_PAGED)
+ok 641 - AG-N1: capture with hf tree Link next after another parameter, the file not on this page -> http_5xx, \#370 scores INCONCLUSIVE
+ok 642 - AG-N1: hf tree Link rel="nextish" (not the token next) -> no next page
+ok 643 - AG-N1: capture with hf tree Link rel="nextish" (not the token next), the file not on this page -> index_absent
+ok 644 - AG-N1: hf tree Link rel="prev" alone -> no next page
+ok 645 - AG-N1: capture with hf tree Link rel="prev" alone, the file not on this page -> index_absent
+ok 646 - AG-N1: hf tree Link "next" only inside another parameter -> no next page
+ok 647 - AG-N1: capture with hf tree Link "next" only inside another parameter, the file not on this page -> index_absent
+ok 648 - AG-N1: hf tree Link no Link header -> no next page
+ok 649 - AG-N1: capture with hf tree Link no Link header, the file not on this page -> index_absent
+# tests 650
+# pass 650
+# fail 0

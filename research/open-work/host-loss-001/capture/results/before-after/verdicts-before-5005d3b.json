@@ -1,0 +1,375 @@
+{
+ "instrument_sha256": "9ed3b11cdcfdf575c6a1c67540caca31f467b58e47539d26f466d00c203cbc26",
+ "fixtures": [
+  {
+   "id": "HLC-01",
+   "verdict": "PASS",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "RECOVERED",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-02",
+   "verdict": "FAIL",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "LOST",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-03",
+   "verdict": "FAIL",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "LOST",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-04",
+   "verdict": "FAIL",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "LOST",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-05",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-06",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-07",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-08",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-09",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-10",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-11",
+   "verdict": "FAIL",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "LOST",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-12",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "AMBIGUOUS_GROUP"
+   ],
+   "rows": {}
+  },
+  {
+   "id": "HLC-13",
+   "verdict": "FAIL",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "LOST",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-14",
+   "verdict": "FAIL",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "LOST",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-15",
+   "verdict": "FAIL",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "LOST",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-16",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-17",
+   "verdict": "PASS",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "RECOVERED",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-18",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-19",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-20",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-21",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-22",
+   "verdict": "PASS",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "RECOVERED",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-23",
+   "verdict": "FAIL",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "LOST",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-24",
+   "verdict": "PASS",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "RECOVERED",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-25",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-26",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-27",
+   "verdict": "PASS",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "LOST",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-28",
+   "verdict": "FAIL",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "RECOVERED",
+    "w1/engine": "RECOVERED",
+    "w1/github": "LOST"
+   }
+  },
+  {
+   "id": "HLC-29",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-30",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-31",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-32",
+   "verdict": "PASS",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-33",
+   "verdict": "PASS",
+   "reasons": [
+    "FLOOR"
+   ],
+   "rows": {
+    "d1/engine": "RECOVERED"
+   }
+  },
+  {
+   "id": "HLC-34",
+   "verdict": "INCONCLUSIVE",
+   "reasons": [
+    "INCONCLUSIVE_ROW"
+   ],
+   "rows": {
+    "d1/engine": "INCONCLUSIVE",
+    "w1/engine": "RECOVERED"
+   }
+  }
+ ]
+}

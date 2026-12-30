@@ -1,0 +1,8 @@
+{
+  "capture_plan_sha256": "14868739f76e9d2c0e502a55b62b146fdb1b867254784f57a9dae4baad993830",
+  "file_list_sha256": "0406aa70b482644ba06bb2b323b24e7bb509b69481cb7ae1cf5c17ed49fdda54",
+  "format": "host-loss-freeze/1",
+  "frozen_at": "2026-12-20T03:24:29Z",
+  "instrument_sha256": "fe52cef39ae6ddf554b47f1d0c3bb49cc48b42384af7c6fc16116238a6b57561",
+  "values_sha256": "cffccb3dd5df04e651b94407818c74d6d91cc13708f643adf0ef1bd786f755a4"
+}
