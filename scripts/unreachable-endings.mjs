@@ -9,8 +9,8 @@
 // For each (problem, revision, milestone, answer) in a pool file, the auditor registers a TEST-ONLY copy of the
 // problem with that completion block on the in-memory store that scripts/local-engine.mjs serves (the real
 // handlers, reached through scripts/lib/invoke.mjs, the same path the local engine's server uses), and builds
-// every order of claim bind, receipt, reviews and act, once with one claim per answer and once with a second live
-// claim for reviews. It reads the milestone from the engine's own projection (api/_work-completion.js at be6f963,
+// every order of claim bind, receipt, reviews and act: with one claim per answer, with a second live claim for reviews
+// and, when a pair needs two or more fail receipts (revision 5), with one live claim per fail receipt. It reads the milestone from the engine's own projection (api/_work-completion.js at be6f963,
 // through deriveWorkPacket). One row per pair:
 //   REACHABLE (with the order that reaches it) | UNREACHABLE | REACHABLE-ONLY-WITH-SECOND-CLAIM | INCONCLUSIVE.
 // A block that does not load, a local-engine error, a timeout or a refused write is INCONCLUSIVE, never UNREACHABLE.
@@ -151,32 +151,56 @@ async function withTimeout(promise, ms, what) {
   try { return await Promise.race([promise, timer]); } finally { clearTimeout(t); }
 }
 
-// Answers a milestone's requirements name (revision 2, section 3).
+// The answers of a milestone (revision 5, T4). A milestone that names a run is answered by its runs, and a tested result,
+// an accepting review or a curator act beside a run is a step of every order, not another answer (N-53-1). One that names
+// a tested result and no run is answered by pass. One with neither has the one answer it names: accept, or act.
 export function answersOf(reqs) {
   const out = [];
-  for (const r of reqs) {
-    if (r.kind === "answered_by_run") for (const a of r.answers ?? ["pass", "fail"]) { if (!out.includes(a)) out.push(a); }
-    else if (r.kind === "tested_result") { if (!out.includes("pass")) out.push("pass"); }
-    else if (r.kind === "accepted_by_reviewers") { if (!out.includes("accept")) out.push("accept"); }
-    else if (r.kind === "curator_act") { if (!out.includes("act")) out.push("act"); }
-  }
-  return out;
+  for (const r of reqs) if (r.kind === "answered_by_run") for (const a of r.answers ?? ["pass", "fail"]) if (!out.includes(a)) out.push(a);
+  if (out.length) return out;
+  if (reqs.some((r) => r.kind === "tested_result")) return ["pass"];
+  return [reqs.some((r) => r.kind === "accepted_by_reviewers") ? "accept" : "act"];
 }
 
-function stepsFor(reqs, milestone, answer, layout) {
-  const kinds = new Set(reqs.map((r) => r.kind));
+// The steps a pair's requirements name (UE-N4), every receipt included. One run requirement: a receipt with the pair's
+// answer (or, if that requirement does not list it, its own first answer). A tested_result: a pass receipt, unless a run
+// receipt is already a pass. A fail receipt refutes the claim it sits on, so in the second-claim layout a pass receipt
+// beside a fail goes on claim B, with its reviews. A claim carries one fail receipt at most, so a pair with two or more
+// has a third layout (revision 5, B-53-1): each fail receipt on its own live claim, and one more claim for the passes
+// and the accepting reviews when the pair has any.
+export const failReceipts = (steps) => steps.filter((s) => s.op === "receipt" && s.result === "fail").length;
+export const reviewerFamilies = (steps) => steps.filter((s) => s.op === "review").length;
+export function stepsFor(reqs, milestone, answer, layout, verifiers = []) {
+  const receipts = new Map(); // verifier + result -> {verifier_id, result, reviews}
+  const add = (verifier_id, result, reviews) => {
+    const k = `${verifier_id} ${result}`;
+    receipts.set(k, { verifier_id, result, reviews: Math.max(reviews, receipts.get(k)?.reviews ?? 0) });
+  };
+  for (const r of reqs) if (r.kind === "answered_by_run") { const a = r.answers ?? ["pass", "fail"]; add(r.verifier_id, a.includes(answer) ? answer : a[0], r.reviews_required ?? 0); }
+  for (const r of reqs) if (r.kind === "tested_result") {
+    const pass = [...receipts.values()].find((x) => x.result === "pass");
+    add(pass?.verifier_id ?? verifiers[0]?.id ?? null, "pass", r.reviews_required ?? 1);
+  }
+  const list = [...receipts.values()];
+  const anyFail = list.some((x) => x.result === "fail");
+  const onReview = Math.max(0, ...reqs.filter((r) => r.kind === "accepted_by_reviewers").map((r) => r.reviews_required ?? 2));
+  const fails = list.filter((x) => x.result === "fail");
+  const letter = (i) => String.fromCharCode(65 + i);
+  const perFail = layout === "per-fail";
+  const clean = perFail ? letter(fails.length) : "B"; // the claim no fail receipt sits on
+  const claimOf = (x) => (perFail ? (x.result === "fail" ? letter(fails.indexOf(x)) : clean) : layout === "second" && anyFail && x.result === "pass" ? "B" : "A");
   const steps = [];
-  const needsClaim = kinds.has("answered_by_run") || kinds.has("tested_result") || kinds.has("accepted_by_reviewers");
-  if (needsClaim) steps.push({ op: "bind", claim: "A" });
-  if (layout === "second" && needsClaim) steps.push({ op: "bind", claim: "B" });
-  const receiptAnswer = answer === "pass" || answer === "fail" ? answer : null;
-  if (kinds.has("answered_by_run") && receiptAnswer) steps.push({ op: "receipt", claim: "A", result: receiptAnswer });
-  else if (kinds.has("tested_result")) steps.push({ op: "receipt", claim: "A", result: "pass" });
-  const n = (kind) => Math.max(0, ...reqs.filter((r) => r.kind === kind).map((r) => r.reviews_required ?? (kind === "accepted_by_reviewers" ? 2 : kind === "tested_result" ? 1 : 0)));
-  const onAnswering = Math.max(n("answered_by_run"), n("tested_result"));
-  const onReview = n("accepted_by_reviewers");
-  for (let k = 0; k < onAnswering; k++) steps.push({ op: "review", claim: "A", family: k, milestone });
-  for (let k = 0; k < onReview; k++) steps.push({ op: "review", claim: layout === "second" ? "B" : "A", family: onAnswering + k, milestone });
+  const claims = reqs.every((r) => r.kind === "curator_act") ? []
+    : perFail ? [...fails.map((_, i) => letter(i)), ...(list.length > fails.length || onReview ? [clean] : [])]
+    : layout === "second" ? ["A", "B"] : ["A"];
+  for (const claim of claims) steps.push({ op: "bind", claim });
+  for (const x of list) steps.push({ op: "receipt", claim: claimOf(x), result: x.result, verifier_id: x.verifier_id });
+  let family = 0;
+  for (const c of claims) {
+    const n = Math.max(0, ...list.filter((x) => claimOf(x) === c).map((x) => x.reviews));
+    for (let k = 0; k < n; k++) steps.push({ op: "review", claim: c, family: family++, milestone });
+  }
+  for (let k = 0; k < onReview; k++) steps.push({ op: "review", claim: layout === "one" ? "A" : clean, family: family++, milestone });
   const acts = reqs.filter((r) => r.kind === "curator_act").length;
   for (let k = 0; k < acts; k++) steps.push({ op: "act", milestone });
   return steps;
@@ -222,18 +246,17 @@ async function runOrder(e, entry, order, timeoutMs) {
     e.mem.__reset();
     e.mem.__seed("memory/grown.json", e.GROWN);
     const ms = entry.completion.milestones;
-    const p = await e.store.registerProblem({
-      id: entry.problem_id, revision: entry.revision ?? 1,
-      title: "TEST-ONLY unreachable-endings auditor copy", objective: "TEST-ONLY: replay recording orders for one milestone.",
-      acceptance_criteria: ms.map((_, i) => `milestone ${i + 1}`), completion: entry.completion,
-    }, { curator: "xz" });
-    for (let r = 1; r < (entry.revision ?? 1); r++) {
-      const prior = await e.store.registerProblem({
+    // Revisions are registered in order: the store refuses revision 2 before revision 1 exists (relay #42; found by Grok
+    // Bot's pool-builder test).
+    const last = entry.revision ?? 1;
+    let p;
+    for (let r = 1; r <= last; r++) {
+      p = await e.store.registerProblem({
         id: entry.problem_id, revision: r,
         title: "TEST-ONLY unreachable-endings auditor copy", objective: "TEST-ONLY: replay recording orders for one milestone.",
         acceptance_criteria: ms.map((_, i) => `milestone ${i + 1}`), completion: entry.completion,
       }, { curator: "xz" });
-      await e.store.moderateWorkRecord({ record: `${prior.id}@r${r}`, action: "admit", curator: "xz" });
+      if (r < last) await e.store.moderateWorkRecord({ record: `${p.id}@r${r}`, action: "admit", curator: "xz" });
     }
     await e.store.moderateWorkRecord({ record: `${p.id}@r${p.revision}`, action: "admit", curator: "xz" });
     for (const v of entry.verifiers || []) {
@@ -257,8 +280,7 @@ async function runOrder(e, entry, order, timeoutMs) {
         claims[s.claim] = ev.id; fps[s.claim] = fp;
       } else if (s.op === "receipt") {
         if (!claims[s.claim]) { refused.push(`${stepName(s)}: claim not bound yet`); continue; }
-        const req = ms[entry.milestone].requires.find((r) => r.kind === "answered_by_run") || null;
-        const v = req ? (entry.verifiers || []).find((x) => x.id === req.verifier_id) : (entry.verifiers || [])[0];
+        const v = (entry.verifiers || []).find((x) => x.id === s.verifier_id);
         if (!v) throw new EngineFault("error", "no verifier for the receipt");
         const fp = fps[s.claim];
         const receipt = e.W.seal({ schema: e.W.VERIFIER_RECEIPT_SCHEMA, id: e.W.mintReceiptId(Date.now(), Buffer.from([0, 0, 7, fpN + 1])), verifier_id: v.id,
@@ -270,7 +292,7 @@ async function runOrder(e, entry, order, timeoutMs) {
         if (h?.effect === "refused") refused.push(`${stepName(s)}: ${h.reason}`);
       } else if (s.op === "review") {
         if (!claims[s.claim]) { refused.push(`${stepName(s)}: claim not bound yet`); continue; }
-        const ev = await record({ kind: "advance_reviewed", claim_event_id: claims[s.claim], review: { reviewer: REVIEWERS[s.family % REVIEWERS.length], decision: "accept", criteria_met: [s.milestone], limitations: ["TEST-ONLY"], basis: "TEST-ONLY auditor review" } });
+        const ev = await record({ kind: "advance_reviewed", claim_event_id: claims[s.claim], review: { reviewer: REVIEWERS[s.family], decision: "accept", criteria_met: [s.milestone], limitations: ["TEST-ONLY"], basis: "TEST-ONLY auditor review" } });
         const pk = await project(e, p.id);
         const h = pk.history.find((x) => x.event_id === ev.id);
         if (h?.effect === "refused") refused.push(`${stepName(s)}: ${h.reason}`);
@@ -302,9 +324,13 @@ function blockLoads(e, entry) {
     const answers = answersOf(reqs);
     if (!answers.includes(entry.answer)) problems.push(`answer ${JSON.stringify(entry.answer)} is not one the requirements name (${answers.join(", ")})`);
     for (const r of reqs) if (r.kind === "answered_by_run" && !(entry.verifiers || []).some((v) => v.id === r.verifier_id)) problems.push(`verifier ${r.verifier_id} not supplied`);
+    if (reqs.some((r) => r.kind === "tested_result") && !(entry.verifiers || []).length) problems.push("no verifier supplied for tested_result");
   }
   return problems;
 }
+
+// Refusals that come from a step's place in the order: its claim is not bound yet, or an earlier step already refuted it.
+const ORDER_REFUSAL = /: (claim not bound yet|claim-is-(refuted|superseded))$/;
 
 export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, maxSteps = 8 } = {}) {
   const e = await engine();
@@ -314,8 +340,12 @@ export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, ma
     result.run = "INCONCLUSIVE"; result.reasons.push(entries ? "empty pool" : "pool has no entries list");
     return result;
   }
-  for (const entry of entries) {
-    const row = { control_id: entry?.control_id ?? null, problem_id: entry?.problem_id ?? null, revision: entry?.revision ?? null, milestone: entry?.milestone ?? null, answer: entry?.answer ?? null };
+  for (const given of entries) {
+    // T1 (revision 4): a problem registered without a completion block is audited with the block the engine applies to it
+    // (requirementsFor in api/_work-completion.js: one tested_result with 1 review per milestone).
+    const isDefault = given && given.completion === null && Number.isInteger(given.criteria_count) && given.criteria_count > 0;
+    const entry = isDefault ? { ...given, completion: { milestones: e.C.requirementsFor({ acceptance_criteria: Array(given.criteria_count).fill("x") }).map((requires) => ({ requires })) } } : given;
+    const row = { control_id: entry?.control_id ?? null, problem_id: entry?.problem_id ?? null, revision: entry?.revision ?? null, milestone: entry?.milestone ?? null, answer: entry?.answer ?? null, ...(isDefault ? { default_block: true } : {}), ...(entry?.stand_in_verifiers ? { stand_in_verifiers: entry.stand_in_verifiers } : {}) };
     const load = blockLoads(e, entry);
     if (load.length) {
       Object.assign(row, { row: "INCONCLUSIVE", reason: `block does not load: ${load.join("; ")}` });
@@ -325,8 +355,11 @@ export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, ma
     const reqs = entry.completion.milestones[entry.milestone].requires;
     const layouts = {};
     let fault = null;
-    for (const layout of ["one", "second"]) {
-      const steps = stepsFor(reqs, entry.milestone, entry.answer, layout);
+    for (const layout of ["one", "second", "per-fail"]) {
+      const steps = stepsFor(reqs, entry.milestone, entry.answer, layout, entry.verifiers || []);
+      if (layout === "per-fail" && failReceipts(steps) < 2) continue; // the first two layouts already hold it
+      // N-53-2: every review comes from a different family, and five are named. More cannot be audited, so it is not guessed.
+      if (reviewerFamilies(steps) > REVIEWERS.length) { fault = `too many reviewer families (${reviewerFamilies(steps)} needed, ${REVIEWERS.length} named)`; break; }
       if (steps.length > maxSteps) { fault = `order set too large (${steps.length} steps)`; break; }
       let orders = permutations(steps);
       if (dropOrders) orders = orders.filter((o) => !dropOrders(o.map(stepName), layout, entry));
@@ -335,7 +368,12 @@ export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, ma
         for (const o of orders) {
           const r = await runOrder(e, entry, o, timeoutMs);
           if (r.refused.length) { refusedOrders++; r.refused.forEach((x) => refusedReasons.add(x.replace(/: claim not bound yet$/, ": claim not bound yet"))); }
-          if (r.met) reaching.push(o.map(stepName));
+          // T3 (revision 4): only a refusal caused by the step's place in the order may fail that order.
+          const other = r.refused.find((x) => !ORDER_REFUSAL.test(x));
+          if (other) throw new EngineFault("refused_step", other);
+          // An order with a refused step does not meet the milestone (section 3), even if the milestone reads met without
+          // that step: a fail receipt refused before its bind would otherwise let a pass alone answer the pair "fail".
+          if (r.met && !r.refused.length) reaching.push(o.map(stepName));
         }
       } catch (err) {
         fault = `${err instanceof EngineFault ? err.kind : "error"}: ${err?.message || err}`;
@@ -348,15 +386,30 @@ export async function auditPool(pool, { timeoutMs = 60000, dropOrders = null, ma
       result.rows.push(row); result.run = "INCONCLUSIVE"; result.reasons.push(`${row.control_id ?? row.problem_id}: ${fault}`);
       continue;
     }
-    const one = layouts.one, two = layouts.second;
+    const one = layouts.one, two = layouts.second, perFail = layouts["per-fail"];
     if (one.orders_reaching > 0) Object.assign(row, { row: "REACHABLE", order: one.first_reaching_order, layout: "one claim per answer" });
     else if (two.orders_reaching > 0) Object.assign(row, { row: "REACHABLE-ONLY-WITH-SECOND-CLAIM", order: two.first_reaching_order, layout: "second live claim for reviews" });
-    else if (one.orders_with_refused_step > 0 || two.orders_with_refused_step > 0) Object.assign(row, { row: "INCONCLUSIVE", reason: "a refused step in a built order, and no order meets the milestone" });
+    else if (perFail?.orders_reaching > 0) Object.assign(row, { row: "REACHABLE-ONLY-WITH-SECOND-CLAIM", order: perFail.first_reaching_order, layout: "one live claim per fail receipt" });
+    // Revision 3, section 3: a step refused because of its place in the order only means THAT order fails; it is counted
+    // below. INCONCLUSIVE is for a store-refused write, an exception or a timeout (the fault path above). Until relay #41
+    // any refused step made the row INCONCLUSIVE, so no pair that needs a claim could ever be UNREACHABLE.
     else Object.assign(row, { row: "UNREACHABLE" });
     row.one_claim = one; row.second_claim = two;
+    if (perFail) row.claim_per_fail = perFail;
     result.rows.push(row);
   }
   return result;
+}
+
+// Milestone 2's verdict (section 4): the pairs unreachable with one claim, at most K = PASS, more = FAIL. Any INCONCLUSIVE
+// row makes it INCONCLUSIVE. Every pair is counted; the curator's values decide only what the text leaves to them.
+export function verdictOf(result, v) {
+  if (v.solved_and_retired_counted !== true) return { verdict: "INCONCLUSIVE", reason: "counting open problems only is not built" };
+  if (result.run !== "OK") return { verdict: "INCONCLUSIVE", reason: "the run is INCONCLUSIVE" };
+  const counts = { REACHABLE: 0, "REACHABLE-ONLY-WITH-SECOND-CLAIM": 0, UNREACHABLE: 0 };
+  for (const r of result.rows) counts[r.row]++;
+  const counted = counts.UNREACHABLE + (v.second_claim_counted_as_unreachable ? counts["REACHABLE-ONLY-WITH-SECOND-CLAIM"] : 0);
+  return { verdict: counted <= v.K ? "PASS" : "FAIL", counted_unreachable: counted, K: v.K, pairs: result.rows.length, counts };
 }
 
 export function canonical(obj) { return JSON.stringify(obj, null, 2) + "\n"; }
@@ -373,7 +426,8 @@ async function main() {
     const controls = res.rows.map((r) => {
       const ex = expected.find((x) => x.control_id === r.control_id)?.expected_row ?? null;
       return { control_id: r.control_id, problem_id: r.problem_id, milestone: r.milestone, answer: r.answer, expected_row: ex, got_row: r.row, match: ex === r.row, ...(r.order ? { order: r.order } : {}), ...(r.reason ? { reason: r.reason } : {}),
-        one_claim_orders: r.one_claim ? `${r.one_claim.orders_reaching}/${r.one_claim.orders_built} reach` : null, second_claim_orders: r.second_claim ? `${r.second_claim.orders_reaching}/${r.second_claim.orders_built} reach` : null };
+        one_claim_orders: r.one_claim ? `${r.one_claim.orders_reaching}/${r.one_claim.orders_built} reach` : null, second_claim_orders: r.second_claim ? `${r.second_claim.orders_reaching}/${r.second_claim.orders_built} reach` : null,
+        ...(r.claim_per_fail ? { claim_per_fail_orders: `${r.claim_per_fail.orders_reaching}/${r.claim_per_fail.orders_built} reach` } : {}) };
     });
     // The rehearsal passes when every control's row matches. The malformed control makes the audit run itself
     // INCONCLUSIVE by design (section 3), so the run status is reported beside the control rows.
@@ -393,7 +447,7 @@ async function main() {
     try { pool = readStrictJSON(poolPath, "pool"); } catch (err) { console.log(canonical({ run: "INCONCLUSIVE", reasons: [String(err.message)] })); process.exit(3); }
     if (pool.test_only === true && !args.includes("--allow-test-only")) { console.log(canonical({ run: "REFUSED", reasons: ["TEST-ONLY pool refused on the real path (V4)"] })); process.exit(2); }
     const res = await auditPool(pool);
-    process.stdout.write(canonical(res));
+    process.stdout.write(canonical({ ...verdictOf(res, values.values), pool_sha256: sha256(fs.readFileSync(poolPath)), values_sha256: sha256(fs.readFileSync(valuesPath)), ...res }));
     process.exit(res.run === "OK" ? 0 : 3);
   }
   if (cmd === "check-values") {
