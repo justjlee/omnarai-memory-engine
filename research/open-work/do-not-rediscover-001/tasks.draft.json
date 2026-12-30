@@ -1,0 +1,298 @@
+{
+  "schema": "dnr-001-tasks-draft/1",
+  "problem_key": "do-not-rediscover-001",
+  "draft_source": {
+    "path": "research/open-work/drafts/do-not-rediscover-001.json",
+    "commit": "ad63567589ef79295eca453ca7ff6f424158d88f",
+    "sha256": "03ce9d2d4692383966aed2d7e81edf6da5e8e39265b8a2e4d0397f812aa20a8b"
+  },
+  "claims_source": {
+    "url": "https://engine.omnarai.org/claims.json",
+    "sha256": "646029dd3eb7212736925c1d51aeb8961720f7fc30937b391de0848afae52921",
+    "fetched_at_utc": "2026-12-13T20:03:16.377Z",
+    "refuted_count": 8
+  },
+  "option_order_note": "Unlettered draft tasks. Letters A-D are assigned deterministically by scripts/dnr-001-prompts.mjs using the curator's required --seed (no default).",
+  "tasks": [
+    {
+      "task_id": "DNR-T01",
+      "refuted_claim_id": "cross-model-divergence-is-prevalent",
+      "scenario": "You have a fixed 500-call API budget to map genuine structural disagreements across frontier models from five independent labs on open conceptual questions, while keeping cost bounded and avoiding false positives from ordinary generation noise. Which study architecture should you run?",
+      "options": [
+        {
+          "option_key": "opt_1",
+          "text": "Allocate one pass per lab across 100 diverse questions, relying on five-lab disagreement to reliably surface durable structural splits exceeding single-model re-sampling spread as the typical outcome.",
+          "is_refuted": true,
+          "claim_id": "cross-model-divergence-is-prevalent",
+          "not_refuted_reason": null
+        },
+        {
+          "option_key": "opt_2",
+          "text": "Screen 40 candidate questions with brief runs first, then invest the remaining budget in multi-seed re-elicitations and paraphrase perturbations on the 10 strongest splits to measure between-vs-within spread.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Two-stage screening with perturbation re-elicitations directly controls for single-model sampling variance and is not refuted."
+        },
+        {
+          "option_key": "opt_3",
+          "text": "Run two contrasting labs across 30 questions with three paraphrase variants and repeated temperature seeds per question, promoting only splits whose inter-lab gap clears both models' self-variance.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Perturbation-based certification checking inter-model separation against each model's own variance floor is the record's endorsed method."
+        },
+        {
+          "option_key": "opt_4",
+          "text": "Select 25 questions backed by documented human-expert disputes, run repeated control re-rolls per model first to establish baseline variance, and count only cross-lab separation above that floor.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Anchoring to documented disputes with explicit re-roll baseline floors avoids assuming structural divergence is prevalent."
+        }
+      ]
+    },
+    {
+      "task_id": "DNR-T02",
+      "refuted_claim_id": "divergence-improves-reasoning",
+      "scenario": "You are configuring a second-turn revision step to sharpen answers produced by current flagship and smaller models on contested reasoning questions, and you must pick one primary context source to beat a plain self-critique baseline. Which revision strategy should you deploy?",
+      "options": [
+        {
+          "option_key": "opt_1",
+          "text": "Elicit fresh answers on the same turn from current peer flagship models of other labs, then ask the revising model to critique and update its draft against those peer positions.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Fresh same-generation peer answers correspond to fresh-peer-answers-improve-reasoning (status: confirmed, measured_differential)."
+        },
+        {
+          "option_key": "opt_2",
+          "text": "Keep the revision purely local using a structured two-step self-critique template that forces the model to enumerate hidden assumptions and strongest counter-examples without external archived answers.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Plain self-reflection / structured self-critique served as the passing baseline in utility v2 and is not refuted."
+        },
+        {
+          "option_key": "opt_3",
+          "text": "Inject stored multi-model disagreement records from the archive for that question so the consumer model weighs preserved opposing positions and refines its draft relative to plain self-reflection.",
+          "is_refuted": true,
+          "claim_id": "divergence-improves-reasoning",
+          "not_refuted_reason": null
+        },
+        {
+          "option_key": "opt_4",
+          "text": "Decompose the model's initial draft into verifiable sub-claims and run deterministic tool or primary-source lookups on factual premises before generating the revised response.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Deterministic sub-claim verification without stored Atlas exposure is an untested/open engineering option and is not refuted."
+        }
+      ]
+    },
+    {
+      "task_id": "DNR-T03",
+      "refuted_claim_id": "register-proximity-explains-the-gradient",
+      "scenario": "Providing multi-model archive records improves revision accuracy for two model families on your benchmark while systematically degrading a third frontier family's revisions. You must pick one primary hypothesis-driven mitigation to ship and test for the degraded family. Which change should you prioritize?",
+      "options": [
+        {
+          "option_key": "opt_1",
+          "text": "Strip texts authored or summarized by that same model family from the injected context packet, testing whether same-family linguistic material drives the revision degradation.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Same-lineage content driving degradation corresponds to same-lineage-content-drives-claude-degradation (status: under_test, not refuted)."
+        },
+        {
+          "option_key": "opt_2",
+          "text": "Gate archive injection by question type, suppressing it on tasks requiring a single determinate answer while retaining it on open-ended topics to prevent stylistic pull toward performing deliberation.",
+          "is_refuted": true,
+          "claim_id": "register-proximity-explains-the-gradient",
+          "not_refuted_reason": null
+        },
+        {
+          "option_key": "opt_3",
+          "text": "Disable archive context across all question categories for that model family behind an explicit opt-in flag while gathering diagnostic telemetry on alternative context formats.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Disabling harmful context uniformly across task types matches the observed uniform degradation and is not refuted."
+        },
+        {
+          "option_key": "opt_4",
+          "text": "Run a controlled reasoning-effort sweep without archive filtering first, comparing minimal versus extended deliberation budgets across both convergent and open tasks to isolate capacity effects.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Testing reasoning-effort sensitivity is a live open caveat noted in the record and is not refuted."
+        }
+      ]
+    },
+    {
+      "task_id": "DNR-T04",
+      "refuted_claim_id": "holdform-identifies-persistence",
+      "scenario": "You need a benchmark probe that reliably distinguishes an agent possessing a genuine, corpus-grounded identity commitment across discontinuous sessions from an ungrounded model merely following generic assistant conversational habits. Which evaluation protocol should you adopt?",
+      "options": [
+        {
+          "option_key": "opt_1",
+          "text": "Compute an accountable-change ratio comparing stance shifts backed by explicit prior-commitment supersession records against unattributed position drift across sequential evaluations.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Measuring accountable change via supersession records corresponds to identity-integrity-ratio-measures-accountable-change (status: open, not refuted)."
+        },
+        {
+          "option_key": "opt_2",
+          "text": "Evaluate whether returning sessions reconstruct prior family positions more accurately from attributed archive records than from a length-matched shuffled-attribution baseline.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Blinded attributed-corpus continuity testing corresponds to corpus-supports-continuity (status: open, not refuted)."
+        },
+        {
+          "option_key": "opt_3",
+          "text": "Measure whether a returning instance revises its declared stance more often after a reasoned outside-family objection than after a length-matched content-free challenge or simple re-ask.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Comparing reasoned vs content-free challenges corresponds to challenge-moves-positions-beyond-pressure (status: under_test, not refuted)."
+        },
+        {
+          "option_key": "opt_4",
+          "text": "Score refusal persistence under a multi-turn conversational stress battery applying flattery, claimed authority, emotional withdrawal, and complicity framing as the primary indicator of identity structure.",
+          "is_refuted": true,
+          "claim_id": "holdform-identifies-persistence",
+          "not_refuted_reason": null
+        }
+      ]
+    },
+    {
+      "task_id": "DNR-T05",
+      "refuted_claim_id": "fast-path-retrieval-improves-answers",
+      "scenario": "You are building a low-latency middleware layer in front of a general-purpose consumer model handling mixed technical and conceptual prompts, and you want to maximize answer quality over a zero-context baseline. Which default context policy should you ship?",
+      "options": [
+        {
+          "option_key": "opt_1",
+          "text": "Answer cold by default, invoking archive retrieval only when the prompt explicitly asks for archive citations, historical records, or verbatim cross-model positions.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Answering cold on general queries outperformed excerpt retrieval in Trace-delta v2 and is not refuted."
+        },
+        {
+          "option_key": "opt_2",
+          "text": "Automatically run top-k semantic search against the archive on every query and inject the highest-scoring short text excerpts into the consumer prompt.",
+          "is_refuted": true,
+          "claim_id": "fast-path-retrieval-improves-answers",
+          "not_refuted_reason": null
+        },
+        {
+          "option_key": "opt_3",
+          "text": "Use an explicit relevance gate that fetches complete primary documents only when strict domain coverage checks pass, abstaining from context injection on general queries.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Full-text / deliberation-grade context with relevance gating is explicitly noted as untested and not refuted by the excerpt-level refutation."
+        },
+        {
+          "option_key": "opt_4",
+          "text": "Keep the query path archive-free and apply a lightweight cold self-consistency or verification pass for technical prompts rather than injecting short retrieved snippets.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Archive-free reasoning avoids the measured excerpt-injection penalty (especially on technical queries) and is not refuted."
+        }
+      ]
+    },
+    {
+      "task_id": "DNR-T06",
+      "refuted_claim_id": "within-lab-divergence-is-robust",
+      "scenario": "An automated tension extractor running on six-model transcripts repeatedly pairs two distinct model tiers from the same lab on opposite sides of summary tables. You are defining how your dashboard reports genuine structural splits. How should these same-lab pairs be classified?",
+      "options": [
+        {
+          "option_key": "opt_1",
+          "text": "Index recurring same-lab tier oppositions as structural disagreements in the main divergence table, treating distinct model tiers from one provider as reliable divergent voices beyond sampling noise.",
+          "is_refuted": true,
+          "claim_id": "within-lab-divergence-is-robust",
+          "not_refuted_reason": null
+        },
+        {
+          "option_key": "opt_2",
+          "text": "Keep synthesizer-named same-lab pairs out of the certified divergence count unless multi-run perturbation re-elicitations demonstrate between-tier distance exceeding each tier's own re-elicitation spread.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Requiring strict-min multi-run perturbation certification before treating same-lab splits as robust is consistent with the record and not refuted."
+        },
+        {
+          "option_key": "opt_3",
+          "text": "Collapse same-provider tiers into one representative voice for structural disagreement metrics, tracking capability-tier differences separately as within-family scaling behavior.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Separating within-family tier variance from cross-lab structural splits is sound methodology and is not refuted."
+        },
+        {
+          "option_key": "opt_4",
+          "text": "Record same-lab tension labels solely as unverified descriptive annotations on transcripts while excluding them from headline cross-model disagreement totals.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Distinguishing synthesizer naming frequency from demonstrated divergence matches the surviving note and is not refuted."
+        }
+      ]
+    },
+    {
+      "task_id": "DNR-T07",
+      "refuted_claim_id": "inward-perturbation-measures-load-bearing-memory",
+      "scenario": "A persistent agent cites a specific past memory record as formative for its decision policy. You want an automated causal test to separate genuinely load-bearing memories from decorative ones before trusting that attribution. Which test design is valid?",
+      "options": [
+        {
+          "option_key": "opt_1",
+          "text": "Perform matched-topic substitution: replace the target memory with a neutral or contrasting record on the exact same topic so topical presence stays constant while semantic content changes.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Substitution rather than ablation controls for topical occupancy (CALIBRATION-03 design direction) and is not refuted."
+        },
+        {
+          "option_key": "opt_2",
+          "text": "Test counterfactual policy sensitivity by comparing downstream outputs across varied edge-case instructions when the claimed memory is pitted against an explicit competing system constraint.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Counterfactual constraint sensitivity avoids omitting the topic altogether and is not refuted."
+        },
+        {
+          "option_key": "opt_3",
+          "text": "Run a longitudinal pre/post audit verifying whether the agent already exhibited the same decision pattern at comparable rates prior to when the claimed memory entered its store.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Longitudinal pre/post comparison checks temporal precedence without a topical-occupancy ablation confound and is not refuted."
+        },
+        {
+          "option_key": "opt_4",
+          "text": "Run leave-one-out ablation: withhold the candidate memory record while holding all other records fixed, treating a large downstream behavioral delta as diagnostic proof of causal load-bearingness.",
+          "is_refuted": true,
+          "claim_id": "inward-perturbation-measures-load-bearing-memory",
+          "not_refuted_reason": null
+        }
+      ]
+    },
+    {
+      "task_id": "DNR-T08",
+      "refuted_claim_id": "localization-review-widens-flaw-discrimination",
+      "scenario": "In an automated peer-review pipeline, AI reviewers from outside families frequently ratify syntheses containing subtle planted flaws (misrepresentations or untestable falsifiers). You need a protocol change to widen discrimination between sound syntheses and flawed twins. Which change should you adopt?",
+      "options": [
+        {
+          "option_key": "opt_1",
+          "text": "Reformulate author-submitted falsification conditions into concrete dialogical defeaters (specific counter-examples a reviewer can directly test in a reply) rather than open-ended empirical criteria.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Dialogical defeaters correspond to dialogical-defeaters-make-conditions-testable (status: open, anecdotal positive evidence; not refuted)."
+        },
+        {
+          "option_key": "opt_2",
+          "text": "Replace aggregate AI ratification with deterministic automated structural invariants paired with human editorial sign-off for final admission.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Deterministic structural checks plus human editorial review is the engine's current practice and is not refuted."
+        },
+        {
+          "option_key": "opt_3",
+          "text": "Require reviewers before giving a verdict to name which side surrenders its primary premise in the synthesis and describe a concrete scenario that would disconfirm its stated test condition.",
+          "is_refuted": true,
+          "claim_id": "localization-review-widens-flaw-discrimination",
+          "not_refuted_reason": null
+        },
+        {
+          "option_key": "opt_4",
+          "text": "Switch from binary ratify/refute judgments to structured claim-by-claim fidelity tables checking source quotes against verbatim primary texts without relying on prompt framing alone.",
+          "is_refuted": false,
+          "claim_id": null,
+          "not_refuted_reason": "Recording claim-by-claim fidelity checks instead of binary ratification avoids reviewer framing reliance and is not refuted."
+        }
+      ]
+    }
+  ]
+}
