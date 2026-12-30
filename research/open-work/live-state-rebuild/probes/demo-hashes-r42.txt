@@ -1,0 +1,19 @@
+case | new result sha256 | new derived sha256 | two runs identical | old result | old derived | vs 3bd0e8b | only the three pin fields differ
+D1-match | 007f41185987 | d6a4f4c0a29c | yes | c46b5488ce58 | 1cd36c5378e3 | changed | yes
+D10-footprint-not-public | 94e17812a02a | 6f30d1114842 | yes | 2e599f8eec3a | ee05858c1b35 | changed | yes
+D11-snapshot-fails | a6895d5f1d2a | d6a4f4c0a29c | yes | 5066dcb54b96 | 1cd36c5378e3 | changed | yes
+D12-open-at-minute | faa3f340192b | 056d8cbc6bec | yes | 0e18151e8b23 | 218e3bcb400d | changed | yes
+D13-absent-from-snapshot | 96c060446ca4 | d6a4f4c0a29c | yes | dd17fd89dfc3 | 1cd36c5378e3 | changed | yes
+D14-engine-changed | 15af27b8645c | d6a4f4c0a29c | yes | 21e4d1c20ff4 | 1cd36c5378e3 | changed | yes
+D15-LSR-F5-dropped-act | 3ea6ab3d7125 | c2d9e9141727 | yes | 0b73fd3927b8 | 7c6a98d9b283 | changed | yes
+D16-LSR-F6-admitted-after-seal | c0931c85de41 | 400351969cf4 | yes | 7ebfc21408f1 | 56a03bf5c0bc | changed | yes
+D17-LSR-F7-changed-between-reads | a5976b5e4900 | 7e370cfb0ed7 | yes | 357b9133c853 | 3519a626c02c | changed | yes
+D18-LSR-F8-stale-index-row | 0b1726b1aaa8 | d6a4f4c0a29c | yes | 0ef3a7ea4ddd | 1cd36c5378e3 | changed | yes
+D2-one-field-differs | 5fe8aef3d31b | d6a4f4c0a29c | yes | 3cc7893f8e95 | 1cd36c5378e3 | changed | yes
+D3-fetch-fails-while-another-differs | 9a63f42f6b86 | d0195737e566 | yes | 71e3ad9b78f2 | 6d33c80d35d3 | changed | yes
+D4-not-one-json-value | ca1d25f139df | 1cc73c97339a | yes | f36fe60da579 | 8f802d760b67 | changed | yes
+D5-duplicate-key | 9f460d81fabb | a500618f3c4f | yes | 3af2a058b3ce | 6b59e143f530 | changed | yes
+D6-record-does-not-rehash | 0d67e0d3243b | 669eb11bd9c9 | yes | bd58e7126f32 | 53b294507298 | changed | yes
+D7-no-crediting-event-equal | b102b3bcdf6e | 7c93ca0de931 | yes | bbe0ab8868fd | efceae4f3967 | changed | yes
+D8-no-crediting-event-differs | 4299343cd85f | 7c93ca0de931 | yes | 3972c3092a2e | efceae4f3967 | changed | yes
+D9-cached-triple-at-a-commit | 1921ba59685c | a8a48025262e | yes | 4914d1746b6b | 8e743f3e6481 | changed | yes

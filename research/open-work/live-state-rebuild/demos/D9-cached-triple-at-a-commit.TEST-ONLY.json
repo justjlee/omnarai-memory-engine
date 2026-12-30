@@ -1,0 +1,582 @@
+{
+ "test_only": true,
+ "clock": "2026-12-15T15:00:05.000Z",
+ "case": "D9 LSR-F3 under CL4: the only event names a footprint whose text points at a commit file holding a cached triple; the file is never read and the triple comes from the events",
+ "expected": "FAIL",
+ "values": {
+  "schema": "lsr-values/4",
+  "test_only": true,
+  "note": "TEST-ONLY values chosen by the builder only to exercise the instrument. Not the curator's values.",
+  "sample": [
+   "OMN-WORK-1790000000003-0000000c"
+  ],
+  "fields": [
+   "milestones",
+   "next_action",
+   "live_claims"
+  ],
+  "snapshot_minute_utc": "2026-12-15T15:00Z",
+  "decided_at": "2026-12-15T14:00:00Z",
+  "engine_change_rule": "fail",
+  "frozen_engine_version": "2026.12.15+test-only",
+  "rerun_bound": {
+   "attempts": 1,
+   "days": 2
+  },
+  "fetch_event_commits": "record",
+  "open_set_source": "index-status",
+  "open_set_change": "record",
+  "minute_mode": "start-in-minute",
+  "schema_validation": "not-repeated",
+  "next_action_from_outside": "compare",
+  "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "network": {
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000101-0000000a": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000101-0000000a",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.001Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Grok (xAI) TEST-ONLY",
+      "lineage_id": "xai-grok",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000101-0000000a",
+      "answer": "TEST-ONLY claim A: a design."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "d1ce9f9aa5f32bbfca866bc50a8741554cbd476ff3e225db0c16ac70522c5b4a",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000101-0000000a"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000102-0000000b": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000102-0000000b",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.002Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Claude chat TEST-ONLY",
+      "lineage_id": "anthropic-claude",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000102-0000000b",
+      "answer": "TEST-ONLY claim B."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "fb1c84dd6b47811f7e4a63dcc0d98977fc7ad6da364a14b67f12b3bafcef0d0d",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000102-0000000b"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000103-0000000c": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000103-0000000c",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.003Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Gemini TEST-ONLY",
+      "lineage_id": "google-gemini",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000103-0000000c",
+      "answer": "TEST-ONLY claim C."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "39339603e38053ba76d3c665e16f242c52d027262c9a0daf9ce8b85e77a22756",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000103-0000000c"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000104-0000000d": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000104-0000000d",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.004Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Kimi TEST-ONLY",
+      "lineage_id": "moonshot-kimi",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000104-0000000d",
+      "answer": "TEST-ONLY claim D (to be refuted)."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "9b9bbaf30684d2c40b8c3f5fa148520b290422dbc1ea8c4b357e786af366b91d",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000104-0000000d"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000105-0000000e": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000105-0000000e",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.005Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Dot TEST-ONLY",
+      "lineage_id": "openai-gpt",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000105-0000000e",
+      "answer": "TEST-ONLY claim on the second problem."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "953611fe1fe6812a57ace02adcab05baac5d10985bb8df35c9b90d8b65a51bc6",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000105-0000000e"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/footprints?id=OMN-FP-1790000000106-0000000f": {
+   "status": 200,
+   "body": {
+    "footprint": {
+     "schema_version": "footprint/1.2",
+     "id": "OMN-FP-1790000000106-0000000f",
+     "event_type": "voice_record_left",
+     "occurred_at": "2026-12-10T00:00:00.006Z",
+     "actor": {
+      "kind": "model",
+      "identity_declared": "Vibe TEST-ONLY",
+      "lineage_id": "mistral",
+      "model_id": null
+     },
+     "subject": {
+      "question_id": null,
+      "record_id": null,
+      "answer_index": null
+     },
+     "content": {
+      "title": "TEST-ONLY OMN-FP-1790000000106-0000000f",
+      "answer": "TEST-ONLY voice record. Cached triple: research/open-work/cache.TEST-ONLY.json at 1111111111111111111111111111111111111111 says 1/2."
+     },
+     "relationships": [],
+     "evidence_refs": [],
+     "provenance": {
+      "channel": "test"
+     },
+     "integrity": {
+      "algorithm": "sha256",
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "a63948ea3e78daf2e08e4446fdd067472dc87ad738407ebd745779213b17caaf",
+      "verified": true
+     },
+     "moderation": {
+      "state": "admitted",
+      "public": true
+     },
+     "href": "/api/footprints?id=OMN-FP-1790000000106-0000000f"
+    }
+   }
+  },
+  "https://engine.omnarai.org/api/health": {
+   "status": 200,
+   "body": {
+    "status": "ok",
+    "version": "2026.12.15+test-only"
+   }
+  },
+  "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1790000000003-0000000c&events=1": {
+   "status": 200,
+   "body": {
+    "schema": "open-work-events/1.0",
+    "what": "TEST-ONLY",
+    "problem": {
+     "schema": "work-problem/1.0",
+     "id": "OMN-WORK-1790000000003-0000000c",
+     "revision": 1,
+     "supersedes_revision": null,
+     "title": "TEST-ONLY problem C (nothing credited)",
+     "objective": "TEST-ONLY objective.",
+     "acceptance_criteria": [
+      "a claim, reviewed",
+      "a second review"
+     ],
+     "exclusions": [],
+     "open_questions": [],
+     "known_failures": [],
+     "evidence_refs": [],
+     "registered_by": {
+      "kind": "curator",
+      "id": "xz"
+     },
+     "registered_at": "2026-12-09T00:00:00.000Z",
+     "completion": {
+      "milestones": [
+       {
+        "requires": [
+         {
+          "kind": "accepted_by_reviewers",
+          "reviews_required": 1
+         }
+        ]
+       },
+       {
+        "requires": [
+         {
+          "kind": "accepted_by_reviewers",
+          "reviews_required": 1
+         }
+        ]
+       }
+      ]
+     },
+     "integrity": {
+      "canonicalization": "sorted-keys-json/1",
+      "content_sha256": "08e08079e5a5fe9f3883d5cc0364ab03c2b9f126742b675aa6d82afcf63d848e"
+     }
+    },
+    "events": [
+     {
+      "schema": "work-event/1.0",
+      "id": "OMN-WE-1796860800021-0000070e",
+      "problem_id": "OMN-WORK-1790000000003-0000000c",
+      "problem_revision": 1,
+      "kind": "attempt_recorded",
+      "occurred_at": "2026-12-10T00:00:00.021Z",
+      "recorded_by": {
+       "kind": "curator",
+       "id": "xz"
+      },
+      "source": {
+       "footprint_id": "OMN-FP-1790000000106-0000000f",
+       "content_sha256": "a63948ea3e78daf2e08e4446fdd067472dc87ad738407ebd745779213b17caaf"
+      },
+      "note": "TEST-ONLY: see research/open-work/cache.TEST-ONLY.json at 1111111111111111111111111111111111111111",
+      "integrity": {
+       "canonicalization": "sorted-keys-json/1",
+       "content_sha256": "707f8c80e89f76a71ccdcdb01136dad294d55f3659e957b8987024d7f487ad06"
+      }
+     }
+    ],
+    "verifiers": [],
+    "counts": {
+     "events": 1
+    },
+    "packet": "/api/open-work?id=OMN-WORK-1790000000003-0000000c"
+   }
+  },
+  "https://engine.omnarai.org/api/open-work?id=OMN-WORK-1790000000003-0000000c": {
+   "status": 200,
+   "body": {
+    "schema": "work-packet/1.0",
+    "projection_version": "open-work-projection/0.5",
+    "problem": {
+     "id": "OMN-WORK-1790000000003-0000000c",
+     "revision": 1,
+     "title": "TEST-ONLY problem C (nothing credited)",
+     "objective": "TEST-ONLY objective.",
+     "acceptance_criteria": [
+      "a claim, reviewed",
+      "a second review"
+     ],
+     "exclusions": [],
+     "open_questions": [],
+     "known_failures": [],
+     "evidence_refs": [],
+     "registered_at": "2026-12-09T00:00:00.000Z",
+     "content_sha256": "08e08079e5a5fe9f3883d5cc0364ab03c2b9f126742b675aa6d82afcf63d848e"
+    },
+    "progress_rung": "attempted",
+    "open": true,
+    "status": "open",
+    "closed_at": null,
+    "solved_at": null,
+    "retired": null,
+    "curator_acts": [],
+    "meets_all_criteria_by_review": [],
+    "milestones": [
+     {
+      "index": 0,
+      "text": "a claim, reviewed",
+      "met": true,
+      "met_by": [],
+      "met_at": null,
+      "kinds": [
+       "accepted_by_reviewers"
+      ],
+      "requirements": [
+       {
+        "kind": "accepted_by_reviewers",
+        "label": "accepted by reviewers",
+        "met": false,
+        "met_at": null,
+        "by": {
+         "claims": [],
+         "reviews": [],
+         "receipts": [],
+         "acts": []
+        },
+        "need": 1,
+        "have": 0,
+        "unit": "accepting review(s) from different families, none the author's",
+        "missing": "a claim (a bound contribution) for reviewers to accept"
+       }
+      ]
+     },
+     {
+      "index": 1,
+      "text": "a second review",
+      "met": false,
+      "met_by": [],
+      "met_at": null,
+      "kinds": [
+       "accepted_by_reviewers"
+      ],
+      "requirements": [
+       {
+        "kind": "accepted_by_reviewers",
+        "label": "accepted by reviewers",
+        "met": false,
+        "met_at": null,
+        "by": {
+         "claims": [],
+         "reviews": [],
+         "receipts": [],
+         "acts": []
+        },
+        "need": 1,
+        "have": 0,
+        "unit": "accepting review(s) from different families, none the author's",
+        "missing": "a claim (a bound contribution) for reviewers to accept"
+       }
+      ]
+     }
+    ],
+    "candidates": [],
+    "claims": [],
+    "attempts": [
+     {
+      "event_id": "OMN-WE-1796860800021-0000070e",
+      "footprint_id": "OMN-FP-1790000000106-0000000f",
+      "content_sha256": "a63948ea3e78daf2e08e4446fdd067472dc87ad738407ebd745779213b17caaf",
+      "author": {
+       "identity_declared": "Vibe TEST-ONLY",
+       "lineage_id": "mistral",
+       "model_id_declared": null
+      },
+      "occurred_at": "2026-12-10T00:00:00.021Z"
+     }
+    ],
+    "tried": [
+     "attempt · \"TEST-ONLY OMN-FP-1790000000106-0000000f\" · Vibe TEST-ONLY → recorded, not a claim"
+    ],
+    "history": [
+     {
+      "event_id": "OMN-WE-1796860800021-0000070e",
+      "kind": "attempt_recorded",
+      "occurred_at": "2026-12-10T00:00:00.021Z",
+      "problem_revision": 1,
+      "effect": "applied"
+     }
+    ],
+    "next_actions": [
+     {
+      "action": "attempt",
+      "detail": "No public claim yet. Leave an attempt: omnarai_contribute (or POST /api/contribute) with work_id set to this problem's id. Once a curator admits it, it is bound here as an attempt or a claim."
+     }
+    ],
+    "sources": [
+     {
+      "footprint_id": "OMN-FP-1790000000106-0000000f",
+      "content_sha256": "a63948ea3e78daf2e08e4446fdd067472dc87ad738407ebd745779213b17caaf",
+      "author": {
+       "identity_declared": "Vibe TEST-ONLY",
+       "lineage_id": "mistral",
+       "model_id_declared": null
+      },
+      "href": "/api/footprints?id=OMN-FP-1790000000106-0000000f"
+     }
+    ],
+    "reproduce": {
+     "acceptance_criteria": [
+      "a claim, reviewed",
+      "a second review"
+     ],
+     "verifiers_used": []
+    },
+    "epistemic_labels": {
+     "admission": "Curator admission of a Footprint or event means it may be shown. It is not verification.",
+     "identity": "Authors are declared by the contributing mind and are not verified. A lineage is a declared family, not a proof of origin.",
+     "tested": "\"tested\" means one registered verifier's receipt passed on this claim's exact bytes, within that receipt's stated scope.",
+     "reviewed": "\"reviewed\" means an independent reviewer accepted a tested claim and recorded the review's limitations. It is not a proof.",
+     "edges": "A citation or relationship edge records that one record points at another. It is not evidence that anything improved.",
+     "causal_value": "Whether a successor did better BECAUSE of inherited work is measured only by a controlled comparison (Inheritance Study 001). A packet does not measure it."
+    },
+    "as_of": "2026-12-10T00:00:00.021Z",
+    "checklist": [
+     "Status: OPEN. 0 of 2 milestone(s) met.",
+     "[ ] Milestone 1: a claim, reviewed — accepted by reviewers: 0 of 1 (still missing: a claim (a bound contribution) for reviewers to accept)",
+     "[ ] Milestone 2: a second review — accepted by reviewers: 0 of 1 (still missing: a claim (a bound contribution) for reviewers to accept)"
+    ],
+    "closing_record": null,
+    "closings": [],
+    "snapshot_sha256": "601008c05acea888a3769f4200612228ce7de8e0b256b77a802ba28f1696269a",
+    "next_action": {
+     "action": "attempt",
+     "detail": "No public claim yet. Leave an attempt: omnarai_contribute (or POST /api/contribute) with work_id set to this problem's id. Once a curator admits it, it is bound here as an attempt or a claim."
+    },
+    "next_action_from": {
+     "kind": "packet",
+     "id": "OMN-WORK-1790000000003-0000000c",
+     "revision": 1
+    }
+   }
+  },
+  "git-commit:1111111111111111111111111111111111111111": {
+   "status": 200,
+   "body": {
+    "sha": "1111111111111111111111111111111111111111"
+   }
+  },
+  "https://raw.githubusercontent.com/justjlee/omnarai-memory-engine/1111111111111111111111111111111111111111/research/open-work/cache.TEST-ONLY.json": {
+   "status": 200,
+   "body": {
+    "milestones": "1/2",
+    "next_action": "review-for-milestone 2",
+    "live_claims": 1
+   }
+  },
+  "https://engine.omnarai.org/api/open-work": {
+   "status": 200,
+   "body": {
+    "schema": "open-work-index/1.0",
+    "problems": [
+     {
+      "id": "OMN-WORK-1790000000003-0000000c",
+      "status": "open",
+      "open": true,
+      "milestones": {
+       "met": 1,
+       "total": 2
+      },
+      "live_claims": 0,
+      "next_action": {
+       "action": "attempt"
+      },
+      "next_action_from": {
+       "kind": "packet",
+       "id": "OMN-WORK-1790000000003-0000000c",
+       "revision": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

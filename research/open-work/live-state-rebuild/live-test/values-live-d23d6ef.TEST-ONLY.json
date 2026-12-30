@@ -1,0 +1,34 @@
+{
+ "schema": "lsr-values/4",
+ "test_only": true,
+ "note": "TEST-ONLY values chosen by the builder only to probe the LIVE engine (2026.12.16+d23d6ef) with rule/3 re-aligned to d23d6ef45d5473827fe687f7595bf64c6f97d01c (Round 42 item 9A (c)): the four open problems, Problem 6 (solved), one more solved and one retired problem. Not the curator values; not a registration.",
+ "sample": [
+  "OMN-WORK-1797192734790-4b2e9753",
+  "OMN-WORK-1797452729705-7310c516",
+  "OMN-WORK-1797365009335-ee0dc5ed",
+  "OMN-WORK-1797365009042-d42872fd",
+  "OMN-WORK-1796741280284-96c523a1",
+  "OMN-WORK-1797192734308-6fc54433",
+  "OMN-WORK-1797066711082-cc182172"
+ ],
+ "fields": [
+  "milestones",
+  "next_action",
+  "live_claims"
+ ],
+ "snapshot_minute_utc": "2026-12-16T21:30Z",
+ "decided_at": "2026-12-16T21:00:00Z",
+ "engine_change_rule": "fail",
+ "frozen_engine_version": "2026.12.16+d23d6ef",
+ "rerun_bound": {
+  "attempts": 1,
+  "days": 2
+ },
+ "fetch_event_commits": "no",
+ "instrument_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+ "open_set_source": "index-status",
+ "open_set_change": "inconclusive",
+ "minute_mode": "start-in-minute",
+ "schema_validation": "repeated",
+ "next_action_from_outside": "compare"
+}

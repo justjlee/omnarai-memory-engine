@@ -1,0 +1,14 @@
+Live-state rebuild (OMN-WORK-1797365009042-d42872fd), milestone 2, attempt 2 (the one re-run)
+Minute: 2026-12-24T15:00Z (the curator's re-run act: RERUN-ACT-2026-12-23.md; pins posted before the minute: RUN-PINS-attempt-2.txt)
+Outcome: PASS (exit 0). All 12 compared fields on the 4 sampled problems read EQUAL. failures: none.
+Sealed 2026-12-24T14:52:10.568Z, before the minute. Live snapshot read 15:00:00.006Z to 15:00:20.905Z.
+The snapshot's event lists matched the events view on all four problems (31, 13, 32 and 8 events); attempt 1 failed here.
+Re-run of attempt 1 (INCONCLUSIVE, CL9). Between the two attempts the site under test changed: PR #394, live as 2026.12.23+997f833.
+The instrument, the recorder, the sample rule and every value except the minute and its date did not change.
+The result file calls its instrument "TEST-ONLY draft": that is a fixed label in the frozen script's text, also in attempt 1.
+test_only is false; the instrument sha256 is 6e46422efdb3994cca09f29189fdeb71f5dfefa9bae668766b27099c2da99ea8.
+
+sha256
+result-attempt-2.json               22301fe3f5da93d6c39e5e633463fc0c43ef624d7288e741be3184979e36c6c5
+result-attempt-2.json.derived.json  2599e9ad3270e832b61ea6f7bc1f4375a0174393777b36f97f45abe684507289
+transcript-attempt-2.json           a767752160678401e1e940fad660d1282b4e4fb9202969b58e04e04ac1045b19

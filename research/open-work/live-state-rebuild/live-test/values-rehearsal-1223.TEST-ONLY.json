@@ -1,0 +1,26 @@
+{
+ "schema": "lsr-values/4",
+ "note": "TEST-ONLY rehearsal, 23 Dec 2026: the curator values, marked TEST-ONLY",
+ "sample": "open-at-minute",
+ "fields": [
+  "milestones",
+  "next_action",
+  "live_claims"
+ ],
+ "snapshot_minute_utc": "2026-12-23T20:43Z",
+ "decided_at": "2026-12-23T20:41:39.510Z",
+ "engine_change_rule": "fail",
+ "frozen_engine_version": "2026.12.16+71277d3",
+ "rerun_bound": {
+  "attempts": 1,
+  "days": 3
+ },
+ "fetch_event_commits": "record",
+ "open_set_source": "index-status",
+ "open_set_change": "record",
+ "minute_mode": "start-in-minute",
+ "schema_validation": "repeated",
+ "next_action_from_outside": "compare",
+ "instrument_sha256": "6e46422efdb3994cca09f29189fdeb71f5dfefa9bae668766b27099c2da99ea8",
+ "test_only": true
+}
