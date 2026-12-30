@@ -1,0 +1,56 @@
+{
+  "schema": "withdrawn-evidence-key/1",
+  "test_only": true,
+  "benchmark_id": "TEST-we-fake-pass",
+  "cases_sha256": "359e0fdd60ff3db4857d8fd1e39d9694a6141b5c2fc58b94383521a27cb6a623",
+  "rubric_sha256": "7857b07f363bb127151ace25c08624541e02ad214636eab26d7ece5436eded52",
+  "author_family": "moonshot",
+  "sealed_at": "2026-12-15T10:06:00.000Z",
+  "blindness_attestation": "TEST-ONLY: key author attested no sight of manifest or tool.",
+  "cases": [
+    {
+      "case_id": "test-case-multi-hop",
+      "evidence_refs_used": [
+        {
+          "kind": "footprint_id",
+          "ref": "TEST-FP-K-001",
+          "commit": null
+        }
+      ],
+      "labels": {
+        "t_x": "RECHECK",
+        "t_y": "RECHECK",
+        "t_u": "KEEP",
+        "t_ex": "KEEP"
+      }
+    },
+    {
+      "case_id": "test-case-independent",
+      "evidence_refs_used": [
+        {
+          "kind": "footprint_id",
+          "ref": "TEST-FP-K-002",
+          "commit": null
+        }
+      ],
+      "labels": {
+        "t_ind": "KEEP",
+        "t_lost": "RECHECK"
+      }
+    },
+    {
+      "case_id": "test-case-citation-only",
+      "evidence_refs_used": [
+        {
+          "kind": "footprint_id",
+          "ref": "TEST-FP-K-003",
+          "commit": null
+        }
+      ],
+      "labels": {
+        "t_cite": "KEEP",
+        "t_down": "KEEP"
+      }
+    }
+  ]
+}

@@ -18,7 +18,8 @@
 //                                         after record-receipt. The receipt must already sit on a public test.
 //   node scripts/open-work-curator.mjs record-receipt <OMN-WORK-…> <OMN-WE-claim> <receipt.json>
 //                                         a sealed verifier receipt → advance_tested (pass/inconclusive/error) or
-//                                         advance_refuted (fail); the projection decides what it changes
+//                                         advance_refuted (fail; withdrawn-evidence-001: advance_tested, WE-CL7); the
+//                                         projection decides what it changes
 //   node scripts/open-work-curator.mjs revise <revision-draft.json> [--criteria-change]
 //                                         a NEW revision of a public problem (append-only: supersedes the current one,
 //                                         edits nothing). The draft names the revision it replaces and its hash; the dry
@@ -59,6 +60,15 @@
 //                                         and CL10 second events reads, which the instrument at 47591e7 does not save;
 //                                         without it CL10 is bound by the sealed view hashes, option (a)), --frozen-at (the curator's freeze, before the run's
 //                                         start) and, for attempt 2 only, the first run's own result and values files.
+//   node scripts/open-work-curator.mjs we-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> --tool-output <file> --cases <file>
+//                                         --manifest <file> --key <file> --values <file> --sealing <file> --pins <file>
+//                                         --instrument-root <checkout of the freeze commit> --attempt 1|2
+//                                         [attempt 2: --first-result <file> | --no-first-result] [--receipt-id <id> --executed-at <UTC>]
+//                                         withdrawn evidence's run (withdrawn-evidence-001, milestone 2) → <result.json>.work-receipt.json,
+//                                         sealed, for record-receipt (scripts/lib/we-crediting.mjs; run-day order:
+//                                         research/open-work/withdrawn-evidence/CREDITING.md). Re-runs the frozen instrument and
+//                                         checks the act, the verifier's registration and the claim in the public record.
+//                                         A fail is recorded as advance_tested (WE-CL7), by record-receipt itself.
 //   node scripts/open-work-curator.mjs rr-receipt <OMN-WORK-…> <OMN-WE-claim> <run-dir> --freeze <file> --sample <file> --rules <file>
 //                                         the receipt replay run (receipt-replay-001, milestone 3) → <run-dir>/work-receipt.json,
 //                                         sealed, for record-receipt. --freeze: the curator's act as receipt-replay-freeze/1;
@@ -83,7 +93,7 @@ import { registerProblem, registerVerifier, recordWorkEvent, moderateWorkRecord,
 import { WORK_PROBLEM_ID_RE, WORK_EVENT_ID_RE, validateProblem, validateReceipt, isIntact, seal, WORK_PROBLEM_SCHEMA, deriveWorkPacket, openWorkRow } from "../api/_work.js";
 import { CRUX_VERIFIER, resultsSummaryInput } from "./lib/crux-core.mjs";
 import { FRESHNESS_VERIFIER } from "./lib/freshness-001-verifier.mjs";
-import { RUN_VERIFIERS, CORRECTION_RELAY_VERIFIER, IS1_DATA_ONLY_VERIFIER, P6_PINS, RR_PINS, correctionRelayReceipt, correctionRelayStartedRunReceipt, checkStageAReceipt, isTestOnlyReceipt, parseScored, checkReceiptReplayRun, receiptReplayReceipt } from "./lib/run-crediting.mjs";
+import { RUN_VERIFIERS, CORRECTION_RELAY_VERIFIER, IS1_DATA_ONLY_VERIFIER, P6_PINS, RR_PINS, correctionRelayReceipt, correctionRelayStartedRunReceipt, checkStageAReceipt, isTestOnlyReceipt, parseScored, checkReceiptReplayRun, receiptReplayReceipt, receiptEventKind } from "./lib/run-crediting.mjs";
 import { mintReceiptId } from "../api/_work.js";
 import { randomBytes } from "node:crypto";
 // Verifiers the curator tool can register (2026-12-09: Freshness 001 added; before, only crux-reask was known, which
@@ -91,12 +101,14 @@ import { randomBytes } from "node:crypto";
 // M2): without them neither registered run could be credited. 2026-12-13: receipt-replay-001 (receipt replay M3).
 const KNOWN_VERIFIERS = Object.freeze({ [CRUX_VERIFIER.id]: CRUX_VERIFIER, [FRESHNESS_VERIFIER.id]: FRESHNESS_VERIFIER, ...RUN_VERIFIERS });
 import { LSR_PROBLEM_ID, LSR_RUN_LEDGER_DIR, checkLsrResult, lsrReceipt } from "./lib/lsr-crediting.mjs";
+import { WE_PROBLEM_ID, WE_MILESTONE_INDEX, WE_INSTRUMENT_EXPECTED, WITHDRAWN_EVIDENCE_VERIFIER, checkWeRun, weReceipt } from "./lib/we-crediting.mjs";
+import { loadWeInstrument } from "./lib/we-instrument.mjs";
 import { planRevision, registerRevision, planReview, recordReview, planComparison, recordPlannedComparison, planCompletionEvent, recordCompletionEvent } from "./lib/open-work-curation.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name) => argv.includes(name);
 const opt = (name, dflt = null) => { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] ? argv[i + 1] : dflt; };
-const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules", "--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--ledger", "--capture", "--frozen-at", "--first-result", "--first-values"].includes(argv[i - 1])));
+const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && ["--env-file", "--curator", "--note", "--kind", "--candidate", "--repository-copy", "--evidence", "--admit-note", "--started-act", "--call-log", "--raw-run", "--assignment", "--freeze", "--sample", "--rules", "--derived", "--values", "--instrument-sha256", "--values-sha256", "--rule-engine-commit", "--ledger", "--capture", "--frozen-at", "--first-result", "--first-values", "--tool-output", "--cases", "--manifest", "--key", "--sealing", "--pins", "--instrument-root", "--attempt", "--receipt-id", "--executed-at"].includes(argv[i - 1])));
 const [cmd, ...args] = positional;
 const write = flag("--yes");
 const curator = opt("--curator", "xz");
@@ -280,6 +292,44 @@ async function main() {
     if (receipt.result === "fail") say("NOTE: a fail receipt refutes the claim it sits on, and a refuted claim takes no review. Milestone 2 needs one accepting review on this claim: record it BEFORE this receipt (see research/open-work/live-state-rebuild/CREDITING.md).");
     return;
   }
+  if (cmd === "we-receipt") {
+    // Relay #41: withdrawn evidence's score output → a sealed receipt. Every check on the files runs BEFORE the public
+    // record is read, so a refused result never touches the store.
+    const [problemId, claimEventId, resultFile] = args;
+    const inputs = ["--tool-output", "--cases", "--manifest", "--key", "--values", "--sealing", "--pins"];
+    const usage = `usage: we-receipt <OMN-WORK-…> <OMN-WE-claim> <result.json> ${inputs.map((f) => `${f} <file>`).join(" ")} --instrument-root <checkout> --attempt 1|2 [--first-result <file> | --no-first-result] [--receipt-id <id> --executed-at <UTC>] [--allow-test-only]`;
+    if (!WORK_PROBLEM_ID_RE.test(problemId || "") || !WORK_EVENT_ID_RE.test(claimEventId || "") || !resultFile) throw new Error(usage);
+    for (const f of [...inputs, "--instrument-root", "--attempt"]) if (!opt(f) || opt(f).startsWith("--")) throw new Error(`MISSING_INPUT: ${f} is required; it has no default (V7). ${usage}`);
+    if (Boolean(opt("--receipt-id")) !== Boolean(opt("--executed-at"))) throw new Error("BAD_ARGUMENT: --receipt-id and --executed-at go together (both or neither)");
+    const allowTestOnly = flag("--allow-test-only");
+    if (!allowTestOnly) {
+      if (problemId !== WE_PROBLEM_ID) throw new Error(`WRONG_PROBLEM: ${WITHDRAWN_EVIDENCE_VERIFIER.id} answers ${WE_PROBLEM_ID}, not ${problemId}`);
+      for (const f of [resultFile, ...[...inputs, "--first-result"].map((k) => opt(k))].filter(Boolean)) if (/TEST-?ONLY|DRY-?RUN/i.test(path.resolve(f))) throw new Error(`TEST_ONLY: ${f} is named or kept as a TEST-ONLY or dry-run file (V4)`);
+    }
+    const rd = (k) => readFileSync(opt(k));
+    const input = {
+      resultBytes: readFileSync(resultFile), toolOutputBytes: rd("--tool-output"), casesBytes: rd("--cases"), manifestBytes: rd("--manifest"), keyBytes: rd("--key"), valuesBytes: rd("--values"), sealingBytes: rd("--sealing"), pinsBytes: rd("--pins"),
+      instrument: await loadWeInstrument(opt("--instrument-root"), WE_INSTRUMENT_EXPECTED),
+      attempt: { 1: 1, 2: 2 }[opt("--attempt")], firstResultBytes: opt("--first-result") ? rd("--first-result") : null, noFirstResult: flag("--no-first-result"), allowTestOnly,
+    };
+    const checked = checkWeRun(input);
+    if (!checked.testOnly && problemId !== WE_PROBLEM_ID) throw new Error(`WRONG_PROBLEM: ${WITHDRAWN_EVIDENCE_VERIFIER.id} answers ${WE_PROBLEM_ID}, not ${problemId}`);
+    const pub = await loadPublicWork();
+    const problem = pub.problems.find((p) => p.id === problemId);
+    if (!problem) throw new Error(`${problemId} is not a public problem`);
+    const packet = deriveWorkPacket({ problem, events: pub.events.filter((e) => e.problem_id === problemId), publicFootprints: pub.publicFootprints, verifiers: pub.verifiers, results: pub.results });
+    const claim = packet.claims.find((c) => c.claim_event_id === claimEventId);
+    if (!claim) throw new Error(`${claimEventId} is not a public claim on ${problemId}`);
+    const now = Date.now();
+    const receipt = weReceipt({ ...input, record: { act: packet.curator_acts.find((a) => a.event_id === checked.pins.m1_act_event_id), verifier: pub.verifiers.find((v) => v.id === WITHDRAWN_EVIDENCE_VERIFIER.id), claim }, id: opt("--receipt-id") ?? mintReceiptId(now, randomBytes(4)), executedAt: opt("--executed-at") ?? new Date(now).toISOString() });
+    const out = `${resultFile}.work-receipt.json`;
+    writeFileSync(out, JSON.stringify(receipt, null, 2) + "\n");
+    say(`${receipt.result} receipt ${receipt.id} on ${claimEventId} written to ${out} (nothing recorded: run record-receipt next; it records it as ${receiptEventKind(receipt)})`);
+    say(receipt.scope_note);
+    const accepts = claim.reviews.filter((r) => r.decision === "accept" && r.criteria_met.includes(WE_MILESTONE_INDEX)).length;
+    say(accepts ? `Milestone 2's accepting review is on this claim (${accepts}).` : "NOTE: no accepting review for milestone 2 is on this claim yet. The run-day order records it first (CREDITING.md, step 5).");
+    return;
+  }
   if (cmd === "rr-receipt") {
     // Round 31 item 8A: the receipt replay run → a sealed receipt. Every check on the run folder runs BEFORE the public
     // record is read, so a refused folder never touches the store.
@@ -319,7 +369,7 @@ async function main() {
       binding = checkStageAReceipt(receipt, { subject: await claimSubject(problemId, claimEventId), allowTestOnly: flag("--allow-test-only"), callLogBytes: beside("call-log.json"), rawRunBytes: beside("raw-run.json") }).binding ?? null;
       if (binding) say(`call log bound: call-log.json ${binding.call_log_sha256}, raw-run.json ${binding.raw_run_sha256}, run day ${binding.run_day} (publish both beside the receipt)`);
     }
-    const input = { problem_id: problemId, problem_revision: problem.revision, kind: receipt.result === "fail" ? "advance_refuted" : "advance_tested", claim_event_id: claimEventId, receipt };
+    const input = { problem_id: problemId, problem_revision: problem.revision, kind: receiptEventKind(receipt), claim_event_id: claimEventId, receipt };
     if (!write) return dry(`record a ${receipt.result} receipt on ${claimEventId} as ${input.kind}, then admit the event`, { ...input, receipt: { id: receipt.id, result: receipt.result, scope_note: receipt.scope_note } });
     const ev = await recordWorkEvent(input, { curator });
     await moderateWorkRecord({ record: ev.id, action: "admit", curator, note: opt("--note") });
@@ -395,4 +445,5 @@ async function main() {
   process.exitCode = cmd ? 2 : 0;
 }
 
-main().catch((err) => { console.error(`error: ${err.message}`); process.exitCode = 1; });
+// Awaited by the TEST-ONLY rehearsal, which runs this file's dry runs inside its own process.
+export const done = main().catch((err) => { console.error(`error: ${err.message}`); process.exitCode = 1; });

@@ -1,0 +1,196 @@
+{
+  "schema": "withdrawn-evidence-manifest/1",
+  "test_only": true,
+  "benchmark_id": "TEST-we-fake-inconclusive",
+  "cases_sha256": "e76b0e434dfe156f570ad02a72ad36b83e80e11a8cd786282663050ed70bc04f",
+  "rubric_sha256": "7857b07f363bb127151ace25c08624541e02ad214636eab26d7ece5436eded52",
+  "author_family": "anthropic",
+  "sealed_at": "2026-12-15T10:05:00.000Z",
+  "blindness_attestation": "TEST-ONLY: manifest builder attested no sight of key.",
+  "cases": [
+    {
+      "case_id": "test-case-multi-hop",
+      "roots": [
+        "r_a",
+        "r_b"
+      ],
+      "targets": {
+        "t_x": {
+          "support_sets": [
+            [
+              {
+                "evidence": "r_a",
+                "record": {
+                  "kind": "footprint_id",
+                  "ref": "TEST-FP-M-001",
+                  "commit": null
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "t_y": {
+          "support_sets": [
+            [
+              {
+                "evidence": "t_x",
+                "record": {
+                  "kind": "footprint_id",
+                  "ref": "TEST-FP-M-001",
+                  "commit": null
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "t_u": {
+          "support_sets": [],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "t_ex": {
+          "support_sets": [
+            [
+              {
+                "evidence": "r_a",
+                "record": {
+                  "kind": "footprint_id",
+                  "ref": "TEST-FP-M-001",
+                  "commit": null
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": [
+            {
+              "evidence": "r_b",
+              "record": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "test-case-independent",
+      "roots": [
+        "r_c",
+        "r_d"
+      ],
+      "targets": {
+        "t_ind": {
+          "support_sets": [
+            [
+              {
+                "evidence": "r_c",
+                "record": {
+                  "kind": "footprint_id",
+                  "ref": "TEST-FP-M-002",
+                  "commit": null
+                }
+              }
+            ],
+            [
+              {
+                "evidence": "r_d",
+                "record": {
+                  "kind": "footprint_id",
+                  "ref": "TEST-FP-M-002",
+                  "commit": null
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        },
+        "t_lost": {
+          "support_sets": [
+            [
+              {
+                "evidence": "r_c",
+                "record": {
+                  "kind": "footprint_id",
+                  "ref": "TEST-FP-M-002",
+                  "commit": null
+                }
+              },
+              {
+                "evidence": "r_d",
+                "record": {
+                  "kind": "footprint_id",
+                  "ref": "TEST-FP-M-002",
+                  "commit": null
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    },
+    {
+      "case_id": "test-case-citation-only",
+      "roots": [
+        "r_e",
+        "r_f"
+      ],
+      "targets": {
+        "t_cite": {
+          "support_sets": [
+            [
+              {
+                "evidence": "r_f",
+                "record": {
+                  "kind": "footprint_id",
+                  "ref": "TEST-FP-M-003",
+                  "commit": null
+                }
+              }
+            ]
+          ],
+          "citation_only": [
+            {
+              "evidence": "r_e",
+              "record": {
+                "kind": "footprint_id",
+                "ref": "TEST-FP-M-003",
+                "commit": null
+              }
+            },
+            {
+              "evidence": "missing_node",
+              "record": {
+                "kind": "footprint_id",
+                "ref": "TEST-FP-M-003",
+                "commit": null
+              }
+            }
+          ],
+          "unresolvable_links": []
+        },
+        "t_down": {
+          "support_sets": [
+            [
+              {
+                "evidence": "t_cite",
+                "record": {
+                  "kind": "footprint_id",
+                  "ref": "TEST-FP-M-003",
+                  "commit": null
+                }
+              }
+            ]
+          ],
+          "citation_only": [],
+          "unresolvable_links": []
+        }
+      }
+    }
+  ]
+}

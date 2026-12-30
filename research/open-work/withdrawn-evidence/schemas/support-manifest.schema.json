@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Withdrawn Evidence Support Manifest Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "test_only",
+    "benchmark_id",
+    "cases_sha256",
+    "rubric_sha256",
+    "author_family",
+    "sealed_at",
+    "blindness_attestation",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "withdrawn-evidence-manifest/1"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "benchmark_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rubric_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "author_family": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sealed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "blindness_attestation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case_id", "roots", "targets"],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "roots": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "targets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["support_sets", "citation_only", "unresolvable_links"],
+              "properties": {
+                "support_sets": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["evidence", "record"],
+                      "properties": {
+                        "evidence": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "record": {
+                          "type": ["object", "null"],
+                          "additionalProperties": false,
+                          "required": ["kind", "ref", "commit"],
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": ["footprint_id", "claim_evidence_ref", "commit_file"]
+                            },
+                            "ref": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "commit": {
+                              "type": ["string", "null"],
+                              "pattern": "^[0-9a-f]{40}$"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "citation_only": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["evidence", "record"],
+                    "properties": {
+                      "evidence": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "record": {
+                        "type": ["object", "null"],
+                        "additionalProperties": false,
+                        "required": ["kind", "ref", "commit"],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["footprint_id", "claim_evidence_ref", "commit_file"]
+                          },
+                          "ref": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "commit": {
+                            "type": ["string", "null"],
+                            "pattern": "^[0-9a-f]{40}$"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "unresolvable_links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["evidence", "record"],
+                    "properties": {
+                      "evidence": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "record": {
+                        "type": ["object", "null"],
+                        "additionalProperties": false,
+                        "required": ["kind", "ref", "commit"],
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["footprint_id", "claim_evidence_ref", "commit_file"]
+                          },
+                          "ref": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "commit": {
+                            "type": ["string", "null"],
+                            "pattern": "^[0-9a-f]{40}$"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

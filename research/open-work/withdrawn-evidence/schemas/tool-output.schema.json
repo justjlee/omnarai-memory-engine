@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Withdrawn Evidence Tool Output Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "instrument_version",
+    "instrument_sha256",
+    "test_only",
+    "benchmark_id",
+    "cases_sha256",
+    "manifest_sha256",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "withdrawn-evidence-tool-output/1"
+    },
+    "instrument_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "instrument_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "test_only": {
+      "type": "boolean"
+    },
+    "benchmark_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case_id", "labels", "diagnostics", "omitted_targets"],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": ["RECHECK", "KEEP"]
+            }
+          },
+          "diagnostics": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status", "surviving_support_sets", "cause_of_loss"],
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["KEEP", "RECHECK"]
+                },
+                "surviving_support_sets": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "cause_of_loss": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["set_index", "lost_members"],
+                    "properties": {
+                      "set_index": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "lost_members": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": ["claim_id", "reason"],
+                          "properties": {
+                            "claim_id": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": ["directly_withdrawn", "upstream_lost", "pre_refuted"]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "omitted_targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["claim_id", "reason", "detail"],
+              "properties": {
+                "claim_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": ["withdrawn_target", "unscored_not_previously_supported", "excluded_we_cl14"]
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

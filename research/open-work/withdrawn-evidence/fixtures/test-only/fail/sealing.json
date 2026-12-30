@@ -1,0 +1,11 @@
+{
+  "schema": "withdrawn-evidence-sealing/1",
+  "test_only": true,
+  "benchmark_id": "TEST-we-fake-fail",
+  "mode": "hash_committed",
+  "manifest_commit_sha256": "88f82ec3c296bae3325b0584ea40276fcb62a8de1c04dfcafdd0b80569e7a154",
+  "manifest_committed_at": "2026-12-15T10:07:00.000Z",
+  "key_commit_sha256": "c76ce109f7850dcc754f292c71fdc41d98a9259283a7af09466d0e1a0dbd0bf9",
+  "key_committed_at": "2026-12-15T10:08:00.000Z",
+  "revealed_at": "2026-12-15T10:10:00.000Z"
+}
