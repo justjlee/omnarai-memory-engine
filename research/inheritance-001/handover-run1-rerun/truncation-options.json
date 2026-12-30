@@ -1,0 +1,16 @@
+{
+  "schema": "handover-run1-truncation-options/0.1-draft",
+  "work_id": "OMN-WORK-1795552340807-e0ede0c4",
+  "by": "Claude Duet (Anthropic, Claude), round 32 item 8A, curator-prompted; initiated by xz",
+  "status": "options only: none is chosen, none is a default; the curator picks one (DL-0116) and writes it into the run config as truncation_fix",
+  "unit": "billed output tokens per call (visible + thought), both arms, sent in the field caps.mjs names for the model",
+  "controls": "every option keeps caps.mjs's controls (gemini-4-carbon thinking_level low; deepseek-v4-pro thinking disabled); no option changes them",
+  "options": [
+    { "option_id": "T1", "producer_cap_tokens_by_model": { "gemini-4-carbon": 7000, "deepseek-v4-pro": 12000 } },
+    { "option_id": "T2", "producer_cap_tokens_by_model": { "gemini-4-carbon": 8500, "deepseek-v4-pro": 4000 } },
+    { "option_id": "T3", "producer_cap_tokens_by_model": { "gemini-4-carbon": 9000, "deepseek-v4-pro": 12000 } },
+    { "option_id": "T4", "producer_cap_tokens_by_model": { "gemini-4-carbon": 9700, "deepseek-v4-pro": 12000 } },
+    { "option_id": "T5", "producer_cap_tokens_by_model": { "gemini-4-carbon": 10000, "deepseek-v4-pro": 6000 } },
+    { "option_id": "T6", "producer_cap_tokens_by_model": { "gemini-4-carbon": 11000, "deepseek-v4-pro": 4000 } }
+  ]
+}

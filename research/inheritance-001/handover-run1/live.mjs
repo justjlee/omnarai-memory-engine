@@ -27,14 +27,17 @@ export const runConfigSha256 = (config) => sha(canonicalJSON(config));
 export const livePlan = (config) => ({ study_id: config.study_id, models: config.families.map((f) => ({ model_id: f.model_id, provider: f.provider, controls: f.controls })) });
 
 // Every reason the live run may not start; [] means it may. `now` is an ISO time (the injected clock).
-export function liveProblems({ config, approval, registration, argv = [], env = {}, now, head, dirty }) {
-  const cfgErrs = validateRunConfig(config);
+// The re-registration (../handover-run1-rerun/live-rerun.mjs, DL-0116) passes its own validate / preRun / extra; Run 1's
+// path passes none and is gated exactly as before.
+export function liveProblems({ config, approval, registration, argv = [], env = {}, now, head, dirty, validate = validateRunConfig, preRun = preRunCheck, extra = () => [] }) {
+  const cfgErrs = validate(config);
   if (cfgErrs.length) return { problems: cfgErrs.map((e) => `run config: ${e}`), plan_sha256: null, pre: null };
   const p = [];
   const planSha = runConfigSha256(config);
   p.push(...checkLiveAuthorization({ approval, preregistration: registration, plan: livePlan(config), planSha256: planSha, argv, env, requireRegistration: true }));
-  const pre = preRunCheck(config);
+  const pre = preRun(config);
   for (const f of pre.fails) p.push(`PRE_RUN_NO_GO ${f}`);
+  p.push(...extra(config, registration));
   let nowMs = NaN;
   try { nowMs = parseStrictUtcMs(now, "now"); } catch { p.push("no valid clock time"); }
   const today = Number.isFinite(nowMs) ? new Date(nowMs).toISOString().slice(0, 10) : null;
@@ -62,10 +65,10 @@ export function liveProblems({ config, approval, registration, argv = [], env = 
 
 // The live run. post is injectable (adapters.mjs createHttpsTransport's own option) so the tests can hand the REAL
 // transport a fake socket; the CLI passes none, so the transport's own HTTPS post is used.
-export async function runLive({ config, approval, registration, argv, env, clock, head, dirty, post }) {
+export async function runLive({ config, approval, registration, argv, env, clock, head, dirty, post, validate, preRun, extra, stageA = runStageA }) {
   const keyNames = [...new Set((config?.families || []).map((f) => KEY_ENV[f.provider]).filter(Boolean))];
   const secrets = keyNames.map((k) => env?.[k]).filter((v) => typeof v === "string" && v.length >= 8);
-  const gate = liveProblems({ config, approval, registration, argv, env, now: clock(), head, dirty });
+  const gate = liveProblems({ config, approval, registration, argv, env, now: clock(), head, dirty, validate, preRun, extra });
   if (gate.problems.length) {
     const problems = gate.problems.map((x) => redact(x, secrets));
     throw Object.assign(new Error(`LIVE_NOT_AUTHORIZED: ${problems.join("; ")}`), { code: "LIVE_NOT_AUTHORIZED", problems });
@@ -76,7 +79,7 @@ export async function runLive({ config, approval, registration, argv, env, clock
     try { return await transport(req); }
     catch (e) { throw Object.assign(new Error(redact(e?.message ?? String(e), secrets)), { code: e?.code }); }
   };
-  let log = await runStageA({ config, send, clock });
+  let log = await stageA({ config, send, clock });
   const text = canonicalJSON(log);
   if (secrets.some((k) => text.includes(k))) log = { ...JSON.parse(redact(text, secrets)), key_text_redacted: true };
   return {

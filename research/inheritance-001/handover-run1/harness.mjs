@@ -63,16 +63,20 @@ export const RUN_CONFIG_KEYS = Object.freeze([
 const CEILING_KEYS = ["input_tokens", "output_tokens", "usd"];
 
 // The per-call cap of one model (DL-0091). A model with no cap entry has no cap the run may use: refused, never defaulted.
-export function producerCapOf(model_id) {
-  if (!Object.hasOwn(V3.producer_cap_tokens_by_model, model_id)) throw Object.assign(new Error(`NO_PRODUCER_CAP: ${model_id} has no DL-0091 per-call cap`), { code: "NO_PRODUCER_CAP" });
-  return V3.producer_cap_tokens_by_model[model_id];
+// Round 32 item 8A: the cap table is a parameter. Run 1's own path passes none and runs on DL-0091's table, exactly as
+// before; the re-registration path (../handover-run1-rerun/rerun.mjs) always passes the table of the option the curator
+// chose, and refuses to start without one (V7). The harness itself never picks a table for a re-registration.
+export const RUN1_CAP_TABLE = V3.producer_cap_tokens_by_model;
+export function producerCapOf(model_id, capTable = RUN1_CAP_TABLE) {
+  if (!Object.hasOwn(capTable, model_id)) throw Object.assign(new Error(`NO_PRODUCER_CAP: ${model_id} has no DL-0091 per-call cap`), { code: "NO_PRODUCER_CAP" });
+  return capTable[model_id];
 }
 const FAMILY_KEYS = ["family", "model_id", "provider", "controls"];
 const HEX40 = /^[0-9a-f]{40}$/, HEX64 = /^[0-9a-f]{64}$/;
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const num = (x) => typeof x === "number" && Number.isFinite(x) && x >= 0;
 
-export function validateRunConfig(cfg) {
+export function validateRunConfig(cfg, capTable = RUN1_CAP_TABLE) {
   const e = [];
   if (!isObj(cfg)) return ["run config must be an object"];
   for (const k of Object.keys(cfg)) if (!RUN_CONFIG_KEYS.includes(k)) e.push(`unknown run config key ${k}`);
@@ -98,7 +102,7 @@ export function validateRunConfig(cfg) {
         e.push(`PRE-REGISTRATION NO-GO: ${f.model_id} cap does not bound thought tokens under these controls`);
       }
       // DL-0091: every producer family runs under its own per-call cap; a model without one cannot run.
-      if (!Object.hasOwn(V3.producer_cap_tokens_by_model, f.model_id)) e.push(`NO_PRODUCER_CAP: ${f.model_id} has no DL-0091 per-call cap`);
+      if (!Object.hasOwn(capTable, f.model_id)) e.push(`NO_PRODUCER_CAP: ${f.model_id} has no DL-0091 per-call cap`);
       const p = cfg.price_sheet?.prices?.[f.model_id];
       if (!isObj(p) || !num(p.in_per_m) || !num(p.out_per_m)) e.push(`price_sheet.prices["${f.model_id}"] must be {in_per_m, out_per_m}`);
       const r = cfg.input_token_rule?.[f.model_id];
@@ -116,7 +120,7 @@ export function validateRunConfig(cfg) {
   else {
     for (const k of Object.keys(c)) if (!CEILING_KEYS.includes(k)) e.push(`unknown ceilings key ${k}`);
     if (!Number.isInteger(c.input_tokens) || c.input_tokens < 1) e.push("ceilings.input_tokens must be a positive integer");
-    const capMax = Math.max(0, ...(Array.isArray(cfg.families) ? cfg.families : []).map((f) => V3.producer_cap_tokens_by_model[f?.model_id] ?? 0));
+    const capMax = Math.max(0, ...(Array.isArray(cfg.families) ? cfg.families : []).map((f) => capTable[f?.model_id] ?? 0));
     if (!Number.isInteger(c.output_tokens) || c.output_tokens < capMax) e.push(`ceilings.output_tokens must be an integer >= the largest per-call cap ${capMax}`);
     if (!(num(c.usd) && c.usd > 0 && c.usd <= V3.max_usd)) e.push(`ceilings.usd must be > 0 and <= v3's US$${V3.max_usd.toFixed(2)}`);
   }
@@ -139,22 +143,22 @@ export function reserveCheck(billed, { tin, cap, price, fees, ceilings }) {
 }
 
 // The planned slots in call order, each with its input estimate and worst-case reserve (no network).
-function plannedSlots(config, arms) {
+function plannedSlots(config, arms, capTable) {
   const slots = config.families.flatMap((f) => arms.taskIds.flatMap((task_id) => V3.arms.map((arm) => ({ family: f.family, model_id: f.model_id, provider: f.provider, task_id, arm }))));
   return callOrder(config.pairing_seed, slots).map((s) => {
     const user = (s.arm === "control" ? arms.control : arms.treatment).get(s.task_id);
     const tin = inputTokens(config.input_token_rule[s.model_id], arms.system.length + user.length);
-    const cap = producerCapOf(s.model_id);
+    const cap = producerCapOf(s.model_id, capTable);
     return { ...s, user, tin, cap, reserve_usd: priceUsd(config.price_sheet.prices[s.model_id], tin, cap) };
   });
 }
 
 // Pre-run no-go (Cleo's section 7 arithmetic, applied to all three v3 aggregates): if every planned call billed its whole
 // reserve, would the run still fit? If not, the run does not start; the ceiling or the design is re-registered first.
-export function preRunCheck(config, arms = buildArms()) {
-  const errs = validateRunConfig(config);
+export function preRunCheck(config, arms = buildArms(), capTable = RUN1_CAP_TABLE) {
+  const errs = validateRunConfig(config, capTable);
   if (errs.length) throw Object.assign(new Error(`INVALID_RUN_CONFIG: ${errs.join("; ")}`), { code: "INVALID_RUN_CONFIG", errors: errs });
-  const planned = plannedSlots(config, arms);
+  const planned = plannedSlots(config, arms, capTable);
   const fees = config.price_sheet.non_token_fees.reduce((s, f) => s + f.usd, 0);
   const pb = config.prior_billed, c = config.ceilings;
   const worst = {
@@ -194,17 +198,17 @@ export function callOrder(seed, slots) {
     .sort((a, b) => (a.order_key < b.order_key ? -1 : a.order_key > b.order_key ? 1 : 0));
 }
 
-export async function runStageA({ config, send, clock }) {
-  const errs = validateRunConfig(config);
+export async function runStageA({ config, send, clock, capTable = RUN1_CAP_TABLE }) {
+  const errs = validateRunConfig(config, capTable);
   if (errs.length) throw Object.assign(new Error(`INVALID_RUN_CONFIG: ${errs.join("; ")}`), { code: "INVALID_RUN_CONFIG", errors: errs });
   if (typeof send !== "function" || typeof clock !== "function") throw new Error("runStageA needs send and clock");
   const arms = buildArms();
   const { manifest } = manifestForVerifier(arms);
   if (manifest.manifest_sha256 !== config.task_manifest_sha256) throw new Error(`TASK_MANIFEST_MISMATCH: built ${manifest.manifest_sha256}`);
-  const pre = preRunCheck(config, arms);
+  const pre = preRunCheck(config, arms, capTable);
   if (!pre.ok) throw Object.assign(new Error(`PRE_RUN_NO_GO: ${pre.fails.join("; ")}`), { code: "PRE_RUN_NO_GO", pre });
   const domainOf = new Map(arms.tasks.map((t) => [t.public.id, t.public.domain]));
-  const ordered = plannedSlots(config, arms);
+  const ordered = plannedSlots(config, arms, capTable);
   const fees = config.price_sheet.non_token_fees.reduce((s, f) => s + f.usd, 0);
   const billed = { ...config.prior_billed };
   const calls = [];
