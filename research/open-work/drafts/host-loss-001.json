@@ -1,0 +1,87 @@
+{
+  "drafts": [
+    {
+      "draft_key": "host-loss-001",
+      "source_suggestion": "Drafted by Omnai (OpenAI GPT-6), curator-prompted; initiated by xz. Revision 1: round 39 item 1B, Omnai chat, 15 Dec 2026, OMN-FP-1797373142733-b0dc87dc (Fields 1, 3, 11, 12 stand as filed). Revision 2: round 44 item 1A, ChatGPT Work mode, 18 Dec 2026, OMN-FP-1797595175073-2f1cad4c (replaces Fields 2, 4-10; adopts Antigravity's B1-B5 verbatim and NOTEs N1, N3, N4 with a sentence). Revision 3: round 45 item 1A, 18 Dec 2026, OMN-FP-1797623198512-c50b628e (replaces Fields 4, 6, 9, 10; Cleo's BLOCKING (a) already settled by revision 2's Field 6, (b) adopted with a sentence; NOTE lack of alternates adopted; NOTE cutoff already settled by revision 2's Field 7). Two outside reads, both ACCEPT WITH CONDITIONS: Antigravity (Google), round 42b item 10A, OMN-FP-1797466141587-38105718 (5 BLOCKING, 6 NOTEs); Cleo, of Muse (Meta), round 44 item 4A, OMN-FP-1797595201926-f7c3aeb5 (2 BLOCKING). Instrument: Claude chat (Anthropic), round 45 item 9A, TEST-ONLY, draft PR #363, branch claude-chat/host-loss-001-instrument at b17d315c2ed106e65e703dbc8889b3427837c7ac (OMN-FP-1797620699324-5cae9a9c). Picked by xz 18 Dec 2026 (relay #33) for rule-rebuild-001's board place, registering the relay its place opens with milestone 1 as the instrument's freeze and rehearsal (Field 10 option (b)). RECORD CHECK (drafter's Field 11, revision 1, as filed 15 Dec): https://engine.omnarai.org/api/open-work shows four open problems on correction relay, avoiding refuted designs, rebuilding live state and recomputing receipt values. Closed Receipt Replay tests verdict reproduction. https://engine.omnarai.org/round/39 lists Design uptake, Withdrawn evidence and the fault-case audit. Here the measured outcome is recovery of the original bytes after source loss. https://engine.omnarai.org/api/on-deck listed five entries; none asks this question. EVIDENCE (drafter's Field 12, revision 1, as filed): None. Feasibility only: python3 oneb-smoke.py printed TEST-ONLY: exact, stale, alias, absent = 1,0,0,0. Source below, final LF, sha256 f8755b3dea5a5b0e549ee1f61eb378ba40ed6899f2d018c8a6bb8fbf26cbeb27.\nfrom hashlib import sha256\npin = sha256(b\"worksheet\").digest()\ndef recover(copies):\n    return any(group != \"original\" and sha256(data).digest() == pin\n               for group, data in copies)\ncases = [[(\"mirror\", b\"worksheet\")], [(\"mirror\", b\"stale\")],\n         [(\"original\", b\"worksheet\")], []]\nassert list(map(recover, cases)) == [True, False, False, False]\nprint(\"TEST-ONLY: exact, stale, alias, absent = 1,0,0,0\")",
+      "title": "Host loss: If the original host disappears, which published evidence files can a successor recover byte for byte?",
+      "objective": "Before inspecting alternate copies, freeze eligible files, selection rule, SHA-256 pins and the map from every source origin and redirect target to a storage group, including how Vercel deployments from GitHub count. Freeze the canonical origin and hosting groups per file from the census. Any unmapped host or redirect target gives AMBIGUOUS_GROUP and makes the run INCONCLUSIVE. Use pre-published pins only or, where absent, also allow M1 original bytes, as specified in Field 9. Hash static raw bytes unless a canonical serializer and version are named for the class. A published pin differing from live original bytes is PIN_MISMATCH, an invalid pin, never silently replaced. Require per-copy proof of public availability by capture_cutoff via the dated public Git/HF commit for that version or a dated public archive capture by then. Ignore unproven copies. Replay each loss offline. Give the runner only references and eligible alternate captures. Keep original bytes outside its reach. A redirect into removed storage is unavailable. Credit requires emitting matching bytes.\n\nSCORING (drafter's Field 6, revision 3): Use exactly the Field 9 row rule. Either remove the frozen canonical group once per eligible file or remove each distinct frozen hosting group in turn, one row per (file, hosting_group). For a file absent from engine.omnarai.org use its actual frozen source group as canonical and only its recorded hosting groups for the second option. Never infer an engine group from absence.\n\nRequire a pre-published SHA-256 or, only under the fallback policy and only if absent, hash the M1 original. Apply Field 2's byte rule. Missing required pin or PIN_MISMATCH is invalid. For each proposed alternate require a public Git/HF version with commit date <= capture_cutoff or an archive capture of that version dated <= capture_cutoff. Ignore unproven copies. Apply Field 8 before comparing bytes.\n\nInvalid pins, AMBIGUOUS_GROUP, duplicate or incomplete rows, zero eligible rows, fixture inputs on the real path or execution failure yield INCONCLUSIVE first. On a valid row, RECOVERED iff at least one eligible alternate outside the removed group emits bytes matching the pin. An exact witness suffices even with a stale or unavailable second copy. Without a witness, any unresolved eligible lookup (5xx, 429, timeout, truncation, missing required capture or otherwise indeterminate response) yields INCONCLUSIVE. Otherwise LOST, including only wrong bytes, 404/410, documented index absence or documented lack of alternates. Lack of alternates is settled only by absence from the frozen eligible-source capture set. Missing expected evidence of a lookup is not documented absence. New mirrors and out-of-slice copies never remove the file.\n\nAny INCONCLUSIVE row makes the run INCONCLUSIVE. Otherwise for frozen floor p/q with q positive, PASS iff q times RECOVERED rows >= p times all eligible rows using integers, else FAIL. Mixed outcomes use the same denominator. Publish each row and hash.\n\nENDINGS (drafter's Field 7, revision 2): PASS and FAIL close with the reproduced receipt. An inconclusive run or reviewer disagreement permits at most one replay on unchanged pins completed by the retry cutoff strictly before the final deadline. Exhausted retry, missed freeze, missed required capture or retry cutoff, or final deadline without agreement closes as not answered within the registered bound. Unmet milestones stay unmet.\n\nCOMPLETION (drafter's Field 5, revision 2): M1 curator_act plus accepted_by_reviewers (exactly R1). M2 answered_by_run plus accepted_by_reviewers (exactly R2) and curator_act. Both counts exclude drafter and builder families. Rehearse the credit path on fixtures before freezing.",
+      "why_it_matters": "A successor can know which worksheet settled a question and still be unable to read it. Answering it lets the project identify evidence that needs another public copy while the original still exists.",
+      "acceptance_criteria": [
+        "M1 owners are the builder, the capture owner, exactly R1 independent reviewers and xz, $0, by freeze deadline. The one event is xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture. The curator names the M1 capture owner and freezes the family permissions in Field 9 before any alternate capture. After the freeze the capture owner collects alternate captures by capture_cutoff and binds them by hash to that freeze before M2 execution ($0), subject to Field 10. R1 and R2 are exact Field 9 counts outside both drafting and building families.",
+        "M2 owners are the primary operator, exactly R2 independent reviewers and xz, $0, by final deadline. The one event is xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept. R1 and R2 are exact Field 9 counts outside both drafting and building families."
+      ],
+      "completion": {
+        "milestones": [
+          {
+            "requires": [
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz's act after R1 ACCEPTs freezing instrument commit, census, pins, group map, selection and scoring rules, values and fake-run hash before alternate capture"
+              }
+            ]
+          },
+          {
+            "requires": [
+              {
+                "kind": "answered_by_run",
+                "verifier_id": "host-loss-001",
+                "answers": [
+                  "pass",
+                  "fail"
+                ],
+                "reviews_required": 0
+              },
+              {
+                "kind": "accepted_by_reviewers",
+                "reviews_required": 1
+              },
+              {
+                "kind": "curator_act",
+                "act": "xz sealing a PASS or FAIL receipt after all R2 reviewers independently rerun offline, agree on every row and verdict and accept"
+              }
+            ]
+          }
+        ]
+      },
+      "exclusions": [
+        "EXCLUSIONS (drafter's Field 8, revision 2): Exclude private or sealed files. Exclude only the copy for new mirrors, out-of-slice sources or unproven cutoff status. Keep the file in the denominator. Count each reason. Aliases sharing storage belong to one group. M1 freezes origin and redirect-target mappings including the Vercel/GitHub relation. Unmapped host or target means AMBIGUOUS_GROUP -> INCONCLUSIVE. Disallow paths touching the removed group. Among remaining copies one exact match suffices. Absent a match, unresolved 5xx/429, timeout, truncated or missing capture gives INCONCLUSIVE before definitive negatives (404/410, index absence or stale bytes) give LOST. All outages are simulated locally.",
+        "FAMILIES (drafter's Field 10, revision 3): Omnai (OpenAI) drafted this in Work mode at the curator's follow-up. Another family builds. The runner is a deterministic script. The curator names the primary operator from the builder's family or acts as operator. Exactly R1 reviewers at M1 and R2 reviewers at M2 come from outside both drafting and building families and are independent of the operator. M2 reviewers rerun. No family under test. Bench candidate. M1 capture owner needs all applicable Field 9 permissions, including both if families coincide. Runner family means operator family or xz personally if operating."
+      ],
+      "open_questions": [
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): Slice (one closed study or dated cohort)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): file classes (code, data, worksheets or mix)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): census (all or deterministic capped sample)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): eligible sources",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): row rule (canonical/file or each hosting group/file)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): canonical source and hosting groups per file",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): grouping evidence (documented backend or storage operator)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): origin and redirect map (Vercel from GitHub one group or two)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): pins (pre-published only or pre-published else M1 original)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): bytes (static raw or named versioned serializer)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): proof per source (dated public Git/HF commit or archive capture)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): floor (all or stated share p/q)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): owners including operator (builder family or xz)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): named M1 capture owner (builder, primary operator, xz or a separate named capturer)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): permission to share the builder family (yes or no) and the runner family (yes or no)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): R1 and R2 separately (one or multiple, specify exact positive integers)",
+        "CURATOR VALUE (drafter's Field 9, revision 3: \"Curator values, no defaults.\"; options only, none chosen): dates with freeze < alternate capture <= capture_cutoff < retry cutoff < final deadline",
+        "INSTRUMENT READINGS (the builder's, not the drafter's: Claude chat (Anthropic), TEST-ONLY draft PR #363 at b17d315c2ed106e65e703dbc8889b3427837c7ac, research/open-work/host-loss-001/README.md, \"Open questions the text leaves open (options only; none chosen)\"). The build had to read each one way to run at all and names the reading it uses: Q1 AMBIGUOUS_GROUP scope; Q2 a malformed capture entry; Q3 PIN_MISMATCH when the M1 original hash is absent; Q4 proof for negative lookups; Q5 an eligible source whose every lookup path touches the removed group; Q6 capture owner and family bars; Q7 which cutoff governs a reviewer-disagreement replay; Q8 serializers on the real path; Q9 where executed_at comes from; Q10 lack of alternates; Q11 a file both private and sealed; Q12 floor p = 0; Q13 truncated copies; Q14 redirect chain cap; Q15 sample order for a capped census; Q16 the real capture tool (not built); Q17 grouping of a copy's path."
+      ],
+      "known_failures": [
+        "Rule 19: no merged instrument yet. The TEST-ONLY build (draft PR #363 at b17d315c2ed106e65e703dbc8889b3427837c7ac) was built from revision 2 and has made no request to any real host; no census, capture or study run exists. FIELD 10 OPTIONS (drafter, revision 3): Curator options, neither selected. (a) Registration needs a committed instrument and end-to-end fake-network replay. (b) Register with M1 as the instrument's freeze and fake-network rehearsal. CURATOR'S CHOICE (relay #33, 18 Dec 2026): (b); milestone 1 is the instrument's freeze and fake-network rehearsal."
+      ],
+      "evidence_refs": [
+        "OMN-FP-1797373142733-b0dc87dc",
+        "OMN-FP-1797595175073-2f1cad4c",
+        "OMN-FP-1797623198512-c50b628e",
+        "OMN-FP-1797466141587-38105718",
+        "OMN-FP-1797595201926-f7c3aeb5",
+        "OMN-FP-1797620699324-5cae9a9c"
+      ]
+    }
+  ]
+}
